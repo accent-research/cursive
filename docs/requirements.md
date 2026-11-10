@@ -9,7 +9,10 @@
   - **Wiktionary via Kaikki/wiktextract** (CC BY-SA): broadest source for jargon, slang, and neologisms, with topic/register tags that can be used to build domain packs. Updated continuously. Share-alike, so it can't be bundled; at most an optional user-imported pack (ask first).
   - **Frequency/ranking data:** Google Books Ngram (CC BY 3.0, through 2019; chosen). Ruled out for bundling: wordfreq data and OpenSubtitles lists (CC BY-SA 4.0), Leipzig Corpora Collection (CC BY-NC), Open ANC (research-style end-user license despite the site's "unrestricted" wording). Recent words won't have good public frequency data, so rank them through personal usage.
   - **`UILexicon` (`requestSupplementaryLexicon`)**: the user's iOS text replacements and contact names, read on-device.
-- Ship packs inside app updates, or import via Files. No network fetch, to keep zero telemetry.
+- Ship packs inside app updates, or import via Files. No network fetch, to keep zero telemetry. Long stretch: language packs and user dictionaries imported from Files; "downloadable" means the user downloads the file themselves (see `design-notes.md` → Next steps 10).
+
+## Devices
+- Support every iPhone and iPad that runs the current iOS/iPadOS release (roadmap, `design-notes.md` → Next steps 9). iPad needs its own layouts (full-size, floating, landscape, Stage Manager sizes).
 
 ## Personal dictionary and learning
 - Type a word and tap a button to register it.

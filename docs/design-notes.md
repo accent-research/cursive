@@ -131,6 +131,16 @@ Wiring: `scripts/fetch-swipe-deps.sh` downloads the binaries (pinned versions an
 6. ~~Long-press behaviour.~~ Done 2026-11-09: word delete on held backspace, character pop-ups, space-bar cursor (see `requirements.md` → Long press).
 7. Dictionary: ~~base word list with weights~~ (2026-11-10, `scripts/fetch-dictionary.sh` → `ThirdParty/Dictionary/en-US.tsv`). Next: compile it into a compact memory-mapped trie bundled in the keyboard, then the trie-constrained CTC beam search replacing greedy decoding in `FUTOEncoderDecoder`.
 8. Suggestions bar, spacing/punctuation/capitalization, personal dictionary, private mode, themes.
+9. **All iPhone and iPad models** (added 2026-11-10): every device that runs the current iOS/iPadOS release (Cursive targets the current release, not older ones). Today the targets are iPhone only (`TARGETED_DEVICE_FAMILY = 1`).
+   - Universal app and keyboard (`TARGETED_DEVICE_FAMILY = 1,2`).
+   - iPad layouts: bigger keyboard with its own key geometry, the floating (phone-sized) keyboard, landscape, Stage Manager / windowed app sizes, and behaviour with a hardware keyboard attached. Swipe on the full-size iPad keyboard may need a layout-aware coordinate mapping for the FUTO encoder.
+   - Smallest and largest iPhone screens (extend `KeyboardLayoutTests` past 375/430 pt), Dynamic Island vs notch.
+   - Memory: the keyboard-extension limit was ≈ 77 MB on the iPhone 14 Pro Max; older or smaller devices may allow less. Measure on the oldest supported iPhone and iPad; levers are the fp16 model, a single-threaded XNNPACK pool and a smaller dictionary size tier.
+   - A simulator test matrix for unit and UI tests (UI tests hard-code iPhone 14 Pro Max key positions today).
+10. **Long stretch: dictionaries from Files and language packs** (added 2026-11-10).
+   - Import dictionary files from Files in the container app (word lists, optionally with weights): validate, compile to the trie format, write to the App Group for the keyboard to read. Also export, so users can move their packs and personal dictionary.
+   - Language packs: per language a word list with weights (licenses checked as for English; no share-alike or non-commercial data in the app bundle), a keyboard layout, and swipe-model support (FUTO's encoder is layout-agnostic, but each layout needs its coordinate mapping; other languages may need a decoder or our own trained model).
+   - "Downloadable" without breaking the no-networking rule: packs published as files (e.g. release assets) that the user downloads in Safari and imports from Files; the app itself never connects. An in-app download in the container app would need the no-networking hard rule changed, and the user hasn't decided that (the keyboard can't download anyway with Full Access off). Packs imported by the user could also cover share-alike sources (e.g. Wiktionary jargon), since the app wouldn't distribute them; ask first.
 
 ## Tooling
 Claude Code on the Mac with Xcode's MCP bridge:
