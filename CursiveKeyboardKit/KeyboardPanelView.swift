@@ -153,7 +153,8 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
                 + "It turns on by itself in password, email, number and similar fields."
                 : "Learning is off in the Cursive app."
         case .words:
-            "Words and how often you use them, nothing else. Stays on this iPhone. Swipe left to forget one."
+            "Words and how often you use them, nothing else. Stays on this iPhone. Swipe left to forget one, "
+                + "or long-press it in the suggestions bar."
         case .notYetSwipeable:
             state.notYetSwipeable.isEmpty ? nil
                 : "New words seen once, and likely typos (one letter off a common word) until they're used "
@@ -181,7 +182,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
             if indexPath.row < state.learnedWords.count {
                 let entry = state.learnedWords[indexPath.row]
                 cell.textLabel?.text = entry.word
-                cell.detailTextLabel?.text = "\(entry.count)"
+                cell.detailTextLabel?.text = entry.added ? "added · \(entry.count)" : "\(entry.count)"
             } else if state.learnedWords.isEmpty, indexPath.row == 0 {
                 cell.textLabel?.text = "Nothing learned yet"
                 cell.textLabel?.textColor = theme.barText
@@ -322,10 +323,13 @@ public extension KeyboardPanelView {
     struct LearnedWord: Equatable {
         public var word: String
         public var count: Int
+        /// Added on purpose with the bar's Add button.
+        public var added: Bool
 
-        public init(word: String, count: Int) {
+        public init(word: String, count: Int, added: Bool = false) {
             self.word = word
             self.count = count
+            self.added = added
         }
     }
 

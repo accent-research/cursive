@@ -33,14 +33,18 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     }
 
     private struct Snapshot: Codable {
-        var version = 2
+        var version = 3
         var counts: [String: Int]
         var trials: [String: Trial]?
+        var added: [String]?
     }
 
     public let fileURL: URL
     public private(set) var counts: [String: Int] = [:]
     public private(set) var trials: [String: Trial] = [:]
+    /// Words the user added on purpose (the bar's Add button): swipeable at once, never on
+    /// trial, never pruned.
+    public private(set) var added: Set<String> = []
     private var isDirty = false
 
     /// Whether iOS backups may include the learned data (the user's opt-in; off by default).
@@ -59,6 +63,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         {
             counts = snapshot.counts.filter { Self.isLearnable($0.key) && $0.value > 0 }
             trials = (snapshot.trials ?? [:]).filter { Self.isLearnable($0.key) && $0.value.uses > 0 }
+            added = Set((snapshot.added ?? []).filter { Self.isLearnable($0) && snapshot.counts[$0] != nil })
             expireTrials(now: now)
         }
     }
@@ -71,6 +76,26 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
 
     public func count(of word: String) -> Int {
         counts[word] ?? 0
+    }
+
+    /// Whether anything is stored for the word (a count, a trial, or an Add).
+    public func knows(_ word: String) -> Bool {
+        counts[word] != nil || trials[word] != nil
+    }
+
+    /// Whether swiping can produce the word: it's in the dictionary, or learned enough.
+    public func isSwipeable(_ word: String, lexicon: Lexicon?) -> Bool {
+        Self.isKnown(word, in: lexicon) || added.contains(word) || count(of: word) >= Self.newWordThreshold
+    }
+
+    /// Adds a word on purpose: swipeable straight away and kept until forgotten.
+    public func addDeliberately(_ word: String) {
+        guard Self.isLearnable(word) else { return }
+        trials[word] = nil
+        added.insert(word)
+        counts[word] = max(counts[word] ?? 0, Self.newWordThreshold)
+        isDirty = true
+        save()
     }
 
     /// Words used most, then alphabetically.
@@ -258,7 +283,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         if counts.count > Self.pruneThreshold {
             // Drop the least used (ties: alphabetical), keeping the word just recorded.
             let excess = counts.count - Self.capacity
-            let victims = counts.filter { $0.key != word }
+            let victims = counts.filter { $0.key != word && !added.contains($0.key) }
                 .sorted { $0.value != $1.value ? $0.value < $1.value : $0.key < $1.key }
                 .prefix(excess)
             for victim in victims {
@@ -269,6 +294,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     }
 
     public func forget(_ word: String) {
+        added.remove(word)
         let removedCount = counts.removeValue(forKey: word) != nil
         let removedTrial = trials.removeValue(forKey: word) != nil
         guard removedCount || removedTrial else { return }
@@ -280,6 +306,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     public func wipe() {
         counts = [:]
         trials = [:]
+        added = []
         isDirty = false
         try? FileManager.default.removeItem(at: fileURL.deletingLastPathComponent())
     }
@@ -293,7 +320,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             applyBackupSetting()
-            let data = try JSONEncoder().encode(Snapshot(counts: counts, trials: trials))
+            let data = try JSONEncoder().encode(Snapshot(counts: counts, trials: trials, added: added.sorted()))
             try data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             isDirty = false
         } catch {

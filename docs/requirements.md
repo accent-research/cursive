@@ -18,7 +18,7 @@
 - The user-facing statement lives in `docs/privacy.md` and must stay accurate (README and App Store listing are derived from it). App Store privacy label: Data Not Collected.
 
 ## Personal dictionary and learning
-- Type a word and tap a button to register it.
+- Type a word and tap a button to register it. *(Built 2026-11-10 in the keyboard: after an unknown word, the bar shows Add “word”; long-press a learned word in the bar to forget it. Stored with learned data, marked as added; the app-side, exportable personal dictionary is still to come.)*
 - Learning and word weighting are allowed, but all learned data must be visible and editable by the user.
 - **Two kinds of data, handled differently (decided 2026-11-10):**
   - *Personal dictionary* (words the user added deliberately, or imported from Files): written by the container app to the App Group, so it can be exported and imported as a file from Files.

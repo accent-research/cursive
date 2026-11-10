@@ -124,7 +124,9 @@ extension KeyboardViewController {
         panel.show(KeyboardPanelView.State(
             privateMode: isPrivateMode,
             learningEnabled: keyboardView.settings.learningEnabled,
-            learnedWords: words.learned.map { KeyboardPanelView.LearnedWord(word: $0.word, count: $0.count) },
+            learnedWords: words.learned.map {
+                KeyboardPanelView.LearnedWord(word: $0.word, count: $0.count, added: learnedWords.added.contains($0.word))
+            },
             notYetSwipeable: words.notYetSwipeable.map { KeyboardPanelView.LearnedWord(word: $0.word, count: $0.count) },
             swipeLogEnabled: swipeLog.isEnabled,
             swipeLogEntries: swipeLog.entries().count

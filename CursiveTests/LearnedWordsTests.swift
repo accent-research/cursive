@@ -8,6 +8,17 @@ struct LearnedWordsTests {
         return (LearnedWords(directory: directory), directory)
     }
 
+    /// A distinct letters-only word per number ("wa", "wb", … "wba", …).
+    static func letterWord(_ number: Int) -> String {
+        var number = number
+        var word = ""
+        repeat {
+            word.append(Character(UnicodeScalar(UInt8(97 + number % 26))))
+            number /= 26
+        } while number > 0
+        return "w" + word
+    }
+
     private func lexicon(_ words: [String]) throws -> Lexicon {
         let data = try LexiconBuilder.build(words.map { .init(spelling: $0, count: 10) })
         return try #require(Lexicon(data: data))
@@ -211,6 +222,28 @@ struct LearnedWordsTests {
         #expect(split.notYetSwipeable.map(\.word) == ["blorp", "spaxr"])
         store.forget("spaxr")
         #expect(store.trials.isEmpty)
+    }
+
+    @Test func addedWordsAreSwipeableAtOnceAndKept() throws {
+        let (store, directory) = makeStore()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let lexicon = try commonLexicon()
+        // "teh" is typo-like, so typing it once puts it on trial; adding it skips that.
+        store.record("teh", lexicon: lexicon)
+        #expect(!store.isSwipeable("teh", lexicon: lexicon))
+        store.addDeliberately("teh")
+        #expect(store.isSwipeable("teh", lexicon: lexicon))
+        #expect(store.trials.isEmpty)
+        #expect(store.newWords(notIn: lexicon) == ["teh"])
+        #expect(LearnedWords(directory: directory).added == ["teh"])
+        // Never pruned, even as the least used word in a full store.
+        for index in 0 ..< LearnedWords.pruneThreshold {
+            store.record(Self.letterWord(index), weight: 3)
+        }
+        #expect(store.count(of: "teh") == LearnedWords.newWordThreshold)
+        store.forget("teh")
+        #expect(store.added.isEmpty)
+        #expect(!store.isSwipeable("teh", lexicon: lexicon))
     }
 
     // MARK: - Finished words

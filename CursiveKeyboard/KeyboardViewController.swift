@@ -11,6 +11,8 @@ final class KeyboardViewController: UIInputViewController {
     var suggestions: SwipeSuggestions?
     /// Next-word predictions shown while no swipe suggestions are (best first).
     var predictions: [String] = []
+    /// A "Forget" prompt is showing in the bar (long-press on a learned word).
+    var isConfirmingForget = false
     let settingsButton = UIButton(type: .system)
     let swipeLog = SwipeLog()
     /// What the keyboard has learned (keyboard container only; see `docs/privacy.md`).
@@ -97,6 +99,7 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     override func textDidChange(_: UITextInput?) {
+        isConfirmingForget = false
         updateAutoShift()
         // The field may have changed (a sensitive field turns personalisation off).
         updatePersonalization()
@@ -240,6 +243,7 @@ final class KeyboardViewController: UIInputViewController {
 extension KeyboardViewController: KeyboardViewDelegate {
     func keyboardView(_ view: KeyboardView, didTrigger action: KeyAction) {
         wordDeleteContext = nil
+        isConfirmingForget = false
         // A backspace tap right after a swipe deletes the whole swiped word (before it's
         // learned, so a wrong swipe isn't learned either).
         var backspaceCount = 1
@@ -300,6 +304,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
 
     func keyboardView(_ view: KeyboardView, didSwipe path: SwipePath, candidates: [String]) {
         wordDeleteContext = nil
+        isConfirmingForget = false
         if swipeLog.isEnabled, !isSensitiveField {
             swipeLog.append(SwipeLog.Entry(date: Date(), path: path, candidates: candidates))
         }

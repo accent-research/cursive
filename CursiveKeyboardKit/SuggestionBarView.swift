@@ -6,11 +6,31 @@ import UIKit
 public final class SuggestionBarView: UIView {
     /// Called with the tapped slot's word.
     public var onSelect: ((String) -> Void)?
+    /// Called with a long-pressed slot's word (not while actions are shown).
+    public var onLongPress: ((String) -> Void)?
+
+    /// A button shown in place of words (e.g. "Add “teh”", or Forget / Cancel).
+    public struct Action {
+        public enum Style {
+            case normal, destructive, done
+        }
+
+        public var title: String
+        public var style: Style
+        public var handler: () -> Void
+
+        public init(title: String, style: Style = .normal, handler: @escaping () -> Void) {
+            self.title = title
+            self.style = style
+            self.handler = handler
+        }
+    }
 
     private let theme: KeyboardTheme
     private var buttons: [UIButton] = []
     private var separators: [UIView] = []
     private var words: [String?] = Array(repeating: nil, count: SwipeSuggestions.slotCount)
+    private var actions: [Action?] = Array(repeating: nil, count: SwipeSuggestions.slotCount)
 
     public init(theme: KeyboardTheme) {
         self.theme = theme
@@ -22,6 +42,9 @@ public final class SuggestionBarView: UIView {
             button.titleLabel?.lineBreakMode = .byClipping
             button.accessibilityIdentifier = "suggestion\(index)"
             button.addAction(UIAction { [weak self] _ in self?.select(index) }, for: .touchUpInside)
+            let press = UILongPressGestureRecognizer(target: self, action: #selector(longPressed(_:)))
+            press.minimumPressDuration = 0.5
+            button.addGestureRecognizer(press)
             addSubview(button)
             buttons.append(button)
         }
@@ -52,10 +75,34 @@ public final class SuggestionBarView: UIView {
         })
     }
 
+    /// Shows buttons (one per slot, nil for an empty slot) instead of words.
+    public func showActions(_ newActions: [Action?]) {
+        for (index, button) in buttons.enumerated() {
+            let action = index < newActions.count ? newActions[index] : nil
+            words[index] = nil
+            actions[index] = action
+            let color: UIColor = switch action?.style {
+            case .destructive: .systemRed
+            case .done: theme.barText
+            default: theme.keyText
+            }
+            button.setAttributedTitle(action.map {
+                NSAttributedString(string: $0.title, attributes: [
+                    .font: UIFont.systemFont(ofSize: 17, weight: $0.style == .done ? .regular : .semibold),
+                    .foregroundColor: color,
+                ])
+            }, for: .normal)
+            button.isEnabled = action != nil && action?.style != .done
+            button.accessibilityLabel = action?.title
+        }
+        separators.forEach { $0.isHidden = true }
+    }
+
     private func show(slots: [SwipeSuggestions.Slot?]) {
         for (index, button) in buttons.enumerated() {
             let slot = index < slots.count ? slots[index] : nil
             words[index] = slot?.word
+            actions[index] = nil
             let weight: UIFont.Weight = slot?.isCurrent == true ? .semibold : .regular
             button.setAttributedTitle(slot.map {
                 NSAttributedString(string: $0.word, attributes: [
@@ -86,7 +133,17 @@ public final class SuggestionBarView: UIView {
     }
 
     private func select(_ index: Int) {
-        guard let word = words[index] else { return }
-        onSelect?(word)
+        if let action = actions[index] {
+            action.handler()
+        } else if let word = words[index] {
+            onSelect?(word)
+        }
+    }
+
+    @objc private func longPressed(_ gesture: UILongPressGestureRecognizer) {
+        guard gesture.state == .began, let button = gesture.view as? UIButton,
+              let index = buttons.firstIndex(of: button), let word = words[index]
+        else { return }
+        onLongPress?(word)
     }
 }

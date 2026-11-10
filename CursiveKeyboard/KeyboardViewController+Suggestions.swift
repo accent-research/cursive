@@ -15,6 +15,7 @@ extension KeyboardViewController {
                 replaceSwipedWord(with: word)
             }
         }
+        suggestionBar.onLongPress = { [weak self] word in self?.offerToForget(word) }
         topBar.addSubview(suggestionBar)
         NSLayoutConstraint.activate([
             suggestionBar.leadingAnchor.constraint(equalTo: topBar.leadingAnchor),
@@ -37,6 +38,7 @@ extension KeyboardViewController {
     /// so the next word is more useful). Not in sensitive fields, and not at a sentence start
     /// (the model has no sentence-start predictions).
     func updatePredictions() {
+        guard !isConfirmingForget else { return }
         let text = textDocumentProxy.documentContextBeforeInput ?? ""
         let canPredict: Bool
         if let suggestions {
@@ -51,13 +53,68 @@ extension KeyboardViewController {
         if canPredict, !isSensitiveField, let model = futoDecoder?.contextModel {
             new = model.predictions(after: SwipeContext.words(before: text), limit: SwipeSuggestions.slotCount)
         }
-        guard new != predictions else { return }
         predictions = new
         if new.isEmpty, let suggestions {
             suggestionBar.show(suggestions)
+        } else if new.isEmpty, suggestions == nil, let word = addableWord(before: text) {
+            // Nothing to predict after a word the dictionary doesn't know: offer to add it.
+            suggestionBar.showActions([nil, .init(title: "Add “\(word)”") { [weak self] in self?.addWord(word) }, nil])
         } else {
             suggestionBar.showPredictions(new)
         }
+    }
+
+    // MARK: - Adding and forgetting words
+
+    /// The word just finished (only spaces or punctuation after it), if it can't be swiped
+    /// yet and learning is on. A capital from the start of a sentence is dropped, as in
+    /// learning.
+    func addableWord(before text: String) -> String? {
+        guard isLearningActive, let last = text.last, !(last.isLetter || last.isNumber) else { return nil }
+        let trimmed = String(text.reversed().drop { !($0.isLetter || $0.isNumber) }.reversed())
+        guard let finished = FinishedWord(textBeforeCursor: trimmed), finished.word.count >= 2 else { return nil }
+        let lexicon = futoDecoder?.lexicon
+        let word = learnedWords.spellingToLearn(
+            finished.word, capitalizedByShift: finished.atSentenceStart, lexicon: lexicon
+        )
+        guard !learnedWords.isSwipeable(word, lexicon: lexicon),
+              !learnedWords.isSwipeable(finished.word, lexicon: lexicon)
+        else { return nil }
+        return word
+    }
+
+    func addWord(_ word: String) {
+        guard isLearningActive else { return }
+        learnedWords.addDeliberately(word)
+        futoDecoder?.refreshLearnedWords()
+        suggestionBar.showActions([nil, .init(title: "Added “\(word)”", style: .done) {}, nil])
+    }
+
+    /// Long-press on a word in the bar: if the keyboard learned it, offer to forget it.
+    func offerToForget(_ shown: String) {
+        guard !isSensitiveField,
+              let word = [shown, shown.lowercased()].first(where: { learnedWords.knows($0) })
+        else { return }
+        isConfirmingForget = true
+        suggestionBar.showActions([
+            .init(title: "Cancel") { [weak self] in self?.restoreBar() },
+            .init(title: "Forget “\(word)”", style: .destructive) { [weak self] in
+                guard let self else { return }
+                learnedWords.forget(word)
+                futoDecoder?.refreshLearnedWords()
+                restoreBar()
+            },
+            nil,
+        ])
+    }
+
+    private func restoreBar() {
+        isConfirmingForget = false
+        if let suggestions {
+            predictions = []
+            suggestionBar.show(suggestions)
+        }
+        updatePredictions()
     }
 
     /// Inserts a tapped prediction with a trailing space, ready for the next word.
