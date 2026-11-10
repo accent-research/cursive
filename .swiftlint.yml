@@ -27,3 +27,6 @@ line_length:
 
 identifier_name:
   excluded: [i, j, k, x, y, dx, dy, id, ok]
+
+cyclomatic_complexity:
+  ignores_case_statements: true

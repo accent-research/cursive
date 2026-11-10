@@ -39,9 +39,9 @@ Personal-use iOS swipe-to-text keyboard for an iPhone 14 Pro Max. Zero telemetry
 - Settings → Privacy & Security → Analytics & Improvements → turn off "Share with App Developers".
 
 ## Next steps
-1. Xcode project: container app + Custom Keyboard Extension target, `RequestsOpenAccess = NO`.
-2. Verify on device what the extension can read from the shared App Group container without Full Access (drives the settings architecture).
-3. Tap-only keyboard working on device, with the in-keyboard settings panel skeleton.
+1. ~~Xcode project: container app + Custom Keyboard Extension target, `RequestsOpenAccess = NO`.~~ Done 2026-11-09 (`Cursive/Cursive.xcodeproj`).
+2. Verify on device what the extension can read from the shared App Group container without Full Access (drives the settings architecture). The probe is built in: open the app, then the keyboard; its top bar shows the result. Simulator results don't count.
+3. Tap-only keyboard working on device (works in simulator 2026-11-09), with the in-keyboard settings panel skeleton.
 4. Swipe path capture → FUTO models via ExecuTorch + our own beam search.
 5. Suggestions bar, spacing/punctuation/capitalization, personal dictionary, private mode, themes.
 
