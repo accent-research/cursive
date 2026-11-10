@@ -1,0 +1,9 @@
+# SwiftFormat config — https://github.com/nicklockwood/SwiftFormat
+--swiftversion 6.0
+--exclude DerivedData,build,.build,ThirdParty,Vendor
+--indent 4
+--maxwidth 120
+--wraparguments before-first
+--wrapcollections before-first
+--self remove
+--header strip

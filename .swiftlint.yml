@@ -1,0 +1,29 @@
+# SwiftLint config — https://github.com/realm/SwiftLint
+# Formatting is SwiftFormat's job; disable rules that overlap with it.
+excluded:
+  - DerivedData
+  - build
+  - .build
+  - ThirdParty
+  - Vendor
+
+disabled_rules:
+  - trailing_comma
+  - opening_brace
+  - vertical_parameter_alignment_on_call
+
+opt_in_rules:
+  - empty_count
+  - force_unwrapping
+  - implicitly_unwrapped_optional
+  - first_where
+  - contains_over_first_not_nil
+
+line_length:
+  warning: 120
+  error: 160
+  ignores_comments: true
+  ignores_urls: true
+
+identifier_name:
+  excluded: [i, j, k, x, y, dx, dy, id, ok]
