@@ -31,6 +31,12 @@
 - **Space bar:** drag (or hold) to move the cursor left/right instead of typing a space; key labels fade while it's active. A small left/right arrow icon on the space bar shows this. Speed slider: 0.25×–4×, default 1× (one character per 9 pt of drag). No vertical movement: the text proxy has no layout info, and a hard-line-break version didn't work on the device.
 - No repeat on letter keys.
 
+## Swipe
+- One finger that lands on a letter (letters layer, keyboard otherwise untouched) is a swipe once it has moved more than one key width from where it landed and is over another key. Shorter slides stay taps (the key you lift on types), so tapping is unchanged.
+- While swiping, an amber trail (`#FFB333`, the icon's amber) follows the finger and fades over about 0.35 s.
+- Swiped words are inserted with an automatic space before them when the previous character is a letter or digit, and follow shift / caps lock.
+- **Swipe logging:** optional, off by default, toggled from the keyboard (record button at the right of the top bar until the in-keyboard settings panel exists). Logs the normalised path, timings and the decoder's candidates as JSON Lines in the keyboard's own container (`Application Support/SwipeLog/swipes.jsonl`, excluded from backup, capped at 5 MB). Never logs in sensitive fields (same rules as private mode). Purpose: a personal test set for the decoder. Viewing, exporting and clearing the log still need UI.
+
 ## Layout
 - Height: 270 pt in portrait, 200 pt in landscape (both include the 40 pt suggestions bar). Row gaps tighten in landscape.
 - On the 123 and #+= layers, the third row's #+=/123 and backspace keys line up with shift and backspace on the letters layer; the five punctuation keys widen to fill, like the system keyboard.

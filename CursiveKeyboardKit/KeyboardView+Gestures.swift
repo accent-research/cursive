@@ -1,6 +1,24 @@
 import UIKit
 
 extension KeyboardView {
+    struct HoldCandidate {
+        let touch: ObjectIdentifier
+        let origin: CGPoint
+    }
+
+    struct SpaceDrag {
+        let touch: ObjectIdentifier
+        var anchor: CGPoint
+        var last: CGPoint
+        var isMovingCursor = false
+    }
+
+    func distanceSquared(_ first: CGPoint, _ second: CGPoint) -> CGFloat {
+        let dx = first.x - second.x
+        let dy = first.y - second.y
+        return dx * dx + dy * dy
+    }
+
     // MARK: Long press
 
     func startHold(touch: ObjectIdentifier, at point: CGPoint) {
@@ -38,6 +56,8 @@ extension KeyboardView {
 
     func showPopup(for key: KeyCapView, character: String, touch: ObjectIdentifier, fingerX: CGFloat) {
         guard let variants = KeyboardLayout.variants[character] else { return }
+        // A finger choosing from a pop-up is no longer a possible swipe.
+        swipeTracking = nil
         let shifted = currentLayer == .letters && shiftState != .off
         let popup = VariantPopupView(
             variants: variants, shifted: shifted, cellSize: key.bounds.size, theme: theme

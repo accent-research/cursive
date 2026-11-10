@@ -12,6 +12,16 @@ The single list of everything in this repo, or used to build it, that isn't orig
 | Great Vibes font (© 2010 The Great Vibes Pro Project Authors) | `Design/Fonts/GreatVibes/` | SIL OFL 1.1 | `Design/Fonts/GreatVibes/OFL.txt` | No, only used to generate the icon | 2026-11-09 |
 | App icon "C" outline (generated from Great Vibes) | `Cursive/AppIcon.icon/Assets/C.svg` | Apache-2.0 (Cursive's own). Artwork made with an OFL font isn't "Font Software" under the OFL, so the OFL doesn't apply to it. | — | Yes (icon) | 2026-11-09 |
 
+## Fetched at development time (gitignored, see `scripts/fetch-swipe-deps.sh`)
+Not committed; the script downloads them pinned by version and SHA-256. First downloaded 2026-11-10 with the user's OK. Not shipped yet; before anything ships, add an in-app Acknowledgements screen with every notice below.
+| Item | Where | License | Notes |
+|---|---|---|---|
+| FUTO Swipe encoder `honorable_sturgeon` (`model_fp32.pte`, Hugging Face `futo-org/futo-swipe`) | `CursiveKeyboard/SwipeModels/` (license text alongside as `FUTO-Model-Weights-License.md`) | FUTO Model Weights License 1.0 | Needs "powered by "FUTO Swipe" technology" shown in-app. |
+| ExecuTorch 1.6.0 runtime (`executorch`, `backend_xnnpack`, `kernels_optimized` xcframeworks) | `ThirdParty/ExecuTorch/` | BSD 3-clause form (© Meta and others) | Prebuilt binaries from the official SwiftPM package; no license files inside, so notices come from github.com/pytorch/executorch. |
+| XNNPACK (inside `backend_xnnpack`) | same | BSD 3-clause form (© Facebook, Google) | |
+| KleidiAI (`kleidiai` xcframework, Arm) | same | Apache-2.0 (some files BSD-3-Clause) | Apache-2.0: include the license and any NOTICE. |
+| pthreadpool and cpuinfo (`threadpool` xcframework and inside the backend) | same | BSD 2-clause form (© Google, Facebook, Georgia Tech, M. Dukhan) | |
+
 ## Used by the app but not in the repo
 | Item | Where used | Terms | Notes |
 |---|---|---|---|
@@ -30,10 +40,11 @@ The single list of everything in this repo, or used to build it, that isn't orig
 Track these here when they land; details are in `docs/design-notes.md`.
 | Item | License | Implications |
 |---|---|---|
-| FUTO Swipe models (`.pte`) | FUTO Model Weights License | Attribution required; needs an in-app acknowledgements screen. Not FOSS, which is the reason for the plan to train our own encoder. |
+| FUTO Swipe models (`.pte`, Hugging Face `futo-org/futo-swipe`) | FUTO Model Weights License 1.0 | Must show "powered by "FUTO Swipe" technology" in-app; keep notices; pass the license on with derivatives. Models trained on FUTO model outputs are derivatives too, so our own encoder must not be distilled from it. Not FOSS, hence the plan to train our own. Checked 2026-11-10. |
 | FUTO swipe dataset | MIT | For training only; not shipped. |
 | FUTO `swipe-library` | GPL | **Avoid**; we write our own beam search. |
 | ExecuTorch runtime | BSD-3-Clause | Ships in the app; include its notice in acknowledgements. |
+| XNNPACK (via ExecuTorch's XNNPACK backend) | BSD 3-clause form (© Facebook, Google) | Ships in the app if that backend is used; include its notice. Check the ExecuTorch release for other bundled third-party code (pthreadpool, cpuinfo, flatbuffers, …) before shipping. |
 | SCOWL word lists | MIT-like (SCOWL license) | Ships in dictionary packs; include notice. |
 | Wiktionary data via Kaikki/wiktextract | CC BY-SA | **Ask first** (share-alike). Applies to derived word lists; attribution required. |
 | Google Books Ngram / wordfreq / OpenSubtitles-derived frequencies | CC BY / varies | Check each source before use. |

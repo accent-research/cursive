@@ -9,6 +9,8 @@ public struct KeyboardTheme: Sendable {
     public let pressedFill: UIColor
     public let keyText: UIColor
     public let barText: UIColor
+    /// The swipe trail; amber, like the app icon's C.
+    public let swipeTrail: UIColor
 
     public static let darkYellow = KeyboardTheme(
         background: UIColor(white: 0.07, alpha: 1),
@@ -16,6 +18,7 @@ public struct KeyboardTheme: Sendable {
         specialKeyFill: UIColor(white: 0.12, alpha: 1),
         pressedFill: UIColor(white: 0.32, alpha: 1),
         keyText: UIColor(red: 1.0, green: 0.84, blue: 0.0, alpha: 1),
-        barText: UIColor(red: 1.0, green: 0.84, blue: 0.0, alpha: 0.7)
+        barText: UIColor(red: 1.0, green: 0.84, blue: 0.0, alpha: 0.7),
+        swipeTrail: UIColor(red: 1.0, green: 0.7, blue: 0.2, alpha: 1) // #FFB333
     )
 }

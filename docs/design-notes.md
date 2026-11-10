@@ -21,6 +21,87 @@ Personal-use iOS swipe-to-text keyboard for an iPhone 14 Pro Max. Zero telemetry
 - **Fallback engine idea:** simple SHARK2-style shape matcher over a word list (faster to build, lower accuracy).
 - **UI scaffold option:** KeyboardKit (MIT; swipe/autocorrect are Pro-only, so we'd add our own).
 
+## Swipe capture and decoder feasibility (2026-11-10)
+
+### What exists now
+- `KeyboardView+Swipe.swift` tells taps from swipes, records the path (normalised 0–1 over the key area, plus seconds since touch-down, coalesced touches for full sampling rate), and draws the trail (`SwipeTrailView`).
+- Decoder seam: `SwipeDecoder` protocol (`SwipePath` + letter-key frames → ranked candidates) in `SwipePath.swift`. Today's stub, `KeySequenceDecoder`, returns the keys passed through with adjacent repeats removed. The real decoder replaces it via `KeyboardView.swipeDecoder`.
+- Opt-in swipe log (`SwipeLog`) for a personal test set; see `requirements.md` → Swipe.
+
+### Option A: FUTO Swipe models via ExecuTorch, our own beam search
+**Where things come from**
+- Models: Hugging Face `futo-org/futo-swipe` (whole repo 20.9 MB). Needed: encoder `honorable_sturgeon/model_fp32.pte` (635K params, 2.65 MB fp32; fp16 / mixed exports ~2.5 MB are mentioned in its `metadata.json`). Optional: QWERTY-English decoder `magic_macaw/model_fp32.pte` (304K params, 1.25 MB fp32, 0.65 MB fp16) and context LM `chosen_planarian` (~1.5M params, 6.25 MB). Encoder input: path resampled to 64 points `[1,2,64]` plus up to 64 key centres and a mask; output: CTC log-emissions `[1,32,65]` (64 keys + blank) over 32 time steps. The layout is an input, so our own key geometry plugs straight in.
+- Runtime: ExecuTorch (`github.com/pytorch/executorch`), shipped for Apple platforms as prebuilt `.xcframework`s through Swift PM (branch `swiftpm-<version>`). Products: `executorch` (core), `backend_xnnpack`, `backend_coreml`, `kernels_optimized`, `kernels_quantized`, … Needs iOS 17+ (we target 27.2), and `-all_load` or per-library `-force_load` so backends/kernels register. Swift API: `Module(filePath:)`, `Tensor<T>`; documented as experimental, and `Module` isn't thread-safe (run it on one serial queue).
+
+**Licenses (checked 2026-11-10)**
+- ExecuTorch: BSD License, 3-clause form ("For ExecuTorch software", © Meta Platforms and others). Binary redistribution must reproduce the notice → acknowledgements screen.
+- XNNPACK (pulled in by the XNNPACK backend): BSD 3-clause form, © Facebook and Google. Same notice requirement. Other third-party code bundled in the xcframeworks (e.g. pthreadpool, cpuinfo, flatbuffers) must be listed from the release's notices before we ship.
+- Models: **FUTO Model Weights License 1.0**. Use, copying, redistribution and derivative models allowed for any purpose, commercial included. Conditions: show end users "powered by "FUTO Swipe" technology" somewhere reasonable (settings/About), no use of FUTO's marks beyond that, keep notices intact, pass the license on with any derivative, mark modified weights as modified. Licence ends automatically on breach (30-day cure once) or if we claim the weights infringe a patent. Texas law. **Important for our own-encoder plan:** a "Derivative Model" includes any model trained on *outputs* of FUTO's weights, so our encoder must be trained only on the MIT dataset and synthetic swipes, never distilled from FUTO's model, or it inherits this license.
+- `swipe-library` (FUTO's C++ inference + beam search): GPL-3.0-or-later. Still avoided. The paper (arXiv 2606.25247, CC BY 4.0) describes the decoding algorithm and its scoring formula, which is enough to write our own.
+- Dataset: MIT (training only).
+
+**Binary size**
+- Models: 2.65 MB encoder, +1.25 MB decoder (fp32); about half that in fp16.
+- Runtime: core is advertised at ~50 KB; kernels and the XNNPACK backend add more. No published figure for an iOS build with XNNPACK; expect low single-digit MB of code. `-all_load` can drag in unused kernels, so prefer `-force_load` on just the libraries we use. **Measure** in the spike.
+
+**Memory against the keyboard limit**
+- Apple doesn't publish the limit ("varies from model to model"; exceeding it gets the extension killed). Community figures range from ~30 MB (iOS 8/9) to ~48–70 MB today. Treat ~40 MB as the working budget and profile on the iPhone 14 Pro Max with Instruments.
+- Weights: ~4 MB fp32 for encoder + decoder, ~2 MB fp16; ExecuTorch can memory-map the `.pte` (clean pages, cheap). Activations are tiny (32–64 steps × 128 channels). Runtime working set should be a few MB.
+- **The dictionary is the real risk.** FUTO's own dictionary loader uses ~98 MB; an independent iOS keyboard that ships FUTO Swipe (voiceiq-dictation, GPL) replaced it with a 5.2 MB memory-mapped trie. A naive Swift trie of objects/dictionaries for 160K words would also be tens of MB. Plan: build a compact, array-based trie (or DAWG) at pack-build time and `mmap` it read-only from the App Group or bundle.
+- Context LM (6.25 MB) is optional and can wait.
+
+**Speed**: Pixel 4, single-threaded ExecuTorch + XNNPACK: encoder 1.5 ms, whole swipe with width-100 beam search 2.1 ms (big core) / 10 ms (little core). An A16 is faster than either.
+
+**Beam search in Swift**: practical. CTC prefix beam search constrained to the trie: 32 steps × beam 100 × ~26 children ≈ 80K score updates per swipe, well under a millisecond with flat arrays and no per-step allocation. The paper's recipe: width 100, length-aware pruning `s_ctc / max(d,1)^γp + βp·d`, then rescoring with length-normalised CTC + λf·log(frequency) + β·length (+ optional α·LM). Unit-testable against our logged swipes.
+
+**Accuracy** (paper, English QWERTY, width 100, lexicon 162K words): encoder only 92.5–92.9 % top-1, 97.3–97.5 % top-3; with the decoder 93.3–93.5 % top-1, ~98 % top-3. The iOS port above reports 91.7 % top-1 on 4,931 real swipes.
+
+### Option B: SHARK2-style shape matcher (pure Swift)
+- No runtime, no model license, nothing to download beyond the word list. Templates come from our own key geometry, so any layout works.
+- Accuracy is clearly lower. The FUTO paper's SHARK2 baseline (tuned, same lexicon and validation split): **80.1 % top-1, 90.5 % top-3, 94.5 % top-10**, against 92.9 / 97.5 / 98.6 % for the FUTO encoder alone. On other layouts the gap is wider (JCUKEN 59 % vs 83 %).
+- Memory: templates for 160K words can't be precomputed naively (100 points × 2 floats × 160K ≈ 128 MB); compute them lazily after pruning by start/end key and path length, so it stays small. Speed is fine with pruning.
+
+### Recommendation
+Go with **Option A**, encoder first (decoder as a cheap add-on, context LM later), with our own Swift trie-constrained CTC beam search over a memory-mapped compact trie. It is ~13 points better top-1 than SHARK2, fast, and its license cost is an acknowledgement line. Keep `SwipeDecoder` so a SHARK2 matcher can still be added later as a fallback or baseline.
+
+Before committing to it, a **one-day spike** (needs the user's OK to download ExecuTorch's Swift package and the two `.pte` files, ~4 MB):
+1. Add ExecuTorch (core + XNNPACK + the kernels the `.pte` needs) to `CursiveKeyboardKit`; check it builds with `APPLICATION_EXTENSION_API_ONLY` and Swift 6, and record the size added to the `.appex`.
+2. Run the encoder on a logged swipe in the keyboard on the iPhone; record time per swipe and memory footprint (Instruments → Allocations / VM Tracker).
+3. If the runtime proves too big or awkward, fall back to porting the encoder to Core ML (convert from the published architecture — 2 → 128 channels, kernel 7, dilations [1,2,3,5,8] — with weights read out of the `.pte`; that's a Derivative Model under the FUTO license) or to Option B.
+Record every item in `LICENSES.md` and an Acknowledgements screen (FUTO attribution + BSD notices) before it ships.
+
+### Spike results (2026-11-10)
+Downloaded with the user's OK: FUTO `honorable_sturgeon/model_fp32.pte` (sha256 `725242ba…`) and `magic_macaw/model_fp32.pte`, plus ExecuTorch **1.6.0** prebuilt xcframeworks from the official SwiftPM package's binary targets (`executorch`, `backend_xnnpack`, `kernels_optimized`, `kleidiai`, `threadpool`; checksums matched `Package.swift`). Both `.pte` files are XNNPACK-delegated, with ~15 portable ops left over (cumsum, atan2, where, log_softmax, …), so `kernels_optimized` is needed too.
+
+Wiring: `scripts/fetch-swipe-deps.sh` downloads the binaries (pinned versions and SHA-256s; ExecuTorch 1.6.0, FUTO repo revision `315d4258…`) into gitignored folders — frameworks in `ThirdParty/ExecuTorch/`, linked into `CursiveKeyboardKit` with `-all_load -lc++ -framework Accelerate`; encoder bundled as `CursiveKeyboard/SwipeModels/honorable_sturgeon_fp32.pte` with FUTO's license file next to it. `FUTOEncoderDecoder` (in `CursiveKeyboardKit`) memory-maps the model, does FUTO's preprocessing (60 Hz then 64 points; coordinates mapped so the letter rows span 0–1, Q…P at x 0.05…0.95), runs the encoder and greedy-decodes the CTC output. No dictionary or beam search yet. A debug readout in the top bar shows load time, per-swipe time and memory. Builds cleanly under Swift 6 with `APPLICATION_EXTENSION_API_ONLY`; ExecuTorch's module only adds umbrella-header warnings.
+
+| Measurement | Result |
+|---|---|
+| Release device binary, `CursiveKeyboardKit` | 7.1 MB (5.2 MB `__TEXT`), was ~0.5 MB → ExecuTorch ≈ +6.5 MB code |
+| Model in the `.appex` | +2.65 MB (fp32; FUTO also publishes fp16 at 2.5 MB) |
+| Whole app (Release, unsigned) | 15 MB |
+| Model load in the keyboard (simulator) | 11 ms |
+| Per swipe, simulator on M1 | first 14.1 ms (10.1 ms network), then ~5 ms (4.6 ms network) |
+| Keyboard footprint, simulator | 11.2 MB idle → 14.9 MB after load → 27 MB after the first swipe, then flat |
+| iPhone 14 Pro Max (Release, iOS 27.2.1) | load 2 ms, 15.0 → 15.5 MB; after swiping 33.3 MB, ~5.9 ms per swipe (5.8 ms network) |
+| Keyboard memory limit on the iPhone 14 Pro Max | **≈ 77 MB** (footprint + `os_proc_available_memory`: 15.5 + 61 and 33.3 + 44) |
+| Greedy output (no dictionary) | "help" for a rough h-e-l-o swipe, "comper" for "computer": plausible, needs the trie beam search |
+
+**Findings**
+- It works in a keyboard extension with Full Access off: no network, no shared-container writes, loads from the extension's own bundle.
+- The cost is memory more than size: ~18 MB on top of the bare keyboard on the device (15.5 → 33.3 MB), almost all of it on the first inference (XNNPACK repacks the fp32 weights and sets up its workspace and thread pool). The measured limit on the iPhone 14 Pro Max is ~77 MB, so 44 MB is left for the dictionary, suggestions and UI: comfortable, but the trie should still be memory-mapped, and older or smaller iPhones may have a lower limit. Things to try: the fp16 export, a single-threaded XNNPACK threadpool, `-force_load` on just the backend/kernels instead of `-all_load`, and a selective-ops ExecuTorch build from source (cuts the 6.6 MB `kernels_optimized` archive down to the ~15 ops used).
+- Latency is not a concern: ~6 ms per swipe on the A16, and beam search adds well under 1 ms.
+- **Verdict:** Option A is viable on the target phone. Next: the dictionary-constrained beam search in Swift over a memory-mapped trie, then try the fp16 model and a single-threaded threadpool to trim the 18 MB.
+- Rough edges: Xcode's MCP "Run" didn't reinstall the app after the project changed, and the simulator kept the old keyboard process alive; reinstall with `simctl install` and kill the keyboard process when testing keyboard changes.
+
+### Sources
+- Models and license: huggingface.co/futo-org/futo-swipe (model card, `LICENSE.md`, `honorable_sturgeon/metadata.json`)
+- Project page: swipe.futo.tech; library: gitlab.futo.org/keyboard/swipe-library (GPL-3.0-or-later)
+- Paper: arXiv 2606.25247 (decoding recipe, latency, accuracy, SHARK2 baseline)
+- ExecuTorch iOS docs: docs.pytorch.org/executorch/stable/using-executorch-ios.html; `LICENSE` in github.com/pytorch/executorch; XNNPACK `LICENSE` in github.com/google/XNNPACK
+- Keyboard memory: Apple, "Creating a custom keyboard" → Limit memory usage (no figure given); community figures (Stack Overflow, React Native docs: 48 MB)
+- iOS port reference (GPL, read only, nothing copied): github.com/Srini-B/voiceiq-dictation PR 33
+
 ## Learning feature design (conservative)
 - Learn only words tapped from suggestions or seen N times; never learn tokens containing digits.
 - Skip learning in sensitive fields (see private mode in `requirements.md`).
@@ -46,7 +127,7 @@ Personal-use iOS swipe-to-text keyboard for an iPhone 14 Pro Max. Zero telemetry
 2. ~~Verify on device what the extension can read from the shared App Group container without Full Access.~~ Done 2026-11-09: read works, write doesn't. See the architecture section in `requirements.md`. Probe removed 2026-11-09.
 3. ~~Settings path app → keyboard.~~ Done 2026-11-09 for key repeat: `Shared/KeyboardSettings.swift` (part of `CursiveKeyboardKit`) in the App Group defaults; app writes, keyboard reads in `viewWillAppear`. Add new settings (theme, etc.) as fields there.
 4. Tap-only keyboard working on device (works in simulator 2026-11-09), with the in-keyboard settings panel skeleton.
-5. Swipe path capture → FUTO models via ExecuTorch + our own beam search.
+5. ~~Swipe path capture~~ Done 2026-11-10 (stub decoder, trail, opt-in log). Next: the ExecuTorch spike, then FUTO encoder + our own beam search (see "Swipe capture and decoder feasibility").
 6. ~~Long-press behaviour.~~ Done 2026-11-09: word delete on held backspace, character pop-ups, space-bar cursor (see `requirements.md` → Long press).
 7. Suggestions bar, spacing/punctuation/capitalization, personal dictionary, private mode, themes.
 

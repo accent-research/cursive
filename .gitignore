@@ -17,3 +17,8 @@ build/
 
 # Claude Code local settings
 .claude/settings.local.json
+
+# Swipe decoder binaries: fetched by scripts/fetch-swipe-deps.sh, never committed.
+ThirdParty/ExecuTorch/
+ThirdParty/*.version
+CursiveKeyboard/SwipeModels/

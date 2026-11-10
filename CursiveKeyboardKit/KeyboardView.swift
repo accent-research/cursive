@@ -12,14 +12,17 @@ public protocol KeyboardViewDelegate: AnyObject {
     func keyboardViewNextKeyboard(_ view: KeyboardView, from: UIView, with event: UIEvent)
     func keyboardViewDeleteWord(_ view: KeyboardView)
     func keyboardView(_ view: KeyboardView, moveCursorBy offset: Int)
+    /// A finished swipe and the decoder's candidates for it, best first (may be empty).
+    func keyboardView(_ view: KeyboardView, didSwipe path: SwipePath, candidates: [String])
 }
 
 /// Lays out the keys and does its own touch handling (instead of one UIButton per key).
-/// Owning the touch stream means taps land on the nearest key even in the gaps, and it is
-/// the hook point for capturing swipe paths later.
+/// Owning the touch stream means taps land on the nearest key even in the gaps, and lets one
+/// finger either tap or swipe.
 ///
-/// Long press, space-bar cursor, and backspace repeat live in `KeyboardView+Gestures.swift`;
-/// state they share with this file is internal rather than private for that reason.
+/// Long press, space-bar cursor, and backspace repeat live in `KeyboardView+Gestures.swift`,
+/// swipe capture in `KeyboardView+Swipe.swift`; state they share with this file is internal
+/// rather than private for that reason.
 public final class KeyboardView: UIView {
     public weak var delegate: KeyboardViewDelegate?
 
@@ -43,23 +46,17 @@ public final class KeyboardView: UIView {
     /// Room above the keys that a pop-up may cover (the suggestions bar).
     public var popupHeadroom: CGFloat = 0
 
-    struct HoldCandidate {
-        let touch: ObjectIdentifier
-        let origin: CGPoint
-    }
-
-    struct SpaceDrag {
-        let touch: ObjectIdentifier
-        var anchor: CGPoint
-        var last: CGPoint
-        var isMovingCursor = false
-    }
-
     var holdCandidate: HoldCandidate?
     var holdTimer: Timer?
     var popup: VariantPopupView?
     var popupTouch: ObjectIdentifier?
     var spaceDrag: SpaceDrag?
+
+    var swipeTracking: SwipeTracking?
+    lazy var trailView = SwipeTrailView(color: theme.swipeTrail)
+
+    /// Turns finished swipes into word candidates. A stub until the real decoder lands.
+    public var swipeDecoder: any SwipeDecoder = KeySequenceDecoder()
 
     public private(set) var currentLayer: KeyboardLayer = .letters
     public var showGlobe = true {
@@ -88,6 +85,7 @@ public final class KeyboardView: UIView {
         super.init(frame: .zero)
         backgroundColor = theme.background
         isMultipleTouchEnabled = true
+        addSubview(trailView)
         rebuild()
     }
 
@@ -111,6 +109,7 @@ public final class KeyboardView: UIView {
                 return view
             }
         }
+        bringSubviewToFront(trailView)
         refreshLabels()
         setNeedsLayout()
     }
@@ -122,6 +121,7 @@ public final class KeyboardView: UIView {
 
     override public func layoutSubviews() {
         super.layoutSubviews()
+        trailView.frame = bounds
         let hGap: CGFloat = 6
         // Tighter rows when short (landscape), so keys stay a usable height.
         let vGap: CGFloat = bounds.height < 200 ? 8 : 11
@@ -172,7 +172,7 @@ public final class KeyboardView: UIView {
     static let holdSlop: CGFloat = 10
 
     /// The key whose (gap-expanded) area contains the point, else the nearest key center.
-    private func key(at point: CGPoint) -> KeyCapView? {
+    func key(at point: CGPoint) -> KeyCapView? {
         let all = keyViews.flatMap(\.self)
         if let hit = all.first(where: { $0.frame.insetBy(dx: -3, dy: -6).contains(point) }) {
             return hit
@@ -182,17 +182,15 @@ public final class KeyboardView: UIView {
         }
     }
 
-    func distanceSquared(_ first: CGPoint, _ second: CGPoint) -> CGFloat {
-        let dx = first.x - second.x
-        let dy = first.y - second.y
-        return dx * dx + dy * dy
-    }
-
     override public func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         // Long presses only count for a finger that lands on an otherwise untouched keyboard,
         // so a pop-up never opens mid-typing or mid-swipe. Any new finger cancels a pending one.
         let keyboardWasIdle = activeTouches.isEmpty && touches.count == 1
         cancelHold()
+        // Likewise a new finger ends a would-be swipe (a swipe already under way carries on).
+        if swipeTracking?.isSwiping == false {
+            swipeTracking = nil
+        }
         for touch in touches {
             let point = touch.location(in: self)
             guard let key = key(at: point) else { continue }
@@ -217,6 +215,9 @@ public final class KeyboardView: UIView {
                 if keyboardWasIdle, KeyboardLayout.variants[char] != nil {
                     startHold(touch: id, at: point)
                 }
+                if keyboardWasIdle, currentLayer == .letters {
+                    beginSwipeTracking(touch, on: key)
+                }
             default:
                 break
             }
@@ -224,8 +225,8 @@ public final class KeyboardView: UIView {
     }
 
     override public func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
-        // Swipe path capture will go here. For now a tap tracks the key under the finger,
-        // so sliding off a key before lifting types the key you end on.
+        // A tap tracks the key under the finger, so sliding off a key before lifting types the
+        // key you end on, until the finger has gone far enough to count as a swipe.
         for touch in touches {
             let id = ObjectIdentifier(touch)
             let point = touch.location(in: self)
@@ -240,6 +241,9 @@ public final class KeyboardView: UIView {
             }
             if spaceDrag?.touch == id {
                 updateSpaceDrag(to: point)
+                continue
+            }
+            if swipeTracking?.touch == id, trackSwipe(touch, with: event) {
                 continue
             }
             if activeTouches[id]?.spec.action == .nextKeyboard, let event {
@@ -263,6 +267,14 @@ public final class KeyboardView: UIView {
             let id = ObjectIdentifier(touch)
             if holdCandidate?.touch == id {
                 cancelHold()
+            }
+            if let tracking = swipeTracking, tracking.touch == id {
+                swipeTracking = nil
+                if tracking.isSwiping {
+                    activeTouches.removeValue(forKey: id)?.isPressed = false
+                    finishSwipe(tracking, lastTouch: touch)
+                    continue
+                }
             }
             guard let key = activeTouches.removeValue(forKey: id) else { continue }
             key.isPressed = false
@@ -302,6 +314,8 @@ public final class KeyboardView: UIView {
         stopRepeat()
         cancelHold()
         dismissPopup()
+        swipeTracking = nil
+        trailView.clear()
         if spaceDrag?.isMovingCursor == true {
             setCursorMode(false)
         }

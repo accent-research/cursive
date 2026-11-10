@@ -4,8 +4,13 @@ import UIKit
 final class KeyboardViewController: UIInputViewController {
     private let theme = KeyboardTheme.darkYellow
     private lazy var keyboardView = KeyboardView(theme: theme)
-    /// Top bar: empty placeholder for the suggestions bar.
+    /// Top bar: placeholder for the suggestions bar, plus the swipe-logging toggle.
     private let topBar = UIView()
+    private let swipeLogButton = UIButton(type: .system)
+    private let swipeLog = SwipeLog()
+    /// SPIKE: FUTO encoder decoder and a readout of its cost (see `FUTOEncoderDecoder`).
+    private var futoDecoder: FUTOEncoderDecoder?
+    private let spikeLabel = UILabel()
     private var lastShiftTap: Date?
     /// What the proxy reported, and what we expect after our deletes, during word delete.
     private var wordDeleteContext: (reported: String, expected: String)?
@@ -22,6 +27,8 @@ final class KeyboardViewController: UIInputViewController {
         inputView.backgroundColor = theme.background
 
         topBar.translatesAutoresizingMaskIntoConstraints = false
+        setUpSwipeLogButton()
+        setUpFUTOSpike()
 
         keyboardView.delegate = self
         keyboardView.popupHeadroom = KeyboardView.topBarHeight
@@ -65,6 +72,102 @@ final class KeyboardViewController: UIInputViewController {
 
     override func textDidChange(_: UITextInput?) {
         updateAutoShift()
+    }
+
+    // MARK: - FUTO spike
+
+    private func setUpFUTOSpike() {
+        spikeLabel.translatesAutoresizingMaskIntoConstraints = false
+        spikeLabel.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
+        spikeLabel.textColor = theme.barText
+        spikeLabel.adjustsFontSizeToFitWidth = true
+        spikeLabel.minimumScaleFactor = 0.6
+        spikeLabel.accessibilityIdentifier = "futoSpikeLabel"
+        topBar.addSubview(spikeLabel)
+        NSLayoutConstraint.activate([
+            spikeLabel.leadingAnchor.constraint(equalTo: topBar.leadingAnchor, constant: 8),
+            spikeLabel.trailingAnchor.constraint(equalTo: swipeLogButton.leadingAnchor, constant: -4),
+            spikeLabel.centerYAnchor.constraint(equalTo: topBar.centerYAnchor),
+        ])
+
+        let before = MemoryFootprint.megabytes()
+        let start = ProcessInfo.processInfo.systemUptime
+        let path = Bundle.main.path(forResource: "honorable_sturgeon_fp32", ofType: "pte")
+        futoDecoder = path.flatMap { FUTOEncoderDecoder(encoderPath: $0) }
+        let loadMs = (ProcessInfo.processInfo.systemUptime - start) * 1000
+        let after = MemoryFootprint.megabytes()
+        if let futoDecoder {
+            keyboardView.swipeDecoder = futoDecoder
+            spikeLabel.text = String(
+                format: "FUTO load %.0f ms · %.1f→%.1f MB · avail %.0f MB",
+                loadMs, before, after, MemoryFootprint.availableMegabytes()
+            )
+        } else {
+            spikeLabel.text = "FUTO encoder not loaded (stub decoder)"
+        }
+    }
+
+    private func updateSpikeLabel(word: String?) {
+        guard let timing = futoDecoder?.lastTiming else { return }
+        spikeLabel.text = String(
+            format: "%@ · %.1f ms (nn %.1f) · %.1f MB · avail %.0f",
+            word ?? "–", timing.total, timing.inference, MemoryFootprint.megabytes(),
+            MemoryFootprint.availableMegabytes()
+        )
+    }
+
+    // MARK: - Swipe logging
+
+    /// Swipe logging is a keyboard-only setting (the keyboard can't write to the App Group),
+    /// toggled from the top bar until the in-keyboard settings panel exists. Off by default.
+    private func setUpSwipeLogButton() {
+        swipeLogButton.translatesAutoresizingMaskIntoConstraints = false
+        swipeLogButton.accessibilityIdentifier = "swipeLogToggle"
+        swipeLogButton.addAction(UIAction { [weak self] _ in
+            guard let self else { return }
+            swipeLog.isEnabled.toggle()
+            updateSwipeLogButton()
+        }, for: .touchUpInside)
+        topBar.addSubview(swipeLogButton)
+        NSLayoutConstraint.activate([
+            swipeLogButton.trailingAnchor.constraint(equalTo: topBar.trailingAnchor, constant: -6),
+            swipeLogButton.centerYAnchor.constraint(equalTo: topBar.centerYAnchor),
+            swipeLogButton.widthAnchor.constraint(equalToConstant: 40),
+            swipeLogButton.heightAnchor.constraint(equalToConstant: 40),
+        ])
+        updateSwipeLogButton()
+    }
+
+    private func updateSwipeLogButton() {
+        let isOn = swipeLog.isEnabled
+        let config = UIImage.SymbolConfiguration(pointSize: 15, weight: .regular)
+        swipeLogButton.setImage(
+            UIImage(systemName: isOn ? "record.circle.fill" : "record.circle", withConfiguration: config),
+            for: .normal
+        )
+        swipeLogButton.tintColor = isOn ? theme.swipeTrail : theme.barText.withAlphaComponent(0.35)
+        swipeLogButton.accessibilityLabel = "Log my swipes"
+        swipeLogButton.accessibilityValue = isOn ? "On" : "Off"
+    }
+
+    /// Fields where nothing may be learned or logged (private mode in `docs/requirements.md`).
+    private var isSensitiveField: Bool {
+        let proxy = textDocumentProxy
+        if proxy.isSecureTextEntry == true {
+            return true
+        }
+        switch proxy.keyboardType ?? .default {
+        case .emailAddress, .URL, .numberPad, .phonePad, .numbersAndPunctuation, .decimalPad,
+             .namePhonePad, .asciiCapableNumberPad, .webSearch:
+            return true
+        default:
+            break
+        }
+        let sensitiveTypes: Set<UITextContentType> = [
+            .oneTimeCode, .creditCardNumber, .creditCardSecurityCode, .username, .password,
+            .newPassword, .emailAddress,
+        ]
+        return proxy.textContentType.map { sensitiveTypes.contains($0) } ?? false
     }
 
     // MARK: - Text logic
@@ -162,6 +265,30 @@ extension KeyboardViewController: KeyboardViewDelegate {
             return
         case .nextKeyboard:
             return
+        }
+        updateAutoShift()
+    }
+
+    func keyboardView(_ view: KeyboardView, didSwipe path: SwipePath, candidates: [String]) {
+        wordDeleteContext = nil
+        if swipeLog.isEnabled, !isSensitiveField {
+            swipeLog.append(SwipeLog.Entry(date: Date(), path: path, candidates: candidates))
+        }
+        updateSpikeLabel(word: candidates.first)
+        guard var word = candidates.first, !word.isEmpty else { return }
+        switch view.shiftState {
+        case .off: break
+        case .once: word = word.prefix(1).uppercased() + word.dropFirst()
+        case .locked: word = word.uppercased()
+        }
+        let proxy = textDocumentProxy
+        // Swiped words are separated automatically, like other swipe keyboards.
+        if let previous = proxy.documentContextBeforeInput?.last, previous.isLetter || previous.isNumber {
+            proxy.insertText(" ")
+        }
+        proxy.insertText(word)
+        if view.shiftState == .once {
+            view.shiftState = .off
         }
         updateAutoShift()
     }

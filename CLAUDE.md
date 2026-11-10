@@ -11,7 +11,7 @@ Read these before planning work:
 ## Hard rules
 - The keyboard extension's `RequestsOpenAccess` stays `NO`. Never turn it on to make a feature work. If a feature seems to need Full Access, stop and ask.
 - No networking code anywhere: no analytics, crash reporting, or third-party SDKs that phone home, in the extension or the container app. SwiftLint enforces this with `no_networking_*` error rules in `.swiftlint.yml`, run on every Xcode build by a script phase on `CursiveKeyboardKit`; never disable or weaken them.
-- Dictionaries and models ship inside the app bundle or are imported from Files. Nothing is downloaded at runtime.
+- Dictionaries and models ship inside the app bundle or are imported from Files. Nothing is downloaded at runtime. Third-party binaries too large for git (ExecuTorch frameworks, FUTO model) are fetched at development time by `scripts/fetch-swipe-deps.sh`, pinned by version and SHA-256; add any new one there, never as an app-side download.
 - Check the license before adding any dependency, model, word list, font, or other asset. Prefer MIT/BSD/Apache/OFL. Ask before adding GPL or CC BY-SA material. Record every third-party item in `LICENSES.md` (with its license text in the repo if it's committed), and note the decision in `docs/decisions.md`.
 - Never learn words from fields flagged as sensitive (see private mode in `docs/requirements.md`).
 - Keep private network details out of the repo: no private hostnames or network info.
