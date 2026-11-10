@@ -1,0 +1,310 @@
+import UIKit
+
+public enum ShiftState {
+    case off
+    case once
+    case locked
+}
+
+@MainActor
+public protocol KeyboardViewDelegate: AnyObject {
+    func keyboardView(_ view: KeyboardView, didTrigger action: KeyAction)
+    func keyboardViewNextKeyboard(_ view: KeyboardView, from: UIView, with event: UIEvent)
+    func keyboardViewDeleteWord(_ view: KeyboardView)
+    func keyboardView(_ view: KeyboardView, moveCursorBy offset: Int)
+}
+
+/// Lays out the keys and does its own touch handling (instead of one UIButton per key).
+/// Owning the touch stream means taps land on the nearest key even in the gaps, and it is
+/// the hook point for capturing swipe paths later.
+///
+/// Long press, space-bar cursor, and backspace repeat live in `KeyboardView+Gestures.swift`;
+/// state they share with this file is internal rather than private for that reason.
+public final class KeyboardView: UIView {
+    public weak var delegate: KeyboardViewDelegate?
+
+    let theme: KeyboardTheme
+    var keyViews: [[KeyCapView]] = []
+    var activeTouches: [ObjectIdentifier: KeyCapView] = [:]
+    var repeatTimer: Timer?
+
+    var repeatStart: TimeInterval = 0
+    var repeatNextTick: TimeInterval = 0
+
+    /// Settings from the container app (see `KeyboardSettings`), read on `viewWillAppear`.
+    public var settings = KeyboardSettings.defaults {
+        didSet {
+            backspaceRepeat = BackspaceRepeat(settings: settings)
+        }
+    }
+
+    private(set) var backspaceRepeat = BackspaceRepeat(settings: .defaults)
+
+    /// Room above the keys that a pop-up may cover (the suggestions bar).
+    public var popupHeadroom: CGFloat = 0
+
+    struct HoldCandidate {
+        let touch: ObjectIdentifier
+        let origin: CGPoint
+    }
+
+    struct SpaceDrag {
+        let touch: ObjectIdentifier
+        var anchor: CGPoint
+        var last: CGPoint
+        var isMovingCursor = false
+    }
+
+    var holdCandidate: HoldCandidate?
+    var holdTimer: Timer?
+    var popup: VariantPopupView?
+    var popupTouch: ObjectIdentifier?
+    var spaceDrag: SpaceDrag?
+
+    public private(set) var currentLayer: KeyboardLayer = .letters
+    public var showGlobe = true {
+        didSet {
+            if showGlobe != oldValue {
+                rebuild()
+            }
+        }
+    }
+
+    public var shiftState: ShiftState = .once {
+        didSet { refreshLabels() }
+    }
+
+    /// Height of the bar above the keys (suggestions; pop-ups may cover it).
+    public static let topBarHeight: CGFloat = 40
+
+    /// The whole keyboard's height, top bar included. Landscape is shorter, like the
+    /// system keyboard.
+    public static func preferredHeight(isLandscape: Bool) -> CGFloat {
+        isLandscape ? 200 : 270
+    }
+
+    public init(theme: KeyboardTheme) {
+        self.theme = theme
+        super.init(frame: .zero)
+        backgroundColor = theme.background
+        isMultipleTouchEnabled = true
+        rebuild()
+    }
+
+    @available(*, unavailable)
+    public required init?(coder _: NSCoder) {
+        fatalError("init(coder:) is not supported")
+    }
+
+    public func setLayer(_ newLayer: KeyboardLayer) {
+        guard newLayer != currentLayer else { return }
+        currentLayer = newLayer
+        rebuild()
+    }
+
+    private func rebuild() {
+        keyViews.flatMap(\.self).forEach { $0.removeFromSuperview() }
+        keyViews = KeyboardLayout.rows(for: currentLayer, showGlobe: showGlobe).map { row in
+            row.map { spec in
+                let view = KeyCapView(spec: spec, theme: theme)
+                addSubview(view)
+                return view
+            }
+        }
+        refreshLabels()
+        setNeedsLayout()
+    }
+
+    private func refreshLabels() {
+        let effectiveShift = currentLayer == .letters ? shiftState : .off
+        keyViews.flatMap(\.self).forEach { $0.configure(shift: effectiveShift) }
+    }
+
+    override public func layoutSubviews() {
+        super.layoutSubviews()
+        let hGap: CGFloat = 6
+        // Tighter rows when short (landscape), so keys stay a usable height.
+        let vGap: CGFloat = bounds.height < 200 ? 8 : 11
+        let sideInset: CGFloat = 3
+        let rowCount = CGFloat(keyViews.count)
+        guard rowCount > 0 else { return }
+        let rowHeight = (bounds.height - vGap * rowCount) / rowCount
+        // Unit width is set by the widest row (the 10-key top row).
+        let maxUnits = keyViews.map { $0.reduce(0) { $0 + $1.spec.width } }.max() ?? 10
+        let maxCount = CGFloat(keyViews.map(\.count).max() ?? 10)
+        let unit = (bounds.width - 2 * sideInset - hGap * (maxCount - 1)) / maxUnits
+
+        // Rows with flexible keys span the same width as the letters layer's shift row, so
+        // their end keys line up with shift and backspace.
+        let shiftRow = KeyboardLayout.rows(for: .letters, showGlobe: false)[2]
+        let shiftRowWidth = shiftRow.reduce(0) { $0 + $1.width } * unit
+            + hGap * CGFloat(shiftRow.count - 1)
+
+        for (rowIndex, row) in keyViews.enumerated() {
+            let gaps = hGap * CGFloat(row.count - 1)
+            let fixedUnits = row.filter { !$0.spec.isFlexible }.reduce(0) { $0 + $1.spec.width }
+            let flexibleCount = CGFloat(row.count(where: \.spec.isFlexible))
+            var flexibleWidth: CGFloat = 0
+            var rowWidth = fixedUnits * unit + gaps
+            var stretch: CGFloat = 1
+            if flexibleCount > 0 {
+                flexibleWidth = max(unit, (shiftRowWidth - fixedUnits * unit - gaps) / flexibleCount)
+                rowWidth += flexibleWidth * flexibleCount
+            } else if rowIndex == keyViews.count - 1 {
+                // The bottom row always spans the full width.
+                let target = bounds.width - 2 * sideInset
+                stretch = (target - gaps) / (fixedUnits * unit)
+                rowWidth = target
+            }
+            var x = (bounds.width - rowWidth) / 2
+            let y = vGap / 2 + CGFloat(rowIndex) * (rowHeight + vGap)
+            for key in row {
+                let width = key.spec.isFlexible ? flexibleWidth : key.spec.width * unit * stretch
+                key.frame = CGRect(x: x, y: y, width: width, height: rowHeight)
+                x += width + hGap
+            }
+        }
+    }
+
+    // MARK: - Touch handling
+
+    /// How far a finger may drift and still count as holding still.
+    static let holdSlop: CGFloat = 10
+
+    /// The key whose (gap-expanded) area contains the point, else the nearest key center.
+    private func key(at point: CGPoint) -> KeyCapView? {
+        let all = keyViews.flatMap(\.self)
+        if let hit = all.first(where: { $0.frame.insetBy(dx: -3, dy: -6).contains(point) }) {
+            return hit
+        }
+        return all.min { lhs, rhs in
+            distanceSquared(lhs.center, point) < distanceSquared(rhs.center, point)
+        }
+    }
+
+    func distanceSquared(_ first: CGPoint, _ second: CGPoint) -> CGFloat {
+        let dx = first.x - second.x
+        let dy = first.y - second.y
+        return dx * dx + dy * dy
+    }
+
+    override public func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        // Long presses only count for a finger that lands on an otherwise untouched keyboard,
+        // so a pop-up never opens mid-typing or mid-swipe. Any new finger cancels a pending one.
+        let keyboardWasIdle = activeTouches.isEmpty && touches.count == 1
+        cancelHold()
+        for touch in touches {
+            let point = touch.location(in: self)
+            guard let key = key(at: point) else { continue }
+            let id = ObjectIdentifier(touch)
+            activeTouches[id] = key
+            key.isPressed = true
+            UIDevice.current.playInputClick()
+            switch key.spec.action {
+            case .backspace:
+                delegate?.keyboardView(self, didTrigger: .backspace)
+                startRepeat()
+            case .nextKeyboard:
+                if let event {
+                    delegate?.keyboardViewNextKeyboard(self, from: self, with: event)
+                }
+            case .space:
+                spaceDrag = SpaceDrag(touch: id, anchor: point, last: point)
+                if keyboardWasIdle {
+                    startHold(touch: id, at: point)
+                }
+            case let .character(char):
+                if keyboardWasIdle, KeyboardLayout.variants[char] != nil {
+                    startHold(touch: id, at: point)
+                }
+            default:
+                break
+            }
+        }
+    }
+
+    override public func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent?) {
+        // Swipe path capture will go here. For now a tap tracks the key under the finger,
+        // so sliding off a key before lifting types the key you end on.
+        for touch in touches {
+            let id = ObjectIdentifier(touch)
+            let point = touch.location(in: self)
+            if let hold = holdCandidate, hold.touch == id,
+               distanceSquared(point, hold.origin) > Self.holdSlop * Self.holdSlop
+            {
+                cancelHold()
+            }
+            if popupTouch == id, let popup {
+                popup.select(atX: convert(point, to: popup).x)
+                continue
+            }
+            if spaceDrag?.touch == id {
+                updateSpaceDrag(to: point)
+                continue
+            }
+            if activeTouches[id]?.spec.action == .nextKeyboard, let event {
+                delegate?.keyboardViewNextKeyboard(self, from: self, with: event)
+                continue
+            }
+            guard let current = activeTouches[id], current.spec.action != .backspace,
+                  current.spec.action != .nextKeyboard,
+                  let key = key(at: point), key !== current else { continue }
+            if holdCandidate?.touch == id {
+                cancelHold()
+            }
+            current.isPressed = false
+            key.isPressed = true
+            activeTouches[id] = key
+        }
+    }
+
+    override public func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
+        for touch in touches {
+            let id = ObjectIdentifier(touch)
+            if holdCandidate?.touch == id {
+                cancelHold()
+            }
+            guard let key = activeTouches.removeValue(forKey: id) else { continue }
+            key.isPressed = false
+            if popupTouch == id {
+                let variant = popup?.selectedVariant
+                dismissPopup()
+                if let variant {
+                    delegate?.keyboardView(self, didTrigger: .character(variant))
+                }
+                continue
+            }
+            if let drag = spaceDrag, drag.touch == id {
+                spaceDrag = nil
+                if drag.isMovingCursor {
+                    setCursorMode(false)
+                    continue
+                }
+            }
+            switch key.spec.action {
+            case .backspace:
+                stopRepeat()
+            case .nextKeyboard:
+                // The system input-mode list wants every touch phase (tap switches, hold shows the list).
+                if let event {
+                    delegate?.keyboardViewNextKeyboard(self, from: self, with: event)
+                }
+            default:
+                delegate?.keyboardView(self, didTrigger: key.spec.action)
+            }
+        }
+    }
+
+    override public func touchesCancelled(_ touches: Set<UITouch>, with _: UIEvent?) {
+        for touch in touches {
+            activeTouches.removeValue(forKey: ObjectIdentifier(touch))?.isPressed = false
+        }
+        stopRepeat()
+        cancelHold()
+        dismissPopup()
+        if spaceDrag?.isMovingCursor == true {
+            setCursorMode(false)
+        }
+        spaceDrag = nil
+    }
+}

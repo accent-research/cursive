@@ -1,7 +1,7 @@
 import Foundation
 
 /// What a key does when tapped.
-enum KeyAction: Equatable {
+public enum KeyAction: Equatable, Sendable {
     case character(String)
     case shift
     case backspace
@@ -11,7 +11,7 @@ enum KeyAction: Equatable {
     case nextKeyboard
 }
 
-enum KeyboardLayer: Equatable {
+public enum KeyboardLayer: Equatable, Sendable {
     case letters
     case numbers
     case symbols
@@ -21,20 +21,51 @@ struct KeySpec: Equatable {
     let action: KeyAction
     /// Width relative to a standard letter key (1.0).
     let width: CGFloat
+    /// Flexible keys share whatever width their row needs to line up with the letters
+    /// layer's shift row (see `KeyboardView.layoutSubviews`); `width` is then ignored.
+    let isFlexible: Bool
 
-    init(_ action: KeyAction, width: CGFloat = 1) {
+    init(_ action: KeyAction, width: CGFloat = 1, isFlexible: Bool = false) {
         self.action = action
         self.width = width
+        self.isFlexible = isFlexible
     }
 
-    static func chars(_ string: String) -> [KeySpec] {
-        string.map { KeySpec(.character(String($0))) }
+    static func chars(_ string: String, flexible: Bool = false) -> [KeySpec] {
+        string.map { KeySpec(.character(String($0)), isFlexible: flexible) }
     }
 }
 
 /// Pure description of the key rows for each layer. Geometry lives in `KeyboardView`;
 /// keeping layout data separate makes key centers easy to reuse for swipe decoding later.
 enum KeyboardLayout {
+    /// Long-press pop-up characters, keyed by the base character (lowercase for letters;
+    /// shift is applied when shown and inserted).
+    static let variants: [String: [String]] = [
+        "a": ["à", "á", "â", "ä", "æ", "ã", "å", "ā"],
+        "c": ["ç", "ć", "č"],
+        "e": ["è", "é", "ê", "ë", "ē", "ė", "ę"],
+        "i": ["î", "ï", "í", "ī", "į", "ì"],
+        "l": ["ł"],
+        "n": ["ñ", "ń"],
+        "o": ["ô", "ö", "ò", "ó", "œ", "ø", "ō", "õ"],
+        "s": ["ß", "ś", "š"],
+        "u": ["û", "ü", "ù", "ú", "ū"],
+        "y": ["ÿ"],
+        "z": ["ž", "ź", "ż"],
+        "0": ["°"],
+        "-": ["–", "—", "•"],
+        "/": ["\\"],
+        "$": ["€", "£", "¥", "¢", "₩"],
+        "&": ["§"],
+        "\"": ["“", "”", "„", "«", "»"],
+        "'": ["’", "‘", "`"],
+        ".": ["…"],
+        "?": ["¿"],
+        "!": ["¡"],
+        "%": ["‰"],
+    ]
+
     static func rows(for layer: KeyboardLayer, showGlobe: Bool) -> [[KeySpec]] {
         var bottom: [KeySpec] = []
         switch layer {
@@ -61,7 +92,9 @@ enum KeyboardLayout {
             return [
                 KeySpec.chars("1234567890"),
                 KeySpec.chars("-/:;()$&@\""),
-                [KeySpec(.switchLayer(.symbols), width: 1.4)] + KeySpec.chars(".,?!'")
+                // Like the system keyboard: #+= and backspace line up with shift and
+                // backspace on the letters layer; the five punctuation keys widen to fill.
+                [KeySpec(.switchLayer(.symbols), width: 1.4)] + KeySpec.chars(".,?!'", flexible: true)
                     + [KeySpec(.backspace, width: 1.4)],
                 bottom,
             ]
@@ -69,7 +102,7 @@ enum KeyboardLayout {
             return [
                 KeySpec.chars("[]{}#%^*+="),
                 KeySpec.chars("_\\|~<>€£¥•"),
-                [KeySpec(.switchLayer(.numbers), width: 1.4)] + KeySpec.chars(".,?!'")
+                [KeySpec(.switchLayer(.numbers), width: 1.4)] + KeySpec.chars(".,?!'", flexible: true)
                     + [KeySpec(.backspace, width: 1.4)],
                 bottom,
             ]

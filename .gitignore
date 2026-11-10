@@ -17,6 +17,3 @@ build/
 
 # Claude Code local settings
 .claude/settings.local.json
-
-# Personal signing settings (Team ID)
-Config/Signing.local.xcconfig

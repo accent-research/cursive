@@ -31,3 +31,24 @@ identifier_name:
 
 cyclomatic_complexity:
   ignores_case_statements: true
+
+# No networking anywhere (hard rule in CLAUDE.md). These are errors, so `swiftlint`
+# exits non-zero if any networking API or URL literal appears in Swift code.
+custom_rules:
+  no_networking_imports:
+    name: "No networking frameworks"
+    regex: '^\s*(@testable\s+)?import\s+(Network|WebKit|SafariServices|CloudKit|MultipeerConnectivity|CFNetwork|NetworkExtension|AuthenticationServices)\b'
+    message: "Cursive has no networking code: don't import networking frameworks (see CLAUDE.md)."
+    severity: error
+  no_networking_apis:
+    name: "No networking APIs"
+    regex: '\b(URLSession\w*|NSURLConnection|NWConnection|NWListener|NWBrowser|NWPathMonitor|NWEndpoint|CFStreamCreatePairWith\w*|CFSocket\w*|WKWebView|SFSafariViewController|ASWebAuthenticationSession|CKContainer|MCSession|getaddrinfo)\b'
+    match_kinds: [identifier, typeidentifier]
+    message: "Cursive has no networking code: this API talks to the network (see CLAUDE.md)."
+    severity: error
+  no_url_literals:
+    name: "No web URL literals"
+    regex: '(https?|wss?|ftp)://'
+    match_kinds: [string]
+    message: "Cursive has no networking code: no web URLs in code (see CLAUDE.md)."
+    severity: error

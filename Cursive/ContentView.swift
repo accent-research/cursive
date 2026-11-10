@@ -1,44 +1,10 @@
+import CursiveKeyboardKit
 import SwiftUI
 
-/// Writes a marker into the shared App Group so the keyboard's probe can try to read it.
-/// Temporary: remove with `AppGroupProbe` once the result is recorded in `docs/decisions.md`.
-enum AppGroupMarker {
-    static let groupID = "group.net.willis936.cursive"
-
-    static func write() -> String {
-        let stamp = Date.now.formatted(date: .omitted, time: .standard)
-        var lines: [String] = []
-
-        if let defaults = UserDefaults(suiteName: groupID) {
-            defaults.set("app@\(stamp)", forKey: "probe.writtenByApp")
-            lines.append("Shared defaults: wrote app@\(stamp)")
-        } else {
-            lines.append("Shared defaults: unavailable")
-        }
-
-        if let url = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: groupID) {
-            do {
-                try Data("app@\(stamp)".utf8).write(to: url.appending(path: "probe-from-app.txt"))
-                lines.append("Shared file: wrote app@\(stamp)")
-            } catch {
-                lines.append("Shared file: \(error.localizedDescription)")
-            }
-            let fromKeyboard = url.appending(path: "probe-from-keyboard.txt")
-            if let text = try? String(contentsOf: fromKeyboard, encoding: .utf8) {
-                lines.append("Keyboard wrote: \"\(text)\"")
-            } else {
-                lines.append("Keyboard wrote: nothing")
-            }
-        } else {
-            lines.append("Shared container: unavailable (check App Group / signing)")
-        }
-        return lines.joined(separator: "\n")
-    }
-}
-
 struct ContentView: View {
-    @State private var probeStatus = ""
-    @State private var testText = ""
+    @State private var settings = KeyboardSettings.load()
+    @State private var testText = UITestHook.initialText ?? ""
+    @FocusState private var isTestFieldFocused: Bool
 
     var body: some View {
         NavigationStack {
@@ -52,24 +18,160 @@ struct ContentView: View {
                 Section("Try it") {
                     TextField("Type here", text: $testText, axis: .vertical)
                         .lineLimit(3 ... 6)
+                        .accessibilityIdentifier("tryItField")
+                        .focused($isTestFieldFocused)
                 }
 
-                Section("App Group probe") {
-                    Text(probeStatus.isEmpty ? "Not run yet" : probeStatus)
-                        .font(.footnote.monospaced())
-                    Button("Write marker again") {
-                        probeStatus = AppGroupMarker.write()
+                Section {
+                    SettingSlider(
+                        title: "Delay before repeat", value: $settings.keyRepeatDelay,
+                        spec: KeyboardSettings.keyRepeatDelaySpec, step: 0.05, unit: .seconds
+                    )
+                    SettingSlider(
+                        title: "Repeat rate", value: $settings.keyRepeatRate,
+                        spec: KeyboardSettings.keyRepeatRateSpec, step: 1, unit: .perSecond("letters")
+                    )
+                } header: {
+                    Text("Key repeat")
+                } footer: {
+                    Text("Holding backspace repeats it.")
+                }
+
+                Section {
+                    Toggle("Delete whole words", isOn: $settings.wordDeleteEnabled)
+                    Group {
+                        SettingSlider(
+                            title: "Switch to words after", value: $settings.wordDeleteDelay,
+                            spec: KeyboardSettings.wordDeleteDelaySpec, step: 0.05, unit: .seconds
+                        )
+                        SettingSlider(
+                            title: "Starting rate", value: $settings.wordDeleteStartRate,
+                            spec: KeyboardSettings.wordDeleteStartRateSpec, step: 1, unit: .perSecond("words")
+                        )
+                        SettingSlider(
+                            title: "Acceleration", value: $settings.wordDeleteAcceleration,
+                            spec: KeyboardSettings.wordDeleteAccelerationSpec, step: 1, unit: .perSecondSquared
+                        )
+                        SettingSlider(
+                            title: "Top rate", value: $settings.wordDeleteMaxRate,
+                            spec: KeyboardSettings.wordDeleteMaxRateSpec, step: 1, unit: .perSecond("words")
+                        )
                     }
-                    Text("Open the keyboard after this runs. Its top bar shows what it could read and write.")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
+                    .disabled(!settings.wordDeleteEnabled)
+                } header: {
+                    Text("Word delete")
+                } footer: {
+                    Text(
+                        "After letters have repeated for a while, backspace deletes whole words, "
+                            + "speeding up from the starting rate to the top rate. "
+                            + "A top rate below the starting rate is ignored."
+                    )
+                }
+
+                Section {
+                    SettingSlider(
+                        title: "Hold time", value: $settings.longPressDelay,
+                        spec: KeyboardSettings.longPressDelaySpec, step: 0.05, unit: .seconds
+                    )
+                    SettingSlider(
+                        title: "Space-bar cursor speed", value: $settings.spaceCursorSpeed,
+                        spec: KeyboardSettings.spaceCursorSpeedSpec, step: 0.05, unit: .multiplier
+                    )
+                } header: {
+                    Text("Long press")
+                } footer: {
+                    Text(
+                        "Holding a key opens its pop-up after the hold time. Dragging the space bar, "
+                            + "or holding it, moves the cursor left and right."
+                    )
+                }
+
+                Section {
+                    Button("Reset to defaults") {
+                        settings = .defaults
+                    }
+                    .disabled(settings == .defaults)
+                } footer: {
+                    Text(
+                        "Changes apply the next time the keyboard opens. The key click follows "
+                            + "Settings → Sounds & Haptics → Keyboard Feedback → Sound."
+                    )
                 }
             }
             .navigationTitle("Cursive")
         }
         .onAppear {
-            probeStatus = AppGroupMarker.write()
+            // UI tests start with the cursor at the end of their preset text.
+            if UITestHook.isActive {
+                isTestFieldFocused = true
+            }
         }
+        .onChange(of: settings) { _, newValue in
+            newValue.save()
+        }
+    }
+}
+
+/// A labeled slider for one numeric setting, showing its current value.
+struct SettingSlider: View {
+    enum Unit {
+        case seconds
+        case perSecond(String)
+        case perSecondSquared
+        case multiplier
+    }
+
+    let title: String
+    @Binding var value: Double
+    let spec: NumericSettingSpec
+    let step: Double
+    let unit: Unit
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            LabeledContent(title) {
+                Text(formatted)
+                    .monospacedDigit()
+            }
+            Slider(value: $value, in: spec.range, step: step)
+        }
+    }
+
+    private var formatted: String {
+        switch unit {
+        case .seconds:
+            "\(value.formatted(.number.precision(.fractionLength(2)))) s"
+        case let .perSecond(noun):
+            "\(Int(value.rounded())) \(noun)/s"
+        case .perSecondSquared:
+            "+\(Int(value.rounded())) words/s each second"
+        case .multiplier:
+            "\(value.formatted(.number.precision(.fractionLength(2))))×"
+        }
+    }
+}
+
+/// Lets UI tests set keyboard settings and the test text through launch arguments.
+/// Debug builds only. Pass `-CursiveUITest YES`, any settings keys (for example
+/// `-keyRepeatRate 40`), and optionally `-CursiveUITestText "…"`.
+enum UITestHook {
+    static var isActive: Bool {
+        #if DEBUG
+            UserDefaults.standard.bool(forKey: "CursiveUITest")
+        #else
+            false
+        #endif
+    }
+
+    static var initialText: String? {
+        isActive ? UserDefaults.standard.string(forKey: "CursiveUITestText") : nil
+    }
+
+    /// Applies settings from the launch arguments (unset keys get defaults) and saves them
+    /// to the App Group so the keyboard sees them.
+    static func applySettings() {
+        guard isActive else { return }
+        KeyboardSettings.load(from: .standard).save()
     }
 }
 

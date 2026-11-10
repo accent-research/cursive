@@ -1,0 +1,81 @@
+import UIKit
+
+/// The long-press pop-up: a row of alternative characters. The finger's x position picks one.
+/// It does no touch handling of its own; `KeyboardView` drives it.
+final class VariantPopupView: UIView {
+    let variants: [String]
+    private let cellWidth: CGFloat
+    private let padding: CGFloat = 4
+    private let theme: KeyboardTheme
+    private var labels: [UILabel] = []
+
+    private(set) var selectedIndex = 0 {
+        didSet { updateSelection() }
+    }
+
+    var selectedVariant: String {
+        variants[selectedIndex]
+    }
+
+    init(variants: [String], shifted: Bool, cellSize: CGSize, theme: KeyboardTheme) {
+        self.variants = variants
+        cellWidth = cellSize.width
+        self.theme = theme
+        super.init(frame: CGRect(
+            x: 0, y: 0,
+            width: CGFloat(variants.count) * cellSize.width + 2 * padding,
+            height: cellSize.height + 2 * padding
+        ))
+        isUserInteractionEnabled = false
+        backgroundColor = theme.keyFill
+        layer.cornerRadius = 8
+        layer.cornerCurve = .continuous
+        layer.borderWidth = 1
+        layer.borderColor = theme.keyText.withAlphaComponent(0.35).cgColor
+        layer.shadowColor = UIColor.black.cgColor
+        layer.shadowOpacity = 0.5
+        layer.shadowRadius = 6
+        layer.shadowOffset = CGSize(width: 0, height: 2)
+
+        for (index, variant) in variants.enumerated() {
+            let label = UILabel()
+            label.text = shifted ? variant.uppercased() : variant
+            label.font = .systemFont(ofSize: 23)
+            label.textAlignment = .center
+            label.adjustsFontSizeToFitWidth = true
+            label.minimumScaleFactor = 0.5
+            label.layer.cornerRadius = 6
+            label.layer.cornerCurve = .continuous
+            label.clipsToBounds = true
+            label.frame = CGRect(
+                x: padding + CGFloat(index) * cellWidth, y: padding,
+                width: cellWidth, height: cellSize.height
+            )
+            addSubview(label)
+            labels.append(label)
+        }
+        updateSelection()
+    }
+
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
+        fatalError("init(coder:) is not supported")
+    }
+
+    /// Selects the cell under `x` (in this view's coordinates), clamped to the ends.
+    func select(atX x: CGFloat) {
+        let index = Int(((x - padding) / cellWidth).rounded(.down))
+        let clamped = min(max(index, 0), variants.count - 1)
+        if clamped != selectedIndex {
+            selectedIndex = clamped
+        }
+    }
+
+    private func updateSelection() {
+        for (index, label) in labels.enumerated() {
+            let isSelected = index == selectedIndex
+            label.backgroundColor = isSelected ? theme.keyText : .clear
+            label.textColor = isSelected ? theme.background : theme.keyText
+        }
+    }
+}

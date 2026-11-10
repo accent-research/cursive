@@ -10,11 +10,12 @@ Read these before planning work:
 
 ## Hard rules
 - The keyboard extension's `RequestsOpenAccess` stays `NO`. Never turn it on to make a feature work. If a feature seems to need Full Access, stop and ask.
-- No networking code anywhere: no analytics, crash reporting, or third-party SDKs that phone home, in the extension or the container app.
+- No networking code anywhere: no analytics, crash reporting, or third-party SDKs that phone home, in the extension or the container app. SwiftLint enforces this with `no_networking_*` error rules in `.swiftlint.yml`, run on every Xcode build by a script phase on `CursiveKeyboardKit`; never disable or weaken them.
 - Dictionaries and models ship inside the app bundle or are imported from Files. Nothing is downloaded at runtime.
 - Check the license before adding any dependency, model, word list, font, or other asset. Prefer MIT/BSD/Apache/OFL. Ask before adding GPL or CC BY-SA material. Record every third-party item in `LICENSES.md` (with its license text in the repo if it's committed), and note the decision in `docs/decisions.md`.
 - Never learn words from fields flagged as sensitive (see private mode in `docs/requirements.md`).
-- Keep personal and private details out of the repo: no Team ID (it lives in the gitignored `Config/Signing.local.xcconfig`), no private hostnames or network info. Never add `DEVELOPMENT_TEAM` to `project.xcproj`. Xcode re-adds it when signing settings are touched; a local pre-commit hook (`.git/hooks/pre-commit`, not versioned) blocks commits that add it, the Team ID, or private-network hostnames. If it fires, remove the line rather than bypassing.
+- Keep private network details out of the repo: no private hostnames or network info.
+- The Team ID is committed: it's `DEVELOPMENT_TEAM` in `project.xcproj`, where Xcode puts it. Don't try to hide it.
 
 ## Working conventions
 - Target the current release of iOS, not betas.

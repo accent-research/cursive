@@ -43,15 +43,21 @@ Personal-use iOS swipe-to-text keyboard for an iPhone 14 Pro Max. Zero telemetry
 
 ## Next steps
 1. ~~Xcode project: container app + Custom Keyboard Extension target, `RequestsOpenAccess = NO`.~~ Done 2026-11-09 (`Cursive.xcodeproj` at the repo root).
-2. ~~Verify on device what the extension can read from the shared App Group container without Full Access.~~ Done 2026-11-09: read works, write doesn't. See the architecture section in `requirements.md`. Remove the temporary `AppGroupProbe` once settings sync is built.
-3. Tap-only keyboard working on device (works in simulator 2026-11-09), with the in-keyboard settings panel skeleton.
-4. Swipe path capture → FUTO models via ExecuTorch + our own beam search.
-5. Suggestions bar, spacing/punctuation/capitalization, personal dictionary, private mode, themes.
+2. ~~Verify on device what the extension can read from the shared App Group container without Full Access.~~ Done 2026-11-09: read works, write doesn't. See the architecture section in `requirements.md`. Probe removed 2026-11-09.
+3. ~~Settings path app → keyboard.~~ Done 2026-11-09 for key repeat: `Shared/KeyboardSettings.swift` (part of `CursiveKeyboardKit`) in the App Group defaults; app writes, keyboard reads in `viewWillAppear`. Add new settings (theme, etc.) as fields there.
+4. Tap-only keyboard working on device (works in simulator 2026-11-09), with the in-keyboard settings panel skeleton.
+5. Swipe path capture → FUTO models via ExecuTorch + our own beam search.
+6. ~~Long-press behaviour.~~ Done 2026-11-09: word delete on held backspace, character pop-ups, space-bar cursor (see `requirements.md` → Long press).
+7. Suggestions bar, spacing/punctuation/capitalization, personal dictionary, private mode, themes.
 
 ## Tooling
 Claude Code on the Mac with Xcode's MCP bridge:
 Configured in the repo's `.mcp.json` (Claude Code asks you to approve it on first run). Enable external agents in Xcode → Settings → Intelligence first.
 
-Signing: copy `Config/Signing.local.xcconfig.example` to `Config/Signing.local.xcconfig` (gitignored) and set your Team ID there. Simulator builds work without it.
+Signing: the Team ID is `DEVELOPMENT_TEAM` in the project file, set the normal way (Xcode's Signing & Capabilities tab).
+
+Code layout: `CursiveKeyboardKit` is an extension-safe framework (embedded in the app, linked by the keyboard) holding the keyboard's views, layout, touch handling, settings and timing (`CursiveKeyboardKit/` plus `Shared/`). The keyboard target keeps only `KeyboardViewController` (text-proxy logic) and `KeyboardInputView`. `Shared/` is also compiled straight into `CursiveUITests`. Public API is marked `public`; tests use `@testable import CursiveKeyboardKit`.
+
+Tests: the **Cursive** scheme's test action runs only `CursiveTests` (seconds); the slow UI tests have their own **CursiveUITests** scheme (several minutes). Builds and device installs never run tests. Run the UI tests after touching touch handling, repeat timing or key geometry, and quit any copy of the app you launched by hand first (otherwise the first test fails to terminate it). `CursiveTests` (Swift Testing, hosted in the app) checks every setting at its extremes, storage round trips, the backspace timing math, and the keyboard's geometry (`KeyboardLayoutTests`: real `KeyboardView` laid out at 375/430 pt portrait and 812/932 pt landscape; keys in bounds and not overlapping, 123/#+= third row lined up with shift, key heights, pop-ups inside the headroom). `CursiveUITests` (XCTest) drives the real keyboard in the **iPhone 14 Pro Max** simulator and measures repeat rates, word delete, hold time and cursor speed against what the settings ask for; key positions are hard-coded for that screen, Cursive must be the selected keyboard, and the software keyboard must be showing. The app's debug-only `UITestHook` takes settings and text from launch arguments (`-CursiveUITest YES -keyRepeatRate 40 …`). Check the run destination before running UI tests: adding targets reset it to another simulator once. Measurements are logged as "Measured: …" activities and `CURSIVE-MEASURE` console lines.
 
 Formatting/linting: `swiftformat .`, `swiftlint`; pipe builds through `xcbeautify`. Install with `brew bundle` (see `Brewfile`). Consider `brew analytics off` (Homebrew sends anonymous install analytics by default).

@@ -1,0 +1,127 @@
+@testable import CursiveKeyboardKit
+import Foundation
+import Testing
+
+/// Every numeric setting at, beyond and between its extremes, plus storage round trips.
+@MainActor
+struct KeyboardSettingsTests {
+    /// A throwaway defaults suite, so tests never touch the real App Group.
+    private func makeStore() throws -> UserDefaults {
+        let name = "CursiveTests.\(UUID().uuidString)"
+        let store = try #require(UserDefaults(suiteName: name))
+        store.removePersistentDomain(forName: name)
+        return store
+    }
+
+    @Test func defaultsMatchRequirements() {
+        let settings = KeyboardSettings.defaults
+        #expect(settings.keyRepeatDelay == 0.2)
+        #expect(settings.keyRepeatRate == 25)
+        #expect(settings.wordDeleteEnabled)
+        #expect(settings.wordDeleteDelay == 1.0)
+        #expect(settings.wordDeleteStartRate == 5)
+        #expect(settings.wordDeleteAcceleration == 5)
+        #expect(settings.wordDeleteMaxRate == 15)
+        #expect(settings.longPressDelay == 0.3)
+        #expect(settings.spaceCursorSpeed == 1.0)
+        #expect(settings.spaceCursorStep == 9)
+    }
+
+    @Test(arguments: KeyboardSettings.allNumericSpecs)
+    func defaultIsInRangeAndOnGrid(spec: NumericSettingSpec) {
+        #expect(spec.range.contains(spec.defaultValue))
+        #expect(spec.normalize(spec.defaultValue) == spec.defaultValue)
+    }
+
+    @Test(arguments: KeyboardSettings.allNumericSpecs)
+    func extremesAreKept(spec: NumericSettingSpec) {
+        #expect(spec.normalize(spec.range.lowerBound) == spec.range.lowerBound)
+        #expect(spec.normalize(spec.range.upperBound) == spec.range.upperBound)
+    }
+
+    @Test(arguments: KeyboardSettings.allNumericSpecs)
+    func outOfRangeIsClamped(spec: NumericSettingSpec) {
+        #expect(spec.normalize(spec.range.lowerBound - 1000) == spec.range.lowerBound)
+        #expect(spec.normalize(spec.range.upperBound + 1000) == spec.range.upperBound)
+        #expect(spec.normalize(-.infinity) == spec.defaultValue)
+        #expect(spec.normalize(.infinity) == spec.defaultValue)
+        #expect(spec.normalize(.nan) == spec.defaultValue)
+    }
+
+    @Test(arguments: KeyboardSettings.allNumericSpecs)
+    func valuesSnapToResolution(spec: NumericSettingSpec) {
+        // A value a hair off a grid point (what slider float drift produces) snaps back.
+        let onGrid = spec.range.lowerBound + spec.resolution
+        let normalized = spec.normalize(onGrid + spec.resolution * 0.1)
+        #expect(abs(normalized - onGrid) < 1e-9)
+    }
+
+    @Test func propertySettersClamp() {
+        var settings = KeyboardSettings()
+        settings.keyRepeatDelay = 0
+        settings.keyRepeatRate = 1000
+        settings.wordDeleteDelay = -5
+        settings.wordDeleteStartRate = 0
+        settings.wordDeleteAcceleration = 999
+        settings.wordDeleteMaxRate = 999
+        settings.longPressDelay = 5
+        settings.spaceCursorSpeed = 0
+        #expect(settings.keyRepeatDelay == 0.1)
+        #expect(settings.keyRepeatRate == 40)
+        #expect(settings.wordDeleteDelay == 0.2)
+        #expect(settings.wordDeleteStartRate == 1)
+        #expect(settings.wordDeleteAcceleration == 30)
+        #expect(settings.wordDeleteMaxRate == 30)
+        #expect(settings.longPressDelay == 1.0)
+        #expect(settings.spaceCursorSpeed == 0.25)
+    }
+
+    @Test func cursorStepAtExtremes() {
+        var settings = KeyboardSettings()
+        settings.spaceCursorSpeed = 0.25
+        #expect(settings.spaceCursorStep == 36)
+        settings.spaceCursorSpeed = 4
+        #expect(settings.spaceCursorStep == 2.25)
+    }
+
+    @Test func emptyStoreLoadsDefaults() throws {
+        #expect(try KeyboardSettings.load(from: makeStore()) == .defaults)
+        #expect(KeyboardSettings.load(from: nil) == .defaults)
+    }
+
+    @Test(arguments: [true, false])
+    func roundTripsAtExtremes(useMinimums: Bool) throws {
+        func pick(_ spec: NumericSettingSpec) -> Double {
+            useMinimums ? spec.range.lowerBound : spec.range.upperBound
+        }
+        var settings = KeyboardSettings()
+        settings.keyRepeatDelay = pick(KeyboardSettings.keyRepeatDelaySpec)
+        settings.keyRepeatRate = pick(KeyboardSettings.keyRepeatRateSpec)
+        settings.wordDeleteEnabled = !useMinimums
+        settings.wordDeleteDelay = pick(KeyboardSettings.wordDeleteDelaySpec)
+        settings.wordDeleteStartRate = pick(KeyboardSettings.wordDeleteStartRateSpec)
+        settings.wordDeleteAcceleration = pick(KeyboardSettings.wordDeleteAccelerationSpec)
+        settings.wordDeleteMaxRate = pick(KeyboardSettings.wordDeleteMaxRateSpec)
+        settings.longPressDelay = pick(KeyboardSettings.longPressDelaySpec)
+        settings.spaceCursorSpeed = pick(KeyboardSettings.spaceCursorSpeedSpec)
+
+        let store = try makeStore()
+        settings.save(to: store)
+        #expect(KeyboardSettings.load(from: store) == settings)
+    }
+
+    @Test func loadsLaunchArgumentStyleStrings() throws {
+        let store = try makeStore()
+        store.set("40", forKey: "keyRepeatRate")
+        store.set("0.15", forKey: "longPressDelay")
+        store.set("NO", forKey: "wordDeleteEnabled")
+        store.set("garbage", forKey: "keyRepeatDelay")
+        store.set("9999", forKey: "wordDeleteMaxRate")
+        let settings = KeyboardSettings.load(from: store)
+        #expect(settings.keyRepeatRate == 40)
+        #expect(settings.longPressDelay == 0.15)
+        #expect(!settings.wordDeleteEnabled)
+        #expect(settings.keyRepeatDelay == KeyboardSettings.defaults.keyRepeatDelay)
+        #expect(settings.wordDeleteMaxRate == 30)
+    }
+}

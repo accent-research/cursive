@@ -1,48 +1,65 @@
+import CursiveKeyboardKit
 import UIKit
 
 final class KeyboardViewController: UIInputViewController {
     private let theme = KeyboardTheme.darkYellow
     private lazy var keyboardView = KeyboardView(theme: theme)
-    /// Top bar: future home of suggestions; for now shows the App Group probe result.
-    private let barLabel = UILabel()
+    /// Top bar: empty placeholder for the suggestions bar.
+    private let topBar = UIView()
     private var lastShiftTap: Date?
+    /// What the proxy reported, and what we expect after our deletes, during word delete.
+    private var wordDeleteContext: (reported: String, expected: String)?
+    private var heightConstraint: NSLayoutConstraint?
+
+    override func loadView() {
+        // A custom root view so the system key click can play (see `KeyboardInputView`).
+        inputView = KeyboardInputView(frame: .zero, inputViewStyle: .keyboard)
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
         guard let inputView else { return }
         inputView.backgroundColor = theme.background
 
-        barLabel.font = .systemFont(ofSize: 11)
-        barLabel.textColor = theme.barText
-        barLabel.numberOfLines = 2
-        barLabel.adjustsFontSizeToFitWidth = true
-        barLabel.minimumScaleFactor = 0.6
-        barLabel.text = "Full Access: \(hasFullAccess ? "ON" : "off") · " + AppGroupProbe.run().summary
-        barLabel.translatesAutoresizingMaskIntoConstraints = false
+        topBar.translatesAutoresizingMaskIntoConstraints = false
 
         keyboardView.delegate = self
+        keyboardView.popupHeadroom = KeyboardView.topBarHeight
         keyboardView.translatesAutoresizingMaskIntoConstraints = false
 
-        inputView.addSubview(barLabel)
+        inputView.addSubview(topBar)
         inputView.addSubview(keyboardView)
 
-        let height = inputView.heightAnchor.constraint(equalToConstant: 270)
+        let height = inputView.heightAnchor
+            .constraint(equalToConstant: KeyboardView.preferredHeight(isLandscape: false))
         height.priority = .defaultHigh
+        heightConstraint = height
         NSLayoutConstraint.activate([
             height,
-            barLabel.topAnchor.constraint(equalTo: inputView.topAnchor),
-            barLabel.leadingAnchor.constraint(equalTo: inputView.leadingAnchor, constant: 8),
-            barLabel.trailingAnchor.constraint(equalTo: inputView.trailingAnchor, constant: -8),
-            barLabel.heightAnchor.constraint(equalToConstant: 40),
-            keyboardView.topAnchor.constraint(equalTo: barLabel.bottomAnchor),
+            topBar.topAnchor.constraint(equalTo: inputView.topAnchor),
+            topBar.leadingAnchor.constraint(equalTo: inputView.leadingAnchor),
+            topBar.trailingAnchor.constraint(equalTo: inputView.trailingAnchor),
+            topBar.heightAnchor.constraint(equalToConstant: keyboardView.popupHeadroom),
+            keyboardView.topAnchor.constraint(equalTo: topBar.bottomAnchor),
             keyboardView.leadingAnchor.constraint(equalTo: inputView.leadingAnchor),
             keyboardView.trailingAnchor.constraint(equalTo: inputView.trailingAnchor),
             keyboardView.bottomAnchor.constraint(equalTo: inputView.bottomAnchor),
         ])
     }
 
+    override func viewWillAppear(_ animated: Bool) {
+        super.viewWillAppear(animated)
+        // Read-only: the keyboard can't write to the App Group with Full Access off.
+        keyboardView.settings = KeyboardSettings.load()
+    }
+
     override func viewWillLayoutSubviews() {
         keyboardView.showGlobe = needsInputModeSwitchKey
+        let isLandscape = traitCollection.verticalSizeClass == .compact
+        let height = KeyboardView.preferredHeight(isLandscape: isLandscape)
+        if heightConstraint?.constant != height {
+            heightConstraint?.constant = height
+        }
         super.viewWillLayoutSubviews()
     }
 
@@ -116,6 +133,7 @@ final class KeyboardViewController: UIInputViewController {
 
 extension KeyboardViewController: KeyboardViewDelegate {
     func keyboardView(_ view: KeyboardView, didTrigger action: KeyAction) {
+        wordDeleteContext = nil
         let proxy = textDocumentProxy
         switch action {
         case let .character(char):
@@ -150,5 +168,31 @@ extension KeyboardViewController: KeyboardViewDelegate {
 
     func keyboardViewNextKeyboard(_: KeyboardView, from: UIView, with event: UIEvent) {
         handleInputModeList(from: from, with: event)
+    }
+
+    func keyboardView(_: KeyboardView, moveCursorBy offset: Int) {
+        textDocumentProxy.adjustTextPosition(byCharacterOffset: offset)
+    }
+
+    func keyboardViewDeleteWord(_: KeyboardView) {
+        let proxy = textDocumentProxy
+        let reported = proxy.documentContextBeforeInput ?? ""
+        // At high word rates the proxy's context can lag behind our own deletes. If it still
+        // shows text we've already deleted, work from our own record instead, or we'd measure
+        // the wrong word.
+        var before = reported
+        if let last = wordDeleteContext {
+            let isLagging = reported == last.reported
+                || (reported.count > last.expected.count && reported.hasPrefix(last.expected))
+            if isLagging {
+                before = last.expected
+            }
+        }
+        let count = BackspaceRepeat.wordDeleteLength(before: before)
+        for _ in 0 ..< count {
+            proxy.deleteBackward()
+        }
+        wordDeleteContext = (reported, String(before.dropLast(count)))
+        updateAutoShift()
     }
 }

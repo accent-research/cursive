@@ -23,7 +23,21 @@
 ## Key repeat
 - Holding a repeating key (backspace now; possibly others later) repeats it.
 - **Delay before repeat** and **repeat rate** are both user-adjustable in the container app's settings (the keyboard reads them from the App Group).
-- Defaults should feel snappy, quicker than the system keyboard. Starting point: 0.3 s delay, 20 repeats/s (50 ms). Suggested ranges: delay 0.15–1.0 s, rate 5–30/s. Tune on device.
+- Defaults should feel snappy, quicker than the system keyboard. Defaults: 0.2 s delay, 25 repeats/s (40 ms). Ranges: delay 0.1–1.0 s, rate 5–40/s. Tune on device.
+- **Word delete:** after letters have repeated for a while, backspace deletes whole words at an accelerating rate. Toggle plus four sliders in the app: switch-over delay (default 1.0 s of letter repeat, 0.2–3.0 s), starting rate (5 words/s, 1–20), acceleration (+5 words/s each second, 0–30), top rate (15 words/s, 1–30; a top rate below the start rate is ignored). A word is trailing whitespace plus a run of letters/digits/apostrophes, or a run of punctuation.
+
+## Long press
+- **Letters and symbols:** holding a key opens a pop-up of alternative characters (accents, typographic punctuation, currency); slide to pick, lift to insert. Only for a finger that lands on an otherwise untouched keyboard, so a pop-up never opens mid-typing or mid-swipe. The pop-up may cover the suggestions bar. Hold time is a slider: default 0.3 s, 0.15–1.0 s.
+- **Space bar:** drag (or hold) to move the cursor left/right instead of typing a space; key labels fade while it's active. A small left/right arrow icon on the space bar shows this. Speed slider: 0.25×–4×, default 1× (one character per 9 pt of drag). No vertical movement: the text proxy has no layout info, and a hard-line-break version didn't work on the device.
+- No repeat on letter keys.
+
+## Layout
+- Height: 270 pt in portrait, 200 pt in landscape (both include the 40 pt suggestions bar). Row gaps tighten in landscape.
+- On the 123 and #+= layers, the third row's #+=/123 and backspace keys line up with shift and backspace on the letters layer; the five punctuation keys widen to fill, like the system keyboard.
+
+## Feedback
+- **Sound:** the system keyboard click (`UIDevice.playInputClick`) on every key. It follows the iPhone's own setting (Settings → Sounds & Haptics → Keyboard Feedback → Sound); Cursive has no setting of its own, because a keyboard can't read or change that setting and has no volume control without Full Access.
+- **Haptics:** none. They don't work in a keyboard extension without Full Access (device test 2026-11-09), and Full Access stays off.
 
 ## Dictation
 - No custom implementation. On Face ID iPhones (including the 14 Pro Max), the system dictation mic sits below the keyboard and stays available with third-party keyboards. No public API lets a keyboard extension start system dictation, and extensions can't use the microphone at all, even with Full Access.
