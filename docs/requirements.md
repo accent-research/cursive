@@ -39,6 +39,8 @@
 - One finger that lands on a letter (letters layer, keyboard otherwise untouched) is a swipe once it has moved more than one key width from where it landed and is over another key. Shorter slides stay taps (the key you lift on types), so tapping is unchanged.
 - While swiping, an amber trail (`#FFB333`, the icon's amber) follows the finger and fades over about 0.35 s.
 - Swiped words are inserted with an automatic space before them when the previous character is a letter or digit, and follow shift / caps lock.
+- Words come from the lexicon (apostrophes, accents and hyphens never need swiping: "dont" gives "don't"), ranked by how well the path fits, word frequency and the sentence so far (FUTO's context model).
+- **Suggestions bar (planned, user 2026-11-10):** the top bar shows the swipe's other candidates (e.g. to/too, its/it's, a possessive vs plural); tapping one replaces the swiped word. This is also how apostrophe variants are picked, rather than a gesture.
 - **Swipe logging:** optional, off by default, toggled from the keyboard (record button at the right of the top bar until the in-keyboard settings panel exists). Logs the normalised path, timings and the decoder's candidates as JSON Lines in the keyboard's own container (`Application Support/SwipeLog/swipes.jsonl`, excluded from backup, capped at 5 MB). Never logs in sensitive fields (same rules as private mode). Purpose: a personal test set for the decoder. Viewing, exporting and clearing the log still need UI.
 
 ## Layout

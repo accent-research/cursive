@@ -14,6 +14,9 @@ public protocol KeyboardViewDelegate: AnyObject {
     func keyboardView(_ view: KeyboardView, moveCursorBy offset: Int)
     /// A finished swipe and the decoder's candidates for it, best first (may be empty).
     func keyboardView(_ view: KeyboardView, didSwipe path: SwipePath, candidates: [String])
+    /// The words before the cursor in the current sentence (see `SwipeContext`), for the
+    /// decoder's context model.
+    func keyboardViewSwipeContext(_ view: KeyboardView) -> [String]
 }
 
 /// Lays out the keys and does its own touch handling (instead of one UIButton per key).
@@ -55,7 +58,8 @@ public final class KeyboardView: UIView {
     var swipeTracking: SwipeTracking?
     lazy var trailView = SwipeTrailView(color: theme.swipeTrail)
 
-    /// Turns finished swipes into word candidates. A stub until the real decoder lands.
+    /// Turns finished swipes into word candidates. The keyboard installs `FUTOSwipeDecoder`
+    /// when its model and lexicon load; the stub is the fallback.
     public var swipeDecoder: any SwipeDecoder = KeySequenceDecoder()
 
     public private(set) var currentLayer: KeyboardLayer = .letters

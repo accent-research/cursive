@@ -1,0 +1,73 @@
+import Foundation
+
+/// The binary dictionary ("lexicon") the swipe decoder searches: a letter trie over a–z
+/// keys with the real spellings hanging off the nodes where words end.
+///
+/// Keys are what a swipe can spell: lowercase a–z only, so apostrophes, hyphens, periods and
+/// accents don't need to be swiped ("dont" reaches "don't", "cafe" reaches "café"). One key can
+/// carry several spellings ("its" → its, it's; "polish" → polish, Polish), each with its own
+/// frequency.
+///
+/// Layout (little-endian, read in place from a memory-mapped file):
+///
+///     header   32 bytes  magic "CVLX", version, nodeCount, entryCount, poolSize, 12 reserved
+///     nodes    12 bytes each, breadth-first, so each node's children are contiguous and in
+///              letter order; node 0 is the root
+///                firstChild u32 · firstEntry u32 · childCount u8 · letter u8 (0–25, root 255)
+///                · entryCount u8 · bestFrequency u8 (highest entry frequency in the subtree)
+///     entries  8 bytes each, a node's entries contiguous and most frequent first
+///                poolOffset u32 · byteLength u8 · frequency u8 · flags u16 (reserved, 0)
+///     pool     UTF-8 spellings
+///
+/// Frequencies are 0–255 on a log scale: 255 is the most frequent word in the build, 1 the
+/// least (FUTO's lexicon uses the same idea, and its tuned scoring weights expect it).
+///
+/// Built by `LexiconBuilder` (at development time by `scripts/fetch-dictionary.sh`; later also
+/// on device for dictionaries imported from Files), read by `Lexicon`.
+nonisolated enum LexiconFormat {
+    static let magic: UInt32 = 0x584C_5643 // "CVLX" little-endian
+    static let version: UInt32 = 1
+    static let headerSize = 32
+    static let nodeSize = 12
+    static let entrySize = 8
+    static let rootLetter: UInt8 = 255
+    static let alphabetSize = 26
+
+    /// The swipeable key for a spelling: letters folded to a–z (accents and case dropped,
+    /// a few ligatures expanded), with apostrophes, hyphens and periods removed. Nil if
+    /// anything else is left (digits, spaces, non-Latin letters) or nothing is.
+    static func key(for word: String) -> [UInt8]? {
+        var result: [UInt8] = []
+        result.reserveCapacity(word.utf8.count)
+        let folded = word.folding(options: [.diacriticInsensitive, .caseInsensitive, .widthInsensitive], locale: nil)
+        for scalar in folded.unicodeScalars {
+            switch scalar {
+            case "a" ... "z":
+                result.append(UInt8(scalar.value - 97))
+            case "'", "’", "-", ".":
+                continue
+            case "ß":
+                result.append(contentsOf: [18, 18]) // ss
+            case "æ":
+                result.append(contentsOf: [0, 4]) // ae
+            case "œ":
+                result.append(contentsOf: [14, 4]) // oe
+            case "ø":
+                result.append(14) // o
+            default:
+                return nil
+            }
+        }
+        return result.isEmpty ? nil : result
+    }
+
+    /// 0–255 log-scale frequencies for raw counts: 255 for the largest count, 1 for the
+    /// smallest (0 is never used, so every word stays reachable).
+    static func frequencies(for counts: [Double]) -> [UInt8] {
+        let logs = counts.map { log10(max($0, 1)) }
+        guard let low = logs.min(), let high = logs.max(), high > low else {
+            return counts.map { _ in 255 }
+        }
+        return logs.map { UInt8((1 + 254 * ($0 - low) / (high - low)).rounded()) }
+    }
+}

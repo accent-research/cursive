@@ -46,7 +46,7 @@ struct SwipeTests {
     @Test func stubDecoderReturnsKeysPassedThroughWithoutRepeats() {
         let view = makeKeyboard()
         // q → p runs along the whole top row.
-        let candidates = KeySequenceDecoder().decode(path(through: "qp", on: view), keys: view.swipeKeys())
+        let candidates = KeySequenceDecoder().decode(path(through: "qp", on: view), keys: view.swipeKeys(), context: [])
         #expect(candidates == ["qwertyuiop"])
         // Straight down from t lands on g, then v.
         let down = KeySequenceDecoder.keySequence(path(through: "tgv", on: view), keys: view.swipeKeys())
@@ -55,9 +55,9 @@ struct SwipeTests {
 
     @Test func stubDecoderHandlesEmptyInput() {
         let empty = SwipePath(points: [], width: 430, height: 230)
-        #expect(KeySequenceDecoder().decode(empty, keys: makeKeyboard().swipeKeys()).isEmpty)
+        #expect(KeySequenceDecoder().decode(empty, keys: makeKeyboard().swipeKeys(), context: []).isEmpty)
         let lone = SwipePath(points: [SwipePoint(x: 0.5, y: 0.5, time: 0)], width: 430, height: 230)
-        #expect(KeySequenceDecoder().decode(lone, keys: []).isEmpty)
+        #expect(KeySequenceDecoder().decode(lone, keys: [], context: []).isEmpty)
     }
 
     @Test func normalisedPathScalesToTheKeyArea() {
@@ -111,14 +111,14 @@ struct FUTOPreprocessingTests {
         for best in steps {
             logProbs += (0 ..< 3).map { $0 == best ? 0 : -5 }
         }
-        #expect(FUTOEncoderDecoder.greedyCTC(logProbs, steps: steps.count, classes: 3) == [0, 0, 1])
+        #expect(FUTOSwipeDecoder.greedyCTC(logProbs, steps: steps.count, classes: 3) == [0, 0, 1])
     }
 
     @Test func resampleGivesSixtyFourPointsEndToEnd() {
         let points = [
             SwipePoint(x: 0, y: 0, time: 0), SwipePoint(x: 1, y: 0.5, time: 0.5), SwipePoint(x: 1, y: 1, time: 1),
         ]
-        let resampled = FUTOEncoderDecoder.resample(points)
+        let resampled = FUTOSwipeDecoder.resample(points)
         #expect(resampled.count == 64)
         #expect(resampled.first?.x == 0)
         #expect(abs((resampled.last?.y ?? 0) - 1) < 1e-9)

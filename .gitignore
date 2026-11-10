@@ -23,6 +23,7 @@ ThirdParty/ExecuTorch/
 ThirdParty/*.version
 CursiveKeyboard/SwipeModels/
 
-# Dictionary data: built by scripts/fetch-dictionary.sh, never committed.
+# Dictionary data and compiled lexicon: built by scripts/fetch-dictionary.sh, never committed.
 ThirdParty/Dictionary/
 __pycache__/
+CursiveKeyboard/Lexicon/

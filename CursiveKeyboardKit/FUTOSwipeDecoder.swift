@@ -1,32 +1,56 @@
 import ExecuTorch
 import Foundation
 
-/// SPIKE (2026-11-10): runs FUTO Swipe's encoder (`honorable_sturgeon`, ExecuTorch + XNNPACK)
-/// and greedy-decodes its CTC output. Exists to measure binary size, latency and memory in
-/// the keyboard extension; the real decoder adds our own trie-constrained beam search (see
-/// `docs/design-notes.md` → "Swipe capture and decoder feasibility").
+/// The swipe decoder: FUTO Swipe's encoder (`honorable_sturgeon`, ExecuTorch + XNNPACK) turns
+/// the path into per-step letter probabilities, `CTCBeamSearch` finds the lexicon words that
+/// fit them, and the optional `ContextLanguageModel` reranks those by the words before the
+/// cursor. See `docs/design-notes.md` → "Swipe capture and decoder feasibility".
 ///
 /// The model weights are under the FUTO Model Weights License 1.0 (attribution required).
 ///
 /// Not thread-safe (ExecuTorch's `Module` isn't): call from one thread only, which today is
 /// the main thread via `KeyboardView`.
-public final class FUTOEncoderDecoder: SwipeDecoder, @unchecked Sendable {
+public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendable {
     /// Timings of the most recent `decode`, in milliseconds.
     public struct Timing: Sendable {
         public var preprocess: Double
         public var inference: Double
-        public var postprocess: Double
-        public var total: Double { preprocess + inference + postprocess }
+        public var search: Double
+        public var context: Double
+        public var total: Double {
+            preprocess + inference + search + context
+        }
+    }
+
+    /// The encoder's output for one swipe.
+    struct Emissions {
+        /// steps × classes log probabilities, row-major.
+        var logProbs: [Float]
+        var steps: Int
+        var classes: Int
+        /// Class index of each letter a–z (nil if the layout has no such key).
+        var letterClass: [Int?]
+        var blankClass: Int
     }
 
     static let pointCount = 64
     static let maxKeys = 64
+    /// Candidates kept from the search for reranking, and how many are returned.
+    static let searchLimit = 16
+    static let resultLimit = 5
 
     private let module: Module
+    public let lexicon: Lexicon
+    public let contextModel: ContextLanguageModel?
+    var search: CTCBeamSearch
+    /// See `CTCBeamSearch.Parameters.doubleLetterPenalty`.
+    var doubleLetterPenalty: Float? = CTCBeamSearch.Parameters.encoderOnly.doubleLetterPenalty
+    /// See `CTCBeamSearch.Parameters.capitalizedPenalty`.
+    var capitalizedPenalty = CTCBeamSearch.Parameters.encoderOnly.capitalizedPenalty
     public private(set) var lastTiming: Timing?
 
     /// Loads the encoder (memory-mapped). Returns nil if the file is missing or won't load.
-    public init?(encoderPath: String) {
+    public init?(encoderPath: String, lexicon: Lexicon, contextModel: ContextLanguageModel?) {
         guard FileManager.default.fileExists(atPath: encoderPath) else { return nil }
         module = Module(filePath: encoderPath, loadMode: .mmap)
         do {
@@ -34,16 +58,61 @@ public final class FUTOEncoderDecoder: SwipeDecoder, @unchecked Sendable {
         } catch {
             return nil
         }
+        self.lexicon = lexicon
+        self.contextModel = contextModel
+        search = CTCBeamSearch(lexicon: lexicon, parameters: .encoderOnly)
     }
 
-    public func decode(_ path: SwipePath, keys: [SwipeKey]) -> [String] {
+    public func decode(_ path: SwipePath, keys: [SwipeKey], context: [String]) -> [String] {
+        var timing = Timing(preprocess: 0, inference: 0, search: 0, context: 0)
+        guard let emissions = encode(path, keys: keys, timing: &timing) else { return [] }
+
+        // The context model only helps with context: given none it predicts mid-sentence
+        // words, not sentence starts. Without usable context, use FUTO's encoder-only weights.
+        let contextTokens = contextModel?.tokens(for: context) ?? []
+        let useContext = !contextTokens.isEmpty
+        search.parameters = useContext ? .withContextModel : .encoderOnly
+        search.parameters.doubleLetterPenalty = doubleLetterPenalty
+        search.parameters.capitalizedPenalty = capitalizedPenalty
+
+        let searchStart = ProcessInfo.processInfo.systemUptime
+        var candidates = search.search(
+            logProbs: emissions.logProbs, steps: emissions.steps, classes: emissions.classes,
+            letterClass: emissions.letterClass, blankClass: emissions.blankClass, limit: Self.searchLimit
+        )
+        let contextStart = ProcessInfo.processInfo.systemUptime
+        timing.search = (contextStart - searchStart) * 1000
+
+        if useContext, let contextModel, !candidates.isEmpty,
+           let lmLogProbs = contextModel.logProbabilities(of: candidates.map(\.spelling), after: context)
+        {
+            for index in candidates.indices {
+                candidates[index].score += search.parameters.alpha * Double(lmLogProbs[index])
+            }
+            candidates.sort { $0.score > $1.score }
+        }
+        timing.context = (ProcessInfo.processInfo.systemUptime - contextStart) * 1000
+        lastTiming = timing
+
+        var seen = Set<String>()
+        return Array(candidates.map(\.spelling).filter { seen.insert($0).inserted }.prefix(Self.resultLimit))
+    }
+
+    /// Runs the encoder: inputs are the path resampled to 64 points `[1,2,64]`, the key
+    /// centres `[1,64,2]` and a mask `[1,64]`; the first output is `[1,32,65]` log
+    /// probabilities over the keys (in the order given) plus blank.
+    func encode(_ path: SwipePath, keys: [SwipeKey]) -> Emissions? {
+        var timing = Timing(preprocess: 0, inference: 0, search: 0, context: 0)
+        return encode(path, keys: keys, timing: &timing)
+    }
+
+    func encode(_ path: SwipePath, keys: [SwipeKey], timing: inout Timing) -> Emissions? {
         let start = ProcessInfo.processInfo.systemUptime
         let letters = keys.sorted { $0.label < $1.label }
         guard path.points.count > 1, !letters.isEmpty, letters.count <= Self.maxKeys,
               let frame = LetterFrame(keys: letters)
-        else { return [] }
+        else { return nil }
 
-        // Inputs: [1, 2, 64] path, [1, 64, 2] key centres, [1, 64] mask.
         let resampled = Self.resample(path.points.map { frame.map(x: $0.x, y: $0.y, time: $0.time) })
         var features = [Float](repeating: 0, count: 2 * Self.pointCount)
         for (index, point) in resampled.enumerated() {
@@ -52,11 +121,17 @@ public final class FUTOEncoderDecoder: SwipeDecoder, @unchecked Sendable {
         }
         var keyCentres = [Float](repeating: 0, count: Self.maxKeys * 2)
         var mask = [Bool](repeating: false, count: Self.maxKeys)
+        var letterClass = [Int?](repeating: nil, count: LexiconFormat.alphabetSize)
         for (index, key) in letters.enumerated() {
             let centre = frame.map(x: key.center.x, y: key.center.y, time: 0)
             keyCentres[index * 2] = Float(centre.x)
             keyCentres[index * 2 + 1] = Float(centre.y)
             mask[index] = true
+            if let scalar = key.label.unicodeScalars.first, key.label.unicodeScalars.count == 1,
+               ("a" ... "z").contains(scalar)
+            {
+                letterClass[Int(scalar.value - 97)] = index
+            }
         }
         let afterPreprocess = ProcessInfo.processInfo.systemUptime
 
@@ -68,26 +143,23 @@ public final class FUTOEncoderDecoder: SwipeDecoder, @unchecked Sendable {
                 Tensor<Bool>(mask, shape: [1, Self.maxKeys])
             )
         } catch {
-            return []
+            return nil
         }
-        let afterInference = ProcessInfo.processInfo.systemUptime
+        timing.preprocess = (afterPreprocess - start) * 1000
+        timing.inference = (ProcessInfo.processInfo.systemUptime - afterPreprocess) * 1000
 
         guard let emissions: Tensor<Float> = outputs.first?.tensor(), emissions.shape.count == 3 else {
-            return []
+            return nil
         }
-        let word = Self.greedyCTC(emissions.scalars(), steps: emissions.shape[1], classes: emissions.shape[2])
-            .compactMap { $0 < letters.count ? letters[$0].label : nil }
-            .joined()
-        let end = ProcessInfo.processInfo.systemUptime
-        lastTiming = Timing(
-            preprocess: (afterPreprocess - start) * 1000,
-            inference: (afterInference - afterPreprocess) * 1000,
-            postprocess: (end - afterInference) * 1000
+        let classes = emissions.shape[2]
+        return Emissions(
+            logProbs: emissions.scalars(), steps: emissions.shape[1], classes: classes,
+            letterClass: letterClass, blankClass: classes - 1
         )
-        return word.isEmpty ? [] : [word]
     }
 
-    /// Per-step argmax, repeats merged, blank (the last class) dropped.
+    /// Per-step argmax, repeats merged, blank (the last class) dropped. Kept as a debugging
+    /// aid: it shows what the encoder sees without the lexicon.
     static func greedyCTC(_ logProbs: [Float], steps: Int, classes: Int) -> [Int] {
         var result: [Int] = []
         var previous = -1
@@ -141,7 +213,7 @@ public final class FUTOEncoderDecoder: SwipeDecoder, @unchecked Sendable {
 
 /// Maps our key-area coordinates into the frame FUTO's encoder was trained on: the three
 /// letter rows span y 0…1 (row centres at 1/6, 1/2, 5/6) and Q…P centres sit at x 0.05…0.95.
-struct LetterFrame {
+nonisolated struct LetterFrame {
     let originX: Double
     let xScale: Double
     let originY: Double

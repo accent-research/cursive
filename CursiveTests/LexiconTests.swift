@@ -1,0 +1,152 @@
+@testable import CursiveKeyboardKit
+import Foundation
+import Testing
+
+struct LexiconTests {
+    private func makeLexicon(_ words: [(String, Double)]) throws -> Lexicon {
+        let data = try LexiconBuilder.build(words.map { LexiconBuilder.Word(spelling: $0.0, count: $0.1) })
+        return try #require(Lexicon(data: data))
+    }
+
+    @Test func keysFoldToSwipeableLetters() {
+        #expect(LexiconFormat.key(for: "don't") == LexiconFormat.key(for: "dont"))
+        #expect(LexiconFormat.key(for: "Café") == LexiconFormat.key(for: "cafe"))
+        #expect(LexiconFormat.key(for: "e-mail") == LexiconFormat.key(for: "email"))
+        #expect(LexiconFormat.key(for: "Straße") == LexiconFormat.key(for: "strasse"))
+        #expect(LexiconFormat.key(for: "abc") == [0, 1, 2])
+        #expect(LexiconFormat.key(for: "R2D2") == nil)
+        #expect(LexiconFormat.key(for: "two words") == nil)
+        #expect(LexiconFormat.key(for: "'") == nil)
+    }
+
+    @Test func frequenciesAreLogScaledFromOneTo255() {
+        let frequencies = LexiconFormat.frequencies(for: [1, 10, 100, 1000])
+        #expect(frequencies == [1, 86, 170, 255])
+        #expect(LexiconFormat.frequencies(for: [5, 5]) == [255, 255])
+    }
+
+    @Test func spellingsShareAKeyMostFrequentFirst() throws {
+        let lexicon = try makeLexicon([
+            ("its", 600), ("it's", 480), ("is", 2000), ("don't", 300), ("Polish", 70), ("polish", 15),
+        ])
+        #expect(lexicon.lookup("its").map(\.spelling) == ["its", "it's"])
+        #expect(lexicon.lookup("dont").map(\.spelling) == ["don't"])
+        #expect(lexicon.lookup("POLISH").map(\.spelling) == ["Polish", "polish"])
+        #expect(lexicon.lookup("it").isEmpty)
+        #expect(lexicon.lookup("isnt").isEmpty)
+        #expect(lexicon.lookup("is").first?.frequency == 255)
+    }
+
+    @Test func nodesAreBreadthFirstWithSortedChildren() throws {
+        let lexicon = try makeLexicon([("ab", 1), ("ac", 1), ("b", 1)])
+        let rootChildren = lexicon.children(of: Lexicon.root)
+        #expect(rootChildren.map { lexicon.letter(of: $0) } == [0, 1])
+        let nodeA = try #require(lexicon.child(of: Lexicon.root, letter: 0))
+        #expect(lexicon.children(of: nodeA).map { lexicon.letter(of: $0) } == [1, 2])
+        #expect(lexicon.nodeCount == 5)
+    }
+
+    @Test func bestFrequencyCoversTheSubtree() throws {
+        let lexicon = try makeLexicon([("cat", 10), ("cats", 1000), ("dog", 1)])
+        let nodeC = try #require(lexicon.child(of: Lexicon.root, letter: 2))
+        #expect(lexicon.bestFrequency(below: nodeC) == 255)
+        #expect(lexicon.bestFrequency(below: Lexicon.root) == 255)
+    }
+
+    @Test func memoryMappedFileLoads() throws {
+        let data = try LexiconBuilder.build([.init(spelling: "hello", count: 5)])
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("test-\(UUID()).lexicon")
+        try data.write(to: url)
+        defer { try? FileManager.default.removeItem(at: url) }
+        let lexicon = try #require(Lexicon(contentsOf: url))
+        #expect(lexicon.lookup("hello").map(\.spelling) == ["hello"])
+    }
+
+    @Test func rejectsGarbage() {
+        #expect(Lexicon(data: Data("not a lexicon at all, just some bytes".utf8)) == nil)
+        #expect(Lexicon(data: Data()) == nil)
+        #expect(Lexicon(contentsOf: URL(fileURLWithPath: "/nonexistent.lexicon")) == nil)
+        #expect(throws: LexiconBuilder.BuildError.empty) { try LexiconBuilder.build([]) }
+    }
+
+    // MARK: - Beam search
+
+    /// Emissions that clearly spell `labels` (letters a–z, "_" for blank), one per step.
+    private func emissions(_ labels: String, confidence: Float = 0.9) -> [Float] {
+        let classes = 27
+        var logProbs: [Float] = []
+        let other = log((1 - confidence) / Float(classes - 1))
+        for label in labels {
+            var row = [Float](repeating: other, count: classes)
+            let index = label == "_" ? 26 : Int((label.asciiValue ?? 97) - 97)
+            row[index] = log(confidence)
+            logProbs += row
+        }
+        return logProbs
+    }
+
+    private func search(_ labels: String, in lexicon: Lexicon, strict: Bool = false) -> [String] {
+        var parameters = CTCBeamSearch.Parameters.encoderOnly
+        if strict {
+            parameters.doubleLetterPenalty = nil
+        }
+        let search = CTCBeamSearch(lexicon: lexicon, parameters: parameters)
+        return search.search(
+            logProbs: emissions(labels), steps: labels.count, classes: 27,
+            letterClass: Array(0 ..< 26), blankClass: 26, limit: 5
+        ).map(\.spelling)
+    }
+
+    @Test func beamSearchFindsTheSpelledWord() throws {
+        let lexicon = try makeLexicon([("cat", 100), ("car", 100), ("cart", 50), ("dog", 100)])
+        #expect(search("cca_aat", in: lexicon).first == "cat")
+        #expect(search("c_a_r_t", in: lexicon).first == "cart")
+    }
+
+    @Test func strictCTCNeedsABlankBetweenDoubleLetters() throws {
+        let lexicon = try makeLexicon([("hello", 100), ("helo", 100)])
+        #expect(search("hel_lo", in: lexicon, strict: true).first == "hello")
+        #expect(search("hello", in: lexicon, strict: true).first == "helo")
+    }
+
+    @Test func oneEmissionCanStandForADoubleLetter() throws {
+        let lexicon = try makeLexicon([("hello", 100), ("helo", 100)])
+        // The encoder emits each key once, even for "ll".
+        #expect(search("h_e_l_o", in: lexicon, strict: true).first == "helo")
+        #expect(search("h_e_l_o", in: lexicon).first == "hello")
+        #expect(search("h_e_l_o", in: lexicon).contains("helo"))
+    }
+
+    @Test func lowercaseBeatsACapitalisedNameOnTheSameKey() throws {
+        // A common word spreads the log-scaled frequencies the way a real lexicon does.
+        let lexicon = try makeLexicon([("Hill", 120), ("hill", 100), ("Bob", 100), ("the", 1_000_000)])
+        #expect(search("h_i_l", in: lexicon).prefix(2) == ["hill", "Hill"])
+        #expect(search("b_o_b", in: lexicon).first == "Bob")
+    }
+
+    @Test func allSpellingsOfAKeyAreCandidates() throws {
+        let lexicon = try makeLexicon([("its", 600), ("it's", 480)])
+        #expect(search("i_t_s", in: lexicon) == ["its", "it's"])
+    }
+
+    @Test func noCandidatesForEmptyInput() throws {
+        let lexicon = try makeLexicon([("a", 1)])
+        let search = CTCBeamSearch(lexicon: lexicon, parameters: .encoderOnly)
+        let candidates = search.search(
+            logProbs: [], steps: 0, classes: 27, letterClass: Array(0 ..< 26), blankClass: 26, limit: 5
+        )
+        #expect(candidates.isEmpty)
+    }
+
+    // MARK: - Context
+
+    @Test func contextIsTheCurrentSentence() {
+        #expect(SwipeContext.words(before: "Hello there. I don’t") == ["I", "don't"])
+        #expect(SwipeContext.words(before: "Done!\n") == [])
+        #expect(SwipeContext.words(before: "") == [])
+        #expect(SwipeContext.words(before: "a, b; c -- d") == ["a", "b", "c", "d"])
+        let long = (1 ... 20).map { "w\($0)" }.joined(separator: " ")
+        #expect(SwipeContext.words(before: long).count == 16)
+        #expect(SwipeContext.words(before: long).last == "w20")
+    }
+}

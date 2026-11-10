@@ -8,8 +8,9 @@ final class KeyboardViewController: UIInputViewController {
     private let topBar = UIView()
     private let swipeLogButton = UIButton(type: .system)
     private let swipeLog = SwipeLog()
-    /// SPIKE: FUTO encoder decoder and a readout of its cost (see `FUTOEncoderDecoder`).
-    private var futoDecoder: FUTOEncoderDecoder?
+    /// The swipe decoder (see `FUTOSwipeDecoder`) and a debug readout of its cost, shown in
+    /// the top bar until the suggestions bar replaces it.
+    private var futoDecoder: FUTOSwipeDecoder?
     private let spikeLabel = UILabel()
     private var lastShiftTap: Date?
     /// What the proxy reported, and what we expect after our deletes, during word delete.
@@ -28,7 +29,7 @@ final class KeyboardViewController: UIInputViewController {
 
         topBar.translatesAutoresizingMaskIntoConstraints = false
         setUpSwipeLogButton()
-        setUpFUTOSpike()
+        setUpDecoder()
 
         keyboardView.delegate = self
         keyboardView.popupHeadroom = KeyboardView.topBarHeight
@@ -74,9 +75,9 @@ final class KeyboardViewController: UIInputViewController {
         updateAutoShift()
     }
 
-    // MARK: - FUTO spike
+    // MARK: - Swipe decoder
 
-    private func setUpFUTOSpike() {
+    private func setUpDecoder() {
         spikeLabel.translatesAutoresizingMaskIntoConstraints = false
         spikeLabel.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
         spikeLabel.textColor = theme.barText
@@ -92,27 +93,36 @@ final class KeyboardViewController: UIInputViewController {
 
         let before = MemoryFootprint.megabytes()
         let start = ProcessInfo.processInfo.systemUptime
-        let path = Bundle.main.path(forResource: "honorable_sturgeon_fp32", ofType: "pte")
-        futoDecoder = path.flatMap { FUTOEncoderDecoder(encoderPath: $0) }
+        let bundle = Bundle.main
+        let lexicon = bundle.url(forResource: "en-US", withExtension: "lexicon").flatMap { Lexicon(contentsOf: $0) }
+        let contextModel: ContextLanguageModel? = {
+            guard let model = bundle.path(forResource: "chosen_planarian_context_lm", ofType: "pte"),
+                  let vocabulary = bundle.path(forResource: "chosen_planarian_vocab", ofType: "txt")
+            else { return nil }
+            return ContextLanguageModel(modelPath: model, vocabularyPath: vocabulary)
+        }()
+        if let encoder = bundle.path(forResource: "honorable_sturgeon_fp32", ofType: "pte"), let lexicon {
+            futoDecoder = FUTOSwipeDecoder(encoderPath: encoder, lexicon: lexicon, contextModel: contextModel)
+        }
         let loadMs = (ProcessInfo.processInfo.systemUptime - start) * 1000
         let after = MemoryFootprint.megabytes()
         if let futoDecoder {
             keyboardView.swipeDecoder = futoDecoder
             spikeLabel.text = String(
-                format: "FUTO load %.0f ms · %.1f→%.1f MB · avail %.0f MB",
-                loadMs, before, after, MemoryFootprint.availableMegabytes()
+                format: "load %.0f ms%@ · %.1f→%.1f MB · avail %.0f MB",
+                loadMs, contextModel == nil ? " (no LM)" : "", before, after, MemoryFootprint.availableMegabytes()
             )
         } else {
-            spikeLabel.text = "FUTO encoder not loaded (stub decoder)"
+            spikeLabel.text = lexicon == nil ? "No lexicon (stub decoder)" : "FUTO encoder not loaded (stub decoder)"
         }
     }
 
     private func updateSpikeLabel(word: String?) {
         guard let timing = futoDecoder?.lastTiming else { return }
         spikeLabel.text = String(
-            format: "%@ · %.1f ms (nn %.1f) · %.1f MB · avail %.0f",
-            word ?? "–", timing.total, timing.inference, MemoryFootprint.megabytes(),
-            MemoryFootprint.availableMegabytes()
+            format: "%@ · %.1f ms (nn %.1f, search %.1f, lm %.1f) · %.1f MB · avail %.0f",
+            word ?? "–", timing.total, timing.inference, timing.search, timing.context,
+            MemoryFootprint.megabytes(), MemoryFootprint.availableMegabytes()
         )
     }
 
@@ -291,6 +301,10 @@ extension KeyboardViewController: KeyboardViewDelegate {
             view.shiftState = .off
         }
         updateAutoShift()
+    }
+
+    func keyboardViewSwipeContext(_: KeyboardView) -> [String] {
+        SwipeContext.words(before: textDocumentProxy.documentContextBeforeInput ?? "")
     }
 
     func keyboardViewNextKeyboard(_: KeyboardView, from: UIView, with event: UIEvent) {

@@ -63,7 +63,8 @@ extension KeyboardView {
             samples.append((end, lastTouch.timestamp))
         }
         let path = normalizedPath(samples, startTime: tracking.startTime)
-        let candidates = swipeDecoder.decode(path, keys: swipeKeys())
+        let context = delegate?.keyboardViewSwipeContext(self) ?? []
+        let candidates = swipeDecoder.decode(path, keys: swipeKeys(), context: context)
         delegate?.keyboardView(self, didSwipe: path, candidates: candidates)
     }
 

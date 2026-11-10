@@ -1,7 +1,8 @@
 #!/bin/sh
 # Fetches the swipe decoder's third-party binaries, which are kept out of git:
 #   - ExecuTorch prebuilt xcframeworks -> ThirdParty/ExecuTorch/
-#   - FUTO Swipe encoder model + its license -> CursiveKeyboard/SwipeModels/
+#   - FUTO Swipe encoder and context language model + vocabulary + license
+#     -> CursiveKeyboard/SwipeModels/
 #
 # Run once after cloning (and again after changing a version below), before building.
 # Everything is pinned to an exact version and SHA-256; a mismatch aborts without
@@ -29,13 +30,15 @@ FUTO_BASE="https://huggingface.co/futo-org/futo-swipe/resolve/$FUTO_REVISION"
 FUTO_FILES="
 honorable_sturgeon/model_fp32.pte honorable_sturgeon_fp32.pte 725242bab5d14345e96ff214e8de2bfbc1f962c232d320df9c24cb82ffd1fbaf
 LICENSE.md FUTO-Model-Weights-License.md ef6b4f6437efa0a2929de351b10c16a8c870b32e1c23054ac76af61531f5db21
+chosen_planarian/context_lm.pte chosen_planarian_context_lm.pte 30aee96265c6f3831ea2536363796bc625b1fe4607e108edaadf936e82da3d3e
+chosen_planarian/vocab.txt chosen_planarian_vocab.txt a7db66376783b5a23ee3d4a2aaa8f2499fd9b35f975e92bcb248664c2cf6ebd1
 "
 
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 ET_DIR="$ROOT/ThirdParty/ExecuTorch"
 MODEL_DIR="$ROOT/CursiveKeyboard/SwipeModels"
 ET_STAMP="executorch-$EXECUTORCH_VERSION"
-FUTO_STAMP="futo-$FUTO_REVISION"
+FUTO_STAMP="futo-$FUTO_REVISION-$(echo "$FUTO_FILES" | shasum -a 256 | cut -c1-12)"
 # Outside SwipeModels/, which Xcode bundles wholesale into the keyboard.
 FUTO_STAMP_FILE="$ROOT/ThirdParty/futo-swipe.version"
 

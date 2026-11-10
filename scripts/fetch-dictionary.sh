@@ -8,11 +8,12 @@
 #     tokens), counted to weight contractions and possessives, which Google's corpora
 #     merge ("don't" → "do not") or split ("it's" → "it 's")
 # Output: ThirdParty/Dictionary/en-US.tsv (word, count, SCOWL size, source) plus the
-# license notices. The reduced Ngram and C4 counts are cached in ThirdParty/Dictionary/cache/,
+# license notices, and the keyboard's compiled lexicon CursiveKeyboard/Lexicon/en-US.lexicon
+# (a memory-mapped trie, see CursiveKeyboardKit/Lexicon/LexiconFormat.swift). The reduced Ngram and C4 counts are cached in ThirdParty/Dictionary/cache/,
 # so later runs (e.g. after changing the SCOWL options) don't download them again.
 #
 # Run after cloning and whenever a pin below changes. Developer build step only: the
-# app never downloads anything (see CLAUDE.md). Needs git, python3 and curl.
+# app never downloads anything (see CLAUDE.md). Needs git, python3, curl and Xcode's swiftc.
 #
 # Licenses: SCOWL/ESDB (MIT-like, © Kevin Atkinson; sizes ≤ 80 and no Australian
 # spelling, so only its first notice applies), Google Books Ngram (CC BY 3.0), C4 (ODC-By
@@ -26,6 +27,12 @@ SCOWL_COMMIT="1e5b7d3a72f47a71da5d28686c1dd4b397178485" # v2 branch, 2026-11-10
 SCOWL_SPELLING="A"
 SCOWL_VARIANT="1"
 SCOWL_SIZES="35 50 60 70 80"
+
+# Lexicon contents: SCOWL sizes up to LEXICON_MAX_SIZE, plus size-80 words used at least
+# LEXICON_EXTRA_MIN_COUNT times in 2000–2019 books (mostly common technical terms).
+LEXICON_MAX_SIZE=70
+LEXICON_EXTRA_SIZE=80
+LEXICON_EXTRA_MIN_COUNT=50000
 
 NGRAM_VERSION="20200217"
 NGRAM_BASE="https://storage.googleapis.com/books/ngrams/books/$NGRAM_VERSION/eng"
@@ -79,9 +86,12 @@ OUT_DIR="$ROOT/ThirdParty/Dictionary"
 NGRAM_CACHE="$OUT_DIR/cache/ngram-eng-$NGRAM_VERSION-$NGRAM_FIRST_YEAR-$NGRAM_LAST_YEAR-min$NGRAM_MIN_COUNT"
 C4_CACHE="$OUT_DIR/cache/c4-en-${C4_COMMIT%"${C4_COMMIT#????????}"}-min$C4_MIN_COUNT"
 C4_SHARD_LIST=$(echo "$C4_SHARDS" | awk 'NF {print $1}' | tr '\n' ' ')
-STAMP="scowl-$SCOWL_COMMIT-$SCOWL_SPELLING$SCOWL_VARIANT-$(echo $SCOWL_SIZES | tr ' ' ,) ngram-$(basename "$NGRAM_CACHE") $(basename "$C4_CACHE")-$(echo $C4_SHARD_LIST | tr ' ' ,) $(cat "$TOOLS"/*.py | shasum -a 256 | cut -c1-12)"
+LEXICON_DIR="$ROOT/CursiveKeyboard/Lexicon"
+LEXICON_SOURCES="$ROOT/CursiveKeyboardKit/Lexicon/LexiconFormat.swift $ROOT/CursiveKeyboardKit/Lexicon/LexiconBuilder.swift $ROOT/CursiveKeyboardKit/Lexicon/Lexicon.swift $TOOLS/BuildLexicon.swift"
+STAMP="lexicon-$LEXICON_MAX_SIZE-$LEXICON_EXTRA_SIZE-$LEXICON_EXTRA_MIN_COUNT-$(cat $LEXICON_SOURCES | shasum -a 256 | cut -c1-12) scowl-$SCOWL_COMMIT-$SCOWL_SPELLING$SCOWL_VARIANT-$(echo $SCOWL_SIZES | tr ' ' ,) ngram-$(basename "$NGRAM_CACHE") $(basename "$C4_CACHE")-$(echo $C4_SHARD_LIST | tr ' ' ,) $(cat "$TOOLS"/*.py | shasum -a 256 | cut -c1-12)"
 
-if [ "$(cat "$OUT_DIR/.version" 2>/dev/null || true)" = "$STAMP" ] && [ "${1:-}" != "--force" ]; then
+if [ "$(cat "$OUT_DIR/.version" 2>/dev/null || true)" = "$STAMP" ] && [ -f "$LEXICON_DIR/en-US.lexicon" ] &&
+    [ "${1:-}" != "--force" ]; then
     echo "Dictionary already built."
     exit 0
 fi
@@ -182,5 +192,16 @@ the Open Data Commons Attribution License (ODC-By) v1.0
 (opendatacommons.org/licenses/by/1-0/). The underlying text is from Common Crawl
 (commoncrawl.org) and subject to the Common Crawl terms of use.
 NOTICE
+# --- Lexicon: compiled with the app's own format code ------------------------------------
+echo "Compiling the lexicon…"
+# Module caches inside the work dir, so this also runs in sandboxed shells.
+mkdir -p "$WORK/swift-cache"
+TMPDIR="$WORK/swift-cache" CLANG_MODULE_CACHE_PATH="$WORK/swift-cache" \
+    xcrun swiftc -O -parse-as-library -module-cache-path "$WORK/swift-cache" $LEXICON_SOURCES -o "$WORK/build-lexicon"
+"$WORK/build-lexicon" "$OUT_DIR/en-US.tsv" "$WORK/en-US.lexicon" \
+    "$LEXICON_MAX_SIZE" "$LEXICON_EXTRA_SIZE" "$LEXICON_EXTRA_MIN_COUNT"
+mkdir -p "$LEXICON_DIR"
+mv "$WORK/en-US.lexicon" "$LEXICON_DIR/en-US.lexicon"
+
 echo "$STAMP" >"$OUT_DIR/.version"
 echo "Done: $OUT_DIR/en-US.tsv ($(wc -l <"$OUT_DIR/en-US.tsv" | tr -d ' ') words)."

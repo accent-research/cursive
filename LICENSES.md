@@ -17,6 +17,7 @@ Not committed; the script downloads them pinned by version and SHA-256. First do
 | Item | Where | License | Notes |
 |---|---|---|---|
 | FUTO Swipe encoder `honorable_sturgeon` (`model_fp32.pte`, Hugging Face `futo-org/futo-swipe`) | `CursiveKeyboard/SwipeModels/` (license text alongside as `FUTO-Model-Weights-License.md`) | FUTO Model Weights License 1.0 | Needs "powered by "FUTO Swipe" technology" shown in-app. |
+| FUTO Swipe context language model `chosen_planarian` (`context_lm.pte` + `vocab.txt`, same repo and revision) | `CursiveKeyboard/SwipeModels/` as `chosen_planarian_context_lm.pte`, `chosen_planarian_vocab.txt` | FUTO Model Weights License 1.0 | Same attribution as the encoder. Added 2026-11-10. |
 | ExecuTorch 1.6.0 runtime (`executorch`, `backend_xnnpack`, `kernels_optimized` xcframeworks) | `ThirdParty/ExecuTorch/` | BSD 3-clause form (© Meta and others) | Prebuilt binaries from the official SwiftPM package; no license files inside, so notices come from github.com/pytorch/executorch. |
 | XNNPACK (inside `backend_xnnpack`) | same | BSD 3-clause form (© Facebook, Google) | |
 | KleidiAI (`kleidiai` xcframework, Arm) | same | Apache-2.0 (some files BSD-3-Clause) | Apache-2.0: include the license and any NOTICE. |

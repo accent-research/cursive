@@ -54,10 +54,27 @@ public nonisolated struct SwipeKey: Equatable, Sendable {
     }
 }
 
-/// Turns a swipe into ranked word candidates (best first). The real decoder (FUTO models or
-/// a shape matcher, see `docs/design-notes.md`) will implement this.
+/// Turns a swipe into ranked word candidates (best first). `context` is the words before
+/// the cursor in the current sentence (see `SwipeContext`), oldest first.
 public protocol SwipeDecoder: Sendable {
-    func decode(_ path: SwipePath, keys: [SwipeKey]) -> [String]
+    func decode(_ path: SwipePath, keys: [SwipeKey], context: [String]) -> [String]
+}
+
+/// The words a decoder may use as context: those of the current sentence before the cursor.
+public nonisolated enum SwipeContext {
+    static let maxWords = 16
+
+    public static func words(before text: String) -> [String] {
+        var sentence = Substring(text)
+        if let end = text.lastIndex(where: { ".!?\n".contains($0) }) {
+            sentence = text[text.index(after: end)...]
+        }
+        let words = sentence
+            .split { !($0.isLetter || $0.isNumber || $0 == "'" || $0 == "’") }
+            .map { $0.replacingOccurrences(of: "’", with: "'") }
+            .filter { $0.contains { $0.isLetter || $0.isNumber } }
+        return Array(words.suffix(maxWords))
+    }
 }
 
 /// Placeholder decoder: the keys the path passes through, adjacent repeats collapsed
@@ -66,7 +83,7 @@ public protocol SwipeDecoder: Sendable {
 public nonisolated struct KeySequenceDecoder: SwipeDecoder {
     public init() {}
 
-    public func decode(_ path: SwipePath, keys: [SwipeKey]) -> [String] {
+    public func decode(_ path: SwipePath, keys: [SwipeKey], context _: [String]) -> [String] {
         let sequence = Self.keySequence(path, keys: keys)
         return sequence.isEmpty ? [] : [sequence.joined()]
     }
