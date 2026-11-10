@@ -4,15 +4,19 @@
 #     SCOWL's own Python tooling (standard library + sqlite3)
 #   - Google Books Ngram v3 English 1-grams (version 20200217), streamed and reduced to
 #     word counts for 2000–2019; the ~6.5 GB of raw shards are never stored
+#   - C4 (allenai/c4 `en`, pinned dataset commit), 4 of 1024 shards (~1.3 GB, ~500M
+#     tokens), counted to weight contractions and possessives, which Google's corpora
+#     merge ("don't" → "do not") or split ("it's" → "it 's")
 # Output: ThirdParty/Dictionary/en-US.tsv (word, count, SCOWL size, source) plus the
-# license notices. The reduced Ngram counts are cached in ThirdParty/Dictionary/cache/,
+# license notices. The reduced Ngram and C4 counts are cached in ThirdParty/Dictionary/cache/,
 # so later runs (e.g. after changing the SCOWL options) don't download them again.
 #
 # Run after cloning and whenever a pin below changes. Developer build step only: the
 # app never downloads anything (see CLAUDE.md). Needs git, python3 and curl.
 #
 # Licenses: SCOWL/ESDB (MIT-like, © Kevin Atkinson; sizes ≤ 80 and no Australian
-# spelling, so only its first notice applies), Google Books Ngram (CC BY 3.0).
+# spelling, so only its first notice applies), Google Books Ngram (CC BY 3.0), C4 (ODC-By
+# 1.0, plus the Common Crawl terms of use for the underlying text).
 # See LICENSES.md and docs/decisions.md (2026-11-10).
 set -eu
 
@@ -58,11 +62,24 @@ NGRAM_SHARDS="
 "
 NGRAM_PARALLEL=4
 
+C4_COMMIT="1588ec454efa1a09f29cd18ddd04fe05fc8653a2" # huggingface.co/datasets/allenai/c4
+C4_BASE="https://huggingface.co/datasets/allenai/c4/resolve/$C4_COMMIT/en"
+C4_MIN_COUNT=2
+# shard sha256 (Hugging Face's LFS hash for each file)
+C4_SHARDS="
+00000 8ef8d75b0e045dec4aa5123a671b4564466b0707086a7ed1ba8721626dfffbc9
+00001 b945059cd1a343cabe311881b7840a6f0363f570e745a0eff0e687e266f6b55d
+00002 2967dc7e587ced6ecb9ba617ad2d4c44901467969de5bf5b0f5a9e5b70555d75
+00003 b79d9abef5741578929be0d59db9ca652a8276207ef18a944b7a5f11fef5beb6
+"
+
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 TOOLS="$ROOT/scripts/dictionary"
 OUT_DIR="$ROOT/ThirdParty/Dictionary"
 NGRAM_CACHE="$OUT_DIR/cache/ngram-eng-$NGRAM_VERSION-$NGRAM_FIRST_YEAR-$NGRAM_LAST_YEAR-min$NGRAM_MIN_COUNT"
-STAMP="scowl-$SCOWL_COMMIT-$SCOWL_SPELLING$SCOWL_VARIANT-$(echo $SCOWL_SIZES | tr ' ' ,) ngram-$(basename "$NGRAM_CACHE") $(cat "$TOOLS"/*.py | shasum -a 256 | cut -c1-12)"
+C4_CACHE="$OUT_DIR/cache/c4-en-${C4_COMMIT%"${C4_COMMIT#????????}"}-min$C4_MIN_COUNT"
+C4_SHARD_LIST=$(echo "$C4_SHARDS" | awk 'NF {print $1}' | tr '\n' ' ')
+STAMP="scowl-$SCOWL_COMMIT-$SCOWL_SPELLING$SCOWL_VARIANT-$(echo $SCOWL_SIZES | tr ' ' ,) ngram-$(basename "$NGRAM_CACHE") $(basename "$C4_CACHE")-$(echo $C4_SHARD_LIST | tr ' ' ,) $(cat "$TOOLS"/*.py | shasum -a 256 | cut -c1-12)"
 
 if [ "$(cat "$OUT_DIR/.version" 2>/dev/null || true)" = "$STAMP" ] && [ "${1:-}" != "--force" ]; then
     echo "Dictionary already built."
@@ -102,6 +119,33 @@ done | (
 ' _
 ) || { echo "error: Ngram reduction failed" >&2; exit 1; }
 
+# --- C4: a few shards, streamed through the counter ----------------------------------
+mkdir -p "$C4_CACHE"
+echo "Counting C4 shards (cached shards are skipped)…"
+echo "$C4_SHARDS" | while read -r shard sha; do
+    [ -n "$shard" ] || continue
+    [ -f "$C4_CACHE/$shard.tsv" ] && continue
+    echo "$shard $sha"
+done | (
+    export C4_CACHE C4_BASE TOOLS C4_MIN_COUNT
+    xargs -P 4 -L 1 sh -c '
+    shard=$1 pinned=$2
+    url="$C4_BASE/c4-train.$shard-of-01024.json.gz"
+    curl --fail --silent --show-error --location --proto "=https" --tlsv1.2 "$url" |
+        python3 -I "$TOOLS/c4_count.py" "$C4_MIN_COUNT" "$C4_CACHE/$shard.part" "$C4_CACHE/$shard.sha" 2>/dev/null || exit 255
+    actual=$(cat "$C4_CACHE/$shard.sha")
+    if [ "$actual" != "$pinned" ]; then
+        echo "error: checksum mismatch for $url" >&2
+        echo "  expected $pinned" >&2
+        echo "  got      $actual" >&2
+        rm -f "$C4_CACHE/$shard.part"
+        exit 255
+    fi
+    mv "$C4_CACHE/$shard.part" "$C4_CACHE/$shard.tsv"
+    echo "  shard $shard done"
+' _
+) || { echo "error: C4 counting failed" >&2; exit 1; }
+
 # --- SCOWL: pinned commit, built with its own tooling ---------------------------------
 echo "Building SCOWL word lists (commit ${SCOWL_COMMIT%"${SCOWL_COMMIT#????????}"})…"
 git init -q "$WORK/scowl"
@@ -118,7 +162,8 @@ done
 
 # --- Join -------------------------------------------------------------------------------
 cat "$NGRAM_CACHE"/*.tsv >"$WORK/ngram.tsv"
-python3 -I "$TOOLS/build_wordlist.py" "$WORK/lists" "$WORK/ngram.tsv" "$WORK/en-US.tsv"
+for shard in $C4_SHARD_LIST; do cat "$C4_CACHE/$shard.tsv"; done >"$WORK/c4.tsv"
+python3 -I "$TOOLS/build_wordlist.py" "$WORK/lists" "$WORK/ngram.tsv" "$WORK/c4.tsv" "$WORK/en-US.tsv"
 
 mv "$WORK/en-US.tsv" "$OUT_DIR/en-US.tsv"
 cp "$WORK/scowl/Copyright" "$OUT_DIR/SCOWL-Copyright.txt"
@@ -129,5 +174,13 @@ licensed under the Creative Commons Attribution 3.0 Unported License
 (creativecommons.org/licenses/by/3.0/). Changes: counts summed over those years,
 matched to SCOWL words, case-folded, and reduced to a frequency per word.
 EOF
+cat >"$OUT_DIR/C4-NOTICE.txt" <<NOTICE
+Weights for words with apostrophes (contractions and possessives) are derived from
+word counts in C4 (allenai/c4, "en" variant, Hugging Face revision $C4_COMMIT,
+shards ${C4_SHARD_LIST}of 1024), made available by the Allen Institute for AI under
+the Open Data Commons Attribution License (ODC-By) v1.0
+(opendatacommons.org/licenses/by/1-0/). The underlying text is from Common Crawl
+(commoncrawl.org) and subject to the Common Crawl terms of use.
+NOTICE
 echo "$STAMP" >"$OUT_DIR/.version"
 echo "Done: $OUT_DIR/en-US.tsv ($(wc -l <"$OUT_DIR/en-US.tsv" | tr -d ' ') words)."

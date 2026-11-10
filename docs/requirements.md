@@ -2,12 +2,12 @@
 
 ## Dictionaries
 - Wide, permissively licensed base dictionary, including specialty terms/jargon and recent language. Bundled data must be App Store compatible: no share-alike (CC BY-SA) or non-commercial terms (decided 2026-11-10).
-- **Base dictionary (chosen 2026-11-10):** SCOWL v2 / ESDB words (US spelling, sizes up to 80), weighted by Google Books Ngram v3 English 1-gram counts for 2000–2019 (CC BY 3.0). Built at development time by `scripts/fetch-dictionary.sh`; not in git.
+- **Base dictionary (chosen 2026-11-10):** SCOWL v2 / ESDB words (US spelling, sizes up to 80), weighted by Google Books Ngram v3 English 1-gram counts for 2000–2019 (CC BY 3.0); words with apostrophes (contractions, possessives) weighted from C4 web-text counts (ODC-By), because Google's corpora merge or split them. Built at development time by `scripts/fetch-dictionary.sh`; not in git.
 - Dictionaries are versioned packs the user selects: keep a pinned version, or move to a newer one as language evolves.
 - Candidate sources:
   - **SCOWL** (MIT-like): base word list in size tiers (35 small … 70 large, 80 huge, 95 "insane"). Includes some programmer slang. Updated rarely.
   - **Wiktionary via Kaikki/wiktextract** (CC BY-SA): broadest source for jargon, slang, and neologisms, with topic/register tags that can be used to build domain packs. Updated continuously. Share-alike, so it can't be bundled; at most an optional user-imported pack (ask first).
-  - **Frequency/ranking data:** Google Books Ngram (CC BY 3.0, through 2019; chosen). Ruled out for bundling: wordfreq data and OpenSubtitles lists (CC BY-SA 4.0), Leipzig Corpora Collection (CC BY-NC). Recent words won't have good public frequency data, so rank them through personal usage.
+  - **Frequency/ranking data:** Google Books Ngram (CC BY 3.0, through 2019; chosen). Ruled out for bundling: wordfreq data and OpenSubtitles lists (CC BY-SA 4.0), Leipzig Corpora Collection (CC BY-NC), Open ANC (research-style end-user license despite the site's "unrestricted" wording). Recent words won't have good public frequency data, so rank them through personal usage.
   - **`UILexicon` (`requestSupplementaryLexicon`)**: the user's iOS text replacements and contact names, read on-device.
 - Ship packs inside app updates, or import via Files. No network fetch, to keep zero telemetry.
 

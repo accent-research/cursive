@@ -25,3 +25,4 @@ CursiveKeyboard/SwipeModels/
 
 # Dictionary data: built by scripts/fetch-dictionary.sh, never committed.
 ThirdParty/Dictionary/
+__pycache__/

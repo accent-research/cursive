@@ -1,15 +1,22 @@
 #!/usr/bin/env python3
-"""Join SCOWL word lists with Google Books Ngram counts into one weighted word list.
+"""Join SCOWL word lists with Google Books Ngram and C4 counts into one weighted word list.
 
-Usage: build_wordlist.py SCOWL_DIR NGRAM_TSV OUT_TSV
+Usage: build_wordlist.py SCOWL_DIR NGRAM_TSV C4_TSV OUT_TSV
 
 SCOWL_DIR holds wl-35.txt … wl-80.txt (one word per line, each size including the
-smaller ones). NGRAM_TSV holds `token<TAB>count` lines (case-sensitive). The output
-is `word<TAB>count<TAB>size<TAB>source`, most frequent first, where
+smaller ones). NGRAM_TSV and C4_TSV hold `token<TAB>count` lines (case-sensitive).
+The output is `word<TAB>count<TAB>size<TAB>source`, most frequent first, where
   - size is the smallest SCOWL size containing the word (35 = most common),
-  - source is `ngram` when the count comes from the Ngram data, or `estimate` when
-    the word has no usable count (contractions and possessives, which Ngram v3
-    splits into separate tokens, and rare words) and gets a floor for its size.
+  - count is in Google Books Ngram units (uses in 2000–2019 books),
+  - source says where the count came from:
+      ngram       Google Books Ngram (words without apostrophes)
+      c4          words with apostrophes: Google's corpora merge or split them
+                  ("don't" becomes "do not", "it's" becomes "it 's"), so these use
+                  C4 web-text counts times the median Ngram/C4 ratio of common words
+      possessive  rare "X's" words: Ngram count of X times the overall C4 rate of
+                  X's per X
+      estimate    no usable count: a floor for the word's size (25th percentile of
+                  the counted words of that size)
 
 Only SCOWL words are emitted: Ngram supplies weights, not vocabulary (book OCR
 has too much junk to add words from it unchecked). Standard library only.
@@ -17,16 +24,47 @@ has too much junk to add words from it unchecked). Standard library only.
 
 import statistics
 import sys
-from collections import defaultdict
+from collections import Counter, defaultdict
 from pathlib import Path
 
 SIZES = [35, 50, 60, 70, 80]
 # Floor for words without a count: this percentile of the counted words of the same size.
 FLOOR_PERCENTILE = 25
+# Fewer C4 uses than this and an apostrophe word counts as unseen.
+C4_MIN_COUNT = 5
+
+
+class Counts:
+    """Case-sensitive token counts with SCOWL-aware case folding.
+
+    A lowercase SCOWL word also gets the counts of its capitalised forms (sentence
+    starts, headings), unless that form is its own SCOWL entry ("Polish" vs
+    "polish", "March" vs "march").
+    """
+
+    def __init__(self, path: Path, size_of: dict[str, int]) -> None:
+        self.counts: dict[str, int] = defaultdict(int)
+        with path.open(encoding="utf-8") as f:
+            for line in f:
+                token, count = line.rstrip("\n").split("\t")
+                self.counts[token.replace("’", "'")] += int(count)
+        self.by_lower: dict[str, list[str]] = defaultdict(list)
+        for token in self.counts:
+            self.by_lower[token.lower()].append(token)
+        self.size_of = size_of
+
+    def get(self, word: str) -> int:
+        if word != word.lower():
+            return self.counts.get(word, 0)
+        return sum(
+            self.counts[form]
+            for form in self.by_lower.get(word, [])
+            if form == word or form not in self.size_of
+        )
 
 
 def main() -> None:
-    scowl_dir, ngram_path, out_path = Path(sys.argv[1]), Path(sys.argv[2]), Path(sys.argv[3])
+    scowl_dir, ngram_path, c4_path, out_path = (Path(a) for a in sys.argv[1:5])
 
     size_of: dict[str, int] = {}
     for size in SIZES:
@@ -35,30 +73,34 @@ def main() -> None:
             if word and word not in size_of:
                 size_of[word] = size
 
-    counts: dict[str, int] = defaultdict(int)
-    with ngram_path.open(encoding="utf-8") as f:
-        for line in f:
-            token, count = line.rstrip("\n").split("\t")
-            counts[token.replace("’", "'")] += int(count)
+    ngram = Counts(ngram_path, size_of)
+    c4 = Counts(c4_path, size_of)
 
-    # Case folding: a lowercase SCOWL word also gets the counts of its capitalised
-    # forms (sentence starts, headings), unless that form is its own SCOWL entry
-    # ("Polish" vs "polish", "March" vs "march").
-    by_lower: dict[str, list[str]] = defaultdict(list)
-    for token in counts:
-        by_lower[token.lower()].append(token)
+    # Scale C4 counts to Ngram units: median ratio over common apostrophe-free words.
+    anchors = sorted(
+        (w for w in size_of if "'" not in w and c4.get(w) >= 1000 and ngram.get(w) > 0),
+        key=lambda w: -c4.get(w),
+    )[:5000]
+    scale = statistics.median(ngram.get(w) / c4.get(w) for w in anchors)
 
-    def count_for(word: str) -> int:
-        if word != word.lower():
-            return counts.get(word, 0)
-        return sum(
-            counts[form] for form in by_lower.get(word, []) if form == word or form not in size_of
-        )
+    # Overall rate of "X's" per "X" in C4, for possessives too rare to count directly.
+    hosts = [w[:-2] for w in size_of if w.endswith("'s") and w[:-2] in size_of]
+    host_total = sum(c4.get(h) for h in hosts if c4.get(h) >= 100)
+    poss_total = sum(c4.get(h + "'s") for h in hosts if c4.get(h) >= 100)
+    poss_rate = poss_total / host_total if host_total else 0.0
 
     rows = []
     missing: list[str] = []
     for word, size in size_of.items():
-        c = count_for(word)
+        if "'" in word:
+            if c4.get(word) >= C4_MIN_COUNT:
+                rows.append((word, round(c4.get(word) * scale), size, "c4"))
+            elif word.endswith("'s") and ngram.get(word[:-2]) * poss_rate >= 1:
+                rows.append((word, round(ngram.get(word[:-2]) * poss_rate), size, "possessive"))
+            else:
+                missing.append(word)
+            continue
+        c = ngram.get(word)
         if c > 0:
             rows.append((word, c, size, "ngram"))
         else:
@@ -78,9 +120,10 @@ def main() -> None:
         for word, c, size, source in rows:
             out.write(f"{word}\t{c}\t{size}\t{source}\n")
 
+    sources = Counter(r[3] for r in rows)
     print(
-        f"{len(rows)} words ({len(rows) - len(missing)} with Ngram counts, "
-        f"{len(missing)} estimated); floors by size: {floors}",
+        f"{len(rows)} words: {dict(sources)}; C4→Ngram scale {scale:.2f}, "
+        f"possessive rate {poss_rate:.4f}, floors by size {floors}",
         file=sys.stderr,
     )
 
