@@ -53,7 +53,7 @@ Track these here when they land; details are in `docs/design-notes.md`.
 | FUTO `swipe-library` | GPL | **Avoid**; we write our own beam search. |
 | ExecuTorch runtime | BSD-3-Clause | Ships in the app; include its notice in acknowledgements. |
 | XNNPACK (via ExecuTorch's XNNPACK backend) | BSD 3-clause form (© Facebook, Google) | Ships in the app if that backend is used; include its notice. Check the ExecuTorch release for other bundled third-party code (pthreadpool, cpuinfo, flatbuffers, …) before shipping. |
-| Wiktionary data via Kaikki/wiktextract | CC BY-SA | **Not bundled** (share-alike conflicts with App Store distribution). At most an optional user-imported pack; ask first. |
+| Wiktionary data via Kaikki/wiktextract | CC BY-SA | **Not bundled** (share-alike conflicts with App Store distribution). Users may import such lists themselves from Files; the app doesn't distribute them. |
 | wordfreq data, OpenSubtitles frequency lists | CC BY-SA 4.0 | **Ruled out** for bundling (share-alike), 2026-11-10. |
 | Leipzig Corpora Collection | CC BY-NC | **Ruled out** (non-commercial), 2026-11-10. |
 | Open American National Corpus (OANC) | End-user license (research-oriented, non-transferable, indemnity) | **Ruled out**, 2026-11-10: the site says "unrestricted", but the license shipped with the data is an LDC-style end-user agreement. |

@@ -3,13 +3,13 @@
 ## Dictionaries
 - Wide, permissively licensed base dictionary, including specialty terms/jargon and recent language. Bundled data must be App Store compatible: no share-alike (CC BY-SA) or non-commercial terms (decided 2026-11-10).
 - **Base dictionary (chosen 2026-11-10):** SCOWL v2 / ESDB words (US spelling, sizes up to 80), weighted by Google Books Ngram v3 English 1-gram counts for 2000–2019 (CC BY 3.0); words with apostrophes (contractions, possessives) weighted from C4 web-text counts (ODC-By), because Google's corpora merge or split them. Built at development time by `scripts/fetch-dictionary.sh`; not in git.
-- Dictionaries are versioned packs the user selects: keep a pinned version, or move to a newer one as language evolves.
+- The bundled base dictionary is versioned with the app; user dictionaries come from Files.
 - Candidate sources:
   - **SCOWL** (MIT-like): base word list in size tiers (35 small … 70 large, 80 huge, 95 "insane"). Includes some programmer slang. Updated rarely.
-  - **Wiktionary via Kaikki/wiktextract** (CC BY-SA): broadest source for jargon, slang, and neologisms, with topic/register tags that can be used to build domain packs. Updated continuously. Share-alike, so it can't be bundled; at most an optional user-imported pack (ask first).
+  - **Wiktionary via Kaikki/wiktextract** (CC BY-SA): broadest source for jargon, slang, and neologisms, with topic/register tags that can be used to build domain packs. Updated continuously. Share-alike, so it can't be bundled; fine as a user-imported dictionary from Files, since the app doesn't distribute it.
   - **Frequency/ranking data:** Google Books Ngram (CC BY 3.0, through 2019; chosen). Ruled out for bundling: wordfreq data and OpenSubtitles lists (CC BY-SA 4.0), Leipzig Corpora Collection (CC BY-NC), Open ANC (research-style end-user license despite the site's "unrestricted" wording). Recent words won't have good public frequency data, so rank them through personal usage.
   - **`UILexicon` (`requestSupplementaryLexicon`)**: the user's iOS text replacements and contact names, read on-device.
-- Ship packs inside app updates, or import via Files. No network fetch, to keep zero telemetry. Long stretch: language packs and user dictionaries imported from Files; "downloadable" means the user downloads the file themselves (see `design-notes.md` → Next steps 10).
+- Ship the base dictionary inside the app. Anything more comes from one option: a dictionary file the user imports from Files (long stretch; formats in `design-notes.md` → Next steps 10). No network fetch, to keep zero telemetry.
 
 ## Devices
 - Support every iPhone and iPad that runs the current iOS/iPadOS release (roadmap, `design-notes.md` → Next steps 9). iPad needs its own layouts (full-size, floating, landscape, Stage Manager sizes).
@@ -56,7 +56,7 @@
 - **Device result (iPhone 14 Pro Max, iOS 27.2.1, Full Access off):** the keyboard *can read* the App Group container shared with the container app, both shared `UserDefaults` and files. It *cannot write* there (file write fails with `NSCocoaErrorDomain 513`, no permission). Writing to its own container works. Shared-defaults writes from the keyboard weren't tested; assume they don't persist.
 - Data flows one way: **container app → keyboard.** Anything the keyboard produces (learned words, words added from the keyboard, swipe logs) stays in the keyboard's own container, which the app can't see.
 - **Plan:**
-  - Container app: onboarding, dictionary-pack import, theme editor, key-repeat and other settings, and editing the *base* personal dictionary. It writes these to the App Group; the keyboard reads them.
+  - Container app: onboarding, dictionary import from Files, theme editor, key-repeat and other settings, and editing the *base* personal dictionary. It writes these to the App Group; the keyboard reads them.
   - Keyboard: private-mode toggle, add-word button, and the viewer/editor for *learned* data (it's the only side that can see it). Keep an expandable in-keyboard settings panel for quick toggles.
   - Settings changed in the app take effect next time the keyboard loads (or re-read on `viewWillAppear`).
 - Check that SwiftUI `ColorPicker` works in the container app (easy) and decide whether any colour editing is needed inside the keyboard.
