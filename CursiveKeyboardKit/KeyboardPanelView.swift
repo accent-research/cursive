@@ -2,12 +2,13 @@ import UIKit
 
 /// The keyboard's own settings panel, opened from the top bar: things only the keyboard can
 /// do, because their data lives in the keyboard's container (see `docs/privacy.md`).
-/// Private mode, learned words (view, forget, delete all) and the swipe log.
+/// Private mode, learned words (view, forget, delete all), words not swipeable yet, and the
+/// swipe log.
 public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableViewDelegate {
     public var onAction: ((Action) -> Void)?
 
     private enum Section: Int, CaseIterable {
-        case learning, words, swipeLog
+        case learning, words, notYetSwipeable, swipeLog
     }
 
     private let theme: KeyboardTheme
@@ -81,7 +82,8 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     public func tableView(_: UITableView, numberOfRowsInSection section: Int) -> Int {
         switch Section(rawValue: section) {
         case .learning: 1
-        case .words: max(state.learnedWords.count, 1) + (state.learnedWords.isEmpty ? 0 : 1)
+        case .words: max(state.learnedWords.count, 1) + (state.hasLearnedData ? 1 : 0)
+        case .notYetSwipeable: state.notYetSwipeable.count
         case .swipeLog: 2
         case nil: 0
         }
@@ -98,6 +100,19 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
 
     public func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
         sectionLabel(self.tableView(tableView, titleForFooterInSection: section), font: .systemFont(ofSize: 13))
+    }
+
+    /// Hides the "not swipeable yet" section entirely while it's empty.
+    public func tableView(_: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
+        isHiddenSection(section) ? .leastNonzeroMagnitude : UITableView.automaticDimension
+    }
+
+    public func tableView(_: UITableView, heightForFooterInSection section: Int) -> CGFloat {
+        isHiddenSection(section) ? .leastNonzeroMagnitude : UITableView.automaticDimension
+    }
+
+    private func isHiddenSection(_ section: Int) -> Bool {
+        Section(rawValue: section) == .notYetSwipeable && state.notYetSwipeable.isEmpty
     }
 
     private func sectionLabel(_ text: String?, font: UIFont) -> UIView? {
@@ -123,6 +138,8 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         switch Section(rawValue: section) {
         case .learning: "Learning"
         case .words: "Learned words (\(state.learnedWords.count))"
+        case .notYetSwipeable:
+            state.notYetSwipeable.isEmpty ? nil : "Not swipeable yet (\(state.notYetSwipeable.count))"
         case .swipeLog: "Swipe log"
         case nil: nil
         }
@@ -137,6 +154,10 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
                 : "Learning is off in the Cursive app."
         case .words:
             "Words and how often you use them, nothing else. Stays on this iPhone. Swipe left to forget one."
+        case .notYetSwipeable:
+            state.notYetSwipeable.isEmpty ? nil
+                : "New words seen once, and likely typos (one letter off a common word) until they're used "
+                + "4 times within a day. These don't change swiping."
         case .swipeLog:
             "Off by default. Records swipe shapes and the words offered, to test the keyboard. "
                 + "Stays on this iPhone and is never backed up."
@@ -157,18 +178,23 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
             ) { [weak self] isOn in self?.onAction?(.setPrivateMode(isOn)) }
                 .accessibilityIdentifier = "privateModeSwitch"
         case .words:
-            if state.learnedWords.isEmpty {
-                cell.textLabel?.text = "Nothing learned yet"
-                cell.textLabel?.textColor = theme.barText
-            } else if indexPath.row < state.learnedWords.count {
+            if indexPath.row < state.learnedWords.count {
                 let entry = state.learnedWords[indexPath.row]
                 cell.textLabel?.text = entry.word
                 cell.detailTextLabel?.text = "\(entry.count)"
+            } else if state.learnedWords.isEmpty, indexPath.row == 0 {
+                cell.textLabel?.text = "Nothing learned yet"
+                cell.textLabel?.textColor = theme.barText
             } else {
                 configureDestructive(
                     cell, at: indexPath, title: "Delete all learned data", identifier: "deleteLearned"
                 )
             }
+        case .notYetSwipeable:
+            let entry = state.notYetSwipeable[indexPath.row]
+            cell.textLabel?.text = entry.word
+            cell.textLabel?.textColor = theme.barText
+            cell.detailTextLabel?.text = "\(entry.count)"
         case .swipeLog:
             if indexPath.row == 0 {
                 configureSwitch(
@@ -203,10 +229,15 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     public func tableView(
         _: UITableView, trailingSwipeActionsConfigurationForRowAt indexPath: IndexPath
     ) -> UISwipeActionsConfiguration? {
-        guard Section(rawValue: indexPath.section) == .words, indexPath.row < state.learnedWords.count else {
+        let word: String
+        switch Section(rawValue: indexPath.section) {
+        case .words where indexPath.row < state.learnedWords.count:
+            word = state.learnedWords[indexPath.row].word
+        case .notYetSwipeable:
+            word = state.notYetSwipeable[indexPath.row].word
+        default:
             return nil
         }
-        let word = state.learnedWords[indexPath.row].word
         let forget = UIContextualAction(style: .destructive, title: "Forget") { [weak self] _, _, done in
             self?.onAction?(.forget(word))
             done(true)
@@ -220,7 +251,7 @@ private extension KeyboardPanelView {
 
     func destructiveAction(at indexPath: IndexPath) -> Action? {
         switch Section(rawValue: indexPath.section) {
-        case .words where !state.learnedWords.isEmpty && indexPath.row == state.learnedWords.count:
+        case .words where state.hasLearnedData && indexPath.row == max(state.learnedWords.count, 1):
             .deleteAllLearned
         case .swipeLog where indexPath.row == 1 && state.swipeLogEntries > 0:
             .clearSwipeLog
@@ -264,17 +295,25 @@ public extension KeyboardPanelView {
         public var privateMode: Bool
         /// Learning switched on in the Cursive app.
         public var learningEnabled: Bool
+        /// Words that affect swiping.
         public var learnedWords: [LearnedWord]
+        /// New words seen once, and typo-like words on trial.
+        public var notYetSwipeable: [LearnedWord]
         public var swipeLogEnabled: Bool
         public var swipeLogEntries: Int
 
+        public var hasLearnedData: Bool {
+            !learnedWords.isEmpty || !notYetSwipeable.isEmpty
+        }
+
         public init(
             privateMode: Bool, learningEnabled: Bool, learnedWords: [LearnedWord],
-            swipeLogEnabled: Bool, swipeLogEntries: Int
+            notYetSwipeable: [LearnedWord] = [], swipeLogEnabled: Bool, swipeLogEntries: Int
         ) {
             self.privateMode = privateMode
             self.learningEnabled = learningEnabled
             self.learnedWords = learnedWords
+            self.notYetSwipeable = notYetSwipeable
             self.swipeLogEnabled = swipeLogEnabled
             self.swipeLogEntries = swipeLogEntries
         }

@@ -32,6 +32,9 @@ extension KeyboardViewController {
 
     /// The decoder uses learned words only while learning is active.
     func updatePersonalization() {
+        if !isLearningActive {
+            pendingWord = nil
+        }
         let words = isLearningActive ? learnedWords : nil
         if futoDecoder?.learnedWords !== words {
             futoDecoder?.learnedWords = words
@@ -39,12 +42,36 @@ extension KeyboardViewController {
         updateSettingsButton()
     }
 
-    /// Learns the word just before the cursor, as the user finishes it.
+    /// Called as the user finishes the word before the cursor. It waits as `pendingWord`; the
+    /// previous pending word is learned now if it's still the word before this one, or
+    /// dropped if the user edited it.
     func learnFinishedWord() {
-        guard isLearningActive,
-              let finished = FinishedWord(textBeforeCursor: textDocumentProxy.documentContextBeforeInput ?? "")
+        let text = textDocumentProxy.documentContextBeforeInput ?? ""
+        // No word right before the cursor (e.g. a comma after a space): nothing new finished.
+        guard isLearningActive, let finished = FinishedWord(textBeforeCursor: text) else { return }
+        if let pending = pendingWord, FinishedWord.lastWords(in: text, count: 2) == [pending.word, finished.word] {
+            learn(pending.word, capitalizedByShift: pending.capitalizedByShift, weight: 1)
+        }
+        pendingWord = (finished.word, finished.atSentenceStart)
+    }
+
+    /// Learns the pending word if it's still the last word in `text` (the keyboard is closing).
+    func commitPendingWord(ifLastWordIn text: String) {
+        if let pending = pendingWord, isLearningActive, FinishedWord.lastWords(in: text, count: 1) == [pending.word] {
+            learn(pending.word, capitalizedByShift: pending.capitalizedByShift, weight: 1)
+        }
+        pendingWord = nil
+    }
+
+    /// The app changed the text. An emptied field usually means a message was sent: learn the
+    /// pending word. Otherwise leave it to the next finished word to confirm.
+    func noteTextChangedForLearning(before: String) {
+        guard let pending = pendingWord, before.isEmpty, textDocumentProxy.documentContextAfterInput?.isEmpty != false
         else { return }
-        learn(finished.word, capitalizedByShift: finished.atSentenceStart, weight: 1)
+        if isLearningActive {
+            learn(pending.word, capitalizedByShift: pending.capitalizedByShift, weight: 1)
+        }
+        pendingWord = nil
     }
 
     /// Picking a suggestion is a strong signal.
@@ -58,7 +85,7 @@ extension KeyboardViewController {
             word, capitalizedByShift: capitalizedByShift, lexicon: futoDecoder?.lexicon
         )
         let before = learnedWords.count(of: spelling)
-        learnedWords.record(spelling, weight: weight)
+        learnedWords.record(spelling, weight: weight, lexicon: futoDecoder?.lexicon)
         let after = learnedWords.count(of: spelling)
         // A new word just became swipeable.
         if before < LearnedWords.newWordThreshold, after >= LearnedWords.newWordThreshold {
@@ -93,10 +120,12 @@ extension KeyboardViewController {
     }
 
     private func refreshPanel() {
+        let words = learnedWords.wordsByStatus(lexicon: futoDecoder?.lexicon)
         panel.show(KeyboardPanelView.State(
             privateMode: isPrivateMode,
             learningEnabled: keyboardView.settings.learningEnabled,
-            learnedWords: learnedWords.wordsByUse.map { KeyboardPanelView.LearnedWord(word: $0.word, count: $0.count) },
+            learnedWords: words.learned.map { KeyboardPanelView.LearnedWord(word: $0.word, count: $0.count) },
+            notYetSwipeable: words.notYetSwipeable.map { KeyboardPanelView.LearnedWord(word: $0.word, count: $0.count) },
             swipeLogEnabled: swipeLog.isEnabled,
             swipeLogEntries: swipeLog.entries().count
         ))
@@ -114,6 +143,7 @@ extension KeyboardViewController {
             learnedWords.forget(word)
             futoDecoder?.refreshLearnedWords()
         case .deleteAllLearned:
+            pendingWord = nil
             learnedWords.wipe()
             futoDecoder?.refreshLearnedWords()
         case let .setSwipeLog(isOn):

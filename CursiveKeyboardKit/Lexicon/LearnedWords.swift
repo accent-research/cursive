@@ -1,7 +1,8 @@
 import Foundation
 
 /// What the keyboard has learned from the user's typing: words and how often they were
-/// used, nothing else (no phrases, no order, no dates). See `docs/privacy.md`.
+/// used, nothing else (no phrases, no order). The only time kept is for typo-like words on
+/// trial (see `nearMissWindow`), and only for a day. See `docs/privacy.md`.
 ///
 /// Lives only in the keyboard's own container (Application Support/Learning), which the
 /// container app can't read, and is excluded from iOS backups unless the user opts in.
@@ -16,14 +17,30 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     /// one-off typo isn't learned).
     public static let newWordThreshold = 2
     static let maxWordLength = 40
+    /// A new word one edit away from a common word ("spaxr" for "space") is probably a typo.
+    /// It's learned only if it's used `nearMissUses` times within `nearMissWindow` of its
+    /// first use; otherwise the trial starts over. A slip made twice a day never gets in.
+    public static let nearMissUses = 4
+    public static let nearMissWindow: TimeInterval = 24 * 60 * 60
+    /// What counts as a common word for that test (0–255 scale: "space" is 195, "yet" ~200).
+    static let commonFrequency: UInt8 = 150
+    static let maxTrials = 500
+
+    /// A typo-like word on trial: when its window started and its uses since.
+    public struct Trial: Codable, Equatable, Sendable {
+        public var start: Date
+        public var uses: Int
+    }
 
     private struct Snapshot: Codable {
-        var version = 1
+        var version = 2
         var counts: [String: Int]
+        var trials: [String: Trial]?
     }
 
     public let fileURL: URL
     public private(set) var counts: [String: Int] = [:]
+    public private(set) var trials: [String: Trial] = [:]
     private var isDirty = false
 
     /// Whether iOS backups may include the learned data (the user's opt-in; off by default).
@@ -33,7 +50,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     }
 
     /// `directory` is for tests; the keyboard uses its own Application Support folder.
-    public init(directory: URL? = nil) {
+    public init(directory: URL? = nil, now: Date = Date()) {
         let base = directory
             ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         fileURL = base.appending(path: "Learning/words.json")
@@ -41,6 +58,8 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
            let snapshot = try? JSONDecoder().decode(Snapshot.self, from: data)
         {
             counts = snapshot.counts.filter { Self.isLearnable($0.key) && $0.value > 0 }
+            trials = (snapshot.trials ?? [:]).filter { Self.isLearnable($0.key) && $0.value.uses > 0 }
+            expireTrials(now: now)
         }
     }
 
@@ -63,12 +82,178 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     /// Learned words that aren't in `lexicon` and have been used often enough to suggest.
     public func newWords(notIn lexicon: Lexicon?) -> [String] {
         counts.filter { word, count in
-            count >= Self.newWordThreshold && (lexicon?.lookup(word).contains { $0.spelling == word } != true)
+            count >= Self.newWordThreshold && !Self.isKnown(word, in: lexicon)
         }.keys.sorted()
     }
 
-    public func record(_ word: String, weight: Int = 1) {
+    /// Words split by whether they affect swiping yet: `learned` (known words, and new words
+    /// used enough) and `notYetSwipeable` (new words seen once, typo-like words on trial).
+    public func wordsByStatus(lexicon: Lexicon?) -> (
+        learned: [(word: String, count: Int)], notYetSwipeable: [(word: String, count: Int)]
+    ) {
+        let newWords = Set(newWords(notIn: lexicon))
+        var learned: [(word: String, count: Int)] = []
+        var waiting: [(word: String, count: Int)] = trials.map { (word: $0.key, count: $0.value.uses) }
+        for entry in wordsByUse {
+            if newWords.contains(entry.word) || Self.isKnown(entry.word, in: lexicon) {
+                learned.append(entry)
+            } else {
+                waiting.append(entry)
+            }
+        }
+        waiting.sort { $0.count != $1.count ? $0.count > $1.count : $0.word < $1.word }
+        return (learned, waiting)
+    }
+
+    static func isKnown(_ word: String, in lexicon: Lexicon?) -> Bool {
+        lexicon?.lookup(word).contains { $0.spelling == word } == true
+    }
+
+    /// Whether `word` is a likely typo of a common word: the same letters with different
+    /// punctuation ("dont" for "don't"); one letter added, missing, changed or swapped; or
+    /// two letters each replaced by a neighbouring key ("spaxr" for "space").
+    /// Only lowercase dictionary words count, so names don't make words look like typos.
+    public static func isNearMiss(_ word: String, lexicon: Lexicon) -> Bool {
+        guard let key = LexiconFormat.key(for: word) else { return false }
+        func isCommon(_ candidate: [UInt8]) -> Bool {
+            guard let node = lexicon.node(forKey: candidate),
+                  lexicon.bestFrequency(below: node) >= commonFrequency
+            else { return false }
+            return lexicon.entries(of: node).contains {
+                $0.frequency >= commonFrequency && $0.spelling == $0.spelling.lowercased() && $0.spelling != word
+            }
+        }
+        if isCommon(key) {
+            return true
+        }
+        // Two slips onto neighbouring keys.
+        for first in key.indices {
+            for firstLetter in Self.neighbours[Int(key[first])] {
+                var once = key
+                once[first] = firstLetter
+                for second in key.indices where second > first {
+                    for secondLetter in Self.neighbours[Int(key[second])] {
+                        var twice = once
+                        twice[second] = secondLetter
+                        if isCommon(twice) {
+                            return true
+                        }
+                    }
+                }
+            }
+        }
+        for index in 0 ... key.count {
+            if index < key.count {
+                var deleted = key
+                deleted.remove(at: index)
+                if !deleted.isEmpty, isCommon(deleted) {
+                    return true
+                }
+            }
+            if index + 1 < key.count, key[index] != key[index + 1] {
+                var swapped = key
+                swapped.swapAt(index, index + 1)
+                if isCommon(swapped) {
+                    return true
+                }
+            }
+            for letter in UInt8(0) ..< 26 {
+                if index < key.count, letter != key[index] {
+                    var changed = key
+                    changed[index] = letter
+                    if isCommon(changed) {
+                        return true
+                    }
+                }
+                var inserted = key
+                inserted.insert(letter, at: index)
+                if isCommon(inserted) {
+                    return true
+                }
+            }
+        }
+        return false
+    }
+
+    /// Each letter's neighbouring keys on QWERTY (letters as 0–25). Rows are offset by about
+    /// half a key, so a key touches keys i and i+1 in the row above, i-1 and i below.
+    static let neighbours: [[UInt8]] = {
+        let rows = ["qwertyuiop", "asdfghjkl", "zxcvbnm"].map { $0.unicodeScalars.map { UInt8($0.value - 97) } }
+        var result = [[UInt8]](repeating: [], count: 26)
+        for (rowIndex, row) in rows.enumerated() {
+            for (index, letter) in row.enumerated() {
+                var near: [UInt8] = []
+                func add(_ row: [UInt8], _ position: Int) {
+                    if row.indices.contains(position) {
+                        near.append(row[position])
+                    }
+                }
+                add(row, index - 1)
+                add(row, index + 1)
+                if rowIndex > 0 {
+                    add(rows[rowIndex - 1], index)
+                    add(rows[rowIndex - 1], index + 1)
+                }
+                if rowIndex < rows.count - 1 {
+                    add(rows[rowIndex + 1], index - 1)
+                    add(rows[rowIndex + 1], index)
+                }
+                result[Int(letter)] = near
+            }
+        }
+        return result
+    }()
+
+    /// Records a use. With a `lexicon`, a new word that looks like a typo of a common word
+    /// goes on trial instead (see `nearMissUses`).
+    public func record(_ word: String, weight: Int = 1, lexicon: Lexicon? = nil, now: Date = Date()) {
         guard weight > 0, Self.isLearnable(word) else { return }
+        // Words already swipeable (or known) skip the test; a typo-like word seen before
+        // this rule existed goes on trial afresh.
+        if let lexicon, count(of: word) < Self.newWordThreshold, !Self.isKnown(word, in: lexicon),
+           Self.isNearMiss(word, lexicon: lexicon)
+        {
+            if counts.removeValue(forKey: word) != nil {
+                isDirty = true
+            }
+            recordTrial(word, weight: weight, now: now)
+            return
+        }
+        add(word, weight: weight)
+    }
+
+    private func recordTrial(_ word: String, weight: Int, now: Date) {
+        var trial = trials[word] ?? Trial(start: now, uses: 0)
+        if now.timeIntervalSince(trial.start) > Self.nearMissWindow || now < trial.start {
+            trial = Trial(start: now, uses: 0)
+        }
+        trial.uses += weight
+        isDirty = true
+        if trial.uses >= Self.nearMissUses {
+            trials[word] = nil
+            add(word, weight: trial.uses)
+            return
+        }
+        trials[word] = trial
+        if trials.count > Self.maxTrials {
+            expireTrials(now: now)
+            let excess = trials.count - Self.maxTrials
+            for victim in trials.sorted(by: { $0.value.start < $1.value.start }).prefix(excess) {
+                trials[victim.key] = nil
+            }
+        }
+    }
+
+    /// Drops trials whose window has passed (so no time is kept for more than a day).
+    private func expireTrials(now: Date) {
+        let before = trials.count
+        trials = trials.filter { now.timeIntervalSince($0.value.start) <= Self.nearMissWindow }
+        if trials.count != before {
+            isDirty = true
+        }
+    }
+
+    private func add(_ word: String, weight: Int) {
         counts[word, default: 0] += weight
         if counts.count > Self.pruneThreshold {
             // Drop the least used (ties: alphabetical), keeping the word just recorded.
@@ -84,7 +269,9 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     }
 
     public func forget(_ word: String) {
-        guard counts.removeValue(forKey: word) != nil else { return }
+        let removedCount = counts.removeValue(forKey: word) != nil
+        let removedTrial = trials.removeValue(forKey: word) != nil
+        guard removedCount || removedTrial else { return }
         isDirty = true
         save()
     }
@@ -92,19 +279,21 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     /// Deletes everything learned, in memory and on disk.
     public func wipe() {
         counts = [:]
+        trials = [:]
         isDirty = false
         try? FileManager.default.removeItem(at: fileURL.deletingLastPathComponent())
     }
 
     /// Writes changes, if any. Errors are swallowed: learning must never get in the way of
     /// typing.
-    public func save() {
+    public func save(now: Date = Date()) {
+        expireTrials(now: now)
         guard isDirty else { return }
         let folder = fileURL.deletingLastPathComponent()
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             applyBackupSetting()
-            let data = try JSONEncoder().encode(Snapshot(counts: counts))
+            let data = try JSONEncoder().encode(Snapshot(counts: counts, trials: trials))
             try data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             isDirty = false
         } catch {
@@ -134,8 +323,8 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
               word.dropFirst() == word.dropFirst().lowercased()
         else { return word }
         let lower = word.lowercased()
-        let knowsLower = lexicon?.lookup(lower).contains { $0.spelling == lower } == true || counts[lower] != nil
-        let knowsAsTyped = lexicon?.lookup(word).contains { $0.spelling == word } == true || counts[word] != nil
+        let knowsLower = Self.isKnown(lower, in: lexicon) || counts[lower] != nil
+        let knowsAsTyped = Self.isKnown(word, in: lexicon) || counts[word] != nil
         return knowsLower || !knowsAsTyped ? lower : word
     }
 }

@@ -18,6 +18,9 @@ final class KeyboardViewController: UIInputViewController {
     /// Pauses learning and personalisation until turned off (keyboard-only, not persisted).
     var isPrivateMode = false
     var recordsSinceSave = 0
+    /// The last finished word, learned only once the next word is finished with it still in
+    /// place (so a typo the user goes back and fixes isn't learned).
+    var pendingWord: (word: String, capitalizedByShift: Bool)?
     lazy var panel = KeyboardPanelView(theme: theme)
     /// The swipe decoder (see `FUTOSwipeDecoder`) and a debug readout of its cost, shown in
     /// place of the suggestions bar when turned on (long-press the settings button).
@@ -78,6 +81,7 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        commitPendingWord(ifLastWordIn: textDocumentProxy.documentContextBeforeInput ?? "")
         learnedWords.save()
         recordsSinceSave = 0
     }
@@ -98,6 +102,7 @@ final class KeyboardViewController: UIInputViewController {
         updatePersonalization()
         // The user moved the cursor or the app changed the text: the bar no longer applies.
         let before = textDocumentProxy.documentContextBeforeInput ?? ""
+        noteTextChangedForLearning(before: before)
         if let suggestions, !suggestions.isStillCurrent(textBeforeCursor: before) {
             clearSuggestions()
         }
