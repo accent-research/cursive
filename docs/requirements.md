@@ -1,12 +1,13 @@
 # Cursive — feature requirements (2026-11-09)
 
 ## Dictionaries
-- Wide, permissively licensed base dictionary, including specialty terms/jargon and recent language.
+- Wide, permissively licensed base dictionary, including specialty terms/jargon and recent language. Bundled data must be App Store compatible: no share-alike (CC BY-SA) or non-commercial terms (decided 2026-11-10).
+- **Base dictionary (chosen 2026-11-10):** SCOWL v2 / ESDB words (US spelling, sizes up to 80), weighted by Google Books Ngram v3 English 1-gram counts for 2000–2019 (CC BY 3.0). Built at development time by `scripts/fetch-dictionary.sh`; not in git.
 - Dictionaries are versioned packs the user selects: keep a pinned version, or move to a newer one as language evolves.
 - Candidate sources:
   - **SCOWL** (MIT-like): base word list in size tiers (35 small … 70 large, 80 huge, 95 "insane"). Includes some programmer slang. Updated rarely.
-  - **Wiktionary via Kaikki/wiktextract** (CC BY-SA): broadest source for jargon, slang, and neologisms, with topic/register tags that can be used to build domain packs. Updated continuously. Share-alike applies to the derived word list (data), not the app code.
-  - **Frequency/ranking data:** Google Books Ngram (CC BY, through 2019), OpenSubtitles-derived lists, wordfreq (frozen; data only through 2021 because AI-generated text polluted later web data). Recent words won't have good public frequency data, so rank them through personal usage.
+  - **Wiktionary via Kaikki/wiktextract** (CC BY-SA): broadest source for jargon, slang, and neologisms, with topic/register tags that can be used to build domain packs. Updated continuously. Share-alike, so it can't be bundled; at most an optional user-imported pack (ask first).
+  - **Frequency/ranking data:** Google Books Ngram (CC BY 3.0, through 2019; chosen). Ruled out for bundling: wordfreq data and OpenSubtitles lists (CC BY-SA 4.0), Leipzig Corpora Collection (CC BY-NC). Recent words won't have good public frequency data, so rank them through personal usage.
   - **`UILexicon` (`requestSupplementaryLexicon`)**: the user's iOS text replacements and contact names, read on-device.
 - Ship packs inside app updates, or import via Files. No network fetch, to keep zero telemetry.
 

@@ -6,9 +6,10 @@ Status: early development. A tap-only keyboard runs on device; swipe typing is n
 
 ## Building
 1. Fetch the swipe decoder's third-party binaries (ExecuTorch frameworks and the FUTO Swipe model, about 14 MB, pinned by version and SHA-256, kept out of git): `./scripts/fetch-swipe-deps.sh`. Without them Xcode fails with "There is no XCFramework found at …/ThirdParty/ExecuTorch/…". If Xcode was already open, close and reopen the project afterwards; it caches the missing frameworks.
-2. Open `Cursive.xcodeproj` in Xcode (current release).
-3. Device builds are signed with the maintainer's team (`DEVELOPMENT_TEAM` in the project). If you aren't the maintainer, pick your own team in Xcode's **Signing & Capabilities** tab, and change the bundle ID prefix and App Group (`net.willis936.*` and `group.net.willis936.cursive` are registered to the maintainer's team). Simulator builds work as is.
-4. Run the `Cursive` scheme, then add the keyboard in Settings → General → Keyboard → Keyboards → Add New Keyboard. Leave **Allow Full Access** off.
+2. Build the base dictionary (SCOWL word list weighted by Google Books Ngram counts; kept out of git): `./scripts/fetch-dictionary.sh`. Needs `git`, `python3` and `curl`. The first run streams about 6.5 GB and takes a while; the reduced counts are cached in `ThirdParty/Dictionary/cache/`, so later runs are quick.
+3. Open `Cursive.xcodeproj` in Xcode (current release).
+4. Device builds are signed with the maintainer's team (`DEVELOPMENT_TEAM` in the project). If you aren't the maintainer, pick your own team in Xcode's **Signing & Capabilities** tab, and change the bundle ID prefix and App Group (`net.willis936.*` and `group.net.willis936.cursive` are registered to the maintainer's team). Simulator builds work as is.
+5. Run the `Cursive` scheme, then add the keyboard in Settings → General → Keyboard → Keyboards → Add New Keyboard. Leave **Allow Full Access** off.
 
 ## License
 Apache License 2.0, see `LICENSE`. Third-party material (fonts, models, word lists) keeps its own license; see `LICENSES.md`.

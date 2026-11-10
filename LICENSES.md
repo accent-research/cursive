@@ -22,6 +22,13 @@ Not committed; the script downloads them pinned by version and SHA-256. First do
 | KleidiAI (`kleidiai` xcframework, Arm) | same | Apache-2.0 (some files BSD-3-Clause) | Apache-2.0: include the license and any NOTICE. |
 | pthreadpool and cpuinfo (`threadpool` xcframework and inside the backend) | same | BSD 2-clause form (© Google, Facebook, Georgia Tech, M. Dukhan) | |
 
+## Dictionary data (gitignored, built by `scripts/fetch-dictionary.sh`)
+Not committed; the script fetches pinned sources and builds `ThirdParty/Dictionary/en-US.tsv` with the license notices next to it. First fetched 2026-11-10 with the user's OK. Not shipped yet; the bundled dictionary will need both notices in the Acknowledgements screen. Chosen for App Store compatibility: no share-alike or non-commercial terms.
+| Item | Where | License | Notes |
+|---|---|---|---|
+| SCOWL v2 / English Speller Database (github.com/en-wl/wordlist, commit `1e5b7d3a…`) | Word list; notice as `ThirdParty/Dictionary/SCOWL-Copyright.txt` | MIT-like (© 2000–2026 Kevin Atkinson; sources mostly public domain) | Generated lists of size ≤ 80 without Australian spelling need only the first notice; sizes > 80 would add the UKACD notice, Australian spelling the AU notice. Built with SCOWL's own Python tooling at development time. |
+| Google Books Ngram Viewer dataset, version 20200217, English 1-grams | Word weights (counts 2000–2019); notice as `ThirdParty/Dictionary/GoogleBooksNgram-NOTICE.txt` | CC BY 3.0 Unported (© Google) | Attribution required, with an indication of changes. Raw shards (~6.5 GB) are streamed and reduced, never stored. Google publishes no checksums; the script pins SHA-256s recorded on first fetch. |
+
 ## Used by the app but not in the repo
 | Item | Where used | Terms | Notes |
 |---|---|---|---|
@@ -45,10 +52,10 @@ Track these here when they land; details are in `docs/design-notes.md`.
 | FUTO `swipe-library` | GPL | **Avoid**; we write our own beam search. |
 | ExecuTorch runtime | BSD-3-Clause | Ships in the app; include its notice in acknowledgements. |
 | XNNPACK (via ExecuTorch's XNNPACK backend) | BSD 3-clause form (© Facebook, Google) | Ships in the app if that backend is used; include its notice. Check the ExecuTorch release for other bundled third-party code (pthreadpool, cpuinfo, flatbuffers, …) before shipping. |
-| SCOWL word lists | MIT-like (SCOWL license) | Ships in dictionary packs; include notice. |
-| Wiktionary data via Kaikki/wiktextract | CC BY-SA | **Ask first** (share-alike). Applies to derived word lists; attribution required. |
-| Google Books Ngram / wordfreq / OpenSubtitles-derived frequencies | CC BY / varies | Check each source before use. |
+| Wiktionary data via Kaikki/wiktextract | CC BY-SA | **Not bundled** (share-alike conflicts with App Store distribution). At most an optional user-imported pack; ask first. |
+| wordfreq data, OpenSubtitles frequency lists | CC BY-SA 4.0 | **Ruled out** for bundling (share-alike), 2026-11-10. |
+| Leipzig Corpora Collection | CC BY-NC | **Ruled out** (non-commercial), 2026-11-10. |
 | KeyboardKit (if used) | MIT | Ships in app; include notice. |
 
 ## When something ships in the app
-If an item's license requires attribution in the distributed app (OFL if a font is bundled, BSD/MIT notices, FUTO model attribution, CC BY-SA), it also needs an entry in an in-app **Acknowledgements** screen. That screen doesn't exist yet; nothing shipped today requires one.
+If an item's license requires attribution in the distributed app (OFL if a font is bundled, BSD/MIT notices, FUTO model attribution, SCOWL and Google Books Ngram notices), it also needs an entry in an in-app **Acknowledgements** screen. That screen doesn't exist yet; nothing shipped today requires one.

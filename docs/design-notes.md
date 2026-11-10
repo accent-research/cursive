@@ -129,7 +129,8 @@ Wiring: `scripts/fetch-swipe-deps.sh` downloads the binaries (pinned versions an
 4. Tap-only keyboard working on device (works in simulator 2026-11-09), with the in-keyboard settings panel skeleton.
 5. ~~Swipe path capture~~ Done 2026-11-10 (stub decoder, trail, opt-in log). Next: the ExecuTorch spike, then FUTO encoder + our own beam search (see "Swipe capture and decoder feasibility").
 6. ~~Long-press behaviour.~~ Done 2026-11-09: word delete on held backspace, character pop-ups, space-bar cursor (see `requirements.md` → Long press).
-7. Suggestions bar, spacing/punctuation/capitalization, personal dictionary, private mode, themes.
+7. Dictionary: ~~base word list with weights~~ (2026-11-10, `scripts/fetch-dictionary.sh` → `ThirdParty/Dictionary/en-US.tsv`). Next: compile it into a compact memory-mapped trie bundled in the keyboard, then the trie-constrained CTC beam search replacing greedy decoding in `FUTOEncoderDecoder`.
+8. Suggestions bar, spacing/punctuation/capitalization, personal dictionary, private mode, themes.
 
 ## Tooling
 Claude Code on the Mac with Xcode's MCP bridge:
