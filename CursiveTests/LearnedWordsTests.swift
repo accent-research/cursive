@@ -1,0 +1,163 @@
+@testable import CursiveKeyboardKit
+import Foundation
+import Testing
+
+struct LearnedWordsTests {
+    private func makeStore() -> (LearnedWords, URL) {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("learned-\(UUID())")
+        return (LearnedWords(directory: directory), directory)
+    }
+
+    private func lexicon(_ words: [String]) throws -> Lexicon {
+        let data = try LexiconBuilder.build(words.map { .init(spelling: $0, count: 10) })
+        return try #require(Lexicon(data: data))
+    }
+
+    @Test func recordsWordsAndCounts() {
+        let (store, directory) = makeStore()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        store.record("hello")
+        store.record("hello", weight: 2)
+        store.record("world")
+        #expect(store.count(of: "hello") == 3)
+        #expect(store.wordsByUse.map(\.word) == ["hello", "world"])
+    }
+
+    @Test func ignoresWhatCantBeSwiped() {
+        let (store, directory) = makeStore()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        for word in ["1234", "two words", "", "R2D2", String(repeating: "a", count: 41)] {
+            store.record(word)
+        }
+        store.record("ok", weight: 0)
+        #expect(store.counts.isEmpty)
+        store.record("don't")
+        store.record("café")
+        #expect(store.counts.count == 2)
+    }
+
+    @Test func persistsAndWipes() {
+        let (store, directory) = makeStore()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        store.record("rizz", weight: 3)
+        store.save()
+        #expect(LearnedWords(directory: directory).count(of: "rizz") == 3)
+        store.wipe()
+        #expect(store.counts.isEmpty)
+        #expect(!FileManager.default.fileExists(atPath: store.fileURL.path))
+        #expect(LearnedWords(directory: directory).counts.isEmpty)
+    }
+
+    @Test func forgetRemovesOneWordOnDisk() {
+        let (store, directory) = makeStore()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        store.record("keep")
+        store.record("drop")
+        store.save()
+        store.forget("drop")
+        #expect(LearnedWords(directory: directory).counts == ["keep": 1])
+    }
+
+    @Test func newWordsNeedTwoUsesAndMustBeUnknown() throws {
+        let (store, directory) = makeStore()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let known = try lexicon(["hello"])
+        store.record("hello", weight: 5)
+        store.record("rizz")
+        store.record("yeet", weight: 2)
+        #expect(store.newWords(notIn: known) == ["yeet"])
+        store.record("rizz")
+        #expect(store.newWords(notIn: known) == ["rizz", "yeet"])
+    }
+
+    @Test func capacityDropsTheLeastUsed() {
+        let (store, directory) = makeStore()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        store.record("common", weight: 10)
+        func letters(_ number: Int) -> String {
+            var number = number
+            var word = ""
+            repeat {
+                word.append(Character(UnicodeScalar(UInt8(97 + number % 26))))
+                number /= 26
+            } while number > 0
+            return "w" + word
+        }
+        // "common" plus these words takes the store one past the threshold on the last one.
+        for index in 0 ..< LearnedWords.pruneThreshold {
+            store.record(letters(index))
+        }
+        #expect(store.counts.count == LearnedWords.capacity)
+        #expect(store.count(of: "common") == 10)
+        #expect(store.count(of: letters(LearnedWords.pruneThreshold - 1)) == 1)
+    }
+
+    @Test func backupOptInFollowsTheSetting() {
+        let (store, directory) = makeStore()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        store.record("hello")
+        store.save()
+        #expect(store.isExcludedFromBackup == true)
+        store.includedInBackups = true
+        #expect(store.isExcludedFromBackup == false)
+        // Recreated after a wipe: the setting is applied again.
+        store.wipe()
+        store.record("again")
+        store.save()
+        #expect(store.isExcludedFromBackup == false)
+    }
+
+    @Test func sentenceStartCapitalsAreDroppedForKnownWords() throws {
+        let (store, directory) = makeStore()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let known = try lexicon(["the", "Paris", "polish", "Polish"])
+        #expect(store.spellingToLearn("The", capitalizedByShift: true, lexicon: known) == "the")
+        #expect(store.spellingToLearn("Paris", capitalizedByShift: true, lexicon: known) == "Paris")
+        #expect(store.spellingToLearn("Polish", capitalizedByShift: true, lexicon: known) == "polish")
+        #expect(store.spellingToLearn("Polish", capitalizedByShift: false, lexicon: known) == "Polish")
+        #expect(store.spellingToLearn("Yeet", capitalizedByShift: true, lexicon: known) == "yeet")
+        #expect(store.spellingToLearn("NASA", capitalizedByShift: true, lexicon: known) == "NASA")
+    }
+
+    // MARK: - Finished words
+
+    @Test func finishedWordIsTheWordBeforeTheCursor() {
+        #expect(FinishedWord(textBeforeCursor: "I said hello")?.word == "hello")
+        #expect(FinishedWord(textBeforeCursor: "I said hello")?.atSentenceStart == false)
+        #expect(FinishedWord(textBeforeCursor: "Hello")?.atSentenceStart == true)
+        #expect(FinishedWord(textBeforeCursor: "Done. Next")?.atSentenceStart == true)
+        #expect(FinishedWord(textBeforeCursor: "it’s")?.word == "it's")
+        #expect(FinishedWord(textBeforeCursor: "'quoted")?.word == "quoted")
+        #expect(FinishedWord(textBeforeCursor: "well-known")?.word == "well-known")
+        #expect(FinishedWord(textBeforeCursor: "hello ") == nil)
+        #expect(FinishedWord(textBeforeCursor: "") == nil)
+        #expect(FinishedWord(textBeforeCursor: "call 911") == nil)
+    }
+
+    // MARK: - Settings and the learned lexicon
+
+    @Test func learningSettingsDefaultsAndRoundTrip() throws {
+        #expect(KeyboardSettings.defaults.learningEnabled)
+        #expect(!KeyboardSettings.defaults.learnedDataInBackups)
+        let store = try #require(UserDefaults(suiteName: "test-\(UUID())"))
+        var settings = KeyboardSettings()
+        settings.learningEnabled = false
+        settings.learnedDataInBackups = true
+        settings.save(to: store)
+        #expect(KeyboardSettings.load(from: store) == settings)
+        #expect(KeyboardSettings.learnedDataWipeRequest(in: store) == nil)
+        let date = Date(timeIntervalSince1970: 1_800_000_000)
+        KeyboardSettings.requestLearnedDataWipe(at: date, in: store)
+        #expect(KeyboardSettings.learnedDataWipeRequest(in: store) == date)
+    }
+
+    @Test func learnedLexiconUsesTheFixedFrequency() throws {
+        let data = try LexiconBuilder.build(
+            [.init(spelling: "rizz", count: 1), .init(spelling: "yeet", count: 99)],
+            fixedFrequency: 120
+        )
+        let lexicon = try #require(Lexicon(data: data))
+        #expect(lexicon.lookup("rizz").first?.frequency == 120)
+        #expect(lexicon.lookup("yeet").first?.frequency == 120)
+    }
+}

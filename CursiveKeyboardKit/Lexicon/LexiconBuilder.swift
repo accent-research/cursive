@@ -19,15 +19,18 @@ nonisolated enum LexiconBuilder {
     }
 
     /// Words whose key can't be swiped (see `LexiconFormat.key(for:)`) are skipped; duplicate
-    /// spellings keep the larger count.
-    static func build(_ words: [Word]) throws -> Data {
+    /// spellings keep the larger count. With `fixedFrequency`, every word gets that frequency
+    /// instead of one scaled from the counts (small lexicons, such as learned words, where
+    /// relative scaling would be meaningless).
+    static func build(_ words: [Word], fixedFrequency: UInt8? = nil) throws -> Data {
         var bestCount: [String: Double] = [:]
         for word in words where LexiconFormat.key(for: word.spelling) != nil {
             bestCount[word.spelling] = max(bestCount[word.spelling] ?? 0, word.count)
         }
         guard !bestCount.isEmpty else { throw BuildError.empty }
         let spellings = bestCount.keys.sorted()
-        let frequencies = LexiconFormat.frequencies(for: spellings.map { bestCount[$0] ?? 1 })
+        let frequencies = fixedFrequency.map { fixed in spellings.map { _ in fixed } }
+            ?? LexiconFormat.frequencies(for: spellings.map { bestCount[$0] ?? 1 })
 
         let root = Node()
         for (spelling, frequency) in zip(spellings, frequencies) {

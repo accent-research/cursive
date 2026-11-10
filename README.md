@@ -12,7 +12,7 @@ Status: early development. A tap-only keyboard runs on device; swipe typing is n
 5. Run the `Cursive` scheme, then add the keyboard in Settings → General → Keyboard → Keyboards → Add New Keyboard. Leave **Allow Full Access** off.
 
 ## Privacy
-Cursive never sends anything anywhere. The keyboard runs with Allow Full Access off, so iOS blocks it from the network, and the app contains no networking code, analytics, crash reporting or third-party SDKs (a build check enforces this). What it stores stays on the device: your settings, and an optional swipe log that's off by default and excluded from backups. Planned learning will be switchable, visible, deletable in one tap, and never exportable as a file. Details, including what's stored where and how to check it yourself: [`docs/privacy.md`](docs/privacy.md).
+Cursive never sends anything anywhere. The keyboard runs with Allow Full Access off, so iOS blocks it from the network, and the app contains no networking code, analytics, crash reporting or third-party SDKs (a build check enforces this). What it stores stays on the device: your settings, the words it learns from your typing (words and counts only; switchable, visible and editable in the keyboard, deletable in one tap, never exported as a file, out of backups unless you opt in), and an optional swipe log that's off by default and excluded from backups. Details, including what's stored where and how to check it yourself: [`docs/privacy.md`](docs/privacy.md).
 
 ## License
 Apache License 2.0, see `LICENSE`. Third-party material (fonts, models, word lists) keeps its own license; see `LICENSES.md`.

@@ -23,26 +23,29 @@ To rank swipe candidates ("its" or "it's"?), the keyboard reads the words of the
 
 | What | Where | When | Contains | Backed up by iOS? | How to remove |
 |---|---|---|---|---|---|
-| **Settings** (key repeat, word delete, hold time, cursor speed) | Shared between the app and keyboard (the app writes, the keyboard reads) | Always | Your setting values only | Yes, like any app's settings | Reset in the app, or delete the app |
-| **Swipe log** (developer and testing aid) | Inside the keyboard only | **Off by default.** Only while you turn it on (record button in the keyboard's top bar) | Each swipe's shape and timing, the date, and the words the keyboard offered for it, which includes the word you swiped | **No** (excluded from backups) | Turn it off to stop recording. A clear button and viewer aren't built yet; until then, deleting the app removes the log |
-| **Decoder readout switch** (debugging) | Inside the keyboard only | When you long-press the record button | On/off only | Yes | Long-press again, or delete the app |
+| **Settings** (key repeat, word delete, hold time, cursor speed, learning switches) | Shared between the app and keyboard (the app writes, the keyboard reads) | Always | Your setting values only | Yes, like any app's settings | Reset in the app, or delete the app |
+| **Learned words** | Inside the keyboard only | While **Learn from my typing** is on (it is by default), outside private mode and sensitive fields | Words you finished typing or swiping, and how many times; picking a suggestion counts extra. Nothing else: no sentences, no order, no dates | **No**, unless you turn on **Include in device backups** | Swipe left on a word in the keyboard's settings to forget it; **Delete all learned data** there; or **Delete learned data** in the app (the keyboard deletes it the next time it opens) |
+| **Swipe log** (developer and testing aid) | Inside the keyboard only | **Off by default.** Only while **Log my swipes** is on in the keyboard's settings | Each swipe's shape and timing, the date, and the words the keyboard offered for it, which includes the word you swiped | **No** (excluded from backups) | **Clear swipe log** in the keyboard's settings, or delete the app |
+| **Decoder readout switch** (debugging) | Inside the keyboard only | When you long-press the keyboard's settings button | On/off only | Yes | Long-press again, or delete the app |
 
-The swipe log is never written in sensitive fields (see below), stops growing at 5 MB, and is stored with iOS file protection.
+The keyboard's settings open from the sliders button at the right of the bar above the keys. The button turns into a crossed-out eye in private mode and turns amber while the swipe log is recording.
+
+### Learning
+
+- **What counts:** a word is learned when you finish it (space, return, punctuation, or swiping the next word), and picking a suggestion counts double. A word the dictionary doesn't know becomes swipeable after you've used it twice, so a one-off typo isn't learned. A capital that only comes from the start of a sentence is dropped ("The" is learned as "the").
+- **Kept small:** at most 5,000 words; the least used are dropped first.
+- **Off switch:** **Learn from my typing** in the app turns learning off and stops the keyboard using what it learned (kept until you delete it). **Private mode** in the keyboard's settings does the same until you turn it off, and the same happens automatically in sensitive fields.
+- **No export:** learned data never leaves the keyboard as a file; a file of your typing habits is too easy to leak. To carry it to a new phone, **Include in device backups** (off by default) lets your encrypted iPhone backup bring it along.
+
+The swipe log and learned words are never written in sensitive fields (see below). The swipe log stops growing at 5 MB; both are stored with iOS file protection.
 
 ### Planned (not built yet)
 
-These are designed and will be documented in detail here when they ship:
-
 - **Personal dictionary:** words you add on purpose (or import from a file in the Files app). Stored where the app and keyboard can both read it, and exportable from the app so you can move it to a new phone.
-- **Learning:** the keyboard noting which words you use and which suggestions you pick, to rank them better. Words and counts only, never phrases or sentences.
-  - A **Learning** switch to turn it off entirely, and **private mode** to pause it temporarily (which turns on by itself in sensitive fields).
-  - **Delete learned data** wipes it immediately from the keyboard (or from the app, which asks the keyboard to wipe it the next time it opens).
-  - Learned data stays inside the keyboard, and there is deliberately **no way to export it as a file**: a file of your typing habits is too easy to leak. To carry it to a new phone, an optional **Include learned data in device backups** setting (off by default) lets your encrypted iPhone backup bring it along.
-  - Everything learned will be visible and editable in the keyboard's settings.
 
 ## Sensitive fields
 
-Nothing is logged (and, once learning exists, nothing is learned) when the app you're typing in marks the field as sensitive: passwords (iOS uses its own keyboard there anyway), one-time codes, credit card numbers and security codes, usernames, email addresses, URLs, web-search fields, and number, phone and decimal keypads. iOS has no general "don't learn from this field" signal, so this relies on how the app labels its fields.
+Nothing is logged or learned, and learned words aren't used, when the app you're typing in marks the field as sensitive: passwords (iOS uses its own keyboard there anyway), one-time codes, credit card numbers and security codes, usernames, email addresses, URLs, web-search fields, and number, phone and decimal keypads. iOS has no general "don't learn from this field" signal, so this relies on how the app labels its fields.
 
 ## The Cursive app
 

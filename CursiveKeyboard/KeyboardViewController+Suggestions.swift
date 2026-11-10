@@ -11,7 +11,7 @@ extension KeyboardViewController {
         topBar.addSubview(suggestionBar)
         NSLayoutConstraint.activate([
             suggestionBar.leadingAnchor.constraint(equalTo: topBar.leadingAnchor),
-            suggestionBar.trailingAnchor.constraint(equalTo: swipeLogButton.leadingAnchor),
+            suggestionBar.trailingAnchor.constraint(equalTo: settingsButton.leadingAnchor),
             suggestionBar.topAnchor.constraint(equalTo: topBar.topAnchor),
             suggestionBar.bottomAnchor.constraint(equalTo: topBar.bottomAnchor),
         ])
@@ -42,6 +42,7 @@ extension KeyboardViewController {
             proxy.deleteBackward()
         }
         proxy.insertText(change.insert)
+        learnPickedSuggestion(change.insert, casing: current.casing)
         current.didReplace(with: change.insert)
         showSuggestions(current)
         updateAutoShift()
@@ -63,7 +64,7 @@ extension KeyboardViewController {
         topBar.addSubview(spikeLabel)
         NSLayoutConstraint.activate([
             spikeLabel.leadingAnchor.constraint(equalTo: topBar.leadingAnchor, constant: 8),
-            spikeLabel.trailingAnchor.constraint(equalTo: swipeLogButton.leadingAnchor, constant: -4),
+            spikeLabel.trailingAnchor.constraint(equalTo: settingsButton.leadingAnchor, constant: -4),
             spikeLabel.centerYAnchor.constraint(equalTo: topBar.centerYAnchor),
         ])
 

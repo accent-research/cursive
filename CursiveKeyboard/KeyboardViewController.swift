@@ -4,15 +4,21 @@ import UIKit
 final class KeyboardViewController: UIInputViewController {
     let theme = KeyboardTheme.darkYellow
     lazy var keyboardView = KeyboardView(theme: theme)
-    /// Top bar: the suggestions bar, plus the swipe-logging toggle.
+    /// Top bar: the suggestions bar, plus the button for the keyboard's settings panel.
     let topBar = UIView()
     lazy var suggestionBar = SuggestionBarView(theme: theme)
     /// The bar's state after a swipe; nil once the user moves on.
     var suggestions: SwipeSuggestions?
-    let swipeLogButton = UIButton(type: .system)
-    private let swipeLog = SwipeLog()
+    let settingsButton = UIButton(type: .system)
+    let swipeLog = SwipeLog()
+    /// What the keyboard has learned (keyboard container only; see `docs/privacy.md`).
+    let learnedWords = LearnedWords()
+    /// Pauses learning and personalisation until turned off (keyboard-only, not persisted).
+    var isPrivateMode = false
+    var recordsSinceSave = 0
+    lazy var panel = KeyboardPanelView(theme: theme)
     /// The swipe decoder (see `FUTOSwipeDecoder`) and a debug readout of its cost, shown in
-    /// place of the suggestions bar when turned on (long-press the record button).
+    /// place of the suggestions bar when turned on (long-press the settings button).
     var futoDecoder: FUTOSwipeDecoder?
     let spikeLabel = UILabel()
     private var lastShiftTap: Date?
@@ -31,7 +37,7 @@ final class KeyboardViewController: UIInputViewController {
         inputView.backgroundColor = theme.background
 
         topBar.translatesAutoresizingMaskIntoConstraints = false
-        setUpSwipeLogButton()
+        setUpSettingsButton()
         setUpSuggestionBar()
         setUpDecoder()
 
@@ -41,6 +47,7 @@ final class KeyboardViewController: UIInputViewController {
 
         inputView.addSubview(topBar)
         inputView.addSubview(keyboardView)
+        setUpPanel(in: inputView)
 
         let height = inputView.heightAnchor
             .constraint(equalToConstant: KeyboardView.preferredHeight(isLandscape: false))
@@ -63,6 +70,13 @@ final class KeyboardViewController: UIInputViewController {
         super.viewWillAppear(animated)
         // Read-only: the keyboard can't write to the App Group with Full Access off.
         keyboardView.settings = KeyboardSettings.load()
+        applyLearningSettings()
+    }
+
+    override func viewWillDisappear(_ animated: Bool) {
+        super.viewWillDisappear(animated)
+        learnedWords.save()
+        recordsSinceSave = 0
     }
 
     override func viewWillLayoutSubviews() {
@@ -77,6 +91,8 @@ final class KeyboardViewController: UIInputViewController {
 
     override func textDidChange(_: UITextInput?) {
         updateAutoShift()
+        // The field may have changed (a sensitive field turns personalisation off).
+        updatePersonalization()
         // The user moved the cursor or the app changed the text: the bar no longer applies.
         let before = textDocumentProxy.documentContextBeforeInput ?? ""
         if let suggestions, !suggestions.isStillCurrent(textBeforeCursor: before) {
@@ -84,30 +100,27 @@ final class KeyboardViewController: UIInputViewController {
         }
     }
 
-    // MARK: - Swipe logging
+    // MARK: - Settings button
 
-    /// Swipe logging is a keyboard-only setting (the keyboard can't write to the App Group),
-    /// toggled from the top bar until the in-keyboard settings panel exists. Off by default.
-    private func setUpSwipeLogButton() {
-        swipeLogButton.translatesAutoresizingMaskIntoConstraints = false
-        swipeLogButton.accessibilityIdentifier = "swipeLogToggle"
-        swipeLogButton.addAction(UIAction { [weak self] _ in
-            guard let self else { return }
-            swipeLog.isEnabled.toggle()
-            updateSwipeLogButton()
-        }, for: .touchUpInside)
-        topBar.addSubview(swipeLogButton)
+    /// Opens the keyboard's own settings panel (private mode, learned words, swipe log).
+    private func setUpSettingsButton() {
+        settingsButton.translatesAutoresizingMaskIntoConstraints = false
+        settingsButton.accessibilityIdentifier = "keyboardSettings"
+        settingsButton.accessibilityLabel = "Keyboard settings"
+        settingsButton.accessibilityHint = "Long-press to show the decoder's timing readout."
+        settingsButton.addAction(UIAction { [weak self] _ in self?.showPanel() }, for: .touchUpInside)
+        topBar.addSubview(settingsButton)
         NSLayoutConstraint.activate([
-            swipeLogButton.trailingAnchor.constraint(equalTo: topBar.trailingAnchor, constant: -6),
-            swipeLogButton.centerYAnchor.constraint(equalTo: topBar.centerYAnchor),
-            swipeLogButton.widthAnchor.constraint(equalToConstant: 40),
-            swipeLogButton.heightAnchor.constraint(equalToConstant: 40),
+            settingsButton.trailingAnchor.constraint(equalTo: topBar.trailingAnchor, constant: -6),
+            settingsButton.centerYAnchor.constraint(equalTo: topBar.centerYAnchor),
+            settingsButton.widthAnchor.constraint(equalToConstant: 40),
+            settingsButton.heightAnchor.constraint(equalToConstant: 40),
         ])
         // Long press: show or hide the decoder's debug readout instead of the suggestions.
-        swipeLogButton.addGestureRecognizer(UILongPressGestureRecognizer(
+        settingsButton.addGestureRecognizer(UILongPressGestureRecognizer(
             target: self, action: #selector(toggleDecoderReadout(_:))
         ))
-        updateSwipeLogButton()
+        updateSettingsButton()
     }
 
     @objc private func toggleDecoderReadout(_ gesture: UILongPressGestureRecognizer) {
@@ -118,21 +131,19 @@ final class KeyboardViewController: UIInputViewController {
         suggestionBar.isHidden = show
     }
 
-    private func updateSwipeLogButton() {
-        let isOn = swipeLog.isEnabled
-        let config = UIImage.SymbolConfiguration(pointSize: 15, weight: .regular)
-        swipeLogButton.setImage(
-            UIImage(systemName: isOn ? "record.circle.fill" : "record.circle", withConfiguration: config),
-            for: .normal
-        )
-        swipeLogButton.tintColor = isOn ? theme.swipeTrail : theme.barText.withAlphaComponent(0.35)
-        swipeLogButton.accessibilityLabel = "Log my swipes"
-        swipeLogButton.accessibilityHint = "Long-press to show the decoder's timing readout."
-        swipeLogButton.accessibilityValue = isOn ? "On" : "Off"
+    /// The button's icon also shows private mode (eye crossed out) and swipe logging (red dot).
+    func updateSettingsButton() {
+        let config = UIImage.SymbolConfiguration(pointSize: 16, weight: .regular)
+        let name = isPrivateMode ? "eye.slash" : "slider.horizontal.3"
+        settingsButton.setImage(UIImage(systemName: name, withConfiguration: config), for: .normal)
+        settingsButton.tintColor = swipeLog.isEnabled ? theme.swipeTrail : theme.barText
+        settingsButton.accessibilityValue = [
+            isPrivateMode ? "Private mode on" : nil, swipeLog.isEnabled ? "Logging swipes" : nil,
+        ].compactMap(\.self).joined(separator: ", ")
     }
 
     /// Fields where nothing may be learned or logged (private mode in `docs/requirements.md`).
-    private var isSensitiveField: Bool {
+    var isSensitiveField: Bool {
         let proxy = textDocumentProxy
         if proxy.isSecureTextEntry == true {
             return true
@@ -219,8 +230,18 @@ extension KeyboardViewController: KeyboardViewDelegate {
     func keyboardView(_ view: KeyboardView, didTrigger action: KeyAction) {
         wordDeleteContext = nil
         switch action {
-        case .character, .backspace, .space, .returnKey: clearSuggestions()
-        case .shift, .switchLayer, .nextKeyboard: break
+        case let .character(char):
+            if !(char.first?.isLetter ?? false), !(char.first?.isNumber ?? false), char != "'", char != "’" {
+                learnFinishedWord()
+            }
+            clearSuggestions()
+        case .space, .returnKey:
+            learnFinishedWord()
+            clearSuggestions()
+        case .backspace:
+            clearSuggestions()
+        case .shift, .switchLayer, .nextKeyboard:
+            break
         }
         let proxy = textDocumentProxy
         switch action {
@@ -273,6 +294,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         let proxy = textDocumentProxy
         // Swiped words are separated automatically, like other swipe keyboards.
         if let previous = proxy.documentContextBeforeInput?.last, previous.isLetter || previous.isNumber {
+            learnFinishedWord()
             proxy.insertText(" ")
         }
         proxy.insertText(word)

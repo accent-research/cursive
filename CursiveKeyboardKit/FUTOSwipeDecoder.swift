@@ -42,6 +42,18 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
     private let module: Module
     public let lexicon: Lexicon
     public let contextModel: ContextLanguageModel?
+    /// What the user has taught the keyboard (nil: no personalisation, e.g. learning off).
+    public var learnedWords: LearnedWords? {
+        didSet { refreshLearnedWords() }
+    }
+
+    /// Learned words the main lexicon lacks, searched alongside it.
+    private(set) var learnedLexicon: Lexicon?
+    /// Score bonus per learned use, on a log scale: weight · ln(1 + uses).
+    static let learnedBoost = 0.4
+    /// Frequency (0–255) given to learned words the main lexicon doesn't have: mid-range,
+    /// so they compete without drowning common words.
+    static let learnedWordFrequency: UInt8 = 120
     var search: CTCBeamSearch
     /// See `CTCBeamSearch.Parameters.doubleLetterPenalty`.
     var doubleLetterPenalty: Float? = CTCBeamSearch.Parameters.encoderOnly.doubleLetterPenalty
@@ -80,6 +92,23 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
             logProbs: emissions.logProbs, steps: emissions.steps, classes: emissions.classes,
             letterClass: emissions.letterClass, blankClass: emissions.blankClass, limit: Self.searchLimit
         )
+        if let learnedLexicon {
+            let learnedSearch = CTCBeamSearch(lexicon: learnedLexicon, parameters: search.parameters)
+            candidates += learnedSearch.search(
+                logProbs: emissions.logProbs, steps: emissions.steps, classes: emissions.classes,
+                letterClass: emissions.letterClass, blankClass: emissions.blankClass, limit: Self.searchLimit
+            )
+        }
+        if let learnedWords {
+            for index in candidates.indices {
+                let uses = learnedWords.count(of: candidates[index].spelling)
+                if uses > 0 {
+                    candidates[index].score += Self.learnedBoost * log1p(Double(uses))
+                }
+            }
+        }
+        candidates.sort { $0.score > $1.score }
+        candidates = Array(candidates.prefix(Self.searchLimit))
         let contextStart = ProcessInfo.processInfo.systemUptime
         timing.search = (contextStart - searchStart) * 1000
 
@@ -96,6 +125,21 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
 
         var seen = Set<String>()
         return Array(candidates.map(\.spelling).filter { seen.insert($0).inserted }.prefix(Self.resultLimit))
+    }
+
+    /// Rebuilds the small lexicon of learned new words. Call after learning changes which
+    /// words pass `LearnedWords.newWordThreshold` (cheap: a few hundred words at most).
+    public func refreshLearnedWords() {
+        guard let learnedWords else {
+            learnedLexicon = nil
+            return
+        }
+        let words = learnedWords.newWords(notIn: lexicon).map { LexiconBuilder.Word(spelling: $0, count: 1) }
+        learnedLexicon = words.isEmpty ? nil : (try? LexiconBuilder.build(
+            words,
+            fixedFrequency: Self.learnedWordFrequency
+        ))
+        .flatMap { Lexicon(data: $0) }
     }
 
     /// Runs the encoder: inputs are the path resampled to 64 points `[1,2,64]`, the key

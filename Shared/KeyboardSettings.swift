@@ -68,7 +68,13 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
 
     public enum BoolKey {
         public static let wordDeleteEnabled = "wordDeleteEnabled"
+        public static let learningEnabled = "learningEnabled"
+        public static let learnedDataInBackups = "learnedDataInBackups"
     }
+
+    /// When the app last asked the keyboard to delete its learned data (seconds since 1970).
+    /// Not part of the settings value, so "Reset to defaults" doesn't touch it.
+    public static let learnedDataWipeRequestKey = "learnedDataWipeRequest"
 
     /// Finger travel per character at speed 1.0.
     public static let baseCursorStep: Double = 9
@@ -89,6 +95,14 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
 
     /// Holding backspace long enough switches from characters to whole words.
     public var wordDeleteEnabled = true
+
+    /// The keyboard learns which words you use (see `docs/privacy.md`). Private mode in the
+    /// keyboard pauses it; this turns it off.
+    public var learningEnabled = true
+
+    /// Leave learned data in iOS device backups (encrypted Finder/iCloud backups) so it can
+    /// move to a new phone. Off: the keyboard excludes it from backups.
+    public var learnedDataInBackups = false
 
     public var wordDeleteDelay: TimeInterval = KeyboardSettings.wordDeleteDelaySpec.defaultValue {
         didSet { wordDeleteDelay = Self.wordDeleteDelaySpec.normalize(wordDeleteDelay) }
@@ -140,6 +154,8 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         settings.keyRepeatDelay = number(keyRepeatDelaySpec)
         settings.keyRepeatRate = number(keyRepeatRateSpec)
         settings.wordDeleteEnabled = flag(BoolKey.wordDeleteEnabled, true)
+        settings.learningEnabled = flag(BoolKey.learningEnabled, true)
+        settings.learnedDataInBackups = flag(BoolKey.learnedDataInBackups, false)
         settings.wordDeleteDelay = number(wordDeleteDelaySpec)
         settings.wordDeleteStartRate = number(wordDeleteStartRateSpec)
         settings.wordDeleteAcceleration = number(wordDeleteAccelerationSpec)
@@ -155,12 +171,28 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         store.set(keyRepeatDelay, forKey: Self.keyRepeatDelaySpec.key)
         store.set(keyRepeatRate, forKey: Self.keyRepeatRateSpec.key)
         store.set(wordDeleteEnabled, forKey: BoolKey.wordDeleteEnabled)
+        store.set(learningEnabled, forKey: BoolKey.learningEnabled)
+        store.set(learnedDataInBackups, forKey: BoolKey.learnedDataInBackups)
         store.set(wordDeleteDelay, forKey: Self.wordDeleteDelaySpec.key)
         store.set(wordDeleteStartRate, forKey: Self.wordDeleteStartRateSpec.key)
         store.set(wordDeleteAcceleration, forKey: Self.wordDeleteAccelerationSpec.key)
         store.set(wordDeleteMaxRate, forKey: Self.wordDeleteMaxRateSpec.key)
         store.set(longPressDelay, forKey: Self.longPressDelaySpec.key)
         store.set(spaceCursorSpeed, forKey: Self.spaceCursorSpeedSpec.key)
+    }
+}
+
+public extension KeyboardSettings {
+    /// Container app: ask the keyboard to delete its learned data the next time it opens
+    /// (the app can't reach the keyboard's container).
+    static func requestLearnedDataWipe(at date: Date = Date(), in store: UserDefaults? = sharedDefaults()) {
+        store?.set(date.timeIntervalSince1970, forKey: learnedDataWipeRequestKey)
+    }
+
+    /// Keyboard: the latest wipe request, if any.
+    static func learnedDataWipeRequest(in store: UserDefaults? = sharedDefaults()) -> Date? {
+        guard let seconds = store?.number(forKey: learnedDataWipeRequestKey), seconds > 0 else { return nil }
+        return Date(timeIntervalSince1970: seconds)
     }
 }
 

@@ -5,6 +5,8 @@ struct ContentView: View {
     @State private var settings = KeyboardSettings.load()
     @State private var testText = UITestHook.initialText ?? ""
     @FocusState private var isTestFieldFocused: Bool
+    @State private var isConfirmingDelete = false
+    @State private var deleteRequested = false
 
     var body: some View {
         NavigationStack {
@@ -87,6 +89,30 @@ struct ContentView: View {
                 }
 
                 Section {
+                    Toggle("Learn from my typing", isOn: $settings.learningEnabled)
+                    Toggle("Include in device backups", isOn: $settings.learnedDataInBackups)
+                        .disabled(!settings.learningEnabled)
+                    Button("Delete learned data", role: .destructive) {
+                        isConfirmingDelete = true
+                    }
+                    .confirmationDialog(
+                        "Delete everything the keyboard has learned?", isPresented: $isConfirmingDelete,
+                        titleVisibility: .visible
+                    ) {
+                        Button("Delete learned data", role: .destructive) {
+                            KeyboardSettings.requestLearnedDataWipe()
+                            deleteRequested = true
+                        }
+                    } message: {
+                        Text("This can't be undone. Your settings stay as they are.")
+                    }
+                } header: {
+                    Text("Learning")
+                } footer: {
+                    Text(learningFooter)
+                }
+
+                Section {
                     Button("Reset to defaults") {
                         settings = .defaults
                     }
@@ -109,6 +135,18 @@ struct ContentView: View {
         .onChange(of: settings) { _, newValue in
             newValue.save()
         }
+    }
+
+    private var learningFooter: String {
+        var text = "The keyboard learns which words you use, and nothing else, to rank suggestions and "
+            + "to offer new words after you've used them twice. It stays on this iPhone; see and "
+            + "edit it in the keyboard's settings (the sliders button above the keys), where "
+            + "private mode pauses it. Backups: off keeps it out of iPhone backups; on lets an "
+            + "encrypted backup carry it to a new phone."
+        if deleteRequested {
+            text += "\n\nDeletion requested: the keyboard deletes its learned data the next time it opens."
+        }
+        return text
     }
 }
 
