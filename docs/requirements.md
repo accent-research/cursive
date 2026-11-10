@@ -17,6 +17,13 @@
 ## Personal dictionary and learning
 - Type a word and tap a button to register it.
 - Learning and word weighting are allowed, but all learned data must be visible and editable by the user.
+- **Two kinds of data, handled differently (decided 2026-11-10):**
+  - *Personal dictionary* (words the user added deliberately, or imported from Files): written by the container app to the App Group, so it can be exported and imported as a file from Files.
+  - *Learned data* (usage counts and words picked up from typing): lives only in the keyboard's own container, which the app can't read and which can't leave the keyboard without Full Access. Keep it minimal: words and counts, no phrases or word sequences.
+- **Learning toggle:** a setting in the shared settings (app writes, keyboard reads). Separate from private mode, which is the temporary pause (manual, or automatic in sensitive fields).
+- **Delete learned data:** a confirmed button in the keyboard that wipes it immediately. The container app can also request it: it writes a wipe request to the App Group, and the keyboard carries it out the next time it opens (the app must say so).
+- **No file export of learned data.** Backup/restore is an opt-in setting, "Include learned data in device backups" (off by default): when on, the store isn't excluded from iOS backups, so encrypted Finder/iCloud backups carry it to a new phone without a loose file ever existing.
+- Picking a suggestion is the main learning signal (see Swipe → suggestions bar); it's recorded only with learning on and never in sensitive fields.
 - **Private mode** button: pauses learning and uses only the built-in dictionary.
 - Enter/exit private mode automatically when the field signals it's sensitive (`textContentType` one-time code, credit card, username, password, email; keyboardType number/email/URL/phone). iOS already forces the system keyboard in secure password fields. iOS has no equivalent of Android's "no personalized learning" flag, so detection is limited to field types.
 
@@ -40,7 +47,8 @@
 - While swiping, an amber trail (`#FFB333`, the icon's amber) follows the finger and fades over about 0.35 s.
 - Swiped words are inserted with an automatic space before them when the previous character is a letter or digit, and follow shift / caps lock.
 - Words come from the lexicon (apostrophes, accents and hyphens never need swiping: "dont" gives "don't"), ranked by how well the path fits, word frequency and the sentence so far (FUTO's context model).
-- **Suggestions bar (planned, user 2026-11-10):** the top bar shows the swipe's other candidates (e.g. to/too, its/it's, a possessive vs plural); tapping one replaces the swiped word. This is also how apostrophe variants are picked, rather than a gesture.
+- **Suggestions bar (2026-11-10):** after a swipe the top bar shows three slots: best alternative · the inserted word (bold) · next alternative, in the same casing as the inserted word. Tapping an alternative replaces the swiped word (only if the cursor is still right after it) and re-centres the bar. The bar clears on any typing, space, return, backspace, cursor move or text change from elsewhere. This is also how apostrophe variants are picked, rather than a gesture. Later: next-word predictions before a word is started, and recording picks as a learning signal.
+- **Decoder readout:** long-press the record button to swap the bar for the decoder's timing/memory readout (debugging; a keyboard-only setting).
 - **Swipe logging:** optional, off by default, toggled from the keyboard (record button at the right of the top bar until the in-keyboard settings panel exists). Logs the normalised path, timings and the decoder's candidates as JSON Lines in the keyboard's own container (`Application Support/SwipeLog/swipes.jsonl`, excluded from backup, capped at 5 MB). Never logs in sensitive fields (same rules as private mode). Purpose: a personal test set for the decoder. Viewing, exporting and clearing the log still need UI.
 
 ## Layout

@@ -1,0 +1,81 @@
+import UIKit
+
+/// The suggestions bar across the top of the keyboard: three equal slots separated by thin
+/// lines. The centre slot shows the word in the text (bold); the side slots show alternatives
+/// the user can tap.
+public final class SuggestionBarView: UIView {
+    /// Called with the tapped slot's word.
+    public var onSelect: ((String) -> Void)?
+
+    private let theme: KeyboardTheme
+    private var buttons: [UIButton] = []
+    private var separators: [UIView] = []
+    private var words: [String?] = Array(repeating: nil, count: SwipeSuggestions.slotCount)
+
+    public init(theme: KeyboardTheme) {
+        self.theme = theme
+        super.init(frame: .zero)
+        for index in 0 ..< SwipeSuggestions.slotCount {
+            let button = UIButton(type: .custom)
+            button.titleLabel?.adjustsFontSizeToFitWidth = true
+            button.titleLabel?.minimumScaleFactor = 0.6
+            button.titleLabel?.lineBreakMode = .byClipping
+            button.accessibilityIdentifier = "suggestion\(index)"
+            button.addAction(UIAction { [weak self] _ in self?.select(index) }, for: .touchUpInside)
+            addSubview(button)
+            buttons.append(button)
+        }
+        for _ in 1 ..< SwipeSuggestions.slotCount {
+            let line = UIView()
+            line.backgroundColor = theme.barText.withAlphaComponent(0.25)
+            addSubview(line)
+            separators.append(line)
+        }
+        show(nil)
+    }
+
+    @available(*, unavailable)
+    required init?(coder _: NSCoder) {
+        fatalError("init(coder:) has not been implemented")
+    }
+
+    /// Shows the suggestions' slots, or clears the bar.
+    public func show(_ suggestions: SwipeSuggestions?) {
+        let slots = suggestions?.slots ?? Array(repeating: nil, count: SwipeSuggestions.slotCount)
+        for (index, button) in buttons.enumerated() {
+            let slot = index < slots.count ? slots[index] : nil
+            words[index] = slot?.word
+            let weight: UIFont.Weight = slot?.isCurrent == true ? .semibold : .regular
+            button.setAttributedTitle(slot.map {
+                NSAttributedString(string: $0.word, attributes: [
+                    .font: UIFont.systemFont(ofSize: 17, weight: weight),
+                    .foregroundColor: $0.isCurrent ? theme.keyText : theme.barText,
+                ])
+            }, for: .normal)
+            button.isEnabled = slot != nil
+            button.accessibilityLabel = slot?.word
+        }
+        separators.forEach { $0.isHidden = suggestions == nil }
+    }
+
+    override public func layoutSubviews() {
+        super.layoutSubviews()
+        let width = bounds.width / CGFloat(buttons.count)
+        for (index, button) in buttons.enumerated() {
+            button.frame = CGRect(x: CGFloat(index) * width, y: 0, width: width, height: bounds.height)
+        }
+        let lineHeight = bounds.height * 0.5
+        for (index, line) in separators.enumerated() {
+            let scale = traitCollection.displayScale
+            line.frame = CGRect(
+                x: CGFloat(index + 1) * width, y: (bounds.height - lineHeight) / 2,
+                width: 1 / max(scale, 1), height: lineHeight
+            )
+        }
+    }
+
+    private func select(_ index: Int) {
+        guard let word = words[index] else { return }
+        onSelect?(word)
+    }
+}

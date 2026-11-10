@@ -2,16 +2,19 @@ import CursiveKeyboardKit
 import UIKit
 
 final class KeyboardViewController: UIInputViewController {
-    private let theme = KeyboardTheme.darkYellow
-    private lazy var keyboardView = KeyboardView(theme: theme)
-    /// Top bar: placeholder for the suggestions bar, plus the swipe-logging toggle.
-    private let topBar = UIView()
-    private let swipeLogButton = UIButton(type: .system)
+    let theme = KeyboardTheme.darkYellow
+    lazy var keyboardView = KeyboardView(theme: theme)
+    /// Top bar: the suggestions bar, plus the swipe-logging toggle.
+    let topBar = UIView()
+    lazy var suggestionBar = SuggestionBarView(theme: theme)
+    /// The bar's state after a swipe; nil once the user moves on.
+    var suggestions: SwipeSuggestions?
+    let swipeLogButton = UIButton(type: .system)
     private let swipeLog = SwipeLog()
     /// The swipe decoder (see `FUTOSwipeDecoder`) and a debug readout of its cost, shown in
-    /// the top bar until the suggestions bar replaces it.
-    private var futoDecoder: FUTOSwipeDecoder?
-    private let spikeLabel = UILabel()
+    /// place of the suggestions bar when turned on (long-press the record button).
+    var futoDecoder: FUTOSwipeDecoder?
+    let spikeLabel = UILabel()
     private var lastShiftTap: Date?
     /// What the proxy reported, and what we expect after our deletes, during word delete.
     private var wordDeleteContext: (reported: String, expected: String)?
@@ -29,6 +32,7 @@ final class KeyboardViewController: UIInputViewController {
 
         topBar.translatesAutoresizingMaskIntoConstraints = false
         setUpSwipeLogButton()
+        setUpSuggestionBar()
         setUpDecoder()
 
         keyboardView.delegate = self
@@ -73,57 +77,11 @@ final class KeyboardViewController: UIInputViewController {
 
     override func textDidChange(_: UITextInput?) {
         updateAutoShift()
-    }
-
-    // MARK: - Swipe decoder
-
-    private func setUpDecoder() {
-        spikeLabel.translatesAutoresizingMaskIntoConstraints = false
-        spikeLabel.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
-        spikeLabel.textColor = theme.barText
-        spikeLabel.adjustsFontSizeToFitWidth = true
-        spikeLabel.minimumScaleFactor = 0.6
-        spikeLabel.accessibilityIdentifier = "futoSpikeLabel"
-        topBar.addSubview(spikeLabel)
-        NSLayoutConstraint.activate([
-            spikeLabel.leadingAnchor.constraint(equalTo: topBar.leadingAnchor, constant: 8),
-            spikeLabel.trailingAnchor.constraint(equalTo: swipeLogButton.leadingAnchor, constant: -4),
-            spikeLabel.centerYAnchor.constraint(equalTo: topBar.centerYAnchor),
-        ])
-
-        let before = MemoryFootprint.megabytes()
-        let start = ProcessInfo.processInfo.systemUptime
-        let bundle = Bundle.main
-        let lexicon = bundle.url(forResource: "en-US", withExtension: "lexicon").flatMap { Lexicon(contentsOf: $0) }
-        let contextModel: ContextLanguageModel? = {
-            guard let model = bundle.path(forResource: "chosen_planarian_context_lm", ofType: "pte"),
-                  let vocabulary = bundle.path(forResource: "chosen_planarian_vocab", ofType: "txt")
-            else { return nil }
-            return ContextLanguageModel(modelPath: model, vocabularyPath: vocabulary)
-        }()
-        if let encoder = bundle.path(forResource: "honorable_sturgeon_fp32", ofType: "pte"), let lexicon {
-            futoDecoder = FUTOSwipeDecoder(encoderPath: encoder, lexicon: lexicon, contextModel: contextModel)
+        // The user moved the cursor or the app changed the text: the bar no longer applies.
+        let before = textDocumentProxy.documentContextBeforeInput ?? ""
+        if let suggestions, !suggestions.isStillCurrent(textBeforeCursor: before) {
+            clearSuggestions()
         }
-        let loadMs = (ProcessInfo.processInfo.systemUptime - start) * 1000
-        let after = MemoryFootprint.megabytes()
-        if let futoDecoder {
-            keyboardView.swipeDecoder = futoDecoder
-            spikeLabel.text = String(
-                format: "load %.0f ms%@ · %.1f→%.1f MB · avail %.0f MB",
-                loadMs, contextModel == nil ? " (no LM)" : "", before, after, MemoryFootprint.availableMegabytes()
-            )
-        } else {
-            spikeLabel.text = lexicon == nil ? "No lexicon (stub decoder)" : "FUTO encoder not loaded (stub decoder)"
-        }
-    }
-
-    private func updateSpikeLabel(word: String?) {
-        guard let timing = futoDecoder?.lastTiming else { return }
-        spikeLabel.text = String(
-            format: "%@ · %.1f ms (nn %.1f, search %.1f, lm %.1f) · %.1f MB · avail %.0f",
-            word ?? "–", timing.total, timing.inference, timing.search, timing.context,
-            MemoryFootprint.megabytes(), MemoryFootprint.availableMegabytes()
-        )
     }
 
     // MARK: - Swipe logging
@@ -145,7 +103,19 @@ final class KeyboardViewController: UIInputViewController {
             swipeLogButton.widthAnchor.constraint(equalToConstant: 40),
             swipeLogButton.heightAnchor.constraint(equalToConstant: 40),
         ])
+        // Long press: show or hide the decoder's debug readout instead of the suggestions.
+        swipeLogButton.addGestureRecognizer(UILongPressGestureRecognizer(
+            target: self, action: #selector(toggleDecoderReadout(_:))
+        ))
         updateSwipeLogButton()
+    }
+
+    @objc private func toggleDecoderReadout(_ gesture: UILongPressGestureRecognizer) {
+        guard gesture.state == .began else { return }
+        let show = spikeLabel.isHidden
+        UserDefaults.standard.set(show, forKey: Self.readoutKey)
+        spikeLabel.isHidden = !show
+        suggestionBar.isHidden = show
     }
 
     private func updateSwipeLogButton() {
@@ -157,6 +127,7 @@ final class KeyboardViewController: UIInputViewController {
         )
         swipeLogButton.tintColor = isOn ? theme.swipeTrail : theme.barText.withAlphaComponent(0.35)
         swipeLogButton.accessibilityLabel = "Log my swipes"
+        swipeLogButton.accessibilityHint = "Long-press to show the decoder's timing readout."
         swipeLogButton.accessibilityValue = isOn ? "On" : "Off"
     }
 
@@ -182,7 +153,7 @@ final class KeyboardViewController: UIInputViewController {
 
     // MARK: - Text logic
 
-    private func updateAutoShift() {
+    func updateAutoShift() {
         guard keyboardView.shiftState != .locked else { return }
         keyboardView.shiftState = shouldAutoCapitalize() ? .once : .off
     }
@@ -247,6 +218,10 @@ final class KeyboardViewController: UIInputViewController {
 extension KeyboardViewController: KeyboardViewDelegate {
     func keyboardView(_ view: KeyboardView, didTrigger action: KeyAction) {
         wordDeleteContext = nil
+        switch action {
+        case .character, .backspace, .space, .returnKey: clearSuggestions()
+        case .shift, .switchLayer, .nextKeyboard: break
+        }
         let proxy = textDocumentProxy
         switch action {
         case let .character(char):
@@ -285,18 +260,23 @@ extension KeyboardViewController: KeyboardViewDelegate {
             swipeLog.append(SwipeLog.Entry(date: Date(), path: path, candidates: candidates))
         }
         updateSpikeLabel(word: candidates.first)
-        guard var word = candidates.first, !word.isEmpty else { return }
-        switch view.shiftState {
-        case .off: break
-        case .once: word = word.prefix(1).uppercased() + word.dropFirst()
-        case .locked: word = word.uppercased()
+        let casing: SwipeSuggestions.Casing = switch view.shiftState {
+        case .off: .asIs
+        case .once: .capitalized
+        case .locked: .upper
         }
+        guard let new = SwipeSuggestions(candidates: candidates, casing: casing), !new.current.isEmpty else {
+            clearSuggestions()
+            return
+        }
+        let word = new.current
         let proxy = textDocumentProxy
         // Swiped words are separated automatically, like other swipe keyboards.
         if let previous = proxy.documentContextBeforeInput?.last, previous.isLetter || previous.isNumber {
             proxy.insertText(" ")
         }
         proxy.insertText(word)
+        showSuggestions(new)
         if view.shiftState == .once {
             view.shiftState = .off
         }
@@ -312,10 +292,12 @@ extension KeyboardViewController: KeyboardViewDelegate {
     }
 
     func keyboardView(_: KeyboardView, moveCursorBy offset: Int) {
+        clearSuggestions()
         textDocumentProxy.adjustTextPosition(byCharacterOffset: offset)
     }
 
     func keyboardViewDeleteWord(_: KeyboardView) {
+        clearSuggestions()
         let proxy = textDocumentProxy
         let reported = proxy.documentContextBeforeInput ?? ""
         // At high word rates the proxy's context can lag behind our own deletes. If it still
