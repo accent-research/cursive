@@ -9,6 +9,8 @@ final class KeyboardViewController: UIInputViewController {
     lazy var suggestionBar = SuggestionBarView(theme: theme)
     /// The bar's state after a swipe; nil once the user moves on.
     var suggestions: SwipeSuggestions?
+    /// Next-word predictions shown while no swipe suggestions are (best first).
+    var predictions: [String] = []
     let settingsButton = UIButton(type: .system)
     let swipeLog = SwipeLog()
     /// What the keyboard has learned (keyboard container only; see `docs/privacy.md`).
@@ -71,6 +73,7 @@ final class KeyboardViewController: UIInputViewController {
         // Read-only: the keyboard can't write to the App Group with Full Access off.
         keyboardView.settings = KeyboardSettings.load()
         applyLearningSettings()
+        updatePredictions()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -97,6 +100,9 @@ final class KeyboardViewController: UIInputViewController {
         let before = textDocumentProxy.documentContextBeforeInput ?? ""
         if let suggestions, !suggestions.isStillCurrent(textBeforeCursor: before) {
             clearSuggestions()
+        }
+        if suggestions == nil {
+            updatePredictions()
         }
     }
 
@@ -273,6 +279,8 @@ extension KeyboardViewController: KeyboardViewDelegate {
             return
         }
         updateAutoShift()
+        // After a space this offers next words; after a letter it clears them.
+        updatePredictions()
     }
 
     func keyboardView(_ view: KeyboardView, didSwipe path: SwipePath, candidates: [String]) {

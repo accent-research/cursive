@@ -7,7 +7,14 @@ extension KeyboardViewController {
 
     func setUpSuggestionBar() {
         suggestionBar.translatesAutoresizingMaskIntoConstraints = false
-        suggestionBar.onSelect = { [weak self] word in self?.replaceSwipedWord(with: word) }
+        suggestionBar.onSelect = { [weak self] word in
+            guard let self else { return }
+            if suggestions != nil {
+                replaceSwipedWord(with: word)
+            } else if predictions.contains(word) {
+                insertPrediction(word)
+            }
+        }
         topBar.addSubview(suggestionBar)
         NSLayoutConstraint.activate([
             suggestionBar.leadingAnchor.constraint(equalTo: topBar.leadingAnchor),
@@ -19,11 +26,41 @@ extension KeyboardViewController {
 
     func showSuggestions(_ new: SwipeSuggestions?) {
         suggestions = new
+        predictions = []
         suggestionBar.show(new)
     }
 
+    // MARK: - Next-word predictions
+
+    /// Fills an otherwise empty bar with the context model's likeliest next words, when the
+    /// cursor follows a finished word and a space. Not in sensitive fields, and not at a
+    /// sentence start (the model has no sentence-start predictions).
+    func updatePredictions() {
+        guard suggestions == nil else { return }
+        let text = textDocumentProxy.documentContextBeforeInput ?? ""
+        var new: [String] = []
+        if text.last == " ", !isSensitiveField, let model = futoDecoder?.contextModel {
+            new = model.predictions(after: SwipeContext.words(before: text), limit: SwipeSuggestions.slotCount)
+        }
+        guard new != predictions else { return }
+        predictions = new
+        suggestionBar.showPredictions(new)
+    }
+
+    /// Inserts a tapped prediction with a trailing space, ready for the next word.
+    func insertPrediction(_ word: String) {
+        let proxy = textDocumentProxy
+        if let previous = proxy.documentContextBeforeInput?.last, previous.isLetter || previous.isNumber {
+            proxy.insertText(" ")
+        }
+        proxy.insertText(word + " ")
+        learnPickedSuggestion(word, casing: .asIs)
+        updateAutoShift()
+        updatePredictions()
+    }
+
     func clearSuggestions() {
-        guard suggestions != nil else { return }
+        guard suggestions != nil || !predictions.isEmpty else { return }
         showSuggestions(nil)
     }
 

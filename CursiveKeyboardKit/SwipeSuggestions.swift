@@ -23,6 +23,11 @@ public nonisolated struct SwipeSuggestions: Equatable, Sendable {
         public var word: String
         /// The word currently in the text.
         public var isCurrent: Bool
+
+        public init(word: String, isCurrent: Bool) {
+            self.word = word
+            self.isCurrent = isCurrent
+        }
     }
 
     public static let slotCount = 3

@@ -41,7 +41,18 @@ public final class SuggestionBarView: UIView {
 
     /// Shows the suggestions' slots, or clears the bar.
     public func show(_ suggestions: SwipeSuggestions?) {
-        let slots = suggestions?.slots ?? Array(repeating: nil, count: SwipeSuggestions.slotCount)
+        show(slots: suggestions?.slots ?? Array(repeating: nil, count: SwipeSuggestions.slotCount))
+    }
+
+    /// Shows next-word predictions (best first), the best in the middle like the system bar.
+    public func showPredictions(_ predictions: [String]) {
+        let order = [1, 0, 2]
+        show(slots: order.map { index in
+            index < predictions.count ? SwipeSuggestions.Slot(word: predictions[index], isCurrent: false) : nil
+        })
+    }
+
+    private func show(slots: [SwipeSuggestions.Slot?]) {
         for (index, button) in buttons.enumerated() {
             let slot = index < slots.count ? slots[index] : nil
             words[index] = slot?.word
@@ -55,7 +66,7 @@ public final class SuggestionBarView: UIView {
             button.isEnabled = slot != nil
             button.accessibilityLabel = slot?.word
         }
-        separators.forEach { $0.isHidden = suggestions == nil }
+        separators.forEach { $0.isHidden = slots.allSatisfy { $0 == nil } }
     }
 
     override public func layoutSubviews() {

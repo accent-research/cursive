@@ -25,6 +25,8 @@ public final nonisolated class ContextLanguageModel: @unchecked Sendable {
 
     private let module: Module
     private let ids: [String: Int]
+    /// Token id → word (index 0, padding, is empty).
+    private let words: [String]
     private let embeddings: [Float] // vocabSize × dimension
     private let biases: [Float]
     private let vocabSize: Int
@@ -52,8 +54,13 @@ public final nonisolated class ContextLanguageModel: @unchecked Sendable {
                 ids[word] = id
             }
         }
+        var words = [String](repeating: "", count: biases.count)
+        for (word, id) in ids {
+            words[id] = word
+        }
         self.module = module
         self.ids = ids
+        self.words = words
         self.embeddings = embeddings
         self.biases = biases
         vocabSize = biases.count
@@ -93,16 +100,23 @@ public final nonisolated class ContextLanguageModel: @unchecked Sendable {
     }
 
     /// The most likely next words (for suggestions).
+    /// The most likely next words, best first. Empty without usable context: the model has
+    /// no sentence-start behaviour (it would offer "a, and, the").
     public func predictions(after context: [String], limit: Int) -> [String] {
-        guard let logProbs = nextWordLogProbs(tokens: tokens(for: context)) else { return [] }
-        var words = [String](repeating: "", count: vocabSize)
-        for (word, id) in ids where words[id].isEmpty {
-            words[id] = word
+        let tokens = tokens(for: context)
+        guard !tokens.isEmpty, limit > 0, let logProbs = nextWordLogProbs(tokens: tokens) else { return [] }
+        // One pass keeping the best `limit` (the vocabulary is 32K; sorting it all is wasteful).
+        var best: [(id: Int, logProb: Float)] = []
+        for id in 1 ..< logProbs.count where !words[id].isEmpty {
+            let value = logProbs[id]
+            guard best.count < limit || value > best[best.count - 1].logProb else { continue }
+            let position = best.firstIndex { value > $0.logProb } ?? best.count
+            best.insert((id, value), at: position)
+            if best.count > limit {
+                best.removeLast()
+            }
         }
-        return logProbs.indices.dropFirst()
-            .sorted { logProbs[$0] > logProbs[$1] }
-            .prefix(limit)
-            .map { words[$0] }
+        return best.map { words[$0.id] }
     }
 
     private func nextWordLogProbs(tokens: [Int]) -> [Float]? {

@@ -17,7 +17,7 @@ In fields marked as passwords, iOS swaps in Apple's own keyboard, so Cursive nev
 
 ## What Cursive reads while you type
 
-To rank swipe candidates ("its" or "it's"?), the keyboard reads the words of the current sentence before the cursor. This happens in memory, for the swipe being decoded, and isn't stored.
+To rank swipe candidates ("its" or "it's"?) and to suggest the next word, the keyboard reads the words of the current sentence before the cursor. This happens in memory, at that moment, and isn't stored.
 
 ## What Cursive stores
 
