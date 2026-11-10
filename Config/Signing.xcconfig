@@ -1,0 +1,11 @@
+// Signing settings shared by every target and configuration.
+//
+// The development team is personal, so it is not committed. Copy
+// Signing.local.xcconfig.example to Signing.local.xcconfig (gitignored)
+// and put your Team ID in it. Without that file, simulator builds still
+// work; device builds will ask for a team.
+//
+// Don't pick a team in Xcode's Signing & Capabilities tab: that writes
+// DEVELOPMENT_TEAM back into the project file. Edit the local file instead.
+
+#include? "Signing.local.xcconfig"

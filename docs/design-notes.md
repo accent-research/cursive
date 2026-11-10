@@ -34,13 +34,16 @@ Personal-use iOS swipe-to-text keyboard for an iPhone 14 Pro Max. Zero telemetry
 - Xcode agreement §2.2.B: personal, non-commercial sideloading explicitly allowed; any breach terminates automatically; provisioning collects Apple Account, Mac hardware ID, device UDIDs.
 - Avoid beta iOS on the daily phone (diagnostics collection + confidentiality terms).
 
+- See `LICENSES.md` for the full inventory.
+- **Great Vibes** font (SIL OFL 1.1, © 2010 The Great Vibes Pro Project Authors), added 2026-11-09 in `Design/Fonts/GreatVibes/` with its `OFL.txt`. Used only to generate the app icon's C as vector outlines; not shipped in the app.
+
 ## Verification ideas
 - `rvictl -s <UDID>` on the Mac to mirror iPhone traffic; confirm zero traffic from the keyboard/container while typing.
 - Settings → Privacy & Security → Analytics & Improvements → turn off "Share with App Developers".
 
 ## Next steps
 1. ~~Xcode project: container app + Custom Keyboard Extension target, `RequestsOpenAccess = NO`.~~ Done 2026-11-09 (`Cursive.xcodeproj` at the repo root).
-2. Verify on device what the extension can read from the shared App Group container without Full Access (drives the settings architecture). The probe is built in: open the app, then the keyboard; its top bar shows the result. Simulator results don't count.
+2. ~~Verify on device what the extension can read from the shared App Group container without Full Access.~~ Done 2026-11-09: read works, write doesn't. See the architecture section in `requirements.md`. Remove the temporary `AppGroupProbe` once settings sync is built.
 3. Tap-only keyboard working on device (works in simulator 2026-11-09), with the in-keyboard settings panel skeleton.
 4. Swipe path capture → FUTO models via ExecuTorch + our own beam search.
 5. Suggestions bar, spacing/punctuation/capitalization, personal dictionary, private mode, themes.
@@ -48,5 +51,7 @@ Personal-use iOS swipe-to-text keyboard for an iPhone 14 Pro Max. Zero telemetry
 ## Tooling
 Claude Code on the Mac with Xcode's MCP bridge:
 Configured in the repo's `.mcp.json` (Claude Code asks you to approve it on first run). Enable external agents in Xcode → Settings → Intelligence first.
+
+Signing: copy `Config/Signing.local.xcconfig.example` to `Config/Signing.local.xcconfig` (gitignored) and set your Team ID there. Simulator builds work without it.
 
 Formatting/linting: `swiftformat .`, `swiftlint`; pipe builds through `xcbeautify`. Install with `brew bundle` (see `Brewfile`). Consider `brew analytics off` (Homebrew sends anonymous install analytics by default).

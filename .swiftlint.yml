@@ -6,6 +6,7 @@ excluded:
   - .build
   - ThirdParty
   - Vendor
+  - Design   # one-off design scripts
 
 disabled_rules:
   - trailing_comma
