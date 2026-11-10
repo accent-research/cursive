@@ -235,6 +235,14 @@ final class KeyboardViewController: UIInputViewController {
 extension KeyboardViewController: KeyboardViewDelegate {
     func keyboardView(_ view: KeyboardView, didTrigger action: KeyAction) {
         wordDeleteContext = nil
+        // A backspace tap right after a swipe deletes the whole swiped word (before it's
+        // learned, so a wrong swipe isn't learned either).
+        var backspaceCount = 1
+        if case .backspace = action, let swiped = suggestions?.current,
+           suggestions?.isStillCurrent(textBeforeCursor: textDocumentProxy.documentContextBeforeInput ?? "") == true
+        {
+            backspaceCount = swiped.count
+        }
         switch action {
         case let .character(char):
             if !(char.first?.isLetter ?? false), !(char.first?.isNumber ?? false), char != "'", char != "’" {
@@ -264,7 +272,9 @@ extension KeyboardViewController: KeyboardViewDelegate {
             handleShiftTap()
             return
         case .backspace:
-            proxy.deleteBackward()
+            for _ in 0 ..< backspaceCount {
+                proxy.deleteBackward()
+            }
         case .space:
             insertSpace()
             if view.currentLayer != .letters {
@@ -307,6 +317,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         }
         proxy.insertText(word)
         showSuggestions(new)
+        updatePredictions()
         if view.shiftState == .once {
             view.shiftState = .off
         }

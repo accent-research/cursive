@@ -22,6 +22,8 @@ extension KeyboardViewController {
            request.timeIntervalSince1970 > handled
         {
             learnedWords.wipe()
+            // The decoder's learned-word lexicon is built from the store: rebuild it too.
+            futoDecoder?.refreshLearnedWords()
             UserDefaults.standard.set(request.timeIntervalSince1970, forKey: Self.handledWipeKey)
         }
         learnedWords.includedInBackups = settings.learnedDataInBackups

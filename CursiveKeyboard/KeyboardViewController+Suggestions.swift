@@ -9,10 +9,10 @@ extension KeyboardViewController {
         suggestionBar.translatesAutoresizingMaskIntoConstraints = false
         suggestionBar.onSelect = { [weak self] word in
             guard let self else { return }
-            if suggestions != nil {
-                replaceSwipedWord(with: word)
-            } else if predictions.contains(word) {
+            if predictions.contains(word) {
                 insertPrediction(word)
+            } else if suggestions != nil {
+                replaceSwipedWord(with: word)
             }
         }
         topBar.addSubview(suggestionBar)
@@ -32,23 +32,41 @@ extension KeyboardViewController {
 
     // MARK: - Next-word predictions
 
-    /// Fills an otherwise empty bar with the context model's likeliest next words, when the
-    /// cursor follows a finished word and a space. Not in sensitive fields, and not at a
-    /// sentence start (the model has no sentence-start predictions).
+    /// Fills the bar with the context model's likeliest next words: after a finished word and
+    /// a space, or right after a swipe the decoder had no alternatives for (nothing to swap,
+    /// so the next word is more useful). Not in sensitive fields, and not at a sentence start
+    /// (the model has no sentence-start predictions).
     func updatePredictions() {
-        guard suggestions == nil else { return }
         let text = textDocumentProxy.documentContextBeforeInput ?? ""
+        let canPredict: Bool
+        if let suggestions {
+            guard suggestions.alternatives.isEmpty, suggestions.isStillCurrent(textBeforeCursor: text) else {
+                return
+            }
+            canPredict = true
+        } else {
+            canPredict = text.last == " "
+        }
         var new: [String] = []
-        if text.last == " ", !isSensitiveField, let model = futoDecoder?.contextModel {
+        if canPredict, !isSensitiveField, let model = futoDecoder?.contextModel {
             new = model.predictions(after: SwipeContext.words(before: text), limit: SwipeSuggestions.slotCount)
         }
         guard new != predictions else { return }
         predictions = new
-        suggestionBar.showPredictions(new)
+        if new.isEmpty, let suggestions {
+            suggestionBar.show(suggestions)
+        } else {
+            suggestionBar.showPredictions(new)
+        }
     }
 
     /// Inserts a tapped prediction with a trailing space, ready for the next word.
     func insertPrediction(_ word: String) {
+        // The swiped word (if any) is finished: learn it like a typed space would.
+        if suggestions != nil {
+            learnFinishedWord()
+        }
+        suggestions = nil
         let proxy = textDocumentProxy
         if let previous = proxy.documentContextBeforeInput?.last, previous.isLetter || previous.isNumber {
             proxy.insertText(" ")
