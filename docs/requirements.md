@@ -14,6 +14,9 @@
 ## Devices
 - Support every iPhone and iPad that runs the current iOS/iPadOS release (roadmap, `design-notes.md` → Next steps 9). iPad needs its own layouts (full-size, floating, landscape, Stage Manager sizes).
 
+## Privacy
+- The user-facing statement lives in `docs/privacy.md` and must stay accurate (README and App Store listing are derived from it). App Store privacy label: Data Not Collected.
+
 ## Personal dictionary and learning
 - Type a word and tap a button to register it.
 - Learning and word weighting are allowed, but all learned data must be visible and editable by the user.

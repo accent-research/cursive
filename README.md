@@ -11,5 +11,8 @@ Status: early development. A tap-only keyboard runs on device; swipe typing is n
 4. Device builds are signed with the maintainer's team (`DEVELOPMENT_TEAM` in the project). If you aren't the maintainer, pick your own team in Xcode's **Signing & Capabilities** tab, and change the bundle ID prefix and App Group (`net.willis936.*` and `group.net.willis936.cursive` are registered to the maintainer's team). Simulator builds work as is.
 5. Run the `Cursive` scheme, then add the keyboard in Settings → General → Keyboard → Keyboards → Add New Keyboard. Leave **Allow Full Access** off.
 
+## Privacy
+Cursive never sends anything anywhere. The keyboard runs with Allow Full Access off, so iOS blocks it from the network, and the app contains no networking code, analytics, crash reporting or third-party SDKs (a build check enforces this). What it stores stays on the device: your settings, and an optional swipe log that's off by default and excluded from backups. Planned learning will be switchable, visible, deletable in one tap, and never exportable as a file. Details, including what's stored where and how to check it yourself: [`docs/privacy.md`](docs/privacy.md).
+
 ## License
 Apache License 2.0, see `LICENSE`. Third-party material (fonts, models, word lists) keeps its own license; see `LICENSES.md`.

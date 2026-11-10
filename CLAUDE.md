@@ -18,6 +18,8 @@ Read these before planning work:
 - Keep private network details out of the repo: no private hostnames or network info.
 - The Team ID is committed: it's `DEVELOPMENT_TEAM` in `project.xcproj`, where Xcode puts it. Don't try to hide it.
 
+- `docs/privacy.md` is the user-facing privacy statement (README, App Store listing, privacy policy). Any change to what is read, stored, backed up, or how it's deleted must update it in the same commit, and must keep the App Store label at "Data Not Collected".
+
 ## Working conventions
 - Target the current release of iOS, not betas.
 - Keyboard extensions have a tight memory limit. Profile on the real device early and often.
