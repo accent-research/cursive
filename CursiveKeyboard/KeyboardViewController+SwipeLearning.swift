@@ -17,7 +17,14 @@ extension KeyboardViewController {
         /// The end of the text before the swiped word (trailing spaces dropped), to tell
         /// when it has been deleted and what replaces it.
         var prefix: String
+        /// Already confirmed (and its word learned) before it was deleted.
+        var wasConfirmed = false
     }
+
+    /// Confirmed swipes held back this many before they're written, so deleting back to an
+    /// earlier swiped word and replacing it still relabels it (user, 2026-11-11: mistakes
+    /// are often noticed a few words later).
+    static let correctionWindow = 6
 
     /// Replaced swipes kept per position (repeated attempts at the same word).
     static let maxReplacedSwipes = 5
@@ -87,6 +94,7 @@ extension KeyboardViewController {
             latestSwipeSample = nil
             swipeSampleAwaitingConfirmation = nil
             replacedSwipeSamples = []
+            confirmedSwipeSamples = []
         }
     }
 
@@ -108,10 +116,10 @@ extension KeyboardViewController {
 
     /// The user swapped a swiped word (`old`, as shown) for the alternative `new` (decoder
     /// spelling `spelling`): that's the word to learn from, if it's kept.
-    func relabelSwipeSample(from old: String, to new: String, spelling: String?) {
+    func relabelSwipeSample(from old: String, to new: String, spelling: String?, position: String) {
         guard let oldWord = FinishedWord(textBeforeCursor: old)?.word else { return }
         func relabel(_ pending: PendingSwipeSample?) -> PendingSwipeSample? {
-            guard var pending, pending.word == oldWord else { return pending }
+            guard var pending, pending.word == oldWord, pending.prefix == position else { return pending }
             guard let spelling, let index = pending.sample.candidates.firstIndex(where: { $0.spelling == spelling }),
                   let newWord = FinishedWord(textBeforeCursor: new)?.word
             else { return nil }
@@ -121,6 +129,7 @@ extension KeyboardViewController {
         }
         latestSwipeSample = relabel(latestSwipeSample)
         swipeSampleAwaitingConfirmation = relabel(swipeSampleAwaitingConfirmation)
+        confirmedSwipeSamples = confirmedSwipeSamples.compactMap(relabel)
     }
 
     /// A word was just finished (before `learnFinishedWord`'s own checks): confirms the
@@ -132,7 +141,7 @@ extension KeyboardViewController {
         if let awaiting = swipeSampleAwaitingConfirmation {
             swipeSampleAwaitingConfirmation = nil
             if FinishedWord.lastWords(in: text, count: 2) == [awaiting.word, finished.word] {
-                storeSwipeSample(awaiting.sample)
+                holdConfirmed(awaiting)
             }
         }
         if let latest = latestSwipeSample {
@@ -143,9 +152,36 @@ extension KeyboardViewController {
         }
     }
 
-    /// A backspace (or held word delete) left `textBefore`: a waiting swipe whose word is now
-    /// entirely gone is set aside for whatever word goes in its place.
+    /// Keeps a confirmed swipe back for `correctionWindow` more, writing the oldest.
+    private func holdConfirmed(_ pending: PendingSwipeSample) {
+        var confirmed = pending
+        confirmed.wasConfirmed = true
+        confirmedSwipeSamples.append(confirmed)
+        while confirmedSwipeSamples.count > Self.correctionWindow {
+            storeSwipeSample(confirmedSwipeSamples.removeFirst().sample)
+        }
+    }
+
+    /// Writes every confirmed swipe held back.
+    private func flushConfirmedSwipes() {
+        for pending in confirmedSwipeSamples {
+            storeSwipeSample(pending.sample)
+        }
+        confirmedSwipeSamples = []
+    }
+
+    /// A backspace (or held word delete) left `textBefore`: a swipe whose word is now
+    /// entirely gone is set aside for whatever word goes in its place. Deleting back past
+    /// several words sets aside the earliest one reached; the later ones went with it and
+    /// count for nothing.
     func noteDeletionForSwipeLearning(textBefore: String) {
+        if let index = confirmedSwipeSamples.firstIndex(where: { Self.text(textBefore, endsAt: $0.prefix) }) {
+            replacedSwipeSamples = [confirmedSwipeSamples[index]]
+            confirmedSwipeSamples.removeSubrange(index...)
+            latestSwipeSample = nil
+            swipeSampleAwaitingConfirmation = nil
+            return
+        }
         func setAside(_ pending: PendingSwipeSample?) -> Bool {
             guard let pending, Self.text(textBefore, endsAt: pending.prefix) else { return false }
             if replacedSwipeSamples.first?.prefix != pending.prefix {
@@ -159,29 +195,39 @@ extension KeyboardViewController {
         }
         if setAside(swipeSampleAwaitingConfirmation) {
             swipeSampleAwaitingConfirmation = nil
+            // The newer swipe after it went too.
+            latestSwipeSample = nil
         }
     }
 
-    /// The word just finished went where deleted swipes were: they're labelled with it (when
-    /// the decoder offered it) and kept, and a different word means the deleted one was wrong.
+    /// The word just finished went where deleted swipes were: if the decoder offered it for
+    /// them, they're labelled with it and kept, and the deleted word counts as wrong.
     private func labelReplacedSwipes(text: String, finished: FinishedWord) {
         guard let position = replacedSwipeSamples.first?.prefix else { return }
         let replaced = replacedSwipeSamples
         replacedSwipeSamples = []
         let rawLength = text.reversed().prefix(while: FinishedWord.isWordCharacter).count
         guard Self.text(String(text.dropLast(rawLength)), endsAt: position) else { return }
-        // A swiped replacement already counted the rejection (`noteReswipe`).
+        // A swiped replacement right away already counted the rejection (`noteReswipe`).
         let replacementWasSwiped = latestSwipeSample?.word == finished.word
         for var pending in replaced {
             let candidates = pending.sample.candidates
-            let original = candidates.indices.contains(pending.sample.label)
-                ? candidates[pending.sample.label].spelling : pending.word
-            if !replacementWasSwiped, original.lowercased() != finished.word.lowercased() {
-                rejectWord(original)
-            }
+            // Only a word the decoder offered for that swipe counts: anything else is a rewrite,
+            // not a correction (deleting a sentence to say something else rejects nothing).
             guard let index = candidates.firstIndex(where: { $0.spelling == finished.word })
                 ?? candidates.firstIndex(where: { $0.spelling.lowercased() == finished.word.lowercased() })
             else { continue }
+            let original = candidates.indices.contains(pending.sample.label)
+                ? candidates[pending.sample.label].spelling : pending.word
+            if original.lowercased() != finished.word.lowercased() {
+                if !replacementWasSwiped || pending.wasConfirmed {
+                    rejectWord(original)
+                }
+                // A confirmed word was learned; it was a mistake after all.
+                if pending.wasConfirmed, isLearningActive {
+                    learnedWords.unlearn(learnedWords.knows(pending.word) ? pending.word : pending.word.lowercased())
+                }
+            }
             pending.sample.label = index
             storeSwipeSample(pending.sample)
         }
@@ -196,6 +242,7 @@ extension KeyboardViewController {
         if let latest = latestSwipeSample, words.last == latest.word {
             storeSwipeSample(latest.sample)
         }
+        flushConfirmedSwipes()
         latestSwipeSample = nil
         swipeSampleAwaitingConfirmation = nil
         replacedSwipeSamples = []
@@ -204,6 +251,7 @@ extension KeyboardViewController {
     /// The field was emptied by the app (usually a message sent): keeps waiting swipes, as
     /// learning keeps the pending word.
     func noteFieldEmptiedForSwipeLearning() {
+        flushConfirmedSwipes()
         for pending in [swipeSampleAwaitingConfirmation, latestSwipeSample].compactMap(\.self) {
             storeSwipeSample(pending.sample)
         }
@@ -267,6 +315,7 @@ extension KeyboardViewController {
         latestSwipeSample = nil
         swipeSampleAwaitingConfirmation = nil
         replacedSwipeSamples = []
+        confirmedSwipeSamples = []
         updatePersonalization()
     }
 

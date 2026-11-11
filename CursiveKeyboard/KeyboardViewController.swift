@@ -47,6 +47,9 @@ final class KeyboardViewController: UIInputViewController {
     var swipeSampleAwaitingConfirmation: PendingSwipeSample?
     /// Swiped words deleted outright, waiting for the word typed or swiped in their place.
     var replacedSwipeSamples: [PendingSwipeSample] = []
+    /// Confirmed swipes not written yet, oldest first: a word fixed a few words later still
+    /// counts (see `correctionWindow`).
+    var confirmedSwipeSamples: [PendingSwipeSample] = []
     /// What the keyboard has learned (keyboard container only; see `docs/privacy.md`).
     /// Shared by every keyboard controller in the process (see `sharedDecoder`), so a new
     /// controller sees what the last one learned before it saved.
