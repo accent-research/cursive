@@ -4,7 +4,7 @@
 
 This page is written for users and kept accurate for every release. Developers: if a change touches what is stored, where, or for how long, update this page in the same commit (see `CLAUDE.md`).
 
-Last reviewed: 2026-11-10.
+Last reviewed: 2026-11-11.
 
 ## What iOS guarantees
 
