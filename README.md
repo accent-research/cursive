@@ -2,7 +2,7 @@
 
 A privacy-first swipe-to-text keyboard for iOS. Runs entirely on-device with Full Access off, so iOS itself prevents the keyboard from using the network.
 
-Status: early development. A tap-only keyboard runs on device; swipe typing is next. See `docs/` for requirements and design notes.
+Status: early development, in daily testing on an iPhone 14 Pro Max. Swipe typing (FUTO's on-device encoder, a 173k-word dictionary and a small context model), a suggestions bar with alternatives, completions and next-word predictions, and learning with a typo guard all work on the device. See `docs/` for requirements, design notes and the decision log.
 
 ## Building
 1. Fetch the swipe decoder's third-party binaries (ExecuTorch frameworks and the FUTO Swipe encoder and context model, about 21 MB, pinned by version and SHA-256, kept out of git): `./scripts/fetch-swipe-deps.sh`. Without them Xcode fails with "There is no XCFramework found at …/ThirdParty/ExecuTorch/…". If Xcode was already open, close and reopen the project afterwards; it caches the missing frameworks.
@@ -12,7 +12,7 @@ Status: early development. A tap-only keyboard runs on device; swipe typing is n
 5. Run the `Cursive` scheme, then add the keyboard in Settings → General → Keyboard → Keyboards → Add New Keyboard. Leave **Allow Full Access** off.
 
 ## Privacy
-Cursive never sends anything anywhere. The keyboard runs with Allow Full Access off, so iOS blocks it from the network, and the app contains no networking code, analytics, crash reporting or third-party SDKs (a build check enforces this). What it stores stays on the device: your settings, the words it learns from your typing (words and counts only; switchable, visible and editable in the keyboard, deletable in one tap, never exported as a file, out of backups unless you opt in), and an optional swipe log that's off by default and excluded from backups. Details, including what's stored where and how to check it yourself: [`docs/privacy.md`](docs/privacy.md).
+Cursive never sends anything anywhere. The keyboard runs with Allow Full Access off, so iOS blocks it from the network, and the app contains no networking code, analytics, crash reporting or third-party SDKs (a build check enforces this). What it stores stays on the device: your settings, the words it learns from your typing (words and counts only; switchable, visible and editable in the keyboard, deletable in one tap, never exported as a file, out of backups unless you opt in), and an optional swipe log that's off by default and excluded from backups. Next-word predictions and suggestions while typing can each be switched off, since words shown on screen hint at what you wrote. Details, including what's stored where and how to check it yourself: [`docs/privacy.md`](docs/privacy.md).
 
 ## License
 Apache License 2.0, see `LICENSE`. Third-party material (fonts, models, word lists) keeps its own license; see `LICENSES.md`.
