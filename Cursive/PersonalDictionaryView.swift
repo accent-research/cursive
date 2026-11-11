@@ -27,6 +27,24 @@ struct PersonalDictionaryView: View {
 
     var body: some View {
         List {
+            // Actions and notes first: the list can run to 10,000 words.
+            Section {
+                Button("Add words", systemImage: "plus") { isAdding = true }
+                Button("Import from Files", systemImage: "square.and.arrow.down") { isImporting = true }
+                NavigationLink {
+                    WordListSourcesView()
+                } label: {
+                    Label("Where to find word lists", systemImage: "list.bullet.rectangle")
+                }
+                Button("Export to Files", systemImage: "square.and.arrow.up") { isExporting = true }
+                    .disabled(dictionary.isEmpty)
+                Button("Delete all words", systemImage: "trash", role: .destructive) {
+                    isConfirmingDeleteAll = true
+                }
+                .disabled(dictionary.isEmpty)
+            } footer: {
+                Text(footer)
+            }
             Section {
                 if dictionary.isEmpty {
                     Text("No words yet. Add some, or import a word list from Files.")
@@ -45,15 +63,8 @@ struct PersonalDictionaryView: View {
                         dictionary.remove(word)
                     }
                 }
-            } footer: {
-                Text(footer)
-            }
-            Section {
-                NavigationLink("Where to find word lists") { WordListSourcesView() }
-                Button("Import from Files", systemImage: "square.and.arrow.down") { isImporting = true }
-            } footer: {
-                Text("Public lists for slang, current words and other languages, and how to bring "
-                    + "your words from Gboard or a Mac.")
+            } header: {
+                Text(search.isEmpty ? Self.words(dictionary.words.count) : "\(Self.words(shown.count)) found")
             }
         }
         .overlay {
@@ -69,19 +80,6 @@ struct PersonalDictionaryView: View {
             ToolbarItem(placement: .primaryAction) {
                 Button("Add words", systemImage: "plus") { isAdding = true }
                     .accessibilityIdentifier("addWords")
-            }
-            ToolbarItem(placement: .secondaryAction) {
-                Button("Import from Files", systemImage: "square.and.arrow.down") { isImporting = true }
-            }
-            ToolbarItem(placement: .secondaryAction) {
-                Button("Export to Files", systemImage: "square.and.arrow.up") { isExporting = true }
-                    .disabled(dictionary.isEmpty)
-            }
-            ToolbarItem(placement: .secondaryAction) {
-                Button("Delete all words", systemImage: "trash", role: .destructive) {
-                    isConfirmingDeleteAll = true
-                }
-                .disabled(dictionary.isEmpty)
             }
         }
         .sheet(isPresented: $isAdding) {
@@ -167,12 +165,11 @@ struct PersonalDictionaryView: View {
     }
 
     private var footer: String {
-        let count = dictionary.words.count
-        return "\(count.formatted()) \(count == 1 ? "word" : "words") (up to "
-            + "\(PersonalDictionary.capacity.formatted())). They're always swipeable, even in private mode, "
-            + "and the keyboard never corrects them. Changes reach the keyboard right away. Export saves a "
-            + "plain list, one word per line; import reads plain lists, frequency lists, Android (AOSP, "
-            + "HeliBoard), Hunspell .dic and Gboard files, also inside .zip, .gz and .tar.gz. Swipe left to delete a word, tap to edit it.\n\n"
+        "Up to \(PersonalDictionary.capacity.formatted()) words, always swipeable (even in private mode) and "
+            + "never corrected. Changes reach the keyboard right away. Import reads plain word lists, frequency "
+            + "lists, Android (AOSP, HeliBoard), Hunspell .dic and Gboard files, also inside .zip, .gz and "
+            + ".tar.gz; export saves one word per line. In the list, tap a word to edit it, swipe left to "
+            + "delete it.\n\n"
             + "Words the keyboard picks up from your typing are kept separately, inside the keyboard: see "
             + "them in its settings (the sliders button above the keys) → Learned words."
     }
