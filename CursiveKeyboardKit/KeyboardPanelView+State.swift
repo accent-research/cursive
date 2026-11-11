@@ -17,17 +17,20 @@ public extension KeyboardPanelView {
         /// Words added with the bar's Add button that the app's personal dictionary lacks
         /// (offered for typing into the app, which can keep them there).
         public var addedNotInPersonalDictionary: [String] = []
+        /// Dictionary words the user asked to see less of.
+        public var demotedWords: [String] = []
 
         public var hasLearnedData: Bool {
-            !learnedWords.isEmpty || !notYetSwipeable.isEmpty
+            !learnedWords.isEmpty || !notYetSwipeable.isEmpty || !demotedWords.isEmpty
         }
 
         public init(
             privateMode: Bool, privateModeIsAutomatic: Bool = false, learningEnabled: Bool,
             learnedWords: [LearnedWord],
             notYetSwipeable: [LearnedWord] = [], swipeLogEnabled: Bool, swipeLogEntries: Int,
-            addedNotInPersonalDictionary: [String] = []
+            addedNotInPersonalDictionary: [String] = [], demotedWords: [String] = []
         ) {
+            self.demotedWords = demotedWords
             self.addedNotInPersonalDictionary = addedNotInPersonalDictionary
             self.privateModeIsAutomatic = privateModeIsAutomatic
             self.privateMode = privateMode
@@ -61,5 +64,7 @@ public extension KeyboardPanelView {
         case clearSwipeLog
         /// Type `addedNotInPersonalDictionary` into the text field, one per line.
         case typeAddedWords
+        /// Suggest a demoted word normally again.
+        case restore(String)
     }
 }

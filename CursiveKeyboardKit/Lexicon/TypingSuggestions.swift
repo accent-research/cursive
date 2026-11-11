@@ -51,11 +51,16 @@ public nonisolated enum TypingSuggestions {
     /// Dictionary spellings one correction from `key` (see `corrections(of:)`), each scored
     /// by its frequency less the correction's penalty (best score per spelling, over all
     /// `lexicons`). Includes spellings with `key`'s own letters, e.g. "don't" for "dont".
-    static func correctionScores(for key: [UInt8], lexicons: [Lexicon]) -> [String: Int] {
+    /// With `slipsOnly`, just same-length corrections: one neighbouring-key slip or a swap.
+    static func correctionScores(for key: [UInt8], lexicons: [Lexicon], slipsOnly: Bool = false) -> [String: Int] {
         guard key.count <= maxCorrectedLength else { return [:] }
+        var candidates = corrections(of: key)
+        if slipsOnly {
+            candidates = candidates.filter { $0.0.count == key.count && $0.1 <= neighbourSlipPenalty }
+        }
         var scores: [String: Int] = [:]
         for lexicon in lexicons {
-            for (candidate, penalty) in corrections(of: key) {
+            for (candidate, penalty) in candidates {
                 guard let node = lexicon.node(forKey: candidate) else { continue }
                 for entry in lexicon.entries(of: node) {
                     scores[entry.spelling] = max(scores[entry.spelling] ?? .min, Int(entry.frequency) - penalty)

@@ -59,6 +59,9 @@ extension KeyboardViewController {
         if futoDecoder?.learnedWords !== words {
             futoDecoder?.learnedWords = words
         }
+        if let futoDecoder, futoDecoder.demotedWords != learnedWords.demoted {
+            futoDecoder.demotedWords = learnedWords.demoted
+        }
         updateSettingsButton()
     }
 
@@ -158,7 +161,8 @@ extension KeyboardViewController {
             notYetSwipeable: words.notYetSwipeable.map { KeyboardPanelView.LearnedWord(word: $0.word, count: $0.count) },
             swipeLogEnabled: swipeLog.isEnabled,
             swipeLogEntries: swipeLog.entries().count,
-            addedNotInPersonalDictionary: isSensitiveField ? [] : learnedWords.addedNotInPersonalDictionary
+            addedNotInPersonalDictionary: isSensitiveField ? [] : learnedWords.addedNotInPersonalDictionary,
+            demotedWords: learnedWords.demoted.sorted()
         ))
     }
 
@@ -177,11 +181,15 @@ extension KeyboardViewController {
             pendingWord = nil
             learnedWords.wipe()
             futoDecoder?.refreshLearnedWords()
+            updatePersonalization()
         case let .setSwipeLog(isOn):
             swipeLog.isEnabled = isOn
             updateSettingsButton()
         case .clearSwipeLog:
             swipeLog.clear()
+        case let .restore(word):
+            learnedWords.restore(word)
+            updatePersonalization()
         case .typeAddedWords:
             // Into the field, for the app's personal dictionary to pick up (the keyboard
             // can't write the App Group). Never into a sensitive field.

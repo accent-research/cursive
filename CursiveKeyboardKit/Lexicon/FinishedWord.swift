@@ -53,3 +53,29 @@ public nonisolated struct FinishedWord: Equatable, Sendable {
         atSentenceStart = before.isEmpty || before.last.map { ".!?\n".contains($0) } == true
     }
 }
+
+/// The word the cursor is in or touching, for tap-typing suggestions: its letters before the
+/// cursor (`head`) and after it (`tail`). Tapping into an earlier word puts the cursor at its
+/// start, middle or end, and the bar should be about that word, not the one before it.
+public nonisolated struct WordAtCursor: Equatable, Sendable {
+    public var head: String
+    public var tail: String
+
+    public var word: String {
+        head + tail
+    }
+
+    /// Nil unless a letter is right next to the cursor (on either side) and the word has one.
+    public init?(before: String, after: String) {
+        head = String(before.reversed().prefix(while: FinishedWord.isWordCharacter).reversed())
+        tail = String(after.prefix(while: FinishedWord.isWordCharacter))
+        guard head.last?.isLetter == true || tail.first?.isLetter == true,
+              (head + tail).contains(where: \.isLetter)
+        else { return nil }
+    }
+
+    /// The text after the cursor starts with a word, so the cursor isn't where a new word goes.
+    public static func startsWord(_ after: String) -> Bool {
+        after.first.map(FinishedWord.isWordCharacter) ?? false
+    }
+}

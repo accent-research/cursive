@@ -11,9 +11,11 @@ final class KeyboardViewController: UIInputViewController {
     var suggestions: SwipeSuggestions?
     /// Next-word predictions shown while no swipe suggestions are (best first).
     var predictions: [String] = []
-    /// Tap-typing suggestions shown for `typedWord` (the partial word before the cursor).
+    /// Tap-typing suggestions shown for `typedWord` (the word at the cursor), and how many of
+    /// its characters are after the cursor.
     var typingSuggestions: [String] = []
     var typedWord: String?
+    var typedWordTail = 0
     /// A "Forget" prompt is showing in the bar (long-press on a learned word).
     var isConfirmingForget = false
     /// Recent swipes and their alternatives, so tapping back into a swiped word brings them

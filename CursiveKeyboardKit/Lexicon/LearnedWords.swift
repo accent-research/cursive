@@ -38,6 +38,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         var counts: [String: Int]
         var trials: [String: Trial]?
         var added: [String]?
+        var demoted: [String]?
     }
 
     public let fileURL: URL
@@ -46,6 +47,9 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     /// Words the user added on purpose (the bar's Add button): swipeable at once, never on
     /// trial, never pruned.
     public private(set) var added: Set<String> = []
+    /// Dictionary words the user asked to see less of (long-press → Suggest less): ranked
+    /// below others when swiping and typing, never an autocorrection or a prediction.
+    public internal(set) var demoted: Set<String> = []
     /// Uses within the window a typo-like word needs (the app's setting).
     public var requiredTrialUses = LearnedWords.nearMissUses
     /// The personal dictionary's words (see `PersonalDictionary`): known words, like the
@@ -53,6 +57,12 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     /// lexicon doesn't repeat them.
     public var personalWords: Set<String> = []
     private var isDirty = false
+
+    /// For changes made in extensions (`LearnedWords+Preferences.swift`).
+    func markDirtyAndSave() {
+        isDirty = true
+        save()
+    }
 
     /// Whether iOS backups may include the learned data (the user's opt-in; off by default).
     /// Applied to the folder now and whenever it's recreated.
@@ -71,6 +81,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
             counts = snapshot.counts.filter { Self.isLearnable($0.key) && $0.value > 0 }
             trials = (snapshot.trials ?? [:]).filter { Self.isLearnable($0.key) && $0.value.uses > 0 }
             added = Set((snapshot.added ?? []).filter { Self.isLearnable($0) && snapshot.counts[$0] != nil })
+            demoted = Set((snapshot.demoted ?? []).filter(Self.isLearnable))
             expireTrials(now: now)
         }
     }
@@ -321,6 +332,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         counts = [:]
         trials = [:]
         added = []
+        demoted = []
         isDirty = false
         try? FileManager.default.removeItem(at: fileURL.deletingLastPathComponent())
     }
@@ -334,7 +346,9 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             applyBackupSetting()
-            let data = try JSONEncoder().encode(Snapshot(counts: counts, trials: trials, added: added.sorted()))
+            let data = try JSONEncoder().encode(Snapshot(
+                counts: counts, trials: trials, added: added.sorted(), demoted: demoted.sorted()
+            ))
             try data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             isDirty = false
         } catch {
@@ -367,19 +381,5 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         let knowsLower = isKnownWord(lower, lexicon: lexicon) || counts[lower] != nil
         let knowsAsTyped = isKnownWord(word, lexicon: lexicon) || counts[word] != nil
         return knowsLower || !knowsAsTyped ? lower : word
-    }
-}
-
-/// The personal dictionary (see `PersonalDictionary`), as learning sees it.
-public nonisolated extension LearnedWords {
-    /// In the main lexicon or the personal dictionary.
-    internal func isKnownWord(_ word: String, lexicon: Lexicon?) -> Bool {
-        personalWords.contains(word) || Self.isKnown(word, in: lexicon)
-    }
-
-    /// Words added with the bar's Add button that aren't in the personal dictionary yet
-    /// (the keyboard can type them into the app, which can then keep them there).
-    var addedNotInPersonalDictionary: [String] {
-        added.subtracting(personalWords).sorted()
     }
 }

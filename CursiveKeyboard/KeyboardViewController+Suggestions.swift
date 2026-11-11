@@ -19,7 +19,7 @@ extension KeyboardViewController {
                 replaceSwipedWord(with: word)
             }
         }
-        suggestionBar.onLongPress = { [weak self] word in self?.offerToForget(word) }
+        suggestionBar.onLongPress = { [weak self] word in self?.offerWordActions(word) }
         topBar.addSubview(suggestionBar)
         NSLayoutConstraint.activate([
             suggestionBar.leadingAnchor.constraint(equalTo: topBar.leadingAnchor),
@@ -41,6 +41,7 @@ extension KeyboardViewController {
         predictions = []
         typingSuggestions = []
         typedWord = nil
+        typedWordTail = 0
         suggestionBar.show(new)
     }
 
@@ -88,6 +89,7 @@ extension KeyboardViewController {
             return
         }
         let text = textDocumentProxy.documentContextBeforeInput ?? ""
+        let after = textDocumentProxy.documentContextAfterInput ?? ""
         let canPredict: Bool
         if let suggestions {
             guard suggestions.alternatives.isEmpty, suggestions.isStillCurrent(textBeforeCursor: text) else {
@@ -95,26 +97,38 @@ extension KeyboardViewController {
             }
             canPredict = true
         } else {
-            canPredict = text.last == " "
+            // Not with a word right after the cursor (it was put at the start of one).
+            canPredict = text.last == " " && !WordAtCursor.startsWord(after)
         }
         var new: [String] = []
         if canPredict, keyboardView.settings.predictionsEnabled, !isSensitiveField,
            let model = futoDecoder?.contextModel
         {
-            new = model.predictions(after: SwipeContext.words(before: text), limit: SwipeSuggestions.slotCount)
+            let demoted = learnedWords.demoted
+            new = Array(model.predictions(
+                after: SwipeContext.words(before: text), limit: SwipeSuggestions.slotCount + demoted.count
+            ).filter { !demoted.contains($0) }.prefix(SwipeSuggestions.slotCount))
         }
         predictions = new
         typingSuggestions = []
         typedWord = nil
+        typedWordTail = 0
         if new.isEmpty, let suggestions {
             suggestionBar.show(suggestions)
-        } else if new.isEmpty, suggestions == nil, let typed = wordBeingTyped(before: text) {
-            typedWord = typed
-            typingSuggestions = futoDecoder.map {
-                TypingSuggestions.suggestions(for: typed, lexicons: $0.lexiconsForTyping)
+        } else if new.isEmpty, suggestions == nil, let typed = wordBeingTyped(before: text, after: after) {
+            typedWord = typed.word
+            typedWordTail = typed.tail.count
+            let found = futoDecoder.map {
+                TypingSuggestions.suggestions(for: typed.word, lexicons: $0.lexiconsForTyping, limit: 4)
             } ?? []
-            suggestionBar.showTyping(typed, suggestions: typingSuggestions)
-        } else if new.isEmpty, suggestions == nil, let word = addableWord(before: text) {
+            // Words the user asked to see less of go last.
+            let demoted = learnedWords.demoted
+            let isDemoted = { (word: String) in demoted.contains(word) || demoted.contains(word.lowercased()) }
+            typingSuggestions = Array((found.filter { !isDemoted($0) } + found.filter(isDemoted)).prefix(2))
+            suggestionBar.showTyping(typed.word, suggestions: typingSuggestions)
+        } else if new.isEmpty, suggestions == nil, !WordAtCursor.startsWord(after),
+                  let word = addableWord(before: text)
+        {
             // Nothing to predict after a word the dictionary doesn't know: offer to add it.
             suggestionBar.showActions([nil, .init(title: "Add “\(word)”") { [weak self] in self?.addWord(word) }, nil])
         } else {
@@ -124,20 +138,25 @@ extension KeyboardViewController {
 
     // MARK: - Tap typing
 
-    /// The partial word right before the cursor, while tap-typing suggestions apply.
-    func wordBeingTyped(before text: String) -> String? {
-        guard keyboardView.settings.typingSuggestionsEnabled, !isSensitiveField,
-              let last = text.last, last.isLetter
-        else { return nil }
-        let word = String(text.reversed().prefix { FinishedWord.isWordCharacter($0) }.reversed())
-        return word.contains(where: \.isLetter) ? word : nil
+    /// The word the cursor is in or touching (being typed, or an earlier word tapped into),
+    /// while tap-typing suggestions apply.
+    func wordBeingTyped(before text: String, after: String) -> WordAtCursor? {
+        guard keyboardView.settings.typingSuggestionsEnabled, !isSensitiveField else { return nil }
+        return WordAtCursor(before: text, after: after)
     }
 
-    /// Replaces the partial word with the tapped suggestion (or keeps it, if the typed word
-    /// itself was tapped), then adds a space, like the system keyboard.
+    /// Replaces the word at the cursor with the tapped suggestion (or keeps it, if the word
+    /// itself was tapped). At the end of the text a space follows, like the system keyboard;
+    /// inside the text the cursor ends up after the word.
     func replaceTypedWord(_ typed: String, with word: String) {
         let proxy = textDocumentProxy
-        guard (proxy.documentContextBeforeInput ?? "").hasSuffix(typed) else { return }
+        let after = proxy.documentContextAfterInput ?? ""
+        let tail = String(after.prefix(typedWordTail))
+        guard ((proxy.documentContextBeforeInput ?? "") + tail).hasSuffix(typed) else { return }
+        let rest = after.dropFirst(tail.count)
+        if !tail.isEmpty {
+            proxy.adjustTextPosition(byCharacterOffset: tail.count)
+        }
         if word != typed {
             for _ in 0 ..< typed.count {
                 proxy.deleteBackward()
@@ -145,9 +164,12 @@ extension KeyboardViewController {
             proxy.insertText(word)
             learnPickedSuggestion(word, casing: .asIs)
         }
-        learnFinishedWord()
-        proxy.insertText(" ")
+        if rest.isEmpty {
+            learnFinishedWord()
+            proxy.insertText(" ")
+        }
         typedWord = nil
+        typedWordTail = 0
         typingSuggestions = []
         updateAutoShift()
         updatePredictions()
@@ -180,22 +202,44 @@ extension KeyboardViewController {
         suggestionBar.showActions([nil, .init(title: "Added “\(word)”", style: .done) {}, nil])
     }
 
-    /// Long-press on a word in the bar: if the keyboard learned it, offer to forget it.
-    func offerToForget(_ shown: String) {
-        guard !isSensitiveField,
-              let word = [shown, shown.lowercased()].first(where: { learnedWords.knows($0) })
-        else { return }
-        isConfirmingForget = true
-        suggestionBar.showActions([
-            .init(title: "Cancel") { [weak self] in self?.restoreBar() },
-            .init(title: "Forget “\(word)”", style: .destructive) { [weak self] in
+    /// Long-press on a word in the bar: forget it if the keyboard learned it, and for a
+    /// dictionary word, suggest it less (or normally again).
+    func offerWordActions(_ shown: String) {
+        guard !isSensitiveField else { return }
+        let spellings = [shown, shown.lowercased()]
+        let learned = spellings.first { learnedWords.knows($0) }
+        let demoted = spellings.first { learnedWords.demoted.contains($0) }
+        let lexicon = futoDecoder?.lexicon
+        let inDictionary = spellings.first { spelling in
+            lexicon?.lookup(spelling).contains { $0.spelling == spelling } == true
+                && !(futoDecoder?.personalWords.contains(spelling) ?? false)
+        }
+        var actions: [SuggestionBarView.Action] = []
+        if let learned {
+            actions.append(.init(title: "Forget “\(learned)”", style: .destructive) { [weak self] in
                 guard let self else { return }
-                learnedWords.forget(word)
+                learnedWords.forget(learned)
                 futoDecoder?.refreshLearnedWords()
                 restoreBar()
-            },
-            nil,
-        ])
+            })
+        }
+        if let demoted {
+            actions.append(.init(title: "Suggest normally") { [weak self] in
+                self?.learnedWords.restore(demoted)
+                self?.updatePersonalization()
+                self?.restoreBar()
+            })
+        } else if let inDictionary {
+            actions.append(.init(title: "Suggest “\(inDictionary)” less") { [weak self] in
+                self?.learnedWords.demote(inDictionary)
+                self?.updatePersonalization()
+                self?.restoreBar()
+            })
+        }
+        guard !actions.isEmpty else { return }
+        isConfirmingForget = true
+        let cancel = SuggestionBarView.Action(title: "Cancel") { [weak self] in self?.restoreBar() }
+        suggestionBar.showActions([cancel] + actions.map { $0 })
     }
 
     private func restoreBar() {

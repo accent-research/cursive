@@ -1,0 +1,124 @@
+import CursiveKeyboardKit
+import SwiftUI
+
+/// Public word lists that the personal dictionary's import reads, shown next to the import
+/// button. Names and search terms only: the app contains no web addresses (SwiftLint's
+/// `no_url_literals`), and Cursive never downloads anything. Kept in step with
+/// `docs/dictionaries.md`, which has the links.
+struct WordListSourcesView: View {
+    struct Source: Identifiable {
+        var name: String
+        var about: String
+        var license: String
+        var format: String
+        var search: String
+        var id: String {
+            name
+        }
+    }
+
+    static let everyday: [Source] = [
+        Source(
+            name: "FrequencyWords",
+            about: "Word counts from film and TV subtitles: conversational, with slang. 62 languages; "
+                + "the 50k files are a good size.",
+            license: "CC BY-SA 4.0", format: "Frequency list", search: "hermitdave FrequencyWords"
+        ),
+        Source(
+            name: "HeliBoard dictionaries",
+            about: "The word lists of the HeliBoard and Android (AOSP) keyboards, with frequencies. "
+                + "About 100 languages.",
+            license: "Varies by list (Apache 2.0, CC BY 4.0, others)", format: "Android .combined",
+            search: "Helium314 aosp-dictionaries"
+        ),
+        Source(
+            name: "Leipzig Corpora Collection",
+            about: "Word counts from news, web and Wikipedia text in 250+ languages. Import the "
+                + "…-words.txt file from a download.",
+            license: "CC BY", format: "Frequency list", search: "Leipzig Corpora Collection download"
+        ),
+        Source(
+            name: "Wiktionary (Kaikki)",
+            about: "The broadest source of slang and new words, without frequencies. Use a small "
+                + "extract: the full files are gigabytes.",
+            license: "CC BY-SA 4.0 and GFDL", format: "JSON Lines", search: "Kaikki Wiktionary"
+        ),
+        Source(
+            name: "SCOWL",
+            about: "Spell-checker word lists in size tiers (where Cursive's own dictionary comes from).",
+            license: "Permissive (MIT-like)", format: "Word list", search: "SCOWL word list"
+        ),
+    ]
+
+    static let languages: [Source] = [
+        Source(
+            name: "Hunspell dictionaries",
+            about: "Spell-checker dictionaries for most languages (index.dic). Base words only, "
+                + "so a frequency list is better for languages with many word endings.",
+            license: "Per language: MIT, BSD, MPL, LGPL, GPL…", format: "Hunspell .dic",
+            search: "wooorm dictionaries"
+        ),
+    ]
+
+    static let yourOwn: [Source] = [
+        Source(
+            name: "Gboard",
+            about: "Gboard's settings → Dictionary → Personal dictionary has an Export option. "
+                + "Unzip it in Files and import dictionary.txt.",
+            license: "Your own words", format: "Gboard export", search: ""
+        ),
+        Source(
+            name: "Mac text replacements",
+            about: "Select entries in System Settings → Keyboard → Text Replacements, drag them to "
+                + "the desktop, and import the .plist. Single-word phrases are read.",
+            license: "Your own words", format: "Property list", search: ""
+        ),
+    ]
+
+    var body: some View {
+        List {
+            Section {
+                Text(
+                    "Cursive doesn't include or download any of these. Get the file yourself (search "
+                        + "for the name shown), unzip it in Files if needed, then use Import from Files. "
+                        + "You're responsible for following each list's license. Up to "
+                        + "\(PersonalDictionary.capacity.formatted()) words are kept, the most frequent first. "
+                        + "Accented letters are swiped as plain ones; other alphabets are skipped."
+                )
+                .foregroundStyle(.secondary)
+            }
+            Section("Everyday and current English, and many languages") {
+                ForEach(Self.everyday) { SourceRow(source: $0) }
+            }
+            Section("Spell-checker dictionaries") {
+                ForEach(Self.languages) { SourceRow(source: $0) }
+            }
+            Section("Your words from other keyboards") {
+                ForEach(Self.yourOwn) { SourceRow(source: $0) }
+            }
+        }
+        .navigationTitle("Word lists")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct SourceRow: View {
+    let source: WordListSourcesView.Source
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(source.name).font(.headline)
+            Text(source.about)
+            Text("\(source.format) · \(source.license)")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+            if !source.search.isEmpty {
+                Text("Search for: \(source.search)")
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+            }
+        }
+        .padding(.vertical, 2)
+    }
+}

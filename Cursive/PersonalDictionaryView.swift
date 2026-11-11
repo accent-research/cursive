@@ -48,6 +48,13 @@ struct PersonalDictionaryView: View {
             } footer: {
                 Text(footer)
             }
+            Section {
+                NavigationLink("Where to find word lists") { WordListSourcesView() }
+                Button("Import from Files", systemImage: "square.and.arrow.down") { isImporting = true }
+            } footer: {
+                Text("Public lists for slang, current words and other languages, and how to bring "
+                    + "your words from Gboard or a Mac.")
+            }
         }
         .overlay {
             if isReading {

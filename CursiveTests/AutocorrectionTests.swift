@@ -89,6 +89,21 @@ struct AutocorrectionTests {
         #expect(correct("teh", []) == nil)
     }
 
+    @Test func twoLetterWordsOnlyBySlipsToCommonWords() throws {
+        let data = try LexiconBuilder.build([
+            .init(spelling: "to", count: 1_000_000), .init(spelling: "the", count: 1_000_000),
+            .init(spelling: "in", count: 1_000_000), .init(spelling: "on", count: 900_000),
+            .init(spelling: "ox", count: 100),
+        ])
+        let lexicon = try #require(Lexicon(data: data))
+        #expect(correct("tk", [lexicon]) == "to") // k is next to o
+        #expect(correct("ot", [lexicon]) == "to") // a swap
+        #expect(correct("Tk", [lexicon], atSentenceStart: true) == "To")
+        #expect(correct("te", [lexicon]) == nil) // "the" would need an added letter
+        #expect(correct("ix", [lexicon]) == nil) // only "ox", far too rare
+        #expect(correct("tk", [lexicon], userWords: ["tk"]) == nil)
+    }
+
     @Test func onTheRealDictionary() {
         let url = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "CursiveKeyboard/Lexicon/en-US.lexicon")
@@ -96,10 +111,14 @@ struct AutocorrectionTests {
         for (typed, expected) in [
             ("teh", "the"), ("becuase", "because"), ("dont", "don't"), ("thier", "their"),
             ("recieve", "receive"), ("definately", "definitely"), ("jsut", "just"),
+            ("tk", "to"), ("tp", "to"), ("ov", "of"), ("ih", "in"), ("iw", "is"),
         ] {
             #expect(correct(typed, [lexicon]) == expected, "\(typed)")
         }
-        for typed in ["rizz", "yeet", "smol", "lowkey", "brb", "quokka", "kinda", "gonna", "grok", "cringe"] {
+        for typed in [
+            "rizz", "yeet", "smol", "lowkey", "brb", "quokka", "kinda", "gonna", "grok", "cringe",
+            "ok", "ya", "yo", "uh", "tv", "pm", "jk", "ty", "ur", "lol",
+        ] {
             #expect(correct(typed, [lexicon]) == nil, "\(typed)")
         }
     }

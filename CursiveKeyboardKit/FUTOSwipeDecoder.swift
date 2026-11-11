@@ -53,6 +53,12 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
     /// The personal dictionary (see `PersonalDictionary`). Used whatever the learning
     /// settings: it's part of the dictionary, not learned from typing.
     public private(set) var personalWords: Set<String> = []
+    /// Words the user asked to see less of (`LearnedWords.demoted`): kept swipeable, but
+    /// ranked down by `demotedPenalty`. Applied in private mode too (a deliberate choice).
+    public var demotedWords: Set<String> = []
+    /// About a factor of 20 in likelihood: a demoted word still wins when the swipe clearly
+    /// spells it, but loses close calls.
+    static let demotedPenalty = 3.0
     private(set) var personalLexicon: Lexicon?
 
     /// The dictionaries tap-typing suggestions and corrections search: the main one, the
@@ -123,6 +129,9 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
             let uses = boostUses(of: candidates[index].spelling)
             if uses > 0 {
                 candidates[index].score += Self.learnedBoost * log1p(Double(uses))
+            }
+            if demotedWords.contains(candidates[index].spelling) {
+                candidates[index].score -= Self.demotedPenalty
             }
         }
         candidates.sort { $0.score > $1.score }

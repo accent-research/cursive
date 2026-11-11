@@ -1,6 +1,6 @@
 # Word lists you can import
 
-Cursive's app can import a word list from the Files app into your **personal dictionary** (Cursive → Personal dictionary → ⋯ → Import from Files). The list below shows public word lists that work with it. Cursive doesn't include or download any of them. You fetch the file yourself, and you're responsible for following its license. Most allow personal use. Some (share-alike, non-commercial) limit what you may do if you pass the file on.
+Cursive's app can import a word list from the Files app into your **personal dictionary** (Cursive → Personal dictionary → ⋯ → Import from Files). The same screen has **Where to find word lists**, a shorter version of this page with names to search for: the app itself contains no web addresses. The list below shows public word lists that work with it. Cursive doesn't include or download any of them. You fetch the file yourself, and you're responsible for following its license. Most allow personal use. Some (share-alike, non-commercial) limit what you may do if you pass the file on.
 
 Last checked: 2026-11-10. Links and licenses can change, so check each source's own page.
 

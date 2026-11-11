@@ -7,7 +7,13 @@ import Foundation
 /// original back and undoes the correction on a backspace tap (see `docs/requirements.md`).
 public nonisolated enum Autocorrection {
     /// Shorter words have too many plausible corrections.
-    static let minimumLength = 3
+    static let minimumLength = 2
+    /// Two-letter words ("tk" for "to") are corrected only by one slip onto a neighbouring key
+    /// or a swap, never by adding or dropping a letter, and only to a very common word that
+    /// clearly wins: short tokens are often abbreviations or slang.
+    static let shortLength = 2
+    static let shortMinimumScore = 200
+    static let shortMinimumMargin = 40
     /// The correction's score (dictionary frequency 0–255 less the edit's penalty; see
     /// `TypingSuggestions`) must be at least this: rare words are never forced on the user.
     static let minimumScore = 120
@@ -22,6 +28,7 @@ public nonisolated enum Autocorrection {
     /// - Parameters:
     ///   - lexicons: the dictionary and the learned-word lexicon.
     ///   - isUserWord: words the user has typed and kept, or added (never corrected).
+    ///   - isDemoted: words the user asked to see less of (never a correction).
     ///   - atSentenceStart: a leading capital came from the sentence start, not a name.
     ///   - contextLogProbabilities: log P(word | sentence so far) for candidate words, or nil
     ///     without usable context.
@@ -29,6 +36,7 @@ public nonisolated enum Autocorrection {
         for typed: String,
         lexicons: [Lexicon],
         isUserWord: (String) -> Bool = { _ in false },
+        isDemoted: (String) -> Bool = { _ in false },
         atSentenceStart: Bool,
         contextLogProbabilities: (([String]) -> [Float]?)? = nil
     ) -> String? {
@@ -41,8 +49,11 @@ public nonisolated enum Autocorrection {
         guard !isUserWord(typed), !isUserWord(lower), !isKnown(normalised, in: lexicons) else { return nil }
 
         // Lowercase spellings only, except ones with the typed letters ("dont" → "don't").
-        var scored = TypingSuggestions.correctionScores(for: key, lexicons: lexicons).filter { spelling, _ in
-            spelling != normalised && (spelling == spelling.lowercased() || LexiconFormat.key(for: spelling) == key)
+        let isShort = typed.count <= shortLength
+        var scored = TypingSuggestions.correctionScores(for: key, lexicons: lexicons, slipsOnly: isShort)
+            .filter { spelling, _ in
+            spelling != normalised && !isDemoted(spelling)
+                && (spelling == spelling.lowercased() || LexiconFormat.key(for: spelling) == key)
         }.map { (spelling: $0.key, score: Float($0.value)) }
         scored.sort { $0.score != $1.score ? $0.score > $1.score : $0.spelling < $1.spelling }
         guard !scored.isEmpty else { return nil }
@@ -59,7 +70,9 @@ public nonisolated enum Autocorrection {
         }
         let best = scored[0]
         let margin = scored.count > 1 ? best.score - scored[1].score : .infinity
-        guard let bestRaw = raw[best.spelling], bestRaw >= Float(minimumScore), margin >= Float(minimumMargin)
+        guard let bestRaw = raw[best.spelling],
+              bestRaw >= Float(isShort ? shortMinimumScore : minimumScore),
+              margin >= Float(isShort ? shortMinimumMargin : minimumMargin)
         else { return nil }
         return TypingSuggestions.cased(best.spelling, like: typed)
     }

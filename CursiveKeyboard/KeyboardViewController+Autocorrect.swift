@@ -79,6 +79,7 @@ extension KeyboardViewController {
             for: typed,
             lexicons: decoder.lexiconsForTyping,
             isUserWord: { learned.count(of: $0) > 0 },
+            isDemoted: { learned.demoted.contains($0) },
             atSentenceStart: finished.atSentenceStart,
             contextLogProbabilities: scores
         ) else { return nil }
@@ -117,6 +118,7 @@ extension KeyboardViewController {
         predictions = []
         typingSuggestions = []
         typedWord = nil
+        typedWordTail = 0
         suggestionBar.showTyping(correction.replacement, suggestions: [correction.original])
     }
 

@@ -320,3 +320,32 @@ struct LearnedWordsTests {
         #expect(lexicon.lookup("yeet").first?.frequency == 120)
     }
 }
+
+/// Words the user asked to see less of (long-press → Suggest less).
+struct DemotedWordsTests {
+    @Test func demoteRestoreAndWipeSurviveReloads() {
+        let directory = FileManager.default.temporaryDirectory.appendingPathComponent("learned-\(UUID())")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let store = LearnedWords(directory: directory)
+        store.demote("tumor")
+        store.demote("tumor")
+        store.demote("two words") // not something a swipe can spell
+        #expect(store.demoted == ["tumor"])
+        #expect(LearnedWords(directory: directory).demoted == ["tumor"])
+        store.restore("tumor")
+        #expect(LearnedWords(directory: directory).demoted.isEmpty)
+        store.demote("ducking")
+        store.wipe()
+        #expect(store.demoted.isEmpty)
+        #expect(LearnedWords(directory: directory).demoted.isEmpty)
+    }
+
+    @Test func demotedWordsAreNeverAnAutocorrection() throws {
+        let data = try LexiconBuilder.build([.init(spelling: "the", count: 1_000_000), .init(spelling: "a", count: 10)])
+        let lexicon = try #require(Lexicon(data: data))
+        #expect(Autocorrection.correction(for: "teh", lexicons: [lexicon], atSentenceStart: false) == "the")
+        #expect(Autocorrection.correction(
+            for: "teh", lexicons: [lexicon], isDemoted: { $0 == "the" }, atSentenceStart: false
+        ) == nil)
+    }
+}

@@ -10,7 +10,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
 
     private enum Section {
         case learning, wordsLink, swipeLog // main page
-        case words, notYetSwipeable, typeAdded, deleteAll // learned-words page
+        case words, notYetSwipeable, demoted, typeAdded, deleteAll // learned-words page
     }
 
     private enum Page {
@@ -21,7 +21,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     private var sections: [Section] {
         switch page {
         case .main: [.learning, .wordsLink, .swipeLog]
-        case .words: [.words, .notYetSwipeable, .typeAdded, .deleteAll]
+        case .words: [.words, .notYetSwipeable, .demoted, .typeAdded, .deleteAll]
         }
     }
 
@@ -132,6 +132,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case .notYetSwipeable: state.notYetSwipeable.count
         case .deleteAll: state.hasLearnedData ? 1 : 0
         case .typeAdded: state.addedNotInPersonalDictionary.isEmpty ? 0 : 1
+        case .demoted: state.demotedWords.count
         case .swipeLog: 2
         case nil: 0
         }
@@ -164,6 +165,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case .notYetSwipeable: state.notYetSwipeable.isEmpty
         case .deleteAll: !state.hasLearnedData
         case .typeAdded: state.addedNotInPersonalDictionary.isEmpty
+        case .demoted: state.demotedWords.isEmpty
         default: false
         }
     }
@@ -194,6 +196,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case .notYetSwipeable:
             state.notYetSwipeable.isEmpty ? nil : "Not swipeable yet (\(state.notYetSwipeable.count))"
         case .swipeLog: "Swipe log"
+        case .demoted: state.demotedWords.isEmpty ? nil : "Suggested less (\(state.demotedWords.count))"
         case .wordsLink, .deleteAll, .typeAdded, nil: nil
         }
     }
@@ -220,6 +223,9 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case .swipeLog:
             "Off by default. Records swipe shapes and the words offered, to test the keyboard. "
                 + "Stays on this iPhone and is never backed up."
+        case .demoted:
+            state.demotedWords.isEmpty ? nil
+                : "Ranked below other words. Swipe left to suggest one normally again."
         case .typeAdded:
             state.addedNotInPersonalDictionary.isEmpty ? nil
                 : "Types them into the text field. Use it in the Cursive app's Personal dictionary → Add words."
@@ -266,6 +272,14 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
             word = state.learnedWords[indexPath.row].word
         case .notYetSwipeable:
             word = state.notYetSwipeable[indexPath.row].word
+        case .demoted:
+            let demoted = state.demotedWords[indexPath.row]
+            let restore = UIContextualAction(style: .normal, title: "Restore") { [weak self] _, _, done in
+                self?.onAction?(.restore(demoted))
+                done(true)
+            }
+            restore.backgroundColor = theme.swipeTrail
+            return UISwipeActionsConfiguration(actions: [restore])
         default:
             return nil
         }
@@ -307,13 +321,13 @@ private extension KeyboardPanelView {
             }
         case .typeAdded:
             configureTypeAdded(cell)
+        case .demoted:
+            configurePlain(cell, text: state.demotedWords[indexPath.row])
         case .deleteAll:
             configureDestructive(cell, at: indexPath, title: "Delete all learned data", identifier: "deleteLearned")
         case .notYetSwipeable:
             let entry = state.notYetSwipeable[indexPath.row]
-            cell.textLabel?.text = entry.word
-            cell.textLabel?.textColor = theme.barText
-            cell.detailTextLabel?.text = "\(entry.count)"
+            configurePlain(cell, text: entry.word, detail: "\(entry.count)")
         case .swipeLog:
             if indexPath.row == 0 {
                 configureSwitch(
@@ -330,6 +344,12 @@ private extension KeyboardPanelView {
         case nil:
             break
         }
+    }
+
+    func configurePlain(_ cell: UITableViewCell, text: String, detail: String? = nil) {
+        cell.textLabel?.text = text
+        cell.textLabel?.textColor = theme.barText
+        cell.detailTextLabel?.text = detail
     }
 
     func configureTypeAdded(_ cell: UITableViewCell) {
