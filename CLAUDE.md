@@ -16,6 +16,7 @@ Read these before planning work:
 - Plan for App Store release: anything bundled in the app must be compatible with App Store distribution. Check the license before adding any dependency, model, word list, font, or other asset. Prefer MIT/BSD/Apache/OFL/CC BY/public domain. No share-alike (CC BY-SA, GPL) or non-commercial (CC BY-NC) material in the app bundle; ask before using it anywhere (e.g. as a sample file for the Files import). Record every third-party item in `LICENSES.md` (with its license text in the repo if it's committed), and note the decision in `docs/decisions.md`.
 - Never learn words from fields flagged as sensitive (see private mode in `docs/requirements.md`).
 - Keep private network details out of the repo: no private hostnames or network info.
+- The repo is private for now and will be made public later. Before it goes public, scrub personal information from the docs **and from all of git history** (rewrite with `git filter-repo`, like the 2026-11-11 license rewrite): go through every flagged item with the user, since they decide what stays. Until then, avoid adding personal details beyond what the docs need.
 - The Team ID is committed: it's `DEVELOPMENT_TEAM` in `project.xcproj`, where Xcode puts it. Don't try to hide it.
 
 - `docs/privacy.md` is the user-facing privacy statement (README, App Store listing, privacy policy). Any change to what is read, stored, backed up, or how it's deleted must update it in the same commit, and must keep the App Store label at "Data Not Collected".
