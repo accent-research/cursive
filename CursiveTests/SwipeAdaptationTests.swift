@@ -278,6 +278,16 @@ extension SwipeAdaptationTests {
         ) == nil)
     }
 
+    @Test func letterCorrectionsWaitForEnoughData() throws {
+        let (samples, _) = Self.samples(count: 200, offset: SIMD2(0.6, 0))
+        let outcome = try #require(SwipePersonalizer.run(
+            samples, tuning: nil, keyCentres: Self.keyCentres, encode: Self.fakeEncode
+        ))
+        #expect(outcome.adapterTrained == false)
+        #expect(outcome.adapter == nil)
+        #expect(outcome.distinctWords == Self.words.count)
+    }
+
     @Test func nothingIsKeptWithTooFewDifferentWords() throws {
         // A repeated test sentence: plenty of swipes, but too few words to check on.
         let sentence = ["the", "quick", "brown", "fox", "jumps", "over", "lazy", "dog"]

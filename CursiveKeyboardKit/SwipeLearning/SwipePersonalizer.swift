@@ -75,6 +75,11 @@ public nonisolated enum SwipeReplay {
 /// (`encode`) on stored paths, so it takes about a second; call it off the main thread.
 public nonisolated enum SwipePersonalizer {
     public static let minimumSamples = 100
+    /// Step 3 isn't even trained before this much data (user, 2026-11-11: leave it off until
+    /// there's enough; on 320 swipes of 72 words it only overfit). Training it is most of the
+    /// background run's cost, so it's skipped until then.
+    public static let adapterMinimumSamples = 500
+    public static let adapterMinimumWords = 150
     /// Held-out swipes (and distinct words among them) needed before anything is kept.
     static let minimumHeldOut = 20
     static let minimumHeldOutWords = 5
@@ -135,6 +140,10 @@ public nonisolated enum SwipePersonalizer {
         public var cleanSwipeWorstWord: String?
         /// `SwipePersonalizer.formatVersion` when saved (nil: the first version).
         public var formatVersion: Int?
+        /// Whether step 3 was trained (it waits for `adapterMinimumSamples` swipes of
+        /// `adapterMinimumWords` distinct words), and the distinct kept words then.
+        public var adapterTrained: Bool?
+        public var distinctWords: Int?
     }
 
     /// Held out: every swipe of about a fifth of the words (by a fixed hash of the word, so a
@@ -173,45 +182,35 @@ public nonisolated enum SwipePersonalizer {
         guard usable.count >= minimumSamples else { return nil }
         let (training, heldOut) = split(usable)
         let heldOutWords = Set(heldOut.compactMap { $0.labelSpelling?.lowercased() })
+        let distinctWords = Set(usable.compactMap { $0.labelSpelling?.lowercased() }).count
+        let trainsAdapter = usable.count >= adapterMinimumSamples && distinctWords >= adapterMinimumWords
         let enoughHeldOut = heldOut.count >= minimumHeldOut && heldOutWords.count >= minimumHeldOutWords
-        func weights(_ sample: SwipeSample) -> SwipeWeights {
-            tuning?.weights(usingContext: sample.usedContext)
-                ?? (sample.usedContext ? .withContextModel : .encoderOnly)
-        }
-        func points(_ sample: SwipeSample) -> [Float] {
-            SwipeSample.unpack(sample.points)
-        }
+        let points = { (sample: SwipeSample) in SwipeSample.unpack(sample.points) }
 
         // Step 2: fit on the training swipes, check on the held-out ones.
         let calibration = TouchCalibration.fit(
             training.compactMap { sample in sample.labelSpelling.map { (points(sample), $0) } },
             keyCentres: keyCentres
         )
-        func correct(_ samples: [SwipeSample], emissions: [[Float]?], adapter: OutputAdapter? = nil) -> Int {
-            zip(samples, emissions).count { sample, emissions in
-                guard let emissions else { return false }
-                let adapted = adapter?.apply(to: emissions, steps: sample.steps) ?? emissions
-                return SwipeReplay.example(sample, emissions: adapted, weights: weights(sample))?.isCorrect() ?? false
-            }
-        }
         let plain = heldOut.map { encode(points($0)) }
         let calibrated = heldOut.map { encode(calibration.apply(to: points($0), keyCentres: keyCentres)) }
-        let plainCorrect = correct(heldOut, emissions: plain)
-        let calibratedCorrect = correct(heldOut, emissions: calibrated)
+        let plainCorrect = correct(heldOut, emissions: plain, tuning: tuning)
+        let calibratedCorrect = correct(heldOut, emissions: calibrated, tuning: tuning)
         let keptCalibration = enoughHeldOut && calibratedCorrect > plainCorrect ? calibration : nil
         let heldOutEmissions = keptCalibration == nil ? plain : calibrated
         let baseCorrect = max(plainCorrect, calibratedCorrect)
 
-        // Step 3: train on the training swipes as the kept calibration reads them.
-        let examples = training.compactMap { sample -> SwipeReplay.Example? in
-            let input = keptCalibration?.apply(to: points(sample), keyCentres: keyCentres) ?? points(sample)
-            guard let emissions = encode(input) else { return nil }
-            return SwipeReplay.example(sample, emissions: emissions, weights: weights(sample))
-        }
-        let adapter = OutputAdapter.train(examples)
-        let adaptedCorrect = correct(heldOut, emissions: heldOutEmissions, adapter: adapter)
-        let cleanLoss = cleanSwipeLoss(of: adapter, keyCentres: keyCentres, encode: encode)
-        let keepAdapter = enoughHeldOut && adaptedCorrect > baseCorrect && cleanLoss.loss <= maxCleanSwipeLoss
+        // Step 3, once there's enough data.
+        let fit = trainsAdapter
+            ? fitAdapter(
+                training: training, heldOut: heldOut, heldOutEmissions: heldOutEmissions,
+                calibration: keptCalibration, tuning: tuning, keyCentres: keyCentres, encode: encode
+            )
+            : AdapterFit(adapter: .identity, correct: baseCorrect, cleanLoss: 0, cleanWorstWord: nil)
+        let adapter = fit.adapter
+        let adaptedCorrect = fit.correct
+        let keepAdapter = trainsAdapter && enoughHeldOut && adaptedCorrect > baseCorrect
+            && fit.cleanLoss <= maxCleanSwipeLoss
 
         let mean = calibration.meanOffset
         return Outcome(
@@ -220,8 +219,55 @@ public nonisolated enum SwipePersonalizer {
             heldOutCorrectPlain: plainCorrect, heldOutCorrectCalibrated: calibratedCorrect,
             heldOutCorrectAdapted: adaptedCorrect, calibrationLargestOffset: calibration.largestOffset,
             calibrationMeanOffset: [mean.x, mean.y], adapterChange: adapter.distanceFromIdentity,
-            heldOutWords: heldOutWords.count, cleanSwipeLoss: cleanLoss.loss, cleanSwipeWorstWord: cleanLoss.word,
-            formatVersion: formatVersion
+            heldOutWords: heldOutWords.count, cleanSwipeLoss: fit.cleanLoss, cleanSwipeWorstWord: fit.cleanWorstWord,
+            formatVersion: formatVersion, adapterTrained: trainsAdapter, distinctWords: distinctWords
+        )
+    }
+
+    /// The ranking weights in use for a sample's kind.
+    static func weights(_ sample: SwipeSample, tuning: SwipeTuner.Result?) -> SwipeWeights {
+        tuning?.weights(usingContext: sample.usedContext) ?? (sample.usedContext ? .withContextModel : .encoderOnly)
+    }
+
+    /// Samples whose kept word ranks first with these emissions (and adapter).
+    static func correct(
+        _ samples: [SwipeSample], emissions: [[Float]?], tuning: SwipeTuner.Result?, adapter: OutputAdapter? = nil
+    ) -> Int {
+        zip(samples, emissions).count { sample, emissions in
+            guard let emissions else { return false }
+            let adapted = adapter?.apply(to: emissions, steps: sample.steps) ?? emissions
+            return SwipeReplay.example(sample, emissions: adapted, weights: weights(sample, tuning: tuning))?
+                .isCorrect() ?? false
+        }
+    }
+
+    struct AdapterFit {
+        var adapter: OutputAdapter
+        var correct: Int
+        var cleanLoss: Float
+        var cleanWorstWord: String?
+    }
+
+    /// Step 3: trains on the training swipes as the kept calibration reads them, then checks
+    /// the held-out ones and clean swipes of common words.
+    // swiftlint:disable:next function_parameter_count
+    static func fitAdapter(
+        training: [SwipeSample], heldOut: [SwipeSample], heldOutEmissions: [[Float]?],
+        calibration: TouchCalibration?, tuning: SwipeTuner.Result?, keyCentres: [SIMD2<Double>?],
+        encode: ([Float]) -> [Float]?
+    ) -> AdapterFit {
+        let examples = training.compactMap { sample -> SwipeReplay.Example? in
+            let points = SwipeSample.unpack(sample.points)
+            guard let emissions = encode(calibration?.apply(to: points, keyCentres: keyCentres) ?? points) else {
+                return nil
+            }
+            return SwipeReplay.example(sample, emissions: emissions, weights: weights(sample, tuning: tuning))
+        }
+        let adapter = OutputAdapter.train(examples)
+        let clean = cleanSwipeLoss(of: adapter, keyCentres: keyCentres, encode: encode)
+        return AdapterFit(
+            adapter: adapter, correct: correct(heldOut, emissions: heldOutEmissions, tuning: tuning, adapter: adapter),
+            cleanLoss: clean.loss, cleanWorstWord: clean.word
         )
     }
 

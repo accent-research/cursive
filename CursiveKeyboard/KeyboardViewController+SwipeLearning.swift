@@ -363,9 +363,13 @@ extension KeyboardViewController {
     private func adaptationSummary(count: Int) -> String {
         guard let outcome = Self.swipeAdaptation else {
             return count >= SwipePersonalizer.minimumSamples
-                ? "Touch calibration and letter corrections are checked at the next tuning."
-                : "Touch calibration and letter corrections start at \(SwipePersonalizer.minimumSamples) kept swipes."
+                ? "Touch calibration is checked at the next tuning."
+                : "Touch calibration starts at \(SwipePersonalizer.minimumSamples) kept swipes."
         }
+        let waiting = outcome.adapterTrained == false
+            ? " Letter corrections wait for \(SwipePersonalizer.adapterMinimumSamples) kept swipes of "
+            + "\(SwipePersonalizer.adapterMinimumWords) different words (\(outcome.distinctWords ?? 0) words so far)."
+            : ""
         let parts = [
             outcome.calibration == nil ? nil : "touch calibration",
             outcome.adapter == nil ? nil : "letter corrections",
@@ -373,9 +377,9 @@ extension KeyboardViewController {
         let best = outcome.adapter != nil ? outcome.heldOutCorrectAdapted
             : outcome.calibration != nil ? outcome.heldOutCorrectCalibrated : outcome.heldOutCorrectPlain
         let tested = "\(best) of \(outcome.heldOutCount) test swipes right, \(outcome.heldOutCorrectPlain) without"
-        return parts.isEmpty
-            ? "Touch calibration and letter corrections didn't help yet (\(outcome.heldOutCorrectPlain) of "
-            + "\(outcome.heldOutCount) test swipes right without them)."
-            : "Using " + parts.joined(separator: " and ") + ": \(tested)."
+        return (parts.isEmpty
+            ? "Touch calibration\(outcome.adapterTrained == false ? "" : " and letter corrections") didn't help yet "
+            + "(\(outcome.heldOutCorrectPlain) of \(outcome.heldOutCount) test swipes right without)."
+            : "Using " + parts.joined(separator: " and ") + ": \(tested).") + waiting
     }
 }

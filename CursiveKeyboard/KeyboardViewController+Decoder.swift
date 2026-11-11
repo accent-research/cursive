@@ -162,17 +162,23 @@ extension KeyboardViewController {
                 change.delta
             )
         } ?? ""
-        spikeLabel.text = String(
-            format: "touch: max %.2f keys, mean →%.2f ↓%.2f · test %d/%d (plain %d) · %@\n"
-                + "adapter: change %.2f%@ · test %d/%d (%d) · %@ · clean worst %@ −%.1f · %d new words tested",
+        let touch = String(
+            format: "touch: max %.2f keys, mean →%.2f ↓%.2f · test %d/%d (plain %d) · %d new words · %@",
             outcome.calibrationLargestOffset, outcome.calibrationMeanOffset[0], outcome.calibrationMeanOffset[1],
             outcome.heldOutCorrectCalibrated, outcome.heldOutCount, outcome.heldOutCorrectPlain,
-            state(outcome.calibration != nil, calibrationInUse),
-            outcome.adapterChange, change, outcome.heldOutCorrectAdapted, outcome.heldOutCount,
-            max(outcome.heldOutCorrectPlain, outcome.heldOutCorrectCalibrated),
-            state(outcome.adapter != nil, adapterInUse), outcome.cleanSwipeWorstWord ?? "–",
-            outcome.cleanSwipeLoss ?? 0, outcome.heldOutWords ?? 0
+            outcome.heldOutWords ?? 0, state(outcome.calibration != nil, calibrationInUse)
         )
+        let adapter = outcome.adapterTrained == false
+            ? "adapter: waiting for data · \(outcome.sampleCount)/\(SwipePersonalizer.adapterMinimumSamples) swipes, "
+            + "\(outcome.distinctWords ?? 0)/\(SwipePersonalizer.adapterMinimumWords) words"
+            : String(
+                format: "adapter: change %.2f%@ · test %d/%d (%d) · %@ · clean worst %@ −%.1f",
+                outcome.adapterChange, change, outcome.heldOutCorrectAdapted, outcome.heldOutCount,
+                max(outcome.heldOutCorrectPlain, outcome.heldOutCorrectCalibrated),
+                state(outcome.adapter != nil, adapterInUse), outcome.cleanSwipeWorstWord ?? "–",
+                outcome.cleanSwipeLoss ?? 0
+            )
+        spikeLabel.text = touch + "\n" + adapter
     }
 
     /// Two lines, mid-sentence then sentence starts: each weight as FUTO's value → the tuned
