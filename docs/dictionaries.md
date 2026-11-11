@@ -33,7 +33,7 @@ Cursive's own export is a plain word list, one word per line.
 
 | Source | What it is | License | Format |
 |---|---|---|---|
-| [FrequencyWords](https://github.com/hermitdave/FrequencyWords) (OpenSubtitles) | Word counts from film and TV subtitles, so conversational and current-ish. 62 languages; `xx_50k.txt` files are a good size. | CC BY-SA 4.0 | `word count` |
+| [FrequencyWords](https://github.com/hermitdave/FrequencyWords/tree/master/content/2018) (OpenSubtitles) | Word counts from film and TV subtitles, so conversational and current-ish. 62 languages. Don't download the repository (gigabytes, no releases): open `content/2018/<language>/`, tap `xx_50k.txt`, tap **Raw**, then Share → Save to Files. | CC BY-SA 4.0 | `word count` |
 | [HeliBoard dictionaries](https://codeberg.org/Helium314/aosp-dictionaries) | The word lists of the HeliBoard and AOSP Android keyboards, with frequencies. About 100 locales. | Varies per list: Apache 2.0 (AOSP), CC BY 4.0 (Leipzig-based "experimental" lists), some others; see the repository's table | `.combined` |
 | [Leipzig Corpora Collection](https://wortschatz.uni-leipzig.de/en/download) | Word counts from news, web and Wikipedia text, 250+ languages. The `…-words.txt` file inside each download. | CC BY (see their [terms](https://wortschatz.uni-leipzig.de/en/usage)) | `id<TAB>word<TAB>count` |
 | [Wiktionary via Kaikki](https://kaikki.org/dictionary/) | The broadest source of slang and new words, with no frequencies. Files are very large; use a small extract. | CC BY-SA 4.0 and GFDL (Wiktionary's terms) | JSON Lines |

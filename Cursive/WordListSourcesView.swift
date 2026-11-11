@@ -22,8 +22,9 @@ struct WordListSourcesView: View {
     static let everyday: [Source] = [
         Source(
             name: "FrequencyWords",
-            about: "Word counts from film and TV subtitles: conversational, with slang. 62 languages; "
-                + "the 50k files are a good size.",
+            about: "Word counts from film and TV subtitles: conversational, with slang. 62 languages. "
+                + "Don't download the whole repository (it's huge): open your language's folder, tap its "
+                + "…_50k.txt file, tap Raw, then Share → Save to Files.",
             license: "CC BY-SA 4.0", format: "Frequency list", search: "hermitdave FrequencyWords",
             link: ExternalLinks.frequencyWords
         ),
