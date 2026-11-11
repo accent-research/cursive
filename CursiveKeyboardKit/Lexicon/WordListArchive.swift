@@ -127,6 +127,9 @@ public nonisolated enum WordListArchive {
         }
     }
 
+}
+
+nonisolated extension WordListArchive {
     /// A gzip stream's contents: a tar archive (Leipzig) or a single text file.
     struct TarOrPlainSink {
         var name: String?
@@ -179,6 +182,13 @@ public nonisolated enum WordListArchive {
 
     // MARK: tar
 
+    /// A tar member kept as the best word list so far.
+    struct TarMember {
+        var name: String
+        var score: Int
+        var data: Data
+    }
+
     /// Reads a tar stream and keeps the best word-list member (see `score`).
     struct TarSink {
         private var buffer = Data()
@@ -187,7 +197,7 @@ public nonisolated enum WordListArchive {
         private var keeping = false
         private var current = Data()
         private var currentName = ""
-        private var best: (name: String, score: Int, data: Data)?
+        private var best: TarMember?
 
         mutating func append(_ chunk: Data) throws {
             buffer.append(chunk)
@@ -239,7 +249,7 @@ public nonisolated enum WordListArchive {
 
         private mutating func endMember() {
             if keeping {
-                best = (currentName, WordListArchive.score(currentName), current)
+                best = TarMember(name: currentName, score: WordListArchive.score(currentName), data: current)
             }
             keeping = false
             current = Data()
@@ -250,18 +260,45 @@ public nonisolated enum WordListArchive {
             return (best.name, best.data)
         }
     }
+}
 
+nonisolated extension WordListArchive {
     // MARK: zip
 
+    /// A zip central-directory entry.
+    struct ZipEntry {
+        var name: String
+        var score: Int
+        var method: Int
+        var compressed: Int
+        var size: Int
+        var local: Int
+    }
+
     /// The best word-list entry of a zip archive, found through its central directory.
-    static func unzip(_ data: Data) throws -> (name: String?, data: Data) {
-        let bytes = [UInt8](data)
-        func u16(_ at: Int) -> Int {
-            Int(bytes[at]) | Int(bytes[at + 1]) << 8
+    /// Little-endian integers read in place (no copy of a large archive).
+    struct Bytes {
+        let data: Data
+        var count: Int {
+            data.count
         }
-        func u32(_ at: Int) -> Int {
-            u16(at) | u16(at + 2) << 16
+
+        subscript(offset: Int) -> UInt8 {
+            data[data.startIndex + offset]
         }
+
+        func u16(_ offset: Int) -> Int {
+            Int(self[offset]) | Int(self[offset + 1]) << 8
+        }
+
+        func u32(_ offset: Int) -> Int {
+            u16(offset) | u16(offset + 2) << 16
+        }
+    }
+
+    /// The entry that looks most like a word list (biggest wins a tie), from the central
+    /// directory at the end of the archive.
+    static func bestZipEntry(in bytes: Bytes) throws -> ZipEntry {
         // End of central directory: the last "PK\5\6" within the final 64 KB + 22 bytes.
         let searchStart = max(0, bytes.count - 65557)
         guard bytes.count >= 22,
@@ -269,26 +306,35 @@ public nonisolated enum WordListArchive {
                   bytes[$0] == 0x50 && bytes[$0 + 1] == 0x4B && bytes[$0 + 2] == 5 && bytes[$0 + 3] == 6
               })
         else { throw Failure.unreadable }
-        let count = u16(end + 10)
-        var entry = u32(end + 16)
-        var best: (name: String, score: Int, method: Int, compressed: Int, size: Int, local: Int)?
-        for _ in 0 ..< count {
-            guard entry + 46 <= bytes.count, u32(entry) == 0x0201_4B50 else { throw Failure.unreadable }
-            let nameLength = u16(entry + 28)
+        var entry = bytes.u32(end + 16)
+        var best: ZipEntry?
+        for _ in 0 ..< bytes.u16(end + 10) {
+            guard entry + 46 <= bytes.count, bytes.u32(entry) == 0x0201_4B50 else { throw Failure.unreadable }
+            let nameLength = bytes.u16(entry + 28)
             guard entry + 46 + nameLength <= bytes.count else { throw Failure.unreadable }
-            let name = String(bytes: bytes[(entry + 46) ..< (entry + 46 + nameLength)], encoding: .utf8) ?? ""
+            let nameStart = bytes.data.startIndex + entry + 46
+            let name = String(bytes: bytes.data[nameStart ..< nameStart + nameLength], encoding: .utf8) ?? ""
             let score = score(name)
-            let size = u32(entry + 24)
+            let size = bytes.u32(entry + 24)
             if score > 0, score > (best?.score ?? 0) || (score == best?.score && size > best?.size ?? 0) {
-                best = (name, score, u16(entry + 10), u32(entry + 20), size, u32(entry + 42))
+                best = ZipEntry(
+                    name: name, score: score, method: bytes.u16(entry + 10), compressed: bytes.u32(entry + 20),
+                    size: size, local: bytes.u32(entry + 42)
+                )
             }
-            entry += 46 + nameLength + u16(entry + 30) + u16(entry + 32)
+            entry += 46 + nameLength + bytes.u16(entry + 30) + bytes.u16(entry + 32)
         }
         guard let best else { throw Failure.noWordList }
+        return best
+    }
+
+    static func unzip(_ data: Data) throws -> (name: String?, data: Data) {
+        let bytes = Bytes(data: data)
+        let best = try bestZipEntry(in: bytes)
         guard best.size <= maxMemberBytes else { throw Failure.tooBig }
         let local = best.local
-        guard local + 30 <= bytes.count, u32(local) == 0x0403_4B50 else { throw Failure.unreadable }
-        let start = local + 30 + u16(local + 26) + u16(local + 28)
+        guard local + 30 <= bytes.count, bytes.u32(local) == 0x0403_4B50 else { throw Failure.unreadable }
+        let start = local + 30 + bytes.u16(local + 26) + bytes.u16(local + 28)
         guard start + best.compressed <= bytes.count else { throw Failure.unreadable }
         let stored = data[(data.startIndex + start) ..< (data.startIndex + start + best.compressed)]
         switch best.method {
