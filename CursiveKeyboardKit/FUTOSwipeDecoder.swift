@@ -31,6 +31,22 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
         /// Class index of each letter a–z (nil if the layout has no such key).
         var letterClass: [Int?]
         var blankClass: Int
+        /// The encoder's input path: 64 x, then 64 y, in its letter frame.
+        var features: [Float]
+
+        /// steps × 27: a–z (−∞ for a missing key), then blank.
+        var lettersAndBlank: [Float] {
+            var result: [Float] = []
+            result.reserveCapacity(steps * 27)
+            for step in 0 ..< steps {
+                let row = step * classes
+                for cls in letterClass {
+                    result.append(cls.map { logProbs[row + $0] } ?? -.infinity)
+                }
+                result.append(logProbs[row + blankClass])
+            }
+            return result
+        }
     }
 
     static let pointCount = 64
@@ -89,6 +105,20 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
     /// See `CTCBeamSearch.Parameters.capitalizedPenalty`.
     var capitalizedPenalty = CTCBeamSearch.Parameters.encoderOnly.capitalizedPenalty
     public private(set) var lastTiming: Timing?
+    /// The ranking weights "Learn from my swipes" fitted to this user (nil: FUTO's). Only
+    /// set while learning is in use.
+    public var personalWeights: SwipeTuner.Result?
+    /// The most recent swipe as a learning sample (labelled with the top candidate; the
+    /// keyboard relabels it with the word the user keeps). Kept only while
+    /// `recordsSamples` is on.
+    public private(set) var lastSample: SwipeSample?
+    public var recordsSamples = false {
+        didSet {
+            if !recordsSamples {
+                lastSample = nil
+            }
+        }
+    }
 
     /// Loads the encoder (memory-mapped). Returns nil if the file is missing or won't load.
     public init?(encoderPath: String, lexicon: Lexicon, contextModel: ContextLanguageModel?) {
@@ -115,6 +145,9 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
         search.parameters = useContext ? .withContextModel : .encoderOnly
         search.parameters.doubleLetterPenalty = doubleLetterPenalty
         search.parameters.capitalizedPenalty = capitalizedPenalty
+        if let weights = personalWeights?.weights(usingContext: useContext) {
+            search.parameters = weights.applied(to: search.parameters)
+        }
 
         let searchStart = ProcessInfo.processInfo.systemUptime
         var candidates = search.search(
@@ -142,19 +175,44 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
         let contextStart = ProcessInfo.processInfo.systemUptime
         timing.search = (contextStart - searchStart) * 1000
 
+        var sampleCandidates = recordsSamples ? candidates.map { sampleCandidate($0) } : []
         if useContext, let contextModel, !candidates.isEmpty,
            let lmLogProbs = contextModel.logProbabilities(of: candidates.map(\.spelling), after: context)
         {
             for index in candidates.indices {
                 candidates[index].score += search.parameters.alpha * Double(lmLogProbs[index])
+                if recordsSamples {
+                    sampleCandidates[index].contextLogProb = Double(lmLogProbs[index])
+                }
             }
-            candidates.sort { $0.score > $1.score }
+            // One order for both, so the samples line up with the candidates.
+            let order = candidates.indices.sorted { candidates[$0].score > candidates[$1].score }
+            candidates = order.map { candidates[$0] }
+            if recordsSamples {
+                sampleCandidates = order.map { sampleCandidates[$0] }
+            }
         }
         timing.context = (ProcessInfo.processInfo.systemUptime - contextStart) * 1000
         lastTiming = timing
+        lastSample = recordsSamples && !sampleCandidates.isEmpty ? SwipeSample(
+            date: Date(), usedContext: useContext, candidates: sampleCandidates, label: 0,
+            emissions: SwipeSample.pack(emissions.lettersAndBlank), steps: emissions.steps,
+            points: SwipeSample.pack(emissions.features)
+        ) : nil
 
         var seen = Set<String>()
         return Array(candidates.map(\.spelling).filter { seen.insert($0).inserted }.prefix(Self.resultLimit))
+    }
+
+    /// A candidate as a learning sample: its score split into the parts tuning weighs and the
+    /// rest (`adjustment`).
+    private func sampleCandidate(_ candidate: CTCBeamSearch.Candidate) -> SwipeSample.Candidate {
+        var sample = SwipeSample.Candidate(
+            spelling: candidate.spelling, frequency: candidate.frequency, keyLength: candidate.keyLength,
+            ctcLogProb: candidate.ctcLogProb, adjustment: 0, contextLogProb: nil
+        )
+        sample.adjustment = candidate.score - sample.score(with: SwipeWeights(search.parameters), usingContext: false)
+        return sample
     }
 
     /// Uses that boost a candidate: its learned count (while learning is in use), and at
@@ -246,7 +304,7 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
         let classes = emissions.shape[2]
         return Emissions(
             logProbs: emissions.scalars(), steps: emissions.shape[1], classes: classes,
-            letterClass: letterClass, blankClass: classes - 1
+            letterClass: letterClass, blankClass: classes - 1, features: features
         )
     }
 

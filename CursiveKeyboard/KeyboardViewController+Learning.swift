@@ -5,7 +5,7 @@ import UIKit
 /// What's learned and where it's kept is described in `docs/privacy.md`.
 extension KeyboardViewController {
     /// Private mode is on: switched on in the panel, or automatically in a sensitive field.
-    /// Both behave the same (no learning, no learned words, no autocorrect, no swipe log) and
+    /// Both behave the same (no learning, no learned words, no autocorrect, no swipe learning) and
     /// show the same way (crossed-out eye, switch on).
     var isPrivateModeOn: Bool {
         isPrivateMode || isSensitiveField
@@ -30,6 +30,7 @@ extension KeyboardViewController {
             learnedWords.wipe()
             // The decoder's learned-word lexicon is built from the store: rebuild it too.
             futoDecoder?.refreshLearnedWords()
+            deleteSwipeData()
             UserDefaults.standard.set(request.timeIntervalSince1970, forKey: Self.handledWipeKey)
         }
         learnedWords.includedInBackups = settings.learnedDataInBackups
@@ -68,6 +69,7 @@ extension KeyboardViewController {
                 futoDecoder.demotionPenalties = penalties
             }
         }
+        updateSwipeLearning()
         updateSettingsButton()
     }
 
@@ -76,6 +78,7 @@ extension KeyboardViewController {
     /// dropped if the user edited it.
     func learnFinishedWord() {
         let text = textDocumentProxy.documentContextBeforeInput ?? ""
+        noteFinishedWordForSwipeLearning(text: text)
         // No word right before the cursor (e.g. a comma after a space): nothing new finished.
         guard isLearningActive, let finished = FinishedWord(textBeforeCursor: text) else { return }
         if let pending = pendingWord, FinishedWord.lastWords(in: text, count: 2) == [pending.word, finished.word] {
@@ -95,6 +98,9 @@ extension KeyboardViewController {
     /// The app changed the text. An emptied field usually means a message was sent: learn the
     /// pending word. Otherwise leave it to the next finished word to confirm.
     func noteTextChangedForLearning(before: String) {
+        if before.isEmpty, textDocumentProxy.documentContextAfterInput?.isEmpty != false {
+            noteFieldEmptiedForSwipeLearning()
+        }
         guard let pending = pendingWord, before.isEmpty, textDocumentProxy.documentContextAfterInput?.isEmpty != false
         else { return }
         if isLearningActive {
@@ -170,8 +176,9 @@ extension KeyboardViewController {
             },
             notYetSwipeable: words.notYetSwipeable
                 .map { KeyboardPanelView.LearnedWord(word: $0.word, count: $0.count) },
-            swipeLogEnabled: swipeLog.isEnabled,
-            swipeLogEntries: swipeLog.entries().count,
+            swipeLearningEnabled: swipeSamples.isEnabled,
+            swipeSampleCount: Self.swipeSampleCount ?? 0,
+            swipeTuningSummary: swipeTuningSummary,
             addedNotInPersonalDictionary: isSensitiveField ? [] : learnedWords.addedNotInPersonalDictionary,
             demotedWords: learnedWords.suggestedLess(includingAutomatic: true).sorted()
         ))
@@ -192,12 +199,12 @@ extension KeyboardViewController {
             pendingWord = nil
             learnedWords.wipe()
             futoDecoder?.refreshLearnedWords()
+            deleteSwipeData()
+        case let .setLearnFromSwipes(isOn):
+            swipeSamples.isEnabled = isOn
             updatePersonalization()
-        case let .setSwipeLog(isOn):
-            swipeLog.isEnabled = isOn
-            updateSettingsButton()
-        case .clearSwipeLog:
-            swipeLog.clear()
+        case .deleteSwipeData:
+            deleteSwipeData()
         case let .restore(word):
             learnedWords.restore(word)
             updatePersonalization()

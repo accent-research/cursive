@@ -28,10 +28,10 @@ To rank swipe candidates ("its" or "it's"?) and to suggest the next word, the ke
 | **Settings** (key repeat, word delete, hold time, cursor speed, suggestion, correction and learning switches) | Shared between the app and keyboard (the app writes them, plus a copy in a small settings file; the keyboard only reads) | Always | Your setting values only | Yes, like any app's settings | Reset in the app, or delete the app |
 | **Personal dictionary** | Shared between the app and keyboard (the app writes a plain list of words; the keyboard only reads it) | Only when you add, edit, import or delete words in the app | The words you added or imported, nothing else: no counts, no dates | Yes, like any app's data | Delete words in the app (swipe left, or ⋯ → Delete all words), or delete the app. Exported copies are files you control |
 | **Learned words** | Inside the keyboard only | While **Learn from my typing** is on (it is by default), outside private mode and sensitive fields | Words you finished typing or swiping, and how many times; picking a suggestion counts extra. Also any dictionary words you asked to see less of, and a fading count of words you turned down for another word (see **Suggested less automatically** below). Nothing else: no sentences, no order. The only times kept: for a word that looks like a typo, when its current 24-hour trial started, deleted once the day is up; for a turned-down word, when its count last changed, deleted when the count fades out (about five weeks at most) | **No**, unless you turn on **Include in device backups** | Long-press a word in the suggestions bar, or swipe left on it under **Learned words** in the keyboard's settings, to forget it; **Delete all learned data** there; or **Delete learned data** in the app (the keyboard deletes it the next time it opens) |
-| **Swipe log** (developer and testing aid) | Inside the keyboard only | **Off by default.** Only while **Log my swipes** is on in the keyboard's settings | Each swipe's shape and timing, the date, and the words the keyboard offered for it, which includes the word you swiped | **No** (excluded from backups) | **Clear swipe log** in the keyboard's settings, or delete the app |
+| **Swipes kept for learning** | Inside the keyboard only | **Off by default.** Only while **Learn from my swipes** is on in the keyboard's settings, learning is on, and outside private mode and sensitive fields | For each swipe whose word you kept: the date, the swipe's shape (resampled to 64 points, no timing), how the keyboard read it, the words it offered with their scores, and which one you kept. At most the last 1,000 swipes. Also the ranking weights tuned from them and how many test swipes they got right. No surrounding text | **No** (excluded from backups) | **Delete swipe data** under Swiping in the keyboard's settings; **Delete all learned data** there; **Delete learned data** in the app (the keyboard deletes it the next time it opens); or delete the app |
 | **Decoder readout switch** (debugging) | Inside the keyboard only | When you long-press the keyboard's settings button | On/off only | Yes | Long-press again, or delete the app |
 
-The keyboard's settings open from the sliders button at the right of the bar above the keys. The button turns into a crossed-out eye in private mode, whether you turned it on or it turned on by itself in a sensitive field, and turns amber while the swipe log is recording.
+The keyboard's settings open from the sliders button at the right of the bar above the keys. The button turns into a crossed-out eye in private mode, whether you turned it on or it turned on by itself in a sensitive field, and turns amber while swipes are being kept for learning.
 
 ### Learning
 
@@ -45,7 +45,15 @@ The keyboard's settings open from the sliders button at the right of the bar abo
 - **Off switch:** **Learn from my typing** in the app turns learning off and stops the keyboard using what it learned (kept until you delete it). **Private mode** in the keyboard's settings does the same until you turn it off, and the same happens automatically in sensitive fields.
 - **No export:** learned data never leaves the keyboard as a file; a file of your typing habits is too easy to leak. To carry it to a new phone, **Include in device backups** (off by default) lets your encrypted iPhone backup bring it along.
 
-The swipe log and learned words are never written in private mode or sensitive fields (see below). The swipe log stops growing at 5 MB; both are stored with iOS file protection.
+### Learning from swipes
+
+- **What counts:** with **Learn from my swipes** on, a swipe is kept once its word (the one the keyboard put in, or an alternative you picked from the bar) is finished and you finish the next word with it unchanged, the same check as learned words. Swipes you delete or change aren't kept.
+- **What it's for:** every 25 kept swipes (once there are 100), the keyboard checks whether different weights for its ranking (how much it trusts the swipe's shape, word length, how common a word is, and the sentence so far) would have got more of your swipes right. It sets every fifth swipe aside as a test and uses new weights only if they get more of those test swipes right than the standard ones. This all happens inside the keyboard, on the iPhone.
+- **What isn't kept:** the text around the swipe. The sentence before it is used at the moment, as for any swipe, and only the resulting score of each offered word is stored.
+- **Off switch:** turning **Learn from my swipes** off stops keeping swipes and goes back to the standard ranking; what was kept stays until you delete it. Learning off in the app, private mode and sensitive fields do the same while they last.
+- Older versions had a **swipe log** (testing aid); whatever it recorded is deleted automatically.
+
+Swipes and learned words are never written in private mode or sensitive fields (see below). Both are stored with iOS file protection.
 
 ### Personal dictionary
 
@@ -72,7 +80,7 @@ The word list, its frequencies and the swipe-recognition models (FUTO Swipe) are
 
 ## Deleting everything
 
-Deleting the Cursive app removes the keyboard and everything it stored on the iPhone. Copies inside your existing iPhone backups follow those backups' own lifetime, and the swipe log is never in them.
+Deleting the Cursive app removes the keyboard and everything it stored on the iPhone. Copies inside your existing iPhone backups follow those backups' own lifetime, and kept swipes are never in them.
 
 ## App Store
 

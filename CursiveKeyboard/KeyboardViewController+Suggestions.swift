@@ -323,6 +323,7 @@ extension KeyboardViewController {
             proxy.deleteBackward()
         }
         proxy.insertText(change.insert)
+        relabelSwipeSample(from: current.current, to: change.insert, spelling: current.spelling(of: change.insert))
         learnPickedSuggestion(change.insert, casing: current.casing)
         current.didReplace(with: change.insert)
         let wasRecalled = isRecalled

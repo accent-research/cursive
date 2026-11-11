@@ -12,8 +12,12 @@ public extension KeyboardPanelView {
         public var learnedWords: [LearnedWord]
         /// New words seen once, and typo-like words on trial.
         public var notYetSwipeable: [LearnedWord]
-        public var swipeLogEnabled: Bool
-        public var swipeLogEntries: Int
+        /// "Learn from my swipes" is switched on.
+        public var swipeLearningEnabled: Bool
+        /// Confirmed swipes kept for it.
+        public var swipeSampleCount: Int
+        /// What tuning has done so far, in a sentence or two.
+        public var swipeTuningSummary: String
         /// Words added with the bar's Add button that the app's personal dictionary lacks
         /// (offered for typing into the app, which can keep them there).
         public var addedNotInPersonalDictionary: [String] = []
@@ -27,7 +31,8 @@ public extension KeyboardPanelView {
         public init(
             privateMode: Bool, privateModeIsAutomatic: Bool = false, learningEnabled: Bool,
             learnedWords: [LearnedWord],
-            notYetSwipeable: [LearnedWord] = [], swipeLogEnabled: Bool, swipeLogEntries: Int,
+            notYetSwipeable: [LearnedWord] = [], swipeLearningEnabled: Bool, swipeSampleCount: Int,
+            swipeTuningSummary: String = "",
             addedNotInPersonalDictionary: [String] = [], demotedWords: [String] = []
         ) {
             self.demotedWords = demotedWords
@@ -37,8 +42,9 @@ public extension KeyboardPanelView {
             self.learningEnabled = learningEnabled
             self.learnedWords = learnedWords
             self.notYetSwipeable = notYetSwipeable
-            self.swipeLogEnabled = swipeLogEnabled
-            self.swipeLogEntries = swipeLogEntries
+            self.swipeLearningEnabled = swipeLearningEnabled
+            self.swipeSampleCount = swipeSampleCount
+            self.swipeTuningSummary = swipeTuningSummary
         }
     }
 
@@ -60,8 +66,9 @@ public extension KeyboardPanelView {
         case setPrivateMode(Bool)
         case forget(String)
         case deleteAllLearned
-        case setSwipeLog(Bool)
-        case clearSwipeLog
+        case setLearnFromSwipes(Bool)
+        /// Delete the kept swipes and the tuning made from them.
+        case deleteSwipeData
         /// Type `addedNotInPersonalDictionary` into the text field, one per line.
         case typeAddedWords
         /// Suggest a demoted word normally again.

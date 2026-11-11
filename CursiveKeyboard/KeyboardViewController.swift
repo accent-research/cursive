@@ -40,7 +40,19 @@ final class KeyboardViewController: UIInputViewController {
 
     static var sharedPersonalDictionaryStamp: Date??
     let settingsButton = UIButton(type: .system)
-    let swipeLog = SwipeLog()
+    /// "Learn from my swipes" (see `KeyboardViewController+SwipeLearning.swift`).
+    let swipeSamples = SwipeSampleStore()
+    /// The swipe just inserted, and the one before it once finished, until confirmed.
+    var latestSwipeSample: PendingSwipeSample?
+    var swipeSampleAwaitingConfirmation: PendingSwipeSample?
+    /// Swipe-learning state shared by every controller in the process (like the decoder).
+    static var swipeLearningLoaded = false
+    static var swipeSampleCount: Int?
+    static var swipeTuning: SwipeTuner.Result?
+    static var swipesSinceTuning = 0
+    static var isTuningSwipes = false
+    /// Bumped when the swipe data is deleted, so a tuning that was running is dropped.
+    static var swipeDataGeneration = 0
     /// What the keyboard has learned (keyboard container only; see `docs/privacy.md`).
     /// Shared by every keyboard controller in the process (see `sharedDecoder`), so a new
     /// controller sees what the last one learned before it saved.
@@ -88,6 +100,7 @@ final class KeyboardViewController: UIInputViewController {
         setUpSettingsButton()
         setUpSuggestionBar()
         setUpDecoder()
+        setUpSwipeLearning()
 
         keyboardView.delegate = self
         keyboardView.popupHeadroom = KeyboardView.topBarHeight
@@ -157,6 +170,7 @@ final class KeyboardViewController: UIInputViewController {
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         commitPendingWord(ifLastWordIn: textDocumentProxy.documentContextBeforeInput ?? "")
+        commitSwipeSamples(ifInPlaceIn: textDocumentProxy.documentContextBeforeInput ?? "")
         learnedWords.save()
         recentSwipes = []
         keptOriginals = []
@@ -215,7 +229,7 @@ final class KeyboardViewController: UIInputViewController {
 
     // MARK: - Settings button
 
-    /// Opens the keyboard's own settings panel (private mode, learned words, swipe log).
+    /// Opens the keyboard's own settings panel (private mode, learned words, swipe learning).
     private func setUpSettingsButton() {
         settingsButton.translatesAutoresizingMaskIntoConstraints = false
         settingsButton.accessibilityIdentifier = "keyboardSettings"
@@ -245,14 +259,15 @@ final class KeyboardViewController: UIInputViewController {
         showFieldReadout()
     }
 
-    /// The button's icon also shows private mode (eye crossed out) and swipe logging (red dot).
+    /// The button's icon also shows private mode (eye crossed out) and that swipes are
+    /// being kept for learning (amber).
     func updateSettingsButton() {
         let config = UIImage.SymbolConfiguration(pointSize: 16, weight: .regular)
         let name = isPrivateModeOn ? "eye.slash" : "slider.horizontal.3"
         settingsButton.setImage(UIImage(systemName: name, withConfiguration: config), for: .normal)
-        settingsButton.tintColor = swipeLog.isEnabled ? theme.swipeTrail : theme.barText
+        settingsButton.tintColor = isSwipeLearningActive ? theme.swipeTrail : theme.barText
         settingsButton.accessibilityValue = [
-            isPrivateModeOn ? "Private mode on" : nil, swipeLog.isEnabled ? "Logging swipes" : nil,
+            isPrivateModeOn ? "Private mode on" : nil, isSwipeLearningActive ? "Learning from swipes" : nil,
         ].compactMap(\.self).joined(separator: ", ")
     }
 
@@ -397,14 +412,11 @@ extension KeyboardViewController: KeyboardViewDelegate {
         noteOwnEdit()
     }
 
-    func keyboardView(_ view: KeyboardView, didSwipe path: SwipePath, candidates: [String]) {
+    func keyboardView(_ view: KeyboardView, didSwipe _: SwipePath, candidates: [String]) {
         refreshSettingsIfChanged()
         wordDeleteContext = nil
         isConfirmingForget = false
         lastCorrection = nil
-        if swipeLog.isEnabled, !isPrivateModeOn {
-            swipeLog.append(SwipeLog.Entry(date: Date(), path: path, candidates: candidates))
-        }
         updateSpikeLabel(word: candidates.first)
         let casing: SwipeSuggestions.Casing = switch view.shiftState {
         case .off: .asIs
@@ -424,6 +436,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
             proxy.insertText(" ")
         }
         proxy.insertText(word)
+        captureSwipeSample(new)
         showSuggestions(new)
         updatePredictions()
         if view.shiftState == .once {

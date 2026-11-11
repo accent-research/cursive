@@ -68,37 +68,6 @@ struct SwipeTests {
         #expect(path.points == [SwipePoint(x: 0, y: 0, time: 0), SwipePoint(x: 0.5, y: 1, time: 0.25)])
         #expect(path.width == 430)
     }
-
-    // MARK: - Log
-
-    private func makeLog() throws -> (SwipeLog, URL) {
-        let folder = FileManager.default.temporaryDirectory.appending(path: "SwipeLogTests-\(UUID())")
-        let defaults = try #require(UserDefaults(suiteName: "SwipeLogTests-\(UUID())"))
-        return (SwipeLog(directory: folder, defaults: defaults), folder)
-    }
-
-    @Test func logIsOffByDefault() throws {
-        let (log, _) = try makeLog()
-        #expect(!log.isEnabled)
-        log.isEnabled = true
-        #expect(log.isEnabled)
-    }
-
-    @Test func logRoundTripsAndClears() throws {
-        let (log, folder) = try makeLog()
-        defer { try? FileManager.default.removeItem(at: folder) }
-        let path = SwipePath(points: [SwipePoint(x: 0.1, y: 0.2, time: 0)], width: 430, height: 230)
-        let first = SwipeLog.Entry(date: Date(timeIntervalSince1970: 1_000_000), path: path, candidates: ["qw"])
-        let second = SwipeLog.Entry(date: Date(timeIntervalSince1970: 2_000_000), path: path, candidates: [])
-        log.append(first)
-        log.append(second)
-        #expect(log.entries() == [first, second])
-        let excluded = try folder.appending(path: "SwipeLog")
-            .resourceValues(forKeys: [.isExcludedFromBackupKey]).isExcludedFromBackup
-        #expect(excluded == true)
-        log.clear()
-        #expect(log.entries().isEmpty)
-    }
 }
 
 // MARK: - FUTO spike helpers
