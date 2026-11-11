@@ -94,6 +94,7 @@ struct ContentView: View {
                     Toggle("Correct typos automatically", isOn: $settings.autocorrectEnabled)
                     Toggle("Predict the next word", isOn: $settings.predictionsEnabled)
                     Toggle("Double space for period", isOn: $settings.doubleSpacePeriodEnabled)
+                    Toggle("Smart punctuation", isOn: $settings.smartPunctuationEnabled)
                 } header: {
                     Text("Suggestions")
                 } footer: {
@@ -101,11 +102,13 @@ struct ContentView: View {
                         "While you tap out a word, the bar offers completions and fixes for typos; tap "
                             + "one to use it. Correcting typos automatically fixes a word the dictionary "
                             + "doesn't know when you finish it, if one fix is clearly likeliest; the original "
-                            + "stays in the bar, and backspace right after puts it back. Words you've added "
-                            + "or kept are never changed. Next-word predictions are worked out from the words before "
-                            + "the cursor, on this iPhone, so someone looking at the screen could guess at "
-                            + "what you wrote. Swipe alternatives are always shown. Double space for "
-                            + "period turns two spaces after a word into a period and a space."
+                            + "stays in the bar, and backspace right after puts it back. It also fixes \"THe\" "
+                            + "and capitalises days and months. Words you've added or kept are never changed. "
+                            + "Next-word predictions are worked out from the words before the cursor, on this "
+                            + "iPhone, so someone looking at the screen could guess at what you wrote. Swipe "
+                            + "alternatives are always shown. Double space for period turns two spaces after a "
+                            + "word into a period and a space. Smart punctuation turns -- into —, ... into … "
+                            + "and straight quotes into curly ones."
                     )
                 }
 

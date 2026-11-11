@@ -47,6 +47,29 @@ public nonisolated enum Autocorrection {
         return "I" + rest
     }
 
+    /// "THe" → "The": two capitals then lowercase, from holding shift a moment too long.
+    /// Nil if the word is known as typed (MHz, IDs), or the fix isn't a known word.
+    public static func fixedDoubleCapital(_ word: String, isKnown: (String) -> Bool) -> String? {
+        let letters = Array(word)
+        guard letters.count >= 3, letters.allSatisfy(\.isLetter), letters[0].isUppercase, letters[1].isUppercase,
+              letters.dropFirst(2).allSatisfy(\.isLowercase), !isKnown(word)
+        else { return nil }
+        let fixed = String(letters[0]) + String(letters.dropFirst()).lowercased()
+        return isKnown(fixed) || isKnown(fixed.lowercased()) ? fixed : nil
+    }
+
+    /// Days and months typed in lowercase. "may", "march" and "august" are left alone: they're
+    /// also everyday words.
+    static let capitalizedNames: Set<String> = [
+        "monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday",
+        "january", "february", "april", "june", "july", "september", "october", "november", "december",
+    ]
+
+    /// "monday" → "Monday" (see `capitalizedNames`).
+    public static func capitalizedName(_ word: String) -> String? {
+        capitalizedNames.contains(word) ? word.prefix(1).uppercased() + word.dropFirst() : nil
+    }
+
     public static func correction(
         for typed: String,
         lexicons: [Lexicon],

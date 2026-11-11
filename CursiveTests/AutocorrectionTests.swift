@@ -133,4 +133,24 @@ struct AutocorrectionTests {
             #expect(Autocorrection.capitalizedPronoun(word) == nil, "\(word)")
         }
     }
+
+    @Test func doubleCapitalsAreFixedOnlyForKnownWords() {
+        let known: Set = ["the", "MHz", "hello", "IDs"]
+        let isKnown = { (word: String) in known.contains(word) }
+        #expect(Autocorrection.fixedDoubleCapital("THe", isKnown: isKnown) == "The")
+        #expect(Autocorrection.fixedDoubleCapital("HEllo", isKnown: isKnown) == "Hello")
+        #expect(Autocorrection.fixedDoubleCapital("MHz", isKnown: isKnown) == nil) // known as typed
+        #expect(Autocorrection.fixedDoubleCapital("IDs", isKnown: isKnown) == nil)
+        #expect(Autocorrection.fixedDoubleCapital("XYzzy", isKnown: isKnown) == nil) // fix isn't a word
+        #expect(Autocorrection.fixedDoubleCapital("THE", isKnown: isKnown) == nil) // all capitals
+        #expect(Autocorrection.fixedDoubleCapital("The", isKnown: isKnown) == nil)
+    }
+
+    @Test func daysAndMonthsAreCapitalised() {
+        #expect(Autocorrection.capitalizedName("monday") == "Monday")
+        #expect(Autocorrection.capitalizedName("december") == "December")
+        for word in ["may", "march", "august", "Monday", "mon"] {
+            #expect(Autocorrection.capitalizedName(word) == nil, "\(word)")
+        }
+    }
 }

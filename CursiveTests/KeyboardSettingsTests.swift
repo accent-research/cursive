@@ -30,6 +30,7 @@ struct KeyboardSettingsTests {
         #expect(settings.typingSuggestionsEnabled)
         #expect(!settings.autocorrectEnabled)
         #expect(settings.doubleSpacePeriodEnabled)
+        #expect(settings.smartPunctuationEnabled)
     }
 
     @Test(arguments: KeyboardSettings.allNumericSpecs)
@@ -107,6 +108,7 @@ struct KeyboardSettingsTests {
         settings.typingSuggestionsEnabled = useMinimums
         settings.autocorrectEnabled = !useMinimums
         settings.doubleSpacePeriodEnabled = useMinimums
+        settings.smartPunctuationEnabled = !useMinimums
         settings.wordDeleteDelay = pick(KeyboardSettings.wordDeleteDelaySpec)
         settings.wordDeleteStartRate = pick(KeyboardSettings.wordDeleteStartRateSpec)
         settings.wordDeleteAcceleration = pick(KeyboardSettings.wordDeleteAccelerationSpec)
@@ -142,6 +144,7 @@ struct KeyboardSettingsTests {
         settings.typingSuggestionsEnabled = false
         settings.autocorrectEnabled = true
         settings.doubleSpacePeriodEnabled = false
+        settings.smartPunctuationEnabled = false
         settings.keyRepeatRate = 33
         settings.typoUsesPerDay = 7
         settings.save(to: store)

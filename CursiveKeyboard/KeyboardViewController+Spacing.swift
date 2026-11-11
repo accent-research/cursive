@@ -37,12 +37,41 @@ extension KeyboardViewController {
         proxy.insertText(" ")
     }
 
+    /// Smart punctuation for a tapped character, if it's on and the field allows it.
+    private func smartReplacement(for char: String, after text: String) -> (deleteCount: Int, insert: String)? {
+        let proxy = textDocumentProxy
+        guard keyboardView.settings.smartPunctuationEnabled, !isSensitiveField else { return nil }
+        return PunctuationSpacing.smartReplacement(
+            for: char, after: text, dashes: proxy.smartDashesType != .no, quotes: proxy.smartQuotesType != .no
+        )
+    }
+
+    /// A word swiped after `text` (where a space goes in first) starts a sentence there:
+    /// "really?" + a swipe → "really? Then". Auto-shift only turns on once the space is typed.
+    func swipeStartsSentence(after text: String) -> Bool {
+        guard PunctuationSpacing.needsSpaceBeforeWord(after: text) else { return false }
+        switch textDocumentProxy.autocapitalizationType ?? .sentences {
+        case .words: return true
+        case .sentences: return PunctuationSpacing.endsSentence(text)
+        default: return false
+        }
+    }
+
     /// Inserts a tapped character, with the automatic spacing above.
     func insertTappedCharacter(
         _ char: String, in view: KeyboardView, followsSwipe: Bool, afterAutomaticSpace: Bool
     ) {
         let proxy = textDocumentProxy
-        let role = PunctuationSpacing.role(of: char, after: proxy.documentContextBeforeInput ?? "")
+        let typed = char
+        var char = char
+        let before = proxy.documentContextBeforeInput ?? ""
+        if let smart = smartReplacement(for: char, after: before) {
+            for _ in 0 ..< smart.deleteCount {
+                proxy.deleteBackward()
+            }
+            char = smart.insert
+        }
+        let role = PunctuationSpacing.role(of: char, after: before)
         let startsWord = char.first.map { $0.isLetter || $0.isNumber } ?? false
         // A letter, or an opening quote or bracket, right after a swiped word starts a new
         // word: 'name' + '"' → 'name "'.
@@ -63,7 +92,7 @@ extension KeyboardViewController {
         if view.shiftState == .once {
             view.shiftState = .off
         }
-        if view.currentLayer != .letters, char == "'" {
+        if view.currentLayer != .letters, typed == "'" {
             view.setLayer(.letters)
         }
     }

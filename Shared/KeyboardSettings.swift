@@ -82,6 +82,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         public static let typingSuggestionsEnabled = "typingSuggestionsEnabled"
         public static let autocorrectEnabled = "autocorrectEnabled"
         public static let doubleSpacePeriodEnabled = "doubleSpacePeriodEnabled"
+        public static let smartPunctuationEnabled = "smartPunctuationEnabled"
     }
 
     /// When the app last asked the keyboard to delete its learned data (seconds since 1970).
@@ -133,6 +134,10 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
 
     /// Two spaces after a word become ". " (the system keyboard's "." shortcut).
     public var doubleSpacePeriodEnabled = true
+
+    /// "--" → "—", "..." → "…" and curly quotes, like the system keyboard's Smart Punctuation.
+    /// Fields that turn smart dashes or quotes off are respected.
+    public var smartPunctuationEnabled = true
 
     public var wordDeleteDelay: TimeInterval = KeyboardSettings.wordDeleteDelaySpec.defaultValue {
         didSet { wordDeleteDelay = Self.wordDeleteDelaySpec.normalize(wordDeleteDelay) }
@@ -204,6 +209,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         settings.typingSuggestionsEnabled = flag(BoolKey.typingSuggestionsEnabled, true)
         settings.autocorrectEnabled = flag(BoolKey.autocorrectEnabled, false)
         settings.doubleSpacePeriodEnabled = flag(BoolKey.doubleSpacePeriodEnabled, true)
+        settings.smartPunctuationEnabled = flag(BoolKey.smartPunctuationEnabled, true)
         settings.wordDeleteDelay = number(wordDeleteDelaySpec)
         settings.wordDeleteStartRate = number(wordDeleteStartRateSpec)
         settings.wordDeleteAcceleration = number(wordDeleteAccelerationSpec)
@@ -250,6 +256,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         store.set(typingSuggestionsEnabled, forKey: BoolKey.typingSuggestionsEnabled)
         store.set(autocorrectEnabled, forKey: BoolKey.autocorrectEnabled)
         store.set(doubleSpacePeriodEnabled, forKey: BoolKey.doubleSpacePeriodEnabled)
+        store.set(smartPunctuationEnabled, forKey: BoolKey.smartPunctuationEnabled)
         store.set(wordDeleteDelay, forKey: Self.wordDeleteDelaySpec.key)
         store.set(wordDeleteStartRate, forKey: Self.wordDeleteStartRateSpec.key)
         store.set(wordDeleteAcceleration, forKey: Self.wordDeleteAccelerationSpec.key)
@@ -300,7 +307,7 @@ public extension KeyboardSettings {
             BoolKey.wordDeleteEnabled, BoolKey.learningEnabled, BoolKey.learnedDataInBackups,
             BoolKey.swipeTuningEnabled,
             BoolKey.predictionsEnabled, BoolKey.typingSuggestionsEnabled, BoolKey.autocorrectEnabled,
-            BoolKey.doubleSpacePeriodEnabled,
+            BoolKey.doubleSpacePeriodEnabled, BoolKey.smartPunctuationEnabled,
             learnedDataWipeRequestKey,
         ]
     }

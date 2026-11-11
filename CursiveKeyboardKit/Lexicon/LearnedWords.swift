@@ -158,7 +158,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         return (learned, waiting)
     }
 
-    static func isKnown(_ word: String, in lexicon: Lexicon?) -> Bool {
+    public static func isKnown(_ word: String, in lexicon: Lexicon?) -> Bool {
         lexicon?.lookup(word).contains { $0.spelling == word } == true
     }
 

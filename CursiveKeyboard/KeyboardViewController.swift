@@ -416,10 +416,13 @@ extension KeyboardViewController: KeyboardViewDelegate {
         isConfirmingForget = false
         lastCorrection = nil
         updateSpikeLabel(word: candidates.first)
-        let casing: SwipeSuggestions.Casing = switch view.shiftState {
+        var casing: SwipeSuggestions.Casing = switch view.shiftState {
         case .off: .asIs
         case .once: .capitalized
         case .locked: .upper
+        }
+        if casing == .asIs, swipeStartsSentence(after: textDocumentProxy.documentContextBeforeInput ?? "") {
+            casing = .capitalized
         }
         guard let new = SwipeSuggestions(candidates: candidates, casing: casing), !new.current.isEmpty else {
             clearSuggestions()

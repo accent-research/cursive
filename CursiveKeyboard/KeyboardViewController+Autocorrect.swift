@@ -64,6 +64,9 @@ extension KeyboardViewController {
             return pronoun
         }
         guard isAutocorrectActive, let decoder = futoDecoder else { return nil }
+        if let capitals = fixCapitals(before: separator, lexicons: decoder.lexiconsForTyping) {
+            return capitals
+        }
         let proxy = textDocumentProxy
         let before = proxy.documentContextBeforeInput ?? ""
         // Only at the end of a word, not with the cursor inside one.
@@ -105,6 +108,28 @@ extension KeyboardViewController {
         guard !(proxy.documentContextAfterInput?.first.map(FinishedWord.isWordCharacter) ?? false) else { return nil }
         let typed = String(before.reversed().prefix(while: FinishedWord.isWordCharacter).reversed())
         guard let replacement = Autocorrection.capitalizedPronoun(typed), !keptOriginals.contains(typed.lowercased())
+        else { return nil }
+        for _ in 0 ..< typed.count {
+            proxy.deleteBackward()
+        }
+        proxy.insertText(replacement)
+        return LastCorrection(original: typed, replacement: replacement, separator: separator)
+    }
+
+    /// With "Correct typos automatically" on: "THe" → "The", and lowercase days and months
+    /// capitalised ("monday" → "Monday"). Undone like a correction.
+    private func fixCapitals(before separator: String, lexicons: [Lexicon]) -> LastCorrection? {
+        let proxy = textDocumentProxy
+        let before = proxy.documentContextBeforeInput ?? ""
+        guard !(proxy.documentContextAfterInput?.first.map(FinishedWord.isWordCharacter) ?? false) else { return nil }
+        let typed = String(before.reversed().prefix(while: FinishedWord.isWordCharacter).reversed())
+        guard !typed.isEmpty, !keptOriginals.contains(typed.lowercased()) else { return nil }
+        let learned = learnedWords
+        let isKnown = { (word: String) in
+            lexicons.contains { LearnedWords.isKnown(word, in: $0) } || learned.count(of: word) > 0
+        }
+        guard let replacement = Autocorrection.fixedDoubleCapital(typed, isKnown: isKnown)
+            ?? Autocorrection.capitalizedName(typed)
         else { return nil }
         for _ in 0 ..< typed.count {
             proxy.deleteBackward()
