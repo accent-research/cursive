@@ -88,7 +88,9 @@ extension KeyboardViewController {
             canPredict = text.last == " "
         }
         var new: [String] = []
-        if canPredict, !isSensitiveField, let model = futoDecoder?.contextModel {
+        if canPredict, keyboardView.settings.predictionsEnabled, !isSensitiveField,
+           let model = futoDecoder?.contextModel
+        {
             new = model.predictions(after: SwipeContext.words(before: text), limit: SwipeSuggestions.slotCount)
         }
         predictions = new

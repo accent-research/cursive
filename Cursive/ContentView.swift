@@ -89,6 +89,18 @@ struct ContentView: View {
                 }
 
                 Section {
+                    Toggle("Predict the next word", isOn: $settings.predictionsEnabled)
+                } header: {
+                    Text("Suggestions")
+                } footer: {
+                    Text(
+                        "Shows likely next words in the bar above the keys. They're worked out from "
+                            + "the words before the cursor, on this iPhone, so someone looking at the "
+                            + "screen could guess at what you wrote. Swipe alternatives are always shown."
+                    )
+                }
+
+                Section {
                     Toggle("Learn from my typing", isOn: $settings.learningEnabled)
                     SettingSlider(
                         title: "Uses in a day to learn a likely typo", value: $settings.typoUsesPerDay,

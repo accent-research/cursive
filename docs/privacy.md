@@ -17,7 +17,7 @@ In fields marked as passwords, iOS swaps in Apple's own keyboard, so Cursive nev
 
 ## What Cursive reads while you type
 
-To rank swipe candidates ("its" or "it's"?) and to suggest the next word, the keyboard reads the words of the current sentence before the cursor. This happens in memory, at that moment, and isn't stored. Likewise, while the keyboard is open it keeps your last 30 swiped words and their alternatives in memory, so tapping back into one brings its alternatives back; that list is never written anywhere and is gone when the keyboard closes.
+To rank swipe candidates ("its" or "it's"?) and to suggest the next word, the keyboard reads the words of the current sentence before the cursor. This happens in memory, at that moment, and isn't stored. Next-word predictions can be turned off in the app (**Predict the next word**), since words shown on screen hint at what you wrote. Likewise, while the keyboard is open it keeps your last 30 swiped words and their alternatives in memory, so tapping back into one brings its alternatives back; that list is never written anywhere and is gone when the keyboard closes.
 
 ## What Cursive stores
 

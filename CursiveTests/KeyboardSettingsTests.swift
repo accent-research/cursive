@@ -26,6 +26,7 @@ struct KeyboardSettingsTests {
         #expect(settings.spaceCursorSpeed == 1.0)
         #expect(settings.spaceCursorStep == 9)
         #expect(settings.typoUsesPerDay == 4)
+        #expect(settings.predictionsEnabled)
     }
 
     @Test(arguments: KeyboardSettings.allNumericSpecs)
@@ -99,6 +100,7 @@ struct KeyboardSettingsTests {
         settings.keyRepeatDelay = pick(KeyboardSettings.keyRepeatDelaySpec)
         settings.keyRepeatRate = pick(KeyboardSettings.keyRepeatRateSpec)
         settings.wordDeleteEnabled = !useMinimums
+        settings.predictionsEnabled = !useMinimums
         settings.wordDeleteDelay = pick(KeyboardSettings.wordDeleteDelaySpec)
         settings.wordDeleteStartRate = pick(KeyboardSettings.wordDeleteStartRateSpec)
         settings.wordDeleteAcceleration = pick(KeyboardSettings.wordDeleteAccelerationSpec)
