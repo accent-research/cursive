@@ -3,7 +3,7 @@
 The single list of everything in this repo, or used to build it, that isn't original Cursive code. Add a row **before** adding a dependency, model, word list, font or other asset (see the license rules in `CLAUDE.md`).
 
 ## Cursive itself
-- **Code, docs and original artwork (including the app icon):** Apache License 2.0, see `LICENSE`. Third-party items below keep their own licenses.
+- **Code, docs and original artwork (including the app icon):** Apache License 2.0, see `LICENSE` and `NOTICE`. Third-party items below keep their own licenses.
 - **Xcode template code:** `Cursive/CursiveApp.swift` started as an Xcode template stub. Apple places no restrictions on template-generated code.
 
 ## In the repo
