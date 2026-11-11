@@ -430,6 +430,8 @@ extension KeyboardViewController: KeyboardViewDelegate {
         noteReswipe(new)
         // Swiped words are separated automatically, like other swipe keyboards.
         if let previous = proxy.documentContextBeforeInput?.last, previous.isLetter || previous.isNumber {
+            // "i" then a swiped word: capitalise it as the space does.
+            _ = capitalizePronoun(before: " ")
             learnFinishedWord()
             proxy.insertText(" ")
         }

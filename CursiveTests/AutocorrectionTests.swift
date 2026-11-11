@@ -122,4 +122,15 @@ struct AutocorrectionTests {
             #expect(correct(typed, [lexicon]) == nil, "\(typed)")
         }
     }
+
+    @Test func lowercasePronounIIsCapitalised() {
+        #expect(Autocorrection.capitalizedPronoun("i") == "I")
+        #expect(Autocorrection.capitalizedPronoun("i'm") == "I'm")
+        #expect(Autocorrection.capitalizedPronoun("i’ll") == "I’ll")
+        #expect(Autocorrection.capitalizedPronoun("i've") == "I've")
+        #expect(Autocorrection.capitalizedPronoun("i'd") == "I'd")
+        for word in ["I", "im", "ill", "id", "is", "it", "i's", "in", "iPhone", "I'm"] {
+            #expect(Autocorrection.capitalizedPronoun(word) == nil, "\(word)")
+        }
+    }
 }

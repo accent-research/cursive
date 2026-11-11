@@ -60,6 +60,9 @@ extension KeyboardViewController {
     /// the cursor with a confident correction. Returns what was done, to be recorded as
     /// `lastCorrection` once the separator is in.
     func autocorrectWord(before separator: String) -> LastCorrection? {
+        if let pronoun = capitalizePronoun(before: separator) {
+            return pronoun
+        }
         guard isAutocorrectActive, let decoder = futoDecoder else { return nil }
         let proxy = textDocumentProxy
         let before = proxy.documentContextBeforeInput ?? ""
@@ -91,6 +94,25 @@ extension KeyboardViewController {
         return LastCorrection(original: typed, replacement: replacement, separator: separator)
     }
 
+    /// "i" → "I" (and "i'm" → "I'm", …) as the word is finished, as part of automatic
+    /// capitalisation rather than typo correction: it applies with "Correct typos
+    /// automatically" off, but not where the field turns capitalisation off, nor in sensitive
+    /// fields (addresses, usernames). Undone like a correction.
+    func capitalizePronoun(before separator: String) -> LastCorrection? {
+        let proxy = textDocumentProxy
+        guard proxy.autocapitalizationType != UITextAutocapitalizationType.none, !isSensitiveField else { return nil }
+        let before = proxy.documentContextBeforeInput ?? ""
+        guard !(proxy.documentContextAfterInput?.first.map(FinishedWord.isWordCharacter) ?? false) else { return nil }
+        let typed = String(before.reversed().prefix(while: FinishedWord.isWordCharacter).reversed())
+        guard let replacement = Autocorrection.capitalizedPronoun(typed), !keptOriginals.contains(typed.lowercased())
+        else { return nil }
+        for _ in 0 ..< typed.count {
+            proxy.deleteBackward()
+        }
+        proxy.insertText(replacement)
+        return LastCorrection(original: typed, replacement: replacement, separator: separator)
+    }
+
     /// Puts the original back. A backspace tap drops the separator too (the user is
     /// editing the word); picking the original in the bar keeps it. Either way the original
     /// isn't corrected again while the keyboard is open, and is learned as a word, not a typo.
@@ -103,7 +125,10 @@ extension KeyboardViewController {
         proxy.insertText(correction.original + (keepSeparator ? correction.separator : ""))
         keptOriginals.insert(correction.original.lowercased())
         lastCorrection = nil
-        rejectWord(dictionarySpelling(of: correction.replacement))
+        // A capital put back down ("I" → "i") isn't a turned-down word.
+        if correction.original.lowercased() != correction.replacement.lowercased() {
+            rejectWord(dictionarySpelling(of: correction.replacement))
+        }
         // Kept with its separator, the original is a finished word waiting to be learned.
         let restored = String(before.dropLast(correction.replacement.count + correction.separator.count))
             + correction.original

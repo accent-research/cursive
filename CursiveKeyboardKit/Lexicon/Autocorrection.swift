@@ -32,6 +32,21 @@ public nonisolated enum Autocorrection {
     ///   - atSentenceStart: a leading capital came from the sentence start, not a name.
     ///   - contextLogProbabilities: log P(word | sentence so far) for candidate words, or nil
     ///     without usable context.
+    /// The pronoun "I" for a word typed in lowercase: "i" → "I", and its contractions with an
+    /// apostrophe ("i'm", "i’ll", "i've", "i'd" → "I'm", …), keeping the apostrophe as typed.
+    /// Nil for anything else (including "im", "ill", "id", which are words or typos).
+    public static func capitalizedPronoun(_ word: String) -> String? {
+        if word == "i" {
+            return "I"
+        }
+        guard word.count >= 3, word.first == "i" else { return nil }
+        let rest = word.dropFirst()
+        guard let apostrophe = rest.first, apostrophe == "'" || apostrophe == "’",
+              ["m", "ll", "ve", "d"].contains(String(rest.dropFirst()))
+        else { return nil }
+        return "I" + rest
+    }
+
     public static func correction(
         for typed: String,
         lexicons: [Lexicon],
@@ -52,9 +67,9 @@ public nonisolated enum Autocorrection {
         let isShort = typed.count <= shortLength
         var scored = TypingSuggestions.correctionScores(for: key, lexicons: lexicons, slipsOnly: isShort)
             .filter { spelling, _ in
-            spelling != normalised && !isDemoted(spelling)
-                && (spelling == spelling.lowercased() || LexiconFormat.key(for: spelling) == key)
-        }.map { (spelling: $0.key, score: Float($0.value)) }
+                spelling != normalised && !isDemoted(spelling)
+                    && (spelling == spelling.lowercased() || LexiconFormat.key(for: spelling) == key)
+            }.map { (spelling: $0.key, score: Float($0.value)) }
         scored.sort { $0.score != $1.score ? $0.score > $1.score : $0.spelling < $1.spelling }
         guard !scored.isEmpty else { return nil }
 
