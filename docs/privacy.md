@@ -61,6 +61,7 @@ The word list, its frequencies and the swipe-recognition models (FUTO Swipe) are
 
 - **Settings → Privacy & Security → App Privacy Report** (turn it on and use Cursive for a while): Cursive should never appear with network activity.
 - **Settings → General → Keyboard → Keyboards → Cursive:** there's no Allow Full Access switch. iOS only shows one for keyboards that ask for Full Access, and Cursive doesn't.
+- **Optional: Settings → Cursive → Cellular Data** (if iOS shows the switch): turning it off changes nothing for Cursive, which never uses the network, but it's there if you want iOS to block cellular for the app too. iOS has no per-app switch for Wi-Fi, so this isn't a complete block; App Privacy Report above is the real check.
 - Cursive's code is licensed under the Apache License 2.0. Once the source is published, anyone can read it, including the build check that forbids networking code.
 
 ## Deleting everything
