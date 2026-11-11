@@ -299,10 +299,12 @@ struct LearnedWordsTests {
     @Test func learningSettingsDefaultsAndRoundTrip() throws {
         #expect(KeyboardSettings.defaults.learningEnabled)
         #expect(!KeyboardSettings.defaults.learnedDataInBackups)
+        #expect(!KeyboardSettings.defaults.swipeTuningEnabled)
         let store = try #require(UserDefaults(suiteName: "test-\(UUID())"))
         var settings = KeyboardSettings()
         settings.learningEnabled = false
         settings.learnedDataInBackups = true
+        settings.swipeTuningEnabled = true
         settings.save(to: store)
         #expect(KeyboardSettings.load(from: store) == settings)
         #expect(KeyboardSettings.learnedDataWipeRequest(in: store) == nil)

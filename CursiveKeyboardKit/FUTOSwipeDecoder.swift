@@ -33,20 +33,6 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
         var blankClass: Int
         /// The encoder's input path: 64 x, then 64 y, in its letter frame.
         var features: [Float]
-
-        /// steps × 27: a–z (−∞ for a missing key), then blank.
-        var lettersAndBlank: [Float] {
-            var result: [Float] = []
-            result.reserveCapacity(steps * 27)
-            for step in 0 ..< steps {
-                let row = step * classes
-                for cls in letterClass {
-                    result.append(cls.map { logProbs[row + $0] } ?? -.infinity)
-                }
-                result.append(logProbs[row + blankClass])
-            }
-            return result
-        }
     }
 
     static let pointCount = 64
@@ -105,7 +91,7 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
     /// See `CTCBeamSearch.Parameters.capitalizedPenalty`.
     var capitalizedPenalty = CTCBeamSearch.Parameters.encoderOnly.capitalizedPenalty
     public private(set) var lastTiming: Timing?
-    /// The ranking weights "Learn from my swipes" fitted to this user (nil: FUTO's). Only
+    /// The ranking weights "Adapt to my swiping" fitted to this user (nil: FUTO's). Only
     /// set while learning is in use.
     public var personalWeights: SwipeTuner.Result?
     /// The most recent swipe as a learning sample (labelled with the top candidate; the
@@ -161,15 +147,7 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
                 letterClass: emissions.letterClass, blankClass: emissions.blankClass, limit: Self.searchLimit
             )
         }
-        for index in candidates.indices {
-            let uses = boostUses(of: candidates[index].spelling)
-            if uses > 0 {
-                candidates[index].score += Self.learnedBoost * log1p(Double(uses))
-            }
-            if let penalty = demotionPenalties[candidates[index].spelling] {
-                candidates[index].score -= penalty
-            }
-        }
+        applyPersonalAdjustments(to: &candidates)
         candidates.sort { $0.score > $1.score }
         candidates = Array(candidates.prefix(Self.searchLimit))
         let contextStart = ProcessInfo.processInfo.systemUptime
@@ -194,25 +172,23 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
         }
         timing.context = (ProcessInfo.processInfo.systemUptime - contextStart) * 1000
         lastTiming = timing
-        lastSample = recordsSamples && !sampleCandidates.isEmpty ? SwipeSample(
-            date: Date(), usedContext: useContext, candidates: sampleCandidates, label: 0,
-            emissions: SwipeSample.pack(emissions.lettersAndBlank), steps: emissions.steps,
-            points: SwipeSample.pack(emissions.features)
-        ) : nil
+        lastSample = recordsSamples ? sample(sampleCandidates, usedContext: useContext, emissions: emissions) : nil
 
         var seen = Set<String>()
         return Array(candidates.map(\.spelling).filter { seen.insert($0).inserted }.prefix(Self.resultLimit))
     }
 
-    /// A candidate as a learning sample: its score split into the parts tuning weighs and the
-    /// rest (`adjustment`).
-    private func sampleCandidate(_ candidate: CTCBeamSearch.Candidate) -> SwipeSample.Candidate {
-        var sample = SwipeSample.Candidate(
-            spelling: candidate.spelling, frequency: candidate.frequency, keyLength: candidate.keyLength,
-            ctcLogProb: candidate.ctcLogProb, adjustment: 0, contextLogProb: nil
-        )
-        sample.adjustment = candidate.score - sample.score(with: SwipeWeights(search.parameters), usingContext: false)
-        return sample
+    /// Learned-word boosts and demotion penalties.
+    private func applyPersonalAdjustments(to candidates: inout [CTCBeamSearch.Candidate]) {
+        for index in candidates.indices {
+            let uses = boostUses(of: candidates[index].spelling)
+            if uses > 0 {
+                candidates[index].score += Self.learnedBoost * log1p(Double(uses))
+            }
+            if let penalty = demotionPenalties[candidates[index].spelling] {
+                candidates[index].score -= penalty
+            }
+        }
     }
 
     /// Uses that boost a candidate: its learned count (while learning is in use), and at

@@ -1,6 +1,6 @@
 import Foundation
 
-/// One confirmed swipe for "Learn from my swipes" (`docs/design-notes.md` → Next steps 11):
+/// One confirmed swipe for "Adapt to my swiping" (`docs/design-notes.md` → Next steps 11):
 /// what the decoder weighed for it and which word the user kept. Never recorded in private
 /// mode or sensitive fields; see `docs/privacy.md`.
 ///
@@ -121,7 +121,7 @@ public nonisolated struct SwipeSample: Codable, Equatable, Sendable {
     }
 }
 
-/// The decoder's ranking weights that "Learn from my swipes" tunes (the rest of
+/// The decoder's ranking weights that "Adapt to my swiping" tunes (the rest of
 /// `CTCBeamSearch.Parameters` stays as FUTO tuned it).
 public nonisolated struct SwipeWeights: Codable, Equatable, Sendable {
     /// Length normalisation of the CTC log probability.

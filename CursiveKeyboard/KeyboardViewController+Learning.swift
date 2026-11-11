@@ -176,7 +176,6 @@ extension KeyboardViewController {
             },
             notYetSwipeable: words.notYetSwipeable
                 .map { KeyboardPanelView.LearnedWord(word: $0.word, count: $0.count) },
-            swipeLearningEnabled: swipeSamples.isEnabled,
             swipeSampleCount: Self.swipeSampleCount ?? 0,
             swipeTuningSummary: swipeTuningSummary,
             addedNotInPersonalDictionary: isSensitiveField ? [] : learnedWords.addedNotInPersonalDictionary,
@@ -200,9 +199,6 @@ extension KeyboardViewController {
             learnedWords.wipe()
             futoDecoder?.refreshLearnedWords()
             deleteSwipeData()
-        case let .setLearnFromSwipes(isOn):
-            swipeSamples.isEnabled = isOn
-            updatePersonalization()
         case .deleteSwipeData:
             deleteSwipeData()
         case let .restore(word):

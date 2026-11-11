@@ -1,7 +1,7 @@
 import CursiveKeyboardKit
 import UIKit
 
-/// "Learn from my swipes" (`docs/design-notes.md` → Next steps 11): confirmed swipes are
+/// "Adapt to my swiping" (`docs/design-notes.md` → Next steps 11): confirmed swipes are
 /// stored (`SwipeSampleStore`) and the decoder's ranking weights retuned from them
 /// (`SwipeTuner`). What's kept and how it's deleted is in `docs/privacy.md`.
 ///
@@ -17,10 +17,10 @@ extension KeyboardViewController {
     /// Confirmed swipes between retunings.
     static let swipesPerRetune = 25
 
-    /// On in the panel, and learning in use (on in the app, not private mode or a sensitive
-    /// field).
+    /// "Adapt to my swiping" on in the app, and learning in use ("Learn my words" on, not
+    /// private mode or a sensitive field).
     var isSwipeLearningActive: Bool {
-        swipeSamples.isEnabled && isLearningActive
+        keyboardView.settings.swipeTuningEnabled && isLearningActive
     }
 
     /// Loads the stored tuning and count once per keyboard process, and removes the old
@@ -144,12 +144,13 @@ extension KeyboardViewController {
             let result = SwipeTuner.tune(store.samples())
             await MainActor.run { [weak self] in
                 Self.isTuningSwipes = false
-                // Deleted (or switched off) meanwhile: drop the result.
-                guard Self.swipeDataGeneration == generation, store.isEnabled else { return }
+                // Deleted meanwhile: drop the result.
+                guard Self.swipeDataGeneration == generation else { return }
                 store.saveTuning(result)
                 Self.swipeTuning = result
                 Self.swipesSinceTuning = 0
                 self?.updatePersonalization()
+                self?.showFieldReadout()
             }
         }
     }
@@ -166,9 +167,15 @@ extension KeyboardViewController {
         updatePersonalization()
     }
 
-    /// One line for the panel on what tuning has done.
+    /// A sentence or two for the panel on what tuning has done.
     var swipeTuningSummary: String {
         let count = Self.swipeSampleCount ?? 0
+        guard keyboardView.settings.swipeTuningEnabled, keyboardView.settings.learningEnabled else {
+            return "Off. Turn on Adapt to my swiping in the Cursive app to tune swipe ranking to you."
+        }
+        if isPrivateModeOn {
+            return "Paused in private mode: the standard ranking is used and nothing is kept."
+        }
         guard let tuning = Self.swipeTuning, tuning.encoderOnly != nil || tuning.withContext != nil else {
             return "Ranking is tuned to your swipes once \(SwipeTuner.minimumSamples) are kept (\(count) so far)."
         }

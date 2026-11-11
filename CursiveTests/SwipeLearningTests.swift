@@ -139,13 +139,6 @@ struct SwipeLearningTests {
         return (SwipeSampleStore(directory: folder, defaults: defaults), folder, defaults)
     }
 
-    @Test func storeIsOffByDefault() throws {
-        let (store, _, _) = try makeStore()
-        #expect(!store.isEnabled)
-        store.isEnabled = true
-        #expect(store.isEnabled)
-    }
-
     @Test func storeRoundTripsAndDeletes() throws {
         let (store, folder, _) = try makeStore()
         defer { try? FileManager.default.removeItem(at: folder) }
@@ -204,6 +197,5 @@ struct SwipeLearningTests {
         store.removeLegacySwipeLog()
         #expect(!FileManager.default.fileExists(atPath: old.path))
         #expect(defaults.object(forKey: "swipeLoggingEnabled") == nil)
-        #expect(!store.isEnabled)
     }
 }

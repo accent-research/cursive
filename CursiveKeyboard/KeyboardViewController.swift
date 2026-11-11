@@ -40,7 +40,7 @@ final class KeyboardViewController: UIInputViewController {
 
     static var sharedPersonalDictionaryStamp: Date??
     let settingsButton = UIButton(type: .system)
-    /// "Learn from my swipes" (see `KeyboardViewController+SwipeLearning.swift`).
+    /// "Adapt to my swiping" (see `KeyboardViewController+SwipeLearning.swift`).
     let swipeSamples = SwipeSampleStore()
     /// The swipe just inserted, and the one before it once finished, until confirmed.
     var latestSwipeSample: PendingSwipeSample?
@@ -467,7 +467,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         // `BackspaceRepeat.wordDeleteBase`.
         let before = BackspaceRepeat.wordDeleteBase(reported: reported, last: wordDeleteContext)
         let count = BackspaceRepeat.wordDeleteLength(before: before)
-        if !spikeLabel.isHidden {
+        if !spikeLabel.isHidden, Self.readoutPage == .decoder {
             spikeLabel.text = "word delete: \(count) chars · context \(before.count) (app reported \(reported.count))"
         }
         for _ in 0 ..< count {

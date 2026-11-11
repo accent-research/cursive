@@ -122,12 +122,16 @@ struct ContentView: View {
                 }
 
                 Section {
-                    Toggle("Learn from my typing", isOn: $settings.learningEnabled)
+                    Toggle("Learn my words", isOn: $settings.learningEnabled)
+                        .accessibilityIdentifier("learnMyWordsToggle")
                     SettingSlider(
                         title: "Uses in a day to learn a likely typo", value: $settings.typoUsesPerDay,
                         spec: KeyboardSettings.typoUsesPerDaySpec, step: 1, unit: .count("uses")
                     )
                     .disabled(!settings.learningEnabled)
+                    Toggle("Adapt to my swiping", isOn: $settings.swipeTuningEnabled)
+                        .disabled(!settings.learningEnabled)
+                        .accessibilityIdentifier("adaptToSwipingToggle")
                     Toggle("Include in device backups", isOn: $settings.learnedDataInBackups)
                         .disabled(!settings.learningEnabled)
                     Button("Delete learned data", role: .destructive) {
@@ -191,6 +195,11 @@ struct ContentView: View {
             + "edit it in the keyboard's settings (the sliders button above the keys), where "
             + "private mode pauses it. Backups: off keeps it out of iPhone backups; on lets an "
             + "encrypted backup carry it to a new phone."
+            + "\n\nAdapt to my swiping (off by default) also keeps the shape of each swipe whose word you "
+            + "kept, the words offered and the one you chose, and uses them to fit swipe ranking to how "
+            + "you swipe, but only when that gets more of your own swipes right. Kept swipes are never "
+            + "backed up; the keyboard's settings show how tuning is doing and delete them. "
+            + "Delete learned data removes both."
         if deleteRequested {
             text += "\n\nDeletion requested: the keyboard deletes its learned data the next time it opens."
         }

@@ -2,8 +2,8 @@ import UIKit
 
 /// The keyboard's own settings panel, opened from the top bar: things only the keyboard can
 /// do, because their data lives in the keyboard's container (see `docs/privacy.md`).
-/// The main page has private mode, a row opening the learned-words page, and learning from
-/// swipes;
+/// The main page has private mode, a row opening the learned-words page, and swipe tuning
+/// (status and delete; it's switched on in the app);
 /// the learned-words page lists learned words and words not swipeable yet (swipe to forget)
 /// and deletes them all.
 public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableViewDelegate {
@@ -38,7 +38,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     private let backButton = UIButton(type: .system)
     private let titleLabel = UILabel()
     private var state = State(
-        privateMode: false, learningEnabled: true, learnedWords: [], swipeLearningEnabled: false, swipeSampleCount: 0
+        privateMode: false, learningEnabled: true, learnedWords: [], swipeSampleCount: 0
     )
     /// Destructive rows need a second tap; this holds the row armed by the first.
     private var armed: IndexPath?
@@ -136,7 +136,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case .deleteAll: state.hasLearnedData ? 1 : 0
         case .typeAdded: state.addedNotInPersonalDictionary.isEmpty ? 0 : 1
         case .demoted: state.demotedWords.count
-        case .swipeLearning: state.swipeLearningEnabled ? 3 : 2
+        case .swipeLearning: 2
         case nil: 0
         }
     }
@@ -194,11 +194,11 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
 
     public func tableView(_: UITableView, titleForHeaderInSection section: Int) -> String? {
         switch self.section(section) {
-        case .learning: "Learning"
+        case .learning: "Privacy"
         case .words: "Swipeable (\(state.learnedWords.count))"
         case .notYetSwipeable:
             state.notYetSwipeable.isEmpty ? nil : "Not swipeable yet (\(state.notYetSwipeable.count))"
-        case .swipeLearning: "Swiping"
+        case .swipeLearning: "Swipe tuning"
         case .demoted: state.demotedWords.isEmpty ? nil : "Suggested less (\(state.demotedWords.count))"
         case .wordsLink, .deleteAll, .typeAdded, nil: nil
         }
@@ -214,7 +214,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
                 ? "Private mode pauses learning and stops using learned words until you turn it off (your personal "
                 + "dictionary still works). "
                 + "It turns on by itself in password, email, number and similar fields."
-                : "Learning is off in the Cursive app."
+                : "Learn my words is off in the Cursive app."
         case .wordsLink:
             "Words and how often you use them, nothing else. Stays on this iPhone. Words you add on "
                 + "purpose, or import from a file, are in the Cursive app's Personal dictionary."
@@ -225,8 +225,8 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
                 : "New words seen once, and likely typos (one letter off a common word) until they're used "
                 + "4 times within a day. These don't change swiping."
         case .swipeLearning:
-            "Off by default. Keeps each swipe's shape, the words offered and the one you kept, to fit "
-                + "ranking to how you swipe. Stays on this iPhone, never backed up."
+            "Kept swipes (each one's shape, the words offered and the one you kept) stay on this iPhone "
+                + "and are never backed up."
         case .demoted:
             state.demotedWords.isEmpty ? nil
                 : "Ranked lower: asked for, or often turned down lately. Swipe left to restore one."
@@ -339,15 +339,9 @@ private extension KeyboardPanelView {
         }
     }
 
-    /// Learn from my swipes: the switch, the tuning summary (while on), and delete.
+    /// Swipe tuning: what it has done (or that it's off), and delete.
     func configureSwipeLearning(_ cell: UITableViewCell, at indexPath: IndexPath) {
         if indexPath.row == 0 {
-            configureSwitch(
-                cell, title: "Learn from my swipes", isOn: state.swipeLearningEnabled,
-                enabled: state.learningEnabled
-            ) { [weak self] isOn in self?.onAction?(.setLearnFromSwipes(isOn)) }
-                .accessibilityIdentifier = "learnFromSwipesSwitch"
-        } else if indexPath.row == 1, state.swipeLearningEnabled {
             configurePlain(cell, text: state.swipeTuningSummary)
             cell.textLabel?.numberOfLines = 0
             cell.textLabel?.font = .systemFont(ofSize: 15)
@@ -378,7 +372,7 @@ private extension KeyboardPanelView {
         switch section(indexPath.section) {
         case .deleteAll where state.hasLearnedData:
             .deleteAllLearned
-        case .swipeLearning where indexPath.row == (state.swipeLearningEnabled ? 2 : 1) && state.swipeSampleCount > 0:
+        case .swipeLearning where indexPath.row == 1 && state.swipeSampleCount > 0:
             .deleteSwipeData
         default:
             nil

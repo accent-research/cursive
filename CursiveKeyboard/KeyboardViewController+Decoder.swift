@@ -8,6 +8,16 @@ extension KeyboardViewController {
 
     static let readoutKey = "showDecoderReadout"
 
+    /// What the readout shows; tapping it switches page. Memory only.
+    enum ReadoutPage {
+        /// Decoder timing and memory after a swipe, and what the text field reports.
+        case decoder
+        /// The swipe tuning's weights and test results (`SwipeTuner`).
+        case tuning
+    }
+
+    static var readoutPage = ReadoutPage.decoder
+
     /// The decoder and models, loaded once per keyboard process (see `setUpDecoder`).
     static var sharedDecoder: (decoder: FUTOSwipeDecoder, readout: String)?
 
@@ -20,6 +30,9 @@ extension KeyboardViewController {
         spikeLabel.adjustsFontSizeToFitWidth = true
         spikeLabel.minimumScaleFactor = 0.6
         spikeLabel.accessibilityIdentifier = "futoSpikeLabel"
+        spikeLabel.numberOfLines = 2
+        spikeLabel.isUserInteractionEnabled = true
+        spikeLabel.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(switchReadoutPage)))
         topBar.addSubview(spikeLabel)
         NSLayoutConstraint.activate([
             spikeLabel.leadingAnchor.constraint(equalTo: topBar.leadingAnchor, constant: 8),
@@ -67,6 +80,10 @@ extension KeyboardViewController {
     /// typed): checks whether a missing `documentIdentifier` marks Safari private tabs.
     func showFieldReadout() {
         guard !spikeLabel.isHidden else { return }
+        guard Self.readoutPage == .decoder else {
+            showTuningReadout()
+            return
+        }
         let proxy = textDocumentProxy
         let keyboard = switch proxy.keyboardType ?? .default {
         case .default: "default"
@@ -91,11 +108,65 @@ extension KeyboardViewController {
     }
 
     func updateSpikeLabel(word: String?) {
+        guard Self.readoutPage == .decoder else {
+            showTuningReadout()
+            return
+        }
         guard let timing = futoDecoder?.lastTiming else { return }
         spikeLabel.text = String(
             format: "%@ · %.1f ms (nn %.1f, search %.1f, lm %.1f) · %.1f MB · avail %.0f",
             word ?? "–", timing.total, timing.inference, timing.search, timing.context,
             MemoryFootprint.megabytes(), MemoryFootprint.availableMegabytes()
         )
+    }
+
+    @objc private func switchReadoutPage() {
+        Self.readoutPage = Self.readoutPage == .decoder ? .tuning : .decoder
+        if Self.readoutPage == .tuning {
+            showTuningReadout()
+        } else {
+            showFieldReadout()
+        }
+    }
+
+    /// Two lines, mid-sentence then sentence starts: each weight as FUTO's value → the tuned
+    /// one (one number if unchanged), then held-out swipes right with the tuned and standard
+    /// weights. "in use" only while the decoder is actually applying them.
+    func showTuningReadout() {
+        guard !spikeLabel.isHidden else { return }
+        let count = Self.swipeSampleCount ?? 0
+        guard keyboardView.settings.swipeTuningEnabled else {
+            spikeLabel.text = "tuning: Adapt to my swiping is off · \(count) kept"
+            return
+        }
+        let applied = futoDecoder?.personalWeights != nil
+        guard let tuning = Self.swipeTuning else {
+            spikeLabel.text = "tuning: none yet · \(count) kept (needs \(SwipeTuner.minimumSamples) of a kind)"
+            return
+        }
+        func line(_ name: String, _ outcome: SwipeTuner.Outcome?, defaults: SwipeWeights, context: Bool) -> String {
+            guard let outcome else { return "\(name): <\(SwipeTuner.minimumSamples) swipes" }
+            let tuned = outcome.weights ?? defaults
+            func weight(_ symbol: String, _ keyPath: KeyPath<SwipeWeights, Double>, _ format: String) -> String {
+                let before = String(format: format, defaults[keyPath: keyPath])
+                let after = String(format: format, tuned[keyPath: keyPath])
+                return before == after ? "\(symbol) \(after)" : "\(symbol) \(before)→\(after)"
+            }
+            var parts = [
+                weight("γ", \.gamma, "%.2f"), weight("λ", \.lambda, "%.4f"), weight("β", \.beta, "%.2f"),
+            ]
+            if context {
+                parts.append(weight("α", \.alpha, "%.2f"))
+            }
+            let result = outcome.weights == nil ? "kept FUTO" : (applied ? "in use" : "not applied")
+            let test = "test \(outcome.heldOutCorrectAfter)/\(outcome.heldOutCount)"
+                + " (FUTO \(outcome.heldOutCorrectBefore))"
+            return "\(name): " + parts.joined(separator: " ") + " · \(test) · \(result)"
+        }
+        spikeLabel.text = [
+            line("mid", tuning.withContext, defaults: .withContextModel, context: true)
+                + " · n \(tuning.sampleCount)/\(count)",
+            line("start", tuning.encoderOnly, defaults: .encoderOnly, context: false),
+        ].joined(separator: "\n")
     }
 }

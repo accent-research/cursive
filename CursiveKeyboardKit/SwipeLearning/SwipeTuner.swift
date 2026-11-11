@@ -1,6 +1,6 @@
 import Foundation
 
-/// Step 1 of "Learn from my swipes" (`docs/design-notes.md` → Next steps 11): fits the
+/// Step 1 of "Adapt to my swiping" (`docs/design-notes.md` → Next steps 11): fits the
 /// decoder's ranking weights to the user's confirmed swipes by replaying their stored
 /// candidates (`SwipeSample`), separately for swipes ranked with and without the context
 /// model. Pure and cheap (milliseconds for a thousand swipes), so it runs in the keyboard.

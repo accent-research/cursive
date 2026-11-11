@@ -1,15 +1,14 @@
 import Foundation
 
-/// Where "Learn from my swipes" keeps its data: the confirmed swipes (`SwipeSample`, JSON
+/// Where "Adapt to my swiping" keeps its data: the confirmed swipes (`SwipeSample`, JSON
 /// Lines) and the tuning computed from them (`SwipeTuner.Result`). Replaces the old swipe
 /// log, which was its unlabelled predecessor.
 ///
-/// Everything stays in the keyboard's own container: the on/off setting in the extension's
-/// standard `UserDefaults`, the files in Application Support/SwipeLearning, excluded from
-/// backups. The container app can't see either, and nothing leaves the device. Off by
-/// default. Callers must not record in private mode or sensitive fields. See `docs/privacy.md`.
+/// The files stay in the keyboard's own container (Application Support/SwipeLearning,
+/// excluded from backups), which the container app can't see; nothing leaves the device.
+/// The on/off switch is the app's "Adapt to my swiping" (`KeyboardSettings.swipeTuningEnabled`).
+/// Callers must not record in private mode or sensitive fields. See `docs/privacy.md`.
 public nonisolated struct SwipeSampleStore: @unchecked Sendable {
-    public static let enabledKey = "learnFromSwipesEnabled"
     /// Samples kept (a few KB each). Past `capacity` + 10% the oldest are dropped.
     public static let capacity = 1000
     static let pruneThreshold = capacity + capacity / 10
@@ -36,15 +35,12 @@ public nonisolated struct SwipeSampleStore: @unchecked Sendable {
         self.defaults = defaults
     }
 
-    public var isEnabled: Bool {
-        get { defaults.bool(forKey: Self.enabledKey) }
-        nonmutating set { defaults.set(newValue, forKey: Self.enabledKey) }
-    }
-
     /// Deletes what the old swipe log left behind (shapes recorded while "Log my swipes"
     /// was on): it had no labels, so it's no use for learning, and nothing else shows it.
+    /// Also drops the keyboard-side switch this feature had for a day (2026-11-11).
     public func removeLegacySwipeLog() {
         defaults.removeObject(forKey: "swipeLoggingEnabled")
+        defaults.removeObject(forKey: "learnFromSwipesEnabled")
         if FileManager.default.fileExists(atPath: legacyLogFolder.path) {
             try? FileManager.default.removeItem(at: legacyLogFolder)
         }
