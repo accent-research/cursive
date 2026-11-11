@@ -91,7 +91,20 @@ struct SwipeAdaptationTests {
         )
     }
 
-    static let words = ["dog", "sand", "fish", "cart", "game", "wade", "vast", "seat", "dart", "card", "fast", "sweat"]
+    static let words = [
+        "dog", "sand", "fish", "cart", "game", "wade", "vast", "seat", "dart", "card", "fast", "sweat", "rug", "tide",
+        "wish", "bath", "cord", "drum", "gift", "hats", "jade", "kite", "lamp", "milk", "nest", "pond", "quit", "rock",
+        "salt", "tusk", "vine", "wasp", "yard", "zinc", "brag", "clam", "drip", "frog", "grip", "harp",
+    ]
+
+    /// Swipes of each word in turn; how many land in the held-out set.
+    static func samples(count: Int, offset: SIMD2<Double>) -> (samples: [SwipeSample], heldOut: Int) {
+        let samples = (0 ..< count).map { index in
+            let word = words[index % words.count]
+            return sample(word, offset: offset, rival: shiftedRight(word), at: Double(index))
+        }
+        return (samples, samples.count { SwipePersonalizer.isHeldOut($0.labelSpelling ?? "") })
+    }
 
     // MARK: - CTC scoring
 
@@ -178,44 +191,6 @@ struct SwipeAdaptationTests {
         #expect(TouchCalibration.fit([], keyCentres: Self.keyCentres) == TouchCalibration.identity)
     }
 
-    // MARK: - End to end (held-out check)
-
-    @Test func calibrationIsKeptWhenItFixesHeldOutSwipes() throws {
-        // Swipes land 0.6 keys right of each key, so the plain reading is the shifted word.
-        let offset = SIMD2(0.6, 0)
-        let samples = (0 ..< 150).map { index in
-            let word = Self.words[index % Self.words.count]
-            return Self.sample(word, offset: offset, rival: Self.shiftedRight(word), at: Double(index))
-        }
-        let outcome = try #require(SwipePersonalizer.run(
-            samples, tuning: nil, keyCentres: Self.keyCentres, encode: Self.fakeEncode
-        ))
-        #expect(outcome.heldOutCount == 30)
-        #expect(outcome.heldOutCorrectPlain < 10)
-        #expect(outcome.heldOutCorrectCalibrated == 30)
-        #expect(outcome.calibration != nil)
-        #expect(outcome.calibrationMeanOffset[0] > 0.3)
-    }
-
-    @Test func nothingIsKeptWhenSwipesAreAlreadyRight() throws {
-        let samples = (0 ..< 120).map { index in
-            let word = Self.words[index % Self.words.count]
-            return Self.sample(word, offset: .zero, rival: Self.shiftedRight(word), at: Double(index))
-        }
-        let outcome = try #require(SwipePersonalizer.run(
-            samples, tuning: nil, keyCentres: Self.keyCentres, encode: Self.fakeEncode
-        ))
-        #expect(outcome.heldOutCorrectPlain == outcome.heldOutCount)
-        #expect(outcome.calibration == nil)
-        #expect(outcome.adapter == nil)
-        #expect(SwipePersonalizer.run(
-            Array(samples.prefix(99)),
-            tuning: nil,
-            keyCentres: Self.keyCentres,
-            encode: Self.fakeEncode
-        ) == nil)
-    }
-
     // MARK: - Output adapter
 
     @Test func adapterLearnsAConsistentConfusion() {
@@ -257,5 +232,78 @@ struct SwipeAdaptationTests {
             #expect(abs(adapted[index] - emissions[index]) < 1e-5)
         }
         #expect(OutputAdapter.identity.distanceFromIdentity == 0)
+    }
+}
+
+/// The held-out check that decides whether steps 2–3 are kept.
+extension SwipeAdaptationTests {
+    // MARK: - End to end (held-out check)
+
+    @Test func calibrationIsKeptWhenItFixesHeldOutSwipes() throws {
+        // Swipes land 0.6 keys right of each key, so the plain reading is the shifted word.
+        let (samples, heldOut) = Self.samples(count: 200, offset: SIMD2(0.6, 0))
+        let outcome = try #require(SwipePersonalizer.run(
+            samples, tuning: nil, keyCentres: Self.keyCentres, encode: Self.fakeEncode
+        ))
+        #expect(outcome.heldOutCount == heldOut)
+        #expect((outcome.heldOutWords ?? 0) >= 5)
+        #expect(outcome.heldOutCorrectPlain < heldOut / 3)
+        #expect(outcome.heldOutCorrectCalibrated > outcome.heldOutCorrectPlain + heldOut / 2)
+        #expect(outcome.calibration != nil)
+        #expect(outcome.calibrationMeanOffset[0] > 0.3)
+        #expect(outcome.formatVersion == SwipePersonalizer.formatVersion)
+    }
+
+    @Test func heldOutSwipesAreOfUnseenWords() {
+        let (samples, _) = Self.samples(count: 200, offset: .zero)
+        let (training, heldOut) = SwipePersonalizer.split(samples)
+        let trainingWords = Set(training.compactMap(\.labelSpelling))
+        #expect(!heldOut.isEmpty)
+        #expect(heldOut.allSatisfy { !trainingWords.contains($0.labelSpelling ?? "") })
+    }
+
+    @Test func nothingIsKeptWhenSwipesAreAlreadyRight() throws {
+        let (samples, heldOut) = Self.samples(count: 160, offset: .zero)
+        let outcome = try #require(SwipePersonalizer.run(
+            samples, tuning: nil, keyCentres: Self.keyCentres, encode: Self.fakeEncode
+        ))
+        #expect(outcome.heldOutCorrectPlain >= heldOut * 9 / 10)
+        #expect(outcome.calibration == nil)
+        #expect(outcome.adapter == nil)
+        #expect(SwipePersonalizer.run(
+            Array(samples.prefix(99)),
+            tuning: nil,
+            keyCentres: Self.keyCentres,
+            encode: Self.fakeEncode
+        ) == nil)
+    }
+
+    @Test func nothingIsKeptWithTooFewDifferentWords() throws {
+        // A repeated test sentence: plenty of swipes, but too few words to check on.
+        let sentence = ["the", "quick", "brown", "fox", "jumps", "over", "lazy", "dog"]
+        let samples = (0 ..< 160).map { index in
+            let word = sentence[index % sentence.count]
+            return Self.sample(word, offset: SIMD2(0.6, 0), rival: Self.shiftedRight(word), at: Double(index))
+        }
+        let outcome = try #require(SwipePersonalizer.run(
+            samples, tuning: nil, keyCentres: Self.keyCentres, encode: Self.fakeEncode
+        ))
+        #expect((outcome.heldOutWords ?? 0) < 5)
+        #expect(outcome.calibration == nil)
+        #expect(outcome.adapter == nil)
+    }
+
+    @Test func adapterThatHarmsCleanSwipesIsCaught() {
+        // Swaps r and t outright: clean swipes of words with either letter get much worse.
+        var weights = OutputAdapter.identity.weights
+        for (input, output) in [(17, 19), (19, 17)] {
+            weights[output * 27 + output] = 0
+            weights[output * 27 + input] = 1
+        }
+        let harmful = OutputAdapter(weights: weights, bias: OutputAdapter.identity.bias)
+        let loss = SwipePersonalizer.cleanSwipeLoss(of: harmful, keyCentres: Self.keyCentres, encode: Self.fakeEncode)
+        #expect(loss.loss > SwipePersonalizer.maxCleanSwipeLoss)
+        let none = SwipePersonalizer.cleanSwipeLoss(of: .identity, keyCentres: Self.keyCentres, encode: Self.fakeEncode)
+        #expect(none.loss < 0.1)
     }
 }

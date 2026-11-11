@@ -67,11 +67,48 @@ public nonisolated enum SwipeReplay {
 }
 
 /// Steps 2 and 3 of "Adapt to my swiping": fits touch calibration and the output adapter to
-/// the kept swipes, and keeps each only if it gets more held-out swipes right (every fifth,
-/// as in `SwipeTuner`). Re-runs the encoder (`encode`) on stored paths, so it takes seconds;
-/// call it off the main thread.
+/// the kept swipes, and keeps each only if it gets more held-out swipes right. Held-out
+/// swipes are of words the training never saw (about a fifth of the words), so a fit that
+/// only works for the words it learned from is caught (device data, 2026-11-11: an adapter
+/// trained mostly on a repeated test sentence turned "far" into "fat"). The adapter must
+/// also leave clean swipes of common words alone (`noHarmWords`). Re-runs the encoder
+/// (`encode`) on stored paths, so it takes about a second; call it off the main thread.
 public nonisolated enum SwipePersonalizer {
     public static let minimumSamples = 100
+    /// Held-out swipes (and distinct words among them) needed before anything is kept.
+    static let minimumHeldOut = 20
+    static let minimumHeldOutWords = 5
+    /// Bumped when the method changes: results saved by an older one are dropped.
+    public static let formatVersion = 2
+    /// The most a clean swipe of a common word may lose (log probability) to the adapter.
+    static let maxCleanSwipeLoss: Float = 2
+    /// Common words whose clean (key-centre) swipes the adapter must not make worse. Our own
+    /// list of everyday English words; letters spread across the keyboard.
+    static let noHarmWords = [
+        "the", "of", "and", "to", "in", "is", "you", "that", "it", "he", "was", "for", "on", "are", "as", "with",
+        "his", "they", "at", "be", "this", "have", "from", "or", "one", "had", "by", "word", "but", "not", "what",
+        "all", "were", "we", "when", "your", "can", "said", "there", "use", "each", "which", "she", "do", "how",
+        "their", "if", "will", "up", "other", "about", "out", "many", "then", "them", "these", "so", "some", "her",
+        "would", "make", "like", "him", "into", "time", "has", "look", "two", "more", "write", "go", "see", "number",
+        "no", "way", "could", "people", "my", "than", "first", "water", "been", "call", "who", "now", "find", "long",
+        "down", "day", "did", "get", "come", "made", "may", "part", "far", "fat", "over", "new", "sound", "take",
+        "only", "little", "work", "know", "place", "year", "live", "me", "back", "give", "most", "very", "after",
+        "thing", "our", "just", "name", "good", "sentence", "man", "think", "say", "great", "where", "help", "through",
+        "much", "before", "line", "right", "too", "mean", "old", "any", "same", "tell", "boy", "follow", "came",
+        "want", "show", "also", "around", "form", "three", "small", "set", "put", "end", "does", "another", "well",
+        "large", "must", "big", "even", "such", "because", "turn", "here", "why", "ask", "went", "men", "read",
+        "need", "land", "different", "home", "us", "move", "try", "kind", "hand", "picture", "again", "change", "off",
+        "play", "spell", "air", "away", "animal", "house", "point", "page", "letter", "mother", "answer", "found",
+        "study", "still", "learn", "should", "world", "high", "every", "near", "add", "food", "between", "own",
+        "below", "country", "plant", "last", "school", "father", "keep", "tree", "never", "start", "city", "earth",
+        "eye", "light", "thought", "head", "under", "story", "saw", "left", "few", "while", "along", "might", "close",
+        "something", "seem", "next", "hard", "open", "example", "begin", "life", "always", "those", "both", "paper",
+        "together", "got", "group", "often", "run", "important", "until", "children", "side", "feet", "car", "mile",
+        "night", "walk", "white", "sea", "began", "grow", "took", "river", "four", "carry", "state", "once", "book",
+        "hear", "stop", "without", "second", "later", "miss", "idea", "enough", "eat", "face", "watch", "really",
+        "almost", "let", "above", "girl", "sometimes", "mountain", "cut", "young", "talk", "soon", "list", "song",
+        "being", "leave", "family", "quick", "brown", "fox", "jumps", "lazy", "dog", "zoo", "quiz", "jazz", "box",
+    ]
 
     public struct Outcome: Codable, Equatable, Sendable {
         public var date: Date
@@ -91,20 +128,37 @@ public nonisolated enum SwipePersonalizer {
         public var calibrationMeanOffset: [Double]
         /// The fitted adapter's distance from identity.
         public var adapterChange: Float
+        /// Distinct words among the held-out swipes.
+        public var heldOutWords: Int?
+        /// The most the fitted adapter lowered a clean swipe of a common word, and which word.
+        public var cleanSwipeLoss: Float?
+        public var cleanSwipeWorstWord: String?
+        /// `SwipePersonalizer.formatVersion` when saved (nil: the first version).
+        public var formatVersion: Int?
     }
 
-    /// Every fifth sample (by date) held out, as in `SwipeTuner`.
+    /// Held out: every swipe of about a fifth of the words (by a fixed hash of the word, so a
+    /// word stays on its side as swipes are added).
     static func split(_ samples: [SwipeSample]) -> (training: [SwipeSample], heldOut: [SwipeSample]) {
         var training: [SwipeSample] = []
         var heldOut: [SwipeSample] = []
-        for (index, sample) in samples.enumerated() {
-            if index % SwipeTuner.heldOutStride == SwipeTuner.heldOutStride - 1 {
+        for sample in samples {
+            if isHeldOut(sample.labelSpelling ?? "") {
                 heldOut.append(sample)
             } else {
                 training.append(sample)
             }
         }
         return (training, heldOut)
+    }
+
+    /// FNV-1a of the lowercased word, so the split is the same in every process.
+    static func isHeldOut(_ word: String) -> Bool {
+        var hash: UInt32 = 2_166_136_261
+        for byte in word.lowercased().utf8 {
+            hash = (hash ^ UInt32(byte)) &* 16_777_619
+        }
+        return hash % UInt32(SwipeTuner.heldOutStride) == 0
     }
 
     /// - Parameters:
@@ -118,6 +172,8 @@ public nonisolated enum SwipePersonalizer {
         let usable = samples.filter { $0.labelSpelling != nil }.sorted { $0.date < $1.date }
         guard usable.count >= minimumSamples else { return nil }
         let (training, heldOut) = split(usable)
+        let heldOutWords = Set(heldOut.compactMap { $0.labelSpelling?.lowercased() })
+        let enoughHeldOut = heldOut.count >= minimumHeldOut && heldOutWords.count >= minimumHeldOutWords
         func weights(_ sample: SwipeSample) -> SwipeWeights {
             tuning?.weights(usingContext: sample.usedContext)
                 ?? (sample.usedContext ? .withContextModel : .encoderOnly)
@@ -142,7 +198,7 @@ public nonisolated enum SwipePersonalizer {
         let calibrated = heldOut.map { encode(calibration.apply(to: points($0), keyCentres: keyCentres)) }
         let plainCorrect = correct(heldOut, emissions: plain)
         let calibratedCorrect = correct(heldOut, emissions: calibrated)
-        let keptCalibration = calibratedCorrect > plainCorrect ? calibration : nil
+        let keptCalibration = enoughHeldOut && calibratedCorrect > plainCorrect ? calibration : nil
         let heldOutEmissions = keptCalibration == nil ? plain : calibrated
         let baseCorrect = max(plainCorrect, calibratedCorrect)
 
@@ -154,14 +210,57 @@ public nonisolated enum SwipePersonalizer {
         }
         let adapter = OutputAdapter.train(examples)
         let adaptedCorrect = correct(heldOut, emissions: heldOutEmissions, adapter: adapter)
+        let cleanLoss = cleanSwipeLoss(of: adapter, keyCentres: keyCentres, encode: encode)
+        let keepAdapter = enoughHeldOut && adaptedCorrect > baseCorrect && cleanLoss.loss <= maxCleanSwipeLoss
 
         let mean = calibration.meanOffset
         return Outcome(
             date: date, sampleCount: samples.count, trainingCount: training.count, heldOutCount: heldOut.count,
-            calibration: keptCalibration, adapter: adaptedCorrect > baseCorrect ? adapter : nil,
+            calibration: keptCalibration, adapter: keepAdapter ? adapter : nil,
             heldOutCorrectPlain: plainCorrect, heldOutCorrectCalibrated: calibratedCorrect,
             heldOutCorrectAdapted: adaptedCorrect, calibrationLargestOffset: calibration.largestOffset,
-            calibrationMeanOffset: [mean.x, mean.y], adapterChange: adapter.distanceFromIdentity
+            calibrationMeanOffset: [mean.x, mean.y], adapterChange: adapter.distanceFromIdentity,
+            heldOutWords: heldOutWords.count, cleanSwipeLoss: cleanLoss.loss, cleanSwipeWorstWord: cleanLoss.word,
+            formatVersion: formatVersion
         )
+    }
+
+    /// The most the adapter lowers a clean swipe's log probability for its own word, over
+    /// `noHarmWords`, and which word.
+    static func cleanSwipeLoss(
+        of adapter: OutputAdapter, keyCentres: [SIMD2<Double>?], encode: ([Float]) -> [Float]?
+    ) -> (loss: Float, word: String?) {
+        var worst: (loss: Float, word: String?) = (0, nil)
+        for word in noHarmWords {
+            guard let path = idealPath(word, keyCentres: keyCentres), let emissions = encode(path),
+                  let before = CTCScoring.logProbability(of: word, emissions: emissions, steps: emissions.count / 27),
+                  let after = CTCScoring.logProbability(
+                      of: word, emissions: adapter.apply(to: emissions, steps: emissions.count / 27),
+                      steps: emissions.count / 27
+                  )
+            else { continue }
+            if before - after > worst.loss {
+                worst = (before - after, word)
+            }
+        }
+        return worst
+    }
+
+    /// 64 points (x then y) along straight lines through the word's key centres.
+    static func idealPath(_ word: String, keyCentres: [SIMD2<Double>?]) -> [Float]? {
+        guard let key = LexiconFormat.key(for: word) else { return nil }
+        let centres = key.compactMap { keyCentres[Int($0)] }
+        guard centres.count == key.count, !centres.isEmpty else { return nil }
+        var xValues: [Float] = []
+        var yValues: [Float] = []
+        for index in 0 ..< 64 {
+            let position = Double(index) / 63 * Double(centres.count - 1)
+            let lower = min(Int(position), centres.count - 1)
+            let upper = min(lower + 1, centres.count - 1)
+            let point = centres[lower] + (centres[upper] - centres[lower]) * (position - Double(lower))
+            xValues.append(Float(point.x))
+            yValues.append(Float(point.y))
+        }
+        return xValues + yValues
     }
 }

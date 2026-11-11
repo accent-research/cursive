@@ -164,13 +164,14 @@ extension KeyboardViewController {
         } ?? ""
         spikeLabel.text = String(
             format: "touch: max %.2f keys, mean →%.2f ↓%.2f · test %d/%d (plain %d) · %@\n"
-                + "adapter: change %.2f%@ · test %d/%d (%d) · %@ · trained on %d",
+                + "adapter: change %.2f%@ · test %d/%d (%d) · %@ · clean worst %@ −%.1f · %d new words tested",
             outcome.calibrationLargestOffset, outcome.calibrationMeanOffset[0], outcome.calibrationMeanOffset[1],
             outcome.heldOutCorrectCalibrated, outcome.heldOutCount, outcome.heldOutCorrectPlain,
             state(outcome.calibration != nil, calibrationInUse),
             outcome.adapterChange, change, outcome.heldOutCorrectAdapted, outcome.heldOutCount,
             max(outcome.heldOutCorrectPlain, outcome.heldOutCorrectCalibrated),
-            state(outcome.adapter != nil, adapterInUse), outcome.trainingCount
+            state(outcome.adapter != nil, adapterInUse), outcome.cleanSwipeWorstWord ?? "–",
+            outcome.cleanSwipeLoss ?? 0, outcome.heldOutWords ?? 0
         )
     }
 

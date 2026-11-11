@@ -67,8 +67,13 @@ extension KeyboardViewController {
         let tuning = swipeSamples.tuning()
         Self.swipeSampleCount = count
         Self.swipeTuning = tuning
-        Self.swipeAdaptation = swipeSamples.adaptation()
-        Self.swipesSinceTuning = tuning.map { $0.sampleCount == count ? 0 : Self.swipesPerRetune } ?? count
+        // Results from an older method are dropped and redone at the next kept swipe.
+        let adaptation = swipeSamples.adaptation()
+        let current = adaptation?.formatVersion == SwipePersonalizer.formatVersion
+        Self.swipeAdaptation = current ? adaptation : nil
+        Self.swipesSinceTuning = tuning
+            .map { $0.sampleCount == count && (current || adaptation == nil) ? 0 : Self.swipesPerRetune }
+            ?? count
     }
 
     /// The decoder records samples and uses the tuning only while swipe learning is active.

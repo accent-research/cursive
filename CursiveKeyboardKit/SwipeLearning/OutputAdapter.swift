@@ -91,7 +91,7 @@ public nonisolated struct OutputAdapter: Codable, Equatable, Sendable {
     // MARK: - Training
 
     /// Pull towards the identity (per parameter, against the mean loss per swipe).
-    static let regularization: Float = 0.02
+    static let regularization: Float = 0.2
     static let epochs = 40
     static let learningRate: Float = 0.01
 
