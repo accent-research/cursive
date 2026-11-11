@@ -49,6 +49,12 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
 
     /// Learned words the main lexicon lacks, searched alongside it.
     private(set) var learnedLexicon: Lexicon?
+
+    /// The dictionaries tap-typing suggestions search: the main one, plus learned words while
+    /// they're in use.
+    public var lexiconsForTyping: [Lexicon] {
+        [lexicon] + (learnedLexicon.map { [$0] } ?? [])
+    }
     /// Score bonus per learned use, on a log scale: weight · ln(1 + uses).
     static let learnedBoost = 0.4
     /// Frequency (0–255) given to learned words the main lexicon doesn't have: mid-range,

@@ -11,6 +11,8 @@ extension KeyboardViewController {
             guard let self else { return }
             if predictions.contains(word) {
                 insertPrediction(word)
+            } else if let typed = typedWord, suggestions == nil, typingSuggestions.contains(word) || word == typed {
+                replaceTypedWord(typed, with: word)
             } else if suggestions != nil {
                 replaceSwipedWord(with: word)
             }
@@ -35,6 +37,8 @@ extension KeyboardViewController {
         }
         suggestions = new
         predictions = []
+        typingSuggestions = []
+        typedWord = nil
         suggestionBar.show(new)
     }
 
@@ -94,14 +98,54 @@ extension KeyboardViewController {
             new = model.predictions(after: SwipeContext.words(before: text), limit: SwipeSuggestions.slotCount)
         }
         predictions = new
+        typingSuggestions = []
+        typedWord = nil
         if new.isEmpty, let suggestions {
             suggestionBar.show(suggestions)
+        } else if new.isEmpty, suggestions == nil, let typed = wordBeingTyped(before: text) {
+            typedWord = typed
+            typingSuggestions = futoDecoder.map {
+                TypingSuggestions.suggestions(for: typed, lexicons: $0.lexiconsForTyping)
+            } ?? []
+            suggestionBar.showTyping(typed, suggestions: typingSuggestions)
         } else if new.isEmpty, suggestions == nil, let word = addableWord(before: text) {
             // Nothing to predict after a word the dictionary doesn't know: offer to add it.
             suggestionBar.showActions([nil, .init(title: "Add “\(word)”") { [weak self] in self?.addWord(word) }, nil])
         } else {
             suggestionBar.showPredictions(new)
         }
+    }
+
+    // MARK: - Tap typing
+
+    /// The partial word right before the cursor, while tap-typing suggestions apply.
+    func wordBeingTyped(before text: String) -> String? {
+        guard keyboardView.settings.typingSuggestionsEnabled, !isSensitiveField,
+              let last = text.last, last.isLetter
+        else { return nil }
+        let word = String(text.reversed().prefix { FinishedWord.isWordCharacter($0) }.reversed())
+        return word.contains(where: \.isLetter) ? word : nil
+    }
+
+    /// Replaces the partial word with the tapped suggestion (or keeps it, if the typed word
+    /// itself was tapped), then adds a space, like the system keyboard.
+    func replaceTypedWord(_ typed: String, with word: String) {
+        let proxy = textDocumentProxy
+        guard (proxy.documentContextBeforeInput ?? "").hasSuffix(typed) else { return }
+        if word != typed {
+            for _ in 0 ..< typed.count {
+                proxy.deleteBackward()
+            }
+            proxy.insertText(word)
+            learnPickedSuggestion(word, casing: .asIs)
+        }
+        learnFinishedWord()
+        proxy.insertText(" ")
+        typedWord = nil
+        typingSuggestions = []
+        updateAutoShift()
+        updatePredictions()
+        noteOwnEdit()
     }
 
     // MARK: - Adding and forgetting words

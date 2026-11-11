@@ -89,14 +89,16 @@ struct ContentView: View {
                 }
 
                 Section {
+                    Toggle("Suggest words while typing", isOn: $settings.typingSuggestionsEnabled)
                     Toggle("Predict the next word", isOn: $settings.predictionsEnabled)
                 } header: {
                     Text("Suggestions")
                 } footer: {
                     Text(
-                        "Shows likely next words in the bar above the keys. They're worked out from "
-                            + "the words before the cursor, on this iPhone, so someone looking at the "
-                            + "screen could guess at what you wrote. Swipe alternatives are always shown."
+                        "While you tap out a word, the bar offers completions and fixes for typos; tap "
+                            + "one to use it. Next-word predictions are worked out from the words before "
+                            + "the cursor, on this iPhone, so someone looking at the screen could guess at "
+                            + "what you wrote. Swipe alternatives are always shown."
                     )
                 }
 

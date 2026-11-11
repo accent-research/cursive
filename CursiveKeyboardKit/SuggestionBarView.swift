@@ -98,6 +98,15 @@ public final class SuggestionBarView: UIView {
         separators.forEach { $0.isHidden = true }
     }
 
+    /// Shows the word being typed in the middle and suggestions for it on either side.
+    public func showTyping(_ typed: String, suggestions: [String]) {
+        show(slots: [
+            suggestions.first.map { SwipeSuggestions.Slot(word: $0, isCurrent: false) },
+            SwipeSuggestions.Slot(word: typed, isCurrent: true),
+            suggestions.dropFirst().first.map { SwipeSuggestions.Slot(word: $0, isCurrent: false) },
+        ])
+    }
+
     private func show(slots: [SwipeSuggestions.Slot?]) {
         for (index, button) in buttons.enumerated() {
             let slot = index < slots.count ? slots[index] : nil

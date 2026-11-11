@@ -78,6 +78,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         public static let learningEnabled = "learningEnabled"
         public static let learnedDataInBackups = "learnedDataInBackups"
         public static let predictionsEnabled = "predictionsEnabled"
+        public static let typingSuggestionsEnabled = "typingSuggestionsEnabled"
     }
 
     /// When the app last asked the keyboard to delete its learned data (seconds since 1970).
@@ -115,6 +116,9 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
     /// Next-word predictions in the empty suggestions bar. They're drawn from the words before
     /// the cursor, so they hint at what was typed; some people want them off for that reason.
     public var predictionsEnabled = true
+
+    /// Completions and corrections of the word being typed with taps, in the bar.
+    public var typingSuggestionsEnabled = true
 
     public var wordDeleteDelay: TimeInterval = KeyboardSettings.wordDeleteDelaySpec.defaultValue {
         didSet { wordDeleteDelay = Self.wordDeleteDelaySpec.normalize(wordDeleteDelay) }
@@ -182,6 +186,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         settings.learningEnabled = flag(BoolKey.learningEnabled, true)
         settings.learnedDataInBackups = flag(BoolKey.learnedDataInBackups, false)
         settings.predictionsEnabled = flag(BoolKey.predictionsEnabled, true)
+        settings.typingSuggestionsEnabled = flag(BoolKey.typingSuggestionsEnabled, true)
         settings.wordDeleteDelay = number(wordDeleteDelaySpec)
         settings.wordDeleteStartRate = number(wordDeleteStartRateSpec)
         settings.wordDeleteAcceleration = number(wordDeleteAccelerationSpec)
@@ -224,6 +229,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         store.set(learningEnabled, forKey: BoolKey.learningEnabled)
         store.set(learnedDataInBackups, forKey: BoolKey.learnedDataInBackups)
         store.set(predictionsEnabled, forKey: BoolKey.predictionsEnabled)
+        store.set(typingSuggestionsEnabled, forKey: BoolKey.typingSuggestionsEnabled)
         store.set(wordDeleteDelay, forKey: Self.wordDeleteDelaySpec.key)
         store.set(wordDeleteStartRate, forKey: Self.wordDeleteStartRateSpec.key)
         store.set(wordDeleteAcceleration, forKey: Self.wordDeleteAccelerationSpec.key)
@@ -272,7 +278,7 @@ public extension KeyboardSettings {
     static var storedKeys: [String] {
         allNumericSpecs.map(\.key) + [
             BoolKey.wordDeleteEnabled, BoolKey.learningEnabled, BoolKey.learnedDataInBackups,
-            BoolKey.predictionsEnabled, learnedDataWipeRequestKey,
+            BoolKey.predictionsEnabled, BoolKey.typingSuggestionsEnabled, learnedDataWipeRequestKey,
         ]
     }
 
@@ -293,6 +299,12 @@ public extension KeyboardSettings {
     static func sharedFileValues(at url: URL? = sharedFileURL()) -> [String: Any]? {
         guard let url, let data = try? Data(contentsOf: url) else { return nil }
         return (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Any]
+    }
+
+    /// When the app last wrote the shared file (cheap to check on every key press).
+    static func sharedFileModificationDate(at url: URL? = sharedFileURL()) -> Date? {
+        guard let url else { return nil }
+        return (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
     }
 
     /// Keyboard: current settings, from the shared file if there is one.

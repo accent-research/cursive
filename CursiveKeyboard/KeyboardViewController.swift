@@ -11,6 +11,9 @@ final class KeyboardViewController: UIInputViewController {
     var suggestions: SwipeSuggestions?
     /// Next-word predictions shown while no swipe suggestions are (best first).
     var predictions: [String] = []
+    /// Tap-typing suggestions shown for `typedWord` (the partial word before the cursor).
+    var typingSuggestions: [String] = []
+    var typedWord: String?
     /// A "Forget" prompt is showing in the bar (long-press on a learned word).
     var isConfirmingForget = false
     /// Recent swipes and their alternatives, so tapping back into a swiped word brings them
@@ -23,8 +26,9 @@ final class KeyboardViewController: UIInputViewController {
     /// The text around the cursor after our own last edit, to tell the user's cursor moves
     /// from our edits in `textDidChange`.
     var ownEditContext: (before: String, after: String)?
-    /// The text field the settings were last read for.
+    /// The text field the settings were last read for, and the settings file's date then.
     private var settingsDocument: UUID?
+    private var settingsStamp: Date?
     let settingsButton = UIButton(type: .system)
     let swipeLog = SwipeLog()
     /// What the keyboard has learned (keyboard container only; see `docs/privacy.md`).
@@ -42,7 +46,7 @@ final class KeyboardViewController: UIInputViewController {
     let spikeLabel = UILabel()
     private var lastShiftTap: Date?
     /// What the proxy reported, and what we expect after our deletes, during word delete.
-    private var wordDeleteContext: (reported: String, expected: String)?
+    private var wordDeleteContext: BackspaceRepeat.WordDeleteRecord?
     private var heightConstraint: NSLayoutConstraint?
 
     override func loadView() {
@@ -95,8 +99,19 @@ final class KeyboardViewController: UIInputViewController {
     /// Full Access off) from the shared file, which is never stale.
     private func reloadSettings() {
         settingsDocument = textDocumentProxy.documentIdentifier
+        settingsStamp = KeyboardSettings.sharedFileModificationDate()
         keyboardView.settings = KeyboardSettings.loadShared()
         applyLearningSettings()
+    }
+
+    /// Picks up settings changed in the app while the keyboard stayed open: when the text
+    /// field changes or the app has rewritten the settings file since we read it.
+    func refreshSettingsIfChanged() {
+        if textDocumentProxy.documentIdentifier != settingsDocument
+            || KeyboardSettings.sharedFileModificationDate() != settingsStamp
+        {
+            reloadSettings()
+        }
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -128,10 +143,7 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func contextDidChange() {
-        // A different text field (or app): pick up settings changed since the keyboard opened.
-        if textDocumentProxy.documentIdentifier != settingsDocument {
-            reloadSettings()
-        }
+        refreshSettingsIfChanged()
         isConfirmingForget = false
         updateAutoShift()
         // The field may have changed (a sensitive field turns personalisation off).
@@ -283,6 +295,7 @@ final class KeyboardViewController: UIInputViewController {
 
 extension KeyboardViewController: KeyboardViewDelegate {
     func keyboardView(_ view: KeyboardView, didTrigger action: KeyAction) {
+        refreshSettingsIfChanged()
         wordDeleteContext = nil
         isConfirmingForget = false
         // A backspace tap right after a swipe deletes the whole swiped word (before it's
@@ -345,6 +358,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
     }
 
     func keyboardView(_ view: KeyboardView, didSwipe path: SwipePath, candidates: [String]) {
+        refreshSettingsIfChanged()
         wordDeleteContext = nil
         isConfirmingForget = false
         if swipeLog.isEnabled, !isSensitiveField {
@@ -404,7 +418,9 @@ extension KeyboardViewController: KeyboardViewDelegate {
         for _ in 0 ..< count {
             proxy.deleteBackward()
         }
-        wordDeleteContext = (reported, String(before.dropLast(count)))
+        wordDeleteContext = .init(
+            reported: reported, expected: String(before.dropLast(count)), deleted: String(before.suffix(count))
+        )
         updateAutoShift()
         noteOwnEdit()
     }

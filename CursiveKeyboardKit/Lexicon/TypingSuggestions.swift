@@ -1,0 +1,135 @@
+import Foundation
+
+/// Suggestions for the word being typed with taps: likely completions of what's typed so far,
+/// and likely corrections of it (one edit, or two slips onto neighbouring keys, as in
+/// `LearnedWords.isNearMiss`). Ranked by dictionary frequency (0–255 log scale) less a
+/// penalty per correction. Nothing is changed automatically; the user taps a suggestion.
+public nonisolated enum TypingSuggestions {
+    /// Penalties on the 0–255 frequency scale (about 10 points per doubling of frequency).
+    static let punctuationPenalty = 0 // "dont" → "don't": same letters
+    static let neighbourSlipPenalty = 25 // a neighbouring key, per slip
+    static let editPenalty = 40 // any other single edit
+    /// A correction of a word that's already in the dictionary must beat it clearly.
+    static let knownWordPenalty = 40
+    static let maxCorrectedLength = 14
+
+    /// Up to `limit` suggestions for `typed` (best first), cased like `typed`, excluding
+    /// `typed` itself.
+    public static func suggestions(for typed: String, lexicons: [Lexicon], limit: Int = 2) -> [String] {
+        guard limit > 0, let key = LexiconFormat.key(for: typed), !lexicons.isEmpty else { return [] }
+        var scores: [String: Int] = [:]
+        func offer(_ spelling: String, _ score: Int) {
+            guard spelling != typed else { return }
+            scores[spelling] = max(scores[spelling] ?? .min, score)
+        }
+        let isKnown = lexicons.contains { lexicon in
+            lexicon.lookup(typed).contains { $0.spelling == typed || $0.spelling == typed.lowercased() }
+        }
+        for lexicon in lexicons {
+            for (spelling, frequency) in completions(of: key, in: lexicon, limit: limit + 2) {
+                offer(spelling, frequency)
+            }
+            guard key.count <= maxCorrectedLength else { continue }
+            let extra = isKnown ? knownWordPenalty : 0
+            for (candidate, penalty) in corrections(of: key) {
+                guard let node = lexicon.node(forKey: candidate) else { continue }
+                for entry in lexicon.entries(of: node) where entry.spelling == entry.spelling.lowercased()
+                    || typed.first?.isUppercase == true
+                {
+                    offer(entry.spelling, Int(entry.frequency) - penalty - extra)
+                }
+            }
+        }
+        let ranked = scores.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }.map(\.key)
+        var seen: Set<String> = [typed]
+        return ranked.map { cased($0, like: typed) }.filter { seen.insert($0).inserted }.prefix(limit).map { $0 }
+    }
+
+    /// The most frequent words starting with `key`, longer than it (best-first search, using
+    /// each node's best frequency below to skip whole branches).
+    static func completions(of key: [UInt8], in lexicon: Lexicon, limit: Int) -> [(String, Int)] {
+        guard let start = lexicon.node(forKey: key) else { return [] }
+        var best: [(String, Int)] = []
+        func worst() -> Int {
+            best.count < limit ? -1 : best[best.count - 1].1
+        }
+        func visit(_ node: Lexicon.NodeID, depth: Int) {
+            guard Int(lexicon.bestFrequency(below: node)) > worst() else { return }
+            if depth > 0 {
+                for entry in lexicon.entries(of: node) where Int(entry.frequency) > worst() {
+                    let position = best.firstIndex { $0.1 < Int(entry.frequency) } ?? best.count
+                    best.insert((entry.spelling, Int(entry.frequency)), at: position)
+                    if best.count > limit {
+                        best.removeLast()
+                    }
+                }
+            }
+            // Children with the highest best-below first, so the bar fills quickly.
+            let children = lexicon.children(of: node).sorted {
+                lexicon.bestFrequency(below: $0) > lexicon.bestFrequency(below: $1)
+            }
+            for child in children {
+                visit(child, depth: depth + 1)
+            }
+        }
+        visit(start, depth: 0)
+        return best
+    }
+
+    /// Keys one edit from `key`, and two neighbouring-key substitutions from it, each with
+    /// its penalty. Includes `key` itself (same letters, different punctuation).
+    static func corrections(of key: [UInt8]) -> [([UInt8], Int)] {
+        var result: [([UInt8], Int)] = [(key, punctuationPenalty)]
+        let neighbours = LearnedWords.neighbours
+        for index in 0 ... key.count {
+            if index < key.count {
+                var deleted = key
+                deleted.remove(at: index)
+                if !deleted.isEmpty {
+                    result.append((deleted, editPenalty))
+                }
+                for letter in UInt8(0) ..< 26 where letter != key[index] {
+                    var changed = key
+                    changed[index] = letter
+                    let isNeighbour = neighbours[Int(key[index])].contains(letter)
+                    result.append((changed, isNeighbour ? neighbourSlipPenalty : editPenalty))
+                }
+            }
+            if index + 1 < key.count, key[index] != key[index + 1] {
+                var swapped = key
+                swapped.swapAt(index, index + 1)
+                result.append((swapped, neighbourSlipPenalty))
+            }
+            for letter in UInt8(0) ..< 26 {
+                var inserted = key
+                inserted.insert(letter, at: index)
+                result.append((inserted, editPenalty))
+            }
+        }
+        // Two slips onto neighbouring keys ("spaxr" for "space").
+        for first in key.indices {
+            for firstLetter in neighbours[Int(key[first])] {
+                for second in key.indices where second > first {
+                    for secondLetter in neighbours[Int(key[second])] {
+                        var twice = key
+                        twice[first] = firstLetter
+                        twice[second] = secondLetter
+                        result.append((twice, 2 * neighbourSlipPenalty))
+                    }
+                }
+            }
+        }
+        return result
+    }
+
+    /// Applies the typed word's capitalisation: "Hel" → "Hello", "HEL" → "HELLO".
+    static func cased(_ word: String, like typed: String) -> String {
+        if typed.count > 1, typed == typed.uppercased(), typed != typed.lowercased() {
+            return word.uppercased()
+        }
+        if typed.first?.isUppercase == true {
+            return word.prefix(1).uppercased() + word.dropFirst()
+        }
+        return word
+    }
+}

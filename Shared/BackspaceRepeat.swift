@@ -77,19 +77,40 @@ public nonisolated struct BackspaceRepeat: Sendable {
         return count
     }
 
-    /// The text to measure the next word delete against. At high word rates the proxy's
-    /// context can lag behind our own deletes (still showing text we've deleted), or come
-    /// back empty while the host catches up; in both cases our own record (`last.expected`)
-    /// is right. Measuring an empty context gives a one-character delete, and remembering
-    /// that would keep word delete stuck on single characters.
-    public static func wordDeleteBase(reported: String, last: (reported: String, expected: String)?) -> String {
+    /// What the last word delete saw and did, to check the next report against.
+    public struct WordDeleteRecord: Equatable, Sendable {
+        /// The context the app reported.
+        public var reported: String
+        /// The text we measured, minus what we deleted.
+        public var expected: String
+        /// What we deleted.
+        public var deleted: String
+
+        public init(reported: String, expected: String, deleted: String) {
+            self.reported = reported
+            self.expected = expected
+            self.deleted = deleted
+        }
+    }
+
+    /// The text to measure the next word delete against. At high word rates the app's report
+    /// of the text before the cursor can lag behind our deletes (still showing some of what
+    /// we deleted), or come back empty; then our own record is right. Apps may report only
+    /// the last part of the text, and how much varies between calls, so everything here
+    /// compares the *ends* of the texts.
+    public static func wordDeleteBase(reported: String, last: WordDeleteRecord?) -> String {
         guard let last else { return reported }
-        if reported.isEmpty, !last.expected.isEmpty {
+        if reported.isEmpty || reported == last.reported {
             return last.expected
         }
-        let isLagging = reported == last.reported
-            || (reported.count > last.expected.count && reported.hasPrefix(last.expected))
-        return isLagging ? last.expected : reported
+        // Partly caught up: ends with what should remain plus some of what we deleted.
+        let tail = String(last.expected.suffix(16))
+        if !tail.isEmpty, !last.deleted.isEmpty {
+            for length in 1 ... last.deleted.count where reported.hasSuffix(tail + last.deleted.prefix(length)) {
+                return last.expected
+            }
+        }
+        return reported
     }
 
     private static func isWordCharacter(_ char: Character) -> Bool {

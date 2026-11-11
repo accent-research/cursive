@@ -111,7 +111,9 @@ struct BackspaceRepeatTests {
     }
 
     @Test func wordDeleteBaseTrustsOurRecordWhenTheProxyLagsOrGoesBlank() {
-        let last = (reported: "one two three", expected: "one two ")
+        let last = BackspaceRepeat.WordDeleteRecord(
+            reported: "one two three", expected: "one two ", deleted: "three"
+        )
         // Up to date.
         #expect(BackspaceRepeat.wordDeleteBase(reported: "one two ", last: last) == "one two ")
         // Stale, or only partly updated.
@@ -119,9 +121,27 @@ struct BackspaceRepeatTests {
         #expect(BackspaceRepeat.wordDeleteBase(reported: "one two th", last: last) == "one two ")
         // Blank while the host catches up: still delete a word, not one character.
         #expect(BackspaceRepeat.wordDeleteBase(reported: "", last: last) == "one two ")
-        #expect(BackspaceRepeat.wordDeleteLength(before: BackspaceRepeat.wordDeleteBase(reported: "", last: last)) == 4)
-        // First tick, or really at the start.
+        // First tick.
         #expect(BackspaceRepeat.wordDeleteBase(reported: "hi", last: nil) == "hi")
-        #expect(BackspaceRepeat.wordDeleteBase(reported: "", last: (reported: "a", expected: "")) == "")
+    }
+
+    /// Device bug: after one empty report, "expected" was empty, every report counted as
+    /// lagging (everything starts with ""), and word delete stuck on single characters.
+    @Test func anEmptyRecordDoesNotHideLaterReports() {
+        let last = BackspaceRepeat.WordDeleteRecord(reported: "", expected: "", deleted: "")
+        let text = "the best information about the future of"
+        #expect(BackspaceRepeat.wordDeleteBase(reported: text, last: last) == text)
+        #expect(BackspaceRepeat.wordDeleteLength(before: text) == 2)
+    }
+
+    /// Apps may report a shorter or longer window of text from one call to the next.
+    @Test func aDifferentWindowOfTheSameTextIsFresh() {
+        let last = BackspaceRepeat.WordDeleteRecord(
+            reported: "future of the world", expected: "future of the ", deleted: "world"
+        )
+        let longer = "about the future of the world and the future of the "
+        #expect(BackspaceRepeat.wordDeleteBase(reported: longer, last: last) == longer)
+        // A longer window that still shows part of the deleted word is lagging.
+        #expect(BackspaceRepeat.wordDeleteBase(reported: "about the future of the wor", last: last) == "future of the ")
     }
 }
