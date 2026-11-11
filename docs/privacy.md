@@ -1,6 +1,6 @@
 # Cursive privacy
 
-**Short version:** Cursive never sends anything anywhere. The keyboard runs with **Allow Full Access off**, so iOS itself stops it from using the network. The app that comes with it contains no networking code at all: no analytics, no crash reporting, no ads, no third-party SDKs. Everything Cursive knows stays on your iPhone, and you can see, switch off or delete it.
+**Short version:** Cursive never sends anything anywhere. The keyboard never asks for **Full Access**, so iOS itself stops it from using the network. The app that comes with it contains no networking code at all: no analytics, no crash reporting, no ads, no third-party SDKs. Everything Cursive knows stays on your iPhone, and you can see, switch off or delete it.
 
 This page is written for users and kept accurate for every release. Developers: if a change touches what is stored, where, or for how long, update this page in the same commit (see `CLAUDE.md`).
 
@@ -8,7 +8,7 @@ Last reviewed: 2026-11-10.
 
 ## What iOS guarantees
 
-Third-party keyboards on iOS run in a restricted mode unless you turn on **Allow Full Access** in Settings. Cursive never asks for it and works fully without it. In this mode iOS prevents the keyboard from:
+Third-party keyboards on iOS run in a restricted mode unless you turn on **Allow Full Access** in Settings. Cursive never asks for it (so iOS doesn't even show that switch for Cursive) and works fully without it. In this mode iOS prevents the keyboard from:
 
 - using the network, so it can't send what you type anywhere, even if it wanted to;
 - writing to storage it shares with the Cursive app, so what the keyboard records stays inside the keyboard.
@@ -60,7 +60,7 @@ The word list, its frequencies and the swipe-recognition models (FUTO Swipe) are
 ## Check it yourself
 
 - **Settings → Privacy & Security → App Privacy Report** (turn it on and use Cursive for a while): Cursive should never appear with network activity.
-- **Settings → General → Keyboard → Keyboards → Cursive:** Allow Full Access should be off. Cursive works the same either way, and never asks you to turn it on.
+- **Settings → General → Keyboard → Keyboards → Cursive:** there's no Allow Full Access switch. iOS only shows one for keyboards that ask for Full Access, and Cursive doesn't.
 - Cursive's code is licensed under the Apache License 2.0. Once the source is published, anyone can read it, including the build check that forbids networking code.
 
 ## Deleting everything
