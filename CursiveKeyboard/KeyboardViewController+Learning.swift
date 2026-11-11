@@ -122,6 +122,7 @@ extension KeyboardViewController {
 
     func showPanel() {
         clearSuggestions()
+        panel.showMainPage()
         refreshPanel()
         panel.isHidden = false
     }

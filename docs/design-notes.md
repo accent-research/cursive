@@ -115,7 +115,7 @@ Wiring: `scripts/fetch-swipe-deps.sh` downloads the binaries (pinned versions an
 - Skip learning in sensitive fields (see private mode in `requirements.md`).
 - Store in the extension's own container; `isExcludedFromBackup = true`; file protection `completeUntilFirstUserAuthentication`.
 - Editor to view/delete/clear learned words; global "learn nothing" toggle; decay of unused words.
-- No model fine-tuning; user dictionary + unigram/bigram frequency boosts only.
+- No model fine-tuning; user dictionary + unigram/bigram frequency boosts only. (Revisited 2026-11-10: on-device swipe personalisation is on the backlog, roadmap item 11.)
 
 ## License notes
 - Apple Developer Program License Agreement §3.3: keyboard extensions must work without network access; keystroke logging must be disclosed and used only for keyboard function.
@@ -153,6 +153,14 @@ Wiring: `scripts/fetch-swipe-deps.sh` downloads the binaries (pinned versions an
    - Formats to accept (most real-world files are one of these): plain word lists (one per line); two-column word + number text (tab, space or comma; optional header; the number may be a count, a rank, a per-million rate or a Zipf value, detected and normalised); Android AOSP/LatinIME `.combined` (`word=…,f=…`, weights 0–255; the format HeliBoard-style dictionaries use); Hunspell `.dic` + `.aff` (needs affix expansion; no weights); Gboard personal-dictionary export. Binary AOSP `.dict` files maybe later. Files without weights get rank- or size-based defaults, and personal learning fills in.
    - Another language also needs a keyboard layout and swipe-model support (FUTO's encoder is layout-agnostic, but each layout needs its coordinate mapping), so the Files dictionary is enough for extra English vocabulary right away, and for other Latin-alphabet QWERTY languages once that mapping exists.
    - The user supplies and licenses the files; the app distributes nothing, so share-alike sources (e.g. Wiktionary-derived lists) are fine there. The app never downloads anything.
+11. **Learn from swipes: on-device personalisation of the swipe decoder** (backlog, 2026-11-10; user idea). The swipe log becomes the training data, renamed "Learn from my swipes" (off by default, opt-in, deletable, like learning). Labels come free: the word kept after a swipe (top choice, or the alternative picked) once the next word is finished with it unchanged, as the typo guard already checks.
+   - Constraint: everything runs in the keyboard extension. The app can't read the keyboard's container, and the keyboard only runs while it's on screen (no background tasks), within ~77 MB (32 MB used today). So work in small chunks while the keyboard is open and idle, and save progress.
+   - Viable steps, cheapest first:
+     1. **Retune decoding weights** (frequency, context-model and length weights in `CTCBeamSearch`) per user by replaying confirmed swipes. Cache each swipe's encoder output (~32 × 27 floats, a few KB) so a replay is only the ~5 ms search. Pure Swift.
+     2. **Personal touch calibration**: compare each confirmed swipe's path with the ideal path through the word's key centres and learn this user's systematic offsets (per key region), applied to new paths before encoding.
+     3. **A small output adapter**: a 27 × 27 correction (plus bias) on the encoder's per-step letter scores, trained in Swift on the cached outputs; learns personal confusions (say, i for o). Tiny, cheap to train, easy to reset.
+     4. **Fine-tuning the encoder itself** (research): the encoder is small (2.6 MB fp32, ~0.65 M parameters), so weights, gradients and optimiser state (~10 MB) would fit, but it needs ExecuTorch's on-device training and a training export from FUTO's PyTorch weights (check they're published), plus guarding against overfitting a few hundred swipes. A personally fine-tuned model is a FUTO "Derivative Model"; fine as long as it never leaves the phone (the license's "mark as modified" applies if distributed).
+   - Every step needs a held-out slice of the user's own swipes to check it actually helps (keep the change only if top-1 improves), a reset switch, and a `docs/privacy.md` update (stored swipe shapes become persistent personal data; still never leaves the phone, label stays "Data Not Collected"). This revisits the earlier "no model fine-tuning" line under the learning design.
 
 ## Tooling
 Claude Code on the Mac with Xcode's MCP bridge:
