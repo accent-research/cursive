@@ -429,7 +429,9 @@ extension KeyboardViewController: KeyboardViewDelegate {
         let proxy = textDocumentProxy
         noteReswipe(new)
         // Swiped words are separated automatically, like other swipe keyboards.
-        if let previous = proxy.documentContextBeforeInput?.last, previous.isLetter || previous.isNumber {
+        // After a word, or punctuation that ends one ("word," or a closing quote), but not
+        // after an opening quote or bracket.
+        if PunctuationSpacing.needsSpaceBeforeWord(after: proxy.documentContextBeforeInput ?? "") {
             // "i" then a swiped word: capitalise it as the space does.
             _ = capitalizePronoun(before: " ")
             learnFinishedWord()

@@ -42,13 +42,16 @@ extension KeyboardViewController {
         _ char: String, in view: KeyboardView, followsSwipe: Bool, afterAutomaticSpace: Bool
     ) {
         let proxy = textDocumentProxy
+        let role = PunctuationSpacing.role(of: char, after: proxy.documentContextBeforeInput ?? "")
         let startsWord = char.first.map { $0.isLetter || $0.isNumber } ?? false
-        if followsSwipe, startsWord {
+        // A letter, or an opening quote or bracket, right after a swiped word starts a new
+        // word: 'name' + '"' → 'name "'.
+        if followsSwipe, startsWord || role == .opening {
             learnFinishedWord()
             proxy.insertText(" ")
         }
-        // "word " + "." → "word. "
-        let movesSpace = afterAutomaticSpace && Self.attachingPunctuation.contains(char)
+        // "word " + "." → "word. ", and a closing quote or bracket likewise.
+        let movesSpace = afterAutomaticSpace && (Self.attachingPunctuation.contains(char) || role == .closing)
         if movesSpace {
             proxy.deleteBackward()
         }
