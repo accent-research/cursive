@@ -18,8 +18,9 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     public static let newWordThreshold = 2
     static let maxWordLength = 40
     /// A new word one edit away from a common word ("spaxr" for "space") is probably a typo.
-    /// It's learned only if it's used `nearMissUses` times within `nearMissWindow` of its
-    /// first use; otherwise the trial starts over. A slip made twice a day never gets in.
+    /// It's learned only if it's used `nearMissUses` times (the user's setting; this is the
+    /// default) within `nearMissWindow` of its first use; otherwise the trial starts over. A
+    /// slip made twice a day never gets in.
     public static let nearMissUses = 4
     public static let nearMissWindow: TimeInterval = 24 * 60 * 60
     /// What counts as a common word for that test (0–255 scale: "space" is 195, "yet" ~200).
@@ -45,6 +46,8 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     /// Words the user added on purpose (the bar's Add button): swipeable at once, never on
     /// trial, never pruned.
     public private(set) var added: Set<String> = []
+    /// Uses within the window a typo-like word needs (the app's setting).
+    public var requiredTrialUses = LearnedWords.nearMissUses
     private var isDirty = false
 
     /// Whether iOS backups may include the learned data (the user's opt-in; off by default).
@@ -254,7 +257,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         }
         trial.uses += weight
         isDirty = true
-        if trial.uses >= Self.nearMissUses {
+        if trial.uses >= max(requiredTrialUses, Self.newWordThreshold) {
             trials[word] = nil
             add(word, weight: trial.uses)
             return
@@ -290,6 +293,13 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
                 counts[victim.key] = nil
             }
         }
+        isDirty = true
+    }
+
+    /// Takes back uses (a swiped word the user later corrected). Added words are left alone.
+    public func unlearn(_ word: String, weight: Int = 1) {
+        guard weight > 0, !added.contains(word), let count = counts[word] else { return }
+        counts[word] = count > weight ? count - weight : nil
         isDirty = true
     }
 

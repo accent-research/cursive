@@ -61,9 +61,16 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         key: "spaceCursorSpeed", range: 0.25 ... 4.0, defaultValue: 1.0, resolution: 0.05
     )
 
+    /// Uses within a day before a word that looks like a typo of a common word is learned
+    /// (see `LearnedWords.nearMissUses`).
+    public static let typoUsesPerDaySpec = NumericSettingSpec(
+        key: "typoUsesPerDay", range: 2 ... 10, defaultValue: 4, resolution: 1
+    )
+
     public static let allNumericSpecs = [
         keyRepeatDelaySpec, keyRepeatRateSpec, wordDeleteDelaySpec, wordDeleteStartRateSpec,
         wordDeleteAccelerationSpec, wordDeleteMaxRateSpec, longPressDelaySpec, spaceCursorSpeedSpec,
+        typoUsesPerDaySpec,
     ]
 
     public enum BoolKey {
@@ -128,6 +135,10 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         didSet { spaceCursorSpeed = Self.spaceCursorSpeedSpec.normalize(spaceCursorSpeed) }
     }
 
+    public var typoUsesPerDay: Double = KeyboardSettings.typoUsesPerDaySpec.defaultValue {
+        didSet { typoUsesPerDay = Self.typoUsesPerDaySpec.normalize(typoUsesPerDay) }
+    }
+
     /// Finger travel on the space bar per character moved.
     public var spaceCursorStep: Double {
         Self.baseCursorStep / spaceCursorSpeed
@@ -162,6 +173,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         settings.wordDeleteMaxRate = number(wordDeleteMaxRateSpec)
         settings.longPressDelay = number(longPressDelaySpec)
         settings.spaceCursorSpeed = number(spaceCursorSpeedSpec)
+        settings.typoUsesPerDay = number(typoUsesPerDaySpec)
         return settings
     }
 
@@ -179,6 +191,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         store.set(wordDeleteMaxRate, forKey: Self.wordDeleteMaxRateSpec.key)
         store.set(longPressDelay, forKey: Self.longPressDelaySpec.key)
         store.set(spaceCursorSpeed, forKey: Self.spaceCursorSpeedSpec.key)
+        store.set(typoUsesPerDay, forKey: Self.typoUsesPerDaySpec.key)
     }
 }
 

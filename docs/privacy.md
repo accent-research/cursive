@@ -17,7 +17,7 @@ In fields marked as passwords, iOS swaps in Apple's own keyboard, so Cursive nev
 
 ## What Cursive reads while you type
 
-To rank swipe candidates ("its" or "it's"?) and to suggest the next word, the keyboard reads the words of the current sentence before the cursor. This happens in memory, at that moment, and isn't stored.
+To rank swipe candidates ("its" or "it's"?) and to suggest the next word, the keyboard reads the words of the current sentence before the cursor. This happens in memory, at that moment, and isn't stored. Likewise, while the keyboard is open it keeps your last 30 swiped words and their alternatives in memory, so tapping back into one brings its alternatives back; that list is never written anywhere and is gone when the keyboard closes.
 
 ## What Cursive stores
 
@@ -33,7 +33,7 @@ The keyboard's settings open from the sliders button at the right of the bar abo
 ### Learning
 
 - **What counts:** a word is learned once you've finished it (space, return, punctuation, or swiping the next word) *and* moved on to finish the next one with it unchanged, so a typo you go back and fix isn't learned. Picking a suggestion counts double. A capital that only comes from the start of a sentence is dropped ("The" is learned as "the").
-- **New words:** a word the dictionary doesn't know becomes swipeable after you've used it twice. A word that looks like a typo of a common word (one letter off, or two letters off by neighbouring keys, like "spaxr" for "space") must be used 4 times within 24 hours; otherwise its count starts over, so a slip you make now and then never gets in. Short words and names are near many common words, so these sometimes need the 4 uses too. The keyboard's settings list words that aren't swipeable yet separately from learned ones.
+- **New words:** a word the dictionary doesn't know becomes swipeable after you've used it twice. A word that looks like a typo of a common word (one letter off, or two letters off by neighbouring keys, like "spaxr" for "space") must be used 4 times within 24 hours (adjustable from 2 to 10 in the app); otherwise its count starts over, so a slip you make now and then never gets in. Short words and names are near many common words, so these sometimes need the 4 uses too. The keyboard's settings list words that aren't swipeable yet separately from learned ones.
 - **Adding a word yourself:** after you finish a word the keyboard can't swipe yet, the suggestions bar offers **Add “word”**. An added word is swipeable at once, skips the typo check, and is kept until you forget it (it's never dropped to make room). It's stored with the other learned words, under the same rules.
 - **Kept small:** at most 5,000 words; the least used are dropped first.
 - **Off switch:** **Learn from my typing** in the app turns learning off and stops the keyboard using what it learned (kept until you delete it). **Private mode** in the keyboard's settings does the same until you turn it off, and the same happens automatically in sensitive fields.

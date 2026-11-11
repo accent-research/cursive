@@ -90,6 +90,11 @@ struct ContentView: View {
 
                 Section {
                     Toggle("Learn from my typing", isOn: $settings.learningEnabled)
+                    SettingSlider(
+                        title: "Uses in a day to learn a likely typo", value: $settings.typoUsesPerDay,
+                        spec: KeyboardSettings.typoUsesPerDaySpec, step: 1, unit: .count("uses")
+                    )
+                    .disabled(!settings.learningEnabled)
                     Toggle("Include in device backups", isOn: $settings.learnedDataInBackups)
                         .disabled(!settings.learningEnabled)
                     Button("Delete learned data", role: .destructive) {
@@ -139,7 +144,9 @@ struct ContentView: View {
 
     private var learningFooter: String {
         var text = "The keyboard learns which words you use, and nothing else, to rank suggestions and "
-            + "to offer new words after you've used them twice. It stays on this iPhone; see and "
+            + "to offer new words after you've used them twice. A word one or two slips away from a "
+            + "common word (\"spaxr\") needs the uses above within 24 hours instead, and tapping "
+            + "Add “word” in the suggestions bar adds one at once. It stays on this iPhone; see and "
             + "edit it in the keyboard's settings (the sliders button above the keys), where "
             + "private mode pauses it. Backups: off keeps it out of iPhone backups; on lets an "
             + "encrypted backup carry it to a new phone."
@@ -157,6 +164,7 @@ struct SettingSlider: View {
         case perSecond(String)
         case perSecondSquared
         case multiplier
+        case count(String)
     }
 
     let title: String
@@ -185,6 +193,8 @@ struct SettingSlider: View {
             "+\(Int(value.rounded())) words/s each second"
         case .multiplier:
             "\(value.formatted(.number.precision(.fractionLength(2))))×"
+        case let .count(noun):
+            "\(Int(value.rounded())) \(noun)"
         }
     }
 }

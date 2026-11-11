@@ -13,6 +13,16 @@ final class KeyboardViewController: UIInputViewController {
     var predictions: [String] = []
     /// A "Forget" prompt is showing in the bar (long-press on a learned word).
     var isConfirmingForget = false
+    /// Recent swipes and their alternatives, so tapping back into a swiped word brings them
+    /// back. Memory only, cleared when the keyboard closes.
+    var recentSwipes: [SwipeSuggestions] = []
+    /// `suggestions` came back from `recentSwipes`, and this many of its characters are after
+    /// the cursor.
+    var isRecalled = false
+    var recalledAfterCount = 0
+    /// The text around the cursor after our own last edit, to tell the user's cursor moves
+    /// from our edits in `textDidChange`.
+    var ownEditContext: (before: String, after: String)?
     let settingsButton = UIButton(type: .system)
     let swipeLog = SwipeLog()
     /// What the keyboard has learned (keyboard container only; see `docs/privacy.md`).
@@ -85,6 +95,8 @@ final class KeyboardViewController: UIInputViewController {
         super.viewWillDisappear(animated)
         commitPendingWord(ifLastWordIn: textDocumentProxy.documentContextBeforeInput ?? "")
         learnedWords.save()
+        recentSwipes = []
+        clearSuggestions()
         recordsSinceSave = 0
     }
 
@@ -99,15 +111,32 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     override func textDidChange(_: UITextInput?) {
+        contextDidChange()
+    }
+
+    /// The user moving the cursor arrives here (not in `textDidChange`).
+    override func selectionDidChange(_: UITextInput?) {
+        contextDidChange()
+    }
+
+    private func contextDidChange() {
         isConfirmingForget = false
         updateAutoShift()
         // The field may have changed (a sensitive field turns personalisation off).
         updatePersonalization()
         // The user moved the cursor or the app changed the text: the bar no longer applies.
         let before = textDocumentProxy.documentContextBeforeInput ?? ""
+        let after = textDocumentProxy.documentContextAfterInput ?? ""
         noteTextChangedForLearning(before: before)
-        if let suggestions, !suggestions.isStillCurrent(textBeforeCursor: before) {
+        if let suggestions,
+           !suggestions.isStillCurrent(textBeforeCursor: before + after.prefix(recalledAfterCount))
+        {
             clearSuggestions()
+        }
+        // The user put the cursor somewhere (not our own edit): a swiped word there gets its
+        // alternatives back.
+        if suggestions == nil, ownEditContext.map({ $0.before != before || $0.after != after }) ?? true {
+            recallSwipe(before: before, after: after)
         }
         if suggestions == nil {
             updatePredictions()
@@ -247,7 +276,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         // A backspace tap right after a swipe deletes the whole swiped word (before it's
         // learned, so a wrong swipe isn't learned either).
         var backspaceCount = 1
-        if case .backspace = action, let swiped = suggestions?.current,
+        if case .backspace = action, !isRecalled, let swiped = suggestions?.current,
            suggestions?.isStillCurrent(textBeforeCursor: textDocumentProxy.documentContextBeforeInput ?? "") == true
         {
             backspaceCount = swiped.count
@@ -300,6 +329,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         updateAutoShift()
         // After a space this offers next words; after a letter it clears them.
         updatePredictions()
+        noteOwnEdit()
     }
 
     func keyboardView(_ view: KeyboardView, didSwipe path: SwipePath, candidates: [String]) {
@@ -332,6 +362,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
             view.shiftState = .off
         }
         updateAutoShift()
+        noteOwnEdit()
     }
 
     func keyboardViewSwipeContext(_: KeyboardView) -> [String] {
@@ -351,22 +382,18 @@ extension KeyboardViewController: KeyboardViewDelegate {
         clearSuggestions()
         let proxy = textDocumentProxy
         let reported = proxy.documentContextBeforeInput ?? ""
-        // At high word rates the proxy's context can lag behind our own deletes. If it still
-        // shows text we've already deleted, work from our own record instead, or we'd measure
-        // the wrong word.
-        var before = reported
-        if let last = wordDeleteContext {
-            let isLagging = reported == last.reported
-                || (reported.count > last.expected.count && reported.hasPrefix(last.expected))
-            if isLagging {
-                before = last.expected
-            }
-        }
+        // The proxy can lag behind our own deletes or briefly report nothing; see
+        // `BackspaceRepeat.wordDeleteBase`.
+        let before = BackspaceRepeat.wordDeleteBase(reported: reported, last: wordDeleteContext)
         let count = BackspaceRepeat.wordDeleteLength(before: before)
+        if !spikeLabel.isHidden {
+            spikeLabel.text = "word delete: \(count) chars · context \(before.count) (app reported \(reported.count))"
+        }
         for _ in 0 ..< count {
             proxy.deleteBackward()
         }
         wordDeleteContext = (reported, String(before.dropLast(count)))
         updateAutoShift()
+        noteOwnEdit()
     }
 }

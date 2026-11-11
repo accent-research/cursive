@@ -109,4 +109,19 @@ struct BackspaceRepeatTests {
     func wordDeleteLength(text: String, expected: Int) {
         #expect(BackspaceRepeat.wordDeleteLength(before: text) == expected)
     }
+
+    @Test func wordDeleteBaseTrustsOurRecordWhenTheProxyLagsOrGoesBlank() {
+        let last = (reported: "one two three", expected: "one two ")
+        // Up to date.
+        #expect(BackspaceRepeat.wordDeleteBase(reported: "one two ", last: last) == "one two ")
+        // Stale, or only partly updated.
+        #expect(BackspaceRepeat.wordDeleteBase(reported: "one two three", last: last) == "one two ")
+        #expect(BackspaceRepeat.wordDeleteBase(reported: "one two th", last: last) == "one two ")
+        // Blank while the host catches up: still delete a word, not one character.
+        #expect(BackspaceRepeat.wordDeleteBase(reported: "", last: last) == "one two ")
+        #expect(BackspaceRepeat.wordDeleteLength(before: BackspaceRepeat.wordDeleteBase(reported: "", last: last)) == 4)
+        // First tick, or really at the start.
+        #expect(BackspaceRepeat.wordDeleteBase(reported: "hi", last: nil) == "hi")
+        #expect(BackspaceRepeat.wordDeleteBase(reported: "", last: (reported: "a", expected: "")) == "")
+    }
 }

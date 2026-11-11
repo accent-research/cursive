@@ -25,6 +25,7 @@ struct KeyboardSettingsTests {
         #expect(settings.longPressDelay == 0.3)
         #expect(settings.spaceCursorSpeed == 1.0)
         #expect(settings.spaceCursorStep == 9)
+        #expect(settings.typoUsesPerDay == 4)
     }
 
     @Test(arguments: KeyboardSettings.allNumericSpecs)
@@ -104,6 +105,7 @@ struct KeyboardSettingsTests {
         settings.wordDeleteMaxRate = pick(KeyboardSettings.wordDeleteMaxRateSpec)
         settings.longPressDelay = pick(KeyboardSettings.longPressDelaySpec)
         settings.spaceCursorSpeed = pick(KeyboardSettings.spaceCursorSpeedSpec)
+        settings.typoUsesPerDay = pick(KeyboardSettings.typoUsesPerDaySpec)
 
         let store = try makeStore()
         settings.save(to: store)

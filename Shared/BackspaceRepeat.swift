@@ -77,6 +77,21 @@ public nonisolated struct BackspaceRepeat: Sendable {
         return count
     }
 
+    /// The text to measure the next word delete against. At high word rates the proxy's
+    /// context can lag behind our own deletes (still showing text we've deleted), or come
+    /// back empty while the host catches up; in both cases our own record (`last.expected`)
+    /// is right. Measuring an empty context gives a one-character delete, and remembering
+    /// that would keep word delete stuck on single characters.
+    public static func wordDeleteBase(reported: String, last: (reported: String, expected: String)?) -> String {
+        guard let last else { return reported }
+        if reported.isEmpty, !last.expected.isEmpty {
+            return last.expected
+        }
+        let isLagging = reported == last.reported
+            || (reported.count > last.expected.count && reported.hasPrefix(last.expected))
+        return isLagging ? last.expected : reported
+    }
+
     private static func isWordCharacter(_ char: Character) -> Bool {
         char.isLetter || char.isNumber || char == "'" || char == "’"
     }

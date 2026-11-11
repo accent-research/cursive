@@ -26,9 +26,47 @@ extension KeyboardViewController {
     }
 
     func showSuggestions(_ new: SwipeSuggestions?) {
+        if let old = suggestions, old.candidates != new?.candidates {
+            rememberSwipe(old)
+        }
+        if new?.candidates != suggestions?.candidates {
+            isRecalled = false
+            recalledAfterCount = 0
+        }
         suggestions = new
         predictions = []
         suggestionBar.show(new)
+    }
+
+    // MARK: - Recalling earlier swipes
+
+    static let recentSwipeLimit = 30
+
+    private func rememberSwipe(_ swipe: SwipeSuggestions) {
+        guard !isSensitiveField, !swipe.alternatives.isEmpty else { return }
+        recentSwipes.removeAll { $0.current == swipe.current }
+        recentSwipes.append(swipe)
+        if recentSwipes.count > Self.recentSwipeLimit {
+            recentSwipes.removeFirst(recentSwipes.count - Self.recentSwipeLimit)
+        }
+    }
+
+    /// If the cursor is in or right after a recently swiped word, shows its alternatives again.
+    func recallSwipe(before: String, after: String) {
+        guard !isSensitiveField, !recentSwipes.isEmpty else { return }
+        let head = String(before.reversed().prefix { FinishedWord.isWordCharacter($0) }.reversed())
+        let tail = String(after.prefix { FinishedWord.isWordCharacter($0) })
+        let word = head + tail
+        guard !word.isEmpty, let index = recentSwipes.lastIndex(where: { $0.current == word }) else { return }
+        let recalled = recentSwipes.remove(at: index)
+        showSuggestions(recalled)
+        isRecalled = true
+        recalledAfterCount = tail.count
+    }
+
+    /// Records the text around the cursor after one of our own edits (see `ownEditContext`).
+    func noteOwnEdit() {
+        ownEditContext = (textDocumentProxy.documentContextBeforeInput ?? "", textDocumentProxy.documentContextAfterInput ?? "")
     }
 
     // MARK: - Next-word predictions
@@ -120,10 +158,13 @@ extension KeyboardViewController {
     /// Inserts a tapped prediction with a trailing space, ready for the next word.
     func insertPrediction(_ word: String) {
         // The swiped word (if any) is finished: learn it like a typed space would.
-        if suggestions != nil {
+        if let swiped = suggestions {
             learnFinishedWord()
+            rememberSwipe(swiped)
         }
         suggestions = nil
+        isRecalled = false
+        recalledAfterCount = 0
         let proxy = textDocumentProxy
         if let previous = proxy.documentContextBeforeInput?.last, previous.isLetter || previous.isNumber {
             proxy.insertText(" ")
@@ -132,23 +173,37 @@ extension KeyboardViewController {
         learnPickedSuggestion(word, casing: .asIs)
         updateAutoShift()
         updatePredictions()
+        noteOwnEdit()
     }
 
     func clearSuggestions() {
         guard suggestions != nil || !predictions.isEmpty else { return }
         showSuggestions(nil)
+        isRecalled = false
+        recalledAfterCount = 0
     }
 
     /// Swaps the swiped word for the tapped alternative.
     func replaceSwipedWord(with word: String) {
         guard var current = suggestions else { return }
         let proxy = textDocumentProxy
-        guard let change = current.replacement(with: word, textBeforeCursor: proxy.documentContextBeforeInput ?? "")
-        else {
+        // A recalled word may continue after the cursor: measure it whole, then move to its end.
+        let wordAfterCursor = String((proxy.documentContextAfterInput ?? "").prefix(recalledAfterCount))
+        let before = (proxy.documentContextBeforeInput ?? "") + wordAfterCursor
+        guard let change = current.replacement(with: word, textBeforeCursor: before) else {
             if word != current.current {
                 clearSuggestions()
             }
             return
+        }
+        if recalledAfterCount > 0 {
+            proxy.adjustTextPosition(byCharacterOffset: recalledAfterCount)
+            recalledAfterCount = 0
+        }
+        // A recalled word was already finished and learned: that use was a mistake.
+        if isRecalled, isLearningActive {
+            let old = current.current
+            learnedWords.unlearn(learnedWords.knows(old) ? old : old.lowercased())
         }
         for _ in 0 ..< change.deleteCount {
             proxy.deleteBackward()
@@ -156,8 +211,11 @@ extension KeyboardViewController {
         proxy.insertText(change.insert)
         learnPickedSuggestion(change.insert, casing: current.casing)
         current.didReplace(with: change.insert)
+        let wasRecalled = isRecalled
         showSuggestions(current)
+        isRecalled = wasRecalled
         updateAutoShift()
+        noteOwnEdit()
     }
 
     // MARK: - Swipe decoder

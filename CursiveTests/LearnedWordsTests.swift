@@ -246,6 +246,30 @@ struct LearnedWordsTests {
         #expect(!store.isSwipeable("teh", lexicon: lexicon))
     }
 
+    @Test func unlearnTakesBackUsesButNotAddedWords() {
+        let (store, directory) = makeStore()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        store.record("hello", weight: 3)
+        store.unlearn("hello")
+        #expect(store.count(of: "hello") == 2)
+        store.unlearn("hello", weight: 5)
+        #expect(!store.knows("hello"))
+        store.addDeliberately("teh")
+        store.unlearn("teh", weight: 5)
+        #expect(store.count(of: "teh") == LearnedWords.newWordThreshold)
+    }
+
+    @Test func typoUsesSettingChangesTheTrial() throws {
+        let (store, directory) = makeStore()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let lexicon = try commonLexicon()
+        store.requiredTrialUses = 2
+        store.record("spaxr", lexicon: lexicon)
+        #expect(store.count(of: "spaxr") == 0)
+        store.record("spaxr", lexicon: lexicon)
+        #expect(store.count(of: "spaxr") == 2)
+    }
+
     // MARK: - Finished words
 
     @Test func lastWordsSkipSpacesAndPunctuation() {

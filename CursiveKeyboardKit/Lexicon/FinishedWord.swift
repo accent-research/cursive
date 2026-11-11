@@ -8,7 +8,7 @@ public nonisolated struct FinishedWord: Equatable, Sendable {
     /// leading capital probably came from shift.
     public var atSentenceStart: Bool
 
-    static func isWordCharacter(_ char: Character) -> Bool {
+    public static func isWordCharacter(_ char: Character) -> Bool {
         char.isLetter || char.isNumber || char == "'" || char == "’" || char == "-"
     }
 

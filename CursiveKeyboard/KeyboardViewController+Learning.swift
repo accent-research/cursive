@@ -27,6 +27,7 @@ extension KeyboardViewController {
             UserDefaults.standard.set(request.timeIntervalSince1970, forKey: Self.handledWipeKey)
         }
         learnedWords.includedInBackups = settings.learnedDataInBackups
+        learnedWords.requiredTrialUses = Int(settings.typoUsesPerDay)
         updatePersonalization()
     }
 
