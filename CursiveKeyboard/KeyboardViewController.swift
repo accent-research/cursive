@@ -47,14 +47,6 @@ final class KeyboardViewController: UIInputViewController {
     var swipeSampleAwaitingConfirmation: PendingSwipeSample?
     /// Swiped words deleted outright, waiting for the word typed or swiped in their place.
     var replacedSwipeSamples: [PendingSwipeSample] = []
-    /// Swipe-learning state shared by every controller in the process (like the decoder).
-    static var swipeLearningLoaded = false
-    static var swipeSampleCount: Int?
-    static var swipeTuning: SwipeTuner.Result?
-    static var swipesSinceTuning = 0
-    static var isTuningSwipes = false
-    /// Bumped when the swipe data is deleted, so a tuning that was running is dropped.
-    static var swipeDataGeneration = 0
     /// What the keyboard has learned (keyboard container only; see `docs/privacy.md`).
     /// Shared by every keyboard controller in the process (see `sharedDecoder`), so a new
     /// controller sees what the last one learned before it saved.

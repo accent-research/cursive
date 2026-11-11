@@ -221,9 +221,10 @@ extension KeyboardViewController {
         let suggestedLess = suggestedLessWords
         let demoted = spellings.first { suggestedLess.contains($0) }
         let lexicon = futoDecoder?.lexicon
+        // Personal-dictionary words can be suggested less too (user, 2026-11-11).
         let inDictionary = spellings.first { spelling in
             lexicon?.lookup(spelling).contains { $0.spelling == spelling } == true
-                && !(futoDecoder?.personalWords.contains(spelling) ?? false)
+                || futoDecoder?.personalWords.contains(spelling) == true
         }
         var actions: [SuggestionBarView.Action] = []
         if let learned {

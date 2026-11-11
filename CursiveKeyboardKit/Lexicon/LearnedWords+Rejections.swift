@@ -37,9 +37,11 @@ public nonisolated extension LearnedWords {
     /// Weight of a weak signal (the best prediction or typing suggestion passed over).
     static let weakRejection = 0.25
 
-    /// Records that the user turned `word` down for another word. Saved at once.
+    /// Records that the user turned `word` down for another word. Saved at once. Words
+    /// added with the bar's Add button are exempt; personal-dictionary words aren't (user,
+    /// 2026-11-11: a word list imported wholesale should be tuned by real use).
     func reject(_ word: String, weight: Double = 1, now: Date = Date()) {
-        guard weight > 0, Self.isLearnable(word), !personalWords.contains(word), !added.contains(word) else {
+        guard weight > 0, Self.isLearnable(word), !added.contains(word) else {
             return
         }
         let count = (rejections[word]?.score(at: now) ?? 0) + weight

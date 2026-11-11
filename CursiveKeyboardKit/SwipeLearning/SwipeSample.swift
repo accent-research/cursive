@@ -61,11 +61,12 @@ public nonisolated struct SwipeSample: Codable, Equatable, Sendable {
     public var candidates: [Candidate]
     /// Index in `candidates` of the word the user kept.
     public var label: Int
-    /// The encoder's output, `steps` × 27 (a–z, then blank) log probabilities as Float16.
+    /// The encoder's output, `steps` × 27 (a–z, then blank) log probabilities as Float16
+    /// (with any touch calibration then in use, before the output adapter).
     public var emissions: Data
     public var steps: Int
     /// The encoder's input: the path resampled to 64 points in its letter frame (64 x, then
-    /// 64 y) as Float16.
+    /// 64 y) as Float16, before touch calibration.
     public var points: Data
 
     public init(

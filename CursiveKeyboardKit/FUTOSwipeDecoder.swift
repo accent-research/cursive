@@ -8,8 +8,9 @@ import Foundation
 ///
 /// The model weights are under the FUTO Model Weights License 1.0 (attribution required).
 ///
-/// Not thread-safe (ExecuTorch's `Module` isn't): call from one thread only, which today is
-/// the main thread via `KeyboardView`.
+/// Not thread-safe: call `decode` from one thread only, which today is the main thread via
+/// `KeyboardView`. The one exception is `reencode`, for training in the background: every
+/// use of ExecuTorch's `Module` (which isn't thread-safe) is behind `encoderLock`.
 public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendable {
     /// Timings of the most recent `decode`, in milliseconds.
     public struct Timing: Sendable {
@@ -41,7 +42,12 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
     static let searchLimit = 16
     static let resultLimit = 5
 
-    private let module: Module
+    let module: Module
+    let encoderLock = NSLock()
+    /// The encoder's key inputs from the last swipe (layout-dependent, so the same until the
+    /// layout changes), for `reencode`. Guarded by `encoderLock`.
+    var keyInputs: KeyInputs?
+
     public let lexicon: Lexicon
     public let contextModel: ContextLanguageModel?
     /// What the user has taught the keyboard (nil: no personalisation, e.g. learning off).
@@ -94,6 +100,16 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
     /// The ranking weights "Adapt to my swiping" fitted to this user (nil: FUTO's). Only
     /// set while learning is in use.
     public var personalWeights: SwipeTuner.Result?
+    /// Step 2: where this user's swipes pass relative to the keys, taken out of new swipes
+    /// before the encoder reads them (nil: none). Only set while learning is in use.
+    public var touchCalibration: TouchCalibration? {
+        get { encoderLock.withLock { calibration } }
+        set { encoderLock.withLock { calibration = newValue } }
+    }
+
+    var calibration: TouchCalibration?
+    /// Step 3: a correction to the encoder's letter scores (nil: none).
+    public var outputAdapter: OutputAdapter?
     /// The most recent swipe as a learning sample (labelled with the top candidate; the
     /// keyboard relabels it with the word the user keeps). Kept only while
     /// `recordsSamples` is on.
@@ -122,7 +138,7 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
 
     public func decode(_ path: SwipePath, keys: [SwipeKey], context: [String]) -> [String] {
         var timing = Timing(preprocess: 0, inference: 0, search: 0, context: 0)
-        guard let emissions = encode(path, keys: keys, timing: &timing) else { return [] }
+        guard let (emissions, sampleEmissions) = encodeAndAdapt(path, keys: keys, timing: &timing) else { return [] }
 
         // The context model only helps with context: given none it predicts mid-sentence
         // words, not sentence starts. Without usable context, use FUTO's encoder-only weights.
@@ -172,30 +188,11 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
         }
         timing.context = (ProcessInfo.processInfo.systemUptime - contextStart) * 1000
         lastTiming = timing
-        lastSample = recordsSamples ? sample(sampleCandidates, usedContext: useContext, emissions: emissions) : nil
+        lastSample = recordsSamples
+            ? sample(sampleCandidates, usedContext: useContext, emissions: emissions, letters: sampleEmissions) : nil
 
         var seen = Set<String>()
         return Array(candidates.map(\.spelling).filter { seen.insert($0).inserted }.prefix(Self.resultLimit))
-    }
-
-    /// Learned-word boosts and demotion penalties.
-    private func applyPersonalAdjustments(to candidates: inout [CTCBeamSearch.Candidate]) {
-        for index in candidates.indices {
-            let uses = boostUses(of: candidates[index].spelling)
-            if uses > 0 {
-                candidates[index].score += Self.learnedBoost * log1p(Double(uses))
-            }
-            if let penalty = demotionPenalties[candidates[index].spelling] {
-                candidates[index].score -= penalty
-            }
-        }
-    }
-
-    /// Uses that boost a candidate: its learned count (while learning is in use), and at
-    /// least the new-word threshold for a personal-dictionary word.
-    func boostUses(of spelling: String) -> Int {
-        let learned = learnedWords?.count(of: spelling) ?? 0
-        return personalWords.contains(spelling) ? max(learned, LearnedWords.newWordThreshold) : learned
     }
 
     /// Replaces the personal dictionary's words and rebuilds its lexicon (a few thousand
@@ -262,28 +259,26 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
                 letterClass[Int(scalar.value - 97)] = index
             }
         }
+        var letterCentres = [SIMD2<Double>?](repeating: nil, count: LexiconFormat.alphabetSize)
+        for (letter, cls) in letterClass.enumerated() {
+            if let cls {
+                letterCentres[letter] = SIMD2(Double(keyCentres[cls * 2]), Double(keyCentres[cls * 2 + 1]))
+            }
+        }
+        let inputs = KeyInputs(centres: keyCentres, mask: mask, letterClass: letterClass, letterCentres: letterCentres)
         let afterPreprocess = ProcessInfo.processInfo.systemUptime
 
-        let outputs: [Value]
-        do {
-            outputs = try module.forward(
-                Tensor<Float>(features, shape: [1, 2, Self.pointCount]),
-                Tensor<Float>(keyCentres, shape: [1, Self.maxKeys, 2]),
-                Tensor<Bool>(mask, shape: [1, Self.maxKeys])
-            )
-        } catch {
-            return nil
+        let output = encoderLock.withLock {
+            keyInputs = inputs
+            let input = calibration?.apply(to: features, keyCentres: letterCentres) ?? features
+            return runEncoder(input, inputs)
         }
         timing.preprocess = (afterPreprocess - start) * 1000
         timing.inference = (ProcessInfo.processInfo.systemUptime - afterPreprocess) * 1000
-
-        guard let emissions: Tensor<Float> = outputs.first?.tensor(), emissions.shape.count == 3 else {
-            return nil
-        }
-        let classes = emissions.shape[2]
+        guard let output else { return nil }
         return Emissions(
-            logProbs: emissions.scalars(), steps: emissions.shape[1], classes: classes,
-            letterClass: letterClass, blankClass: classes - 1, features: features
+            logProbs: output.logProbs, steps: output.steps, classes: output.classes,
+            letterClass: letterClass, blankClass: output.classes - 1, features: features
         )
     }
 

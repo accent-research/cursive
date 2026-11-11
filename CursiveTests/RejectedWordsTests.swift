@@ -71,7 +71,7 @@ struct RejectedWordsTests {
         #expect(LearnedWords(directory: directory).rejections.isEmpty)
     }
 
-    @Test func wordsTheUserChoseAreNeverRejected() {
+    @Test func addedWordsAreNeverRejectedButPersonalOnesAre() {
         let (store, directory) = makeStore()
         defer { try? FileManager.default.removeItem(at: directory) }
         store.addDeliberately("vuxor")
@@ -79,7 +79,7 @@ struct RejectedWordsTests {
         store.reject("vuxor")
         store.reject("quokka")
         store.reject("two words")
-        #expect(store.rejections.isEmpty)
+        #expect(Array(store.rejections.keys) == ["quokka"])
     }
 
     @Test func storeKeepsAtMostTheLimitDroppingTheWeakest() {

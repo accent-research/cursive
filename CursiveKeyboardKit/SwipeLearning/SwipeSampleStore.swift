@@ -22,6 +22,11 @@ public nonisolated struct SwipeSampleStore: @unchecked Sendable {
         folder.appending(path: "tuning.json")
     }
 
+    /// Steps 2–3: touch calibration and the output adapter (`SwipePersonalizer.Outcome`).
+    public var adaptationURL: URL {
+        folder.appending(path: "adaptation.json")
+    }
+
     private let defaults: UserDefaults
     /// The old swipe log (removed 2026-11-11); deleted on first use of this store.
     private let legacyLogFolder: URL
@@ -83,7 +88,12 @@ public nonisolated struct SwipeSampleStore: @unchecked Sendable {
     /// Every sample, oldest first. Lines that don't parse are skipped.
     public func samples() -> [SwipeSample] {
         guard let data = try? Data(contentsOf: samplesURL) else { return [] }
-        return data.split(separator: 0x0A).compactMap { try? Self.decoder.decode(SwipeSample.self, from: $0) }
+        return Self.decodeLines(data)
+    }
+
+    /// Samples from JSON Lines data; lines that don't parse are skipped.
+    public static func decodeLines(_ data: Data) -> [SwipeSample] {
+        data.split(separator: 0x0A).compactMap { try? decoder.decode(SwipeSample.self, from: $0) }
     }
 
     /// Samples stored (counts lines without parsing them).
@@ -103,7 +113,18 @@ public nonisolated struct SwipeSampleStore: @unchecked Sendable {
         try? write(data, to: tuningURL)
     }
 
-    /// Deletes the samples and the tuning.
+    public func adaptation() -> SwipePersonalizer.Outcome? {
+        guard let data = try? Data(contentsOf: adaptationURL) else { return nil }
+        return try? Self.decoder.decode(SwipePersonalizer.Outcome.self, from: data)
+    }
+
+    public func saveAdaptation(_ outcome: SwipePersonalizer.Outcome) {
+        guard let data = try? Self.encoder.encode(outcome) else { return }
+        try? createFolder()
+        try? write(data, to: adaptationURL)
+    }
+
+    /// Deletes the samples, the tuning and the adaptation.
     public func deleteAll() {
         try? FileManager.default.removeItem(at: folder)
     }

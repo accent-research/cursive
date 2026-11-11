@@ -14,6 +14,8 @@ extension KeyboardViewController {
         case decoder
         /// The swipe tuning's weights and test results (`SwipeTuner`).
         case tuning
+        /// Touch calibration and the output adapter (`SwipePersonalizer`).
+        case adaptation
     }
 
     static var readoutPage = ReadoutPage.decoder
@@ -81,7 +83,7 @@ extension KeyboardViewController {
     func showFieldReadout() {
         guard !spikeLabel.isHidden else { return }
         guard Self.readoutPage == .decoder else {
-            showTuningReadout()
+            showLearningReadout()
             return
         }
         let proxy = textDocumentProxy
@@ -109,7 +111,7 @@ extension KeyboardViewController {
 
     func updateSpikeLabel(word: String?) {
         guard Self.readoutPage == .decoder else {
-            showTuningReadout()
+            showLearningReadout()
             return
         }
         guard let timing = futoDecoder?.lastTiming else { return }
@@ -121,12 +123,55 @@ extension KeyboardViewController {
     }
 
     @objc private func switchReadoutPage() {
-        Self.readoutPage = Self.readoutPage == .decoder ? .tuning : .decoder
+        Self.readoutPage = switch Self.readoutPage {
+        case .decoder: .tuning
+        case .tuning: .adaptation
+        case .adaptation: .decoder
+        }
+        showFieldReadout()
+    }
+
+    private func showLearningReadout() {
         if Self.readoutPage == .tuning {
             showTuningReadout()
         } else {
-            showFieldReadout()
+            showAdaptationReadout()
         }
+    }
+
+    /// Two lines: touch calibration (largest and mean offset in keys, → right ↓ down), then
+    /// the adapter; each with held-out swipes right and whether it's in use.
+    func showAdaptationReadout() {
+        guard !spikeLabel.isHidden else { return }
+        guard let outcome = Self.swipeAdaptation else {
+            spikeLabel.text = "adapt: none yet · \(Self.swipeSampleCount ?? 0) kept "
+                + "(needs \(SwipePersonalizer.minimumSamples))"
+            return
+        }
+        let calibrationInUse = futoDecoder?.touchCalibration != nil
+        let adapterInUse = futoDecoder?.outputAdapter != nil
+        func state(_ kept: Bool, _ inUse: Bool) -> String {
+            kept ? (inUse ? "in use" : "not applied") : "not kept"
+        }
+        let change = outcome.adapter?.largestChange.map { change in
+            let letters = Array("abcdefghijklmnopqrstuvwxyz_")
+            return String(
+                format: " · biggest %@→%@ %+.2f",
+                String(letters[change.input]),
+                String(letters[change.output]),
+                change.delta
+            )
+        } ?? ""
+        spikeLabel.text = String(
+            format: "touch: max %.2f keys, mean →%.2f ↓%.2f · test %d/%d (plain %d) · %@\n"
+                + "adapter: change %.2f%@ · test %d/%d (%d) · %@ · trained on %d",
+            outcome.calibrationLargestOffset, outcome.calibrationMeanOffset[0], outcome.calibrationMeanOffset[1],
+            outcome.heldOutCorrectCalibrated, outcome.heldOutCount, outcome.heldOutCorrectPlain,
+            state(outcome.calibration != nil, calibrationInUse),
+            outcome.adapterChange, change, outcome.heldOutCorrectAdapted, outcome.heldOutCount,
+            max(outcome.heldOutCorrectPlain, outcome.heldOutCorrectCalibrated),
+            state(outcome.adapter != nil, adapterInUse), outcome.trainingCount
+        )
     }
 
     /// Two lines, mid-sentence then sentence starts: each weight as FUTO's value → the tuned

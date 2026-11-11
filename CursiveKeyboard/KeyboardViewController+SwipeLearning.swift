@@ -30,6 +30,17 @@ extension KeyboardViewController {
         SwipeSample.position(before: text)
     }
 
+    /// Swipe-learning state shared by every controller in the process (like the decoder).
+    static var swipeLearningLoaded = false
+    static var swipeSampleCount: Int?
+    static var swipeTuning: SwipeTuner.Result?
+    /// Steps 2–3: touch calibration and the output adapter.
+    static var swipeAdaptation: SwipePersonalizer.Outcome?
+    static var swipesSinceTuning = 0
+    static var isTuningSwipes = false
+    /// Bumped when the swipe data is deleted, so a tuning that was running is dropped.
+    static var swipeDataGeneration = 0
+
     /// Confirmed swipes between retunings.
     static let swipesPerRetune = 25
 
@@ -49,6 +60,7 @@ extension KeyboardViewController {
         let tuning = swipeSamples.tuning()
         Self.swipeSampleCount = count
         Self.swipeTuning = tuning
+        Self.swipeAdaptation = swipeSamples.adaptation()
         Self.swipesSinceTuning = tuning.map { $0.sampleCount == count ? 0 : Self.swipesPerRetune } ?? count
     }
 
@@ -62,6 +74,14 @@ extension KeyboardViewController {
         let weights = active ? Self.swipeTuning : nil
         if futoDecoder.personalWeights != weights {
             futoDecoder.personalWeights = weights
+        }
+        let calibration = active ? Self.swipeAdaptation?.calibration : nil
+        if futoDecoder.touchCalibration != calibration {
+            futoDecoder.touchCalibration = calibration
+        }
+        let adapter = active ? Self.swipeAdaptation?.adapter : nil
+        if futoDecoder.outputAdapter != adapter {
+            futoDecoder.outputAdapter = adapter
         }
         if !active {
             latestSwipeSample = nil
@@ -207,14 +227,28 @@ extension KeyboardViewController {
         Self.isTuningSwipes = true
         let store = swipeSamples
         let generation = Self.swipeDataGeneration
+        let decoder = futoDecoder
+        let centres = decoder?.letterCentres
         Task.detached(priority: .utility) {
-            let result = SwipeTuner.tune(store.samples())
+            let samples = store.samples()
+            let result = SwipeTuner.tune(samples)
+            // Steps 2–3 re-run the encoder (about a second for a few hundred swipes); it shares
+            // the decoder's lock, so a swipe meanwhile waits for one encoder run at most.
+            let adaptation = decoder.flatMap { decoder in
+                centres.flatMap { centres in
+                    SwipePersonalizer.run(samples, tuning: result, keyCentres: centres, encode: decoder.reencode)
+                }
+            }
             await MainActor.run { [weak self] in
                 Self.isTuningSwipes = false
                 // Deleted meanwhile: drop the result.
                 guard Self.swipeDataGeneration == generation else { return }
                 store.saveTuning(result)
                 Self.swipeTuning = result
+                if let adaptation {
+                    store.saveAdaptation(adaptation)
+                    Self.swipeAdaptation = adaptation
+                }
                 Self.swipesSinceTuning = 0
                 self?.updatePersonalization()
                 self?.showFieldReadout()
@@ -228,6 +262,7 @@ extension KeyboardViewController {
         Self.swipeDataGeneration += 1
         Self.swipeSampleCount = 0
         Self.swipeTuning = nil
+        Self.swipeAdaptation = nil
         Self.swipesSinceTuning = 0
         latestSwipeSample = nil
         swipeSampleAwaitingConfirmation = nil
@@ -244,6 +279,11 @@ extension KeyboardViewController {
         if isPrivateModeOn {
             return "Paused in private mode: the standard ranking is used and nothing is kept."
         }
+        return [rankingSummary(count: count), adaptationSummary(count: count)].joined(separator: " ")
+    }
+
+    /// Step 1, in a sentence or two.
+    private func rankingSummary(count: Int) -> String {
         guard let tuning = Self.swipeTuning, tuning.encoderOnly != nil || tuning.withContext != nil else {
             let kinds = Self.swipeTuning.flatMap { tuning in
                 tuning.withContextCount.map { "\($0) mid-sentence, \(tuning.encoderOnlyCount ?? 0) at sentence starts" }
@@ -263,5 +303,25 @@ extension KeyboardViewController {
         return [
             describe(tuning.withContext, "Mid-sentence"), describe(tuning.encoderOnly, "Sentence starts"),
         ].compactMap(\.self).joined(separator: " ")
+    }
+
+    /// Steps 2–3, in a sentence.
+    private func adaptationSummary(count: Int) -> String {
+        guard let outcome = Self.swipeAdaptation else {
+            return count >= SwipePersonalizer.minimumSamples
+                ? "Touch calibration and letter corrections are checked at the next tuning."
+                : "Touch calibration and letter corrections start at \(SwipePersonalizer.minimumSamples) kept swipes."
+        }
+        let parts = [
+            outcome.calibration == nil ? nil : "touch calibration",
+            outcome.adapter == nil ? nil : "letter corrections",
+        ].compactMap(\.self)
+        let best = outcome.adapter != nil ? outcome.heldOutCorrectAdapted
+            : outcome.calibration != nil ? outcome.heldOutCorrectCalibrated : outcome.heldOutCorrectPlain
+        let tested = "\(best) of \(outcome.heldOutCount) test swipes right, \(outcome.heldOutCorrectPlain) without"
+        return parts.isEmpty
+            ? "Touch calibration and letter corrections didn't help yet (\(outcome.heldOutCorrectPlain) of "
+            + "\(outcome.heldOutCount) test swipes right without them)."
+            : "Using " + parts.joined(separator: " and ") + ": \(tested)."
     }
 }
