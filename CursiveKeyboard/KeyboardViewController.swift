@@ -32,11 +32,20 @@ final class KeyboardViewController: UIInputViewController {
     private var settingsDocument: UUID?
     private var settingsStamp: Date?
     /// The personal dictionary file's date when it was last read (`.some(nil)`: no file).
-    var personalDictionaryStamp: Date??
+    /// Process-wide, like the decoder that holds it, so a new controller doesn't rebuild it.
+    var personalDictionaryStamp: Date?? {
+        get { Self.sharedPersonalDictionaryStamp }
+        set { Self.sharedPersonalDictionaryStamp = newValue }
+    }
+
+    static var sharedPersonalDictionaryStamp: Date??
     let settingsButton = UIButton(type: .system)
     let swipeLog = SwipeLog()
     /// What the keyboard has learned (keyboard container only; see `docs/privacy.md`).
-    let learnedWords = LearnedWords()
+    /// Shared by every keyboard controller in the process (see `sharedDecoder`), so a new
+    /// controller sees what the last one learned before it saved.
+    let learnedWords = KeyboardViewController.sharedLearnedWords
+    static let sharedLearnedWords = LearnedWords()
     /// Private mode switched on in the panel, until turned off (keyboard-only, not persisted).
     /// Sensitive fields turn it on automatically too: see `isPrivateModeOn`.
     var isPrivateMode = false
