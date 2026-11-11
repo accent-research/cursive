@@ -172,7 +172,9 @@ struct PersonalDictionaryView: View {
             + "\(PersonalDictionary.capacity.formatted())). They're always swipeable, even in private mode, "
             + "and the keyboard never corrects them. Changes reach the keyboard right away. Export saves a "
             + "plain list, one word per line; import reads plain lists, frequency lists, Android (AOSP, "
-            + "HeliBoard), Hunspell .dic and Gboard files. Swipe left to delete a word, tap to edit it."
+            + "HeliBoard), Hunspell .dic and Gboard files. Swipe left to delete a word, tap to edit it.\n\n"
+            + "Words the keyboard picks up from your typing are kept separately, inside the keyboard: see "
+            + "them in its settings (the sliders button above the keys) → Learned words."
     }
 
     /// Reads and parses the file off the main thread, then asks before adding.
