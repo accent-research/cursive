@@ -51,5 +51,8 @@ custom_rules:
     name: "No web URL literals"
     regex: '(https?|wss?|ftp)://'
     match_kinds: [string]
-    message: "Cursive has no networking code: no web URLs in code (see CLAUDE.md)."
+    # The one exception (user decision 2026-11-11): pages the user opens in Safari from the
+    # app's word-list screen. Nothing else may hold a web address; see CLAUDE.md.
+    excluded: 'Cursive/ExternalLinks\.swift$'
+    message: "Cursive has no networking code: no web URLs in code (see CLAUDE.md). Links the user opens in Safari go in Cursive/ExternalLinks.swift only."
     severity: error

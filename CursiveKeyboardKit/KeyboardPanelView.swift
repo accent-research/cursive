@@ -21,7 +21,9 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     private var sections: [Section] {
         switch page {
         case .main: [.learning, .wordsLink, .swipeLog]
-        case .words: [.words, .notYetSwipeable, .demoted, .typeAdded, .deleteAll]
+        // Shortest lists first (user, 2026-11-11), so the long swipeable list doesn't push
+        // the others off screen; actions stay at the bottom.
+        case .words: [.demoted, .notYetSwipeable, .words, .typeAdded, .deleteAll]
         }
     }
 

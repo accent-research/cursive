@@ -56,7 +56,7 @@ Nothing is logged or learned, and learned words aren't used, when the app you're
 
 ## The Cursive app
 
-The app is where you change settings and try the keyboard. It contains no networking code: the project's build fails if networking APIs or web addresses appear in the source. iOS still shows a **Cellular Data** switch for every installed app; it's iOS's own control, not something Cursive uses or asked for. The "Try it" text box keeps nothing once you leave the app.
+The app is where you change settings and try the keyboard. It contains no networking code: the project's build fails if networking APIs appear in the source, or web addresses anywhere except one list of links. Those links, on the **Where to find word lists** screen, open public word-list pages in Safari when you tap them; Cursive never loads them itself. Like any website, a page you open sees your visit; Cursive isn't involved. iOS still shows a **Cellular Data** switch for every installed app; it's iOS's own control, not something Cursive uses or asked for. The "Try it" text box keeps nothing once you leave the app.
 
 ## Dictionaries and models
 
