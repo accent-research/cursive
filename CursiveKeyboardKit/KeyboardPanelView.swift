@@ -200,6 +200,9 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
 
     public func tableView(_: UITableView, titleForFooterInSection section: Int) -> String? {
         switch self.section(section) {
+        case .learning where state.privateModeIsAutomatic:
+            "On by itself in this field (passwords, email, numbers and the like): nothing is learned or "
+                + "logged and learned words aren't used. Your personal dictionary still works."
         case .learning:
             state.learningEnabled
                 ? "Private mode pauses learning and stops using learned words until you turn it off (your personal "
@@ -281,7 +284,8 @@ private extension KeyboardPanelView {
         switch section(indexPath.section) {
         case .learning:
             configureSwitch(
-                cell, title: "Private mode", isOn: state.privateMode, enabled: state.learningEnabled
+                cell, title: "Private mode", isOn: state.privateMode,
+                enabled: state.learningEnabled && !state.privateModeIsAutomatic
             ) { [weak self] isOn in self?.onAction?(.setPrivateMode(isOn)) }
                 .accessibilityIdentifier = "privateModeSwitch"
         case .wordsLink:

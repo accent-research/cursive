@@ -31,7 +31,7 @@ To rank swipe candidates ("its" or "it's"?) and to suggest the next word, the ke
 | **Swipe log** (developer and testing aid) | Inside the keyboard only | **Off by default.** Only while **Log my swipes** is on in the keyboard's settings | Each swipe's shape and timing, the date, and the words the keyboard offered for it, which includes the word you swiped | **No** (excluded from backups) | **Clear swipe log** in the keyboard's settings, or delete the app |
 | **Decoder readout switch** (debugging) | Inside the keyboard only | When you long-press the keyboard's settings button | On/off only | Yes | Long-press again, or delete the app |
 
-The keyboard's settings open from the sliders button at the right of the bar above the keys. The button turns into a crossed-out eye in private mode and turns amber while the swipe log is recording.
+The keyboard's settings open from the sliders button at the right of the bar above the keys. The button turns into a crossed-out eye in private mode, whether you turned it on or it turned on by itself in a sensitive field, and turns amber while the swipe log is recording.
 
 ### Learning
 
@@ -43,7 +43,7 @@ The keyboard's settings open from the sliders button at the right of the bar abo
 - **Off switch:** **Learn from my typing** in the app turns learning off and stops the keyboard using what it learned (kept until you delete it). **Private mode** in the keyboard's settings does the same until you turn it off, and the same happens automatically in sensitive fields.
 - **No export:** learned data never leaves the keyboard as a file; a file of your typing habits is too easy to leak. To carry it to a new phone, **Include in device backups** (off by default) lets your encrypted iPhone backup bring it along.
 
-The swipe log and learned words are never written in sensitive fields (see below). The swipe log stops growing at 5 MB; both are stored with iOS file protection.
+The swipe log and learned words are never written in private mode or sensitive fields (see below). The swipe log stops growing at 5 MB; both are stored with iOS file protection.
 
 ### Personal dictionary
 

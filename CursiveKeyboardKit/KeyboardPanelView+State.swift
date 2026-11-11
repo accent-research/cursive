@@ -4,6 +4,8 @@ import Foundation
 public extension KeyboardPanelView {
     struct State: Equatable {
         public var privateMode: Bool
+        /// On because the field is sensitive (the switch can't turn it off there).
+        public var privateModeIsAutomatic = false
         /// Learning switched on in the Cursive app.
         public var learningEnabled: Bool
         /// Words that affect swiping.
@@ -21,11 +23,13 @@ public extension KeyboardPanelView {
         }
 
         public init(
-            privateMode: Bool, learningEnabled: Bool, learnedWords: [LearnedWord],
+            privateMode: Bool, privateModeIsAutomatic: Bool = false, learningEnabled: Bool,
+            learnedWords: [LearnedWord],
             notYetSwipeable: [LearnedWord] = [], swipeLogEnabled: Bool, swipeLogEntries: Int,
             addedNotInPersonalDictionary: [String] = []
         ) {
             self.addedNotInPersonalDictionary = addedNotInPersonalDictionary
+            self.privateModeIsAutomatic = privateModeIsAutomatic
             self.privateMode = privateMode
             self.learningEnabled = learningEnabled
             self.learnedWords = learnedWords

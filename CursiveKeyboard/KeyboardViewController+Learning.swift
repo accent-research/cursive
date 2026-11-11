@@ -4,10 +4,16 @@ import UIKit
 /// Learning and the keyboard's settings panel (split from `KeyboardViewController.swift`).
 /// What's learned and where it's kept is described in `docs/privacy.md`.
 extension KeyboardViewController {
-    /// Learning and personalisation apply: on in the app, not in private mode, and not in a
-    /// sensitive field.
+    /// Private mode is on: switched on in the panel, or automatically in a sensitive field.
+    /// Both behave the same (no learning, no learned words, no autocorrect, no swipe log) and
+    /// show the same way (crossed-out eye, switch on).
+    var isPrivateModeOn: Bool {
+        isPrivateMode || isSensitiveField
+    }
+
+    /// Learning and personalisation apply: on in the app and private mode off.
     var isLearningActive: Bool {
-        keyboardView.settings.learningEnabled && !isPrivateMode && !isSensitiveField
+        keyboardView.settings.learningEnabled && !isPrivateModeOn
     }
 
     private static let handledWipeKey = "handledLearnedDataWipe"
@@ -143,7 +149,8 @@ extension KeyboardViewController {
     private func refreshPanel() {
         let words = learnedWords.wordsByStatus(lexicon: futoDecoder?.lexicon)
         panel.show(KeyboardPanelView.State(
-            privateMode: isPrivateMode,
+            privateMode: isPrivateModeOn,
+            privateModeIsAutomatic: isSensitiveField,
             learningEnabled: keyboardView.settings.learningEnabled,
             learnedWords: words.learned.map {
                 KeyboardPanelView.LearnedWord(word: $0.word, count: $0.count, added: learnedWords.added.contains($0.word))

@@ -18,7 +18,7 @@ extension KeyboardViewController {
 
     /// On in the app, the field allows it, and nothing private is going on.
     var isAutocorrectActive: Bool {
-        keyboardView.settings.autocorrectEnabled && !isPrivateMode && !isSensitiveField
+        keyboardView.settings.autocorrectEnabled && !isPrivateModeOn
             && textDocumentProxy.autocorrectionType != .no
     }
 

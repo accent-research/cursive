@@ -35,7 +35,8 @@ final class KeyboardViewController: UIInputViewController {
     let swipeLog = SwipeLog()
     /// What the keyboard has learned (keyboard container only; see `docs/privacy.md`).
     let learnedWords = LearnedWords()
-    /// Pauses learning and personalisation until turned off (keyboard-only, not persisted).
+    /// Private mode switched on in the panel, until turned off (keyboard-only, not persisted).
+    /// Sensitive fields turn it on automatically too: see `isPrivateModeOn`.
     var isPrivateMode = false
     var recordsSinceSave = 0
     /// The last finished word, learned only once the next word is finished with it still in
@@ -216,11 +217,11 @@ final class KeyboardViewController: UIInputViewController {
     /// The button's icon also shows private mode (eye crossed out) and swipe logging (red dot).
     func updateSettingsButton() {
         let config = UIImage.SymbolConfiguration(pointSize: 16, weight: .regular)
-        let name = isPrivateMode ? "eye.slash" : "slider.horizontal.3"
+        let name = isPrivateModeOn ? "eye.slash" : "slider.horizontal.3"
         settingsButton.setImage(UIImage(systemName: name, withConfiguration: config), for: .normal)
         settingsButton.tintColor = swipeLog.isEnabled ? theme.swipeTrail : theme.barText
         settingsButton.accessibilityValue = [
-            isPrivateMode ? "Private mode on" : nil, swipeLog.isEnabled ? "Logging swipes" : nil,
+            isPrivateModeOn ? "Private mode on" : nil, swipeLog.isEnabled ? "Logging swipes" : nil,
         ].compactMap(\.self).joined(separator: ", ")
     }
 
@@ -382,7 +383,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         wordDeleteContext = nil
         isConfirmingForget = false
         lastCorrection = nil
-        if swipeLog.isEnabled, !isSensitiveField {
+        if swipeLog.isEnabled, !isPrivateModeOn {
             swipeLog.append(SwipeLog.Entry(date: Date(), path: path, candidates: candidates))
         }
         updateSpikeLabel(word: candidates.first)
