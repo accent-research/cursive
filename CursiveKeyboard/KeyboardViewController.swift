@@ -46,6 +46,9 @@ final class KeyboardViewController: UIInputViewController {
     var pendingWord: (word: String, capitalizedByShift: Bool)?
     /// The last automatic correction (see `KeyboardViewController+Autocorrect.swift`).
     var lastCorrection: LastCorrection?
+    /// The text before the cursor right after the keyboard added a trailing space itself
+    /// (see `KeyboardViewController+Spacing.swift`).
+    var automaticSpaceContext: String?
     /// Words (lowercased) whose correction the user undid. Memory only, cleared when the
     /// keyboard closes: they aren't corrected again, and are learned as words, not typos.
     var keptOriginals: Set<String> = []
@@ -307,22 +310,6 @@ final class KeyboardViewController: UIInputViewController {
             keyboardView.shiftState = .off
         }
     }
-
-    private func insertSpace() {
-        let proxy = textDocumentProxy
-        // Double-space inserts a period, like the system keyboard.
-        if let before = proxy.documentContextBeforeInput, before.hasSuffix(" "),
-           before.count >= 2
-        {
-            let previous = before[before.index(before.endIndex, offsetBy: -2)]
-            if previous.isLetter || previous.isNumber {
-                proxy.deleteBackward()
-                proxy.insertText(". ")
-                return
-            }
-        }
-        proxy.insertText(" ")
-    }
 }
 
 extension KeyboardViewController: KeyboardViewDelegate {
@@ -335,12 +322,16 @@ extension KeyboardViewController: KeyboardViewDelegate {
         let (undid, newCorrection) = handleCorrection(for: action)
         guard !undid else { return }
         // A backspace tap right after a swipe deletes the whole swiped word (before it's
-        // learned, so a wrong swipe isn't learned either).
+        // learned, so a wrong swipe isn't learned either); a letter starts a new word.
+        let followsSwipe = !isRecalled
+            && suggestions?.isStillCurrent(textBeforeCursor: textDocumentProxy.documentContextBeforeInput ?? "") == true
         var backspaceCount = 1
-        if case .backspace = action, !isRecalled, let swiped = suggestions?.current,
-           suggestions?.isStillCurrent(textBeforeCursor: textDocumentProxy.documentContextBeforeInput ?? "") == true
-        {
+        if case .backspace = action, followsSwipe, let swiped = suggestions?.current {
             backspaceCount = swiped.count
+        }
+        let afterAutomaticSpace = isAfterAutomaticSpace
+        if !action.keepsTextUnchanged {
+            automaticSpaceContext = nil
         }
         switch action {
         case let .character(char):
@@ -359,14 +350,9 @@ extension KeyboardViewController: KeyboardViewDelegate {
         let proxy = textDocumentProxy
         switch action {
         case let .character(char):
-            let shifted = view.currentLayer == .letters && view.shiftState != .off
-            proxy.insertText(shifted ? char.uppercased() : char)
-            if view.shiftState == .once {
-                view.shiftState = .off
-            }
-            if view.currentLayer != .letters, char == "'" {
-                view.setLayer(.letters)
-            }
+            insertTappedCharacter(
+                char, in: view, followsSwipe: followsSwipe, afterAutomaticSpace: afterAutomaticSpace
+            )
         case .shift:
             handleShiftTap()
             return

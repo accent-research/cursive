@@ -167,6 +167,7 @@ extension KeyboardViewController {
         if rest.isEmpty {
             learnFinishedWord()
             proxy.insertText(" ")
+            noteAutomaticSpace()
         }
         typedWord = nil
         typedWordTail = 0
@@ -266,6 +267,7 @@ extension KeyboardViewController {
             proxy.insertText(" ")
         }
         proxy.insertText(word + " ")
+        noteAutomaticSpace()
         learnPickedSuggestion(word, casing: .asIs)
         updateAutoShift()
         updatePredictions()
@@ -365,7 +367,7 @@ extension KeyboardViewController {
     func showFieldReadout() {
         guard !spikeLabel.isHidden else { return }
         let proxy = textDocumentProxy
-        let keyboard: String = switch proxy.keyboardType ?? .default {
+        let keyboard = switch proxy.keyboardType ?? .default {
         case .default: "default"
         case .URL: "url"
         case .webSearch: "websearch"
@@ -373,7 +375,7 @@ extension KeyboardViewController {
         case .twitter: "twitter"
         default: "\(proxy.keyboardType?.rawValue ?? -1)"
         }
-        let autocorrect: String = switch proxy.autocorrectionType ?? .default {
+        let autocorrect = switch proxy.autocorrectionType ?? .default {
         case .no: "no"
         case .yes: "yes"
         default: "default"

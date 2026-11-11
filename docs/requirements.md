@@ -52,7 +52,7 @@
 ## Swipe
 - One finger that lands on a letter (letters layer, keyboard otherwise untouched) is a swipe once it has moved more than one key width from where it landed and is over another key. Shorter slides stay taps (the key you lift on types), so tapping is unchanged.
 - While swiping, an amber trail (`#FFB333`, the icon's amber) follows the finger and fades over about 0.35 s.
-- Swiped words are inserted with an automatic space before them when the previous character is a letter or digit, and follow shift / caps lock.
+- Swiped words are inserted with an automatic space before them when the previous character is a letter or digit, and follow shift / caps lock. A letter or digit tapped right after a swiped word also starts a new word with a space (2026-11-11). Punctuation (`. , ! ? ; :`) tapped right after a space the keyboard added itself (picking a suggestion or prediction) goes before that space: "the " + "." → "the. ".
 - Words come from the lexicon (apostrophes, accents and hyphens never need swiping: "dont" gives "don't"), ranked by how well the path fits, word frequency and the sentence so far (FUTO's context model).
 - **Suggestions bar (2026-11-10, revised after device tests):** one bar above the keys, three slots.
   - *After a swipe:* best alternative · the inserted word (bold) · next alternative, cased like the inserted word; tapping an alternative replaces the word. This is also how apostrophe variants are picked, rather than a gesture. If the swipe had no alternatives, the bar shows next-word predictions instead. A backspace tap right after a swipe deletes the whole swiped word (and it isn't learned).
