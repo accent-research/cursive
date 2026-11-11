@@ -3,7 +3,7 @@ import Foundation
 /// Suggestions for the word being typed with taps: likely completions of what's typed so far,
 /// and likely corrections of it (one edit, or two slips onto neighbouring keys, as in
 /// `LearnedWords.isNearMiss`). Ranked by dictionary frequency (0–255 log scale) less a
-/// penalty per correction. Nothing is changed automatically; the user taps a suggestion.
+/// penalty per correction. `Autocorrection` decides when the best one replaces a finished word.
 public nonisolated enum TypingSuggestions {
     /// Penalties on the 0–255 frequency scale (about 10 points per doubling of frequency).
     static let punctuationPenalty = 0 // "dont" → "don't": same letters
@@ -29,20 +29,34 @@ public nonisolated enum TypingSuggestions {
             for (spelling, frequency) in completions(of: key, in: lexicon, limit: limit + 2) {
                 offer(spelling, frequency)
             }
-            guard key.count <= maxCorrectedLength else { continue }
-            let extra = isKnown ? knownWordPenalty : 0
-            for (candidate, penalty) in corrections(of: key) {
-                guard let node = lexicon.node(forKey: candidate) else { continue }
-                for entry in lexicon.entries(of: node) where entry.spelling == entry.spelling.lowercased()
-                    || typed.first?.isUppercase == true
-                {
-                    offer(entry.spelling, Int(entry.frequency) - penalty - extra)
-                }
+        }
+        let extra = isKnown ? knownWordPenalty : 0
+        let allowsCapitalised = typed.first?.isUppercase == true
+        for (spelling, score) in correctionScores(for: key, lexicons: lexicons) {
+            if allowsCapitalised || spelling == spelling.lowercased() {
+                offer(spelling, score - extra)
             }
         }
         let ranked = scores.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }.map(\.key)
         var seen: Set<String> = [typed]
         return ranked.map { cased($0, like: typed) }.filter { seen.insert($0).inserted }.prefix(limit).map { $0 }
+    }
+
+    /// Dictionary spellings one correction from `key` (see `corrections(of:)`), each scored
+    /// by its frequency less the correction's penalty (best score per spelling, over all
+    /// `lexicons`). Includes spellings with `key`'s own letters, e.g. "don't" for "dont".
+    static func correctionScores(for key: [UInt8], lexicons: [Lexicon]) -> [String: Int] {
+        guard key.count <= maxCorrectedLength else { return [:] }
+        var scores: [String: Int] = [:]
+        for lexicon in lexicons {
+            for (candidate, penalty) in corrections(of: key) {
+                guard let node = lexicon.node(forKey: candidate) else { continue }
+                for entry in lexicon.entries(of: node) {
+                    scores[entry.spelling] = max(scores[entry.spelling] ?? .min, Int(entry.frequency) - penalty)
+                }
+            }
+        }
+        return scores
     }
 
     /// The most frequent words starting with `key`, longer than it (best-first search, using

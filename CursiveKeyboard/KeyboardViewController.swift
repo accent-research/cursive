@@ -39,6 +39,11 @@ final class KeyboardViewController: UIInputViewController {
     /// The last finished word, learned only once the next word is finished with it still in
     /// place (so a typo the user goes back and fixes isn't learned).
     var pendingWord: (word: String, capitalizedByShift: Bool)?
+    /// The last automatic correction (see `KeyboardViewController+Autocorrect.swift`).
+    var lastCorrection: LastCorrection?
+    /// Words (lowercased) whose correction the user undid. Memory only, cleared when the
+    /// keyboard closes: they aren't corrected again, and are learned as words, not typos.
+    var keptOriginals: Set<String> = []
     lazy var panel = KeyboardPanelView(theme: theme)
     /// The swipe decoder (see `FUTOSwipeDecoder`) and a debug readout of its cost, shown in
     /// place of the suggestions bar when turned on (long-press the settings button).
@@ -119,6 +124,8 @@ final class KeyboardViewController: UIInputViewController {
         commitPendingWord(ifLastWordIn: textDocumentProxy.documentContextBeforeInput ?? "")
         learnedWords.save()
         recentSwipes = []
+        keptOriginals = []
+        lastCorrection = nil
         clearSuggestions()
         recordsSinceSave = 0
     }
@@ -152,6 +159,9 @@ final class KeyboardViewController: UIInputViewController {
         let before = textDocumentProxy.documentContextBeforeInput ?? ""
         let after = textDocumentProxy.documentContextAfterInput ?? ""
         noteTextChangedForLearning(before: before)
+        if currentCorrection == nil {
+            lastCorrection = nil
+        }
         if let suggestions,
            !suggestions.isStillCurrent(textBeforeCursor: before + after.prefix(recalledAfterCount))
         {
@@ -298,6 +308,10 @@ extension KeyboardViewController: KeyboardViewDelegate {
         refreshSettingsIfChanged()
         wordDeleteContext = nil
         isConfirmingForget = false
+        // A backspace tap right after a correction undoes it; a space or punctuation may
+        // correct the tapped word before it.
+        let (undid, newCorrection) = handleCorrection(for: action)
+        guard !undid else { return }
         // A backspace tap right after a swipe deletes the whole swiped word (before it's
         // learned, so a wrong swipe isn't learned either).
         var backspaceCount = 1
@@ -351,6 +365,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         case .nextKeyboard:
             return
         }
+        lastCorrection = newCorrection
         updateAutoShift()
         // After a space this offers next words; after a letter it clears them.
         updatePredictions()
@@ -361,6 +376,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         refreshSettingsIfChanged()
         wordDeleteContext = nil
         isConfirmingForget = false
+        lastCorrection = nil
         if swipeLog.isEnabled, !isSensitiveField {
             swipeLog.append(SwipeLog.Entry(date: Date(), path: path, candidates: candidates))
         }

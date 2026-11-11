@@ -79,6 +79,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         public static let learnedDataInBackups = "learnedDataInBackups"
         public static let predictionsEnabled = "predictionsEnabled"
         public static let typingSuggestionsEnabled = "typingSuggestionsEnabled"
+        public static let autocorrectEnabled = "autocorrectEnabled"
     }
 
     /// When the app last asked the keyboard to delete its learned data (seconds since 1970).
@@ -119,6 +120,10 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
 
     /// Completions and corrections of the word being typed with taps, in the bar.
     public var typingSuggestionsEnabled = true
+
+    /// Replaces a tapped word the dictionary doesn't know with a clear correction when it's
+    /// finished (space or punctuation). The original is offered in the bar; backspace undoes.
+    public var autocorrectEnabled = true
 
     public var wordDeleteDelay: TimeInterval = KeyboardSettings.wordDeleteDelaySpec.defaultValue {
         didSet { wordDeleteDelay = Self.wordDeleteDelaySpec.normalize(wordDeleteDelay) }
@@ -187,6 +192,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         settings.learnedDataInBackups = flag(BoolKey.learnedDataInBackups, false)
         settings.predictionsEnabled = flag(BoolKey.predictionsEnabled, true)
         settings.typingSuggestionsEnabled = flag(BoolKey.typingSuggestionsEnabled, true)
+        settings.autocorrectEnabled = flag(BoolKey.autocorrectEnabled, true)
         settings.wordDeleteDelay = number(wordDeleteDelaySpec)
         settings.wordDeleteStartRate = number(wordDeleteStartRateSpec)
         settings.wordDeleteAcceleration = number(wordDeleteAccelerationSpec)
@@ -230,6 +236,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         store.set(learnedDataInBackups, forKey: BoolKey.learnedDataInBackups)
         store.set(predictionsEnabled, forKey: BoolKey.predictionsEnabled)
         store.set(typingSuggestionsEnabled, forKey: BoolKey.typingSuggestionsEnabled)
+        store.set(autocorrectEnabled, forKey: BoolKey.autocorrectEnabled)
         store.set(wordDeleteDelay, forKey: Self.wordDeleteDelaySpec.key)
         store.set(wordDeleteStartRate, forKey: Self.wordDeleteStartRateSpec.key)
         store.set(wordDeleteAcceleration, forKey: Self.wordDeleteAccelerationSpec.key)
@@ -278,7 +285,8 @@ public extension KeyboardSettings {
     static var storedKeys: [String] {
         allNumericSpecs.map(\.key) + [
             BoolKey.wordDeleteEnabled, BoolKey.learningEnabled, BoolKey.learnedDataInBackups,
-            BoolKey.predictionsEnabled, BoolKey.typingSuggestionsEnabled, learnedDataWipeRequestKey,
+            BoolKey.predictionsEnabled, BoolKey.typingSuggestionsEnabled, BoolKey.autocorrectEnabled,
+            learnedDataWipeRequestKey,
         ]
     }
 

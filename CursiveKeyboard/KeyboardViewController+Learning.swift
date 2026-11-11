@@ -86,7 +86,13 @@ extension KeyboardViewController {
             word, capitalizedByShift: capitalizedByShift, lexicon: futoDecoder?.lexicon
         )
         let before = learnedWords.count(of: spelling)
-        learnedWords.record(spelling, weight: weight, lexicon: futoDecoder?.lexicon)
+        // A word whose correction the user undid is a word they meant: learned at once,
+        // never put on trial as a typo.
+        if keptOriginals.contains(spelling.lowercased()) {
+            learnedWords.record(spelling, weight: max(weight, LearnedWords.newWordThreshold))
+        } else {
+            learnedWords.record(spelling, weight: weight, lexicon: futoDecoder?.lexicon)
+        }
         let after = learnedWords.count(of: spelling)
         // A new word just became swipeable.
         if before < LearnedWords.newWordThreshold, after >= LearnedWords.newWordThreshold {

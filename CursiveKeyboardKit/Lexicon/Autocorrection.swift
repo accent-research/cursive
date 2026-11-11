@@ -1,0 +1,83 @@
+import Foundation
+
+/// Whether a tapped word, just finished with a space or punctuation, should be replaced by a
+/// correction, and by which. Conservative on purpose: only words no dictionary knows, only
+/// lowercase words (or a capital from a sentence start, so names and acronyms are left
+/// alone), and only when one correction clearly beats the rest. The keyboard offers the
+/// original back and undoes the correction on a backspace tap (see `docs/requirements.md`).
+public nonisolated enum Autocorrection {
+    /// Shorter words have too many plausible corrections.
+    static let minimumLength = 3
+    /// The correction's score (dictionary frequency 0–255 less the edit's penalty; see
+    /// `TypingSuggestions`) must be at least this: rare words are never forced on the user.
+    static let minimumScore = 120
+    /// ...and beat the runner-up by this much (about three doublings of frequency).
+    static let minimumMargin = 30
+    /// Score points per nat of the context model's log-probability, when it has context.
+    static let contextWeight: Float = 4
+    /// How many of the best corrections the context model reranks.
+    static let rerankCount = 4
+
+    /// The replacement for `typed`, cased like it, or nil to leave it.
+    /// - Parameters:
+    ///   - lexicons: the dictionary and the learned-word lexicon.
+    ///   - isUserWord: words the user has typed and kept, or added (never corrected).
+    ///   - atSentenceStart: a leading capital came from the sentence start, not a name.
+    ///   - contextLogProbabilities: log P(word | sentence so far) for candidate words, or nil
+    ///     without usable context.
+    public static func correction(
+        for typed: String,
+        lexicons: [Lexicon],
+        isUserWord: (String) -> Bool = { _ in false },
+        atSentenceStart: Bool,
+        contextLogProbabilities: (([String]) -> [Float]?)? = nil
+    ) -> String? {
+        guard typed.count >= minimumLength, typed.allSatisfy({ $0.isLetter || $0 == "'" || $0 == "’" }),
+              isCorrectableCasing(typed, atSentenceStart: atSentenceStart),
+              let key = LexiconFormat.key(for: typed), !lexicons.isEmpty
+        else { return nil }
+        let lower = typed.lowercased()
+        let normalised = lower.replacingOccurrences(of: "’", with: "'")
+        guard !isUserWord(typed), !isUserWord(lower), !isKnown(normalised, in: lexicons) else { return nil }
+
+        // Lowercase spellings only, except ones with the typed letters ("dont" → "don't").
+        var scored = TypingSuggestions.correctionScores(for: key, lexicons: lexicons).filter { spelling, _ in
+            spelling != normalised && (spelling == spelling.lowercased() || LexiconFormat.key(for: spelling) == key)
+        }.map { (spelling: $0.key, score: Float($0.value)) }
+        scored.sort { $0.score != $1.score ? $0.score > $1.score : $0.spelling < $1.spelling }
+        guard !scored.isEmpty else { return nil }
+
+        let raw = Dictionary(uniqueKeysWithValues: scored.map { ($0.spelling, $0.score) })
+        let top = Array(scored.prefix(rerankCount))
+        if let logProbs = contextLogProbabilities?(top.map(\.spelling)), logProbs.count == top.count {
+            for index in top.indices {
+                scored[index].score += contextWeight * logProbs[index]
+            }
+            scored[..<top.count].sort { $0.score != $1.score ? $0.score > $1.score : $0.spelling < $1.spelling }
+            // Anything below the reranked ones had no context score: compare with the top only.
+            scored = Array(scored.prefix(top.count))
+        }
+        let best = scored[0]
+        let margin = scored.count > 1 ? best.score - scored[1].score : .infinity
+        guard let bestRaw = raw[best.spelling], bestRaw >= Float(minimumScore), margin >= Float(minimumMargin)
+        else { return nil }
+        return TypingSuggestions.cased(best.spelling, like: typed)
+    }
+
+    /// Lowercase, or capitalised at a sentence start. Not names mid-sentence, acronyms or
+    /// mixed case ("iPhone").
+    static func isCorrectableCasing(_ typed: String, atSentenceStart: Bool) -> Bool {
+        if typed == typed.lowercased() {
+            return true
+        }
+        guard atSentenceStart, let first = typed.first, first.isUppercase else { return false }
+        return typed.dropFirst() == typed.dropFirst().lowercased()
+    }
+
+    /// In a dictionary as typed (lowercase), so rare real words are kept.
+    static func isKnown(_ lower: String, in lexicons: [Lexicon]) -> Bool {
+        lexicons.contains { lexicon in
+            lexicon.lookup(lower).contains { $0.spelling.lowercased() == lower }
+        }
+    }
+}

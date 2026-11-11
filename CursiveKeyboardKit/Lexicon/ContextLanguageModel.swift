@@ -84,6 +84,13 @@ public final nonisolated class ContextLanguageModel: @unchecked Sendable {
         return candidates.map { word in id(for: word).map { logProbs[$0] } ?? unknownLogProb }
     }
 
+    /// Like `logProbabilities(of:after:)`, but nil when the model can use none of the
+    /// context (it has no sentence-start behaviour, so its scores would mean little).
+    public func contextualLogProbabilities(of candidates: [String], after context: [String]) -> [Float]? {
+        guard !tokens(for: context).isEmpty else { return nil }
+        return logProbabilities(of: candidates, after: context)
+    }
+
     /// Token ids for the context. Only words after the last one the model doesn't know are
     /// used: without FUTO's hash for unknown words, a gap mid-sentence confuses it more than
     /// a shorter context does.

@@ -1,0 +1,136 @@
+import CursiveKeyboardKit
+import UIKit
+
+/// Automatic correction of tapped words (see `Autocorrection`), offered back in the bar and
+/// undone by a backspace tap right after it.
+extension KeyboardViewController {
+    /// A correction just made: `original` was replaced by `replacement`, then `separator`
+    /// (a space or punctuation) was typed.
+    struct LastCorrection: Equatable {
+        var original: String
+        var replacement: String
+        var separator: String
+    }
+
+    /// Punctuation that finishes a word and triggers a correction (not hyphens, slashes and
+    /// the like, which join words and names).
+    static let correctingPunctuation: Set<String> = [".", ",", "!", "?", ";", ":", ")", "\"", "”"]
+
+    /// On in the app, the field allows it, and nothing private is going on.
+    var isAutocorrectActive: Bool {
+        keyboardView.settings.autocorrectEnabled && !isPrivateMode && !isSensitiveField
+            && textDocumentProxy.autocorrectionType != .no
+    }
+
+    /// The last correction, if the text still ends with it.
+    var currentCorrection: LastCorrection? {
+        let before = textDocumentProxy.documentContextBeforeInput ?? ""
+        guard let lastCorrection, before.hasSuffix(lastCorrection.replacement + lastCorrection.separator)
+        else { return nil }
+        return lastCorrection
+    }
+
+    /// The correction part of a key tap, before the key's own text goes in: a backspace tap
+    /// right after a correction undoes it (`undid`, and the tap is used up); a space or
+    /// punctuation may correct the tapped word before the cursor (`correction`, to record as
+    /// `lastCorrection` once the key's text is in). Shift and layer keys leave it be.
+    func handleCorrection(for action: KeyAction) -> (undid: Bool, correction: LastCorrection?) {
+        let current = currentCorrection
+        switch action {
+        case .shift, .switchLayer, .nextKeyboard:
+            return (false, nil)
+        case .backspace:
+            lastCorrection = nil
+            guard let current else { return (false, nil) }
+            undoCorrection(current, keepSeparator: false)
+            return (true, nil)
+        case .space:
+            lastCorrection = nil
+            return (false, autocorrectWord(before: " "))
+        case let .character(char):
+            lastCorrection = nil
+            return (false, Self.correctingPunctuation.contains(char) ? autocorrectWord(before: char) : nil)
+        case .returnKey:
+            lastCorrection = nil
+            return (false, nil)
+        }
+    }
+
+    /// Called as `separator` is typed, before it's inserted: replaces the tapped word before
+    /// the cursor with a confident correction. Returns what was done, to be recorded as
+    /// `lastCorrection` once the separator is in.
+    func autocorrectWord(before separator: String) -> LastCorrection? {
+        guard isAutocorrectActive, let decoder = futoDecoder else { return nil }
+        let proxy = textDocumentProxy
+        let before = proxy.documentContextBeforeInput ?? ""
+        // Only at the end of a word, not with the cursor inside one.
+        guard before.last?.isLetter == true,
+              !(proxy.documentContextAfterInput?.first.map(FinishedWord.isWordCharacter) ?? false),
+              let finished = FinishedWord(textBeforeCursor: before), before.hasSuffix(finished.word),
+              !keptOriginals.contains(finished.word.lowercased())
+        else { return nil }
+        let typed = finished.word
+        let context = SwipeContext.words(before: String(before.dropLast(typed.count)))
+        let learned = learnedWords
+        let scores: (([String]) -> [Float]?)? = decoder.contextModel.map { model in
+            { model.contextualLogProbabilities(of: $0, after: context) }
+        }
+        guard let replacement = Autocorrection.correction(
+            for: typed,
+            lexicons: decoder.lexiconsForTyping,
+            isUserWord: { learned.count(of: $0) > 0 },
+            atSentenceStart: finished.atSentenceStart,
+            contextLogProbabilities: scores
+        ) else { return nil }
+        for _ in 0 ..< typed.count {
+            proxy.deleteBackward()
+        }
+        proxy.insertText(replacement)
+        return LastCorrection(original: typed, replacement: replacement, separator: separator)
+    }
+
+    /// Puts the original back. A backspace tap drops the separator too (the user is
+    /// editing the word); picking the original in the bar keeps it. Either way the original
+    /// isn't corrected again while the keyboard is open, and is learned as a word, not a typo.
+    func undoCorrection(_ correction: LastCorrection, keepSeparator: Bool) {
+        let proxy = textDocumentProxy
+        let before = proxy.documentContextBeforeInput ?? ""
+        for _ in 0 ..< correction.replacement.count + correction.separator.count {
+            proxy.deleteBackward()
+        }
+        proxy.insertText(correction.original + (keepSeparator ? correction.separator : ""))
+        keptOriginals.insert(correction.original.lowercased())
+        lastCorrection = nil
+        // Kept with its separator, the original is a finished word waiting to be learned.
+        let restored = String(before.dropLast(correction.replacement.count + correction.separator.count))
+            + correction.original
+        if keepSeparator, isLearningActive, let finished = FinishedWord(textBeforeCursor: restored) {
+            pendingWord = (finished.word, finished.atSentenceStart)
+        }
+        updateAutoShift()
+        updatePredictions()
+        noteOwnEdit()
+    }
+
+    /// Bar after a correction: the original on the left, the correction in the middle.
+    func showCorrectionBar(_ correction: LastCorrection) {
+        predictions = []
+        typingSuggestions = []
+        typedWord = nil
+        suggestionBar.showTyping(correction.replacement, suggestions: [correction.original])
+    }
+
+    /// A word tapped in the bar while it shows a correction. Returns false if it isn't one.
+    func selectInCorrectionBar(_ word: String) -> Bool {
+        guard let correction = currentCorrection else { return false }
+        if word == correction.original {
+            undoCorrection(correction, keepSeparator: true)
+        } else if word == correction.replacement {
+            lastCorrection = nil
+            updatePredictions()
+        } else {
+            return false
+        }
+        return true
+    }
+}

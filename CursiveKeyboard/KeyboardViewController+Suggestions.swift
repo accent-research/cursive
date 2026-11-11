@@ -9,7 +9,9 @@ extension KeyboardViewController {
         suggestionBar.translatesAutoresizingMaskIntoConstraints = false
         suggestionBar.onSelect = { [weak self] word in
             guard let self else { return }
-            if predictions.contains(word) {
+            if selectInCorrectionBar(word) {
+                return
+            } else if predictions.contains(word) {
                 insertPrediction(word)
             } else if let typed = typedWord, suggestions == nil, typingSuggestions.contains(word) || word == typed {
                 replaceTypedWord(typed, with: word)
@@ -81,6 +83,10 @@ extension KeyboardViewController {
     /// (the model has no sentence-start predictions).
     func updatePredictions() {
         guard !isConfirmingForget else { return }
+        if suggestions == nil, let correction = currentCorrection {
+            showCorrectionBar(correction)
+            return
+        }
         let text = textDocumentProxy.documentContextBeforeInput ?? ""
         let canPredict: Bool
         if let suggestions {
