@@ -123,7 +123,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
 
     /// Replaces a tapped word the dictionary doesn't know with a clear correction when it's
     /// finished (space or punctuation). The original is offered in the bar; backspace undoes.
-    public var autocorrectEnabled = true
+    public var autocorrectEnabled = false
 
     public var wordDeleteDelay: TimeInterval = KeyboardSettings.wordDeleteDelaySpec.defaultValue {
         didSet { wordDeleteDelay = Self.wordDeleteDelaySpec.normalize(wordDeleteDelay) }
@@ -192,7 +192,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         settings.learnedDataInBackups = flag(BoolKey.learnedDataInBackups, false)
         settings.predictionsEnabled = flag(BoolKey.predictionsEnabled, true)
         settings.typingSuggestionsEnabled = flag(BoolKey.typingSuggestionsEnabled, true)
-        settings.autocorrectEnabled = flag(BoolKey.autocorrectEnabled, true)
+        settings.autocorrectEnabled = flag(BoolKey.autocorrectEnabled, false)
         settings.wordDeleteDelay = number(wordDeleteDelaySpec)
         settings.wordDeleteStartRate = number(wordDeleteStartRateSpec)
         settings.wordDeleteAcceleration = number(wordDeleteAccelerationSpec)

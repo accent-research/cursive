@@ -28,7 +28,7 @@ struct KeyboardSettingsTests {
         #expect(settings.typoUsesPerDay == 4)
         #expect(settings.predictionsEnabled)
         #expect(settings.typingSuggestionsEnabled)
-        #expect(settings.autocorrectEnabled)
+        #expect(!settings.autocorrectEnabled)
     }
 
     @Test(arguments: KeyboardSettings.allNumericSpecs)
@@ -138,7 +138,7 @@ struct KeyboardSettingsTests {
         var settings = KeyboardSettings()
         settings.predictionsEnabled = false
         settings.typingSuggestionsEnabled = false
-        settings.autocorrectEnabled = false
+        settings.autocorrectEnabled = true
         settings.keyRepeatRate = 33
         settings.typoUsesPerDay = 7
         settings.save(to: store)

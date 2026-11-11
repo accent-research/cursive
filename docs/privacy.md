@@ -19,7 +19,7 @@ In fields marked as passwords, iOS swaps in Apple's own keyboard, so Cursive nev
 
 To rank swipe candidates ("its" or "it's"?) and to suggest the next word, the keyboard reads the words of the current sentence before the cursor. This happens in memory, at that moment, and isn't stored. Next-word predictions can be turned off in the app (**Predict the next word**), since words shown on screen hint at what you wrote; so can suggestions for the word you're typing (**Suggest words while typing**). Likewise, while the keyboard is open it keeps your last 30 swiped words and their alternatives in memory, so tapping back into one brings its alternatives back; that list is never written anywhere and is gone when the keyboard closes.
 
-**Automatic correction** (**Correct typos automatically**, on by default) looks at each word you tap out when you finish it, and at the sentence before it, in memory, to pick a fix for a word the dictionary doesn't know. It never runs in private mode or sensitive fields, or in fields where the app turns autocorrection off. If you undo a correction, the keyboard remembers that word in memory so it doesn't change it again; that list is gone when the keyboard closes.
+**Automatic correction** (**Correct typos automatically**, off by default; when on, it looks at each word you tap out when you finish it, and at the sentence before it, in memory, to pick a fix for a word the dictionary doesn't know). It never runs in private mode or sensitive fields, or in fields where the app turns autocorrection off. If you undo a correction, the keyboard remembers that word in memory so it doesn't change it again; that list is gone when the keyboard closes.
 
 ## What Cursive stores
 
