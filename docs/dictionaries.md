@@ -9,7 +9,7 @@ Last checked: 2026-11-10. Links and licenses can change, so check each source's 
 - The personal dictionary holds up to **10,000 words**. It's meant for words you want swipeable: slang, names, jargon, a few hundred or thousand words from another language. When a file has frequencies and is bigger than the room left, Cursive keeps the most frequent words and tells you how many it left out.
 - Swiping uses the **English QWERTY layout**. Accented letters are swiped as their plain letters ("café" from c-a-f-e, "straße" from s-t-r-a-s-s-e, "łódź" from l-o-d-z), so Spanish, French, German, Portuguese, Italian, Dutch, Polish, Turkish, Vietnamese, Indonesian, Swedish and other Latin-alphabet words all work. Words in other alphabets (Cyrillic, Greek, Arabic, CJK…) are skipped.
 - Whole extra-language dictionaries, with their own frequencies and without the 10,000-word cap, are on the roadmap (design notes, item 10). They'll use the same file formats.
-- Import plain text files. Unzip `.zip` and `.gz` files first (tap them in the Files app).
+- Compressed downloads work as they are: `.zip`, `.gz` and `.tar.gz`. Cursive opens them and takes the file that looks like a word list (for example Leipzig's `…-words.txt`, Gboard's `dictionary.txt`, or a `.combined` or `.dic`). Anything that isn't text is refused instead of being read as garbage.
 
 ## Formats Cursive reads
 
@@ -21,7 +21,7 @@ It works out the format from the file's content, not its name:
 | Frequency list | `word 12345`, `word<TAB>12345`, `word,12345`, or `rank<TAB>word<TAB>count` | An optional header line is fine. Counts, per-million rates, Zipf values and ranks are all understood; the biggest count (or rank 1) is the most frequent. |
 | Android AOSP / HeliBoard `.combined` | ` word=hello,f=200,…` after a `dictionary=…` header | Shortcuts, bigrams, `not_a_word` and offensive-flagged entries are skipped. |
 | Hunspell `.dic` | a count line, then `word/FLAGS` | Only the base words are read (the `.aff` rules that make "walks" from "walk" aren't applied). Older Latin-1 files work. |
-| Gboard personal dictionary | `# Gboard Dictionary version:1` or `:2`, then tab-separated columns | Unzip Gboard's export and import `dictionary.txt`. Phrases are skipped. |
+| Gboard personal dictionary | `# Gboard Dictionary version:1` or `:2`, then tab-separated columns | Import Gboard's export zip as it is. Phrases are skipped. |
 | macOS text replacements | `Text Substitutions.plist` dragged out of System Settings → Keyboard → Text Replacements | Single-word phrases are read. |
 | Wiktionary extract (JSON Lines) | one `{"word": …}` object per line | Only practical for small extracts; the full files are gigabytes. |
 
@@ -53,7 +53,7 @@ Hunspell files list base words only ("hablar" but not "hablamos"), which matters
 
 ### Your own words from other keyboards
 
-- **Gboard** (Android): Gboard's settings → Dictionary → Personal dictionary has an Export option. It saves a zip; unzip it and import `dictionary.txt`.
+- **Gboard** (Android): Gboard's settings → Dictionary → Personal dictionary has an Export option. Import the zip it saves.
 - **iPhone/Mac text replacements**: on a Mac, select entries in System Settings → Keyboard → Text Replacements and drag them to a Finder window, then import the `.plist`.
 - **Another Cursive**: Personal dictionary → ⋯ → Export to Files, then Import on the other iPhone.
 

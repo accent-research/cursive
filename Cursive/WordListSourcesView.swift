@@ -38,7 +38,7 @@ struct WordListSourcesView: View {
         Source(
             name: "Leipzig Corpora Collection",
             about: "Word counts from news, web and Wikipedia text in 250+ languages. Import the "
-                + "…-words.txt file from a download.",
+                + ".tar.gz download as it is: Cursive reads its …-words.txt file.",
             license: "CC BY", format: "Frequency list", search: "Leipzig Corpora Collection download",
             link: ExternalLinks.leipzigCorpora
         ),
@@ -72,7 +72,7 @@ struct WordListSourcesView: View {
         Source(
             name: "Gboard",
             about: "Gboard's settings → Dictionary → Personal dictionary has an Export option. "
-                + "Unzip it in Files and import dictionary.txt.",
+                + "Import the zip it saves.",
             license: "Your own words", format: "Gboard export", search: ""
         ),
         Source(
@@ -88,7 +88,8 @@ struct WordListSourcesView: View {
             Section {
                 Text(
                     "Cursive doesn't include or download any of these. Tap a link to open the page in "
-                        + "Safari, save the file, unzip it in Files if needed, then use Import from Files. "
+                        + "Safari, save the file, then use Import from Files (compressed .zip, .gz and .tar.gz "
+                        + "files work as they are). "
                         + "You're responsible for following each list's license. Up to "
                         + "\(PersonalDictionary.capacity.formatted()) words are kept, the most frequent first. "
                         + "Accented letters are swiped as plain ones; other alphabets are skipped."

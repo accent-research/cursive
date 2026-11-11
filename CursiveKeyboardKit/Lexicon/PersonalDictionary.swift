@@ -119,6 +119,8 @@ public nonisolated struct PersonalDictionary: Equatable, Sendable {
         /// New words left out because the dictionary would pass `capacity` (the least
         /// frequent, or the last in the file).
         public var overCapacity: Int
+        /// The file inside an archive the words came from, if any (set by the caller).
+        public var source: String?
     }
 
     public func importPlan(for file: WordListFile) -> ImportPlan {

@@ -172,7 +172,7 @@ struct PersonalDictionaryView: View {
             + "\(PersonalDictionary.capacity.formatted())). They're always swipeable, even in private mode, "
             + "and the keyboard never corrects them. Changes reach the keyboard right away. Export saves a "
             + "plain list, one word per line; import reads plain lists, frequency lists, Android (AOSP, "
-            + "HeliBoard), Hunspell .dic and Gboard files. Swipe left to delete a word, tap to edit it.\n\n"
+            + "HeliBoard), Hunspell .dic and Gboard files, also inside .zip, .gz and .tar.gz. Swipe left to delete a word, tap to edit it.\n\n"
             + "Words the keyboard picks up from your typing are kept separately, inside the keyboard: see "
             + "them in its settings (the sliders button above the keys) → Learned words."
     }
@@ -192,8 +192,18 @@ struct PersonalDictionaryView: View {
             let outcome: Result<PersonalDictionary.ImportPlan, ImportError>
             if size > Self.maxImportBytes {
                 outcome = .failure(.tooBig)
-            } else if let data = try? Data(contentsOf: url) {
-                outcome = .success(current.importPlan(for: WordListFile(data: data)))
+            } else if let data = try? Data(contentsOf: url, options: .mappedIfSafe) {
+                // Archives (.gz, .zip, .tar.gz) give up their word-list file; non-text is refused.
+                do {
+                    let extracted = try WordListArchive.extract(data)
+                    var plan = current.importPlan(for: WordListFile(data: extracted.data))
+                    plan.source = extracted.name
+                    outcome = .success(plan)
+                } catch let failure as WordListArchive.Failure {
+                    outcome = .failure(.archive(failure))
+                } catch {
+                    outcome = .failure(.unreadable)
+                }
             } else {
                 outcome = .failure(.unreadable)
             }
@@ -206,8 +216,17 @@ struct PersonalDictionaryView: View {
                     pendingImport = plan
                 case .failure(.tooBig):
                     message = "That file is over 200 MB. Use a smaller word list."
-                case .failure(.unreadable):
-                    message = "That file couldn't be read."
+                case .failure(.unreadable), .failure(.archive(.unreadable)):
+                    message = "That file couldn't be read. If it's compressed, it may be damaged or use a "
+                        + "format Cursive doesn't open (it reads .zip, .gz and .tar.gz)."
+                case .failure(.archive(.notText)):
+                    message = "That isn't a text word list. Cursive reads text files (one word per line, "
+                        + "frequency lists, Android, Hunspell, Gboard), also inside .zip, .gz and .tar.gz."
+                case .failure(.archive(.noWordList)):
+                    message = "No word list was found inside that archive (looked for files like "
+                        + "…-words.txt, dictionary.txt, .combined, .dic or .txt)."
+                case .failure(.archive(.tooBig)):
+                    message = "The word list inside is over 150 MB. Use a smaller one."
                 }
             }
         }
@@ -215,6 +234,7 @@ struct PersonalDictionaryView: View {
 
     private enum ImportError: Error {
         case tooBig, unreadable
+        case archive(WordListArchive.Failure)
     }
 
     /// "1 word", "2,000 words".
@@ -225,7 +245,9 @@ struct PersonalDictionaryView: View {
     private func summary(of plan: PersonalDictionary.ImportPlan, added: Bool) -> String {
         var lines: [String] = []
         if !added {
-            lines.append("\(plan.format.rawValue)\(plan.hasWeights ? ", with frequencies" : "").")
+            let from = plan.source.map { " (\($0))" } ?? ""
+            let weights = plan.hasWeights && plan.format != .frequencyList ? ", with frequencies" : ""
+            lines.append("\(plan.format.rawValue)\(from)\(weights).")
             lines.append("\(Self.words(plan.found)) a swipe can spell.")
         }
         lines.append(added ? "Added \(Self.words(plan.newWords.count))." : "New: \(Self.words(plan.newWords.count)).")
@@ -236,6 +258,10 @@ struct PersonalDictionaryView: View {
             lines.append("\(plan.overCapacity.formatted()) left out to stay within "
                 + "\(PersonalDictionary.capacity.formatted()) words"
                 + (plan.hasWeights ? " (the least frequent)." : " (the last in the file)."))
+        }
+        if !added, !plan.newWords.isEmpty {
+            lines.append("\(plan.hasWeights ? "Most frequent" : "First"): "
+                + plan.newWords.prefix(8).joined(separator: ", ") + "…")
         }
         if plan.unusable > 0 {
             lines.append("\(plan.unusable.formatted()) skipped: phrases, numbers, or letters this keyboard "
