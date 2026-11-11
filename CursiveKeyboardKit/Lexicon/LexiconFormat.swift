@@ -54,6 +54,16 @@ nonisolated enum LexiconFormat {
                 result.append(contentsOf: [14, 4]) // oe
             case "ø":
                 result.append(14) // o
+            case "ł":
+                result.append(11) // l (Polish)
+            case "đ", "ð":
+                result.append(3) // d (Vietnamese, Croatian; Icelandic)
+            case "ı":
+                result.append(8) // i (Turkish dotless i)
+            case "ĳ":
+                result.append(contentsOf: [8, 9]) // ij (Dutch ligature)
+            case "þ":
+                result.append(contentsOf: [19, 7]) // th (Icelandic)
             default:
                 return nil
             }

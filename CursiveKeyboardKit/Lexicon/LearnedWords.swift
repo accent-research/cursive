@@ -48,6 +48,10 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     public private(set) var added: Set<String> = []
     /// Uses within the window a typo-like word needs (the app's setting).
     public var requiredTrialUses = LearnedWords.nearMissUses
+    /// The personal dictionary's words (see `PersonalDictionary`): known words, like the
+    /// main lexicon's, so they're never on trial or offered for adding, and the learned
+    /// lexicon doesn't repeat them.
+    public var personalWords: Set<String> = []
     private var isDirty = false
 
     /// Whether iOS backups may include the learned data (the user's opt-in; off by default).
@@ -88,7 +92,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
 
     /// Whether swiping can produce the word: it's in the dictionary, or learned enough.
     public func isSwipeable(_ word: String, lexicon: Lexicon?) -> Bool {
-        Self.isKnown(word, in: lexicon) || added.contains(word) || count(of: word) >= Self.newWordThreshold
+        isKnownWord(word, lexicon: lexicon) || added.contains(word) || count(of: word) >= Self.newWordThreshold
     }
 
     /// Adds a word on purpose: swipeable straight away and kept until forgotten.
@@ -110,7 +114,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     /// Learned words that aren't in `lexicon` and have been used often enough to suggest.
     public func newWords(notIn lexicon: Lexicon?) -> [String] {
         counts.filter { word, count in
-            count >= Self.newWordThreshold && !Self.isKnown(word, in: lexicon)
+            count >= Self.newWordThreshold && !isKnownWord(word, lexicon: lexicon)
         }.keys.sorted()
     }
 
@@ -123,7 +127,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         var learned: [(word: String, count: Int)] = []
         var waiting: [(word: String, count: Int)] = trials.map { (word: $0.key, count: $0.value.uses) }
         for entry in wordsByUse {
-            if newWords.contains(entry.word) || Self.isKnown(entry.word, in: lexicon) {
+            if newWords.contains(entry.word) || isKnownWord(entry.word, lexicon: lexicon) {
                 learned.append(entry)
             } else {
                 waiting.append(entry)
@@ -238,7 +242,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         guard weight > 0, Self.isLearnable(word) else { return }
         // Words already swipeable (or known) skip the test; a typo-like word seen before
         // this rule existed goes on trial afresh.
-        if let lexicon, count(of: word) < Self.newWordThreshold, !Self.isKnown(word, in: lexicon),
+        if let lexicon, count(of: word) < Self.newWordThreshold, !isKnownWord(word, lexicon: lexicon),
            Self.isNearMiss(word, lexicon: lexicon)
         {
             if counts.removeValue(forKey: word) != nil {
@@ -360,8 +364,22 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
               word.dropFirst() == word.dropFirst().lowercased()
         else { return word }
         let lower = word.lowercased()
-        let knowsLower = Self.isKnown(lower, in: lexicon) || counts[lower] != nil
-        let knowsAsTyped = Self.isKnown(word, in: lexicon) || counts[word] != nil
+        let knowsLower = isKnownWord(lower, lexicon: lexicon) || counts[lower] != nil
+        let knowsAsTyped = isKnownWord(word, lexicon: lexicon) || counts[word] != nil
         return knowsLower || !knowsAsTyped ? lower : word
+    }
+}
+
+/// The personal dictionary (see `PersonalDictionary`), as learning sees it.
+public nonisolated extension LearnedWords {
+    /// In the main lexicon or the personal dictionary.
+    internal func isKnownWord(_ word: String, lexicon: Lexicon?) -> Bool {
+        personalWords.contains(word) || Self.isKnown(word, in: lexicon)
+    }
+
+    /// Words added with the bar's Add button that aren't in the personal dictionary yet
+    /// (the keyboard can type them into the app, which can then keep them there).
+    var addedNotInPersonalDictionary: [String] {
+        added.subtracting(personalWords).sorted()
     }
 }

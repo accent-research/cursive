@@ -7,6 +7,7 @@ struct ContentView: View {
     @FocusState private var isTestFieldFocused: Bool
     @State private var isConfirmingDelete = false
     @State private var deleteRequested = false
+    @State private var dictionary = PersonalDictionary.load()
 
     var body: some View {
         NavigationStack {
@@ -107,6 +108,20 @@ struct ContentView: View {
                 }
 
                 Section {
+                    NavigationLink {
+                        PersonalDictionaryView(dictionary: $dictionary)
+                    } label: {
+                        LabeledContent("Personal dictionary", value: dictionary.words.count.formatted())
+                    }
+                    .accessibilityIdentifier("personalDictionaryLink")
+                } footer: {
+                    Text(
+                        "Words you add on purpose, or import from a file: always swipeable, never "
+                            + "corrected. Export them to move them to another phone."
+                    )
+                }
+
+                Section {
                     Toggle("Learn from my typing", isOn: $settings.learningEnabled)
                     SettingSlider(
                         title: "Uses in a day to learn a likely typo", value: $settings.typoUsesPerDay,
@@ -157,6 +172,10 @@ struct ContentView: View {
             if UITestHook.isActive {
                 isTestFieldFocused = true
             }
+        }
+        .onChange(of: dictionary) { _, newValue in
+            // The keyboard re-reads the file when its date changes.
+            try? newValue.save()
         }
         .onChange(of: settings) { _, newValue in
             newValue.save()

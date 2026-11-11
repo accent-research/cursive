@@ -26,6 +26,7 @@ To rank swipe candidates ("its" or "it's"?) and to suggest the next word, the ke
 | What | Where | When | Contains | Backed up by iOS? | How to remove |
 |---|---|---|---|---|---|
 | **Settings** (key repeat, word delete, hold time, cursor speed, suggestion, correction and learning switches) | Shared between the app and keyboard (the app writes them, plus a copy in a small settings file; the keyboard only reads) | Always | Your setting values only | Yes, like any app's settings | Reset in the app, or delete the app |
+| **Personal dictionary** | Shared between the app and keyboard (the app writes a plain list of words; the keyboard only reads it) | Only when you add, edit, import or delete words in the app | The words you added or imported, nothing else: no counts, no dates | Yes, like any app's data | Delete words in the app (swipe left, or ⋯ → Delete all words), or delete the app. Exported copies are files you control |
 | **Learned words** | Inside the keyboard only | While **Learn from my typing** is on (it is by default), outside private mode and sensitive fields | Words you finished typing or swiping, and how many times; picking a suggestion counts extra. Nothing else: no sentences, no order. The only time kept: for a word that looks like a typo, when its current 24-hour trial started, deleted once the day is up | **No**, unless you turn on **Include in device backups** | Long-press a word in the suggestions bar, or swipe left on it under **Learned words** in the keyboard's settings, to forget it; **Delete all learned data** there; or **Delete learned data** in the app (the keyboard deletes it the next time it opens) |
 | **Swipe log** (developer and testing aid) | Inside the keyboard only | **Off by default.** Only while **Log my swipes** is on in the keyboard's settings | Each swipe's shape and timing, the date, and the words the keyboard offered for it, which includes the word you swiped | **No** (excluded from backups) | **Clear swipe log** in the keyboard's settings, or delete the app |
 | **Decoder readout switch** (debugging) | Inside the keyboard only | When you long-press the keyboard's settings button | On/off only | Yes | Long-press again, or delete the app |
@@ -36,7 +37,7 @@ The keyboard's settings open from the sliders button at the right of the bar abo
 
 - **What counts:** a word is learned once you've finished it (space, return, punctuation, or swiping the next word) *and* moved on to finish the next one with it unchanged, so a typo you go back and fix isn't learned. Picking a suggestion counts double. A capital that only comes from the start of a sentence is dropped ("The" is learned as "the").
 - **New words:** a word the dictionary doesn't know becomes swipeable after you've used it twice. A word that looks like a typo of a common word (one letter off, or two letters off by neighbouring keys, like "spaxr" for "space") must be used 4 times within 24 hours (adjustable from 2 to 10 in the app); otherwise its count starts over, so a slip you make now and then never gets in. Short words and names are near many common words, so these sometimes need the 4 uses too. The keyboard's settings list words that aren't swipeable yet separately from learned ones.
-- **Adding a word yourself:** after you finish a word the keyboard can't swipe yet, the suggestions bar offers **Add “word”**. An added word is swipeable at once, skips the typo check, and is kept until you forget it (it's never dropped to make room). It's stored with the other learned words, under the same rules.
+- **Adding a word yourself:** after you finish a word the keyboard can't swipe yet, the suggestions bar offers **Add “word”**. An added word is swipeable at once, skips the typo check, and is kept until you forget it (it's never dropped to make room). It's stored with the other learned words, under the same rules. To move such words into your personal dictionary (below), open the app's **Personal dictionary → Add words**, then in the keyboard's settings **Learned words → Type my added words**: the keyboard types them into that box, as if you had, and nothing else leaves the keyboard.
 - **Undoing a correction:** putting back a word Cursive corrected (backspace right after, or tapping the original in the bar) tells the keyboard you meant it. Once it's learned (after you finish the next word, as above) it's swipeable at once and skips the typo check, and it's never corrected again. Unlike an added word, it can be dropped to make room. Words you've used and kept, or added, are never corrected.
 - **Kept small:** at most 5,000 words; the least used are dropped first.
 - **Off switch:** **Learn from my typing** in the app turns learning off and stops the keyboard using what it learned (kept until you delete it). **Private mode** in the keyboard's settings does the same until you turn it off, and the same happens automatically in sensitive fields.
@@ -44,9 +45,9 @@ The keyboard's settings open from the sliders button at the right of the bar abo
 
 The swipe log and learned words are never written in sensitive fields (see below). The swipe log stops growing at 5 MB; both are stored with iOS file protection.
 
-### Planned (not built yet)
+### Personal dictionary
 
-- **Personal dictionary:** words you add on purpose (or import from a file in the Files app). Stored where the app and keyboard can both read it, and exportable from the app so you can move it to a new phone.
+Words you add on purpose in the app (**Personal dictionary**), or import from a word list you pick in the Files app. They're always swipeable, the keyboard never corrects them, and they're used even with learning off and in private mode, because you chose them; they aren't learned from your typing. The list is a plain text file in storage the app and keyboard share, so it's part of your normal iPhone backups like your settings. **Export to Files** saves a copy wherever you choose (a file you then control); **Import from Files** reads a file you pick and shows what it found before adding anything. Cursive never sends the list anywhere and never downloads word lists for you.
 
 ## Sensitive fields
 
@@ -58,7 +59,7 @@ The app is where you change settings and try the keyboard. It contains no networ
 
 ## Dictionaries and models
 
-The word list, its frequencies and the swipe-recognition models (FUTO Swipe) are built into the app. Nothing is downloaded after you install it. Extra dictionaries will only ever come from files you choose in the Files app.
+The word list, its frequencies and the swipe-recognition models (FUTO Swipe) are built into the app. Nothing is downloaded after you install it. Extra words only ever come from files you choose in the Files app (see `docs/dictionaries.md` for public word lists that work).
 
 ## Check it yourself
 

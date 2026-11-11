@@ -31,6 +31,19 @@ extension KeyboardViewController {
         updatePersonalization()
     }
 
+    /// Re-reads the app's personal dictionary when the file has changed (or on first use).
+    /// It's used even with learning off or in private mode: it's part of the dictionary,
+    /// not learned.
+    func reloadPersonalDictionaryIfChanged() {
+        let stamp = PersonalDictionary.modificationDate()
+        guard personalDictionaryStamp != .some(stamp) else { return }
+        personalDictionaryStamp = .some(stamp)
+        let words = PersonalDictionary.load().words
+        learnedWords.personalWords = Set(words)
+        futoDecoder?.setPersonalWords(words)
+        futoDecoder?.refreshLearnedWords()
+    }
+
     /// The decoder uses learned words only while learning is active.
     func updatePersonalization() {
         if !isLearningActive {
@@ -137,7 +150,8 @@ extension KeyboardViewController {
             },
             notYetSwipeable: words.notYetSwipeable.map { KeyboardPanelView.LearnedWord(word: $0.word, count: $0.count) },
             swipeLogEnabled: swipeLog.isEnabled,
-            swipeLogEntries: swipeLog.entries().count
+            swipeLogEntries: swipeLog.entries().count,
+            addedNotInPersonalDictionary: isSensitiveField ? [] : learnedWords.addedNotInPersonalDictionary
         ))
     }
 
@@ -161,6 +175,14 @@ extension KeyboardViewController {
             updateSettingsButton()
         case .clearSwipeLog:
             swipeLog.clear()
+        case .typeAddedWords:
+            // Into the field, for the app's personal dictionary to pick up (the keyboard
+            // can't write the App Group). Never into a sensitive field.
+            guard !isSensitiveField else { return }
+            panel.isHidden = true
+            textDocumentProxy.insertText(learnedWords.addedNotInPersonalDictionary.joined(separator: "\n"))
+            noteOwnEdit()
+            return
         }
         refreshPanel()
     }

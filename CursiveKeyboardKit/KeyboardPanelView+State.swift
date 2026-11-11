@@ -12,6 +12,9 @@ public extension KeyboardPanelView {
         public var notYetSwipeable: [LearnedWord]
         public var swipeLogEnabled: Bool
         public var swipeLogEntries: Int
+        /// Words added with the bar's Add button that the app's personal dictionary lacks
+        /// (offered for typing into the app, which can keep them there).
+        public var addedNotInPersonalDictionary: [String] = []
 
         public var hasLearnedData: Bool {
             !learnedWords.isEmpty || !notYetSwipeable.isEmpty
@@ -19,8 +22,10 @@ public extension KeyboardPanelView {
 
         public init(
             privateMode: Bool, learningEnabled: Bool, learnedWords: [LearnedWord],
-            notYetSwipeable: [LearnedWord] = [], swipeLogEnabled: Bool, swipeLogEntries: Int
+            notYetSwipeable: [LearnedWord] = [], swipeLogEnabled: Bool, swipeLogEntries: Int,
+            addedNotInPersonalDictionary: [String] = []
         ) {
+            self.addedNotInPersonalDictionary = addedNotInPersonalDictionary
             self.privateMode = privateMode
             self.learningEnabled = learningEnabled
             self.learnedWords = learnedWords
@@ -50,5 +55,7 @@ public extension KeyboardPanelView {
         case deleteAllLearned
         case setSwipeLog(Bool)
         case clearSwipeLog
+        /// Type `addedNotInPersonalDictionary` into the text field, one per line.
+        case typeAddedWords
     }
 }

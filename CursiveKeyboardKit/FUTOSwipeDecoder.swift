@@ -50,16 +50,30 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
     /// Learned words the main lexicon lacks, searched alongside it.
     private(set) var learnedLexicon: Lexicon?
 
-    /// The dictionaries tap-typing suggestions search: the main one, plus learned words while
-    /// they're in use.
+    /// The personal dictionary (see `PersonalDictionary`). Used whatever the learning
+    /// settings: it's part of the dictionary, not learned from typing.
+    public private(set) var personalWords: Set<String> = []
+    private(set) var personalLexicon: Lexicon?
+
+    /// The dictionaries tap-typing suggestions and corrections search: the main one, the
+    /// personal dictionary, and learned words while they're in use.
     public var lexiconsForTyping: [Lexicon] {
-        [lexicon] + (learnedLexicon.map { [$0] } ?? [])
+        [lexicon] + [personalLexicon, learnedLexicon].compactMap(\.self)
+    }
+
+    /// The extra lexicons a swipe is searched in, next to the main one.
+    private var extraLexicons: [Lexicon] {
+        [personalLexicon, learnedLexicon].compactMap(\.self)
     }
     /// Score bonus per learned use, on a log scale: weight · ln(1 + uses).
     static let learnedBoost = 0.4
     /// Frequency (0–255) given to learned words the main lexicon doesn't have: mid-range,
     /// so they compete without drowning common words.
     static let learnedWordFrequency: UInt8 = 120
+    /// Personal-dictionary words get the same frequency, and at least the boost of a word
+    /// used `LearnedWords.newWordThreshold` times, like a word added with the bar's Add
+    /// button (device-tested 2026-11-10).
+    static let personalWordFrequency: UInt8 = 120
     var search: CTCBeamSearch
     /// See `CTCBeamSearch.Parameters.doubleLetterPenalty`.
     var doubleLetterPenalty: Float? = CTCBeamSearch.Parameters.encoderOnly.doubleLetterPenalty
@@ -98,19 +112,17 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
             logProbs: emissions.logProbs, steps: emissions.steps, classes: emissions.classes,
             letterClass: emissions.letterClass, blankClass: emissions.blankClass, limit: Self.searchLimit
         )
-        if let learnedLexicon {
-            let learnedSearch = CTCBeamSearch(lexicon: learnedLexicon, parameters: search.parameters)
-            candidates += learnedSearch.search(
+        for extra in extraLexicons {
+            let extraSearch = CTCBeamSearch(lexicon: extra, parameters: search.parameters)
+            candidates += extraSearch.search(
                 logProbs: emissions.logProbs, steps: emissions.steps, classes: emissions.classes,
                 letterClass: emissions.letterClass, blankClass: emissions.blankClass, limit: Self.searchLimit
             )
         }
-        if let learnedWords {
-            for index in candidates.indices {
-                let uses = learnedWords.count(of: candidates[index].spelling)
-                if uses > 0 {
-                    candidates[index].score += Self.learnedBoost * log1p(Double(uses))
-                }
+        for index in candidates.indices {
+            let uses = boostUses(of: candidates[index].spelling)
+            if uses > 0 {
+                candidates[index].score += Self.learnedBoost * log1p(Double(uses))
             }
         }
         candidates.sort { $0.score > $1.score }
@@ -131,6 +143,24 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
 
         var seen = Set<String>()
         return Array(candidates.map(\.spelling).filter { seen.insert($0).inserted }.prefix(Self.resultLimit))
+    }
+
+    /// Uses that boost a candidate: its learned count (while learning is in use), and at
+    /// least the new-word threshold for a personal-dictionary word.
+    func boostUses(of spelling: String) -> Int {
+        let learned = learnedWords?.count(of: spelling) ?? 0
+        return personalWords.contains(spelling) ? max(learned, LearnedWords.newWordThreshold) : learned
+    }
+
+    /// Replaces the personal dictionary's words and rebuilds its lexicon (a few thousand
+    /// words at most: milliseconds). Call when the app has changed the list.
+    public func setPersonalWords(_ words: [String]) {
+        personalWords = Set(words)
+        personalLexicon = words.isEmpty ? nil : (try? LexiconBuilder.build(
+            words.map { LexiconBuilder.Word(spelling: $0, count: 1) },
+            fixedFrequency: Self.personalWordFrequency
+        ))
+        .flatMap { Lexicon(data: $0) }
     }
 
     /// Rebuilds the small lexicon of learned new words. Call after learning changes which

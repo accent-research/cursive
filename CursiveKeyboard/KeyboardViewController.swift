@@ -29,6 +29,8 @@ final class KeyboardViewController: UIInputViewController {
     /// The text field the settings were last read for, and the settings file's date then.
     private var settingsDocument: UUID?
     private var settingsStamp: Date?
+    /// The personal dictionary file's date when it was last read (`.some(nil)`: no file).
+    var personalDictionaryStamp: Date??
     let settingsButton = UIButton(type: .system)
     let swipeLog = SwipeLog()
     /// What the keyboard has learned (keyboard container only; see `docs/privacy.md`).
@@ -106,6 +108,7 @@ final class KeyboardViewController: UIInputViewController {
         settingsDocument = textDocumentProxy.documentIdentifier
         settingsStamp = KeyboardSettings.sharedFileModificationDate()
         keyboardView.settings = KeyboardSettings.loadShared()
+        reloadPersonalDictionaryIfChanged()
         applyLearningSettings()
     }
 
@@ -116,6 +119,8 @@ final class KeyboardViewController: UIInputViewController {
             || KeyboardSettings.sharedFileModificationDate() != settingsStamp
         {
             reloadSettings()
+        } else {
+            reloadPersonalDictionaryIfChanged()
         }
     }
 

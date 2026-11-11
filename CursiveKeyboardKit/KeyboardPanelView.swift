@@ -10,7 +10,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
 
     private enum Section {
         case learning, wordsLink, swipeLog // main page
-        case words, notYetSwipeable, deleteAll // learned-words page
+        case words, notYetSwipeable, typeAdded, deleteAll // learned-words page
     }
 
     private enum Page {
@@ -21,7 +21,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     private var sections: [Section] {
         switch page {
         case .main: [.learning, .wordsLink, .swipeLog]
-        case .words: [.words, .notYetSwipeable, .deleteAll]
+        case .words: [.words, .notYetSwipeable, .typeAdded, .deleteAll]
         }
     }
 
@@ -131,6 +131,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case .words: max(state.learnedWords.count, 1)
         case .notYetSwipeable: state.notYetSwipeable.count
         case .deleteAll: state.hasLearnedData ? 1 : 0
+        case .typeAdded: state.addedNotInPersonalDictionary.isEmpty ? 0 : 1
         case .swipeLog: 2
         case nil: 0
         }
@@ -162,6 +163,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         switch self.section(section) {
         case .notYetSwipeable: state.notYetSwipeable.isEmpty
         case .deleteAll: !state.hasLearnedData
+        case .typeAdded: state.addedNotInPersonalDictionary.isEmpty
         default: false
         }
     }
@@ -192,7 +194,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case .notYetSwipeable:
             state.notYetSwipeable.isEmpty ? nil : "Not swipeable yet (\(state.notYetSwipeable.count))"
         case .swipeLog: "Swipe log"
-        case .wordsLink, .deleteAll, nil: nil
+        case .wordsLink, .deleteAll, .typeAdded, nil: nil
         }
     }
 
@@ -200,7 +202,8 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         switch self.section(section) {
         case .learning:
             state.learningEnabled
-                ? "Private mode pauses learning and uses only the built-in dictionary until you turn it off. "
+                ? "Private mode pauses learning and stops using learned words until you turn it off (your personal "
+                + "dictionary still works). "
                 + "It turns on by itself in password, email, number and similar fields."
                 : "Learning is off in the Cursive app."
         case .wordsLink:
@@ -214,6 +217,9 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case .swipeLog:
             "Off by default. Records swipe shapes and the words offered, to test the keyboard. "
                 + "Stays on this iPhone and is never backed up."
+        case .typeAdded:
+            state.addedNotInPersonalDictionary.isEmpty ? nil
+                : "Types them into the text field. Use it in the Cursive app's Personal dictionary → Add words."
         case .deleteAll, nil: nil
         }
     }
@@ -231,6 +237,10 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     public func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         if section(indexPath.section) == .wordsLink {
             showPage(.words)
+            return
+        }
+        if section(indexPath.section) == .typeAdded {
+            onAction?(.typeAddedWords)
             return
         }
         guard let action = destructiveAction(at: indexPath) else { return }
@@ -291,6 +301,8 @@ private extension KeyboardPanelView {
                 cell.textLabel?.text = "Nothing learned yet"
                 cell.textLabel?.textColor = theme.barText
             }
+        case .typeAdded:
+            configureTypeAdded(cell)
         case .deleteAll:
             configureDestructive(cell, at: indexPath, title: "Delete all learned data", identifier: "deleteLearned")
         case .notYetSwipeable:
@@ -314,6 +326,13 @@ private extension KeyboardPanelView {
         case nil:
             break
         }
+    }
+
+    func configureTypeAdded(_ cell: UITableViewCell) {
+        cell.textLabel?.text = "Type my added words (\(state.addedNotInPersonalDictionary.count))"
+        cell.textLabel?.textColor = theme.swipeTrail
+        cell.accessibilityIdentifier = "typeAddedWords"
+        cell.selectionStyle = .default
     }
 
     func destructiveAction(at indexPath: IndexPath) -> Action? {
