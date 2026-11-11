@@ -118,6 +118,7 @@ struct ContentView: View {
                     ) {
                         Button("Delete learned data", role: .destructive) {
                             KeyboardSettings.requestLearnedDataWipe()
+                            KeyboardSettings.writeSharedFile()
                             deleteRequested = true
                         }
                     } message: {
@@ -144,6 +145,8 @@ struct ContentView: View {
             .navigationTitle("Cursive")
         }
         .onAppear {
+            // Settings saved before the shared file existed reach the keyboard too.
+            KeyboardSettings.writeSharedFile()
             // UI tests start with the cursor at the end of their preset text.
             if UITestHook.isActive {
                 isTestFieldFocused = true
@@ -151,6 +154,7 @@ struct ContentView: View {
         }
         .onChange(of: settings) { _, newValue in
             newValue.save()
+            KeyboardSettings.writeSharedFile()
         }
     }
 
@@ -232,6 +236,7 @@ enum UITestHook {
     static func applySettings() {
         guard isActive else { return }
         KeyboardSettings.load(from: .standard).save()
+        KeyboardSettings.writeSharedFile()
     }
 }
 

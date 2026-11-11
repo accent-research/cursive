@@ -159,13 +159,22 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
     /// Reads settings, falling back to the defaults for anything missing or invalid.
     /// Accepts numbers or numeric strings (launch arguments arrive as strings).
     public static func load(from store: UserDefaults? = sharedDefaults()) -> KeyboardSettings {
+        guard let store else { return KeyboardSettings() }
+        return load { store.object(forKey: $0) }
+    }
+
+    /// Reads settings from stored values (e.g. the shared settings file).
+    public static func load(values: [String: Any]) -> KeyboardSettings {
+        load { values[$0] }
+    }
+
+    private static func load(_ value: (String) -> Any?) -> KeyboardSettings {
         var settings = KeyboardSettings()
-        guard let store else { return settings }
         func number(_ spec: NumericSettingSpec) -> Double {
-            spec.normalize(store.number(forKey: spec.key) ?? spec.defaultValue)
+            spec.normalize(numberValue(value(spec.key)) ?? spec.defaultValue)
         }
         func flag(_ key: String, _ fallback: Bool) -> Bool {
-            store.object(forKey: key) == nil ? fallback : store.bool(forKey: key)
+            boolValue(value(key)) ?? fallback
         }
         settings.keyRepeatDelay = number(keyRepeatDelaySpec)
         settings.keyRepeatRate = number(keyRepeatRateSpec)
@@ -181,6 +190,29 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         settings.spaceCursorSpeed = number(spaceCursorSpeedSpec)
         settings.typoUsesPerDay = number(typoUsesPerDaySpec)
         return settings
+    }
+
+    /// A stored number, or a string that parses as one; nil if missing or unparseable.
+    static func numberValue(_ value: Any?) -> Double? {
+        switch value {
+        case let number as NSNumber: number.doubleValue
+        case let string as String: Double(string)
+        default: nil
+        }
+    }
+
+    /// A stored flag, or a string like "YES"/"1"/"true" (launch arguments arrive as strings).
+    static func boolValue(_ value: Any?) -> Bool? {
+        switch value {
+        case let number as NSNumber: number.boolValue
+        case let string as String:
+            switch string.lowercased() {
+            case "yes", "true", "1": true
+            case "no", "false", "0": false
+            default: nil
+            }
+        default: nil
+        }
     }
 
     /// Container app only. The keyboard can't write to the App Group without Full Access.
@@ -211,18 +243,65 @@ public extension KeyboardSettings {
 
     /// Keyboard: the latest wipe request, if any.
     static func learnedDataWipeRequest(in store: UserDefaults? = sharedDefaults()) -> Date? {
-        guard let seconds = store?.number(forKey: learnedDataWipeRequestKey), seconds > 0 else { return nil }
+        wipeRequest(numberValue(store?.object(forKey: learnedDataWipeRequestKey)))
+    }
+
+    static func learnedDataWipeRequest(values: [String: Any]) -> Date? {
+        wipeRequest(numberValue(values[learnedDataWipeRequestKey]))
+    }
+
+    private static func wipeRequest(_ seconds: Double?) -> Date? {
+        guard let seconds, seconds > 0 else { return nil }
         return Date(timeIntervalSince1970: seconds)
     }
 }
 
-private extension UserDefaults {
-    /// A stored number, or a string that parses as one; nil if missing or unparseable.
-    nonisolated func number(forKey key: String) -> Double? {
-        switch object(forKey: key) {
-        case let number as NSNumber: number.doubleValue
-        case let string as String: Double(string)
-        default: nil
+/// The settings file in the App Group, which the keyboard reads instead of the defaults
+/// suite: a keyboard process that stays alive can keep serving stale App Group defaults
+/// (a changed setting only arrived after switching keyboards; see `docs/decisions.md`),
+/// while a file read is always current. The app writes both.
+public extension KeyboardSettings {
+    static let sharedFileName = "settings.plist"
+
+    static func sharedFileURL() -> URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: appGroupID)?
+            .appending(path: sharedFileName)
+    }
+
+    /// Every stored key: the settings plus the wipe request.
+    static var storedKeys: [String] {
+        allNumericSpecs.map(\.key) + [
+            BoolKey.wordDeleteEnabled, BoolKey.learningEnabled, BoolKey.learnedDataInBackups,
+            BoolKey.predictionsEnabled, learnedDataWipeRequestKey,
+        ]
+    }
+
+    /// Container app: copies the defaults suite's values to the shared file. Call after every
+    /// change (settings or a wipe request).
+    static func writeSharedFile(from store: UserDefaults? = sharedDefaults(), to url: URL? = sharedFileURL()) {
+        guard let store, let url else { return }
+        var values: [String: Any] = [:]
+        for key in storedKeys {
+            values[key] = store.object(forKey: key)
         }
+        guard let data = try? PropertyListSerialization.data(fromPropertyList: values, format: .binary, options: 0)
+        else { return }
+        try? data.write(to: url, options: .atomic)
+    }
+
+    /// Keyboard: the shared file's values, read fresh; nil if the app hasn't written it yet.
+    static func sharedFileValues(at url: URL? = sharedFileURL()) -> [String: Any]? {
+        guard let url, let data = try? Data(contentsOf: url) else { return nil }
+        return (try? PropertyListSerialization.propertyList(from: data, format: nil)) as? [String: Any]
+    }
+
+    /// Keyboard: current settings, from the shared file if there is one.
+    static func loadShared() -> KeyboardSettings {
+        sharedFileValues().map(load(values:)) ?? load()
+    }
+
+    /// Keyboard: the latest wipe request, from the shared file if there is one.
+    static func sharedLearnedDataWipeRequest() -> Date? {
+        sharedFileValues().map(learnedDataWipeRequest(values:)) ?? learnedDataWipeRequest()
     }
 }

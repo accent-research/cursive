@@ -18,7 +18,7 @@ extension KeyboardViewController {
     func applyLearningSettings() {
         let settings = keyboardView.settings
         let handled = UserDefaults.standard.double(forKey: Self.handledWipeKey)
-        if let request = KeyboardSettings.learnedDataWipeRequest(),
+        if let request = KeyboardSettings.sharedLearnedDataWipeRequest(),
            request.timeIntervalSince1970 > handled
         {
             learnedWords.wipe()

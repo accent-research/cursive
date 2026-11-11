@@ -23,6 +23,8 @@ final class KeyboardViewController: UIInputViewController {
     /// The text around the cursor after our own last edit, to tell the user's cursor moves
     /// from our edits in `textDidChange`.
     var ownEditContext: (before: String, after: String)?
+    /// The text field the settings were last read for.
+    private var settingsDocument: UUID?
     let settingsButton = UIButton(type: .system)
     let swipeLog = SwipeLog()
     /// What the keyboard has learned (keyboard container only; see `docs/privacy.md`).
@@ -85,10 +87,16 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
-        // Read-only: the keyboard can't write to the App Group with Full Access off.
-        keyboardView.settings = KeyboardSettings.load()
-        applyLearningSettings()
+        reloadSettings()
         updatePredictions()
+    }
+
+    /// Reads the app's settings (read-only: the keyboard can't write to the App Group with
+    /// Full Access off) from the shared file, which is never stale.
+    private func reloadSettings() {
+        settingsDocument = textDocumentProxy.documentIdentifier
+        keyboardView.settings = KeyboardSettings.loadShared()
+        applyLearningSettings()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -120,6 +128,10 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func contextDidChange() {
+        // A different text field (or app): pick up settings changed since the keyboard opened.
+        if textDocumentProxy.documentIdentifier != settingsDocument {
+            reloadSettings()
+        }
         isConfirmingForget = false
         updateAutoShift()
         // The field may have changed (a sensitive field turns personalisation off).

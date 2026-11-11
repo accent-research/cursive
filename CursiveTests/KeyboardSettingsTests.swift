@@ -128,4 +128,21 @@ struct KeyboardSettingsTests {
         #expect(settings.keyRepeatDelay == KeyboardSettings.defaults.keyRepeatDelay)
         #expect(settings.wordDeleteMaxRate == 30)
     }
+
+    @Test func sharedFileRoundTripsSettingsAndWipeRequest() throws {
+        let store = try makeStore()
+        var settings = KeyboardSettings()
+        settings.predictionsEnabled = false
+        settings.keyRepeatRate = 33
+        settings.typoUsesPerDay = 7
+        settings.save(to: store)
+        KeyboardSettings.requestLearnedDataWipe(at: Date(timeIntervalSince1970: 1_800_000_000), in: store)
+        let url = FileManager.default.temporaryDirectory.appendingPathComponent("settings-\(UUID()).plist")
+        defer { try? FileManager.default.removeItem(at: url) }
+        KeyboardSettings.writeSharedFile(from: store, to: url)
+        let values = try #require(KeyboardSettings.sharedFileValues(at: url))
+        #expect(KeyboardSettings.load(values: values) == settings)
+        #expect(KeyboardSettings.learnedDataWipeRequest(values: values) == Date(timeIntervalSince1970: 1_800_000_000))
+        #expect(KeyboardSettings.load(values: [:]) == .defaults)
+    }
 }
