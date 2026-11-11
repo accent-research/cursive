@@ -103,6 +103,7 @@ final class KeyboardViewController: UIInputViewController {
         super.viewWillAppear(animated)
         reloadSettings()
         updatePredictions()
+        showFieldReadout()
     }
 
     /// Reads the app's settings (read-only: the keyboard can't write to the App Group with
@@ -119,7 +120,7 @@ final class KeyboardViewController: UIInputViewController {
     /// `documentIdentifier` as a non-optional `UUID`, but Safari's private windows return nil,
     /// and reading it the Swift way then traps (device crash reports, 2026-11-11). Read it
     /// through Objective-C, where nil is allowed.
-    private var currentDocumentIdentifier: UUID? {
+    var currentDocumentIdentifier: UUID? {
         let proxy = textDocumentProxy as NSObjectProtocol
         let selector = NSSelectorFromString("documentIdentifier")
         guard proxy.responds(to: selector) else { return nil }
@@ -170,6 +171,7 @@ final class KeyboardViewController: UIInputViewController {
 
     private func contextDidChange() {
         refreshSettingsIfChanged()
+        showFieldReadout()
         isConfirmingForget = false
         updateAutoShift()
         // The field may have changed (a sensitive field turns personalisation off).
@@ -225,6 +227,7 @@ final class KeyboardViewController: UIInputViewController {
         UserDefaults.standard.set(show, forKey: Self.readoutKey)
         spikeLabel.isHidden = !show
         suggestionBar.isHidden = show
+        showFieldReadout()
     }
 
     /// The button's icon also shows private mode (eye crossed out) and swipe logging (red dot).

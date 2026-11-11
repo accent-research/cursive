@@ -360,6 +360,33 @@ extension KeyboardViewController {
         }
     }
 
+    /// Debug readout of what the text field tells the keyboard (field types only, nothing
+    /// typed): checks whether a missing `documentIdentifier` marks Safari private tabs.
+    func showFieldReadout() {
+        guard !spikeLabel.isHidden else { return }
+        let proxy = textDocumentProxy
+        let keyboard: String = switch proxy.keyboardType ?? .default {
+        case .default: "default"
+        case .URL: "url"
+        case .webSearch: "websearch"
+        case .emailAddress: "email"
+        case .twitter: "twitter"
+        default: "\(proxy.keyboardType?.rawValue ?? -1)"
+        }
+        let autocorrect: String = switch proxy.autocorrectionType ?? .default {
+        case .no: "no"
+        case .yes: "yes"
+        default: "default"
+        }
+        spikeLabel.text = [
+            "id " + (currentDocumentIdentifier == nil ? "NONE" : "yes"),
+            "kb " + keyboard,
+            "type " + (proxy.textContentType?.rawValue ?? "none"),
+            "autocorrect " + autocorrect,
+            isPrivateModeOn ? "private" : "normal",
+        ].joined(separator: " · ")
+    }
+
     func updateSpikeLabel(word: String?) {
         guard let timing = futoDecoder?.lastTiming else { return }
         spikeLabel.text = String(
