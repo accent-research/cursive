@@ -108,17 +108,28 @@ final class KeyboardViewController: UIInputViewController {
     /// Reads the app's settings (read-only: the keyboard can't write to the App Group with
     /// Full Access off) from the shared file, which is never stale.
     private func reloadSettings() {
-        settingsDocument = textDocumentProxy.documentIdentifier
+        settingsDocument = currentDocumentIdentifier
         settingsStamp = KeyboardSettings.sharedFileModificationDate()
         keyboardView.settings = KeyboardSettings.loadShared()
         reloadPersonalDictionaryIfChanged()
         applyLearningSettings()
     }
 
+    /// The text field's identifier, or nil when the host gives none. UIKit declares
+    /// `documentIdentifier` as a non-optional `UUID`, but Safari's private windows return nil,
+    /// and reading it the Swift way then traps (device crash reports, 2026-11-11). Read it
+    /// through Objective-C, where nil is allowed.
+    private var currentDocumentIdentifier: UUID? {
+        let proxy = textDocumentProxy as NSObjectProtocol
+        let selector = NSSelectorFromString("documentIdentifier")
+        guard proxy.responds(to: selector) else { return nil }
+        return proxy.perform(selector)?.takeUnretainedValue() as? UUID
+    }
+
     /// Picks up settings changed in the app while the keyboard stayed open: when the text
     /// field changes or the app has rewritten the settings file since we read it.
     func refreshSettingsIfChanged() {
-        if textDocumentProxy.documentIdentifier != settingsDocument
+        if currentDocumentIdentifier != settingsDocument
             || KeyboardSettings.sharedFileModificationDate() != settingsStamp
         {
             reloadSettings()
