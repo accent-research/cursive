@@ -59,8 +59,14 @@ extension KeyboardViewController {
         if futoDecoder?.learnedWords !== words {
             futoDecoder?.learnedWords = words
         }
-        if let futoDecoder, futoDecoder.demotedWords != learnedWords.demoted {
-            futoDecoder.demotedWords = learnedWords.demoted
+        if let futoDecoder {
+            var penalties = isLearningActive ? learnedWords.rejectionPenalties() : [:]
+            for word in learnedWords.demoted {
+                penalties[word] = FUTOSwipeDecoder.demotedPenalty
+            }
+            if futoDecoder.demotionPenalties != penalties {
+                futoDecoder.demotionPenalties = penalties
+            }
         }
         updateSettingsButton()
     }
@@ -156,13 +162,18 @@ extension KeyboardViewController {
             privateModeIsAutomatic: isSensitiveField,
             learningEnabled: keyboardView.settings.learningEnabled,
             learnedWords: words.learned.map {
-                KeyboardPanelView.LearnedWord(word: $0.word, count: $0.count, added: learnedWords.added.contains($0.word))
+                KeyboardPanelView.LearnedWord(
+                    word: $0.word,
+                    count: $0.count,
+                    added: learnedWords.added.contains($0.word)
+                )
             },
-            notYetSwipeable: words.notYetSwipeable.map { KeyboardPanelView.LearnedWord(word: $0.word, count: $0.count) },
+            notYetSwipeable: words.notYetSwipeable
+                .map { KeyboardPanelView.LearnedWord(word: $0.word, count: $0.count) },
             swipeLogEnabled: swipeLog.isEnabled,
             swipeLogEntries: swipeLog.entries().count,
             addedNotInPersonalDictionary: isSensitiveField ? [] : learnedWords.addedNotInPersonalDictionary,
-            demotedWords: learnedWords.demoted.sorted()
+            demotedWords: learnedWords.suggestedLess(includingAutomatic: true).sorted()
         ))
     }
 

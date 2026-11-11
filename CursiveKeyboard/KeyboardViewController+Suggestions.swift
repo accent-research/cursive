@@ -73,7 +73,10 @@ extension KeyboardViewController {
 
     /// Records the text around the cursor after one of our own edits (see `ownEditContext`).
     func noteOwnEdit() {
-        ownEditContext = (textDocumentProxy.documentContextBeforeInput ?? "", textDocumentProxy.documentContextAfterInput ?? "")
+        ownEditContext = (
+            textDocumentProxy.documentContextBeforeInput ?? "",
+            textDocumentProxy.documentContextAfterInput ?? ""
+        )
     }
 
     // MARK: - Next-word predictions
@@ -104,7 +107,7 @@ extension KeyboardViewController {
         if canPredict, keyboardView.settings.predictionsEnabled, !isSensitiveField,
            let model = futoDecoder?.contextModel
         {
-            let demoted = learnedWords.demoted
+            let demoted = suggestedLessWords
             new = Array(model.predictions(
                 after: SwipeContext.words(before: text), limit: SwipeSuggestions.slotCount + demoted.count
             ).filter { !demoted.contains($0) }.prefix(SwipeSuggestions.slotCount))
@@ -122,7 +125,7 @@ extension KeyboardViewController {
                 TypingSuggestions.suggestions(for: typed.word, lexicons: $0.lexiconsForTyping, limit: 4)
             } ?? []
             // Words the user asked to see less of go last.
-            let demoted = learnedWords.demoted
+            let demoted = suggestedLessWords
             let isDemoted = { (word: String) in demoted.contains(word) || demoted.contains(word.lowercased()) }
             typingSuggestions = Array((found.filter { !isDemoted($0) } + found.filter(isDemoted)).prefix(2))
             suggestionBar.showTyping(typed.word, suggestions: typingSuggestions)
@@ -158,6 +161,12 @@ extension KeyboardViewController {
             proxy.adjustTextPosition(byCharacterOffset: tail.count)
         }
         if word != typed {
+            // Passing over the best suggestion for the other is a weak rejection.
+            if typingSuggestions.count > 1, let best = typingSuggestions.first, word != best,
+               typingSuggestions.contains(word)
+            {
+                rejectWord(dictionarySpelling(of: best), weight: LearnedWords.weakRejection)
+            }
             for _ in 0 ..< typed.count {
                 proxy.deleteBackward()
             }
@@ -209,7 +218,8 @@ extension KeyboardViewController {
         guard !isSensitiveField else { return }
         let spellings = [shown, shown.lowercased()]
         let learned = spellings.first { learnedWords.knows($0) }
-        let demoted = spellings.first { learnedWords.demoted.contains($0) }
+        let suggestedLess = suggestedLessWords
+        let demoted = spellings.first { suggestedLess.contains($0) }
         let lexicon = futoDecoder?.lexicon
         let inDictionary = spellings.first { spelling in
             lexicon?.lookup(spelling).contains { $0.spelling == spelling } == true
@@ -240,7 +250,7 @@ extension KeyboardViewController {
         guard !actions.isEmpty else { return }
         isConfirmingForget = true
         let cancel = SuggestionBarView.Action(title: "Cancel") { [weak self] in self?.restoreBar() }
-        suggestionBar.showActions([cancel] + actions.map { $0 })
+        suggestionBar.showActions([cancel] + actions.map(\.self))
     }
 
     private func restoreBar() {
@@ -254,6 +264,10 @@ extension KeyboardViewController {
 
     /// Inserts a tapped prediction with a trailing space, ready for the next word.
     func insertPrediction(_ word: String) {
+        // The best prediction passed over for another: a weak rejection.
+        if predictions.count > 1, let best = predictions.first, word != best {
+            rejectWord(best, weight: LearnedWords.weakRejection)
+        }
         // The swiped word (if any) is finished: learn it like a typed space would.
         if let swiped = suggestions {
             learnFinishedWord()
@@ -303,6 +317,8 @@ extension KeyboardViewController {
             let old = current.current
             learnedWords.unlearn(learnedWords.knows(old) ? old : old.lowercased())
         }
+        // The swiped word was turned down for an alternative.
+        rejectWord(current.spelling(of: current.current) ?? dictionarySpelling(of: current.current))
         for _ in 0 ..< change.deleteCount {
             proxy.deleteBackward()
         }

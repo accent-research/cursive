@@ -69,6 +69,12 @@ public nonisolated struct SwipeSuggestions: Equatable, Sendable {
         return (current.count, word)
     }
 
+    /// The decoder's spelling (without casing) of a word shown in the bar, if it's one of
+    /// the candidates.
+    public func spelling(of shown: String) -> String? {
+        candidates.first { casing.apply(to: $0) == shown }
+    }
+
     /// Records that `word` replaced the current word.
     public mutating func didReplace(with word: String) {
         current = word

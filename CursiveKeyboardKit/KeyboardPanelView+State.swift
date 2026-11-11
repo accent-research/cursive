@@ -17,7 +17,7 @@ public extension KeyboardPanelView {
         /// Words added with the bar's Add button that the app's personal dictionary lacks
         /// (offered for typing into the app, which can keep them there).
         public var addedNotInPersonalDictionary: [String] = []
-        /// Dictionary words the user asked to see less of.
+        /// Words suggested less: asked for, or turned down often enough lately.
         public var demotedWords: [String] = []
 
         public var hasLearnedData: Bool {

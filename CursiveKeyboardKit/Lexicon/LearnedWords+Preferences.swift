@@ -3,7 +3,7 @@ import Foundation
 /// The personal dictionary (see `PersonalDictionary`), as learning sees it.
 public nonisolated extension LearnedWords {
     /// In the main lexicon or the personal dictionary.
-    internal func isKnownWord(_ word: String, lexicon: Lexicon?) -> Bool {
+    func isKnownWord(_ word: String, lexicon: Lexicon?) -> Bool {
         personalWords.contains(word) || Self.isKnown(word, in: lexicon)
     }
 
@@ -20,9 +20,11 @@ public nonisolated extension LearnedWords {
         markDirtyAndSave()
     }
 
-    /// Suggests a word normally again.
+    /// Suggests a word normally again: drops a manual demotion and any rejections.
     func restore(_ word: String) {
-        guard demoted.remove(word) != nil else { return }
+        let wasDemoted = demoted.remove(word) != nil
+        let wasRejected = rejections.removeValue(forKey: word) != nil
+        guard wasDemoted || wasRejected else { return }
         markDirtyAndSave()
     }
 }

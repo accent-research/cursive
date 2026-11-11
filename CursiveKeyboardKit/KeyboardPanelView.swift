@@ -228,7 +228,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
                 + "Stays on this iPhone and is never backed up."
         case .demoted:
             state.demotedWords.isEmpty ? nil
-                : "Ranked below other words. Swipe left to suggest one normally again."
+                : "Ranked lower: asked for, or often turned down lately. Swipe left to restore one."
         case .typeAdded:
             state.addedNotInPersonalDictionary.isEmpty ? nil
                 : "Types them into the text field. Use it in the Cursive app's Personal dictionary → Add words."

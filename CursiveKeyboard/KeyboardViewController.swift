@@ -61,6 +61,9 @@ final class KeyboardViewController: UIInputViewController {
     /// Words (lowercased) whose correction the user undid. Memory only, cleared when the
     /// keyboard closes: they aren't corrected again, and are learned as words, not typos.
     var keptOriginals: Set<String> = []
+    /// A swiped word just deleted with one backspace tap, and the text left before the
+    /// cursor: a different word swiped straight back in rejects it.
+    var deletedSwipe: (spelling: String, textBefore: String)?
     lazy var panel = KeyboardPanelView(theme: theme)
     /// The swipe decoder (see `FUTOSwipeDecoder`) and a debug readout of its cost, shown in
     /// place of the suggestions bar when turned on (long-press the settings button).
@@ -326,6 +329,8 @@ extension KeyboardViewController: KeyboardViewDelegate {
         refreshSettingsIfChanged()
         wordDeleteContext = nil
         isConfirmingForget = false
+        let swipeBeingDeleted = deletedSwipeCandidate(for: action)
+        deletedSwipe = nil
         // A backspace tap right after a correction undoes it; a space or punctuation may
         // correct the tapped word before it.
         let (undid, newCorrection) = handleCorrection(for: action)
@@ -369,6 +374,9 @@ extension KeyboardViewController: KeyboardViewDelegate {
             for _ in 0 ..< backspaceCount {
                 proxy.deleteBackward()
             }
+            if let swipeBeingDeleted {
+                deletedSwipe = (swipeBeingDeleted, proxy.documentContextBeforeInput ?? "")
+            }
         case .space:
             insertSpace()
             if view.currentLayer != .letters {
@@ -409,6 +417,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         }
         let word = new.current
         let proxy = textDocumentProxy
+        noteReswipe(new)
         // Swiped words are separated automatically, like other swipe keyboards.
         if let previous = proxy.documentContextBeforeInput?.last, previous.isLetter || previous.isNumber {
             learnFinishedWord()

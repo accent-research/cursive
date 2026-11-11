@@ -72,6 +72,7 @@ extension KeyboardViewController {
         let typed = finished.word
         let context = SwipeContext.words(before: String(before.dropLast(typed.count)))
         let learned = learnedWords
+        let suggestedLess = suggestedLessWords
         let scores: (([String]) -> [Float]?)? = decoder.contextModel.map { model in
             { model.contextualLogProbabilities(of: $0, after: context) }
         }
@@ -79,7 +80,7 @@ extension KeyboardViewController {
             for: typed,
             lexicons: decoder.lexiconsForTyping,
             isUserWord: { learned.count(of: $0) > 0 },
-            isDemoted: { learned.demoted.contains($0) },
+            isDemoted: { suggestedLess.contains($0) },
             atSentenceStart: finished.atSentenceStart,
             contextLogProbabilities: scores
         ) else { return nil }
@@ -102,6 +103,7 @@ extension KeyboardViewController {
         proxy.insertText(correction.original + (keepSeparator ? correction.separator : ""))
         keptOriginals.insert(correction.original.lowercased())
         lastCorrection = nil
+        rejectWord(dictionarySpelling(of: correction.replacement))
         // Kept with its separator, the original is a finished word waiting to be learned.
         let restored = String(before.dropLast(correction.replacement.count + correction.separator.count))
             + correction.original

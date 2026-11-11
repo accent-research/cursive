@@ -1,8 +1,8 @@
 import Foundation
 
 /// What the keyboard has learned from the user's typing: words and how often they were
-/// used, nothing else (no phrases, no order). The only time kept is for typo-like words on
-/// trial (see `nearMissWindow`), and only for a day. See `docs/privacy.md`.
+/// used or turned down, nothing else (no phrases, no order). Times are kept only for trials
+/// (`nearMissWindow`) and rejections (`LearnedWords+Rejections.swift`). See `docs/privacy.md`.
 ///
 /// Lives only in the keyboard's own container (Application Support/Learning), which the
 /// container app can't read, and is excluded from iOS backups unless the user opts in.
@@ -34,11 +34,12 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     }
 
     private struct Snapshot: Codable {
-        var version = 3
+        var version = 4
         var counts: [String: Int]
         var trials: [String: Trial]?
         var added: [String]?
         var demoted: [String]?
+        var rejections: [String: Rejection]?
     }
 
     public let fileURL: URL
@@ -50,6 +51,8 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     /// Dictionary words the user asked to see less of (long-press → Suggest less): ranked
     /// below others when swiping and typing, never an autocorrection or a prediction.
     public internal(set) var demoted: Set<String> = []
+    /// Words turned down for another (decaying; see `LearnedWords+Rejections.swift`).
+    public internal(set) var rejections: [String: Rejection] = [:]
     /// Uses within the window a typo-like word needs (the app's setting).
     public var requiredTrialUses = LearnedWords.nearMissUses
     /// The personal dictionary's words (see `PersonalDictionary`): known words, like the
@@ -62,6 +65,11 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     func markDirtyAndSave() {
         isDirty = true
         save()
+    }
+
+    /// For changes made in extensions that are saved with the next batch.
+    func markDirty() {
+        isDirty = true
     }
 
     /// Whether iOS backups may include the learned data (the user's opt-in; off by default).
@@ -82,7 +90,9 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
             trials = (snapshot.trials ?? [:]).filter { Self.isLearnable($0.key) && $0.value.uses > 0 }
             added = Set((snapshot.added ?? []).filter { Self.isLearnable($0) && snapshot.counts[$0] != nil })
             demoted = Set((snapshot.demoted ?? []).filter(Self.isLearnable))
+            rejections = (snapshot.rejections ?? [:]).filter { Self.isLearnable($0.key) && $0.value.score > 0 }
             expireTrials(now: now)
+            expireRejections(now: now)
         }
     }
 
@@ -298,6 +308,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
 
     private func add(_ word: String, weight: Int) {
         counts[word, default: 0] += weight
+        noteKept(word, weight: weight)
         if counts.count > Self.pruneThreshold {
             // Drop the least used (ties: alphabetical), keeping the word just recorded.
             let excess = counts.count - Self.capacity
@@ -322,7 +333,8 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         added.remove(word)
         let removedCount = counts.removeValue(forKey: word) != nil
         let removedTrial = trials.removeValue(forKey: word) != nil
-        guard removedCount || removedTrial else { return }
+        let removedRejection = rejections.removeValue(forKey: word) != nil
+        guard removedCount || removedTrial || removedRejection else { return }
         isDirty = true
         save()
     }
@@ -333,6 +345,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         trials = [:]
         added = []
         demoted = []
+        rejections = [:]
         isDirty = false
         try? FileManager.default.removeItem(at: fileURL.deletingLastPathComponent())
     }
@@ -341,13 +354,15 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     /// typing.
     public func save(now: Date = Date()) {
         expireTrials(now: now)
+        expireRejections(now: now)
         guard isDirty else { return }
         let folder = fileURL.deletingLastPathComponent()
         do {
             try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
             applyBackupSetting()
             let data = try JSONEncoder().encode(Snapshot(
-                counts: counts, trials: trials, added: added.sorted(), demoted: demoted.sorted()
+                counts: counts, trials: trials, added: added.sorted(), demoted: demoted.sorted(),
+                rejections: rejections
             ))
             try data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             isDirty = false

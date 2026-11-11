@@ -53,12 +53,14 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
     /// The personal dictionary (see `PersonalDictionary`). Used whatever the learning
     /// settings: it's part of the dictionary, not learned from typing.
     public private(set) var personalWords: Set<String> = []
-    /// Words the user asked to see less of (`LearnedWords.demoted`): kept swipeable, but
-    /// ranked down by `demotedPenalty`. Applied in private mode too (a deliberate choice).
-    public var demotedWords: Set<String> = []
+    /// Score taken off each word the user wants to see less of: `demotedPenalty` for
+    /// manually demoted words (`LearnedWords.demoted`, applied in private mode too, a
+    /// deliberate choice) and a graded penalty for rejected ones
+    /// (`LearnedWords.rejectionPenalties`, only while learning is in use). Kept swipeable.
+    public var demotionPenalties: [String: Double] = [:]
     /// About a factor of 20 in likelihood: a demoted word still wins when the swipe clearly
     /// spells it, but loses close calls.
-    static let demotedPenalty = 3.0
+    public static let demotedPenalty = 3.0
     private(set) var personalLexicon: Lexicon?
 
     /// The dictionaries tap-typing suggestions and corrections search: the main one, the
@@ -71,6 +73,7 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
     private var extraLexicons: [Lexicon] {
         [personalLexicon, learnedLexicon].compactMap(\.self)
     }
+
     /// Score bonus per learned use, on a log scale: weight · ln(1 + uses).
     static let learnedBoost = 0.4
     /// Frequency (0–255) given to learned words the main lexicon doesn't have: mid-range,
@@ -130,8 +133,8 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
             if uses > 0 {
                 candidates[index].score += Self.learnedBoost * log1p(Double(uses))
             }
-            if demotedWords.contains(candidates[index].spelling) {
-                candidates[index].score -= Self.demotedPenalty
+            if let penalty = demotionPenalties[candidates[index].spelling] {
+                candidates[index].score -= penalty
             }
         }
         candidates.sort { $0.score > $1.score }

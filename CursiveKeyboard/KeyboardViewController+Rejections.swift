@@ -1,0 +1,52 @@
+import CursiveKeyboardKit
+import UIKit
+
+/// Automatic demotion of words the user turns down (design notes, roadmap item 12; see
+/// `LearnedWords+Rejections.swift`). Same rules as learning: nothing is recorded with
+/// learning off, in private mode or in sensitive fields.
+extension KeyboardViewController {
+    /// Manually demoted words, plus auto-demoted ones while learning is in use.
+    var suggestedLessWords: Set<String> {
+        learnedWords.suggestedLess(includingAutomatic: isLearningActive)
+    }
+
+    /// Records that the user turned `word` down for another, and updates the decoder.
+    func rejectWord(_ word: String, weight: Double = 1) {
+        guard isLearningActive else { return }
+        learnedWords.reject(word, weight: weight)
+        updatePersonalization()
+    }
+
+    /// The dictionary's spelling of a word as shown (a capital from the start of a sentence
+    /// dropped when the dictionary has the word in lowercase).
+    func dictionarySpelling(of shown: String) -> String {
+        let lower = shown.lowercased()
+        guard lower != shown, let lexicon = futoDecoder?.lexicon else { return shown }
+        func knows(_ spelling: String) -> Bool {
+            lexicon.lookup(spelling).contains { $0.spelling == spelling }
+                || learnedWords.count(of: spelling) > 0 || learnedWords.personalWords.contains(spelling)
+        }
+        return !knows(shown) && knows(lower) ? lower : shown
+    }
+
+    /// For a backspace tap that deletes a whole swiped word: that word's spelling.
+    func deletedSwipeCandidate(for action: KeyAction) -> String? {
+        guard case .backspace = action, !isRecalled, let suggestions,
+              suggestions.isStillCurrent(textBeforeCursor: textDocumentProxy.documentContextBeforeInput ?? "")
+        else { return nil }
+        return suggestions.spelling(of: suggestions.current) ?? dictionarySpelling(of: suggestions.current)
+    }
+
+    /// A swipe right after a swiped word was deleted: if it's a different word starting with
+    /// the same letter (the same word attempted again, not a change of mind), the deleted
+    /// word was wrong for that shape.
+    func noteReswipe(_ new: SwipeSuggestions) {
+        defer { deletedSwipe = nil }
+        guard let deleted = deletedSwipe, let word = new.candidates.first,
+              textDocumentProxy.documentContextBeforeInput ?? "" == deleted.textBefore,
+              word.lowercased() != deleted.spelling.lowercased(),
+              word.lowercased().first == deleted.spelling.lowercased().first
+        else { return }
+        rejectWord(deleted.spelling)
+    }
+}

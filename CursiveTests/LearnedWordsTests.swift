@@ -154,7 +154,8 @@ struct LearnedWordsTests {
 
     @Test func neighbouringKeysFollowQwerty() {
         func near(_ letter: Character) -> String {
-            String(LearnedWords.neighbours[Int(letter.asciiValue! - 97)].map { Character(UnicodeScalar($0 + 97)) }.sorted())
+            String(LearnedWords.neighbours[Int(letter.asciiValue! - 97)].map { Character(UnicodeScalar($0 + 97)) }
+                .sorted())
         }
         #expect(near("x") == "cdsz")
         #expect(near("e") == "drsw")
