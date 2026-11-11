@@ -7,6 +7,7 @@ excluded:
   - ThirdParty
   - Vendor
   - Design   # one-off design scripts
+  - .claude  # Claude Code worktrees and settings (other sessions' copies of the repo)
 
 disabled_rules:
   - trailing_comma

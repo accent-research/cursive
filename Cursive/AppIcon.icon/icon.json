@@ -12,6 +12,11 @@
           "image-name": "C.svg",
           "name": "C",
           "glass": true
+        },
+        {
+          "image-name": "C-glow.svg",
+          "name": "Glow",
+          "glass": false
         }
       ],
       "shadow": {

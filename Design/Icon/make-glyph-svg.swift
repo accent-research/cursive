@@ -12,13 +12,17 @@ import Foundation
 
 let args = CommandLine.arguments
 guard args.count >= 3 else {
-    print("usage: make-glyph-svg.swift <font.ttf> <out.svg> [fillHex] [scale] [weight]")
+    print("usage: make-glyph-svg.swift <font.ttf> <out.svg> [fillHex] [scale] [weight] [glow.svg] [glowOpacity] [glowBlur]")
     exit(1)
 }
 
 let fill = args.count > 3 ? args[3] : "#FFB333"
 let target = args.count > 4 ? Double(args[4])! : 0.62 // glyph's longer side vs canvas
 let weight = args.count > 5 ? Double(args[5])! : 14 // extra stroke, canvas points
+// Optional glow layer: the same outline, Gaussian-blurred (SVG filter, still vector), placed behind the C.
+let glowOut = args.count > 6 ? args[6] : nil
+let glowOpacity = args.count > 7 ? Double(args[7])! : 0.45
+let glowBlur = args.count > 8 ? Double(args[8])! : 22 // stdDeviation, canvas points
 let canvas = 1024.0
 
 guard let descs =
@@ -69,3 +73,20 @@ let svg = """
 """
 try! svg.write(toFile: args[2], atomically: true, encoding: .utf8)
 print("wrote \(args[2]) (\(d.count) path chars)")
+
+if let glowOut {
+    let glow = """
+    <svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024">
+      <!-- Glow behind the C: same outline, Gaussian-blurred. -->
+      <defs>
+        <filter id="glow" x="-20%" y="-20%" width="140%" height="140%">
+          <feGaussianBlur stdDeviation="\(glowBlur)"/>
+        </filter>
+      </defs>
+      <path fill="\(fill)" fill-opacity="\(glowOpacity)" filter="url(#glow)" d="\(d)"/>
+    </svg>
+
+    """
+    try! glow.write(toFile: glowOut, atomically: true, encoding: .utf8)
+    print("wrote \(glowOut) (opacity \(glowOpacity), blur \(glowBlur))")
+}
