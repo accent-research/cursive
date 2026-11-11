@@ -50,12 +50,20 @@ public nonisolated enum SwipeTuner {
         public var sampleCount: Int
         public var encoderOnly: Outcome?
         public var withContext: Outcome?
+        /// Usable samples of each kind then (nil in results saved before 2026-11-11 evening).
+        public var encoderOnlyCount: Int?
+        public var withContextCount: Int?
 
-        public init(date: Date, sampleCount: Int, encoderOnly: Outcome?, withContext: Outcome?) {
+        public init(
+            date: Date, sampleCount: Int, encoderOnly: Outcome?, withContext: Outcome?,
+            encoderOnlyCount: Int? = nil, withContextCount: Int? = nil
+        ) {
             self.date = date
             self.sampleCount = sampleCount
             self.encoderOnly = encoderOnly
             self.withContext = withContext
+            self.encoderOnlyCount = encoderOnlyCount
+            self.withContextCount = withContextCount
         }
 
         public func weights(usingContext: Bool) -> SwipeWeights? {
@@ -64,10 +72,14 @@ public nonisolated enum SwipeTuner {
     }
 
     public static func tune(_ samples: [SwipeSample], date: Date = Date()) -> Result {
-        Result(
+        let usable = samples.filter { $0.candidates.indices.contains($0.label) }
+        let starts = usable.filter { !$0.usedContext }
+        let mids = usable.filter(\.usedContext)
+        return Result(
             date: date, sampleCount: samples.count,
-            encoderOnly: tune(samples.filter { !$0.usedContext }, defaults: .encoderOnly, usingContext: false),
-            withContext: tune(samples.filter(\.usedContext), defaults: .withContextModel, usingContext: true)
+            encoderOnly: tune(starts, defaults: .encoderOnly, usingContext: false),
+            withContext: tune(mids, defaults: .withContextModel, usingContext: true),
+            encoderOnlyCount: starts.count, withContextCount: mids.count
         )
     }
 

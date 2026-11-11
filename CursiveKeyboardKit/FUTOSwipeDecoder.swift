@@ -202,8 +202,11 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
     /// words at most: milliseconds). Call when the app has changed the list.
     public func setPersonalWords(_ words: [String]) {
         personalWords = Set(words)
-        personalLexicon = words.isEmpty ? nil : (try? LexiconBuilder.build(
-            words.map { LexiconBuilder.Word(spelling: $0, count: 1) },
+        // Words the main lexicon already has are boosted there (`boostUses`); searching them
+        // twice filled candidate slots with duplicates (device data, 2026-11-11).
+        let missing = words.filter { !LearnedWords.isKnown($0, in: lexicon) }
+        personalLexicon = missing.isEmpty ? nil : (try? LexiconBuilder.build(
+            missing.map { LexiconBuilder.Word(spelling: $0, count: 1) },
             fixedFrequency: Self.personalWordFrequency
         ))
         .flatMap { Lexicon(data: $0) }

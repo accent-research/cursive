@@ -139,34 +139,42 @@ extension KeyboardViewController {
             spikeLabel.text = "tuning: Adapt to my swiping is off · \(count) kept"
             return
         }
-        let applied = futoDecoder?.personalWeights != nil
         guard let tuning = Self.swipeTuning else {
             spikeLabel.text = "tuning: none yet · \(count) kept (needs \(SwipeTuner.minimumSamples) of a kind)"
             return
         }
-        func line(_ name: String, _ outcome: SwipeTuner.Outcome?, defaults: SwipeWeights, context: Bool) -> String {
-            guard let outcome else { return "\(name): <\(SwipeTuner.minimumSamples) swipes" }
-            let tuned = outcome.weights ?? defaults
-            func weight(_ symbol: String, _ keyPath: KeyPath<SwipeWeights, Double>, _ format: String) -> String {
-                let before = String(format: format, defaults[keyPath: keyPath])
-                let after = String(format: format, tuned[keyPath: keyPath])
-                return before == after ? "\(symbol) \(after)" : "\(symbol) \(before)→\(after)"
-            }
-            var parts = [
-                weight("γ", \.gamma, "%.2f"), weight("λ", \.lambda, "%.4f"), weight("β", \.beta, "%.2f"),
-            ]
-            if context {
-                parts.append(weight("α", \.alpha, "%.2f"))
-            }
-            let result = outcome.weights == nil ? "kept FUTO" : (applied ? "in use" : "not applied")
-            let test = "test \(outcome.heldOutCorrectAfter)/\(outcome.heldOutCount)"
-                + " (FUTO \(outcome.heldOutCorrectBefore))"
-            return "\(name): " + parts.joined(separator: " ") + " · \(test) · \(result)"
-        }
+        let next = max(Self.swipesPerRetune - Self.swipesSinceTuning, 0)
         spikeLabel.text = [
-            line("mid", tuning.withContext, defaults: .withContextModel, context: true)
-                + " · n \(tuning.sampleCount)/\(count)",
-            line("start", tuning.encoderOnly, defaults: .encoderOnly, context: false),
+            tuningLine("mid", tuning.withContext, kindCount: tuning.withContextCount, defaults: .withContextModel),
+            tuningLine("start", tuning.encoderOnly, kindCount: tuning.encoderOnlyCount, defaults: .encoderOnly)
+                + " · tuned at \(tuning.sampleCount), now \(count), next in \(next)",
         ].joined(separator: "\n")
+    }
+
+    /// One kind's line of the tuning readout.
+    private func tuningLine(
+        _ name: String, _ outcome: SwipeTuner.Outcome?, kindCount: Int?, defaults: SwipeWeights
+    ) -> String {
+        guard let outcome else {
+            let have = kindCount.map { "\($0)" } ?? "<"
+            return "\(name): \(have)/\(SwipeTuner.minimumSamples) swipes to tune"
+        }
+        let tuned = outcome.weights ?? defaults
+        func weight(_ symbol: String, _ keyPath: KeyPath<SwipeWeights, Double>, _ format: String) -> String {
+            let before = String(format: format, defaults[keyPath: keyPath])
+            let after = String(format: format, tuned[keyPath: keyPath])
+            return before == after ? "\(symbol) \(after)" : "\(symbol) \(before)→\(after)"
+        }
+        var parts = [
+            weight("γ", \.gamma, "%.2f"), weight("λ", \.lambda, "%.4f"), weight("β", \.beta, "%.2f"),
+        ]
+        if defaults == .withContextModel {
+            parts.append(weight("α", \.alpha, "%.2f"))
+        }
+        let applied = futoDecoder?.personalWeights != nil
+        let result = outcome.weights == nil ? "kept FUTO" : (applied ? "in use" : "not applied")
+        let test = "test \(outcome.heldOutCorrectAfter)/\(outcome.heldOutCount)"
+            + " (FUTO \(outcome.heldOutCorrectBefore))"
+        return "\(name): " + parts.joined(separator: " ") + " · \(test) · \(result)"
     }
 }

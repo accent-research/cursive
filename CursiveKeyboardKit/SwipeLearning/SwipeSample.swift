@@ -99,6 +99,19 @@ public nonisolated struct SwipeSample: Codable, Equatable, Sendable {
         return best?.index
     }
 
+    /// Where a swiped word sits: the end of the text before it, spaces dropped, so the
+    /// keyboard can tell when the word has been deleted and what replaced it.
+    public static func position(before text: String) -> String {
+        String(text.replacing(/\s+$/, with: "").suffix(24))
+    }
+
+    /// `text` (spaces at the end ignored) ends right where `position` does.
+    public static func text(_ text: String, endsAt position: String) -> Bool {
+        let trimmed = text.replacing(/\s+$/, with: "")
+        guard !position.isEmpty else { return trimmed.isEmpty }
+        return trimmed.hasSuffix(position)
+    }
+
     /// Packs floats as little-endian Float16 (half the size; plenty for log probabilities).
     public static func pack(_ values: [Float]) -> Data {
         var data = Data(capacity: values.count * 2)

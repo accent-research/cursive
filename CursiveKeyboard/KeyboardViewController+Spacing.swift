@@ -23,7 +23,8 @@ extension KeyboardViewController {
     func insertSpace() {
         let proxy = textDocumentProxy
         // Double-space inserts a period, like the system keyboard.
-        if let before = proxy.documentContextBeforeInput, before.hasSuffix(" "),
+        if keyboardView.settings.doubleSpacePeriodEnabled,
+           let before = proxy.documentContextBeforeInput, before.hasSuffix(" "),
            before.count >= 2
         {
             let previous = before[before.index(before.endIndex, offsetBy: -2)]

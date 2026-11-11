@@ -45,6 +45,8 @@ final class KeyboardViewController: UIInputViewController {
     /// The swipe just inserted, and the one before it once finished, until confirmed.
     var latestSwipeSample: PendingSwipeSample?
     var swipeSampleAwaitingConfirmation: PendingSwipeSample?
+    /// Swiped words deleted outright, waiting for the word typed or swiped in their place.
+    var replacedSwipeSamples: [PendingSwipeSample] = []
     /// Swipe-learning state shared by every controller in the process (like the decoder).
     static var swipeLearningLoaded = false
     static var swipeSampleCount: Int?
@@ -392,6 +394,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
             if let swipeBeingDeleted {
                 deletedSwipe = (swipeBeingDeleted, proxy.documentContextBeforeInput ?? "")
             }
+            noteDeletionForSwipeLearning(textBefore: proxy.documentContextBeforeInput ?? "")
         case .space:
             insertSpace()
             if view.currentLayer != .letters {
@@ -476,6 +479,8 @@ extension KeyboardViewController: KeyboardViewDelegate {
         wordDeleteContext = .init(
             reported: reported, expected: String(before.dropLast(count)), deleted: String(before.suffix(count))
         )
+        // The proxy can lag here (see above): use the text we expect.
+        noteDeletionForSwipeLearning(textBefore: String(before.dropLast(count)))
         updateAutoShift()
         noteOwnEdit()
     }

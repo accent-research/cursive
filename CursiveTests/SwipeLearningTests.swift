@@ -53,6 +53,20 @@ struct SwipeLearningTests {
         }
     }
 
+    @Test func deletedSwipeIsFoundByItsPosition() {
+        let position = SwipeSample.position(before: "The quick ")
+        #expect(position == "The quick")
+        #expect(SwipeSample.text("The quick ", endsAt: position)) // "Brian" deleted
+        #expect(SwipeSample.text("The quick", endsAt: position)) // and the space
+        #expect(!SwipeSample.text("The quick Bri", endsAt: position)) // only partly
+        #expect(!SwipeSample.text("The qui", endsAt: position)) // deleted past it
+        // At the start of the field.
+        let start = SwipeSample.position(before: "")
+        #expect(SwipeSample.text("", endsAt: start))
+        #expect(!SwipeSample.text("Bri", endsAt: start))
+        #expect(SwipeSample.position(before: String(repeating: "a", count: 40) + " ").count == 24)
+    }
+
     @Test func contextTermCountsOnlyWithContext() {
         var word = candidate("the", length: 3, ctc: -2)
         word.contextLogProb = -4
@@ -90,6 +104,8 @@ struct SwipeLearningTests {
 
         let result = SwipeTuner.tune(samples)
         #expect(result.withContext == nil)
+        #expect(result.encoderOnlyCount == 150)
+        #expect(result.withContextCount == 0)
         let outcome = try #require(result.encoderOnly)
         #expect(outcome.trainingCount == 120)
         #expect(outcome.heldOutCount == 30)

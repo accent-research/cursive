@@ -93,6 +93,7 @@ struct ContentView: View {
                     Toggle("Suggest words while typing", isOn: $settings.typingSuggestionsEnabled)
                     Toggle("Correct typos automatically", isOn: $settings.autocorrectEnabled)
                     Toggle("Predict the next word", isOn: $settings.predictionsEnabled)
+                    Toggle("Double space for period", isOn: $settings.doubleSpacePeriodEnabled)
                 } header: {
                     Text("Suggestions")
                 } footer: {
@@ -103,7 +104,8 @@ struct ContentView: View {
                             + "stays in the bar, and backspace right after puts it back. Words you've added "
                             + "or kept are never changed. Next-word predictions are worked out from the words before "
                             + "the cursor, on this iPhone, so someone looking at the screen could guess at "
-                            + "what you wrote. Swipe alternatives are always shown."
+                            + "what you wrote. Swipe alternatives are always shown. Double space for "
+                            + "period turns two spaces after a word into a period and a space."
                     )
                 }
 
