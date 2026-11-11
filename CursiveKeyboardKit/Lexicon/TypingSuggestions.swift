@@ -8,7 +8,13 @@ public nonisolated enum TypingSuggestions {
     /// Penalties on the 0–255 frequency scale (about 10 points per doubling of frequency).
     static let punctuationPenalty = 0 // "dont" → "don't": same letters
     static let neighbourSlipPenalty = 25 // a neighbouring key, per slip
-    static let editPenalty = 40 // any other single edit
+    /// Any other single edit (a letter added, missing, or a distant key). Costlier than a
+    /// slip: on a touchscreen, hitting the key next door is by far the commonest typo, so
+    /// "cadrt" is "cadet" before it's "cart" (2026-11-10, device test).
+    static let editPenalty = 50
+    /// Two slips onto neighbouring keys: much rarer than one, so more than twice the cost
+    /// ("cadrt" isn't "carry").
+    static let twoSlipPenalty = 70
     /// A correction of a word that's already in the dictionary must beat it clearly.
     static let knownWordPenalty = 40
     static let maxCorrectedLength = 14
@@ -128,7 +134,7 @@ public nonisolated enum TypingSuggestions {
                         var twice = key
                         twice[first] = firstLetter
                         twice[second] = secondLetter
-                        result.append((twice, 2 * neighbourSlipPenalty))
+                        result.append((twice, twoSlipPenalty))
                     }
                 }
             }

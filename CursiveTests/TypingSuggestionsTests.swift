@@ -52,5 +52,7 @@ struct TypingSuggestionsTests {
         #expect(Date().timeIntervalSince(start) < 0.5)
         #expect(TypingSuggestions.suggestions(for: "becuase", lexicons: [lexicon]).first == "because")
         #expect(TypingSuggestions.suggestions(for: "spaxr", lexicons: [lexicon]).contains("space"))
+        // One slip beats an extra letter ("cart") or two slips ("carry"), though both are commoner.
+        #expect(TypingSuggestions.suggestions(for: "cadrt", lexicons: [lexicon]).first == "cadet")
     }
 }

@@ -13,11 +13,8 @@ struct ContentView: View {
             Form {
                 Section("Turn on the keyboard") {
                     Text("Settings → General → Keyboard → Keyboards → Add New Keyboard… → Cursive")
-                    Text(
-                        "Cursive never asks for Full Access, so iOS doesn't show an Allow Full Access "
-                            + "switch for it, and the keyboard can't use the network."
-                    )
-                    .foregroundStyle(.secondary)
+                    Text("Cursive never asks for Full Access and can't use the network.")
+                        .foregroundStyle(.secondary)
                 }
 
                 Section("Try it") {
