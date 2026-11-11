@@ -31,7 +31,9 @@ struct WordListSourcesView: View {
         Source(
             name: "HeliBoard dictionaries",
             about: "The word lists of the HeliBoard and Android (AOSP) keyboards, with frequencies. "
-                + "About 100 languages.",
+                + "About 100 languages. Tap the file for your language (main_en_US.combined, main_de.combined…), "
+                + "then long-press Raw → Download Linked File: they're 5–40 MB, too big to open as a page. Each "
+                + "file's .source next to it gives its license.",
             license: "Varies by list (Apache 2.0, CC BY 4.0, others)", format: "Android .combined",
             search: "Helium314 aosp-dictionaries",
             link: ExternalLinks.heliBoardDictionaries

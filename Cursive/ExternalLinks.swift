@@ -11,7 +11,8 @@ enum ExternalLinks {
     /// The 2018 lists folder, not the repository: the whole repository is gigabytes, while
     /// each language's `xx_50k.txt` is under 1 MB.
     static let frequencyWords = URL(string: "https://github.com/hermitdave/FrequencyWords/tree/master/content/2018")
-    static let heliBoardDictionaries = URL(string: "https://codeberg.org/Helium314/aosp-dictionaries")
+    /// The word-list folder (`main_<locale>.combined`, plain text, 5–40 MB each).
+    static let heliBoardDictionaries = URL(string: "https://codeberg.org/Helium314/aosp-dictionaries/src/branch/main/wordlists")
     static let leipzigCorpora = URL(string: "https://wortschatz.uni-leipzig.de/en/download")
     static let kaikki = URL(string: "https://kaikki.org/dictionary/")
     static let scowl = URL(string: "https://github.com/en-wl/wordlist")
