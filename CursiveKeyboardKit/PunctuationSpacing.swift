@@ -60,7 +60,45 @@ public nonisolated enum PunctuationSpacing {
         while let last = rest.last, closing.contains(last) || last == "\"" || last == "'" || last == "’" {
             rest = rest.dropLast()
         }
-        return rest.last.map { ".!?".contains($0) } ?? false
+        guard let last = rest.last, ".!?".contains(last) else { return false }
+        return last != "." || !endsWithMidSentenceAbbreviation(rest)
+    }
+
+    /// Abbreviations that hardly ever end a sentence (user, 2026-11-12): titles before a name,
+    /// and Latin and other abbreviations used mid-sentence. No capital follows them. Ones that
+    /// often do end a sentence ("etc.", "a.m.", "Jr.", "Inc.") aren't here. Lowercase.
+    public static let midSentenceAbbreviations: Set<String> = [
+        "mr.", "mrs.", "ms.", "dr.", "prof.", "st.", "mt.", "rev.", "hon.", "gov.", "sen.", "rep.", "gen.",
+        "col.", "capt.", "lt.", "sgt.", "cpl.", "pvt.", "adm.", "cmdr.", "supt.", "messrs.",
+        "e.g.", "i.e.", "vs.", "cf.", "viz.", "ca.", "approx.", "esp.", "incl.",
+    ]
+
+    /// The text ends in one of `midSentenceAbbreviations` (its trailing letters and periods).
+    static func endsWithMidSentenceAbbreviation(_ text: Substring) -> Bool {
+        let word = String(text.reversed().prefix { $0.isLetter || $0 == "." }.reversed())
+        return midSentenceAbbreviations.contains(word.lowercased())
+    }
+
+    /// Where the current sentence starts in `text`: after the last line break or sentence
+    /// end. A period inside a word ("e.g.") or after a mid-sentence abbreviation isn't one.
+    public static func sentenceStart(in text: String) -> String.Index {
+        var index = text.endIndex
+        while index > text.startIndex {
+            index = text.index(before: index)
+            let char = text[index]
+            if char == "\n" {
+                return text.index(after: index)
+            }
+            guard ".!?".contains(char) else { continue }
+            let next = text.index(after: index)
+            if next < text.endIndex, text[next].isLetter {
+                continue
+            }
+            if endsSentence(String(text[...index])) {
+                return next
+            }
+        }
+        return text.startIndex
     }
 
     // MARK: - Smart punctuation

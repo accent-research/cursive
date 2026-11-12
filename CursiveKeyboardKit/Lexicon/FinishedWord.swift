@@ -50,7 +50,7 @@ public nonisolated struct FinishedWord: Equatable, Sendable {
         guard word.contains(where: \.isLetter) else { return nil }
         self.word = word
         let before = text[..<start].trimmingCharacters(in: .whitespaces)
-        atSentenceStart = before.isEmpty || before.last.map { ".!?\n".contains($0) } == true
+        atSentenceStart = before.isEmpty || before.last == "\n" || PunctuationSpacing.endsSentence(before)
     }
 }
 

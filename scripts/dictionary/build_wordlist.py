@@ -127,10 +127,12 @@ def abbreviation_rows(
     added = []
     skipped = []
     for line in path.read_text(encoding="utf-8").splitlines():
-        abbreviation = line.strip()
-        if not abbreviation or abbreviation.startswith("#") or abbreviation in counts:
+        spellings = line.split()
+        if not spellings or spellings[0].startswith("#") or spellings[0] in counts:
             continue
-        count = ngram.get(abbreviation)
+        # Other ways of writing it ("A.M. a.m.") add their counts.
+        abbreviation = spellings[0]
+        count = sum(ngram.get(spelling) for spelling in spellings)
         if count <= 0:
             skipped.append(abbreviation)
             continue

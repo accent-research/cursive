@@ -1,0 +1,59 @@
+@testable import CursiveKeyboardKit
+import Foundation
+import Testing
+import UIKit
+
+/// No capital after abbreviations that hardly ever end a sentence (user, 2026-11-12).
+struct AbbreviationTests {
+    @Test func midSentenceAbbreviationsDontEndASentence() {
+        for text in ["such as e.g.", "that is, i.e.", "ask Dr.", "talk to Mr.", "red vs.", "(e.g.", "see cf."] {
+            #expect(!PunctuationSpacing.endsSentence(text), "\(text)")
+        }
+        for text in ["apples, pears, etc.", "at 5 p.m.", "Smith Jr.", "Acme Inc.", "Done.", "really?"] {
+            #expect(PunctuationSpacing.endsSentence(text), "\(text)")
+        }
+    }
+
+    @Test func theSentenceStartsAfterARealEndOnly() {
+        #expect(SwipeContext.words(before: "We like fruit, e.g. apples and ") == [
+            "We",
+            "like",
+            "fruit",
+            "e",
+            "g",
+            "apples",
+            "and",
+        ])
+        #expect(SwipeContext.words(before: "Done. Then Dr. Smith said ") == ["Then", "Dr", "Smith", "said"])
+        #expect(SwipeContext.words(before: "It costs 5 etc. Now ") == ["Now"])
+    }
+
+    @Test func aWordAfterAnAbbreviationIsNotAtASentenceStart() throws {
+        #expect(try #require(FinishedWord(textBeforeCursor: "Ask Dr. smith")).atSentenceStart == false)
+        #expect(try #require(FinishedWord(textBeforeCursor: "Done. smith")).atSentenceStart)
+    }
+}
+
+extension KeyboardBehaviorTests {
+    @Test func noAutomaticCapitalAfterAMidSentenceAbbreviation() throws {
+        for (text, shifted) in [("fruit, e.g. ", false), ("ask Dr. ", false), ("apples etc. ", true), (
+            "done. ",
+            true
+        )] {
+            let keyboard = try KeyboardHarness()
+            keyboard.field.autocapitalizationType = .sentences
+            keyboard.controller.textDidChange(nil)
+            keyboard.type(text)
+            #expect((keyboard.controller.keyboardView.shiftState == .once) == shifted, "\(text)")
+        }
+    }
+
+    @Test func aWordSwipedAfterAnAbbreviationIsNotCapitalised() throws {
+        let keyboard = try KeyboardHarness(text: "fruit, ")
+        keyboard.field.autocapitalizationType = .sentences
+        keyboard.controller.textDidChange(nil)
+        keyboard.swipe("e.g.", "eg")
+        keyboard.swipe("apples")
+        #expect(keyboard.text == "fruit, e.g. apples")
+    }
+}

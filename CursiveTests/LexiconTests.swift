@@ -67,10 +67,17 @@ struct LexiconTests {
         let url = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "CursiveKeyboard/Lexicon/en-US.lexicon")
         guard let lexicon = Lexicon(contentsOf: url) else { return } // the dictionary is fetched by a script
-        for (key, spelling) in [("mr", "Mr."), ("eg", "e.g."), ("ie", "i.e."), ("etc", "etc."), ("vs", "vs.")] {
+        for (key, spelling) in [
+            ("mr", "Mr."),
+            ("eg", "e.g."),
+            ("ie", "i.e."),
+            ("etc", "etc."),
+            ("vs", "vs."),
+            ("pm", "P.M."),
+        ] {
             #expect(lexicon.lookup(key).first?.spelling == spelling, "\(key)")
         }
-        for (key, word, abbreviation) in [("am", "am", "a.m."), ("us", "us", "U.S."), ("sat", "sat", "Sat.")] {
+        for (key, word, abbreviation) in [("am", "am", "A.M."), ("us", "us", "U.S."), ("sat", "sat", "Sat.")] {
             let spellings = lexicon.lookup(key).map(\.spelling)
             #expect(spellings.first == word, "\(key)")
             #expect(spellings.contains(abbreviation), "\(key)")

@@ -4,7 +4,9 @@
 # count there is skipped. The keyboard ignores periods when matching a swipe, so "a.m."
 # and "am" are the same swipe: an abbreviation is ranked below any real word with the same
 # letters ("am", "us", "wed"), and first only where SCOWL has the bare abbreviation itself
-# ("Mr", "etc", "vs"). Our own list; one per line, # for comments.
+# ("Mr", "etc", "vs"). Our own list; one per line, # for comments. Spellings after the first
+# on a line are other ways of writing it whose counts are added in ("A.M. a.m.": the user
+# wants AM and PM in capitals, 2026-11-12).
 
 # Titles and honorifics
 Mr.
@@ -57,8 +59,8 @@ approx.
 esp.
 incl.
 misc.
-a.m.
-p.m.
+A.M. a.m.
+P.M. p.m.
 A.D.
 B.C.
 P.S.

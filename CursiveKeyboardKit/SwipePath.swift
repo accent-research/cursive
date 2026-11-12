@@ -65,10 +65,7 @@ public nonisolated enum SwipeContext {
     static let maxWords = 16
 
     public static func words(before text: String) -> [String] {
-        var sentence = Substring(text)
-        if let end = text.lastIndex(where: { ".!?\n".contains($0) }) {
-            sentence = text[text.index(after: end)...]
-        }
+        let sentence = text[PunctuationSpacing.sentenceStart(in: text)...]
         let words = sentence
             .split { !($0.isLetter || $0.isNumber || $0 == "'" || $0 == "’") }
             .map { $0.replacingOccurrences(of: "’", with: "'") }
