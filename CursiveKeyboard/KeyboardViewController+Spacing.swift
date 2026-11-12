@@ -44,13 +44,11 @@ extension KeyboardViewController {
     /// Smart punctuation for a tapped character, if it's on and the field allows it.
     private func smartReplacement(for char: String, after text: String) -> (deleteCount: Int, insert: String)? {
         let proxy = textDocumentProxy
-        let settings = keyboardView.settings
-        guard settings.smartPunctuationEnabled, !isSensitiveField else { return nil }
-        // The field's "off" is respected unless the user chose otherwise.
-        let everywhere = settings.smartPunctuationEverywhere
+        guard keyboardView.settings.smartPunctuationEnabled, !isSensitiveField else { return nil }
+        // A field that turns smart punctuation off is respected, like the system keyboard does
+        // (some apps and websites do; an override was tried and dropped, 2026-11-12).
         return PunctuationSpacing.smartReplacement(
-            for: char, after: text, dashes: everywhere || proxy.smartDashesType != .no,
-            quotes: everywhere || proxy.smartQuotesType != .no
+            for: char, after: text, dashes: proxy.smartDashesType != .no, quotes: proxy.smartQuotesType != .no
         )
     }
 

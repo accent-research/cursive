@@ -32,17 +32,6 @@ extension KeyboardBehaviorTests {
         #expect(keyboard.text == "wait-- so... \"hi\" it's")
     }
 
-    @Test func evenWhereAppsTurnItOffOverridesTheField() throws {
-        // User, 2026-11-12: the Claude app and some websites report "off" ("smart -n").
-        var settings = KeyboardHarness.adaptingSettings
-        settings.smartPunctuationEverywhere = true
-        let keyboard = try KeyboardHarness(settings: settings)
-        keyboard.field.smartDashesType = .no
-        keyboard.field.smartQuotesType = .no
-        keyboard.type("wait-- \"hi\"")
-        #expect(keyboard.text == "wait— “hi”")
-    }
-
     @Test func fieldsThatTurnSmartPunctuationOffAreRespected() throws {
         let keyboard = try KeyboardHarness()
         keyboard.field.smartDashesType = .no

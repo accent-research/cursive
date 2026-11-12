@@ -114,8 +114,6 @@ struct ContentView: View {
                     Toggle("Predict the next word", isOn: $settings.predictionsEnabled)
                     Toggle("Double space for period", isOn: $settings.doubleSpacePeriodEnabled)
                     Toggle("Smart punctuation", isOn: $settings.smartPunctuationEnabled)
-                    Toggle("Even where apps turn it off", isOn: $settings.smartPunctuationEverywhere)
-                        .disabled(!settings.smartPunctuationEnabled)
                 } header: {
                     Text("Suggestions")
                 } footer: {
@@ -129,10 +127,8 @@ struct ContentView: View {
                             + "iPhone, so someone looking at the screen could guess at what you wrote. Swipe "
                             + "alternatives are always shown. Double space for period turns two spaces after a "
                             + "word (or after a closing bracket or quote) into a period and a space. Smart "
-                            + "punctuation turns -- into —, ... into … and straight quotes into curly ones. Some "
-                            + "apps and websites turn it off for their fields, and so does iOS everywhere when "
-                            + "its own Smart Punctuation setting is off; Even where apps turn it off uses it "
-                            + "there anyway. Password, email and web-address fields never get it."
+                            + "punctuation turns -- into —, ... into … and straight quotes into curly ones, except "
+                            + "where an app or website turns it off for its field."
                     )
                 }
 
