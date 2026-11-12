@@ -82,7 +82,7 @@ public nonisolated enum Autocorrection {
     public static func correction(
         for typed: String,
         lexicons: [Lexicon],
-        strength: CorrectionStrength = .cautious,
+        strength: CorrectionStrength = .defaultValue,
         isUserWord: (String) -> Bool = { _ in false },
         isDemoted: (String) -> Bool = { _ in false },
         atSentenceStart: Bool,

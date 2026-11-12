@@ -28,7 +28,7 @@ public nonisolated enum CorrectionStrength: String, CaseIterable, Sendable {
     case eager
 
     public static let key = "correctionStrength"
-    public static let defaultValue = CorrectionStrength.cautious
+    public static let defaultValue = CorrectionStrength.balanced
 
     public var title: String {
         switch self {
