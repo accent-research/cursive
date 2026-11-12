@@ -14,6 +14,7 @@ import Testing
 /// (comma-separated: `futo` and/or emission names; default all). Results are printed as
 /// `EVAL` lines and written to `<dir>/results/<UTC time>.json`. `CURSIVE_EVAL_SEARCH=plain`
 /// searches as FUTO published it, without the keyboard's double-letter and capitals tweaks.
+/// `CURSIVE_EVAL_LEXICON=<word<TAB>count file>` searches that word list instead of the app's.
 ///
 /// Every set's target words are searchable, as in the paper: words the app's lexicon lacks go
 /// into an extra lexicon (frequency 0), searched alongside it like the personal dictionary.
@@ -30,6 +31,9 @@ struct SwipeModelEvaluationTests {
     /// `plain`: FUTO's search as published (strict CTC, no capitalised-word cost) instead of the
     /// keyboard's tweaks, to compare with the paper.
     nonisolated static let plainSearch = ProcessInfo.processInfo.environment["CURSIVE_EVAL_SEARCH"] == "plain"
+    /// A word list (`word<TAB>count` per line) to search instead of the app's lexicon, e.g. one
+    /// the size of the paper's (162K words) to check the harness against its numbers.
+    nonisolated static let lexiconFile = ProcessInfo.processInfo.environment["CURSIVE_EVAL_LEXICON"]
     nonisolated static let scoresContext = ProcessInfo.processInfo.environment["CURSIVE_EVAL_CONTEXT"] != "off"
     nonisolated static let models = ProcessInfo.processInfo.environment["CURSIVE_EVAL_MODELS"]
         .map { Set($0.split(separator: ",").map(String.init)) }
@@ -59,7 +63,14 @@ struct SwipeModelEvaluationTests {
     func modelsThroughTheAppsBeamSearch() throws {
         let root = try URL(fileURLWithPath: #require(Self.directory))
         let appex = try #require(Bundle.main.builtInPlugInsURL?.appending(path: "CursiveKeyboard.appex"))
-        let lexicon = try #require(Lexicon(contentsOf: appex.appending(path: "en-US.lexicon")))
+        let lexicon = try Self.lexiconFile.map { path in
+            let words = try String(contentsOfFile: path, encoding: .utf8).split(separator: "\n").compactMap { line in
+                let fields = line.split(separator: "\t")
+                return fields.count >= 2 ? Double(fields[1]).map { LexiconBuilder.Word(spelling: String(fields[0]), count: $0) } : nil
+            }
+            print("EVAL lexicon: \(words.count) words from \(path)")
+            return try #require(Lexicon(data: LexiconBuilder.build(words)))
+        } ?? #require(Lexicon(contentsOf: appex.appending(path: "en-US.lexicon")))
         let futo = try #require(FUTOSwipeDecoder(
             encoderPath: appex.appending(path: "honorable_sturgeon_fp32.pte").path, lexicon: lexicon, contextModel: nil
         ))

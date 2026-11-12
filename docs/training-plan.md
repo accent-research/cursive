@@ -29,6 +29,16 @@ Status (2026-11-12): **phase 0 done** (see `training/README.md`); **phase 1 harn
 
 Every isolated and in-context number is ahead except ClearFlow top-3 isolated (−0.07, a handful of swipes). The search constants are still FUTO's, tuned for FUTO's encoder, so retuning for ours can only help. Context gains less for ours (+2.3 points on swipe-1 against FUTO's +3.8): more of what context fixes, our encoder already gets right. Still open for the switch: the device targets (time, memory, Core ML compile) and our own context model.
 
+**Harness check against the paper (2026-11-12):** FUTO's search as published (`plain`), isolated, with other word lists (`CURSIVE_EVAL_LEXICON`): the top 162K words of `en-US.tsv` by count (the paper's lexicon size), and only the test sets' 13K words. Top-1/3/10, FUTO → ours:
+
+| Set | Top 162K words | Test words only |
+|---|---|---|
+| swipe-1 test | 91.05 / 96.75 / 98.36 → **93.04 / 97.88 / 99.12** | 93.80 / 98.44 / 99.42 → **95.02 / 98.96 / 99.68** |
+| KASROZ | 96.18 / 99.33 / 99.71 → **97.42 / 99.43** / 99.62 | 97.71 / 99.71 / 100 → **97.99 / 99.81** / 100 |
+| ClearFlow | **95.70** / 98.91 / 99.45 → 95.28 / **99.06 / 99.61** | **97.19** / 99.43 / 99.72 → 96.36 / **99.48 / 99.85** |
+
+FUTO's inputs are right: with a paper-sized lexicon its swipe-1 top-10 is 98.36 % (paper 98.54) and top-1 91.05 % (paper 92.54; the remaining gap is likely the paper's own word list, which we don't have). Most of the earlier gap to the paper was our lexicon's size. Our lead on swipe-1 (+1.2 to +2.5 points top-1) and KASROZ holds with every lexicon; **on ClearFlow, ours only leads with the app's lexicon**: with smaller lexicons FUTO's top-1 is 0.4–0.8 points ahead (ours still ahead on top-3 and top-10). Possible cause (untested): ours trained on QWERTY only; FUTO's training data or augmentation may have covered more layouts, so it generalises better to an unseen one. The ClearFlow target needs a run trained on several layouts (KASROZ and ClearFlow still held out), or random-layout augmentation.
+
 Model size may exceed FUTO's (635K parameters) if it buys accuracy and stays within the time and memory targets.
 
 ## Data (all fetched by script, never committed)
