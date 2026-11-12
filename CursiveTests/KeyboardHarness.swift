@@ -15,6 +15,8 @@ final class FakeTextField: NSObject, UITextDocumentProxy {
     @objc var autocapitalizationType: UITextAutocapitalizationType = .none
     @objc var keyboardAppearance: UIKeyboardAppearance = .default
     @objc var isSecureTextEntry = false
+    @objc var smartDashesType: UITextSmartDashesType = .default
+    @objc var smartQuotesType: UITextSmartQuotesType = .default
 
     init(text: String = "") {
         self.text = text

@@ -111,11 +111,23 @@ extension KeyboardViewController {
             "type " + ((proxy.textContentType ?? nil)?.rawValue ?? "none"),
             "autocorrect " + autocorrect,
             isPrivateModeOn ? "private" : "normal",
+            "smart -\(Self.traitName(proxy.smartDashesType?.rawValue))"
+                + " \"\(Self.traitName(proxy.smartQuotesType?.rawValue))",
             "look \(Self.styleName(traitCollection.userInterfaceStyle))"
                 + "/\(Self.styleName(view.window?.traitCollection.userInterfaceStyle))"
                 + "/\(Self.styleName(view.window?.windowScene?.screen.traitCollection.userInterfaceStyle))"
                 + " field \(proxy.keyboardAppearance.map { "\($0.rawValue)" } ?? "-") → \(theme.name)",
         ].joined(separator: " · ")
+    }
+
+    /// A smart-punctuation trait: d(efault), n(o), y(es).
+    private static func traitName(_ raw: Int?) -> String {
+        switch raw {
+        case 0: "d"
+        case 1: "n"
+        case 2: "y"
+        default: "-"
+        }
     }
 
     private static func styleName(_ style: UIUserInterfaceStyle?) -> String {
