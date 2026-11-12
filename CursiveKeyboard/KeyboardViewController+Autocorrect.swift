@@ -85,6 +85,7 @@ extension KeyboardViewController {
         guard let replacement = Autocorrection.correction(
             for: typed,
             lexicons: decoder.lexiconsForTyping,
+            strength: keyboardView.settings.correctionStrength,
             isUserWord: { learned.count(of: $0) > 0 },
             isDemoted: { suggestedLess.contains($0) },
             atSentenceStart: finished.atSentenceStart,

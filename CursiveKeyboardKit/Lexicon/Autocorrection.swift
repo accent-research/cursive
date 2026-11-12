@@ -10,28 +10,16 @@ public nonisolated enum Autocorrection {
     static let minimumLength = 2
     /// Two-letter words ("tk" for "to") are corrected only by one slip onto a neighbouring key
     /// or a swap, never by adding or dropping a letter, and only to a very common word that
-    /// clearly wins: short tokens are often abbreviations or slang.
+    /// clearly wins: short tokens are often abbreviations or slang. The same at every
+    /// `CorrectionStrength`.
     static let shortLength = 2
-    static let shortMinimumScore = 200
-    static let shortMinimumMargin = 40
-    /// The correction's score (dictionary frequency 0–255 less the edit's penalty; see
-    /// `TypingSuggestions`) must be at least this: rare words are never forced on the user.
-    static let minimumScore = 120
-    /// ...and beat the runner-up by this much (about three doublings of frequency).
-    static let minimumMargin = 30
+    static let shortMinimumScore: Float = 200
+    static let shortMinimumMargin: Float = 40
     /// Score points per nat of the context model's log-probability, when it has context.
     static let contextWeight: Float = 4
     /// How many of the best corrections the context model reranks.
     static let rerankCount = 4
 
-    /// The replacement for `typed`, cased like it, or nil to leave it.
-    /// - Parameters:
-    ///   - lexicons: the dictionary and the learned-word lexicon.
-    ///   - isUserWord: words the user has typed and kept, or added (never corrected).
-    ///   - isDemoted: words the user asked to see less of (never a correction).
-    ///   - atSentenceStart: a leading capital came from the sentence start, not a name.
-    ///   - contextLogProbabilities: log P(word | sentence so far) for candidate words, or nil
-    ///     without usable context.
     /// The pronoun "I" for a word typed in lowercase: "i" → "I", and its contractions with an
     /// apostrophe ("i'm", "i’ll", "i've", "i'd" → "I'm", …), keeping the apostrophe as typed.
     /// Nil for anything else (including "im", "ill", "id", which are words or typos).
@@ -70,14 +58,52 @@ public nonisolated enum Autocorrection {
         capitalizedNames.contains(word) ? word.prefix(1).uppercased() + word.dropFirst() : nil
     }
 
+    /// The best correction for `typed` and how sure it is, before any strength's thresholds
+    /// apply; nil if `typed` isn't a candidate for correction at all or nothing comes near.
+    struct Assessment: Equatable {
+        /// Lowercase (or the dictionary's spelling with the typed letters, like "don't").
+        var spelling: String
+        /// Its score without context: frequency less the edit's penalty.
+        var score: Float
+        /// How far it leads the runner-up, after any context reranking (infinity if alone).
+        var margin: Float
+        var isShort: Bool
+    }
+
+    /// The replacement for `typed`, cased like it, or nil to leave it.
+    /// - Parameters:
+    ///   - lexicons: the dictionary and the learned-word lexicon.
+    ///   - strength: how sure a correction must be (`CorrectionStrength`).
+    ///   - isUserWord: words the user has typed and kept, or added (never corrected).
+    ///   - isDemoted: words the user asked to see less of (never a correction).
+    ///   - atSentenceStart: a leading capital came from the sentence start, not a name.
+    ///   - contextLogProbabilities: log P(word | sentence so far) for candidate words, or nil
+    ///     without usable context.
     public static func correction(
         for typed: String,
         lexicons: [Lexicon],
+        strength: CorrectionStrength = .cautious,
         isUserWord: (String) -> Bool = { _ in false },
         isDemoted: (String) -> Bool = { _ in false },
         atSentenceStart: Bool,
         contextLogProbabilities: (([String]) -> [Float]?)? = nil
     ) -> String? {
+        guard let assessment = assess(
+            typed, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
+            atSentenceStart: atSentenceStart, contextLogProbabilities: contextLogProbabilities
+        ), strength.accepts(assessment)
+        else { return nil }
+        return TypingSuggestions.cased(assessment.spelling, like: typed)
+    }
+
+    static func assess(
+        _ typed: String,
+        lexicons: [Lexicon],
+        isUserWord: (String) -> Bool = { _ in false },
+        isDemoted: (String) -> Bool = { _ in false },
+        atSentenceStart: Bool,
+        contextLogProbabilities: (([String]) -> [Float]?)? = nil
+    ) -> Assessment? {
         guard typed.count >= minimumLength, typed.allSatisfy({ $0.isLetter || $0 == "'" || $0 == "’" }),
               isCorrectableCasing(typed, atSentenceStart: atSentenceStart),
               let key = LexiconFormat.key(for: typed), !lexicons.isEmpty
@@ -110,12 +136,9 @@ public nonisolated enum Autocorrection {
             scored = Array(scored.prefix(top.count))
         }
         let best = scored[0]
+        guard let bestRaw = raw[best.spelling] else { return nil }
         let margin = scored.count > 1 ? best.score - scored[1].score : .infinity
-        guard let bestRaw = raw[best.spelling],
-              bestRaw >= Float(isShort ? shortMinimumScore : minimumScore),
-              margin >= Float(isShort ? shortMinimumMargin : minimumMargin)
-        else { return nil }
-        return TypingSuggestions.cased(best.spelling, like: typed)
+        return Assessment(spelling: best.spelling, score: bestRaw, margin: margin, isShort: isShort)
     }
 
     /// Lowercase, or capitalised at a sentence start. Not names mid-sentence, acronyms or
@@ -133,5 +156,34 @@ public nonisolated enum Autocorrection {
         lexicons.contains { lexicon in
             lexicon.lookup(lower).contains { $0.spelling.lowercased() == lower }
         }
+    }
+}
+
+/// How sure an automatic correction must be: one choice in the app instead of separate
+/// thresholds (`docs/design-notes.md` item 8). The correction's score (dictionary frequency
+/// 0–255 less the edit's penalty; see `TypingSuggestions`) must reach `minimumScore`, so rare
+/// words are never forced on the user, and lead the runner-up by `minimumMargin` (42 points ≈
+/// ten times as frequent). Calibrated on the real dictionary (2026-11-12, `docs/decisions.md`).
+public extension CorrectionStrength {
+    var minimumScore: Float {
+        switch self {
+        case .cautious, .balanced: 120
+        case .eager: 100
+        }
+    }
+
+    var minimumMargin: Float {
+        switch self {
+        case .cautious: 30
+        case .balanced: 15
+        case .eager: 5
+        }
+    }
+
+    internal func accepts(_ assessment: Autocorrection.Assessment) -> Bool {
+        assessment.isShort
+            ? assessment.score >= Autocorrection.shortMinimumScore
+                && assessment.margin >= Autocorrection.shortMinimumMargin
+            : assessment.score >= minimumScore && assessment.margin >= minimumMargin
     }
 }

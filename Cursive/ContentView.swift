@@ -111,6 +111,12 @@ struct ContentView: View {
                 Section {
                     Toggle("Suggest words while typing", isOn: $settings.typingSuggestionsEnabled)
                     Toggle("Correct typos automatically", isOn: $settings.autocorrectEnabled)
+                    Picker("Correction strength", selection: $settings.correctionStrength) {
+                        ForEach(CorrectionStrength.allCases, id: \.self) { strength in
+                            Text(strength.title).tag(strength)
+                        }
+                    }
+                    .disabled(!settings.autocorrectEnabled)
                     Toggle("Predict the next word", isOn: $settings.predictionsEnabled)
                     Toggle("Double space for period", isOn: $settings.doubleSpacePeriodEnabled)
                     Toggle("Smart punctuation", isOn: $settings.smartPunctuationEnabled)
@@ -120,7 +126,8 @@ struct ContentView: View {
                     Text(
                         "While you tap out a word, the bar offers completions and fixes for typos; tap "
                             + "one to use it. Correcting typos automatically fixes a word the dictionary "
-                            + "doesn't know when you finish it, if one fix is clearly likeliest; the original "
+                            + "doesn't know when you finish it, if one fix is clearly likeliest (Cautious), also "
+                            + "close calls (Balanced), or nearly any likely fix (Eager); the original "
                             + "stays in the bar, and backspace right after puts it back. It also fixes \"THe\" "
                             + "and capitalises days and months. Words you've added or kept are never changed. "
                             + "Next-word predictions are worked out from the words before the cursor, on this "

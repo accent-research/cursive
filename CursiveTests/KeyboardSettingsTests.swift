@@ -29,6 +29,7 @@ struct KeyboardSettingsTests {
         #expect(settings.predictionsEnabled)
         #expect(settings.typingSuggestionsEnabled)
         #expect(!settings.autocorrectEnabled)
+        #expect(settings.correctionStrength == .cautious)
         #expect(settings.doubleSpacePeriodEnabled)
         #expect(settings.smartPunctuationEnabled)
         #expect(settings.trailFadeDuration == 0.35)
@@ -112,6 +113,7 @@ struct KeyboardSettingsTests {
         settings.predictionsEnabled = !useMinimums
         settings.typingSuggestionsEnabled = useMinimums
         settings.autocorrectEnabled = !useMinimums
+        settings.correctionStrength = useMinimums ? .eager : .balanced
         settings.doubleSpacePeriodEnabled = useMinimums
         settings.smartPunctuationEnabled = !useMinimums
         settings.wordDeleteDelay = pick(KeyboardSettings.wordDeleteDelaySpec)
@@ -139,7 +141,9 @@ struct KeyboardSettingsTests {
         store.set("NO", forKey: "wordDeleteEnabled")
         store.set("garbage", forKey: "keyRepeatDelay")
         store.set("9999", forKey: "wordDeleteMaxRate")
+        store.set("reckless", forKey: "correctionStrength")
         let settings = KeyboardSettings.load(from: store)
+        #expect(settings.correctionStrength == .cautious)
         #expect(settings.keyRepeatRate == 40)
         #expect(settings.longPressDelay == 0.15)
         #expect(!settings.wordDeleteEnabled)
@@ -153,6 +157,7 @@ struct KeyboardSettingsTests {
         settings.predictionsEnabled = false
         settings.typingSuggestionsEnabled = false
         settings.autocorrectEnabled = true
+        settings.correctionStrength = .balanced
         settings.doubleSpacePeriodEnabled = false
         settings.smartPunctuationEnabled = false
         settings.keyRepeatRate = 33

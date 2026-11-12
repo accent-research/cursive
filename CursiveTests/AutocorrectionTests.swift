@@ -18,11 +18,11 @@ struct AutocorrectionTests {
     }
 
     private func correct(
-        _ typed: String, _ lexicons: [Lexicon], userWords: Set<String> = [], atSentenceStart: Bool = false,
-        context: [String: Float]? = nil
+        _ typed: String, _ lexicons: [Lexicon], strength: CorrectionStrength = .cautious,
+        userWords: Set<String> = [], atSentenceStart: Bool = false, context: [String: Float]? = nil
     ) -> String? {
         Autocorrection.correction(
-            for: typed, lexicons: lexicons, isUserWord: { userWords.contains($0) },
+            for: typed, lexicons: lexicons, strength: strength, isUserWord: { userWords.contains($0) },
             atSentenceStart: atSentenceStart,
             contextLogProbabilities: context.map { scores in { words in words.map { scores[$0] ?? -12 } } }
         )
@@ -120,6 +120,55 @@ struct AutocorrectionTests {
             "ok", "ya", "yo", "uh", "tv", "pm", "jk", "ty", "ur", "lol", "selfesteem", "xray",
         ] {
             #expect(correct(typed, [lexicon]) == nil, "\(typed)")
+        }
+    }
+
+    @Test func strongerStepsTakeCloserCalls() throws {
+        let lexicon = try lexicon()
+        // what vs want tie: no step guesses.
+        for strength in CorrectionStrength.allCases {
+            #expect(correct("waht", [lexicon], strength: strength) == nil)
+            #expect(correct("teh", [lexicon], strength: strength) == "the")
+            #expect(correct("quokka", [lexicon], strength: strength) == nil)
+            #expect(correct("rizz", [lexicon], strength: strength, userWords: ["rizz"]) == nil)
+        }
+        // hat (169 less a neighbouring slip, 25) vs hit (169 less another key, 50): a 25-point lead.
+        #expect(correct("hqt", [lexicon], strength: .cautious) == nil)
+        #expect(correct("hqt", [lexicon], strength: .balanced) == "hat")
+        #expect(correct("hqt", [lexicon], strength: .eager) == "hat")
+    }
+
+    /// The calibration of 2026-11-12 (`docs/decisions.md`), without context.
+    @Test func strengthsOnTheRealDictionary() {
+        let url = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "CursiveKeyboard/Lexicon/en-US.lexicon")
+        guard let lexicon = Lexicon(contentsOf: url) else { return } // the dictionary is fetched by a script
+        // Typed word, then the result at Cautious, Balanced and Eager.
+        let cases: [(typed: String, results: [String?])] = [
+            ("teh", ["the", "the", "the"]),
+            ("nkw", [nil, "now", "now"]),
+            ("lnow", [nil, "know", "know"]),
+            ("wnat", [nil, "what", "what"]),
+            ("cadrt", [nil, nil, "cadet"]),
+            ("wierd", [nil, nil, "weird"]),
+            ("omg", [nil, "mg", "mg"]), // the price of Balanced: slang near common words
+            ("yeet", [nil, nil, "yet"]),
+            ("skrrt", [nil, nil, nil]), // a dead heat
+            ("lowkey", [nil, nil, nil]), // no hyphen added
+            ("bae", [nil, nil, "be"]),
+            ("glowup", [nil, nil, nil]), // "blowup" is too rare even for Eager
+            ("srsly", [nil, nil, nil]), // nothing common enough
+        ]
+        for item in cases {
+            for (strength, expected) in zip(CorrectionStrength.allCases, item.results) {
+                #expect(correct(item.typed, [lexicon], strength: strength) == expected, "\(item.typed) \(strength)")
+            }
+        }
+        for strength in CorrectionStrength.allCases {
+            for typed in ["ok", "ya", "yo", "uh", "tv", "pm", "jk", "ty", "ur", "lol", "kinda", "gonna"] {
+                #expect(correct(typed, [lexicon], strength: strength) == nil, "\(typed) \(strength)")
+            }
+            #expect(correct("tk", [lexicon], strength: strength) == "to")
         }
     }
 

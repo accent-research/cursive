@@ -18,6 +18,27 @@ public nonisolated struct NumericSettingSpec: Sendable {
     }
 }
 
+/// How readily "Correct typos automatically" replaces a word (thresholds in `Autocorrection`).
+public nonisolated enum CorrectionStrength: String, CaseIterable, Sendable {
+    /// Only clear typos of common words.
+    case cautious
+    /// Also close calls, at more risk to slang and names.
+    case balanced
+    /// Nearly any unknown word with a likely fix, like the system keyboard; leans on undo.
+    case eager
+
+    public static let key = "correctionStrength"
+    public static let defaultValue = CorrectionStrength.cautious
+
+    public var title: String {
+        switch self {
+        case .cautious: "Cautious"
+        case .balanced: "Balanced"
+        case .eager: "Eager"
+        }
+    }
+}
+
 /// User settings shared through the App Group. Compiled into both targets.
 ///
 /// Data flows one way: the container app writes, the keyboard only reads. With Full Access
@@ -154,6 +175,9 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
     /// finished (space or punctuation). The original is offered in the bar; backspace undoes.
     public var autocorrectEnabled = false
 
+    /// How sure a correction must be before it's made automatically.
+    public var correctionStrength = CorrectionStrength.defaultValue
+
     /// Two spaces after a word become ". " (the system keyboard's "." shortcut).
     public var doubleSpacePeriodEnabled = true
 
@@ -249,6 +273,8 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         settings.predictionsEnabled = flag(BoolKey.predictionsEnabled, true)
         settings.typingSuggestionsEnabled = flag(BoolKey.typingSuggestionsEnabled, true)
         settings.autocorrectEnabled = flag(BoolKey.autocorrectEnabled, false)
+        settings.correctionStrength = (value(CorrectionStrength.key) as? String)
+            .flatMap(CorrectionStrength.init(rawValue:)) ?? CorrectionStrength.defaultValue
         settings.doubleSpacePeriodEnabled = flag(BoolKey.doubleSpacePeriodEnabled, true)
         settings.smartPunctuationEnabled = flag(BoolKey.smartPunctuationEnabled, true)
         settings.wordDeleteDelay = number(wordDeleteDelaySpec)
@@ -301,6 +327,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         store.set(predictionsEnabled, forKey: BoolKey.predictionsEnabled)
         store.set(typingSuggestionsEnabled, forKey: BoolKey.typingSuggestionsEnabled)
         store.set(autocorrectEnabled, forKey: BoolKey.autocorrectEnabled)
+        store.set(correctionStrength.rawValue, forKey: CorrectionStrength.key)
         store.set(doubleSpacePeriodEnabled, forKey: BoolKey.doubleSpacePeriodEnabled)
         store.set(smartPunctuationEnabled, forKey: BoolKey.smartPunctuationEnabled)
         store.set(wordDeleteDelay, forKey: Self.wordDeleteDelaySpec.key)
@@ -358,7 +385,8 @@ public extension KeyboardSettings {
             BoolKey.wordDeleteEnabled, BoolKey.learningEnabled, BoolKey.learnedDataInBackups,
             BoolKey.swipeTuningEnabled,
             BoolKey.predictionsEnabled, BoolKey.typingSuggestionsEnabled, BoolKey.autocorrectEnabled,
-            BoolKey.doubleSpacePeriodEnabled, BoolKey.smartPunctuationEnabled, BoolKey.trailPointsShown,
+            CorrectionStrength.key, BoolKey.doubleSpacePeriodEnabled, BoolKey.smartPunctuationEnabled,
+            BoolKey.trailPointsShown,
             BoolKey.symbolHintsShown,
             learnedDataWipeRequestKey, themesKey,
         ]
