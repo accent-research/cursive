@@ -71,6 +71,11 @@ extension KeyboardViewController {
         let typed = char
         var char = char
         let before = proxy.documentContextBeforeInput ?? ""
+        // A swiped abbreviation already has its period ("Mr.", "e.g."): a period typed out of
+        // habit right after it isn't doubled (2026-11-12, when they joined the dictionary).
+        if char == ".", followsSwipe, before.hasSuffix(".") {
+            return
+        }
         if let smart = smartReplacement(for: char, after: before) {
             for _ in 0 ..< smart.deleteCount {
                 proxy.deleteBackward()

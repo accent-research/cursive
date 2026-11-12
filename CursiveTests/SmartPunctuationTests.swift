@@ -69,3 +69,17 @@ extension KeyboardBehaviorTests {
         }
     }
 }
+
+/// Abbreviations with periods in the dictionary (2026-11-12).
+extension KeyboardBehaviorTests {
+    @Test func aPeriodTypedAfterASwipedAbbreviationIsNotDoubled() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.swipe("Mr.", "Mr")
+        keyboard.type(".")
+        #expect(keyboard.text == "Mr.")
+        let plain = try KeyboardHarness()
+        plain.swipe("hello")
+        plain.type(".")
+        #expect(plain.text == "hello.")
+    }
+}

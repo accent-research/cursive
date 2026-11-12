@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Join SCOWL word lists with Google Books Ngram and C4 counts into one weighted word list.
 
-Usage: build_wordlist.py SCOWL_DIR NGRAM_TSV C4_TSV OUT_TSV
+Usage: build_wordlist.py SCOWL_DIR NGRAM_TSV C4_TSV OUT_TSV [ABBREVIATIONS_TXT]
 
 SCOWL_DIR holds wl-35.txt … wl-80.txt (one word per line, each size including the
 smaller ones). NGRAM_TSV and C4_TSV hold `token<TAB>count` lines (case-sensitive).
@@ -17,6 +17,8 @@ The output is `word<TAB>count<TAB>size<TAB>source`, most frequent first, where
                   X's per X
       estimate    no usable count: a floor for the word's size (25th percentile of
                   the counted words of that size)
+      abbrev      abbreviations with periods ("e.g.", "Mr."), from our own list
+                  (`abbreviations.txt`) with Ngram counts, see `abbreviation_rows`
       hyphen      hyphenated words ("built-in", "t-shirt"), which SCOWL leaves out (spell
                   checkers check the parts): C4 counts scaled like apostrophe words, see
                   `hyphenated_rows`
@@ -102,8 +104,48 @@ def hyphenated_rows(c4: Counts, size_of: dict[str, int], scale: float) -> list[t
     return rows
 
 
+def abbreviation_rows(
+    path: Path, ngram: Counts, rows: list[tuple[str, int, int, str]]
+) -> list[tuple[str, int, int, str]]:
+    """Abbreviations with periods from `path`, weighted by their Ngram counts.
+
+    The keyboard ignores periods (and apostrophes and hyphens) when matching a swipe, so an
+    abbreviation shares its swipe with any word of the same letters. It's ranked below a
+    common everyday word there (lowercase, SCOWL size 35: "a.m." under "am", "U.S." under
+    "us", "Wed." under "wed" and "we'd"); against anything else (the bare abbreviation as
+    SCOWL lists it, "Mr", "dr", "Eg", "IE") it keeps its own count, so "Mr.", "e.g." and
+    "etc." usually come first.
+    """
+    def letters_key(word: str) -> str:
+        return "".join(ch for ch in word.lower() if ch not in ".'’-")
+
+    counts = {word: count for word, count, _, _ in rows}
+    common = {word for word, _, size, _ in rows if size == 35 and word == word.lower()}
+    by_letters: dict[str, list[str]] = defaultdict(list)
+    for word in counts:
+        by_letters[letters_key(word)].append(word)
+    added = []
+    skipped = []
+    for line in path.read_text(encoding="utf-8").splitlines():
+        abbreviation = line.strip()
+        if not abbreviation or abbreviation.startswith("#") or abbreviation in counts:
+            continue
+        count = ngram.get(abbreviation)
+        if count <= 0:
+            skipped.append(abbreviation)
+            continue
+        others = [counts[w] for w in by_letters.get(letters_key(abbreviation), []) if w in common]
+        if others:
+            count = min(count, min(others) // 2)
+        added.append((abbreviation, max(count, 1), 50, "abbrev"))
+    if skipped:
+        print(f"abbreviations without an Ngram count, skipped: {' '.join(skipped)}", file=sys.stderr)
+    return added
+
+
 def main() -> None:
     scowl_dir, ngram_path, c4_path, out_path = (Path(a) for a in sys.argv[1:5])
+    abbreviations_path = Path(sys.argv[5]) if len(sys.argv) > 5 else None
 
     size_of: dict[str, int] = {}
     for size in SIZES:
@@ -155,6 +197,8 @@ def main() -> None:
         rows.append((word, max(1, floors[size_of[word]]), size_of[word], "estimate"))
     # After the floors, which are for SCOWL words only.
     rows.extend(hyphenated_rows(c4, size_of, scale))
+    if abbreviations_path:
+        rows.extend(abbreviation_rows(abbreviations_path, ngram, rows))
 
     rows.sort(key=lambda r: (-r[1], r[0]))
     with out_path.open("w", encoding="utf-8") as out:

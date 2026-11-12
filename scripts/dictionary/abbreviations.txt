@@ -1,0 +1,123 @@
+# Abbreviations with periods, added to the dictionary by build_wordlist.py (user, 2026-11-12):
+# SCOWL keeps abbreviations without their periods ("Mr", "etc"), and has none like "e.g."
+# Weights come from the Google Books Ngram counts of these exact spellings; one with no
+# count there is skipped. The keyboard ignores periods when matching a swipe, so "a.m."
+# and "am" are the same swipe: an abbreviation is ranked below any real word with the same
+# letters ("am", "us", "wed"), and first only where SCOWL has the bare abbreviation itself
+# ("Mr", "etc", "vs"). Our own list; one per line, # for comments.
+
+# Titles and honorifics
+Mr.
+Mrs.
+Ms.
+Dr.
+Prof.
+Jr.
+Sr.
+St.
+Mt.
+Rev.
+Hon.
+Gov.
+Sen.
+Rep.
+Gen.
+Col.
+Capt.
+Lt.
+Sgt.
+Cpl.
+Pvt.
+Adm.
+Cmdr.
+Supt.
+Messrs.
+Esq.
+
+# Degrees
+Ph.D.
+M.D.
+B.A.
+B.S.
+M.A.
+M.S.
+M.B.A.
+D.D.S.
+R.N.
+
+# Latin and common text abbreviations
+e.g.
+i.e.
+etc.
+vs.
+cf.
+viz.
+ca.
+approx.
+esp.
+incl.
+misc.
+a.m.
+p.m.
+A.D.
+B.C.
+P.S.
+N.B.
+
+# Places and organisations
+U.S.
+U.K.
+U.N.
+U.S.A.
+E.U.
+D.C.
+L.A.
+N.Y.
+Inc.
+Ltd.
+Co.
+Corp.
+Bros.
+Dept.
+Assn.
+Govt.
+Ave.
+Blvd.
+Rd.
+
+# Dates
+Jan.
+Feb.
+Mar.
+Apr.
+Jun.
+Jul.
+Aug.
+Sep.
+Sept.
+Oct.
+Nov.
+Dec.
+Mon.
+Tue.
+Tues.
+Wed.
+Thu.
+Thurs.
+Fri.
+Sat.
+Sun.
+
+# Units
+lb.
+lbs.
+oz.
+ft.
+yd.
+mi.
+hr.
+hrs.
+qt.
+gal.
+tsp.
+tbsp.

@@ -88,7 +88,7 @@ C4_CACHE="$OUT_DIR/cache/c4-en-${C4_COMMIT%"${C4_COMMIT#????????}"}-min$C4_MIN_C
 C4_SHARD_LIST=$(echo "$C4_SHARDS" | awk 'NF {print $1}' | tr '\n' ' ')
 LEXICON_DIR="$ROOT/CursiveKeyboard/Lexicon"
 LEXICON_SOURCES="$ROOT/CursiveKeyboardKit/Lexicon/LexiconFormat.swift $ROOT/CursiveKeyboardKit/Lexicon/LexiconBuilder.swift $ROOT/CursiveKeyboardKit/Lexicon/Lexicon.swift $TOOLS/BuildLexicon.swift"
-STAMP="lexicon-$LEXICON_MAX_SIZE-$LEXICON_EXTRA_SIZE-$LEXICON_EXTRA_MIN_COUNT-$(cat $LEXICON_SOURCES | shasum -a 256 | cut -c1-12) scowl-$SCOWL_COMMIT-$SCOWL_SPELLING$SCOWL_VARIANT-$(echo $SCOWL_SIZES | tr ' ' ,) ngram-$(basename "$NGRAM_CACHE") $(basename "$C4_CACHE")-$(echo $C4_SHARD_LIST | tr ' ' ,) $(cat "$TOOLS"/*.py | shasum -a 256 | cut -c1-12)"
+STAMP="lexicon-$LEXICON_MAX_SIZE-$LEXICON_EXTRA_SIZE-$LEXICON_EXTRA_MIN_COUNT-$(cat $LEXICON_SOURCES | shasum -a 256 | cut -c1-12) scowl-$SCOWL_COMMIT-$SCOWL_SPELLING$SCOWL_VARIANT-$(echo $SCOWL_SIZES | tr ' ' ,) ngram-$(basename "$NGRAM_CACHE") $(basename "$C4_CACHE")-$(echo $C4_SHARD_LIST | tr ' ' ,) $(cat "$TOOLS"/*.py "$TOOLS"/abbreviations.txt | shasum -a 256 | cut -c1-12)"
 
 if [ "$(cat "$OUT_DIR/.version" 2>/dev/null || true)" = "$STAMP" ] && [ -f "$LEXICON_DIR/en-US.lexicon" ] &&
     [ "${1:-}" != "--force" ]; then
@@ -173,7 +173,8 @@ done
 # --- Join -------------------------------------------------------------------------------
 cat "$NGRAM_CACHE"/*.tsv >"$WORK/ngram.tsv"
 for shard in $C4_SHARD_LIST; do cat "$C4_CACHE/$shard.tsv"; done >"$WORK/c4.tsv"
-python3 -I "$TOOLS/build_wordlist.py" "$WORK/lists" "$WORK/ngram.tsv" "$WORK/c4.tsv" "$WORK/en-US.tsv"
+python3 -I "$TOOLS/build_wordlist.py" "$WORK/lists" "$WORK/ngram.tsv" "$WORK/c4.tsv" "$WORK/en-US.tsv" \
+    "$TOOLS/abbreviations.txt"
 
 mv "$WORK/en-US.tsv" "$OUT_DIR/en-US.tsv"
 cp "$WORK/scowl/Copyright" "$OUT_DIR/SCOWL-Copyright.txt"

@@ -61,6 +61,22 @@ struct LexiconTests {
         }
     }
 
+    /// Abbreviations with periods (2026-11-12): first for their own swipe, but never over an
+    /// everyday word with the same letters.
+    @Test func realDictionaryHasAbbreviationsWithPeriods() {
+        let url = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "CursiveKeyboard/Lexicon/en-US.lexicon")
+        guard let lexicon = Lexicon(contentsOf: url) else { return } // the dictionary is fetched by a script
+        for (key, spelling) in [("mr", "Mr."), ("eg", "e.g."), ("ie", "i.e."), ("etc", "etc."), ("vs", "vs.")] {
+            #expect(lexicon.lookup(key).first?.spelling == spelling, "\(key)")
+        }
+        for (key, word, abbreviation) in [("am", "am", "a.m."), ("us", "us", "U.S."), ("sat", "sat", "Sat.")] {
+            let spellings = lexicon.lookup(key).map(\.spelling)
+            #expect(spellings.first == word, "\(key)")
+            #expect(spellings.contains(abbreviation), "\(key)")
+        }
+    }
+
     @Test func nodesAreBreadthFirstWithSortedChildren() throws {
         let lexicon = try makeLexicon([("ab", 1), ("ac", 1), ("b", 1)])
         let rootChildren = lexicon.children(of: Lexicon.root)
