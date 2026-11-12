@@ -10,6 +10,8 @@ Writes `data/eval/<set>/` (gitignored, public FUTO data only):
   encoder was trained in.
 - `keys.f32`: [64, 2] key centres; `mask.u8`: [64] valid key slots.
 - `words.txt`: one target per line, the label's letters (lowercase a–z, punctuation dropped).
+- `context.txt`: one line per swipe, the prompt sentence's text before the word (empty at a
+  sentence start), for scoring in context the way the keyboard reads the text before the cursor.
 - `meta.json`: count, layout, letters (key slot k is letters[k]), the selection used.
 - `emissions-<name>.f32`: [N, 32, 65] log probabilities from one of our checkpoints (`emit`).
 """
@@ -57,6 +59,9 @@ def export(names: list[str]):
         labels, lengths = data.padded_labels()
         words = ["".join(layout.letters[k] for k in row[:n]) for row, n in zip(labels, lengths)]
         (out / "words.txt").write_text("\n".join(words) + "\n")
+        contexts = data.contexts()
+        assert contexts is not None, f"{source}: cache has no context, rebuild it (python -m cursive_train.data {source})"
+        (out / "context.txt").write_text("\n".join(contexts) + "\n")
         meta = {"count": len(data), "layout": layout.name, "letters": layout.letters, "source": source,
                 "selection": spec}
         (out / "meta.json").write_text(json.dumps(meta, indent=1) + "\n")

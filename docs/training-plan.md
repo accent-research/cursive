@@ -2,7 +2,7 @@
 
 Goal: replace FUTO's swipe weights and the ExecuTorch runtime with our own models, trained from public, permissively licensed data and run through Core ML. Lives in this repo under `training/`, but nothing in `training/` is part of the app build.
 
-Status (2026-11-12): **phase 0 done** (see `training/README.md`); **phase 1 harness built**: `cursive_train.evalset` writes the test sets and our models' emissions, and `CursiveTests/SwipeModelEvaluationTests` decodes them with the app's beam search and lexicon, next to FUTO's encoder through ExecuTorch (`training/README.md` → "Comparing with FUTO"). The first full reproduction run is on the RX 9070. Still to do in phase 1: the device baseline re-measure, and a Python beam search for the per-epoch metric (greedy top-1 for now).
+Status (2026-11-12): **phase 0 done** (see `training/README.md`); **phase 1 harness built**: `cursive_train.evalset` writes the test sets and our models' emissions, and `CursiveTests/SwipeModelEvaluationTests` decodes them with the app's beam search and lexicon, next to FUTO's encoder through ExecuTorch (`training/README.md` → "Comparing with FUTO"). **Phase 2's first run beats FUTO** (2026-11-12, below). Still to do in phase 1: the device baseline re-measure, and a Python beam search for the per-epoch metric (greedy top-1 for now).
 
 ## Targets (all must hold before Cursive switches)
 
@@ -11,6 +11,7 @@ Status (2026-11-12): **phase 0 done** (see `training/README.md`); **phase 1 harn
 | Accuracy, English QWERTY | top-1, top-3 and top-10 ≥ FUTO's on the `swipe-1` test split, both models run through the **same** harness, lexicon and beam search | Paper, encoder only: 92.54 / 97.33 / 98.54 %; with the QWERTY decoder: 93.30 / 97.97 / 99.16 %. Re-measure FUTO in our harness; that number is binding, the paper's is a cross-check. |
 | Accuracy, KASROZ (the main alternative layout) | top-1 ≥ FUTO's on the KASROZ swipes in `swipe-5`, with KASROZ kept out of training for this comparison | Paper: 97.68 % (2,804 swipes; that they're in `swipe-5` is likely but unconfirmed, see phase 0) |
 | Accuracy, unseen layout | top-1 ≥ FUTO's on the ClearFlow swipes in `swipe-5`, with ClearFlow kept out of training for this comparison | Paper: 96.84 % (11,028 swipes) |
+| Accuracy in context (user, 2026-11-12: the shipped model is context-aware) | top-1 and top-3 ≥ FUTO's on all three sets scored in context: our encoder with our context model against FUTO's encoder with `chosen_planarian`, both through the keyboard's context search (`context` mode of the harness) | FUTO in context, full sets: swipe-1 92.64 %, KASROZ 96.56 %, ClearFlow 96.35 % top-1 (+3.8, +1.8, +2.6 points over isolated) |
 | Accuracy, real use | Not worse than FUTO on the user's own kept swipes (`SwipeSampleStore`), judged by unseen words | Re-measure at the time |
 | Per-swipe time on the iPhone 14 Pro Max | Encoder + search, p50 and p95, shorter than FUTO's | ~9 ms total (encoder 4.5, search 4.9), Release, 2026-11-10 |
 | Keyboard memory | Footprint after swiping lower than FUTO's | 33.3 MB, of which ~18 MB is ExecuTorch/XNNPACK |
@@ -18,13 +19,23 @@ Status (2026-11-12): **phase 0 done** (see `training/README.md`); **phase 1 harn
 
 **Measured baseline in our harness (2026-11-12)**, FUTO's encoder, the app's lexicon with each set's missing words added at frequency 0, encoder-only search: swipe-1 test (49,208) **88.88 / 95.73 / 97.91 %** top-1/3/10; KASROZ (1,047 English swipes without distance codes) **94.75 / 98.76 / 99.71 %**; ClearFlow (11,514) **93.71 / 98.98 / 99.50 %**. These are the numbers to beat. With FUTO's search as published (strict CTC, no capitals cost: `CURSIVE_EVAL_SEARCH=plain`) swipe-1 is 89.35 %, so the keyboard's two tweaks cost ~0.5 points on this data; the rest of the gap to the paper's 92.54 % isn't the added words (top-1 on words the lexicon has is 89.6 %) and is most likely our much larger lexicon (more near-identical rivals). FUTO's encoder may have seen KASROZ and ClearFlow in training; ours (swipe-1 only) hasn't.
 
+**First full run, `configs/reproduce.json`** (2026-11-12; 636K parameters, swipe-1 train only, 120 epochs on the RX 9070 in 5.1 h, best dev CTC at epoch 112; `runs/reproduce/20261112T163321Z`), against FUTO, full sets, top-1/3/10:
+
+| Set | FUTO isolated | Ours isolated | FUTO in context | Ours in context (FUTO's context model) |
+|---|---|---|---|---|
+| swipe-1 test | 88.88 / 95.73 / 97.91 | **91.39 / 97.16 / 98.86** | 92.64 / 97.07 / 98.27 | **93.65 / 97.86 / 98.96** |
+| KASROZ (unseen by ours) | 94.75 / 98.76 / 99.71 | **95.80 / 99.04 / 99.81** | 96.56 / 98.85 / 99.71 | **97.04 / 99.33 / 99.81** |
+| ClearFlow (unseen by ours) | 93.71 / 98.98 / 99.50 | **94.57** / 98.91 / **99.51** | 96.35 / 99.17 / 99.53 | **96.49 / 99.19 / 99.57** |
+
+Every isolated and in-context number is ahead except ClearFlow top-3 isolated (−0.07, a handful of swipes). The search constants are still FUTO's, tuned for FUTO's encoder, so retuning for ours can only help. Context gains less for ours (+2.3 points on swipe-1 against FUTO's +3.8): more of what context fixes, our encoder already gets right. Still open for the switch: the device targets (time, memory, Core ML compile) and our own context model.
+
 Model size may exceed FUTO's (635K parameters) if it buys accuracy and stays within the time and memory targets.
 
 ## Data (all fetched by script, never committed)
 
 - `futo-org/swipe.futo.org` (Hugging Face, **MIT**): `swipe-1` (~1.04M English QWERTY swipes, `train`/`dev`/`test` JSON Lines at the dataset root, ~5 % filtered out) and `swipe-2`…`swipe-5` (28k–59k each, single unfiltered `train` file; filter by the `distance` field). Fields: word, sentence, canvas size, orientation, points `(t, x, y)` normalised. Key geometry is in `swipe-5/layouts/*.json` (normalised key centres and radii) for qwerty, **clearflow**, **kasroz**, azerty, dvorak, qwertz and others.
 - `futo-org/swipe-negatives` (Hugging Face, **Apache-2.0**): 128 similar-shaped words per English word; only needed for the optional decoder or a trained scoring head.
-- Text for our own context language model (later phase): permissive only (e.g. C4, ODC-BY, already used for word weights). No share-alike sources such as Wikipedia text: the weights' license would be unclear.
+- Text for our own context language model: permissive only. No share-alike sources such as Wikipedia text: the weights' license would be unclear. **C4** (`allenai/c4` `en`, ODC-By, already used for word weights) is the source: running web text, closer to what people type than books, and usable for both an n-gram model and a neural one. ~150M words per shard, so 32–64 of the 1,024 shards (10–20 GB, streamed) give billions of words. Google Books Ngram's 2- and 3-grams (CC BY 3.0) were sized and ruled out (2026-11-12): 589 shards of ~0.4 GB (~230 GB) for 2-grams, 6,881 (~2.7 TB) for 3-grams, and book text. **Contamination:** FUTO's prompts are Wikipedia sentences, and web text copies Wikipedia, so drop C4 documents containing any evaluation sentence before training, or the in-context scores flatter our model.
 - **Never** FUTO model outputs: anything trained or tuned on them is a FUTO "Derivative Model". FUTO's model is used only as a measured baseline.
 - The user's own swipes: evaluation only. They may go to the user's own training machines (user, 2026-11-11), but **must not be visible to Anthropic**: a Claude session copies or analyses them only after asking the user and getting a yes each time (otherwise never reads, prints or quotes them); they live outside the repo (path in the gitignored `training/remote.env`, e.g. `CURSIVE_PERSONAL_SWIPES`); scripts that touch them print only aggregate numbers (counts, accuracy, timings), never words, sentences or paths, including in error messages; deleted when no longer needed.
 
@@ -65,6 +76,8 @@ Accuracy should rise with size and then level off, while Neural Engine time stay
 - **Fast metric during training** (Python): validation CTC loss plus a Python trie beam search over the `dev` split.
 - **Binding comparison** (Mac): both models through the app's Swift decoder (`CursiveKeyboardKit` beam search and lexicon, each test set's words added to the trie as the paper did): FUTO's `.pte` through ExecuTorch, ours through Core ML. Reported: top-1/3/10 on `swipe-1` test, KASROZ, ClearFlow, the user's swipes.
 - Beam-search constants are retuned for our model on `dev` against the true words only.
+- **Error breakdown** (after the first full run): split top-1 misses into "true word ranked 2–3" (ranking or layout ambiguity, which context should fix) and "not in the top 10" (the encoder missed; more data or a bigger model might help). FUTO's 97.9 % top-10 against 88.9 % top-1 on swipe-1 suggests most misses are of the first kind.
+- **In context too** (user, 2026-11-12; built the same day as the harness's `context` mode): FUTO's swipes were prompted words from Wikipedia sentences, and each record keeps `sentence` and `word_idx`, so the preceding words can be rebuilt (minus skipped words). Score each set twice: words in isolation (comparable with the paper, and shows the encoder alone) and with the preceding words through the app's context model (`.withContextModel`), which is how the keyboard really runs. Context shrinks differences between encoders, so the isolated score stays the binding one; the context score shows how much of the gap context closes. The sentences are CC BY-SA text: fine for local evaluation, never bundled or used to train our context model.
 - Every run writes a manifest: git commit, dataset revision, config, seed, metrics, wall time, hardware. Results summarised in `docs/decisions.md`.
 
 ## Core ML and compile time
@@ -77,7 +90,7 @@ Accuracy should rise with size and then level off, while Neural Engine time stay
 
 - Keep the encoder's interface FUTO-shaped (CTC emissions over key slots + blank) so the beam search, touch calibration and ranking work unchanged; a `SwipeEncoder` protocol with FUTO and Cursive implementations.
 - A debug setting switches between them for side-by-side testing on the phone; FUTO stays the default until every target holds.
-- The swap removes ExecuTorch only when nothing else uses it: FUTO's context LM (`chosen_planarian`) is also a `.pte`. The memory target therefore needs either our own context LM in Core ML or running without one. Optional: our own QWERTY decoder (+0.8 points top-1 in the paper).
+- The swap removes ExecuTorch only when nothing else uses it: FUTO's context LM (`chosen_planarian`) is also a `.pte`. The memory target therefore needs our own context LM (Core ML, or a memory-mapped n-gram table needing no runtime); running without one is ruled out (the shipped model is context-aware, user 2026-11-12). Optional: our own QWERTY decoder (+0.8 points top-1 in the paper).
 - Where our weights live: not in git. Proposed: a release asset on the repo's GitLab, uploaded by the user or by Claude with the user's OK each time (needs `glab`, authenticated by the user), and fetched by `scripts/fetch-swipe-deps.sh`, pinned by SHA-256. The download address comes from a gitignored config while the server is private (no private host names in the repo); move the assets to a public host when the repo goes public. A repo migration (e.g. to GitHub) moves the git history and tags but not the release files: keep the files and their SHA-256s, re-upload them to the new host, and only the download address changes. Reproducible from the training scripts either way. **Open: weights license** (Apache-2.0 like the repo is the obvious choice) and credit for the MIT dataset in Acknowledgements.
 
 ## KASROZ layout option (and ClearFlow)
@@ -106,9 +119,9 @@ One code base: **PyTorch** on every machine (ROCm on the RX 9070, MPS on Macs); 
 1. **Baseline:** Python data pipeline and fast metrics; FUTO measured through the Swift harness on `swipe-1` test, KASROZ and ClearFlow; device baseline re-measured.
 2. **Reproduce** the FUTO-sized encoder from the paper; target within a point of the baseline.
 3. **Core ML:** export, Swift `SwipeEncoder` integration behind the debug switch, device measurements including cold compile.
-4. **Improve:** model-size sweep (see above), extra data, KASROZ/ClearFlow runs; pick the model that meets every target.
+4. **Improve:** model-size sweep (see above), extra data, KASROZ/ClearFlow runs; pick the model that meets every target. First, a **learning curve** to see whether we're data-limited: the reproduce config on 25 % and 50 % of swipe-1 (~1.3 h and ~2.6 h on the RX 9070) against the full run. If top-1 is still rising at 100 %, more data helps (synthetic swipes first; collecting from others is shelved); if it has levelled off, effort goes into model size, ranking and context.
 5. **KASROZ layout** in the app, then ClearFlow (can start any time: FUTO's encoder already handles both).
-6. **Context LM** of our own (Core ML), then remove ExecuTorch; optional decoder.
+6. **Context LM** of our own, required for the switch (user, 2026-11-12); R&D runs alongside phases 2–4, since it doesn't depend on the encoder. Steps: (a) the harness's `context` mode (done, 2026-11-12); (b) a C4 text pipeline (pinned shards, streamed, contamination filter, vocabulary from the lexicon); (c) an n-gram baseline (word pairs and triples, pruned, smoothed with stupid backoff or Kneser-Ney, quantised into a memory-mapped table like the lexicon, a small Swift lookup); (d) a small neural model like FUTO's (16-word context, tied embeddings over a ~32K vocabulary) trained on the RX 9070, through Core ML; (e) compare (c) and (d) with `chosen_planarian` in context, plus size, memory and time on the phone, and pick one. Retune the context search constants (`alpha` and the rest) for our encoder and LM together. Then remove ExecuTorch; optional decoder.
 7. **Switch:** Cursive models by default, FUTO removed, `LICENSES.md` and About updated (the "powered by" notice goes, but the thanks to FUTO stays near the top of About), decision logged. `docs/privacy.md` only changes if what is read or stored changes (it shouldn't).
 
 ## Also to remember

@@ -17,7 +17,12 @@ import Testing
 ///
 /// Every set's target words are searchable, as in the paper: words the app's lexicon lacks go
 /// into an extra lexicon (frequency 0), searched alongside it like the personal dictionary.
-/// Search settings are the keyboard's own without context (`.encoderOnly`, FUTO's tuning).
+/// Each model is scored twice. `isolated`: the keyboard's search without context
+/// (`.encoderOnly`, FUTO's tuning), comparable with the paper and the binding encoder comparison.
+/// `context`: as the keyboard runs, with the words before the target from FUTO's prompt sentence
+/// (`context.txt`, read with `SwipeContext` like the text before the cursor) and the bundled
+/// context model: `.withContextModel` settings and reranking when the model can use the context,
+/// the encoder-only search otherwise (sentence starts). `CURSIVE_EVAL_CONTEXT=off` skips it.
 @MainActor
 struct SwipeModelEvaluationTests {
     nonisolated static let directory = ProcessInfo.processInfo.environment["CURSIVE_EVAL_DIR"]
@@ -25,6 +30,7 @@ struct SwipeModelEvaluationTests {
     /// `plain`: FUTO's search as published (strict CTC, no capitalised-word cost) instead of the
     /// keyboard's tweaks, to compare with the paper.
     nonisolated static let plainSearch = ProcessInfo.processInfo.environment["CURSIVE_EVAL_SEARCH"] == "plain"
+    nonisolated static let scoresContext = ProcessInfo.processInfo.environment["CURSIVE_EVAL_CONTEXT"] != "off"
     nonisolated static let models = ProcessInfo.processInfo.environment["CURSIVE_EVAL_MODELS"]
         .map { Set($0.split(separator: ",").map(String.init)) }
 
@@ -35,6 +41,8 @@ struct SwipeModelEvaluationTests {
     struct Score: Codable {
         var set: String
         var model: String
+        /// `isolated` or `context`.
+        var mode: String
         var swipes: Int
         var top1: Double
         var top3: Double
@@ -55,13 +63,19 @@ struct SwipeModelEvaluationTests {
         let futo = try #require(FUTOSwipeDecoder(
             encoderPath: appex.appending(path: "honorable_sturgeon_fp32.pte").path, lexicon: lexicon, contextModel: nil
         ))
+        let contextModel = Self.scoresContext ? try #require(ContextLanguageModel(
+            modelPath: appex.appending(path: "chosen_planarian_context_lm.pte").path,
+            vocabularyPath: appex.appending(path: "chosen_planarian_vocab.txt").path
+        )) : nil
         var scores: [Score] = []
         let sets = try FileManager.default.contentsOfDirectory(atPath: root.path)
             .filter { FileManager.default.fileExists(atPath: root.appending(path: "\($0)/meta.json").path) }
             .sorted()
         #expect(!sets.isEmpty, "no evaluation sets: run `python -m cursive_train.evalset export`")
         for name in sets {
-            scores += try evaluate(set: root.appending(path: name), name: name, lexicon: lexicon, futo: futo)
+            scores += try evaluate(
+                set: root.appending(path: name), name: name, lexicon: lexicon, futo: futo, contextModel: contextModel
+            )
         }
         let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "")
         let results = root.appending(path: "results")
@@ -76,7 +90,9 @@ struct SwipeModelEvaluationTests {
         var letters: String
     }
 
-    private func evaluate(set folder: URL, name: String, lexicon: Lexicon, futo: FUTOSwipeDecoder) throws -> [Score] {
+    private func evaluate(
+        set folder: URL, name: String, lexicon: Lexicon, futo: FUTOSwipeDecoder, contextModel: ContextLanguageModel?
+    ) throws -> [Score] {
         let meta = try JSONDecoder().decode(Meta.self, from: Data(contentsOf: folder.appending(path: "meta.json")))
         let count = min(meta.count, Self.limit ?? meta.count)
         let words = try String(contentsOf: folder.appending(path: "words.txt"), encoding: .utf8)
@@ -100,10 +116,22 @@ struct SwipeModelEvaluationTests {
         let searcher = Searcher(lexicon: lexicon, extra: extra, letterClass: letterClass, targets: targets)
         let added = words.map { missing.contains($0) }
 
+        // The words before each target, as the keyboard would read them before the cursor.
+        var context: (ContextLanguageModel, [[String]])?
+        if let contextModel {
+            let lines = try String(contentsOf: folder.appending(path: "context.txt"), encoding: .utf8)
+                .split(separator: "\n", omittingEmptySubsequences: false).prefix(count)
+            #expect(lines.count == count, "context.txt is shorter than the set: export it again")
+            let contexts = lines.map { SwipeContext.words(before: $0.isEmpty ? "" : $0 + " ") }
+            let usable = contexts.count { !contextModel.tokens(for: $0).isEmpty }
+            print("EVAL \(name): context usable by the context model for \(usable) of \(count) swipes")
+            context = (contextModel, contexts)
+        }
+
         var scores: [Score] = []
         if Self.models?.contains("futo") ?? true {
-            scores.append(try futoScore(folder: folder, name: name, count: count, letterClass: letterClass,
-                                        futo: futo, searcher: searcher, added: added))
+            scores += try futoScores(folder: folder, name: name, count: count, letterClass: letterClass,
+                                     futo: futo, searcher: searcher, added: added, context: context)
         }
         let emissionFiles = try FileManager.default.contentsOfDirectory(atPath: folder.path)
             .filter { $0.hasPrefix("emissions-") && $0.hasSuffix(".f32") }.sorted()
@@ -113,22 +141,20 @@ struct SwipeModelEvaluationTests {
             let data = try Data(contentsOf: folder.appending(path: file), options: .alwaysMapped)
             let size = Self.steps * Self.classes
             #expect(data.count >= count * size * 4, "\(file) is shorter than the set")
-            let start = ProcessInfo.processInfo.systemUptime
-            let ranks = searcher.ranks(count: count) { index in
+            scores += modeScores(set: name, model: model, count: count, searcher: searcher, added: added,
+                                 context: context, encode: nil) { index in
                 data.withUnsafeBytes { raw in
                     Array(raw.bindMemory(to: Float.self)[(index * size) ..< ((index + 1) * size)])
                 }
             }
-            let seconds = ProcessInfo.processInfo.systemUptime - start
-            scores.append(score(set: name, model: model, ranks: ranks, added: added, encode: nil, search: seconds))
         }
         return scores
     }
 
-    private func futoScore(
+    private func futoScores(
         folder: URL, name: String, count: Int, letterClass: [Int?], futo: FUTOSwipeDecoder, searcher: Searcher,
-        added: [Bool]
-    ) throws -> Score {
+        added: [Bool], context: (ContextLanguageModel, [[String]])?
+    ) throws -> [Score] {
         let points = try Data(contentsOf: folder.appending(path: "points.f32"), options: .alwaysMapped)
         let keyData = try Data(contentsOf: folder.appending(path: "keys.f32"))
         let maskData = try Data(contentsOf: folder.appending(path: "mask.u8"))
@@ -153,15 +179,47 @@ struct SwipeModelEvaluationTests {
             emissions.append(output.logProbs)
         }
         let encodeSeconds = ProcessInfo.processInfo.systemUptime - encodeStart
-        let searchStart = ProcessInfo.processInfo.systemUptime
         let encoded = emissions
-        let ranks = searcher.ranks(count: count) { encoded[$0] }
-        let searchSeconds = ProcessInfo.processInfo.systemUptime - searchStart
-        return score(set: name, model: "futo", ranks: ranks, added: added, encode: encodeSeconds, search: searchSeconds)
+        return modeScores(set: name, model: "futo", count: count, searcher: searcher, added: added,
+                          context: context, encode: encodeSeconds) { encoded[$0] }
+    }
+
+    /// Isolated, then (with a context model) in context, from the same emissions.
+    private func modeScores(
+        set: String, model: String, count: Int, searcher: Searcher, added: [Bool],
+        context: (ContextLanguageModel, [[String]])?, encode: Double?,
+        emissions: @escaping @Sendable (Int) -> [Float]
+    ) -> [Score] {
+        var start = ProcessInfo.processInfo.systemUptime
+        let isolated = searcher.candidates(count: count, usesContext: nil, emissions: emissions)
+        let ranks = isolated.indices.map { searcher.rank(isolated[$0], target: searcher.targets[$0]) }
+        var scores = [score(set: set, model: model, mode: "isolated", ranks: ranks, added: added, encode: encode,
+                            search: ProcessInfo.processInfo.systemUptime - start)]
+        guard let (contextModel, contexts) = context else { return scores }
+
+        // As `FUTOSwipeDecoder.decode`: context settings only where the model can use the
+        // context, then the context model's term added and the candidates re-sorted (serially:
+        // the model isn't thread-safe).
+        start = ProcessInfo.processInfo.systemUptime
+        let usesContext = contexts.map { !contextModel.tokens(for: $0).isEmpty }
+        var found = searcher.candidates(count: count, usesContext: usesContext, emissions: emissions)
+        let alpha = CTCBeamSearch.Parameters.withContextModel.alpha
+        for index in found.indices where usesContext[index] && !found[index].isEmpty {
+            guard let logProbs = contextModel.logProbabilities(
+                of: found[index].map(\.spelling), after: contexts[index]
+            ) else { continue }
+            for slot in found[index].indices {
+                found[index][slot].score += alpha * ContextLanguageModel.swipeScore(Double(logProbs[slot]))
+            }
+        }
+        let contextRanks = found.indices.map { searcher.rank(found[$0], target: searcher.targets[$0]) }
+        scores.append(score(set: set, model: model, mode: "context", ranks: contextRanks, added: added, encode: nil,
+                            search: ProcessInfo.processInfo.systemUptime - start))
+        return scores
     }
 
     private func score(
-        set: String, model: String, ranks: [Int], added: [Bool], encode: Double?, search: Double
+        set: String, model: String, mode: String, ranks: [Int], added: [Bool], encode: Double?, search: Double
     ) -> Score {
         let count = Double(max(ranks.count, 1))
         func top(_ k: Int) -> Double {
@@ -172,14 +230,14 @@ struct SwipeModelEvaluationTests {
             return Double(picked.count { $0.0 == 0 }) / Double(max(picked.count, 1)) * 100
         }
         let score = Score(
-            set: set, model: model, swipes: ranks.count, top1: top(1), top3: top(3), top10: top(10),
+            set: set, model: model, mode: mode, swipes: ranks.count, top1: top(1), top3: top(3), top10: top(10),
             top1KnownWords: top1(added: false), top1AddedWords: top1(added: true), addedWordSwipes: added.count { $0 },
             encodeMillisecondsPerSwipe: encode.map { $0 * 1000 / count }, searchMillisecondsPerSwipe: search * 1000 / count
         )
         print(String(
-            format: "EVAL %@ %@: %d swipes, top-1 %.2f %%, top-3 %.2f %%, top-10 %.2f %%; top-1 known words %.2f %%, "
+            format: "EVAL %@ %@ %@: %d swipes, top-1 %.2f %%, top-3 %.2f %%, top-10 %.2f %%; top-1 known words %.2f %%, "
                 + "added words %.2f %% (%d swipes)%@, search %.2f ms/swipe (wall, parallel)",
-            set, model, ranks.count, score.top1, score.top3, score.top10, score.top1KnownWords, score.top1AddedWords,
+            set, model, mode, ranks.count, score.top1, score.top3, score.top10, score.top1KnownWords, score.top1AddedWords,
             score.addedWordSwipes,
             encode.map { String(format: ", encoder %.2f ms/swipe", $0 * 1000 / count) } ?? "", score.searchMillisecondsPerSwipe
         ))
@@ -187,24 +245,31 @@ struct SwipeModelEvaluationTests {
     }
 }
 
-/// Runs the keyboard's encoder-only beam search over many swipes in parallel and reports where
-/// each target lands (0 = top choice, `ranksKept` = not in the top 10).
+/// Runs the keyboard's beam search over many swipes in parallel; `rank` reports where each
+/// target lands (0 = top choice, `ranksKept` = not in the top 10).
 private nonisolated struct Searcher: Sendable {
     let lexicon: Lexicon
     let extra: Lexicon?
     let letterClass: [Int?]
     let targets: [[UInt8]]
 
-    func ranks(count: Int, emissions: @escaping @Sendable (Int) -> [Float]) -> [Int] {
-        let box = RankBox(count: count)
+    /// Per swipe, the keyboard's candidates before the context model's term (best
+    /// `FUTOSwipeDecoder.searchLimit`). `usesContext[i]`: search with the context settings.
+    func candidates(
+        count: Int, usesContext: [Bool]?, emissions: @escaping @Sendable (Int) -> [Float]
+    ) -> [[CTCBeamSearch.Candidate]] {
+        let box = ResultBox<[CTCBeamSearch.Candidate]>(count: count, initial: [])
         DispatchQueue.concurrentPerform(iterations: count) { index in
-            box.set(index, rank(emissions(index), target: targets[index]))
+            box.set(index, candidates(emissions(index), context: usesContext?[index] ?? false))
         }
-        return box.ranks
+        return box.values
     }
 
-    func rank(_ logProbs: [Float], target: [UInt8]) -> Int {
-        var parameters = CTCBeamSearch.Parameters.encoderOnly
+    func candidates(_ logProbs: [Float], context: Bool) -> [CTCBeamSearch.Candidate] {
+        // As `FUTOSwipeDecoder.decode`: the context settings keep the keyboard's tweaks.
+        var parameters: CTCBeamSearch.Parameters = context ? .withContextModel : .encoderOnly
+        parameters.doubleLetterPenalty = CTCBeamSearch.Parameters.encoderOnly.doubleLetterPenalty
+        parameters.capitalizedPenalty = CTCBeamSearch.Parameters.encoderOnly.capitalizedPenalty
         if SwipeModelEvaluationTests.plainSearch {
             parameters.doubleLetterPenalty = nil
             parameters.capitalizedPenalty = 0
@@ -222,9 +287,13 @@ private nonisolated struct Searcher: Sendable {
             )
         }
         candidates.sort { $0.score > $1.score }
+        return Array(candidates.prefix(FUTOSwipeDecoder.searchLimit))
+    }
+
+    func rank(_ candidates: [CTCBeamSearch.Candidate], target: [UInt8]) -> Int {
         // Spellings that type the same ("Hill", "hill"; "don't", "dont") count once.
         var seen: [[UInt8]] = []
-        for candidate in candidates {
+        for candidate in candidates.sorted(by: { $0.score > $1.score }) {
             guard let key = LexiconFormat.key(for: candidate.spelling), !seen.contains(key) else { continue }
             if key == target {
                 return seen.count
@@ -238,15 +307,15 @@ private nonisolated struct Searcher: Sendable {
     }
 }
 
-private final nonisolated class RankBox: @unchecked Sendable {
+private final nonisolated class ResultBox<Value>: @unchecked Sendable {
     private let lock = NSLock()
-    private(set) var ranks: [Int]
+    private(set) var values: [Value]
 
-    init(count: Int) {
-        ranks = [Int](repeating: SwipeModelEvaluationTests.ranksKept, count: count)
+    init(count: Int, initial: Value) {
+        values = [Value](repeating: initial, count: count)
     }
 
-    func set(_ index: Int, _ rank: Int) {
-        lock.withLock { ranks[index] = rank }
+    func set(_ index: Int, _ value: Value) {
+        lock.withLock { values[index] = value }
     }
 }

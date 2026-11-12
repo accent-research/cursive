@@ -7,7 +7,9 @@ features from these 64 (x, y) points.
 Cache per source (`data/cache/<source>.npz`), built once by `python -m cursive_train.data`:
   points [N, 64, 2] float32, labels (concatenated key-slot indices, uint8) with
   label_offsets [N+1], layout [N] (index into LAYOUT_NAMES), language [N], distance [N],
-  session [N] (crc32 of the anonymised session id), words (newline-joined).
+  session [N] (crc32 of the anonymised session id), words (newline-joined), context
+  (newline-joined: the prompt sentence's text before the word, for scoring in context;
+  older caches lack it).
 Dropped swipes are counted by reason in `<source>.stats.json`.
 """
 
@@ -105,9 +107,18 @@ def _init_worker():
     _INDEX.update({name: layout.index() for name, layout in _LAYOUTS.items()})
 
 
+def _context(r: dict) -> str:
+    """The prompt sentence's text before the swiped word: FUTO's prompts are sentences, and
+    `sentence.split()[word_idx]` is the word in every record checked (swipe-1 test, swipe-5)."""
+    sentence, index = r.get("sentence"), r.get("word_idx")
+    if not sentence or index is None:
+        return ""
+    return " ".join(sentence.replace("\n", " ").split()[:index])
+
+
 def _process(chunk: _Chunk):
     stats: Counter = Counter()
-    out = {"points": [], "labels": [], "layout": [], "language": [], "distance": [], "session": [], "words": []}
+    out = {"points": [], "labels": [], "layout": [], "language": [], "distance": [], "session": [], "words": [], "context": []}
     for line in chunk.lines:
         stats["read"] += 1
         r = json.loads(line)
@@ -144,6 +155,7 @@ def _process(chunk: _Chunk):
         out["distance"].append(r.get("distance", 0.0))
         out["session"].append(zlib.crc32(r["session"].encode()))
         out["words"].append(r["word"].replace("\n", " "))
+        out["context"].append(_context(r))
         stats["kept"] += 1
     return out, stats
 
@@ -183,6 +195,7 @@ def build_cache(source: str, workers: int | None = None) -> Path:
         distance=np.concatenate([np.array(p["distance"], dtype=np.float32) for p in parts]),
         session=np.concatenate([np.array(p["session"], dtype=np.uint32) for p in parts]),
         words=np.frombuffer("\n".join(w for p in parts for w in p["words"]).encode(), dtype=np.uint8),
+        context=np.frombuffer("\n".join(c for p in parts for c in p["context"]).encode(), dtype=np.uint8),
     )
     stats_dict = dict(sorted(stats.items())) | {"seconds": round(time.time() - start, 1)}
     (CACHE_DIR / f"{source}.stats.json").write_text(json.dumps(stats_dict, indent=1) + "\n")
@@ -203,6 +216,7 @@ class SwipeSet:
     distance: np.ndarray
     session: np.ndarray
     words_blob: np.ndarray
+    context_blob: np.ndarray | None = None
 
     def __len__(self) -> int:
         return len(self.points)
@@ -215,10 +229,14 @@ class SwipeSet:
         with np.load(path) as z:
             return cls(source, *(z[k] for k in (
                 "points", "labels", "label_offsets", "layout", "language", "distance", "session", "words",
-            )))
+            )), z["context"] if "context" in z.files else None)
 
     def words(self) -> list[str]:
         return self.words_blob.tobytes().decode().split("\n")
+
+    def contexts(self) -> list[str] | None:
+        """Per swipe, the prompt sentence's text before the word (None: cache built without it)."""
+        return None if self.context_blob is None else self.context_blob.tobytes().decode().split("\n")
 
     def subset(self, keep: np.ndarray) -> "SwipeSet":
         idx = np.flatnonzero(keep) if keep.dtype == bool else keep
@@ -227,11 +245,12 @@ class SwipeSet:
         offsets[1:] = np.cumsum(lengths)
         starts = self.label_offsets[idx]
         gather = np.concatenate([np.arange(s, s + n) for s, n in zip(starts, lengths)]) if len(idx) else np.zeros(0, np.int64)
-        words = self.words()
+        words, contexts = self.words(), self.contexts()
         return SwipeSet(
             self.source, self.points[idx], self.labels[gather], offsets, self.layout[idx],
             self.language[idx], self.distance[idx], self.session[idx],
             np.frombuffer("\n".join(words[i] for i in idx).encode(), dtype=np.uint8),
+            None if contexts is None else np.frombuffer("\n".join(contexts[i] for i in idx).encode(), dtype=np.uint8),
         )
 
     def padded_labels(self) -> tuple[np.ndarray, np.ndarray]:
