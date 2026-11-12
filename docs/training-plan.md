@@ -1,0 +1,108 @@
+# Training our own swipe models (plan, 2026-11-11)
+
+Goal: replace FUTO's swipe weights and the ExecuTorch runtime with our own models, trained from public, permissively licensed data and run through Core ML. Lives in this repo under `training/`, but nothing in `training/` is part of the app build.
+
+Status: **plan only.** Nothing under `training/` exists yet.
+
+## Targets (all must hold before Cursive switches)
+
+| Area | Target | Baseline to beat (FUTO `honorable_sturgeon` via ExecuTorch) |
+|---|---|---|
+| Accuracy, English QWERTY | top-1, top-3 and top-10 ≥ FUTO's on the `swipe-1` test split, both models run through the **same** harness, lexicon and beam search | Paper, encoder only: 92.54 / 97.33 / 98.54 %; with the QWERTY decoder: 93.30 / 97.97 / 99.16 %. Re-measure FUTO in our harness; that number is binding, the paper's is a cross-check. |
+| Accuracy, unseen layout | top-1 ≥ FUTO's on the ClearFlow swipes in `swipe-5`, with ClearFlow kept out of training for this comparison | Paper: 96.84 % |
+| Accuracy, real use | Not worse than FUTO on the user's own kept swipes (`SwipeSampleStore`), judged by unseen words | Re-measure at the time |
+| Per-swipe time on the iPhone 14 Pro Max | Encoder + search, p50 and p95, shorter than FUTO's | ~9 ms total (encoder 4.5, search 4.9), Release, 2026-11-10 |
+| Keyboard memory | Footprint after swiping lower than FUTO's | 33.3 MB, of which ~18 MB is ExecuTorch/XNNPACK |
+| Compile and load | **No swipe ever waits for model compilation**, cold or warm (see "Core ML and compile time") | ExecuTorch: load 2 ms, first swipe a little slower than later ones |
+
+Model size may exceed FUTO's (635K parameters) if it buys accuracy and stays within the time and memory targets.
+
+## Data (all fetched by script, never committed)
+
+- `futo-org/swipe.futo.org` (Hugging Face, **MIT**): `swipe-1` (~1.04M English QWERTY swipes, `train`/`dev`/`test` JSON Lines, ~5 % filtered out) and `swipe-2`…`swipe-5` (28k–59k each, single unfiltered `train` file; filter by the `distance` field). Fields: word, sentence, canvas size, orientation, points `(t, x, y)` normalised. Key geometry is in `swipe-5/layouts/*.json` (normalised key centres and radii) for qwerty, **clearflow**, **kasroz**, azerty, dvorak, qwertz and others.
+- `futo-org/swipe-negatives` (Hugging Face, **Apache-2.0**): 128 similar-shaped words per English word; only needed for the optional decoder or a trained scoring head.
+- Text for our own context language model (later phase): permissive only (e.g. C4, ODC-BY, already used for word weights). No share-alike sources such as Wikipedia text: the weights' license would be unclear.
+- **Never** FUTO model outputs: anything trained or tuned on them is a FUTO "Derivative Model". FUTO's model is used only as a measured baseline.
+- The user's own swipes: evaluation only. They may go to the user's own training machines (user, 2026-11-11), but **must not be visible to Anthropic**: a Claude session copies or analyses them only after asking the user and getting a yes each time (otherwise never reads, prints or quotes them); they live outside the repo (path in the gitignored `training/remote.env`, e.g. `CURSIVE_PERSONAL_SWIPES`); scripts that touch them print only aggregate numbers (counts, accuracy, timings), never words, sentences or paths, including in error messages; deleted when no longer needed.
+
+`training/fetch-training-data.sh` (same style as `scripts/fetch-dictionary.sh`): pinned Hugging Face revision (commit hash) and SHA-256 per file, into the gitignored `training/data/`.
+
+## Method (from arXiv 2606.25247)
+
+Reimplement in PyTorch, then scale. The paper specifies:
+- Encoder: 1D temporal conv net (2 → 128 channels, kernel 7, dilations 1, 2, 3, 5, 8), DCT spatial head (N = 8–16) that scores against the key centres given as input, so the layout is an input; 32 output steps; CTC over key slots + blank.
+- Blank gate (Appendix J): per step, keys get log σ(z) + log λ, blank gets log(1 − λ), λ = sigmoid of a linear layer (bias 0); plus an under-emission penalty 0.05 · max(0, target length − Σλ)².
+- Augmentation (Appendix C), applied to path and keys together: y-scale U(0.75, 1) (skipped above three rows), x-scale U(0.85, 1), shear U(−0.05, 0.05), flips p = 0.5, rotation over [0, 2π) with rejection, bounded translation, time reversal p = 0.1. Run on the GPU.
+- Training: AdamW, base LR 1e-3, cosine schedule, 120 epochs, batch 1024 (decoder: 100 epochs, batch 2048).
+- Decoding: trie-constrained beam, width 100, pruning (γp, βp) = (0.186, 1.139), rescoring γ = 0.105, λf = 0.050, β = 2.488 (English).
+
+Not specified, to be found by experiment: swipe-filtering thresholds, coordinate normalisation, translation bounds, tuning search ranges. Expect the first reproduction to land a point or two short.
+
+Our own changes on top: a model-size sweep (below), training on `swipe-2`…`swipe-5` too (layout variety), and Neural Engine-friendly ops only (FUTO's export left `cumsum`, `atan2`, `where`, `log_softmax` outside the delegate; do such steps in Swift preprocessing or replace them).
+
+## Model-size sweep (finding the Core ML sweet spot)
+
+Accuracy should rise with size and then level off, while Neural Engine time stays nearly flat until the model is big enough to fill it, then climbs; memory and cold compile time grow with size. The sweep finds where these cross.
+
+- **Sizes:** about 0.3M, 0.6M (FUTO's size), 1.2M, 2.5M, 5M, 10M parameters, scaling width first (128 → 192 → 256 → 384 channels), then depth (5 → 7 → 9 blocks). Same data, augmentation, epochs and seed; the best two re-run with another seed to see the noise.
+- **Each size, against FUTO's metrics** (same harness as "Evaluation"): top-1/3/10 on `swipe-1` test, ClearFlow, the user's swipes.
+- **Each size, on the iPhone 14 Pro Max via Core ML** (fp16, fixed shapes): encoder time p50/p95 on the Neural Engine and on the CPU-only copy, keyboard footprint after load and after swiping, model file size, cold and warm load/compile time, and the share of ops running on the Neural Engine.
+- **Output:** one table and a plot of top-1 against Neural Engine time and against memory, written up in `docs/decisions.md`. Pick the smallest model within ~0.2 points top-1 of the best that meets every target; the CPU-only copy must also be fast enough for the first swipes after a cold start (if a big model's CPU copy is too slow, a small model can serve as the CPU fallback instead).
+- Run the sweep on the fastest training machine available; a 10 % data pilot on the M1 first to check the trend before full runs.
+
+## Evaluation
+
+- **Fast metric during training** (Python): validation CTC loss plus a Python trie beam search over the `dev` split.
+- **Binding comparison** (Mac): both models through the app's Swift decoder (`CursiveKeyboardKit` beam search and lexicon, each test set's words added to the trie as the paper did): FUTO's `.pte` through ExecuTorch, ours through Core ML. Reported: top-1/3/10 on `swipe-1` test, ClearFlow, the user's swipes.
+- Beam-search constants are retuned for our model on `dev` against the true words only.
+- Every run writes a manifest: git commit, dataset revision, config, seed, metrics, wall time, hardware. Results summarised in `docs/decisions.md`.
+
+## Core ML and compile time
+
+- Export: PyTorch → `coremltools` → `.mlpackage`; Xcode compiles it to `.mlmodelc` at build time. Fixed input shapes (64 path points, 64 key slots), so nothing is recompiled for a new shape. fp16 weights; check fp16 accuracy against fp32 on the test split.
+- The first load on the Neural Engine compiles the model for that chip. The system caches the result, but the cache can be cold after a reboot, an app update or an iOS update. Plan: when the keyboard appears, load a **CPU-only** copy at once (fast, no Neural Engine compile) and start the Neural Engine load in the background; swipes use whichever is ready, switching when the Neural Engine copy is. `computeUnits = .cpuAndNeuralEngine`, so Core ML can fall back.
+- Measure on the device: cold load (after reboot and after reinstall), warm load, first-swipe time, p50/p95 per swipe, footprint, and whether Neural Engine memory counts toward the extension's limit. Check in Xcode's Core ML performance report / Instruments that every op runs on the Neural Engine.
+
+## App integration
+
+- Keep the encoder's interface FUTO-shaped (CTC emissions over key slots + blank) so the beam search, touch calibration and ranking work unchanged; a `SwipeEncoder` protocol with FUTO and Cursive implementations.
+- A debug setting switches between them for side-by-side testing on the phone; FUTO stays the default until every target holds.
+- The swap removes ExecuTorch only when nothing else uses it: FUTO's context LM (`chosen_planarian`) is also a `.pte`. The memory target therefore needs either our own context LM in Core ML or running without one. Optional: our own QWERTY decoder (+0.8 points top-1 in the paper).
+- Where our weights live: not in git. Proposed: a release asset on the repo's GitLab, uploaded by the user or by Claude with the user's OK each time (needs `glab`, authenticated by the user), and fetched by `scripts/fetch-swipe-deps.sh`, pinned by SHA-256. The download address comes from a gitignored config while the server is private (no private host names in the repo); move the assets to a public host when the repo goes public. A repo migration (e.g. to GitHub) moves the git history and tags but not the release files: keep the files and their SHA-256s, re-upload them to the new host, and only the download address changes. Reproducible from the training scripts either way. **Open: weights license** (Apache-2.0 like the repo is the obvious choice) and credit for the MIT dataset in Acknowledgements.
+
+## ClearFlow (and KASROZ) layout option
+
+- The encoder takes the layout as input, so a new letter layout needs no retraining. Key geometry: `clearflow.json` / `kasroz.json` from the dataset (5 rows, 4-6-6-6-4 grid, vertical space bar in FUTO's version).
+- App work: a layout setting; key placement for shift, delete, return, space and the number/symbol switch; tap typing and typo correction need key neighbours from the geometry, not QWERTY assumptions; long-press variants; UI tests.
+- Training: one run keeps ClearFlow held out (for the FUTO comparison); a second may train on it for best accuracy, judged on held-out sessions.
+- License (checked 2026-11-11): the ClearFlow site says the layout is in the public domain and free for any keyboard to adopt; credit it in Acknowledgements anyway. `kasroz.json` is FUTO's own layout, published in the MIT dataset.
+- Later, optional: our own layout from the same kind of search FUTO used for KASROZ (synthetic swipes through each candidate layout, scored by our encoder, plus travel time; hill-climbing over key swaps). It would be ours outright and tuned to our model.
+
+## Training machines
+
+One code base: **PyTorch** on every machine (ROCm on the RX 9070, MPS on Macs); `coremltools` converts the result for the Neural Engine. No MLX (decided 2026-11-11: it would need a second implementation and has no direct path to Core ML). Python environment: `uv` with `training/pyproject.toml` and a lock file; the PyTorch build (ROCm or MPS) chosen per machine.
+
+- **Apple-silicon Mac (16 GB):** enough for one full FUTO-sized run (estimated 12–36 h, unmeasured), Core ML export and checks. Too slow for sweeps or a language model.
+- **Linux, RX 9070 (16 GB):** sweeps and the language model. Setup to document in `training/README.md`: ROCm with gfx1201 (RDNA 4) support and the matching PyTorch ROCm wheel, user in the `render` and `video` groups, `rocminfo` / `torch.cuda.is_available()` check, `sshd` with key-only login, `tmux` for long runs. Core ML conversion runs on Linux, but checking the result needs a Mac.
+- **A second Apple-silicon Mac (48 GB), if available:** PyTorch MPS training plus local Core ML and Neural Engine checks. Setup: Remote Login (key-only), Xcode command-line tools, `uv`, keep awake during runs (`caffeinate`).
+
+**Connecting.** `training/remote.sh` reads `training/remote.env` (**gitignored**; `training/remote.example.env` is the committed template). It holds an SSH host alias (the real host name, user and key stay in `~/.ssh/config`), the remote checkout directory and the backend (`rocm` or `mps`). Commands: `sync` (rsync the git-tracked files of `training/`), `setup` (create the environment, fetch the data on the remote), `train <config>` (inside `tmux`), `status`, `pull` (copy `runs/` back). No host names, addresses or network details in the repo.
+
+## Phases
+
+0. **Setup:** `training/` skeleton, `uv` environment, data fetch script, remote scripts, M1 smoke test on 10 % of the data to measure time per epoch.
+1. **Baseline:** Python data pipeline and fast metrics; FUTO measured through the Swift harness on `swipe-1` test and ClearFlow; device baseline re-measured.
+2. **Reproduce** the FUTO-sized encoder from the paper; target within a point of the baseline.
+3. **Core ML:** export, Swift `SwipeEncoder` integration behind the debug switch, device measurements including cold compile.
+4. **Improve:** model-size sweep (see above), extra data, ClearFlow runs; pick the model that meets every target.
+5. **ClearFlow layout** in the app (can start after phase 3).
+6. **Context LM** of our own (Core ML), then remove ExecuTorch; optional decoder.
+7. **Switch:** Cursive models by default, FUTO removed, `LICENSES.md` and Acknowledgements updated, decision logged. `docs/privacy.md` only changes if what is read or stored changes (it shouldn't).
+
+## Also to remember
+
+- Oldest supported iPhone (A13 under the current iOS): its memory limit and Neural Engine speed may differ; measure there before shipping widely.
+- Touch calibration and ranking weights in "Adapt to my swiping" were fitted to FUTO's output; recheck after the switch and drop saved results tied to FUTO (bump `formatVersion`).
+- Python dev tools (PyTorch, coremltools, numpy, `uv`; BSD/MIT/Apache) go in `LICENSES.md` → build tools when they land.
+- Disk: the dataset, augmented caches and checkpoints need several GB per machine; checkpoints and runs stay out of git.
+- Determinism: fixed seeds and pinned versions so a published model can be rebuilt.

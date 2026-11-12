@@ -51,6 +51,8 @@ Track these here when they land; details are in `docs/design-notes.md`.
 |---|---|---|
 | FUTO Swipe models (`.pte`, Hugging Face `futo-org/futo-swipe`) | FUTO Model Weights License 1.0 | Must show "powered by "FUTO Swipe" technology" in-app; keep notices; pass the license on with derivatives. Models trained on FUTO model outputs are derivatives too, so our own encoder must not be distilled from it. Not FOSS, hence the plan to train our own. Checked 2026-11-10. |
 | FUTO swipe dataset | MIT | For training only; not shipped. |
+| FUTO `swipe-negatives` dataset (Hugging Face) | Apache-2.0 | For training only (optional decoder / scoring head); not shipped. Noted 2026-11-11. |
+| Layout geometry `swipe-5/layouts/*.json` (part of `swipe.futo.org`) | MIT | Key positions for ClearFlow / KASROZ. ClearFlow's site says the layout is public domain, free for any keyboard (checked 2026-11-11); credit it anyway. KASROZ is FUTO's, published here under MIT. |
 | FUTO `swipe-library` | GPL | **Avoid**; we write our own beam search. |
 | ExecuTorch runtime | BSD-3-Clause | Ships in the app; include its notice in acknowledgements. |
 | XNNPACK (via ExecuTorch's XNNPACK backend) | BSD 3-clause form (© Facebook, Google) | Ships in the app if that backend is used; include its notice. Check the ExecuTorch release for other bundled third-party code (pthreadpool, cpuinfo, flatbuffers, …) before shipping. |

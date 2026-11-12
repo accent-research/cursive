@@ -27,3 +27,9 @@ CursiveKeyboard/SwipeModels/
 ThirdParty/Dictionary/
 __pycache__/
 CursiveKeyboard/Lexicon/
+
+# Model training (docs/training-plan.md): data, runs and the remote-machine config stay local.
+training/data/
+training/runs/
+training/.venv/
+training/remote.env

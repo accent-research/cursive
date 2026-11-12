@@ -7,6 +7,7 @@ Read these before planning work:
 - `docs/design-notes.md` — decisions, swipe engine, licenses, next steps
 - `docs/decisions.md` — dated log of decisions and findings (append-only)
 - `LICENSES.md` — every third-party item and its license
+- `docs/training-plan.md` — training our own swipe models (`training/`, not part of the app build)
 
 ## Hard rules
 - The keyboard extension's `RequestsOpenAccess` stays `NO`. Never turn it on to make a feature work. If a feature seems to need Full Access, stop and ask.
@@ -14,6 +15,7 @@ Read these before planning work:
 - Dictionaries and models ship inside the app bundle or are imported from Files. Nothing is downloaded at runtime.
 - Third-party data and binaries stay out of git. Fetch them at development time with a script, pinned by version/commit and SHA-256: `scripts/fetch-swipe-deps.sh` (ExecuTorch, FUTO encoder and context model), `scripts/fetch-dictionary.sh` (SCOWL word list, Google Books Ngram and C4 weights). Add any new source to a script like these, never as an app-side download.
 - Plan for App Store release: anything bundled in the app must be compatible with App Store distribution. Check the license before adding any dependency, model, word list, font, or other asset. Prefer MIT/BSD/Apache/OFL/CC BY/public domain. No share-alike (CC BY-SA, GPL) or non-commercial (CC BY-NC) material in the app bundle; ask before using it anywhere (e.g. as a sample file for the Files import). Record every third-party item in `LICENSES.md` (with its license text in the repo if it's committed), and note the decision in `docs/decisions.md`.
+- The user's own swipe samples (on the phone, or copied off it for tests or training) are personal data. Claude may copy them off the phone and analyse them, including reading individual swipes, only after asking the user in chat and getting a yes **each time** (say what will be looked at and why); permission doesn't carry over to later analyses or sessions. Without that, never read, print, grep or quote them, and only run scripts on them that print aggregate numbers (counts, accuracy, timings). Keep them out of the repo and delete copies when done.
 - Never learn words from fields flagged as sensitive (see private mode in `docs/requirements.md`).
 - Keep private network details out of the repo: no private hostnames or network info.
 - The repo is private for now and will be made public later. Before it goes public, scrub personal information from the docs **and from all of git history** (rewrite with `git filter-repo`, like the 2026-11-11 license rewrite): go through every flagged item with the user, since they decide what stays. Until then, avoid adding personal details beyond what the docs need.
