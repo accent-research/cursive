@@ -180,6 +180,8 @@ struct KeyboardLayoutTests {
         #expect(row("qwertyuiop") == "1234567890")
         // . , ? ! ' in the system 123 layer's order (user, 2026-11-12).
         #expect(row("zcvbm") == ".,?!'")
+        // The 123 layer's second row, but its last key.
+        #expect(row("asdfghjkl") == "-/:;()$&@")
     }
 
     // MARK: - Holding a key (user, 2026-11-12: a held "l" rolled into "ł" too easily)
@@ -193,9 +195,9 @@ struct KeyboardLayoutTests {
     @Test func lettingGoOnTheHeldKeyTypesItsSymbolEvenAfterARoll() throws {
         let view = makeKeyboard(.maxPortrait, layer: .letters)
         let key = try hold("l", on: view)
-        #expect(key.heldText == ")", "the key shows what letting go types")
+        #expect(key.heldText == "@", "the key shows what letting go types")
         let rolled = CGPoint(x: key.frame.maxX - 2, y: key.frame.minY + 3)
-        #expect(view.releaseHeld(at: rolled) == ")")
+        #expect(view.releaseHeld(at: rolled) == "@")
         view.dismissPopup()
         #expect(key.heldText == nil)
     }
@@ -209,7 +211,7 @@ struct KeyboardLayoutTests {
         view.dismissPopup()
         _ = try hold("l", on: view)
         let between = CGPoint(x: key.frame.midX, y: key.frame.minY - 2)
-        #expect(view.releaseHeld(at: between) == ")", "the gap above the key still counts as the key")
+        #expect(view.releaseHeld(at: between) == "@", "the gap above the key still counts as the key")
         view.dismissPopup()
     }
 

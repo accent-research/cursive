@@ -64,16 +64,19 @@ enum KeyboardLayout {
         "!": ["¡"],
     ]
 
-    /// A symbol on each letter (user, 2026-11-12): digits on the top row as in Gboard, its
-    /// symbols on the middle row, and the bottom row matching the system 123 layer. Holding the letter offers it first
+    /// A symbol on each letter (user, 2026-11-12), laid out like the 123 layer so they're
+    /// where you'd look: digits on top, its second row in the middle, its punctuation below. Holding the letter offers
+    /// it first
     /// in the pop-up, and
     /// the key shows it small in a corner (`KeyboardSettings.symbolHintsShown`).
     static let letterSymbols: [String: String] = [
         "q": "1", "w": "2", "e": "3", "r": "4", "t": "5", "y": "6", "u": "7", "i": "8", "o": "9", "p": "0",
-        "a": "@", "s": "#", "d": "$", "f": "%", "g": "&", "h": "-", "j": "+", "k": "(", "l": ")",
-        // Bottom row: . , ? ! ' where the system keyboard's 123 layer has them (user,
-        // 2026-11-12), with " and : on the keys between.
-        "z": ".", "x": "\"", "c": ",", "v": "?", "b": "!", "n": ":", "m": "'",
+        // Middle row: the 123 layer's second row, each letter half a key right of the key it
+        // borrows from; its last key (") goes to x below (user, 2026-11-12).
+        "a": "-", "s": "/", "d": ":", "f": ";", "g": "(", "h": ")", "j": "$", "k": "&", "l": "@",
+        // Bottom row: . , ? ! ' where the 123 layer has them, and in the gaps " (with the
+        // other punctuation) and * (emphasis, next to !).
+        "z": ".", "x": "\"", "c": ",", "v": "?", "b": "!", "n": "*", "m": "'",
     ]
 
     /// On the 123 layer, each key's counterpart on the #+= layer, by position (user,

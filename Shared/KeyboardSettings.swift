@@ -101,6 +101,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         public static let smartPunctuationEnabled = "smartPunctuationEnabled"
         public static let trailPointsShown = "trailPointsShown"
         public static let symbolHintsShown = "symbolHintsShown"
+        public static let smartPunctuationEverywhere = "smartPunctuationEverywhere"
     }
 
     /// When the app last asked the keyboard to delete its learned data (seconds since 1970).
@@ -160,6 +161,11 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
     /// "--" → "—", "..." → "…" and curly quotes, like the system keyboard's Smart Punctuation.
     /// Fields that turn smart dashes or quotes off are respected.
     public var smartPunctuationEnabled = true
+
+    /// Smart punctuation even in fields whose app turns it off (iOS reports "off" for every
+    /// field when its own Smart Punctuation setting is off, and some apps and websites turn it
+    /// off; user, 2026-11-12). Off: those fields get straight quotes and plain dashes.
+    public var smartPunctuationEverywhere = false
 
     /// Each letter shows the symbol its long press offers, small in a corner.
     public var symbolHintsShown = true
@@ -260,6 +266,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         settings.typoUsesPerDay = number(typoUsesPerDaySpec)
         settings.trailPointsShown = flag(BoolKey.trailPointsShown, false)
         settings.symbolHintsShown = flag(BoolKey.symbolHintsShown, true)
+        settings.smartPunctuationEverywhere = flag(BoolKey.smartPunctuationEverywhere, false)
         settings.trailFadeDuration = number(trailFadeDurationSpec)
         settings.trailWidth = number(trailWidthSpec)
         settings.trailOpacity = number(trailOpacitySpec)
@@ -312,6 +319,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         store.set(typoUsesPerDay, forKey: Self.typoUsesPerDaySpec.key)
         store.set(trailPointsShown, forKey: BoolKey.trailPointsShown)
         store.set(symbolHintsShown, forKey: BoolKey.symbolHintsShown)
+        store.set(smartPunctuationEverywhere, forKey: BoolKey.smartPunctuationEverywhere)
         store.set(trailFadeDuration, forKey: Self.trailFadeDurationSpec.key)
         store.set(trailWidth, forKey: Self.trailWidthSpec.key)
         store.set(trailOpacity, forKey: Self.trailOpacitySpec.key)
@@ -359,7 +367,7 @@ public extension KeyboardSettings {
             BoolKey.swipeTuningEnabled,
             BoolKey.predictionsEnabled, BoolKey.typingSuggestionsEnabled, BoolKey.autocorrectEnabled,
             BoolKey.doubleSpacePeriodEnabled, BoolKey.smartPunctuationEnabled, BoolKey.trailPointsShown,
-            BoolKey.symbolHintsShown,
+            BoolKey.symbolHintsShown, BoolKey.smartPunctuationEverywhere,
             learnedDataWipeRequestKey, themesKey,
         ]
     }

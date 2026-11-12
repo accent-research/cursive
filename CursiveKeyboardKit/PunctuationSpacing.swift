@@ -47,6 +47,12 @@ public nonisolated enum PunctuationSpacing {
         return paragraph.count { $0 == "\"" || $0 == "“" || $0 == "”" }
     }
 
+    /// A closing bracket or quote, straight or curly, that can end a word ("(see this)",
+    /// "“hi”", "dogs'").
+    public static func closesWord(_ char: Character) -> Bool {
+        closing.contains(char) || char == "\"" || char == "'" || char == "’"
+    }
+
     /// The text ends a sentence: `. ! ?`, perhaps followed by closing quotes or brackets
     /// ('really?' or '"done."'), so a word swiped next starts a sentence.
     public static func endsSentence(_ text: String) -> Bool {

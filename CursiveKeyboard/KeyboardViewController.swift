@@ -395,8 +395,9 @@ final class KeyboardViewController: UIInputViewController {
             if before.last == "\n" {
                 return true
             }
-            guard before.last?.isWhitespace == true, let end = trimmed.last else { return false }
-            return ".!?".contains(end)
+            // ". ", and also '." ' or '.) ' (closing quotes and brackets after the period).
+            guard before.last?.isWhitespace == true else { return false }
+            return PunctuationSpacing.endsSentence(trimmed)
         @unknown default:
             return false
         }

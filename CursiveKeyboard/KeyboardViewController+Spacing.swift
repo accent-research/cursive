@@ -28,7 +28,11 @@ extension KeyboardViewController {
            before.count >= 2
         {
             let previous = before[before.index(before.endIndex, offsetBy: -2)]
-            if previous.isLetter || previous.isNumber {
+            let text = String(before.dropLast())
+            // After a word, or after a closing bracket or quote that doesn't already follow
+            // the end of a sentence: "(see this)" and "“hi”" too (user report, 2026-11-12).
+            let closes = PunctuationSpacing.closesWord(previous) && !PunctuationSpacing.endsSentence(text)
+            if previous.isLetter || previous.isNumber || closes {
                 proxy.deleteBackward()
                 proxy.insertText(". ")
                 return
@@ -40,9 +44,13 @@ extension KeyboardViewController {
     /// Smart punctuation for a tapped character, if it's on and the field allows it.
     private func smartReplacement(for char: String, after text: String) -> (deleteCount: Int, insert: String)? {
         let proxy = textDocumentProxy
-        guard keyboardView.settings.smartPunctuationEnabled, !isSensitiveField else { return nil }
+        let settings = keyboardView.settings
+        guard settings.smartPunctuationEnabled, !isSensitiveField else { return nil }
+        // The field's "off" is respected unless the user chose otherwise.
+        let everywhere = settings.smartPunctuationEverywhere
         return PunctuationSpacing.smartReplacement(
-            for: char, after: text, dashes: proxy.smartDashesType != .no, quotes: proxy.smartQuotesType != .no
+            for: char, after: text, dashes: everywhere || proxy.smartDashesType != .no,
+            quotes: everywhere || proxy.smartQuotesType != .no
         )
     }
 
