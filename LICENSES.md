@@ -71,8 +71,8 @@ Track these here when they land; details are in `docs/design-notes.md`.
 | FUTO `swipe-negatives` dataset (Hugging Face) | Apache-2.0 | For training only (optional decoder / scoring head); not shipped. Noted 2026-11-11. |
 | Layout geometry `swipe-5/layouts/*.json` (part of `swipe.futo.org`) | MIT | Key positions for ClearFlow / KASROZ. ClearFlow's site says the layout is public domain, free for any keyboard (checked 2026-11-11); credit it anyway. KASROZ is FUTO's, published here under MIT. |
 | FUTO `swipe-library` | GPL | **Avoid**; we write our own beam search. |
-| Wiktionary data via Kaikki/wiktextract | CC BY-SA | **Not bundled** (share-alike conflicts with App Store distribution). Users may import such lists themselves from Files; the app doesn't distribute them. |
-| wordfreq data, OpenSubtitles frequency lists | CC BY-SA 4.0 | **Ruled out** for bundling (share-alike), 2026-11-10. |
+| Wiktionary data via Kaikki/wiktextract | CC BY-SA | **Allowed as a bundled data file** since 2026-11-12 (separate file, released CC BY-SA, attributed in-app, published unencrypted). Not used yet. Users may also import such lists from Files. |
+| wordfreq data, OpenSubtitles frequency lists | CC BY-SA 4.0 | Ruled out 2026-11-10; **allowed as a bundled data file** since 2026-11-12 under the same conditions. Not used yet. |
 | Leipzig Corpora Collection | CC BY-NC | **Ruled out** (non-commercial), 2026-11-10. |
 | Open American National Corpus (OANC) | End-user license (research-oriented, non-transferable, indemnity) | **Ruled out**, 2026-11-10: the site says "unrestricted", but the license shipped with the data is an LDC-style end-user agreement. |
 | KeyboardKit (if used) | MIT | Ships in app; include notice. |
