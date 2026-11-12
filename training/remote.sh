@@ -21,12 +21,15 @@ REPO=$(cd "$HERE/.." && pwd)
 : "${REMOTE_HOST:?set in remote.env}" "${REMOTE_DIR:?set in remote.env}" "${REMOTE_BACKEND:?set in remote.env}"
 REMOTE_TRAINING="$REMOTE_DIR/training"
 
-# Remote shells may not have uv on PATH when not interactive
+# Remote shells may not have uv on PATH when not interactive. A leading ~/ in REMOTE_VENV
+# becomes $HOME/, since not every shell expands ~ in an assignment.
 REMOTE_ENV='export PATH="$HOME/.local/bin:$PATH";'
-[ -n "${REMOTE_VENV:-}" ] && REMOTE_ENV="$REMOTE_ENV export UV_PROJECT_ENVIRONMENT=$REMOTE_VENV;"
+[ -n "${REMOTE_VENV:-}" ] && REMOTE_ENV="$REMOTE_ENV export UV_PROJECT_ENVIRONMENT=\"$(printf '%s' "$REMOTE_VENV" | sed 's|^~/|$HOME/|')\";"
 REMOTE_SHARED=${REMOTE_SHARED:-0}
 
-remote() { ssh "$REMOTE_HOST" "$REMOTE_ENV cd $REMOTE_TRAINING && $1"; }
+# Commands go to the remote's sh on stdin, so they work whatever the login shell is (not POSIX on
+# the Linux machine). the folder sync doesn't sync the executable bit: run scripts with sh.
+remote() { printf '%s\n' "$REMOTE_ENV cd $REMOTE_TRAINING && $1" | ssh "$REMOTE_HOST" sh; }
 
 sync() {
 	if [ "$REMOTE_SHARED" = 1 ]; then
@@ -42,7 +45,7 @@ case "${1:-}" in
 sync) sync ;;
 setup)
 	sync
-	remote "uv sync && ./fetch-training-data.sh && uv run python -m cursive_train.data --missing && uv run python -c '
+	remote "uv sync && sh ./fetch-training-data.sh && uv run python -m cursive_train.data --missing && uv run python -c '
 import torch; ok = torch.cuda.is_available() or torch.backends.mps.is_available()
 print(\"torch\", torch.__version__, \"accelerator:\", torch.cuda.get_device_name() if torch.cuda.is_available() else (\"mps\" if ok else \"NONE\"))'"
 	;;
@@ -52,7 +55,7 @@ train)
 	sync
 	wrap=""
 	[ "$REMOTE_BACKEND" = mps ] && wrap="caffeinate -i"
-	remote "mkdir -p runs && tmux new-session -d -s cursive-$name \"$REMOTE_ENV $wrap uv run python -m cursive_train.train $config 2>&1 | tee runs/$name.log\""
+	remote "mkdir -p runs && tmux new-session -d -s cursive-$name sh -c '$REMOTE_ENV $wrap uv run python -m cursive_train.train $config 2>&1 | tee runs/$name.log'"
 	echo "started tmux session cursive-$name on $REMOTE_HOST (log: runs/$name.log)"
 	;;
 status) remote 'tmux ls 2>/dev/null || echo "no tmux sessions"; for f in runs/*.log; do [ -f "$f" ] && { echo "== $f"; tail -n 3 "$f"; }; done; true' ;;
@@ -65,7 +68,7 @@ pull)
 	rsync -az "$REMOTE_HOST:$REMOTE_TRAINING/runs/" "$HERE/runs/"
 	echo "pulled into training/runs/"
 	;;
-ssh) ssh -t "$REMOTE_HOST" "$REMOTE_ENV cd $REMOTE_TRAINING && exec \$SHELL -l" ;;
+ssh) ssh -t "$REMOTE_HOST" "sh -c '$REMOTE_ENV cd $REMOTE_TRAINING && exec \"\$SHELL\" -l'" ;;
 *)
 	sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
 	exit 2
