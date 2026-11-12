@@ -2,7 +2,7 @@
 
 Goal: replace FUTO's swipe weights and the ExecuTorch runtime with our own models, trained from public, permissively licensed data and run through Core ML. Lives in this repo under `training/`, but nothing in `training/` is part of the app build.
 
-Status (2026-11-12): **phase 0 done** (see `training/README.md`): data fetch, caches, encoder, augmentation and training loop run on the M1. Next: phase 1 (beam-search metrics and the FUTO baseline) and the first full reproduction run.
+Status (2026-11-12): **phase 0 done** (see `training/README.md`); **phase 1 harness built**: `cursive_train.evalset` writes the test sets and our models' emissions, and `CursiveTests/SwipeModelEvaluationTests` decodes them with the app's beam search and lexicon, next to FUTO's encoder through ExecuTorch (`training/README.md` → "Comparing with FUTO"). The first full reproduction run is on the RX 9070. Still to do in phase 1: the device baseline re-measure, and a Python beam search for the per-epoch metric (greedy top-1 for now).
 
 ## Targets (all must hold before Cursive switches)
 
@@ -15,6 +15,8 @@ Status (2026-11-12): **phase 0 done** (see `training/README.md`): data fetch, ca
 | Per-swipe time on the iPhone 14 Pro Max | Encoder + search, p50 and p95, shorter than FUTO's | ~9 ms total (encoder 4.5, search 4.9), Release, 2026-11-10 |
 | Keyboard memory | Footprint after swiping lower than FUTO's | 33.3 MB, of which ~18 MB is ExecuTorch/XNNPACK |
 | Compile and load | **No swipe ever waits for model compilation**, cold or warm (see "Core ML and compile time") | ExecuTorch: load 2 ms, first swipe a little slower than later ones |
+
+**Measured baseline in our harness (2026-11-12)**, FUTO's encoder, the app's lexicon with each set's missing words added at frequency 0, encoder-only search: swipe-1 test (49,208) **88.88 / 95.73 / 97.91 %** top-1/3/10; KASROZ (1,047 English swipes without distance codes) **94.75 / 98.76 / 99.71 %**; ClearFlow (11,514) **93.71 / 98.98 / 99.50 %**. These are the numbers to beat. With FUTO's search as published (strict CTC, no capitals cost: `CURSIVE_EVAL_SEARCH=plain`) swipe-1 is 89.35 %, so the keyboard's two tweaks cost ~0.5 points on this data; the rest of the gap to the paper's 92.54 % isn't the added words (top-1 on words the lexicon has is 89.6 %) and is most likely our much larger lexicon (more near-identical rivals). FUTO's encoder may have seen KASROZ and ClearFlow in training; ours (swipe-1 only) hasn't.
 
 Model size may exceed FUTO's (635K parameters) if it buys accuracy and stays within the time and memory targets.
 

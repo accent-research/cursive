@@ -26,6 +26,19 @@ Each run writes `runs/<config>/<UTC time>/`: `manifest.json` (git commit, datase
 
 Config keys (defaults in `cursive_train/train.py`): `train` / `dev` are lists of source specs, each `{"source": …}` plus optional `layouts`, `exclude_layouts`, `languages`, `max_distance`, `keep_distance_codes`, `session_split` and `fraction` (see `select` in `cursive_train/data.py`); `model` overrides `EncoderConfig` in `cursive_train/model.py`.
 
+## Comparing with FUTO (phase 1)
+
+The binding numbers come from the app's own beam search and lexicon, run in the simulator (public FUTO data only):
+
+```sh
+uv run python -m cursive_train.evalset export                                    # data/eval/<set>/, once
+uv run python -m cursive_train.evalset emit runs/<config>/<time>/best.pt --name <model>
+cd .. && TEST_RUNNER_CURSIVE_EVAL_DIR=$PWD/training/data/eval xcodebuild test -scheme Cursive \
+  -destination 'platform=iOS Simulator,name=iPhone 14 Pro Max' -only-testing:CursiveTests/SwipeModelEvaluationTests
+```
+
+Sets: swipe-1 test, KASROZ and ClearFlow (English swipes from swipe-5 without distance codes). Each run decodes every set with FUTO's encoder (ExecuTorch, as in the keyboard) and with every `emissions-<model>.f32` in the set's folder, prints `EVAL` lines (top-1/3/10, split by words the app's lexicon has and words added for the test) and writes `data/eval/results/<time>.json`. Options: `TEST_RUNNER_CURSIVE_EVAL_LIMIT=<n>` (first n swipes per set; 500 takes seconds), `TEST_RUNNER_CURSIVE_EVAL_MODELS=futo,<model>`, `TEST_RUNNER_CURSIVE_EVAL_SEARCH=plain` (FUTO's search as published, without the keyboard's tweaks). The full run takes ~2 min on the M1, mostly FUTO's encoder. Emissions take ~0.5 GB per model, mostly swipe-1 test; delete old ones from `data/eval/*/`.
+
 ## Other machines
 
 Copy `remote.example.env` to `remote.env` (gitignored) and set the SSH alias, remote directory and backend. Host names, users and keys live in `~/.ssh/config` only, never in the repo.
