@@ -268,7 +268,8 @@ def select(data: SwipeSet, spec: dict, seed: int) -> SwipeSet:
     layouts / exclude_layouts / languages: name lists; max_distance: drop swipes above it
     (codes count as above); keep_distance_codes: keep coded swipes anyway (swipe-1 is
     already filtered upstream); session_split: {"part": "train"|"dev", "dev_fraction": f}
-    splits by session hash; fraction: random share of what's left (smoke tests)."""
+    splits by session hash; fraction: random share of what's left (smoke tests); repeat: n copies
+    of what's left (oversampling small sources, such as the few non-QWERTY layouts)."""
     keep = np.ones(len(data), dtype=bool)
     if "layouts" in spec:
         keep &= np.isin(data.layout, [LAYOUT_NAMES.index(n) for n in spec["layouts"]])
@@ -287,7 +288,8 @@ def select(data: SwipeSet, spec: dict, seed: int) -> SwipeSet:
     if spec.get("fraction", 1.0) < 1.0:
         rng = np.random.default_rng(seed)
         keep &= rng.random(len(data)) < spec["fraction"]
-    return data.subset(keep)
+    idx = np.flatnonzero(keep)
+    return data.subset(np.tile(idx, spec.get("repeat", 1)))
 
 
 def main():

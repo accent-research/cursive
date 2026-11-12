@@ -1,0 +1,13 @@
+{
+ "description": "The reproduce encoder plus swipe-2…5 (distance ≤ 136, swipe-1 dev's 99th percentile) and the non-QWERTY layouts oversampled ×10; KASROZ and ClearFlow held out for the comparison",
+ "train": [
+  {"source": "swipe1-train"},
+  {"source": "swipe2", "max_distance": 136},
+  {"source": "swipe3", "max_distance": 136},
+  {"source": "swipe4", "max_distance": 136},
+  {"source": "swipe5", "layouts": ["qwerty"], "max_distance": 136},
+  {"source": "swipe5", "exclude_layouts": ["qwerty", "kasroz", "clearflow"], "max_distance": 136, "repeat": 10}
+ ],
+ "dev": [{"source": "swipe1-dev", "fraction": 0.2}],
+ "epochs": 120
+}

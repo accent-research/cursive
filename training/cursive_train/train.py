@@ -76,7 +76,8 @@ def load_split(specs: list[dict], seed: int, device, table, mask, rows) -> tuple
     sets, counts = [], {}
     for spec in specs:
         chosen = select(SwipeSet.load(spec["source"]), spec, seed)
-        counts[spec["source"]] = len(chosen)
+        key = spec["source"] if spec["source"] not in counts else f"{spec['source']}#{len(counts)}"
+        counts[key] = len(chosen)
         sets.append(chosen)
     return DeviceSet(sets, device, table, mask, rows), counts
 
