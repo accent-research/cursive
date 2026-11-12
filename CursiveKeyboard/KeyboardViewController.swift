@@ -297,18 +297,36 @@ final class KeyboardViewController: UIInputViewController {
         ])
         // Long press: show or hide the decoder's debug readout instead of the suggestions.
         settingsButton.addGestureRecognizer(UILongPressGestureRecognizer(
-            target: self, action: #selector(toggleDecoderReadout(_:))
+            target: self, action: #selector(decoderReadoutLongPressed(_:))
         ))
         updateSettingsButton()
     }
 
-    @objc private func toggleDecoderReadout(_ gesture: UILongPressGestureRecognizer) {
+    @objc func decoderReadoutLongPressed(_ gesture: UILongPressGestureRecognizer) {
         guard gesture.state == .began else { return }
-        let show = spikeLabel.isHidden
+        setDecoderReadoutShown(spikeLabel.isHidden)
+    }
+
+    /// The debug readout in place of the suggestions bar, or the bar back. Long-pressing the
+    /// settings button or the readout itself switches (the readout's long press was missing,
+    /// user report 2026-11-12).
+    func setDecoderReadoutShown(_ show: Bool) {
         UserDefaults.standard.set(show, forKey: Self.readoutKey)
         spikeLabel.isHidden = !show
         suggestionBar.isHidden = show
         showFieldReadout()
+    }
+
+    /// Puts the keyboard away (the hide button in the settings panel).
+    func hideKeyboard() {
+        panel.isHidden = true
+        #if DEBUG
+            if let testEnvironment {
+                testEnvironment.keyboardHidden = true
+                return
+            }
+        #endif
+        dismissKeyboard()
     }
 
     /// The button's icon also shows private mode (eye crossed out) and that swipes are

@@ -42,6 +42,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
 
     private let table = UITableView(frame: .zero, style: .insetGrouped)
     private let doneButton = UIButton(type: .system)
+    private let hideKeyboardButton = UIButton(type: .system)
     private let backButton = UIButton(type: .system)
     private let titleLabel = UILabel()
     private var state = State(
@@ -68,6 +69,14 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         doneButton.titleLabel?.font = .systemFont(ofSize: 17, weight: .semibold)
         doneButton.accessibilityIdentifier = "panelDone"
         doneButton.addAction(UIAction { [weak self] _ in self?.onAction?(.close) }, for: .touchUpInside)
+        // In the middle of the top bar: puts the keyboard away (user, 2026-11-12; some apps
+        // give no other way).
+        hideKeyboardButton.setImage(UIImage(systemName: "keyboard.chevron.compact.down"), for: .normal)
+        hideKeyboardButton.accessibilityLabel = "Hide keyboard"
+        hideKeyboardButton.accessibilityIdentifier = "panelHideKeyboard"
+        hideKeyboardButton.addAction(
+            UIAction { [weak self] _ in self?.onAction?(.hideKeyboard) }, for: .touchUpInside
+        )
 
         table.dataSource = self
         table.delegate = self
@@ -78,7 +87,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         table.sectionFooterHeight = UITableView.automaticDimension
         table.estimatedSectionFooterHeight = 44
 
-        for view in [header, doneButton, table] as [UIView] {
+        for view in [header, doneButton, hideKeyboardButton, table] as [UIView] {
             view.translatesAutoresizingMaskIntoConstraints = false
             addSubview(view)
         }
@@ -89,6 +98,10 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
             backButton.widthAnchor.constraint(equalToConstant: 28),
             doneButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
             doneButton.centerYAnchor.constraint(equalTo: header.centerYAnchor),
+            hideKeyboardButton.centerXAnchor.constraint(equalTo: centerXAnchor),
+            hideKeyboardButton.centerYAnchor.constraint(equalTo: header.centerYAnchor),
+            hideKeyboardButton.widthAnchor.constraint(equalToConstant: 44),
+            hideKeyboardButton.heightAnchor.constraint(equalToConstant: 40),
             table.topAnchor.constraint(equalTo: header.bottomAnchor),
             table.leadingAnchor.constraint(equalTo: leadingAnchor),
             table.trailingAnchor.constraint(equalTo: trailingAnchor),
@@ -106,6 +119,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         titleLabel.textColor = theme.keyText
         backButton.tintColor = theme.keyText
         doneButton.tintColor = theme.keyText
+        hideKeyboardButton.tintColor = theme.keyText
         table.backgroundColor = theme.background
         table.separatorColor = theme.barText.withAlphaComponent(0.2)
     }

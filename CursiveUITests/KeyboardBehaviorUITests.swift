@@ -233,7 +233,8 @@ final class KeyboardBehaviorUITests: XCTestCase {
 
         report("hold time \(holdTime) s → short press gave \"\(afterTap)\", long press gave \"\(afterHold)\"")
         XCTAssertEqual(afterTap, "test e")
-        XCTAssertEqual(afterHold, "test eè")
+        // Holding "e" offers its symbol "3" first (Gboard's map, 2026-11-12), then accents.
+        XCTAssertEqual(afterHold, "test e3")
     }
 
     private func measureCursor(speed: Double) {

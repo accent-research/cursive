@@ -5,6 +5,17 @@ final class KeyCapView: UIView {
     let spec: KeySpec
     private let label = UILabel()
     private let imageView = UIImageView()
+    /// The symbol a long press offers, small in the top corner (letters only).
+    private let hintLabel = UILabel()
+
+    var hint: String? {
+        didSet {
+            guard hint != oldValue else { return }
+            hintLabel.text = hint
+            hintLabel.isHidden = hint == nil
+        }
+    }
+
     var theme: KeyboardTheme {
         didSet { applyTheme() }
     }
@@ -34,8 +45,12 @@ final class KeyCapView: UIView {
         label.adjustsFontSizeToFitWidth = true
         label.minimumScaleFactor = 0.5
         imageView.contentMode = .center
+        hintLabel.font = .systemFont(ofSize: 10)
+        hintLabel.textAlignment = .right
+        hintLabel.isHidden = true
         addSubview(label)
         addSubview(imageView)
+        addSubview(hintLabel)
         applyTheme()
     }
 
@@ -98,6 +113,7 @@ final class KeyCapView: UIView {
     override func layoutSubviews() {
         super.layoutSubviews()
         label.frame = bounds.insetBy(dx: 2, dy: 0)
+        hintLabel.frame = CGRect(x: 2, y: 2, width: bounds.width - 5, height: 12)
         if spec.action == .space {
             // Small icon at the trailing end, clear of the centered "space" label.
             let size: CGFloat = 20
@@ -112,6 +128,7 @@ final class KeyCapView: UIView {
     private func applyTheme() {
         label.textColor = theme.keyText
         imageView.tintColor = theme.keyText
+        hintLabel.textColor = theme.barText
         updateFill()
     }
 

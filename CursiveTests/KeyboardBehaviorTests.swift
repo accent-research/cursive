@@ -385,3 +385,33 @@ extension KeyboardBehaviorTests {
         #expect(keyboard.uses("aid") == 0)
     }
 }
+
+/// The keyboard's own controls (2026-11-12).
+extension KeyboardBehaviorTests {
+    @Test func longPressingTheReadoutBringsTheSuggestionsBack() throws {
+        // User report: long-pressing the debug readout didn't bring the bar back.
+        let keyboard = try KeyboardHarness()
+        let controller = keyboard.controller
+        let saved = UserDefaults.standard.object(forKey: KeyboardViewController.readoutKey)
+        defer { UserDefaults.standard.set(saved, forKey: KeyboardViewController.readoutKey) }
+        controller.setDecoderReadoutShown(true)
+        #expect(!controller.spikeLabel.isHidden)
+        #expect(controller.suggestionBar.isHidden)
+        // Both the settings button and the readout itself answer a long press.
+        for view in [controller.spikeLabel, controller.settingsButton] as [UIView] {
+            #expect(view.gestureRecognizers?.contains { $0 is UILongPressGestureRecognizer } == true)
+        }
+        controller.setDecoderReadoutShown(false)
+        #expect(controller.spikeLabel.isHidden)
+        #expect(!controller.suggestionBar.isHidden)
+    }
+
+    @Test func theHideButtonInThePanelPutsTheKeyboardAway() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.controller.showPanel()
+        #expect(!keyboard.controller.panel.isHidden)
+        keyboard.controller.panel.onAction?(.hideKeyboard)
+        #expect(keyboard.controller.panel.isHidden)
+        #expect(keyboard.environment.keyboardHidden)
+    }
+}

@@ -94,12 +94,15 @@ struct ContentView: View {
                         title: "Space-bar cursor speed", value: $settings.spaceCursorSpeed,
                         spec: KeyboardSettings.spaceCursorSpeedSpec, step: 0.05, unit: .multiplier
                     )
+                    Toggle("Show symbols on keys", isOn: $settings.symbolHintsShown)
                 } header: {
                     Text("Long press")
                 } footer: {
                     Text(
-                        "Holding a key opens its pop-up after the hold time. Dragging the space bar, "
-                            + "or holding it, moves the cursor left and right."
+                        "Holding a key opens its pop-up after the hold time. Each letter's pop-up starts "
+                            + "with a number or symbol (q–p are 1–0), already chosen, so hold and let go to "
+                            + "type it; accents follow. Show symbols on keys marks each letter's symbol in its "
+                            + "corner. Dragging the space bar, or holding it, moves the cursor left and right."
                     )
                 }
 

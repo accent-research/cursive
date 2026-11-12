@@ -55,7 +55,7 @@ extension KeyboardView {
     }
 
     func showPopup(for key: KeyCapView, character: String, touch: ObjectIdentifier, fingerX: CGFloat) {
-        guard let variants = KeyboardLayout.variants[character] else { return }
+        guard let variants = KeyboardLayout.popupCharacters(for: character, layer: currentLayer) else { return }
         // A finger choosing from a pop-up is no longer a possible swipe.
         swipeTracking = nil
         let shifted = currentLayer == .letters && shiftState != .off

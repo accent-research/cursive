@@ -52,6 +52,9 @@ public final class KeyboardView: UIView {
         didSet {
             backspaceRepeat = BackspaceRepeat(settings: settings)
             trailView.apply(settings)
+            if settings.symbolHintsShown != oldValue.symbolHintsShown {
+                refreshLabels()
+            }
         }
     }
 
@@ -131,7 +134,15 @@ public final class KeyboardView: UIView {
 
     private func refreshLabels() {
         let effectiveShift = currentLayer == .letters ? shiftState : .off
-        keyViews.flatMap(\.self).forEach { $0.configure(shift: effectiveShift) }
+        let showsHints = currentLayer == .letters && settings.symbolHintsShown
+        for key in keyViews.flatMap(\.self) {
+            key.configure(shift: effectiveShift)
+            if case let .character(char) = key.spec.action, showsHints {
+                key.hint = KeyboardLayout.letterSymbols[char]
+            } else {
+                key.hint = nil
+            }
+        }
     }
 
     override public func layoutSubviews() {

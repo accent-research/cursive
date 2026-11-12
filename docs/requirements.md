@@ -53,6 +53,8 @@
 - **Letters and symbols:** holding a key opens a pop-up of alternative characters (accents, typographic punctuation, currency); slide to pick, lift to insert. Only for a finger that lands on an otherwise untouched keyboard, so a pop-up never opens mid-typing or mid-swipe. The pop-up may cover the suggestions bar. Hold time is a slider: default 0.3 s, 0.15–1.0 s.
 - **Space bar:** drag (or hold) to move the cursor left/right instead of typing a space; key labels fade while it's active. A small left/right arrow icon on the space bar shows this. Speed slider: 0.25×–4×, default 1× (one character per 9 pt of drag). No vertical movement: the text proxy has no layout info, and a hard-line-break version didn't work on the device.
 - No repeat on letter keys.
+- **Symbols on the letters (2026-11-12, user; Gboard's map):** each letter's pop-up starts with a symbol, already chosen, so hold-and-release types it; accents follow. q–p → 1–0; a–l → `@ # $ % & - + ( )`; z–m → `* " ' : ; ! ?`. Each letter shows its symbol small in the top corner, in the theme's suggestion color; "Show symbols on keys" in the app hides them.
+- **Hiding the keyboard (2026-11-12, user):** a button in the middle of the settings panel's top bar puts the keyboard away (`dismissKeyboard()`, allowed without Full Access). Done stays where it was.
 
 ## Swipe
 - One finger that lands on a letter (letters layer, keyboard otherwise untouched) is a swipe once it has moved more than one key width from where it landed and is over another key. Shorter slides stay taps (the key you lift on types), so tapping is unchanged.

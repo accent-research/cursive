@@ -66,6 +66,26 @@ enum KeyboardLayout {
         "%": ["‰"],
     ]
 
+    /// A symbol on each letter (user, 2026-11-12; the map Gboard uses): digits on the top row,
+    /// common symbols on the others. Holding the letter offers it first in the pop-up, and
+    /// the key shows it small in a corner (`KeyboardSettings.symbolHintsShown`).
+    static let letterSymbols: [String: String] = [
+        "q": "1", "w": "2", "e": "3", "r": "4", "t": "5", "y": "6", "u": "7", "i": "8", "o": "9", "p": "0",
+        "a": "@", "s": "#", "d": "$", "f": "%", "g": "&", "h": "-", "j": "+", "k": "(", "l": ")",
+        "z": "*", "x": "\"", "c": "'", "v": ":", "b": ";", "n": "!", "m": "?",
+    ]
+
+    /// What holding `character` offers, first (selected) to last: on the letters layer its
+    /// symbol, then its accented forms.
+    static func popupCharacters(for character: String, layer: KeyboardLayer) -> [String]? {
+        var characters: [String] = []
+        if layer == .letters, let symbol = letterSymbols[character] {
+            characters.append(symbol)
+        }
+        characters += variants[character] ?? []
+        return characters.isEmpty ? nil : characters
+    }
+
     static func rows(for layer: KeyboardLayer, showGlobe: Bool) -> [[KeySpec]] {
         var bottom: [KeySpec] = []
         switch layer {

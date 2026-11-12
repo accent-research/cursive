@@ -60,6 +60,8 @@ public extension KeyboardPanelView {
 
     enum Action: Equatable {
         case close
+        /// Put the keyboard away (the button in the panel's top bar).
+        case hideKeyboard
         case setPrivateMode(Bool)
         case forget(String)
         case deleteAllLearned

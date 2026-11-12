@@ -35,6 +35,7 @@ struct KeyboardSettingsTests {
         #expect(settings.trailWidth == 12)
         #expect(settings.trailOpacity == 0.4)
         #expect(!settings.trailPointsShown)
+        #expect(settings.symbolHintsShown)
     }
 
     @Test(arguments: KeyboardSettings.allNumericSpecs)
@@ -124,6 +125,7 @@ struct KeyboardSettingsTests {
         settings.trailWidth = pick(KeyboardSettings.trailWidthSpec)
         settings.trailOpacity = pick(KeyboardSettings.trailOpacitySpec)
         settings.trailPointsShown = !useMinimums
+        settings.symbolHintsShown = useMinimums
 
         let store = try makeStore()
         settings.save(to: store)

@@ -34,7 +34,12 @@ extension KeyboardViewController {
         spikeLabel.accessibilityIdentifier = "futoSpikeLabel"
         spikeLabel.numberOfLines = 2
         spikeLabel.isUserInteractionEnabled = true
-        spikeLabel.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(switchReadoutPage)))
+        // Tap: next page. Long press: back to the suggestions bar (as on the settings button).
+        let longPress = UILongPressGestureRecognizer(target: self, action: #selector(decoderReadoutLongPressed(_:)))
+        let tap = UITapGestureRecognizer(target: self, action: #selector(switchReadoutPage))
+        tap.require(toFail: longPress)
+        spikeLabel.addGestureRecognizer(longPress)
+        spikeLabel.addGestureRecognizer(tap)
         topBar.addSubview(spikeLabel)
         NSLayoutConstraint.activate([
             spikeLabel.leadingAnchor.constraint(equalTo: topBar.leadingAnchor, constant: 8),

@@ -135,7 +135,7 @@ struct KeyboardLayoutTests {
             let view = makeKeyboard(size, layer: layer)
             for key in view.keyViews.joined() {
                 guard case let .character(char) = key.spec.action,
-                      let variants = KeyboardLayout.variants[char] else { continue }
+                      let variants = KeyboardLayout.popupCharacters(for: char, layer: layer) else { continue }
                 let touch = NSObject()
                 view.showPopup(
                     for: key, character: char, touch: ObjectIdentifier(touch), fingerX: key.frame.midX
@@ -165,5 +165,22 @@ struct KeyboardLayoutTests {
         for base in KeyboardLayout.variants.keys {
             #expect(characters.contains(base), "variants for \"\(base)\", but no such key")
         }
+    }
+
+    // MARK: - Symbols on the letters (Gboard's map, user 2026-11-12)
+
+    @Test func everyLetterHasItsOwnSymbol() {
+        let letters = "qwertyuiopasdfghjklzxcvbnm".map(String.init)
+        let symbols = letters.compactMap { KeyboardLayout.letterSymbols[$0] }
+        #expect(symbols.count == 26)
+        #expect(Set(symbols).count == 26)
+        #expect("qwertyuiop".map { KeyboardLayout.letterSymbols[String($0)] ?? "" }.joined() == "1234567890")
+    }
+
+    @Test func holdingALetterOffersItsSymbolFirstThenAccents() {
+        #expect(KeyboardLayout.popupCharacters(for: "e", layer: .letters)?.prefix(2) == ["3", "è"])
+        #expect(KeyboardLayout.popupCharacters(for: "q", layer: .letters) == ["1"])
+        #expect(KeyboardLayout.popupCharacters(for: "-", layer: .numbers) == ["–", "—", "•"])
+        #expect(KeyboardLayout.popupCharacters(for: "1", layer: .numbers) == nil)
     }
 }

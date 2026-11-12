@@ -194,6 +194,9 @@ extension KeyboardViewController {
         case .close:
             panel.isHidden = true
             return
+        case .hideKeyboard:
+            hideKeyboard()
+            return
         case let .setPrivateMode(isOn):
             isPrivateMode = isOn
             updatePersonalization()

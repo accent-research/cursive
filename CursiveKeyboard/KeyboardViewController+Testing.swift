@@ -49,6 +49,8 @@ extension KeyboardViewController {
         var lexicon: Lexicon?
         /// The decoder's record for the swipe about to be made.
         var nextSample: SwipeSample?
+        /// The keyboard asked to be put away.
+        var keyboardHidden = false
 
         init(field: UITextDocumentProxy, settings: KeyboardSettings, lexicon: Lexicon?) {
             self.field = field
