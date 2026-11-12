@@ -69,13 +69,25 @@ final class KeyCapView: UIView {
         return true
     }
 
+    /// While the key is held, the character letting go on it will type (its symbol), shown
+    /// in place of the letter.
+    var heldText: String? {
+        didSet {
+            guard heldText != oldValue else { return }
+            configure(shift: lastShift)
+        }
+    }
+
+    private var lastShift = ShiftState.off
+
     func configure(shift: ShiftState) {
+        lastShift = shift
         let symbolConfig = UIImage.SymbolConfiguration(pointSize: 18, weight: .regular)
         label.text = nil
         imageView.image = nil
         switch spec.action {
         case let .character(char):
-            label.text = shift == .off ? char : char.uppercased()
+            label.text = heldText ?? (shift == .off ? char : char.uppercased())
             label.font = .systemFont(ofSize: 23)
         case .shift:
             let name = switch shift {

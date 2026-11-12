@@ -67,6 +67,7 @@ public final class KeyboardView: UIView {
     var holdTimer: Timer?
     var popup: VariantPopupView?
     var popupTouch: ObjectIdentifier?
+    var heldKey: HeldKey?
     var spaceDrag: SpaceDrag?
 
     var swipeTracking: SwipeTracking?
@@ -267,8 +268,8 @@ public final class KeyboardView: UIView {
             {
                 cancelHold()
             }
-            if popupTouch == id, let popup {
-                popup.select(atX: convert(point, to: popup).x)
+            if popupTouch == id {
+                updateHeld(at: point)
                 continue
             }
             if spaceDrag?.touch == id {
@@ -311,10 +312,10 @@ public final class KeyboardView: UIView {
             guard let key = activeTouches.removeValue(forKey: id) else { continue }
             key.isPressed = false
             if popupTouch == id {
-                let variant = popup?.selectedVariant
+                let choice = releaseHeld(at: touch.location(in: self))
                 dismissPopup()
-                if let variant {
-                    delegate?.keyboardView(self, didTrigger: .character(variant))
+                if let choice {
+                    delegate?.keyboardView(self, didTrigger: .character(choice))
                 }
                 continue
             }

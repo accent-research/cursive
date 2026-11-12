@@ -135,7 +135,7 @@ struct KeyboardLayoutTests {
             let view = makeKeyboard(size, layer: layer)
             for key in view.keyViews.joined() {
                 guard case let .character(char) = key.spec.action,
-                      let variants = KeyboardLayout.popupCharacters(for: char, layer: layer) else { continue }
+                      let variants = KeyboardLayout.variants[char] else { continue }
                 let touch = NSObject()
                 view.showPopup(
                     for: key, character: char, touch: ObjectIdentifier(touch), fingerX: key.frame.midX
@@ -174,7 +174,66 @@ struct KeyboardLayoutTests {
         let symbols = letters.compactMap { KeyboardLayout.letterSymbols[$0] }
         #expect(symbols.count == 26)
         #expect(Set(symbols).count == 26)
-        #expect("qwertyuiop".map { KeyboardLayout.letterSymbols[String($0)] ?? "" }.joined() == "1234567890")
+        func row(_ keys: String) -> String {
+            keys.map { KeyboardLayout.letterSymbols[String($0)] ?? "" }.joined()
+        }
+        #expect(row("qwertyuiop") == "1234567890")
+        // . , ? ! ' in the system 123 layer's order (user, 2026-11-12).
+        #expect(row("zcvbm") == ".,?!'")
+    }
+
+    // MARK: - Holding a key (user, 2026-11-12: a held "l" rolled into "ł" too easily)
+
+    private func hold(_ char: String, on view: KeyboardView) throws -> KeyCapView {
+        let key = try #require(view.keyViews.joined().first { $0.spec.action == .character(char) })
+        view.showPopup(for: key, character: char, touch: ObjectIdentifier(view), fingerX: key.frame.midX)
+        return key
+    }
+
+    @Test func lettingGoOnTheHeldKeyTypesItsSymbolEvenAfterARoll() throws {
+        let view = makeKeyboard(.maxPortrait, layer: .letters)
+        let key = try hold("l", on: view)
+        #expect(key.heldText == ")", "the key shows what letting go types")
+        let rolled = CGPoint(x: key.frame.maxX - 2, y: key.frame.minY + 3)
+        #expect(view.releaseHeld(at: rolled) == ")")
+        view.dismissPopup()
+        #expect(key.heldText == nil)
+    }
+
+    @Test func anAccentIsChosenOnlyInsideThePopup() throws {
+        let view = makeKeyboard(.maxPortrait, layer: .letters)
+        let key = try hold("l", on: view)
+        let popup = try #require(view.popup)
+        #expect(popup.selectedVariant == nil, "nothing chosen until the finger moves up")
+        #expect(view.releaseHeld(at: CGPoint(x: popup.frame.minX + 10, y: popup.frame.midY)) == "ł")
+        view.dismissPopup()
+        _ = try hold("l", on: view)
+        let between = CGPoint(x: key.frame.midX, y: key.frame.minY - 2)
+        #expect(view.releaseHeld(at: between) == ")", "the gap above the key still counts as the key")
+        view.dismissPopup()
+    }
+
+    @Test func lettingGoElsewhereTypesNothing() throws {
+        let view = makeKeyboard(.maxPortrait, layer: .letters)
+        let key = try hold("m", on: view)
+        #expect(view.popup == nil, "m has no accents")
+        #expect(view.releaseHeld(at: CGPoint(x: key.frame.midX, y: key.frame.maxY + 30)) == nil)
+        view.dismissPopup()
+        let lKey = try hold("e", on: view)
+        #expect(view.releaseHeld(at: CGPoint(x: lKey.frame.maxX + 60, y: lKey.frame.midY)) == nil)
+        view.dismissPopup()
+    }
+
+    @Test func otherLayersTypeTheKeyItselfOnRelease() throws {
+        let view = makeKeyboard(.maxPortrait, layer: .numbers)
+        let key = try hold("-", on: view)
+        #expect(key.heldText == nil)
+        #expect(view.releaseHeld(at: CGPoint(x: key.frame.midX, y: key.frame.midY)) == "-")
+        view.dismissPopup()
+        _ = try hold("-", on: view)
+        let popup = try #require(view.popup)
+        #expect(view.releaseHeld(at: CGPoint(x: popup.frame.minX + 10, y: popup.frame.midY)) == "–")
+        view.dismissPopup()
     }
 
     @Test func holdingALetterOffersItsSymbolFirstThenAccents() {

@@ -1,7 +1,8 @@
 import UIKit
 
-/// The long-press pop-up: a row of alternative characters. The finger's x position picks one.
-/// It does no touch handling of its own; `KeyboardView` drives it.
+/// The long-press pop-up: a row of accented (or typographic) characters above the held key.
+/// Nothing is chosen until the finger moves up into it; then the finger's x position picks
+/// one. It does no touch handling of its own; `KeyboardView` drives it.
 final class VariantPopupView: UIView {
     let variants: [String]
     private let cellWidth: CGFloat
@@ -9,12 +10,12 @@ final class VariantPopupView: UIView {
     private let theme: KeyboardTheme
     private var labels: [UILabel] = []
 
-    private(set) var selectedIndex = 0 {
+    private(set) var selectedIndex: Int? {
         didSet { updateSelection() }
     }
 
-    var selectedVariant: String {
-        variants[selectedIndex]
+    var selectedVariant: String? {
+        selectedIndex.map { variants[$0] }
     }
 
     init(variants: [String], shifted: Bool, cellSize: CGSize, theme: KeyboardTheme) {
@@ -68,6 +69,13 @@ final class VariantPopupView: UIView {
         let clamped = min(max(index, 0), variants.count - 1)
         if clamped != selectedIndex {
             selectedIndex = clamped
+        }
+    }
+
+    /// The finger left the pop-up: nothing chosen.
+    func deselect() {
+        if selectedIndex != nil {
+            selectedIndex = nil
         }
     }
 

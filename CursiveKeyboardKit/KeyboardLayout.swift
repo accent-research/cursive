@@ -66,13 +66,16 @@ enum KeyboardLayout {
         "%": ["‰"],
     ]
 
-    /// A symbol on each letter (user, 2026-11-12; the map Gboard uses): digits on the top row,
-    /// common symbols on the others. Holding the letter offers it first in the pop-up, and
+    /// A symbol on each letter (user, 2026-11-12): digits on the top row as in Gboard, its
+    /// symbols on the middle row, and the bottom row matching the system 123 layer. Holding the letter offers it first
+    /// in the pop-up, and
     /// the key shows it small in a corner (`KeyboardSettings.symbolHintsShown`).
     static let letterSymbols: [String: String] = [
         "q": "1", "w": "2", "e": "3", "r": "4", "t": "5", "y": "6", "u": "7", "i": "8", "o": "9", "p": "0",
         "a": "@", "s": "#", "d": "$", "f": "%", "g": "&", "h": "-", "j": "+", "k": "(", "l": ")",
-        "z": "*", "x": "\"", "c": "'", "v": ":", "b": ";", "n": "!", "m": "?",
+        // Bottom row: . , ? ! ' where the system keyboard's 123 layer has them (user,
+        // 2026-11-12), with " and : on the keys between.
+        "z": ".", "x": "\"", "c": ",", "v": "?", "b": "!", "n": ":", "m": "'",
     ]
 
     /// What holding `character` offers, first (selected) to last: on the letters layer its

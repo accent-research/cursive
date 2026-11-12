@@ -6,6 +6,13 @@ extension KeyboardView {
         let origin: CGPoint
     }
 
+    /// A key held long enough for its alternatives (see `showPopup`).
+    struct HeldKey {
+        let key: KeyCapView
+        /// What letting go on the key types.
+        let release: String
+    }
+
     struct SpaceDrag {
         let touch: ObjectIdentifier
         var anchor: CGPoint
@@ -54,15 +61,24 @@ extension KeyboardView {
         }
     }
 
-    func showPopup(for key: KeyCapView, character: String, touch: ObjectIdentifier, fingerX: CGFloat) {
-        guard let variants = KeyboardLayout.popupCharacters(for: character, layer: currentLayer) else { return }
+    /// A key held still: letting go on it types its symbol (letters) or itself (other keys);
+    /// any accents appear above it, chosen only by moving the finger up into them; letting
+    /// go anywhere else types nothing (user, 2026-11-12: a held "l" rolled into "ł" too
+    /// easily). `fingerX` is unused now, kept for the call sites.
+    func showPopup(for key: KeyCapView, character: String, touch: ObjectIdentifier, fingerX _: CGFloat) {
+        guard holdOpensPopup(for: character) else { return }
         // A finger choosing from a pop-up is no longer a possible swipe.
         swipeTracking = nil
+        let symbol = currentLayer == .letters ? KeyboardLayout.letterSymbols[character] : nil
+        heldKey = HeldKey(key: key, release: symbol ?? character)
+        key.heldText = symbol
+        popupTouch = touch
+        guard let accents = KeyboardLayout.variants[character] else { return }
         let shifted = currentLayer == .letters && shiftState != .off
         let popup = VariantPopupView(
-            variants: variants, shifted: shifted, cellSize: key.bounds.size, theme: theme
+            variants: accents, shifted: shifted, cellSize: key.bounds.size, theme: theme
         )
-        // First cell sits over the key; shift left if it would run off the edge. Above the
+        // Above the key, starting over it; shift left if it would run off the edge. Above the
         // top row it may cover the suggestions bar (`popupHeadroom`), but no further.
         var frame = popup.frame
         frame.origin.x = min(key.frame.minX - 4, bounds.maxX - frame.width - 2)
@@ -70,15 +86,38 @@ extension KeyboardView {
         frame.origin.y = max(key.frame.minY - frame.height - 4, -popupHeadroom + 2)
         popup.frame = frame
         addSubview(popup)
-        popup.select(atX: fingerX - frame.minX)
         self.popup = popup
-        popupTouch = touch
+    }
+
+    /// The held finger moved: an accent is chosen while it's inside the pop-up; the key looks
+    /// pressed while letting go there would type its symbol.
+    func updateHeld(at point: CGPoint) {
+        if let popup, popup.frame.contains(point) {
+            popup.select(atX: convert(point, to: popup).x)
+        } else {
+            popup?.deselect()
+        }
+        heldKey?.key.isPressed = popup?.selectedVariant == nil && heldKeyArea(contains: point)
+    }
+
+    /// What letting go of the held key at `point` types: the chosen accent, the key's symbol
+    /// (or its own character) if still on the key, or nothing.
+    func releaseHeld(at point: CGPoint) -> String? {
+        updateHeld(at: point)
+        return popup?.selectedVariant ?? (heldKeyArea(contains: point) ? heldKey?.release : nil)
+    }
+
+    /// The held key, plus the gaps around it (a finger resting on the edge still counts).
+    private func heldKeyArea(contains point: CGPoint) -> Bool {
+        heldKey.map { $0.key.frame.insetBy(dx: -3, dy: -3).contains(point) } ?? false
     }
 
     func dismissPopup() {
         popup?.removeFromSuperview()
         popup = nil
         popupTouch = nil
+        heldKey?.key.heldText = nil
+        heldKey = nil
     }
 
     // MARK: Space-bar cursor
