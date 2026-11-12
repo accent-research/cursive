@@ -189,6 +189,16 @@ extension KeyboardViewController {
         ))
     }
 
+    /// Private mode from the panel. Turning it on also clears what the bar shows about a word
+    /// being typed (see `hidesTypedText`); a swiped word's alternatives stay.
+    func setPrivateMode(_ isOn: Bool) {
+        isPrivateMode = isOn
+        updatePersonalization()
+        if suggestions == nil {
+            updatePredictions()
+        }
+    }
+
     private func handlePanel(_ action: KeyboardPanelView.Action) {
         switch action {
         case .close:
@@ -198,8 +208,7 @@ extension KeyboardViewController {
             hideKeyboard()
             return
         case let .setPrivateMode(isOn):
-            isPrivateMode = isOn
-            updatePersonalization()
+            setPrivateMode(isOn)
         case let .forget(word):
             learnedWords.forget(word)
             futoDecoder?.refreshLearnedWords()

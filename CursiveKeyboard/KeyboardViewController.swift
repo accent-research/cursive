@@ -346,6 +346,14 @@ final class KeyboardViewController: UIInputViewController {
         ].compactMap(\.self).joined(separator: ", ")
     }
 
+    /// The bar shows nothing worked out from the text: no echo of the word being typed or its
+    /// completions, no next-word predictions, no recalled swipes. In sensitive fields and in
+    /// private mode switched on in the panel (user, 2026-11-12: words typed in manual private
+    /// mode, e.g. a password in a remote-desktop app, were echoed in the bar).
+    var hidesTypedText: Bool {
+        isPrivateModeOn
+    }
+
     /// Fields where nothing may be learned or logged (private mode in `docs/requirements.md`).
     var isSensitiveField: Bool {
         let proxy = textDocumentProxy

@@ -50,7 +50,7 @@ extension KeyboardViewController {
     static let recentSwipeLimit = 30
 
     func rememberSwipe(_ swipe: SwipeSuggestions) {
-        guard !isSensitiveField, !swipe.alternatives.isEmpty else { return }
+        guard !hidesTypedText, !swipe.alternatives.isEmpty else { return }
         recentSwipes.removeAll { $0.current == swipe.current }
         recentSwipes.append(swipe)
         if recentSwipes.count > Self.recentSwipeLimit {
@@ -60,7 +60,7 @@ extension KeyboardViewController {
 
     /// If the cursor is in or right after a recently swiped word, shows its alternatives again.
     func recallSwipe(before: String, after: String) {
-        guard !isSensitiveField, !recentSwipes.isEmpty else { return }
+        guard !hidesTypedText, !recentSwipes.isEmpty else { return }
         let head = String(before.reversed().prefix { FinishedWord.isWordCharacter($0) }.reversed())
         let tail = String(after.prefix { FinishedWord.isWordCharacter($0) })
         let word = head + tail
@@ -86,7 +86,7 @@ extension KeyboardViewController {
 
     /// Fills the bar with the context model's likeliest next words: after a finished word and
     /// a space, or right after a swipe the decoder had no alternatives for (nothing to swap,
-    /// so the next word is more useful). Not in sensitive fields, and not at a sentence start
+    /// so the next word is more useful). Not in sensitive fields or private mode, and not at a sentence start
     /// (the model has no sentence-start predictions).
     func updatePredictions() {
         guard !isConfirmingForget else { return }
@@ -107,7 +107,7 @@ extension KeyboardViewController {
             canPredict = text.last == " " && !WordAtCursor.startsWord(after)
         }
         var new: [String] = []
-        if canPredict, keyboardView.settings.predictionsEnabled, !isSensitiveField,
+        if canPredict, keyboardView.settings.predictionsEnabled, !hidesTypedText,
            let model = futoDecoder?.contextModel
         {
             let demoted = suggestedLessWords
@@ -152,7 +152,7 @@ extension KeyboardViewController {
     /// The word the cursor is in or touching (being typed, or an earlier word tapped into),
     /// while tap-typing suggestions apply.
     func wordBeingTyped(before text: String, after: String) -> WordAtCursor? {
-        guard keyboardView.settings.typingSuggestionsEnabled, !isSensitiveField else { return nil }
+        guard keyboardView.settings.typingSuggestionsEnabled, !hidesTypedText else { return nil }
         return WordAtCursor(before: text, after: after)
     }
 

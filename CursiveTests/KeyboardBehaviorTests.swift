@@ -75,6 +75,31 @@ struct KeyboardBehaviorTests {
         #expect(keyboard.keptSwipes.isEmpty)
     }
 
+    @Test func privateModeDoesntEchoTypedWords() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.type("hello wo")
+        #expect(keyboard.typedWord == "wo")
+        keyboard.controller.setPrivateMode(true)
+        #expect(keyboard.typedWord == nil, "switching private mode on clears the word being typed")
+        #expect(keyboard.controller.typingSuggestions.isEmpty)
+        keyboard.type("rld secr")
+        #expect(keyboard.typedWord == nil)
+        #expect(keyboard.controller.typingSuggestions.isEmpty)
+        keyboard.type("et ")
+        #expect(keyboard.controller.predictions.isEmpty)
+        keyboard.controller.setPrivateMode(false)
+        keyboard.type("we")
+        #expect(keyboard.typedWord == "we")
+    }
+
+    @Test func aSensitiveFieldDoesntEchoTypedWords() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.field.isSecureTextEntry = true
+        keyboard.type("hunter")
+        #expect(keyboard.typedWord == nil)
+        #expect(keyboard.controller.typingSuggestions.isEmpty)
+    }
+
     @Test func nothingIsLearnedInASensitiveField() throws {
         let keyboard = try KeyboardHarness()
         keyboard.field.keyboardType = .emailAddress
