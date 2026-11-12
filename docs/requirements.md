@@ -59,7 +59,7 @@
 
 ## Swipe
 - One finger that lands on a letter (letters layer, keyboard otherwise untouched) is a swipe once it has moved more than one key width from where it landed and is over another key. Shorter slides stay taps (the key you lift on types), so tapping is unchanged.
-- While swiping, an amber trail (`#FFB333`, the icon's amber) follows the finger and fades over about 0.35 s.
+- While swiping, a trail in the theme's accent color follows the finger: a smooth curve through the touch points, one translucent shape that narrows to nothing behind the finger. App settings (2026-11-12): fade time (0.1–1.5 s, default 0.35), width at the finger (2–24 pt, default 12), opacity (20–100%, default 40%), and "Show touch points" (off) to see each touch sample. Each swipe is its own stroke, never joined to the one still fading.
 - Swiped words are inserted with an automatic space before them when the previous character is a letter or digit, and follow shift / caps lock. A letter or digit tapped right after a swiped word also starts a new word with a space (2026-11-11). Punctuation (`. , ! ? ; :`) tapped right after a space the keyboard added itself (picking a suggestion or prediction) goes before that space: "the " + "." → "the. ".
 - Words come from the lexicon (apostrophes, accents and hyphens never need swiping: "dont" gives "don't"), ranked by how well the path fits, word frequency and the sentence so far (FUTO's context model).
 - **Suggestions bar (2026-11-10, revised after device tests):** one bar above the keys, three slots.
