@@ -34,3 +34,4 @@ training/data/
 training/runs/
 training/.venv/
 training/remote.env
+training/.pytest_cache/

@@ -2,7 +2,7 @@
 
 Goal: replace FUTO's swipe weights and the ExecuTorch runtime with our own models, trained from public, permissively licensed data and run through Core ML. Lives in this repo under `training/`, but nothing in `training/` is part of the app build.
 
-Status: **plan only.** Nothing under `training/` exists yet.
+Status (2026-11-12): **phase 0 done** (see `training/README.md`): data fetch, caches, encoder, augmentation and training loop run on the M1. Next: phase 1 (beam-search metrics and the FUTO baseline) and the first full reproduction run.
 
 ## Targets (all must hold before Cursive switches)
 
@@ -20,19 +20,26 @@ Model size may exceed FUTO's (635K parameters) if it buys accuracy and stays wit
 
 ## Data (all fetched by script, never committed)
 
-- `futo-org/swipe.futo.org` (Hugging Face, **MIT**): `swipe-1` (~1.04M English QWERTY swipes, `train`/`dev`/`test` JSON Lines, ~5 % filtered out) and `swipe-2`…`swipe-5` (28k–59k each, single unfiltered `train` file; filter by the `distance` field). Fields: word, sentence, canvas size, orientation, points `(t, x, y)` normalised. Key geometry is in `swipe-5/layouts/*.json` (normalised key centres and radii) for qwerty, **clearflow**, **kasroz**, azerty, dvorak, qwertz and others.
+- `futo-org/swipe.futo.org` (Hugging Face, **MIT**): `swipe-1` (~1.04M English QWERTY swipes, `train`/`dev`/`test` JSON Lines at the dataset root, ~5 % filtered out) and `swipe-2`…`swipe-5` (28k–59k each, single unfiltered `train` file; filter by the `distance` field). Fields: word, sentence, canvas size, orientation, points `(t, x, y)` normalised. Key geometry is in `swipe-5/layouts/*.json` (normalised key centres and radii) for qwerty, **clearflow**, **kasroz**, azerty, dvorak, qwertz and others.
 - `futo-org/swipe-negatives` (Hugging Face, **Apache-2.0**): 128 similar-shaped words per English word; only needed for the optional decoder or a trained scoring head.
 - Text for our own context language model (later phase): permissive only (e.g. C4, ODC-BY, already used for word weights). No share-alike sources such as Wikipedia text: the weights' license would be unclear.
 - **Never** FUTO model outputs: anything trained or tuned on them is a FUTO "Derivative Model". FUTO's model is used only as a measured baseline.
 - The user's own swipes: evaluation only. They may go to the user's own training machines (user, 2026-11-11), but **must not be visible to Anthropic**: a Claude session copies or analyses them only after asking the user and getting a yes each time (otherwise never reads, prints or quotes them); they live outside the repo (path in the gitignored `training/remote.env`, e.g. `CURSIVE_PERSONAL_SWIPES`); scripts that touch them print only aggregate numbers (counts, accuracy, timings), never words, sentences or paths, including in error messages; deleted when no longer needed.
 
-`training/fetch-training-data.sh` (same style as `scripts/fetch-dictionary.sh`): pinned Hugging Face revision (commit hash) and SHA-256 per file, into the gitignored `training/data/`.
+`training/fetch-training-data.sh` (same style as `scripts/fetch-dictionary.sh`): pinned Hugging Face revision (commit hash) and SHA-256 per file, into the gitignored `training/data/` (inside the repo on every machine, user 2026-11-12; ~6.8 GB plus ~0.6 GB of caches).
+
+What's actually in it (2026-11-12, after our preprocessing; `uv run python -m cursive_train.stats`):
+- swipe-1: 924,879 / 53,373 / 49,208 usable train / dev / test swipes. ~1.5 % are single-point taps (one-letter words) and are dropped, as the app's decoder needs two points too.
+- swipe-5: **KASROZ 1,058 swipes** (not the paper's 2,804: only part of them was released), ClearFlow 11,677, plus small sets for the other layouts. 2,708 dual-finger swipes are dropped.
+- `distance` holds codes, not distances, at 100001–100004 (100004 = dual-finger; the others are undocumented). They're ~2 % even of swipe-1, which FUTO filtered, and up to 10 % of swipe-2…5. Kept in the caches; each config decides (`max_distance`, `keep_distance_codes`).
+- Words carry punctuation ("lava.", "Don't"); labels drop punctuation that isn't a key on the layout, and swipes with other off-layout characters (digits, accents on QWERTY) are dropped.
 
 ## Method (from arXiv 2606.25247)
 
 Reimplement in PyTorch, then scale. The paper specifies:
 - Encoder: 1D temporal conv net (2 → 128 channels, kernel 7, dilations 1, 2, 3, 5, 8), DCT spatial head (N = 8–16) that scores against the key centres given as input, so the layout is an input; 32 output steps; CTC over key slots + blank.
-- Blank gate (Appendix J): per step, keys get log σ(z) + log λ, blank gets log(1 − λ), λ = sigmoid of a linear layer (bias 0); plus an under-emission penalty 0.05 · max(0, target length − Σλ)².
+- Blank gate (Appendix J): per step, keys get log softmax(z) + log λ (softmax over the keys), blank gets log(1 − λ), λ = sigmoid of a linear layer (both heads zero-initialised); plus an under-emission penalty 0.05 · max(0, target length − Σλ)².
+- Details found in the paper's HTML version (implemented in `training/cursive_train/`): ConvNeXt-style 1-D blocks (dilated depthwise conv, BN, 1×1 expansion with GLU, global response norm, 1×1 projection, squeeze-excite, residual), 2× adapter (stride-2 conv + BN) to 32 steps; input features from a 7-tap order-2 Savitzky–Golay filter inside the model (x, y, velocity, acceleration, speed, curvature); AdamW betas (0.9, 0.999), weight decay 1e-4, 5 % warmup, cosine to 2e-5, clip 1.0, dropout 0.1. Our adapter widens to 256 channels, which gives 636K parameters (FUTO: 635K); the paper doesn't give the width.
 - Augmentation (Appendix C), applied to path and keys together: y-scale U(0.75, 1) (skipped above three rows), x-scale U(0.85, 1), shear U(−0.05, 0.05), flips p = 0.5, rotation over [0, 2π) with rejection, bounded translation, time reversal p = 0.1. Run on the GPU.
 - Training: AdamW, base LR 1e-3, cosine schedule, 120 epochs, batch 1024 (decoder: 100 epochs, batch 2048).
 - Decoding: trie-constrained beam, width 100, pruning (γp, βp) = (0.186, 1.139), rescoring γ = 0.105, λf = 0.050, β = 2.488 (English).

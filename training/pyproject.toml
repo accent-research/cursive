@@ -1,0 +1,40 @@
+[project]
+name = "cursive-train"
+version = "0.1.0"
+description = "Training our own swipe models for Cursive (not part of the app build)"
+requires-python = ">=3.12,<3.13"
+license = "Apache-2.0"
+dependencies = [
+    "numpy>=2.2",
+    "torch==2.14.1",
+    # ROCm builds of torch need the matching Triton from the same index
+    "triton-rocm; sys_platform == 'linux'",
+]
+
+[dependency-groups]
+dev = ["pytest>=8"]
+
+[build-system]
+requires = ["uv_build>=0.11,<0.12"]
+build-backend = "uv_build"
+
+[tool.uv.build-backend]
+module-name = "cursive_train"
+module-root = ""
+
+# PyTorch: the PyPI build on macOS (MPS), the ROCm build on Linux (RX 9070, gfx1201).
+# Match the ROCm index to the version installed on the Linux machine (training/README.md).
+[tool.uv.sources]
+torch = [{ index = "pytorch-rocm", marker = "sys_platform == 'linux'" }]
+triton-rocm = [{ index = "pytorch-rocm", marker = "sys_platform == 'linux'" }]
+
+[[tool.uv.index]]
+name = "pytorch-rocm"
+url = "https://download.pytorch.org/whl/rocm7.2"
+explicit = true
+
+[tool.uv]
+environments = ["sys_platform == 'darwin' and platform_machine == 'arm64'", "sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

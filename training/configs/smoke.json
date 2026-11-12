@@ -1,0 +1,6 @@
+{
+ "description": "Phase 0 smoke test: 10 % of swipe-1 train, 2 epochs, to time an epoch on each machine",
+ "train": [{"source": "swipe1-train", "fraction": 0.1}],
+ "dev": [{"source": "swipe1-dev", "fraction": 0.2}],
+ "epochs": 2
+}

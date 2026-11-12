@@ -1,0 +1,70 @@
+# training/
+
+Training our own swipe models (plan: `docs/training-plan.md`). Nothing here is part of the app build. Data, caches, runs and the Python environment are gitignored.
+
+## Setup (any machine)
+
+Needs `uv` (`brew install uv`, or the installer from astral.sh on Linux), `curl`, `shasum` and `git`.
+
+```sh
+cd training
+uv sync                                  # Python 3.12, PyTorch (MPS on macOS, ROCm on Linux)
+./fetch-training-data.sh                 # ~6.8 GB, pinned revision, SHA-256 checked; --small skips swipe-1 train
+uv run python -m cursive_train.data      # preprocessed caches in data/cache/ (~1 min)
+uv run python -m cursive_train.stats     # counts per source / layout / language
+uv run pytest -q
+```
+
+## Training
+
+```sh
+uv run python -m cursive_train.train configs/smoke.json        # 10 % of swipe-1, 2 epochs: timing check
+uv run python -m cursive_train.train configs/reproduce.json    # phase 2: the paper's encoder, 120 epochs
+```
+
+Each run writes `runs/<config>/<UTC time>/`: `manifest.json` (git commit, dataset revision, config, seed, hardware, per-epoch metrics, wall time), `log.jsonl`, `last.pt`, `best.pt` (lowest validation CTC loss). `val_greedy_top1` is a quick check only (greedy CTC, no lexicon); the binding numbers come from the app's beam search (phase 1).
+
+Config keys (defaults in `cursive_train/train.py`): `train` / `dev` are lists of source specs, each `{"source": …}` plus optional `layouts`, `exclude_layouts`, `languages`, `max_distance`, `keep_distance_codes`, `session_split` and `fraction` (see `select` in `cursive_train/data.py`); `model` overrides `EncoderConfig` in `cursive_train/model.py`.
+
+## Other machines
+
+Copy `remote.example.env` to `remote.env` (gitignored) and set the SSH alias, remote directory and backend. Host names, users and keys live in `~/.ssh/config` only, never in the repo.
+
+```sh
+training/remote.sh setup                     # sync, uv sync, fetch data, build caches, check the accelerator
+training/remote.sh train configs/reproduce.json
+training/remote.sh status
+training/remote.sh pull                      # runs/ back to this machine
+```
+
+When the remote machine has the same synced repo folder, set `REMOTE_SHARED=1`: `sync` and `pull` are skipped, since the folder sync moves the files (check it has caught up before `train`).
+
+### Linux, RX 9070 (ROCm): setup checklist for a Claude session on that machine
+
+Written 2026-11-12 by the Mac session, for a Claude session started on the Linux machine in the **same synced repo folder**. Goal: PyTorch on the RX 9070 working, so the Mac session can start and watch runs over SSH with `remote.sh` (`REMOTE_SHARED=1`).
+
+Ground rules for that session (on top of `CLAUDE.md`):
+- **No git writes** (commit, checkout, stash, rebase, `git add`): the `.git` folder is synced by the folder sync, and two machines writing it at once can corrupt it. Leave changes in the working tree and say what changed; the Mac session commits. Read-only git (`status`, `diff`, `log`) is fine.
+- **Keep the Python environment out of the synced folder**: run uv with `export UV_PROJECT_ENVIRONMENT=$HOME/.cache/cursive-train-venv` (put it in `~/.bashrc` or equivalent, and use the same path as `REMOTE_VENV`). Never create `training/.venv` on Linux: it would sync to the Mac and clobber the macOS one (ROCm PyTorch is several GB).
+- `training/data/` and `training/runs/` sync between machines on purpose (the user's choice): the dataset doesn't need fetching again once the folder sync has it, and runs show up on the Mac by themselves. Don't delete or rewrite anything there that the Mac created.
+- Edit only `training/` and, for findings, `docs/decisions.md` (one dated entry). Avoid editing files the Mac session may be editing at the same time; the folder sync makes conflict copies instead of merging.
+- No host names, IP addresses, user names or other network details in the repo.
+
+Steps:
+1. **ROCm**: check what's installed (`rocminfo | grep -i gfx` should show `gfx1201`; `/opt/rocm/.info/version` or `apt list --installed | grep rocm`). The RX 9070 needs ROCm 6.4 or later. Installing or upgrading ROCm needs root: give the user the commands rather than running `sudo` yourself. The user must be in the `render` and `video` groups (`groups`; re-login after `usermod -aG`).
+2. **uv**: `curl -LsSf https://astral.sh/uv/install.sh | sh` if `uv` is missing (installs to `~/.local/bin`; ask the user first, it downloads and runs a script).
+3. **PyTorch**: `cd training && uv sync`. The lock file pins torch 2.14.1 from the `rocm7.2` index for Linux, plus `triton-rocm`. If the installed ROCm is a different series and torch can't see the GPU, change the index URL in `pyproject.toml` to the matching one on download.pytorch.org (the `rocmX.Y` folders), run `uv lock`, and note it: the lock file is shared with the Mac, so check `uv lock` still resolves for macOS (it does both platforms at once). Torch 2.15's ROCm wheels depend on ROCm's own pip packages (`rocm[device-all]`), which uv couldn't resolve from that index on 2026-11-12; stay on 2.14.x unless that's sorted.
+4. **Check the GPU**: `uv run python -c 'import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name())'` should print `True` and the RX 9070. If it reports no device, `HSA_OVERRIDE_GFX_VERSION` is a last resort, not a fix: report it.
+5. **Data**: wait until the folder sync has synced `training/data/` (`./fetch-training-data.sh` verifies every file and fetches only what's missing or wrong, so it's also the check), then `uv run python -m cursive_train.data --missing` (builds only absent caches).
+6. **Tests**: `uv run pytest -q` (all pass on the Mac).
+7. **Timing**: `uv run python -m cursive_train.train configs/smoke.json`. Report steps/s and seconds per epoch (in its `runs/smoke/<time>/manifest.json`). M1 reference: ~2 steps/s, 45 s per smoke epoch. Also try bf16 autocast (`torch.autocast("cuda", dtype=torch.bfloat16)` around the forward pass in `train.py`, as a quick local experiment): it was slower on MPS but RDNA 4 may gain a lot. Don't keep the change unless it's faster and the loss curve matches; if kept, make it a config option (`"amp": "bf16"`), default off.
+8. **Remote access for the Mac session**: `sshd` running with key-only login (`PasswordAuthentication no`), `tmux` installed, the machine not sleeping during runs. The user sets up the Mac side themself: an alias in the Mac's `~/.ssh/config`, then `training/remote.env` with `REMOTE_HOST=<alias>`, `REMOTE_DIR=<path to the repo folder on Linux>`, `REMOTE_BACKEND=rocm`, `REMOTE_SHARED=1`, `REMOTE_VENV=~/.cache/cursive-train-venv`. Don't write the host or path anywhere in the repo.
+9. **Write up**: add the measured timing under "Measured" below and a dated entry in `docs/decisions.md` (ROCm version, torch build, smoke-test speed, anything that needed changing). Leave the full 120-epoch run to the Mac session or the user.
+
+### Mac (MPS)
+
+- Remote Login on (key-only), Xcode command-line tools, `uv`, `tmux` (`brew install tmux`). Runs are wrapped in `caffeinate -i`.
+
+## Measured
+
+- Apple-silicon Mac (16 GB), MPS, FUTO-sized encoder (636K parameters), batch 1024: ~2 steps/s, ~0.5 s per step of which almost all is the model's forward and backward pass (augmentation 3 ms, CTC negligible). A full swipe-1 epoch (903 steps) takes ~8 min, so 120 epochs ≈ 16 h. bf16 autocast, `torch.compile` and `Linear` in place of the 1×1 convolutions were all slower on MPS (2026-11-12).

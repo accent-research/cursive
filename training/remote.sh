@@ -1,0 +1,73 @@
+#!/bin/sh
+# Runs training on another machine over SSH. Reads training/remote.env (gitignored; copy
+# training/remote.example.env). See training/README.md.
+#
+#   training/remote.sh sync             copy the git-tracked files of training/ over
+#   training/remote.sh setup            sync, create the uv environment, fetch and cache the data
+#   training/remote.sh train <config>   sync, then train in a detached tmux session
+#   training/remote.sh status           tmux sessions and the tail of each running log
+#   training/remote.sh pull             copy runs/ back (checkpoints included)
+#   training/remote.sh ssh              open a shell in the remote training/ folder
+set -eu
+
+HERE=$(cd "$(dirname "$0")" && pwd)
+REPO=$(cd "$HERE/.." && pwd)
+[ -f "$HERE/remote.env" ] || {
+	echo "training/remote.env missing: copy training/remote.example.env and fill it in" >&2
+	exit 1
+}
+# shellcheck disable=SC1091
+. "$HERE/remote.env"
+: "${REMOTE_HOST:?set in remote.env}" "${REMOTE_DIR:?set in remote.env}" "${REMOTE_BACKEND:?set in remote.env}"
+REMOTE_TRAINING="$REMOTE_DIR/training"
+
+# Remote shells may not have uv on PATH when not interactive
+REMOTE_ENV='export PATH="$HOME/.local/bin:$PATH";'
+[ -n "${REMOTE_VENV:-}" ] && REMOTE_ENV="$REMOTE_ENV export UV_PROJECT_ENVIRONMENT=$REMOTE_VENV;"
+REMOTE_SHARED=${REMOTE_SHARED:-0}
+
+remote() { ssh "$REMOTE_HOST" "$REMOTE_ENV cd $REMOTE_TRAINING && $1"; }
+
+sync() {
+	if [ "$REMOTE_SHARED" = 1 ]; then
+		echo "shared folder: the folder syncs the files (check it has caught up before training)"
+		return
+	fi
+	ssh "$REMOTE_HOST" "mkdir -p $REMOTE_TRAINING"
+	(cd "$REPO" && git ls-files training) | rsync -az --files-from=- "$REPO/" "$REMOTE_HOST:$REMOTE_DIR/"
+	echo "synced to $REMOTE_HOST:$REMOTE_TRAINING"
+}
+
+case "${1:-}" in
+sync) sync ;;
+setup)
+	sync
+	remote "uv sync && ./fetch-training-data.sh && uv run python -m cursive_train.data --missing && uv run python -c '
+import torch; ok = torch.cuda.is_available() or torch.backends.mps.is_available()
+print(\"torch\", torch.__version__, \"accelerator:\", torch.cuda.get_device_name() if torch.cuda.is_available() else (\"mps\" if ok else \"NONE\"))'"
+	;;
+train)
+	config=${2:?usage: remote.sh train configs/<name>.json}
+	name=$(basename "$config" .json)
+	sync
+	wrap=""
+	[ "$REMOTE_BACKEND" = mps ] && wrap="caffeinate -i"
+	remote "mkdir -p runs && tmux new-session -d -s cursive-$name \"$REMOTE_ENV $wrap uv run python -m cursive_train.train $config 2>&1 | tee runs/$name.log\""
+	echo "started tmux session cursive-$name on $REMOTE_HOST (log: runs/$name.log)"
+	;;
+status) remote 'tmux ls 2>/dev/null || echo "no tmux sessions"; for f in runs/*.log; do [ -f "$f" ] && { echo "== $f"; tail -n 3 "$f"; }; done; true' ;;
+pull)
+	[ "$REMOTE_SHARED" = 1 ] && {
+		echo "shared folder: runs/ arrives through the folder sync"
+		exit 0
+	}
+	mkdir -p "$HERE/runs"
+	rsync -az "$REMOTE_HOST:$REMOTE_TRAINING/runs/" "$HERE/runs/"
+	echo "pulled into training/runs/"
+	;;
+ssh) ssh -t "$REMOTE_HOST" "$REMOTE_ENV cd $REMOTE_TRAINING && exec \$SHELL -l" ;;
+*)
+	sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+	exit 2
+	;;
+esac

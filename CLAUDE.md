@@ -8,6 +8,7 @@ Read these before planning work:
 - `docs/decisions.md` — dated log of decisions and findings (append-only)
 - `LICENSES.md` — every third-party item and its license
 - `docs/training-plan.md` — training our own swipe models (`training/`, not part of the app build)
+- **On the Linux training machine (RX 9070)**: read `training/README.md` → "Linux, RX 9070 (ROCm): setup checklist" first. The repo folder there is shared with the Mac through the folder sync: no git writes from that machine, and keep its Python environment outside the folder.
 
 ## Hard rules
 - The keyboard extension's `RequestsOpenAccess` stays `NO`. Never turn it on to make a feature work. If a feature seems to need Full Access, stop and ask.

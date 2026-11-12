@@ -39,6 +39,12 @@ Not committed; the script fetches pinned sources and builds `ThirdParty/Dictiona
 | C4 (allenai/c4 on Hugging Face, `en` variant, revision `1588ec45…`, shards 00000–00003 of 1024) | Weights for words with apostrophes, and the hyphenated words with their weights (about 1,070 made only of common SCOWL words; counts scaled to Ngram units); notice as `ThirdParty/Dictionary/C4-NOTICE.txt` | ODC-By 1.0 (Allen Institute for AI); the underlying text is from Common Crawl, under its terms of use | Attribution required. Only word counts are kept; the ~1.3 GB of shards are streamed and verified against Hugging Face's SHA-256s, never stored. |
 | Google Books Ngram Viewer dataset, version 20200217, English 1-grams | Word weights (counts 2000–2019), including the abbreviations with periods from Cursive's own list (`scripts/dictionary/abbreviations.txt`); notice as `ThirdParty/Dictionary/GoogleBooksNgram-NOTICE.txt` | CC BY 3.0 Unported (© Google) | Attribution required, with an indication of changes. Raw shards (~6.5 GB) are streamed and reduced, never stored. Google publishes no checksums; the script pins SHA-256s recorded on first fetch. |
 
+## Training data (gitignored, fetched by `training/fetch-training-data.sh`; never in the app)
+
+| Item | Where | License | Notes |
+|---|---|---|---|
+| FUTO swipe dataset `futo-org/swipe.futo.org` (Hugging Face, revision `d71bf5fd…`): swipe-1 train/dev/test, swipe-2…5, `swipe-5/layouts/*.json` | `training/data/swipe.futo.org/` (license text alongside as `LICENSE`) | MIT (© 2025 FUTO) | Training and evaluation only. Large files checked against Hugging Face's SHA-256s, small ones against SHA-256s recorded on the first fetch (2026-11-12). Layout geometry for KASROZ / ClearFlow comes from here too (see "Planned"). Credit the dataset in Acknowledgements when our weights ship. Added 2026-11-12. |
+
 ## Used by the app but not in the repo
 | Item | Where used | Terms | Notes |
 |---|---|---|---|
@@ -52,12 +58,16 @@ Not committed; the script fetches pinned sources and builds `ThirdParty/Dictiona
 | SwiftLint | MIT | Via `Brewfile` |
 | xcbeautify | MIT | Via `Brewfile` |
 | Icon Composer / `ictool` | Xcode and Apple SDKs Agreement | Used to author and preview `AppIcon.icon` |
+| uv | MIT or Apache-2.0 | Python environments for `training/` (`training/pyproject.toml`, `uv.lock`) |
+| Python 3.12 | PSF License | `training/` only, installed by uv |
+| PyTorch 2.14.1 (and its dependencies: filelock, fsspec, Jinja2, MarkupSafe, mpmath, networkx, sympy, typing-extensions, setuptools) | BSD 3-clause form (PyTorch); others MIT / BSD / PSF / Apache-2.0 | `training/` only; ROCm build plus `triton-rocm` (MIT) on Linux |
+| NumPy | BSD 3-clause | `training/` only |
+| pytest (with iniconfig, packaging, pluggy, Pygments) | MIT; packaging Apache-2.0 or BSD; Pygments BSD 2-clause | `training/` tests |
 
 ## Planned (not added yet)
 Track these here when they land; details are in `docs/design-notes.md`.
 | Item | License | Implications |
 |---|---|---|
-| FUTO swipe dataset | MIT | For training only; not shipped. |
 | FUTO `swipe-negatives` dataset (Hugging Face) | Apache-2.0 | For training only (optional decoder / scoring head); not shipped. Noted 2026-11-11. |
 | Layout geometry `swipe-5/layouts/*.json` (part of `swipe.futo.org`) | MIT | Key positions for ClearFlow / KASROZ. ClearFlow's site says the layout is public domain, free for any keyboard (checked 2026-11-11); credit it anyway. KASROZ is FUTO's, published here under MIT. |
 | FUTO `swipe-library` | GPL | **Avoid**; we write our own beam search. |

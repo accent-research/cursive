@@ -1,0 +1,6 @@
+{
+ "description": "Phase 2: the paper's FUTO-sized encoder on swipe-1 train (English QWERTY only), 120 epochs",
+ "train": [{"source": "swipe1-train"}],
+ "dev": [{"source": "swipe1-dev", "fraction": 0.2}],
+ "epochs": 120
+}
