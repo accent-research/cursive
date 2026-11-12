@@ -74,11 +74,11 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
     public static let trailFadeDurationSpec = NumericSettingSpec(
         key: "trailFadeDuration", range: 0.1 ... 1.5, defaultValue: 0.35, resolution: 0.05
     )
-    /// The swipe trail's width at the finger, in points (it tapers to 1 pt as it fades).
+    /// The swipe trail's width at the finger, in points (it narrows to nothing as it fades).
     public static let trailWidthSpec = NumericSettingSpec(
         key: "trailWidth", range: 2 ... 24, defaultValue: 12, resolution: 1
     )
-    /// The swipe trail's opacity at the finger (0–1; it fades to 0).
+    /// The swipe trail's opacity (0–1).
     public static let trailOpacitySpec = NumericSettingSpec(
         key: "trailOpacity", range: 0.2 ... 1.0, defaultValue: 0.4, resolution: 0.05
     )

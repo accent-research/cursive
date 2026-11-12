@@ -353,9 +353,8 @@ struct SwipeTrailSection: View {
             Text("Swipe trail")
         } footer: {
             Text(
-                "The line your finger leaves while swiping, in the theme's accent color. Width and "
-                    + "opacity are at the finger; the line narrows and fades behind it over the fade "
-                    + "time. Touch points marks each position iOS reported for your finger, to show how "
+                "The line your finger leaves while swiping, in the theme's accent color. Width is at "
+                    + "the finger; the line narrows to nothing behind it over the fade time. Touch points marks each position iOS reported for your finger, to show how "
                     + "finely a swipe is followed."
             )
         }

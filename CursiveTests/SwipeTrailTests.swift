@@ -3,7 +3,7 @@ import CoreGraphics
 import Testing
 import UIKit
 
-/// The swipe trail's segments (`SwipeTrailView.segments(at:)`).
+/// The swipe trail's shape (`SwipeTrailView.segments(at:)`, `smoothed`).
 @MainActor
 struct SwipeTrailTests {
     private func trail(fade: Double = 1) -> SwipeTrailView {
@@ -19,8 +19,9 @@ struct SwipeTrailTests {
         view.add([(CGPoint(x: 0, y: 0), 10.0), (CGPoint(x: 100, y: 0), 10.1)], newStroke: true)
         view.add([(CGPoint(x: 0, y: 50), 10.3), (CGPoint(x: 50, y: 50), 10.4)], newStroke: true)
         let segments = view.segments(at: 10.5)
-        #expect(segments.map(\.start) == [CGPoint(x: 0, y: 0), CGPoint(x: 0, y: 50)])
-        #expect(segments.map(\.end) == [CGPoint(x: 100, y: 0), CGPoint(x: 50, y: 50)])
+        #expect(!segments.contains { ($0.start.y < 25) != ($0.end.y < 25) }, "a segment crosses between swipes")
+        #expect(segments.contains { $0.end == CGPoint(x: 100, y: 0) })
+        #expect(segments.contains { $0.end == CGPoint(x: 50, y: 50) })
         view.clear()
     }
 
@@ -28,20 +29,42 @@ struct SwipeTrailTests {
         let view = trail()
         view.add([(CGPoint(x: 0, y: 0), 10.0), (CGPoint(x: 10, y: 0), 10.1)], newStroke: true)
         view.add([(CGPoint(x: 20, y: 0), 10.2)])
-        #expect(view.segments(at: 10.2).count == 2)
+        let segments = view.segments(at: 10.2)
+        #expect(segments.first?.start == CGPoint(x: 0, y: 0))
+        #expect(segments.last?.end == CGPoint(x: 20, y: 0))
         view.clear()
     }
 
-    @Test func segmentsFadeByTheirNewerPointAndDisappear() {
+    @Test func theTrailNarrowsBehindTheFingerAndDisappears() {
         let view = trail(fade: 0.5)
         view.add(
-            [(CGPoint(x: 0, y: 0), 10.0), (CGPoint(x: 10, y: 0), 10.25), (CGPoint(x: 20, y: 0), 10.5)],
+            [(CGPoint(x: 0, y: 0), 10.0), (CGPoint(x: 30, y: 0), 10.25), (CGPoint(x: 60, y: 0), 10.5)],
             newStroke: true
         )
         let lives = view.segments(at: 10.5).map(\.life)
-        #expect(lives == [0.5, 1])
-        #expect(view.segments(at: 10.8).map(\.end) == [CGPoint(x: 20, y: 0)])
+        #expect(lives == lives.sorted(), "older pieces are narrower")
+        #expect(lives.last == 1)
+        #expect(view.segments(at: 10.8).allSatisfy { $0.start.x >= 30 }, "the oldest part has gone")
         #expect(view.segments(at: 11.1).isEmpty)
         view.clear()
+    }
+
+    @Test func aFastCornerIsDrawnAsAFineCurveWithoutOvershoot() {
+        // Three points far apart, as a fast swipe reports them, turning a right angle.
+        let points: [(CGPoint, TimeInterval)] = [
+            (CGPoint(x: 0, y: 0), 0), (CGPoint(x: 100, y: 0), 0.02), (CGPoint(x: 100, y: 100), 0.04),
+        ]
+        let curve = SwipeTrailView.smoothed(points, step: SwipeTrailView.curveStep)
+        #expect(curve.count > 60)
+        #expect(curve.first?.0 == points[0].0)
+        #expect(curve.last?.0 == points[2].0)
+        #expect(curve.contains { $0.0 == points[1].0 }, "the curve passes through the reported points")
+        for index in 1 ..< curve.count {
+            let gap = hypot(curve[index].0.x - curve[index - 1].0.x, curve[index].0.y - curve[index - 1].0.y)
+            #expect(gap <= SwipeTrailView.curveStep * 1.5)
+            #expect(curve[index].1 >= curve[index - 1].1, "times run forward")
+        }
+        // Centripetal: no loop, and a bulge of under 8% of the leg past a right-angle corner.
+        #expect(curve.allSatisfy { $0.0.x <= 108 && $0.0.y >= -8 && $0.0.x >= -1 && $0.0.y <= 101 })
     }
 }
