@@ -109,7 +109,7 @@ enum KeyboardLayout {
         if let secondary = secondary(for: character, layer: layer) {
             characters.append(secondary)
         }
-        characters += variants[character] ?? []
+        characters += (variants[character] ?? []).filter { !characters.contains($0) }
         return characters.isEmpty ? nil : characters
     }
 

@@ -18,6 +18,21 @@ final class VariantPopupView: UIView {
         selectedIndex.map { variants[$0] }
     }
 
+    /// The cell that letting go on the held key types (its symbol, first), shown highlighted
+    /// while the finger is still on the key so it's visible past the finger (user,
+    /// 2026-11-12: "how do I know that q will be 1?"). Nil when letting go on the key types
+    /// the key itself.
+    var keyIndex: Int?
+
+    /// The finger is on the held key: `keyIndex` shows as the choice.
+    var isOnKey = false {
+        didSet {
+            if isOnKey != oldValue {
+                updateSelection()
+            }
+        }
+    }
+
     init(variants: [String], shifted: Bool, cellSize: CGSize, theme: KeyboardTheme) {
         self.variants = variants
         cellWidth = cellSize.width
@@ -80,8 +95,9 @@ final class VariantPopupView: UIView {
     }
 
     private func updateSelection() {
+        let shown = selectedIndex ?? (isOnKey ? keyIndex : nil)
         for (index, label) in labels.enumerated() {
-            let isSelected = index == selectedIndex
+            let isSelected = index == shown
             label.backgroundColor = isSelected ? theme.keyText : .clear
             label.textColor = isSelected ? theme.background : theme.keyText
         }

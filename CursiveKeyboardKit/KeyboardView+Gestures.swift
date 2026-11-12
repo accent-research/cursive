@@ -74,11 +74,15 @@ extension KeyboardView {
         heldKey = HeldKey(key: key, release: symbol ?? character)
         key.heldText = symbol
         popupTouch = touch
-        guard let accents = KeyboardLayout.variants[character] else { return }
+        // Above the key: the symbol letting go types (highlighted while the finger is on the
+        // key), then any accents.
+        guard let cells = KeyboardLayout.popupCharacters(for: character, layer: currentLayer) else { return }
         let shifted = currentLayer == .letters && shiftState != .off
         let popup = VariantPopupView(
-            variants: accents, shifted: shifted, cellSize: key.bounds.size, theme: theme
+            variants: cells, shifted: shifted, cellSize: key.bounds.size, theme: theme
         )
+        popup.keyIndex = symbol == nil ? nil : 0
+        popup.isOnKey = true
         // Above the key, starting over it; shift left if it would run off the edge. Above the
         // top row it may cover the suggestions bar (`popupHeadroom`), but no further.
         var frame = popup.frame
@@ -98,7 +102,9 @@ extension KeyboardView {
         } else {
             popup?.deselect()
         }
-        heldKey?.key.isPressed = popup?.selectedVariant == nil && heldKeyArea(contains: point)
+        let onKey = popup?.selectedVariant == nil && heldKeyArea(contains: point)
+        heldKey?.key.isPressed = onKey
+        popup?.isOnKey = onKey
     }
 
     /// What letting go of the held key at `point` types: the chosen accent, the key's symbol

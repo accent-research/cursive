@@ -135,7 +135,7 @@ struct KeyboardLayoutTests {
             let view = makeKeyboard(size, layer: layer)
             for key in view.keyViews.joined() {
                 guard case let .character(char) = key.spec.action,
-                      let variants = KeyboardLayout.variants[char] else { continue }
+                      let variants = KeyboardLayout.popupCharacters(for: char, layer: layer) else { continue }
                 let touch = NSObject()
                 view.showPopup(
                     for: key, character: char, touch: ObjectIdentifier(touch), fingerX: key.frame.midX
@@ -207,7 +207,9 @@ struct KeyboardLayoutTests {
         let key = try hold("l", on: view)
         let popup = try #require(view.popup)
         #expect(popup.selectedVariant == nil, "nothing chosen until the finger moves up")
-        #expect(view.releaseHeld(at: CGPoint(x: popup.frame.minX + 10, y: popup.frame.midY)) == "ł")
+        #expect(popup.variants == ["@", "ł"], "the symbol letting go types, then the accents")
+        let accentCell = CGPoint(x: popup.frame.minX + 4 + key.bounds.width * 1.5, y: popup.frame.midY)
+        #expect(view.releaseHeld(at: accentCell) == "ł")
         view.dismissPopup()
         _ = try hold("l", on: view)
         let between = CGPoint(x: key.frame.midX, y: key.frame.minY - 2)
@@ -218,7 +220,7 @@ struct KeyboardLayoutTests {
     @Test func lettingGoElsewhereTypesNothing() throws {
         let view = makeKeyboard(.maxPortrait, layer: .letters)
         let key = try hold("m", on: view)
-        #expect(view.popup == nil, "m has no accents")
+        #expect(view.popup?.variants == ["'"], "m has no accents: just its symbol, shown above the finger")
         #expect(view.releaseHeld(at: CGPoint(x: key.frame.midX, y: key.frame.maxY + 30)) == nil)
         view.dismissPopup()
         let lKey = try hold("e", on: view)
@@ -247,7 +249,8 @@ struct KeyboardLayoutTests {
         view.dismissPopup()
         _ = try hold("-", on: view)
         let popup = try #require(view.popup)
-        #expect(view.releaseHeld(at: CGPoint(x: popup.frame.minX + 10, y: popup.frame.midY)) == "–")
+        let dashCell = CGPoint(x: popup.frame.minX + 4 + key.bounds.width * 1.5, y: popup.frame.midY)
+        #expect(view.releaseHeld(at: dashCell) == "–")
         view.dismissPopup()
     }
 
@@ -259,6 +262,19 @@ struct KeyboardLayoutTests {
         let euro = try hold("€", on: view)
         #expect(euro.heldText == nil, "no secondary")
         #expect(view.releaseHeld(at: CGPoint(x: euro.frame.midX, y: euro.frame.midY)) == nil, "nothing to hold")
+        view.dismissPopup()
+    }
+
+    @Test func theBubbleShowsWhatLettingGoTypes() throws {
+        // User, 2026-11-12: "how do I know that q will be 1 when released?"
+        let view = makeKeyboard(.maxPortrait, layer: .letters)
+        let key = try hold("q", on: view)
+        let popup = try #require(view.popup)
+        #expect(popup.variants == ["1"])
+        #expect(popup.frame.maxY < key.frame.midY, "above the finger (on the top row it overlaps the key's top edge)")
+        #expect(popup.isOnKey && popup.keyIndex == 0, "shown as the choice while on the key")
+        view.updateHeld(at: CGPoint(x: key.frame.midX, y: key.frame.maxY + 40))
+        #expect(!popup.isOnKey, "off the key: nothing will be typed")
         view.dismissPopup()
     }
 
