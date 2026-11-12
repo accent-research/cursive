@@ -5,6 +5,7 @@
 #   training/remote.sh sync             copy the git-tracked files of training/ over
 #   training/remote.sh setup            sync, create the uv environment, fetch and cache the data
 #   training/remote.sh train <config>   sync, then train in a detached tmux session
+#   training/remote.sh queue <configs…> train them one after another, after any running run
 #   training/remote.sh status           tmux sessions and the tail of each running log
 #   training/remote.sh pull             copy runs/ back (checkpoints included)
 #   training/remote.sh ssh              open a shell in the remote training/ folder
@@ -64,6 +65,22 @@ train)
 	[ "$REMOTE_BACKEND" = mps ] && wrap="caffeinate -i"
 	remote "mkdir -p runs && tmux new-session -d -s cursive-$name sh -c '$REMOTE_ENV $wrap uv run python -m cursive_train.train $config 2>&1 | tee runs/$name.log'"
 	echo "started tmux session cursive-$name on $REMOTE_HOST (log: runs/$name.log)"
+	;;
+queue)
+	# Runs the configs one after another in one tmux session, once no other cursive-* session
+	# (a run started with `train`) is left.
+	shift
+	[ $# -gt 0 ] || { echo "usage: remote.sh queue configs/<a>.json configs/<b>.json ..."; exit 2; }
+	sync
+	wrap=""
+	[ "$REMOTE_BACKEND" = mps ] && wrap="caffeinate -i"
+	steps="while tmux ls -F \\#S 2>/dev/null | grep ^cursive- | grep -qvx cursive-queue; do sleep 60; done"
+	for config in "$@"; do
+		name=$(basename "$config" .json)
+		steps="$steps; $wrap uv run python -m cursive_train.train $config > runs/$name.log 2>&1"
+	done
+	remote "mkdir -p runs && tmux new-session -d -s cursive-queue sh -c '$REMOTE_ENV $steps'"
+	echo "queued on $REMOTE_HOST in tmux session cursive-queue: $*"
 	;;
 status) remote 'tmux ls 2>/dev/null || echo "no tmux sessions"; for f in runs/*.log; do [ -f "$f" ] && { echo "== $f"; tail -n 3 "$f"; }; done; true' ;;
 pull)

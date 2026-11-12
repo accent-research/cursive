@@ -1,0 +1,6 @@
+{
+ "description": "Learning curve: the reproduce run on 50 % of swipe-1 train (is more data worth collecting?)",
+ "train": [{"source": "swipe1-train", "fraction": 0.50}],
+ "dev": [{"source": "swipe1-dev", "fraction": 0.2}],
+ "epochs": 120
+}
