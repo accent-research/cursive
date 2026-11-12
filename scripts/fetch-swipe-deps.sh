@@ -3,14 +3,17 @@
 #   - ExecuTorch prebuilt xcframeworks -> ThirdParty/ExecuTorch/
 #   - FUTO Swipe encoder and context language model + vocabulary + license
 #     -> CursiveKeyboard/SwipeModels/
+#   - License texts of the code built into ExecuTorch's binaries -> ThirdParty/Licenses/
+#     (the app's build copies them into its Acknowledgements screen)
 #
 # Run once after cloning (and again after changing a version below), before building.
 # Everything is pinned to an exact version and SHA-256; a mismatch aborts without
 # touching the existing files. This is a developer build step only: the app itself never
 # downloads anything (see CLAUDE.md).
 #
-# Licenses: ExecuTorch, XNNPACK, pthreadpool, cpuinfo (BSD), KleidiAI (Apache-2.0),
-# FUTO models (FUTO Model Weights License 1.0). See LICENSES.md.
+# Licenses: ExecuTorch, PyTorch c10 headers, XNNPACK, pthreadpool, cpuinfo, pocketfft (BSD),
+# FP16 (MIT), KleidiAI, FlatBuffers (Apache-2.0), FUTO models (FUTO Model Weights License
+# 1.0). See LICENSES.md.
 set -eu
 
 EXECUTORCH_VERSION="1.6.0"
@@ -34,6 +37,25 @@ chosen_planarian/context_lm.pte chosen_planarian_context_lm.pte 30aee96265c6f383
 chosen_planarian/vocab.txt chosen_planarian_vocab.txt a7db66376783b5a23ee3d4a2aaa8f2499fd9b35f975e92bcb248664c2cf6ebd1
 "
 
+# License texts, each at the commit ExecuTorch 1.6.0 builds from (its submodules; KleidiAI is
+# the version XNNPACK's cmake/DownloadKleidiAI.cmake pins; PyTorch's c10 headers are copied
+# into ExecuTorch, so PyTorch's license at a 2026 release). Found by checking which libraries'
+# symbols are in the xcframeworks (2026-11-11); recheck when EXECUTORCH_VERSION changes.
+LICENSE_BASE="https://raw.githubusercontent.com"
+# source-path destination-name sha256
+LICENSE_FILES="
+pytorch/executorch/v1.6.0/LICENSE ExecuTorch.txt c58707ea5d5c0ee17af7e16f1377e4d31ad1533492ab0bf9b87ebd9f718f9e7b
+pytorch/pytorch/v2.15.0/LICENSE PyTorch.txt bd018feef8825e88181c84eb7e3aa4eafb8f08a20d9fd6ef948569610c4a3e43
+google/XNNPACK/92a7ad501b9516f9fecae119e0146dd1f58e54c1/LICENSE XNNPACK.txt 63f519e15726f4c4f830bd958f694c84fecb4e0a4cacc527d2696bb71ef95ada
+ARM-software/kleidiai/b87ef9c94f45f11c81a6b1fdaed1b2b45ea58c0c/LICENSES/Apache-2.0.txt KleidiAI-Apache-2.0.txt 074e6e32c86a4c0ef8b3ed25b721ca23aca83df277cd88106ef7177c354615ff
+ARM-software/kleidiai/b87ef9c94f45f11c81a6b1fdaed1b2b45ea58c0c/LICENSES/BSD-3-Clause.txt KleidiAI-BSD-3-Clause.txt 5a93d5831e1297ab10fe643e1a631e83be392896da14ee2951285a79012df69d
+google/flatbuffers/595bf0007ab1929570c7671f091313c8fc20644e/LICENSE FlatBuffers.txt cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30
+google/pthreadpool/a56dcd79c699366e7ac6466792c3025883ff7704/LICENSE pthreadpool.txt 57814a606b4d0fb087d9a534919084b6c11b58a4174cb5a4aef200187780dc3a
+pytorch/cpuinfo/f9a03241f8c3d4ed0c9728f5d70bff873d43d4e0/LICENSE cpuinfo.txt 8e7e60636c3aa0cb03571a1a841ce5697f9551ff92b3c426c2561613d15ade70
+Maratyszcza/FP16/4dfe081cf6bcd15db339cf2680b9281b8451eeb3/LICENSE FP16.txt 17e4f539024be2749ee729d1e2f01d24cef12ece8c9bf18e91a4349be29c80bf
+mreineck/pocketfft/8187407446316c3d16f15e5395dabd4b22f4fec7/LICENSE.md pocketfft.txt a85ca13fdf90160b64a0698215868c13b74d835ad0a4e2ba44713b8c5058a056
+"
+
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 ET_DIR="$ROOT/ThirdParty/ExecuTorch"
 MODEL_DIR="$ROOT/CursiveKeyboard/SwipeModels"
@@ -41,6 +63,8 @@ ET_STAMP="executorch-$EXECUTORCH_VERSION"
 FUTO_STAMP="futo-$FUTO_REVISION-$(echo "$FUTO_FILES" | shasum -a 256 | cut -c1-12)"
 # Outside SwipeModels/, which Xcode bundles wholesale into the keyboard.
 FUTO_STAMP_FILE="$ROOT/ThirdParty/futo-swipe.version"
+LICENSE_DIR="$ROOT/ThirdParty/Licenses"
+LICENSE_STAMP="licenses-$(echo "$LICENSE_FILES" | shasum -a 256 | cut -c1-12)"
 
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/cursive-deps.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
@@ -87,6 +111,21 @@ else
     mv "$WORK"/futo/* "$MODEL_DIR/"
     mkdir -p "$(dirname "$FUTO_STAMP_FILE")"
     echo "$FUTO_STAMP" >"$FUTO_STAMP_FILE"
+fi
+
+if [ "$(cat "$LICENSE_DIR/.version" 2>/dev/null || true)" = "$LICENSE_STAMP" ] && [ "${1:-}" != "--force" ]; then
+    echo "License texts already present."
+else
+    echo "Fetching license texts…"
+    mkdir -p "$WORK/licenses"
+    echo "$LICENSE_FILES" | while read -r src dest sha; do
+        [ -n "$src" ] || continue
+        fetch "$LICENSE_BASE/$src" "$WORK/licenses/$dest" "$sha"
+    done
+    rm -rf "$LICENSE_DIR"
+    mkdir -p "$LICENSE_DIR"
+    mv "$WORK"/licenses/* "$LICENSE_DIR/"
+    echo "$LICENSE_STAMP" >"$LICENSE_DIR/.version"
 fi
 
 echo "Done."

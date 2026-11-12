@@ -76,7 +76,7 @@ Before committing to it, a **one-day spike** (needs the user's OK to download Ex
 1. Add ExecuTorch (core + XNNPACK + the kernels the `.pte` needs) to `CursiveKeyboardKit`; check it builds with `APPLICATION_EXTENSION_API_ONLY` and Swift 6, and record the size added to the `.appex`.
 2. Run the encoder on a logged swipe in the keyboard on the iPhone; record time per swipe and memory footprint (Instruments → Allocations / VM Tracker).
 3. If the runtime proves too big or awkward, fall back to porting the encoder to Core ML (convert from the published architecture — 2 → 128 channels, kernel 7, dilations [1,2,3,5,8] — with weights read out of the `.pte`; that's a Derivative Model under the FUTO license) or to Option B.
-Record every item in `LICENSES.md` and an Acknowledgements screen (FUTO attribution + BSD notices) before it ships.
+Record every item in `LICENSES.md` and in the app's About screen (`Cursive/Acknowledgements.swift`; FUTO attribution + license texts) before it ships.
 
 ### Spike results (2026-11-10)
 Downloaded with the user's OK: FUTO `honorable_sturgeon/model_fp32.pte` (sha256 `725242ba…`) and `magic_macaw/model_fp32.pte`, plus ExecuTorch **1.6.0** prebuilt xcframeworks from the official SwiftPM package's binary targets (`executorch`, `backend_xnnpack`, `kernels_optimized`, `kleidiai`, `threadpool`; checksums matched `Package.swift`). Both `.pte` files are XNNPACK-delegated, with ~15 portable ops left over (cumsum, atan2, where, log_softmax, …), so `kernels_optimized` is needed too.
@@ -167,6 +167,14 @@ Wiring: `scripts/fetch-swipe-deps.sh` downloads the binaries (pinned versions an
 12. ~~**Demote rejected words automatically**~~ (built 2026-11-11; see `requirements.md` → Suggestions bar → Automatic demotion; tune on the device) (backlog, 2026-11-11; user). Today "Suggested less" is manual (`LearnedWords.demoted`, a fixed `demotedPenalty` of 3.0 in `FUTOSwipeDecoder`). Add automatic signals: a swiped word replaced by an alternative from the bar, a recalled swipe corrected later, a swiped word deleted with the one-tap backspace and swiped again into a different word, an autocorrection undone (the correction counts against, the original for), and a suggestion shown but passed over for another. Keep a small per-word "rejected" count with decay (e.g. halve after a week without rejections) and turn it into a graded penalty capped at the manual one, so one slip never buries a word and use (being kept) cancels it out. Start per word (not per swipe shape or typo). Same rules as learning: off with learning, never in private mode or sensitive fields; show auto-demoted words under "Suggested less" so they can be restored; `docs/privacy.md` update (a new count per word). Count only rejections where the user picked something else, not plain deletions while editing a sentence.
 
 12. **Our own swipe models in Core ML** (added 2026-11-11): train an encoder (and later a context LM) from FUTO's public MIT data, beat FUTO on accuracy, time and memory, drop ExecuTorch, add a ClearFlow layout option. Plan and targets: `docs/training-plan.md`.
+
+## Versioning (2026-11-11)
+- **One version for everything.** `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` are set once, at the project level in `project.xcproj`; targets never override them. Apple rejects a keyboard extension whose version differs from its app's. The About screen shows the version, the build number and the git commit.
+- **Simple numbered releases:** `0.1`, `0.2`, … with no release names. Development happens on the current number: everything until the next milestone is "0.1".
+- **When to cut a release (minor version):** when a milestone changes how typing works (the swipe engine, learning, autocorrection behaviour) or another milestone the user names. Cutting a release means: tag the commit `v0.1`, keep its build artifacts (an Xcode archive, outside git), add a dated entry to `docs/decisions.md`, then raise `MARKETING_VERSION` to the next number for further work. First planned cut: when our own swipe models replace FUTO's (`docs/training-plan.md`), if that comes before the public release, 0.1 is cut and work continues as 0.2.
+- **1.0 is the first App Store release**, the point where the app is ready for other people's thumbs. The user decides when.
+- **Fixes to a cut release**, if one ever needs them, get a third number (`0.1.1`). Not expected before the App Store.
+- **Build number** (`CURRENT_PROJECT_VERSION`) stays `1` while nothing is uploaded. Before the first TestFlight or App Store upload, decide how it increases (App Store Connect needs it to go up within a version).
 
 ## Tooling
 Claude Code on the Mac with Xcode's MCP bridge:

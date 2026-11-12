@@ -171,6 +171,15 @@ struct ContentView: View {
                             + "Settings → Sounds & Haptics → Keyboard Feedback → Sound."
                     )
                 }
+
+                Section {
+                    NavigationLink {
+                        AboutView()
+                    } label: {
+                        LabeledContent("About", value: BuildInfo.version)
+                    }
+                    .accessibilityIdentifier("aboutLink")
+                }
             }
             .navigationTitle("Cursive")
         }

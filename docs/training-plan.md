@@ -97,7 +97,7 @@ One code base: **PyTorch** on every machine (ROCm on the RX 9070, MPS on Macs); 
 4. **Improve:** model-size sweep (see above), extra data, ClearFlow runs; pick the model that meets every target.
 5. **ClearFlow layout** in the app (can start after phase 3).
 6. **Context LM** of our own (Core ML), then remove ExecuTorch; optional decoder.
-7. **Switch:** Cursive models by default, FUTO removed, `LICENSES.md` and Acknowledgements updated, decision logged. `docs/privacy.md` only changes if what is read or stored changes (it shouldn't).
+7. **Switch:** Cursive models by default, FUTO removed, `LICENSES.md` and About updated (the "powered by" notice goes, but the thanks to FUTO stays near the top of About), decision logged. `docs/privacy.md` only changes if what is read or stored changes (it shouldn't).
 
 ## Also to remember
 

@@ -1,0 +1,157 @@
+import SwiftUI
+
+/// Version, the FUTO Swipe attribution its license requires, a privacy summary, and the
+/// license of everything third-party that ships in the app (`Acknowledgement`).
+struct AboutView: View {
+    var body: some View {
+        Form {
+            Section {
+                LabeledContent("Version", value: BuildInfo.version)
+                LabeledContent("Commit") {
+                    Text(BuildInfo.commit ?? "Unknown")
+                        .monospaced()
+                        .textSelection(.enabled)
+                }
+                .accessibilityIdentifier("aboutCommit")
+            } footer: {
+                if let copyright = BuildInfo.copyright {
+                    Text(copyright)
+                }
+            }
+
+            // Stays near the top even after our own models replace FUTO's and the license no
+            // longer requires the notice (user decision 2026-11-11): only the first line changes.
+            Section {
+                Text("Swipe recognition is powered by “FUTO Swipe” technology.")
+            } footer: {
+                Text(
+                    "Thank you to FUTO for their swipe typing research and for publishing their models, "
+                        + "data and methods openly. Cursive wouldn't exist without them."
+                )
+            }
+
+            Section("Privacy") {
+                Text(
+                    "Cursive keeps what you type on your iPhone. It works with Full Access turned off, "
+                        + "so iOS itself blocks the keyboard from the network, and the app has no "
+                        + "networking code, analytics, ads or tracking. What it learns stays on this "
+                        + "iPhone and can be deleted at any time."
+                )
+            }
+
+            Section("Swipe recognition") {
+                ForEach(Acknowledgement.swipeModels) { AcknowledgementRow(item: $0) }
+            }
+
+            Section("Dictionary") {
+                ForEach(Acknowledgement.dictionary) { AcknowledgementRow(item: $0) }
+            }
+
+            Section {
+                NavigationLink("Cursive's license") {
+                    LicenseTextView(item: .cursive)
+                }
+            }
+        }
+        .navigationTitle("About")
+        .navigationBarTitleDisplayMode(.inline)
+    }
+}
+
+private struct AcknowledgementRow: View {
+    let item: Acknowledgement
+
+    var body: some View {
+        NavigationLink {
+            LicenseTextView(item: item)
+        } label: {
+            VStack(alignment: .leading, spacing: 2) {
+                Text(item.name)
+                Text(item.license)
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+        }
+    }
+}
+
+struct LicenseTextView: View {
+    let item: Acknowledgement
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 16) {
+                if !item.about.isEmpty {
+                    Text(item.about)
+                }
+                Text(
+                    item.text.map(Self.reflow)
+                        ?? "This build doesn't include the license text. Run the fetch scripts and rebuild."
+                )
+                .font(.footnote)
+                .textSelection(.enabled)
+            }
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding()
+        }
+        .navigationTitle(item.name)
+        .navigationBarTitleDisplayMode(.inline)
+    }
+
+    /// License files are hard-wrapped at about 80 columns, which wraps raggedly on a phone.
+    /// Joins a line onto the one before when that one ran to the wrap width, unless the line
+    /// starts something of its own: a list item or a copyright line.
+    static func reflow(_ text: String) -> String {
+        var result: [String] = []
+        var previousLength = 0
+        for line in text.components(separatedBy: "\n") {
+            let trimmed = line.trimmingCharacters(in: .whitespaces)
+            if previousLength >= 50, !trimmed.isEmpty, !startsOwnLine(trimmed) {
+                result[result.count - 1] += " " + trimmed
+            } else {
+                result.append(line)
+            }
+            previousLength = line.count
+        }
+        return result.joined(separator: "\n")
+    }
+
+    private static func startsOwnLine(_ line: String) -> Bool {
+        if ["*", "-", "•", "#", "Copyright", "All contributions", "From "].contains(where: line.hasPrefix) {
+            return true
+        }
+        // "1.", "(a)", "a)" and the like.
+        return line.range(of: #"^(\(?[0-9a-z]{1,2}[.)])"#, options: .regularExpression) != nil
+    }
+}
+
+/// What the build put in the bundle: version from Info.plist, the git commit from
+/// `BuildInfo.plist` (written by the "About: build info and license notices" build phase,
+/// with "-modified" when there were uncommitted changes), and the copyright line from NOTICE.
+enum BuildInfo {
+    static var version: String {
+        let info = Bundle.main.infoDictionary
+        let short = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = info?["CFBundleVersion"] as? String ?? "?"
+        return "\(short) (\(build))"
+    }
+
+    static let commit: String? = {
+        guard let url = Bundle.main.url(forResource: "BuildInfo", withExtension: "plist"),
+              let dictionary = NSDictionary(contentsOf: url),
+              let commit = dictionary["SourceCommit"] as? String, !commit.isEmpty
+        else { return nil }
+        return commit
+    }()
+
+    static let copyright: String? = Acknowledgement.licenseFile("Cursive-NOTICE.txt")?
+        .split(separator: "\n")
+        .first { $0.hasPrefix("Copyright") }
+        .map(String.init)
+}
+
+#Preview {
+    NavigationStack {
+        AboutView()
+    }
+}

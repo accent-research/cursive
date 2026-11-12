@@ -21,6 +21,7 @@ build/
 # Swipe decoder binaries: fetched by scripts/fetch-swipe-deps.sh, never committed.
 ThirdParty/ExecuTorch/
 ThirdParty/*.version
+ThirdParty/Licenses/
 CursiveKeyboard/SwipeModels/
 
 # Dictionary data and compiled lexicon: built by scripts/fetch-dictionary.sh, never committed.
