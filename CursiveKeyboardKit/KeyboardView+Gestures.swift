@@ -61,7 +61,8 @@ extension KeyboardView {
         }
     }
 
-    /// A key held still: letting go on it types its symbol (letters) or itself (other keys);
+    /// A key held still: letting go on it types its secondary (`KeyboardLayout.secondary`),
+    /// or itself if it has none;
     /// any accents appear above it, chosen only by moving the finger up into them; letting
     /// go anywhere else types nothing (user, 2026-11-12: a held "l" rolled into "ł" too
     /// easily). `fingerX` is unused now, kept for the call sites.
@@ -69,7 +70,7 @@ extension KeyboardView {
         guard holdOpensPopup(for: character) else { return }
         // A finger choosing from a pop-up is no longer a possible swipe.
         swipeTracking = nil
-        let symbol = currentLayer == .letters ? KeyboardLayout.letterSymbols[character] : nil
+        let symbol = KeyboardLayout.secondary(for: character, layer: currentLayer)
         heldKey = HeldKey(key: key, release: symbol ?? character)
         key.heldText = symbol
         popupTouch = touch
@@ -113,6 +114,8 @@ extension KeyboardView {
     }
 
     func dismissPopup() {
+        // `updateHeld` may have pressed it again while working out the release.
+        heldKey?.key.isPressed = false
         popup?.removeFromSuperview()
         popup = nil
         popupTouch = nil

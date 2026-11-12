@@ -141,11 +141,10 @@ public final class KeyboardView: UIView {
 
     private func refreshLabels() {
         let effectiveShift = currentLayer == .letters ? shiftState : .off
-        let showsHints = currentLayer == .letters && settings.symbolHintsShown
         for key in keyViews.flatMap(\.self) {
             key.configure(shift: effectiveShift)
-            if case let .character(char) = key.spec.action, showsHints {
-                key.hint = KeyboardLayout.letterSymbols[char]
+            if case let .character(char) = key.spec.action, settings.symbolHintsShown {
+                key.hint = KeyboardLayout.secondary(for: char, layer: currentLayer)
             } else {
                 key.hint = nil
             }

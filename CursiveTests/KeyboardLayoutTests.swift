@@ -224,11 +224,24 @@ struct KeyboardLayoutTests {
         view.dismissPopup()
     }
 
-    @Test func otherLayersTypeTheKeyItselfOnRelease() throws {
+    @Test func numberKeysHoldTheirSymbolsLayerCounterpart() throws {
+        /// User, 2026-11-12: the #+= symbols as alternates on the 123 keys, by position.
+        func row(_ layer: KeyboardLayer, _ index: Int) -> [String] {
+            KeyboardLayout.rows(for: layer, showGlobe: true)[index].compactMap { spec in
+                if case let .character(char) = spec.action {
+                    char
+                } else {
+                    nil
+                }
+            }
+        }
+        for index in 0 ..< 2 {
+            #expect(row(.numbers, index).map { KeyboardLayout.numberSymbols[$0] ?? "" } == row(.symbols, index))
+        }
         let view = makeKeyboard(.maxPortrait, layer: .numbers)
         let key = try hold("-", on: view)
-        #expect(key.heldText == nil)
-        #expect(view.releaseHeld(at: CGPoint(x: key.frame.midX, y: key.frame.midY)) == "-")
+        #expect(key.heldText == "_")
+        #expect(view.releaseHeld(at: CGPoint(x: key.frame.midX, y: key.frame.midY)) == "_")
         view.dismissPopup()
         _ = try hold("-", on: view)
         let popup = try #require(view.popup)
@@ -236,11 +249,33 @@ struct KeyboardLayoutTests {
         view.dismissPopup()
     }
 
+    @Test func symbolKeysHoldARelatedCharacterOrThemselves() throws {
+        let view = makeKeyboard(.maxPortrait, layer: .symbols)
+        let percent = try hold("%", on: view)
+        #expect(view.releaseHeld(at: CGPoint(x: percent.frame.midX, y: percent.frame.midY)) == "‰")
+        view.dismissPopup()
+        let euro = try hold("€", on: view)
+        #expect(euro.heldText == nil, "no secondary")
+        #expect(view.releaseHeld(at: CGPoint(x: euro.frame.midX, y: euro.frame.midY)) == nil, "nothing to hold")
+        view.dismissPopup()
+    }
+
+    @Test func aHeldKeyIsNotLeftPressedAfterLettingGo() throws {
+        // User report, 2026-11-12: after a long press the key still looked pressed.
+        let view = makeKeyboard(.maxPortrait, layer: .letters)
+        let key = try hold("l", on: view)
+        key.isPressed = true
+        _ = view.releaseHeld(at: CGPoint(x: key.frame.midX, y: key.frame.midY))
+        view.dismissPopup()
+        #expect(!key.isPressed)
+    }
+
     @Test func holdingALetterOffersItsSymbolFirstThenAccents() {
         #expect(KeyboardLayout.popupCharacters(for: "e", layer: .letters)?.prefix(2) == ["3", "è"])
         #expect(KeyboardLayout.popupCharacters(for: "q", layer: .letters) == ["1"])
-        #expect(KeyboardLayout.popupCharacters(for: "-", layer: .numbers) == ["–", "—", "•"])
-        #expect(KeyboardLayout.popupCharacters(for: "1", layer: .numbers) == nil)
+        #expect(KeyboardLayout.popupCharacters(for: "-", layer: .numbers) == ["_", "–", "—", "•"])
+        #expect(KeyboardLayout.popupCharacters(for: "1", layer: .numbers) == ["["])
+        #expect(KeyboardLayout.popupCharacters(for: "€", layer: .symbols) == nil)
     }
 
     /// Every letter opens its pop-up when held, not only the ones with accents (user report,

@@ -55,7 +55,6 @@ enum KeyboardLayout {
         "z": ["ž", "ź", "ż"],
         "0": ["°"],
         "-": ["–", "—", "•"],
-        "/": ["\\"],
         "$": ["€", "£", "¥", "¢", "₩"],
         "&": ["§"],
         "\"": ["“", "”", "„", "«", "»"],
@@ -63,7 +62,6 @@ enum KeyboardLayout {
         ".": ["…"],
         "?": ["¿"],
         "!": ["¡"],
-        "%": ["‰"],
     ]
 
     /// A symbol on each letter (user, 2026-11-12): digits on the top row as in Gboard, its
@@ -78,12 +76,35 @@ enum KeyboardLayout {
         "z": ".", "x": "\"", "c": ",", "v": "?", "b": "!", "n": ":", "m": "'",
     ]
 
-    /// What holding `character` offers, first (selected) to last: on the letters layer its
-    /// symbol, then its accented forms.
+    /// On the 123 layer, each key's counterpart on the #+= layer, by position (user,
+    /// 2026-11-12). The bottom row is the same on both, so it has none.
+    static let numberSymbols: [String: String] = [
+        "1": "[", "2": "]", "3": "{", "4": "}", "5": "#", "6": "%", "7": "^", "8": "*", "9": "+", "0": "=",
+        "-": "_", "/": "\\", ":": "|", ";": "~", "(": "<", ")": ">", "$": "€", "&": "£", "@": "¥", "\"": "•",
+    ]
+
+    /// On the #+= layer, a related character for keys that have a useful one (user,
+    /// 2026-11-12: "% with a secondary ‰").
+    static let symbolSecondaries: [String: String] = [
+        "[": "⟨", "]": "⟩", "{": "«", "}": "»", "#": "№", "%": "‰", "^": "°", "*": "×", "+": "±", "=": "≠",
+        "\\": "÷", "~": "≈", "<": "≤", ">": "≥", "•": "·",
+    ]
+
+    /// What letting go of a held key types on `layer`, if it has one: the key's symbol.
+    static func secondary(for character: String, layer: KeyboardLayer) -> String? {
+        switch layer {
+        case .letters: letterSymbols[character]
+        case .numbers: numberSymbols[character]
+        case .symbols: symbolSecondaries[character]
+        }
+    }
+
+    /// What holding `character` offers: its secondary (typed by letting go on the key), then
+    /// its accents or other variants (chosen in the pop-up). Nil if nothing.
     static func popupCharacters(for character: String, layer: KeyboardLayer) -> [String]? {
         var characters: [String] = []
-        if layer == .letters, let symbol = letterSymbols[character] {
-            characters.append(symbol)
+        if let secondary = secondary(for: character, layer: layer) {
+            characters.append(secondary)
         }
         characters += variants[character] ?? []
         return characters.isEmpty ? nil : characters
