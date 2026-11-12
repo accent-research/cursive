@@ -112,6 +112,12 @@ public final class KeyboardView: UIView {
         fatalError("init(coder:) is not supported")
     }
 
+    /// Holding this character's key opens a pop-up: every letter (its symbol, user
+    /// 2026-11-12; before, only letters with accents did) and characters with variants.
+    func holdOpensPopup(for character: String) -> Bool {
+        KeyboardLayout.popupCharacters(for: character, layer: currentLayer) != nil
+    }
+
     public func setLayer(_ newLayer: KeyboardLayer) {
         guard newLayer != currentLayer else { return }
         currentLayer = newLayer
@@ -238,7 +244,7 @@ public final class KeyboardView: UIView {
                     startHold(touch: id, at: point)
                 }
             case let .character(char):
-                if keyboardWasIdle, KeyboardLayout.variants[char] != nil {
+                if keyboardWasIdle, holdOpensPopup(for: char) {
                     startHold(touch: id, at: point)
                 }
                 if keyboardWasIdle, currentLayer == .letters {

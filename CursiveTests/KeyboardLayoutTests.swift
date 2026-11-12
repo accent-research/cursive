@@ -183,4 +183,13 @@ struct KeyboardLayoutTests {
         #expect(KeyboardLayout.popupCharacters(for: "-", layer: .numbers) == ["–", "—", "•"])
         #expect(KeyboardLayout.popupCharacters(for: "1", layer: .numbers) == nil)
     }
+
+    /// Every letter opens its pop-up when held, not only the ones with accents (user report,
+    /// 2026-11-12: holding "m" did nothing).
+    @Test func everyLetterCanBeHeld() {
+        let view = makeKeyboard(.maxPortrait, layer: .letters)
+        for letter in "qwertyuiopasdfghjklzxcvbnm".map(String.init) {
+            #expect(view.holdOpensPopup(for: letter), "\(letter)")
+        }
+    }
 }

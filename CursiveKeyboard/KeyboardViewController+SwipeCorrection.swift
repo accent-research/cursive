@@ -22,18 +22,22 @@ extension KeyboardViewController {
         var position: String
         /// The word as it stands now.
         var word: String
-        /// The swiped word's learned uses before it was swiped, to tell whether it has been
-        /// counted since (nil: unknown, assume it was).
-        var usesBefore: Int?
         /// Started inside the text from a recalled word (later swipes stay as they are).
         var fromRecall: Bool
     }
 
-    /// A word the keyboard swiped in, and where (see `swipedWords`).
+    /// A word the keyboard swiped in, and where (see `swipedWords`); after a pick or a
+    /// correction, the word that replaced it.
     struct SwipedWord {
         var swipe: SwipeSuggestions
         var position: String
+        /// The current word's learned uses when it went in (after any promotion), to tell
+        /// whether it has been counted since.
         var usesBefore: Int
+        /// The current word was put there by a pick or a correction, which learned it with
+        /// weight 2: replacing it again takes that back (user, 2026-11-12: changing your
+        /// mind twice mustn't leave a promotion behind).
+        var promoted: Bool = false
     }
 
     static let swipedWordLimit = 12
@@ -51,11 +55,37 @@ extension KeyboardViewController {
         }
     }
 
-    /// An alternative was picked for the swipe at `position`.
+    /// The word at a swipe is being replaced (picked in the bar or typed over): takes back
+    /// what it got since it went in, its counted use and any pick or correction that put it
+    /// there. Without a record (shouldn't happen), a recalled word is assumed counted.
+    func takeBackSwipedWord(_ old: String, at position: String, assumeCounted: Bool) {
+        guard isLearningActive else { return }
+        let spelling = learnedWords.knows(old) ? old : old.lowercased()
+        guard let record = swipedWords.last(where: { $0.position == position && $0.swipe.current == old }) else {
+            if assumeCounted {
+                learnedWords.unlearn(spelling)
+            }
+            return
+        }
+        let weight = (learnedWords.count(of: spelling) > record.usesBefore ? 1 : 0) + (record.promoted ? 2 : 0)
+        if weight > 0 {
+            learnedWords.unlearn(spelling, weight: weight)
+        }
+    }
+
+    /// A pick or correction put `swipe.current` at the swipe at `position` (and learned it
+    /// with weight 2): remembered so it can be taken back, and so going back to the word
+    /// brings its alternatives again.
     func noteSwipedWordReplaced(_ swipe: SwipeSuggestions, at position: String) {
-        guard let index = swipedWords.firstIndex(where: { $0.position == position }) else { return }
-        swipedWords[index].swipe = swipe
-        swipedWords[index].usesBefore = learnedUses(of: swipe.current)
+        let record = SwipedWord(
+            swipe: swipe, position: position, usesBefore: learnedUses(of: swipe.current), promoted: true
+        )
+        if let index = swipedWords.firstIndex(where: { $0.position == position }) {
+            swipedWords[index] = record
+        } else {
+            swipedWords.append(record)
+        }
+        rememberSwipe(swipe)
     }
 
     private func learnedUses(of word: String) -> Int {
@@ -89,10 +119,8 @@ extension KeyboardViewController {
         let head = Self.wordEnd(of: before)
         guard !head.isEmpty else { return }
         let position = SwipeSample.position(before: String(before.dropLast(head.count)))
-        let record = swipedWords.last { $0.position == position && $0.swipe.current == suggestions.current }
         swipeCorrection = SwipeCorrection(
-            swipe: suggestions, position: position, word: suggestions.current, usesBefore: record?.usesBefore,
-            fromRecall: true
+            swipe: suggestions, position: position, word: suggestions.current, fromRecall: true
         )
     }
 
@@ -108,8 +136,7 @@ extension KeyboardViewController {
         }), swipeCorrection?.position != record.position else { return }
         finishSwipeCorrection()
         swipeCorrection = SwipeCorrection(
-            swipe: record.swipe, position: record.position, word: head, usesBefore: record.usesBefore,
-            fromRecall: false
+            swipe: record.swipe, position: record.position, word: head, fromRecall: false
         )
     }
 
@@ -137,21 +164,20 @@ extension KeyboardViewController {
         // Deleted, only partly deleted (the start of the old word is left), or only its
         // capitals changed: nothing to learn.
         guard !new.isEmpty, !old.lowercased().hasPrefix(new.lowercased()) else { return }
-        swipedWords.removeAll { $0.position == correction.position }
         let offered = correction.swipe.candidates.first { $0.lowercased() == new.lowercased() }
         // Turned down only if the new word could be what the swipe meant: one the decoder
         // offered, or one starting on the same key (as `noteReswipe`); otherwise it's a rewrite.
         if offered != nil || new.first?.lowercased() == old.first?.lowercased() {
             rejectWord(correction.swipe.spelling(of: old) ?? dictionarySpelling(of: old))
         }
-        // The swiped word was counted as a use since it went in: that was a mistake.
-        let spelling = learnedWords.knows(old) ? old : old.lowercased()
-        if isLearningActive, correction.usesBefore.map({ learnedWords.count(of: spelling) > $0 }) ?? true {
-            learnedWords.unlearn(spelling)
-        }
+        // What the old word got since it went in was a mistake.
+        takeBackSwipedWord(old, at: correction.position, assumeCounted: true)
         learnPickedSuggestion(new, casing: correction.swipe.casing)
         // A word the decoder didn't offer can't label the swipe: it's dropped instead.
         relabelSwipeSample(from: old, to: new, spelling: offered, position: correction.position)
+        var swipe = correction.swipe
+        swipe.didReplace(with: new)
+        noteSwipedWordReplaced(swipe, at: correction.position)
     }
 
     /// The word characters at the end of `text`.

@@ -49,7 +49,7 @@ extension KeyboardViewController {
 
     static let recentSwipeLimit = 30
 
-    private func rememberSwipe(_ swipe: SwipeSuggestions) {
+    func rememberSwipe(_ swipe: SwipeSuggestions) {
         guard !isSensitiveField, !swipe.alternatives.isEmpty else { return }
         recentSwipes.removeAll { $0.current == swipe.current }
         recentSwipes.append(swipe)
@@ -317,18 +317,16 @@ extension KeyboardViewController {
             proxy.adjustTextPosition(byCharacterOffset: recalledAfterCount)
             recalledAfterCount = 0
         }
-        // A recalled word was already finished and learned: that use was a mistake.
-        if isRecalled, isLearningActive {
-            let old = current.current
-            learnedWords.unlearn(learnedWords.knows(old) ? old : old.lowercased())
-        }
+        let position = SwipeSample.position(before: String(before.dropLast(current.current.count)))
+        // What the word being replaced got since it went in (a counted use, an earlier pick)
+        // was a mistake.
+        takeBackSwipedWord(current.current, at: position, assumeCounted: isRecalled)
         // The swiped word was turned down for an alternative.
         rejectWord(current.spelling(of: current.current) ?? dictionarySpelling(of: current.current))
         for _ in 0 ..< change.deleteCount {
             proxy.deleteBackward()
         }
         proxy.insertText(change.insert)
-        let position = SwipeSample.position(before: String(before.dropLast(current.current.count)))
         relabelSwipeSample(
             from: current.current, to: change.insert, spelling: current.spelling(of: change.insert), position: position
         )

@@ -255,9 +255,14 @@ final class KeyboardViewController: UIInputViewController {
         // The user moved the cursor or the app changed the text: the bar no longer applies.
         let before = textDocumentProxy.documentContextBeforeInput ?? ""
         let after = textDocumentProxy.documentContextAfterInput ?? ""
-        // The user moved the cursor (not our own edit): a word started there begins afresh.
-        if ownEditContext.map({ $0.before != before || $0.after != after }) ?? true {
+        // The user moved the cursor or the app changed the text (not our own edit): a word
+        // started there begins afresh. The record of our last edit goes too, so tapping back to
+        // exactly where we last typed still counts as a move (2026-11-12: it didn't, and going
+        // back to a corrected word brought no alternatives).
+        let userMoved = ownEditContext.map { $0.before != before || $0.after != after } ?? true
+        if userMoved {
             typingBeforeNextWord = false
+            ownEditContext = nil
         }
         refreshSwipeCorrection(before: before, after: after)
         noteTextChangedForLearning(before: before)
@@ -271,7 +276,7 @@ final class KeyboardViewController: UIInputViewController {
         }
         // The user put the cursor somewhere (not our own edit): a swiped word there gets its
         // alternatives back.
-        if suggestions == nil, ownEditContext.map({ $0.before != before || $0.after != after }) ?? true {
+        if suggestions == nil, userMoved {
             recallSwipe(before: before, after: after)
         }
         if suggestions == nil {
