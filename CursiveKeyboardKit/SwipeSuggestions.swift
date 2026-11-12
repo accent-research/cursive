@@ -58,7 +58,39 @@ public nonisolated struct SwipeSuggestions: Equatable, Sendable {
     /// Alternatives (cased, distinct, not the current word), best first.
     public var alternatives: [String] {
         var seen: Set<String> = [current]
-        return candidates.map { casing.apply(to: $0) }.filter { seen.insert($0).inserted }
+        let distinct = candidates.map { casing.apply(to: $0) }.filter { seen.insert($0).inserted }
+        return Self.withoutAbbreviationVariants(distinct, shown: [current])
+    }
+
+    /// `words` without extra spellings of an abbreviation (user, 2026-11-12: "am", "AM" and
+    /// "A.M." filled the bar). Spellings with the same letters, ignoring case and periods, of
+    /// which one has periods, count as one: shown are the first of them (from `shown`, then
+    /// `words`) and, if that has no periods, the first with periods ("am" · "A.M.", "us" ·
+    /// "U.S."). Words without a period form keep their variants ("john" · "John").
+    public static func withoutAbbreviationVariants(_ words: [String], shown: [String]) -> [String] {
+        func letters(_ word: String) -> String {
+            word.lowercased().replacingOccurrences(of: ".", with: "")
+        }
+        let abbreviated = Set((shown + words).filter { $0.contains(".") }.map(letters))
+        var shownGroups: [String: Bool] = [:] // letters → a period form is shown
+        for word in shown where abbreviated.contains(letters(word)) {
+            shownGroups[letters(word), default: false] = shownGroups[letters(word), default: false]
+                || word.contains(".")
+        }
+        return words.filter { word in
+            let group = letters(word)
+            guard abbreviated.contains(group) else { return true }
+            switch shownGroups[group] {
+            case nil:
+                shownGroups[group] = word.contains(".")
+                return true
+            case false? where word.contains("."):
+                shownGroups[group] = true
+                return true
+            default:
+                return false
+            }
+        }
     }
 
     /// Left: best alternative · centre: the current word · right: next alternative.

@@ -35,6 +35,20 @@ struct SwipeSuggestionsTests {
         #expect(asIs.alternatives == ["John"])
     }
 
+    /// User, 2026-11-12: "am", "AM" and "A.M." all filled the bar.
+    @Test func abbreviationSpellingsShowOnceWithTheirPeriodForm() throws {
+        let amSwipe = try #require(SwipeSuggestions(candidates: ["am", "Am", "A.M.", "AM", "an"], casing: .asIs))
+        #expect(amSwipe.alternatives == ["A.M.", "an"])
+        let mrSwipe = try #require(SwipeSuggestions(candidates: ["Mr.", "Mr", "mr", "me"], casing: .asIs))
+        #expect(mrSwipe.alternatives == ["me"])
+        let usSwipe = try #require(SwipeSuggestions(candidates: ["us", "U.S.", "US", "is"], casing: .asIs))
+        #expect(usSwipe.alternatives == ["U.S.", "is"])
+        #expect(SwipeSuggestions.withoutAbbreviationVariants(["AM", "A.M.", "an"], shown: ["am"]) == ["A.M.", "an"])
+        // Without a period form, capitalised variants stay (a name is still offered).
+        let john = try #require(SwipeSuggestions(candidates: ["john", "John", "join"], casing: .asIs))
+        #expect(john.alternatives == ["John", "join"])
+    }
+
     @Test func replacementDeletesTheCurrentWordOnly() throws {
         var suggestions = try #require(SwipeSuggestions(candidates: ["its", "it's"], casing: .asIs))
         let change = try #require(suggestions.replacement(with: "it's", textBeforeCursor: "I think its"))
