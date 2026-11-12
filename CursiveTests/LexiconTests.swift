@@ -159,11 +159,20 @@ struct LexiconTests {
     }
 
     @Test func oneEmissionCanStandForADoubleLetter() throws {
-        let lexicon = try makeLexicon([("hello", 100), ("helo", 100)])
+        // A common word spreads the log-scaled frequencies the way a real lexicon does.
+        let lexicon = try makeLexicon([("hello", 100_000), ("helo", 100), ("the", 1_000_000)])
         // The encoder emits each key once, even for "ll".
         #expect(search("h_e_l_o", in: lexicon, strict: true).first == "helo")
         #expect(search("h_e_l_o", in: lexicon).first == "hello")
         #expect(search("h_e_l_o", in: lexicon).contains("helo"))
+    }
+
+    @Test func aDoubleLetterFromOneEmissionEarnsNoLengthBonus() throws {
+        // Equally common: the single letter the swipe shows wins. Before 2026-11-12 the extra
+        // letter earned the per-letter length bonus, so "latter" beat "later", "soon" beat "son".
+        let lexicon = try makeLexicon([("later", 1000), ("latter", 1000), ("the", 1_000_000)])
+        #expect(search("l_a_t_e_r", in: lexicon).first == "later")
+        #expect(search("l_a_t_e_r", in: lexicon).contains("latter"))
     }
 
     @Test func lowercaseBeatsACapitalisedNameOnTheSameKey() throws {

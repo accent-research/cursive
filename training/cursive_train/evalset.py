@@ -12,6 +12,7 @@ Writes `data/eval/<set>/` (gitignored, public FUTO data only):
 - `words.txt`: one target per line, the label's letters (lowercase a–z, punctuation dropped).
 - `context.txt`: one line per swipe, the prompt sentence's text before the word (empty at a
   sentence start), for scoring in context the way the keyboard reads the text before the cursor.
+- `distance.f32`: [N] FUTO's `distance` per swipe (path to ideal-path distance; ≥ 100000 are codes).
 - `meta.json`: count, layout, letters (key slot k is letters[k]), the selection used.
 - `emissions-<name>.f32`: [N, 32, 65] log probabilities from one of our checkpoints (`emit`).
 """
@@ -62,6 +63,7 @@ def export(names: list[str]):
         contexts = data.contexts()
         assert contexts is not None, f"{source}: cache has no context, rebuild it (python -m cursive_train.data {source})"
         (out / "context.txt").write_text("\n".join(contexts) + "\n")
+        data.distance.astype("<f4").tofile(out / "distance.f32")
         meta = {"count": len(data), "layout": layout.name, "letters": layout.letters, "source": source,
                 "selection": spec}
         (out / "meta.json").write_text(json.dumps(meta, indent=1) + "\n")

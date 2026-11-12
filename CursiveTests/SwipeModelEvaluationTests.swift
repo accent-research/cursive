@@ -34,6 +34,11 @@ struct SwipeModelEvaluationTests {
     /// A word list (`word<TAB>count` per line) to search instead of the app's lexicon, e.g. one
     /// the size of the paper's (162K words) to check the harness against its numbers.
     nonisolated static let lexiconFile = ProcessInfo.processInfo.environment["CURSIVE_EVAL_LEXICON"]
+    /// Comma-separated words: print the candidates for the first few swipes of each (debugging).
+    nonisolated static let shown = Set(
+        (ProcessInfo.processInfo.environment["CURSIVE_EVAL_SHOW"] ?? "").split(separator: ",")
+            .compactMap { LexiconFormat.key(for: String($0)) }
+    )
     nonisolated static let scoresContext = ProcessInfo.processInfo.environment["CURSIVE_EVAL_CONTEXT"] != "off"
     nonisolated static let models = ProcessInfo.processInfo.environment["CURSIVE_EVAL_MODELS"]
         .map { Set($0.split(separator: ",").map(String.init)) }
@@ -55,6 +60,13 @@ struct SwipeModelEvaluationTests {
         var top1KnownWords: Double
         var top1AddedWords: Double
         var addedWordSwipes: Int
+        /// Error breakdown: swipes per rank of the target (0 = top choice … 9; 10 = not in the
+        /// top 10). Ranks 1–2 are ranking or ambiguity misses, which context can fix; 10 means
+        /// the encoder (or the lexicon) lost the word.
+        var rankCounts: [Int]
+        /// Top-1 by target length in letters (1…12, 13 = longer), and the swipes per length.
+        var top1ByLength: [Double]
+        var swipesByLength: [Int]
         var encodeMillisecondsPerSwipe: Double?
         var searchMillisecondsPerSwipe: Double
     }
@@ -204,8 +216,18 @@ struct SwipeModelEvaluationTests {
         var start = ProcessInfo.processInfo.systemUptime
         let isolated = searcher.candidates(count: count, usesContext: nil, emissions: emissions)
         let ranks = isolated.indices.map { searcher.rank(isolated[$0], target: searcher.targets[$0]) }
+        var shownCount: [[UInt8]: Int] = [:]
+        for index in isolated.indices where Self.shown.contains(searcher.targets[index]) {
+            let target = searcher.targets[index]
+            guard shownCount[target, default: 0] < 3 else { continue }
+            shownCount[target, default: 0] += 1
+            let top = isolated[index].sorted { $0.score > $1.score }.prefix(5)
+                .map { String(format: "%@ %.2f (ctc %.2f, f %d)", $0.spelling, $0.score, $0.ctcLogProb, Int($0.frequency)) }
+            print("EVAL show \(set) \(model) #\(index) rank \(ranks[index]): \(top.joined(separator: ", "))")
+        }
         var scores = [score(set: set, model: model, mode: "isolated", ranks: ranks, added: added, encode: encode,
-                            search: ProcessInfo.processInfo.systemUptime - start)]
+                            search: ProcessInfo.processInfo.systemUptime - start,
+                            lengths: searcher.targets.map(\.count))]
         guard let (contextModel, contexts) = context else { return scores }
 
         // As `FUTOSwipeDecoder.decode`: context settings only where the model can use the
@@ -225,12 +247,13 @@ struct SwipeModelEvaluationTests {
         }
         let contextRanks = found.indices.map { searcher.rank(found[$0], target: searcher.targets[$0]) }
         scores.append(score(set: set, model: model, mode: "context", ranks: contextRanks, added: added, encode: nil,
-                            search: ProcessInfo.processInfo.systemUptime - start))
+                            search: ProcessInfo.processInfo.systemUptime - start, lengths: searcher.targets.map(\.count)))
         return scores
     }
 
     private func score(
-        set: String, model: String, mode: String, ranks: [Int], added: [Bool], encode: Double?, search: Double
+        set: String, model: String, mode: String, ranks: [Int], added: [Bool], encode: Double?, search: Double,
+        lengths: [Int]
     ) -> Score {
         let count = Double(max(ranks.count, 1))
         func top(_ k: Int) -> Double {
@@ -240,9 +263,27 @@ struct SwipeModelEvaluationTests {
             let picked = zip(ranks, added).filter { $0.1 == wanted }
             return Double(picked.count { $0.0 == 0 }) / Double(max(picked.count, 1)) * 100
         }
+        // Per-swipe ranks for analysis in Python (`cursive_train.errors`): one byte each.
+        if let directory = Self.directory {
+            let file = URL(fileURLWithPath: directory).appending(path: "\(set)/ranks-\(model)-\(mode).u8")
+            try? Data(ranks.map { UInt8(min($0, Self.ranksKept)) }).write(to: file)
+        }
+        var rankCounts = [Int](repeating: 0, count: Self.ranksKept + 1)
+        for rank in ranks {
+            rankCounts[min(rank, Self.ranksKept)] += 1
+        }
+        var byLength = [Int](repeating: 0, count: 14)
+        var rightByLength = [Int](repeating: 0, count: 14)
+        for (rank, length) in zip(ranks, lengths) {
+            let bucket = min(length, 13)
+            byLength[bucket] += 1
+            rightByLength[bucket] += rank == 0 ? 1 : 0
+        }
+        let top1ByLength = (1 ... 13).map { Double(rightByLength[$0]) / Double(max(byLength[$0], 1)) * 100 }
         let score = Score(
             set: set, model: model, mode: mode, swipes: ranks.count, top1: top(1), top3: top(3), top10: top(10),
             top1KnownWords: top1(added: false), top1AddedWords: top1(added: true), addedWordSwipes: added.count { $0 },
+            rankCounts: rankCounts, top1ByLength: top1ByLength, swipesByLength: Array(byLength[1...]),
             encodeMillisecondsPerSwipe: encode.map { $0 * 1000 / count }, searchMillisecondsPerSwipe: search * 1000 / count
         )
         print(String(
@@ -251,6 +292,13 @@ struct SwipeModelEvaluationTests {
             set, model, mode, ranks.count, score.top1, score.top3, score.top10, score.top1KnownWords, score.top1AddedWords,
             score.addedWordSwipes,
             encode.map { String(format: ", encoder %.2f ms/swipe", $0 * 1000 / count) } ?? "", score.searchMillisecondsPerSwipe
+        ))
+        let misses = Double(max(ranks.count - rankCounts[0], 1))
+        print(String(
+            format: "EVAL %@ %@ %@ misses: %d; ranked 2–3 %.1f %%, 4–10 %.1f %%, not in top 10 %.1f %%",
+            set, model, mode, ranks.count - rankCounts[0], Double(rankCounts[1] + rankCounts[2]) / misses * 100,
+            Double(rankCounts[3 ..< Self.ranksKept].reduce(0, +)) / misses * 100,
+            Double(rankCounts[Self.ranksKept]) / misses * 100
         ))
         return score
     }
