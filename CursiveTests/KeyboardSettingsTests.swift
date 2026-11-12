@@ -22,7 +22,7 @@ struct KeyboardSettingsTests {
         #expect(settings.wordDeleteStartRate == 5)
         #expect(settings.wordDeleteAcceleration == 5)
         #expect(settings.wordDeleteMaxRate == 15)
-        #expect(settings.longPressDelay == 0.3)
+        #expect(settings.longPressDelay == 0.2)
         #expect(settings.spaceCursorSpeed == 1.0)
         #expect(settings.spaceCursorStep == 9)
         #expect(settings.typoUsesPerDay == 4)

@@ -78,7 +78,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
     /// Seconds a key is held, without moving, before a pop-up opens or the space bar
     /// turns into a cursor pad.
     public static let longPressDelaySpec = NumericSettingSpec(
-        key: "longPressDelay", range: 0.15 ... 1.0, defaultValue: 0.3, resolution: 0.01
+        key: "longPressDelay", range: 0.15 ... 1.0, defaultValue: 0.2, resolution: 0.01
     )
     /// Space-bar cursor speed as a multiple of the base speed (one character per 9 pt).
     public static let spaceCursorSpeedSpec = NumericSettingSpec(
