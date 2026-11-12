@@ -31,6 +31,10 @@ struct KeyboardSettingsTests {
         #expect(!settings.autocorrectEnabled)
         #expect(settings.doubleSpacePeriodEnabled)
         #expect(settings.smartPunctuationEnabled)
+        #expect(settings.trailFadeDuration == 0.35)
+        #expect(settings.trailWidth == 12)
+        #expect(settings.trailOpacity == 0.7)
+        #expect(!settings.trailPointsShown)
     }
 
     @Test(arguments: KeyboardSettings.allNumericSpecs)
@@ -116,6 +120,10 @@ struct KeyboardSettingsTests {
         settings.longPressDelay = pick(KeyboardSettings.longPressDelaySpec)
         settings.spaceCursorSpeed = pick(KeyboardSettings.spaceCursorSpeedSpec)
         settings.typoUsesPerDay = pick(KeyboardSettings.typoUsesPerDaySpec)
+        settings.trailFadeDuration = pick(KeyboardSettings.trailFadeDurationSpec)
+        settings.trailWidth = pick(KeyboardSettings.trailWidthSpec)
+        settings.trailOpacity = pick(KeyboardSettings.trailOpacitySpec)
+        settings.trailPointsShown = !useMinimums
 
         let store = try makeStore()
         settings.save(to: store)
@@ -147,6 +155,8 @@ struct KeyboardSettingsTests {
         settings.smartPunctuationEnabled = false
         settings.keyRepeatRate = 33
         settings.typoUsesPerDay = 7
+        settings.trailWidth = 20
+        settings.trailPointsShown = true
         settings.save(to: store)
         KeyboardSettings.requestLearnedDataWipe(at: Date(timeIntervalSince1970: 1_800_000_000), in: store)
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("settings-\(UUID()).plist")

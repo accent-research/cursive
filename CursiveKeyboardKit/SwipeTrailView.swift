@@ -2,7 +2,9 @@ import QuartzCore
 import UIKit
 
 /// Draws the finger's recent path as a tapering line that fades with age, like ink drying.
-/// Points older than `fadeDuration` drop off; after the finger lifts the rest fades out.
+/// Points older than the fade time drop off; after the finger lifts the rest fades out.
+/// Fade time, width and opacity are settings in the app (`KeyboardSettings.trail*`), and the
+/// touch samples themselves can be shown as dots.
 final class SwipeTrailView: UIView {
     private struct Sample {
         let point: CGPoint
@@ -10,10 +12,27 @@ final class SwipeTrailView: UIView {
     }
 
     /// Seconds a point stays visible.
-    static let fadeDuration: TimeInterval = 0.35
-    static let maxWidth: CGFloat = 7
-
+    var fadeDuration: TimeInterval = KeyboardSettings.trailFadeDurationSpec.defaultValue
+    /// Width at the finger, in points; it tapers to 1 pt.
+    var maxWidth: CGFloat = KeyboardSettings.trailWidthSpec.defaultValue
+    /// Opacity at the finger; it fades to 0.
+    var opacity: CGFloat = KeyboardSettings.trailOpacitySpec.defaultValue
+    /// Draw a dot at each touch sample.
+    var showsPoints = false
+    /// The dots' colour (the theme's key labels, which stand out on the background).
+    var pointColor: UIColor = .white
     var color: UIColor
+
+    /// Dots are drawn this big, fading with their point.
+    static let pointRadius: CGFloat = 2
+
+    func apply(_ settings: KeyboardSettings) {
+        fadeDuration = settings.trailFadeDuration
+        maxWidth = settings.trailWidth
+        opacity = settings.trailOpacity
+        showsPoints = settings.trailPointsShown
+    }
+
     private var samples: [Sample] = []
     private var displayLink: CADisplayLink?
 
@@ -56,7 +75,7 @@ final class SwipeTrailView: UIView {
     }
 
     @objc private func tick() {
-        let cutoff = ProcessInfo.processInfo.systemUptime - Self.fadeDuration
+        let cutoff = ProcessInfo.processInfo.systemUptime - fadeDuration
         // Keep one expired point so the oldest visible segment still has a start.
         if let firstAlive = samples.firstIndex(where: { $0.time >= cutoff }), firstAlive > 1 {
             samples.removeFirst(firstAlive - 1)
@@ -74,13 +93,23 @@ final class SwipeTrailView: UIView {
         for index in 1 ..< samples.count {
             let start = samples[index - 1]
             let end = samples[index]
-            let life = 1 - (now - end.time) / Self.fadeDuration
+            let life = 1 - (now - end.time) / fadeDuration
             guard life > 0 else { continue }
-            context.setStrokeColor(color.withAlphaComponent(CGFloat(life) * 0.9).cgColor)
-            context.setLineWidth(max(1, Self.maxWidth * CGFloat(life)))
+            context.setStrokeColor(color.withAlphaComponent(CGFloat(life) * opacity).cgColor)
+            context.setLineWidth(max(1, maxWidth * CGFloat(life)))
             context.move(to: start.point)
             context.addLine(to: end.point)
             context.strokePath()
+        }
+        guard showsPoints else { return }
+        let radius = Self.pointRadius
+        for sample in samples {
+            let life = 1 - (now - sample.time) / fadeDuration
+            guard life > 0 else { continue }
+            context.setFillColor(pointColor.withAlphaComponent(CGFloat(life)).cgColor)
+            context.fillEllipse(in: CGRect(
+                x: sample.point.x - radius, y: sample.point.y - radius, width: 2 * radius, height: 2 * radius
+            ))
         }
     }
 

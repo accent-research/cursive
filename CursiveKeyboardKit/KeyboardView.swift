@@ -35,6 +35,7 @@ public final class KeyboardView: UIView {
             guard theme != oldValue else { return }
             backgroundColor = theme.background
             trailView.color = theme.swipeTrail
+            trailView.pointColor = theme.keyText
             keyViews.flatMap(\.self).forEach { $0.theme = theme }
         }
     }
@@ -50,6 +51,7 @@ public final class KeyboardView: UIView {
     public var settings = KeyboardSettings.defaults {
         didSet {
             backspaceRepeat = BackspaceRepeat(settings: settings)
+            trailView.apply(settings)
         }
     }
 
@@ -65,7 +67,7 @@ public final class KeyboardView: UIView {
     var spaceDrag: SpaceDrag?
 
     var swipeTracking: SwipeTracking?
-    lazy var trailView = SwipeTrailView(color: theme.swipeTrail)
+    lazy var trailView = makeTrailView()
 
     /// Turns finished swipes into word candidates. The keyboard installs `FUTOSwipeDecoder`
     /// when its model and lexicon load; the stub is the fallback.

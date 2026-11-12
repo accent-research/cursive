@@ -94,3 +94,13 @@ extension KeyboardView {
         }
     }
 }
+
+extension KeyboardView {
+    /// The swipe trail, in the theme's colours and the app's trail settings.
+    func makeTrailView() -> SwipeTrailView {
+        let view = SwipeTrailView(color: theme.swipeTrail)
+        view.pointColor = theme.keyText
+        view.apply(settings)
+        return view
+    }
+}

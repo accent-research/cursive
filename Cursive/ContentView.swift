@@ -103,6 +103,8 @@ struct ContentView: View {
                     )
                 }
 
+                SwipeTrailSection(settings: $settings)
+
                 Section {
                     Toggle("Suggest words while typing", isOn: $settings.typingSuggestionsEnabled)
                     Toggle("Correct typos automatically", isOn: $settings.autocorrectEnabled)
@@ -259,6 +261,8 @@ struct SettingSlider: View {
         case perSecondSquared
         case multiplier
         case count(String)
+        case points
+        case percent
     }
 
     let title: String
@@ -289,6 +293,10 @@ struct SettingSlider: View {
             "\(value.formatted(.number.precision(.fractionLength(2))))×"
         case let .count(noun):
             "\(Int(value.rounded())) \(noun)"
+        case .points:
+            "\(Int(value.rounded())) pt"
+        case .percent:
+            "\(Int((value * 100).rounded()))%"
         }
     }
 }
@@ -320,4 +328,36 @@ enum UITestHook {
 
 #Preview {
     ContentView()
+}
+
+/// The swipe trail's look (see `SwipeTrailView`).
+struct SwipeTrailSection: View {
+    @Binding var settings: KeyboardSettings
+
+    var body: some View {
+        Section {
+            SettingSlider(
+                title: "Fade time", value: $settings.trailFadeDuration,
+                spec: KeyboardSettings.trailFadeDurationSpec, step: 0.05, unit: .seconds
+            )
+            SettingSlider(
+                title: "Width", value: $settings.trailWidth,
+                spec: KeyboardSettings.trailWidthSpec, step: 1, unit: .points
+            )
+            SettingSlider(
+                title: "Opacity", value: $settings.trailOpacity,
+                spec: KeyboardSettings.trailOpacitySpec, step: 0.05, unit: .percent
+            )
+            Toggle("Show touch points", isOn: $settings.trailPointsShown)
+        } header: {
+            Text("Swipe trail")
+        } footer: {
+            Text(
+                "The line your finger leaves while swiping, in the theme's accent color. Width and "
+                    + "opacity are at the finger; the line narrows and fades behind it over the fade "
+                    + "time. Touch points marks each position iOS reported for your finger, to show how "
+                    + "finely a swipe is followed."
+            )
+        }
+    }
 }

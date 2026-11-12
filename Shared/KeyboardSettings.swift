@@ -10,7 +10,10 @@ public nonisolated struct NumericSettingSpec: Sendable {
 
     public func normalize(_ value: Double) -> Double {
         guard value.isFinite else { return defaultValue }
-        let rounded = (value / resolution).rounded() * resolution
+        // Divide by the steps per unit rather than multiply by the step: 7 / 20 is exactly
+        // the double for 0.35, while 7 * 0.05 is 0.35000000000000003.
+        let stepsPerUnit = (1 / resolution).rounded()
+        let rounded = (value * stepsPerUnit).rounded() / stepsPerUnit
         return min(max(rounded, range.lowerBound), range.upperBound)
     }
 }
@@ -67,10 +70,23 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         key: "typoUsesPerDay", range: 2 ... 10, defaultValue: 4, resolution: 1
     )
 
+    /// Seconds a point of the swipe trail stays visible.
+    public static let trailFadeDurationSpec = NumericSettingSpec(
+        key: "trailFadeDuration", range: 0.1 ... 1.5, defaultValue: 0.35, resolution: 0.05
+    )
+    /// The swipe trail's width at the finger, in points (it tapers to 1 pt as it fades).
+    public static let trailWidthSpec = NumericSettingSpec(
+        key: "trailWidth", range: 2 ... 24, defaultValue: 12, resolution: 1
+    )
+    /// The swipe trail's opacity at the finger (0–1; it fades to 0).
+    public static let trailOpacitySpec = NumericSettingSpec(
+        key: "trailOpacity", range: 0.2 ... 1.0, defaultValue: 0.7, resolution: 0.05
+    )
+
     public static let allNumericSpecs = [
         keyRepeatDelaySpec, keyRepeatRateSpec, wordDeleteDelaySpec, wordDeleteStartRateSpec,
         wordDeleteAccelerationSpec, wordDeleteMaxRateSpec, longPressDelaySpec, spaceCursorSpeedSpec,
-        typoUsesPerDaySpec,
+        typoUsesPerDaySpec, trailFadeDurationSpec, trailWidthSpec, trailOpacitySpec,
     ]
 
     public enum BoolKey {
@@ -83,6 +99,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         public static let autocorrectEnabled = "autocorrectEnabled"
         public static let doubleSpacePeriodEnabled = "doubleSpacePeriodEnabled"
         public static let smartPunctuationEnabled = "smartPunctuationEnabled"
+        public static let trailPointsShown = "trailPointsShown"
     }
 
     /// When the app last asked the keyboard to delete its learned data (seconds since 1970).
@@ -142,6 +159,22 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
     /// "--" → "—", "..." → "…" and curly quotes, like the system keyboard's Smart Punctuation.
     /// Fields that turn smart dashes or quotes off are respected.
     public var smartPunctuationEnabled = true
+
+    /// Dots on the swipe trail at each touch sample iOS reported (how finely a swipe is
+    /// tracked). Off by default.
+    public var trailPointsShown = false
+
+    public var trailFadeDuration: TimeInterval = KeyboardSettings.trailFadeDurationSpec.defaultValue {
+        didSet { trailFadeDuration = Self.trailFadeDurationSpec.normalize(trailFadeDuration) }
+    }
+
+    public var trailWidth: Double = KeyboardSettings.trailWidthSpec.defaultValue {
+        didSet { trailWidth = Self.trailWidthSpec.normalize(trailWidth) }
+    }
+
+    public var trailOpacity: Double = KeyboardSettings.trailOpacitySpec.defaultValue {
+        didSet { trailOpacity = Self.trailOpacitySpec.normalize(trailOpacity) }
+    }
 
     public var wordDeleteDelay: TimeInterval = KeyboardSettings.wordDeleteDelaySpec.defaultValue {
         didSet { wordDeleteDelay = Self.wordDeleteDelaySpec.normalize(wordDeleteDelay) }
@@ -221,6 +254,10 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         settings.longPressDelay = number(longPressDelaySpec)
         settings.spaceCursorSpeed = number(spaceCursorSpeedSpec)
         settings.typoUsesPerDay = number(typoUsesPerDaySpec)
+        settings.trailPointsShown = flag(BoolKey.trailPointsShown, false)
+        settings.trailFadeDuration = number(trailFadeDurationSpec)
+        settings.trailWidth = number(trailWidthSpec)
+        settings.trailOpacity = number(trailOpacitySpec)
         return settings
     }
 
@@ -268,6 +305,10 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         store.set(longPressDelay, forKey: Self.longPressDelaySpec.key)
         store.set(spaceCursorSpeed, forKey: Self.spaceCursorSpeedSpec.key)
         store.set(typoUsesPerDay, forKey: Self.typoUsesPerDaySpec.key)
+        store.set(trailPointsShown, forKey: BoolKey.trailPointsShown)
+        store.set(trailFadeDuration, forKey: Self.trailFadeDurationSpec.key)
+        store.set(trailWidth, forKey: Self.trailWidthSpec.key)
+        store.set(trailOpacity, forKey: Self.trailOpacitySpec.key)
     }
 }
 
@@ -311,7 +352,7 @@ public extension KeyboardSettings {
             BoolKey.wordDeleteEnabled, BoolKey.learningEnabled, BoolKey.learnedDataInBackups,
             BoolKey.swipeTuningEnabled,
             BoolKey.predictionsEnabled, BoolKey.typingSuggestionsEnabled, BoolKey.autocorrectEnabled,
-            BoolKey.doubleSpacePeriodEnabled, BoolKey.smartPunctuationEnabled,
+            BoolKey.doubleSpacePeriodEnabled, BoolKey.smartPunctuationEnabled, BoolKey.trailPointsShown,
             learnedDataWipeRequestKey, themesKey,
         ]
     }
