@@ -168,6 +168,7 @@ Wiring: `scripts/fetch-swipe-deps.sh` downloads the binaries (pinned versions an
 
 13. **Our own swipe models in Core ML** (added 2026-11-11): train an encoder (and later a context LM) from FUTO's public MIT data, beat FUTO on accuracy, time and memory, drop ExecuTorch, add a KASROZ layout option (and ClearFlow). Plan and targets: `docs/training-plan.md`.
 14. **Revisit the alternate layouts (open question, user 2026-11-12):** with every key's secondary on a hold (letters, 123 and #+= layers), is it still worth having two alternate layers? Options to weigh: one combined symbols layer, or keeping both but trimming what the #+= hold alternates carry. Decide after living with the current layout for a while.
+15. **Neater settings (backlog, user 2026-11-12):** the app's settings expose too many controls at once for a regular user. Keep every control for opinionated users, but tuck the fine-grained ones away (e.g. an "Advanced" section or sub-pages per area) so the main screen shows only the everyday choices with sensible defaults. Go through the current settings, group them, and decide with the user what stays on top.
 
 ## Versioning (2026-11-11)
 - **One version for everything.** `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` are set once, at the project level in `project.xcproj`; targets never override them. Apple rejects a keyboard extension whose version differs from its app's. The About screen shows the version, the build number and the git commit.

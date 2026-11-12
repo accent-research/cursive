@@ -22,9 +22,16 @@ REPO=$(cd "$HERE/.." && pwd)
 REMOTE_TRAINING="$REMOTE_DIR/training"
 
 # Remote shells may not have uv on PATH when not interactive. A leading ~/ in REMOTE_VENV
-# becomes $HOME/, since not every shell expands ~ in an assignment.
+# becomes the remote's $HOME/: sourcing remote.env here already turned an unquoted ~ into
+# this machine's home, so map that back too (not every remote shell expands ~ either).
 REMOTE_ENV='export PATH="$HOME/.local/bin:$PATH";'
-[ -n "${REMOTE_VENV:-}" ] && REMOTE_ENV="$REMOTE_ENV export UV_PROJECT_ENVIRONMENT=\"$(printf '%s' "$REMOTE_VENV" | sed 's|^~/|$HOME/|')\";"
+if [ -n "${REMOTE_VENV:-}" ]; then
+	case "$REMOTE_VENV" in
+	"~/"*) REMOTE_VENV="\$HOME/${REMOTE_VENV#"~/"}" ;;
+	"$HOME/"*) REMOTE_VENV="\$HOME/${REMOTE_VENV#"$HOME/"}" ;;
+	esac
+	REMOTE_ENV="$REMOTE_ENV export UV_PROJECT_ENVIRONMENT=\"$REMOTE_VENV\";"
+fi
 REMOTE_SHARED=${REMOTE_SHARED:-0}
 
 # Commands go to the remote's sh on stdin, so they work whatever the login shell is (not POSIX on
