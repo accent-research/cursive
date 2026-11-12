@@ -19,7 +19,7 @@ public extension KeyboardPanelView {
         /// Words added with the bar's Add button that the app's personal dictionary lacks
         /// (offered for typing into the app, which can keep them there).
         public var addedNotInPersonalDictionary: [String] = []
-        /// Words suggested less: asked for, or turned down often enough lately.
+        /// Words ranked lower: asked for, or turned down lately.
         public var demotedWords: [String] = []
 
         public var hasLearnedData: Bool {
@@ -69,5 +69,7 @@ public extension KeyboardPanelView {
         case typeAddedWords
         /// Suggest a demoted word normally again.
         case restore(String)
+        /// Make a word that isn't swipeable yet swipeable now (like the bar's Add button).
+        case addNow(String)
     }
 }

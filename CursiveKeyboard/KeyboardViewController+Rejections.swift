@@ -37,16 +37,24 @@ extension KeyboardViewController {
         return suggestions.spelling(of: suggestions.current) ?? dictionarySpelling(of: suggestions.current)
     }
 
-    /// A swipe right after a swiped word was deleted: if it's a different word starting with
+    /// A swipe right after a swiped word was deleted. If it's a different word starting with
     /// the same letter (the same word attempted again, not a change of mind), the deleted
-    /// word was wrong for that shape.
-    func noteReswipe(_ new: SwipeSuggestions) {
+    /// word was wrong for that shape. If it's the deleted word again, the user is retrying:
+    /// that word is turned down and the runner-up goes in instead (user, 2026-11-11: "about"
+    /// kept coming back as "Abbott"); the bar still offers the deleted word. Returns the
+    /// suggestions to use.
+    func noteReswipe(_ new: SwipeSuggestions) -> SwipeSuggestions {
         defer { deletedSwipe = nil }
         guard let deleted = deletedSwipe, let word = new.candidates.first,
               textDocumentProxy.documentContextBeforeInput ?? "" == deleted.textBefore,
-              word.lowercased() != deleted.spelling.lowercased(),
               word.lowercased().first == deleted.spelling.lowercased().first
-        else { return }
+        else { return new }
+        guard word.lowercased() == deleted.spelling.lowercased() else {
+            rejectWord(deleted.spelling)
+            return new
+        }
+        guard let retried = new.passingOverFirst() else { return new }
         rejectWord(deleted.spelling)
+        return retried
     }
 }

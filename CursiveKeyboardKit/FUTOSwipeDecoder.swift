@@ -173,7 +173,8 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
            let lmLogProbs = contextModel.logProbabilities(of: candidates.map(\.spelling), after: context)
         {
             for index in candidates.indices {
-                candidates[index].score += search.parameters.alpha * Double(lmLogProbs[index])
+                candidates[index].score += search.parameters.alpha
+                    * ContextLanguageModel.swipeScore(Double(lmLogProbs[index]))
                 if recordsSamples {
                     sampleCandidates[index].contextLogProb = Double(lmLogProbs[index])
                 }

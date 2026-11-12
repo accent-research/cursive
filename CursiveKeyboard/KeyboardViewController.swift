@@ -424,13 +424,13 @@ extension KeyboardViewController: KeyboardViewDelegate {
         if casing == .asIs, swipeStartsSentence(after: textDocumentProxy.documentContextBeforeInput ?? "") {
             casing = .capitalized
         }
-        guard let new = SwipeSuggestions(candidates: candidates, casing: casing), !new.current.isEmpty else {
+        guard let swiped = SwipeSuggestions(candidates: candidates, casing: casing), !swiped.current.isEmpty else {
             clearSuggestions()
             return
         }
+        let new = noteReswipe(swiped)
         let word = new.current
         let proxy = textDocumentProxy
-        noteReswipe(new)
         // Swiped words are separated automatically, like other swipe keyboards.
         // After a word, or punctuation that ends one ("word," or a closing quote), but not
         // after an opening quote or bracket.

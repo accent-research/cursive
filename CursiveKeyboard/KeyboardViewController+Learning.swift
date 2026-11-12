@@ -120,6 +120,9 @@ extension KeyboardViewController {
             word, capitalizedByShift: capitalizedByShift, lexicon: futoDecoder?.lexicon
         )
         let before = learnedWords.count(of: spelling)
+        // Each kept use takes back a rejection (two for a word picked in the bar); the
+        // decoder's penalties follow at once.
+        let wasRejected = learnedWords.rejections[spelling] != nil
         // A word whose correction the user undid is a word they meant: learned at once,
         // never put on trial as a typo.
         if keptOriginals.contains(spelling.lowercased()) {
@@ -131,6 +134,9 @@ extension KeyboardViewController {
         // A new word just became swipeable.
         if before < LearnedWords.newWordThreshold, after >= LearnedWords.newWordThreshold {
             futoDecoder?.refreshLearnedWords()
+        }
+        if wasRejected {
+            updatePersonalization()
         }
         recordsSinceSave += 1
         if recordsSinceSave >= Self.recordsPerSave {
@@ -179,7 +185,7 @@ extension KeyboardViewController {
             swipeSampleCount: Self.swipeSampleCount ?? 0,
             swipeTuningSummary: swipeTuningSummary,
             addedNotInPersonalDictionary: isSensitiveField ? [] : learnedWords.addedNotInPersonalDictionary,
-            demotedWords: learnedWords.suggestedLess(includingAutomatic: true).sorted()
+            demotedWords: learnedWords.rankedLower().sorted()
         ))
     }
 
@@ -204,6 +210,9 @@ extension KeyboardViewController {
         case let .restore(word):
             learnedWords.restore(word)
             updatePersonalization()
+        case let .addNow(word):
+            learnedWords.addDeliberately(word)
+            futoDecoder?.refreshLearnedWords()
         case .typeAddedWords:
             // Into the field, for the app's personal dictionary to pick up (the keyboard
             // can't write the App Group). Never into a sensitive field.

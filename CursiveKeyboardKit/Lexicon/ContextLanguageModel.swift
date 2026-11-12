@@ -23,6 +23,19 @@ public final nonisolated class ContextLanguageModel: @unchecked Sendable {
     /// Log probability for candidates the model has no token for.
     var unknownLogProb: Float = -12
 
+    /// The lowest context score a swipe candidate gets. The model sometimes rules a common
+    /// word all but impossible (device data, 2026-11-11: "about" at −25.9 after a word that
+    /// expects a noun, while unknown words get −12), which buried a clean swipe of "about"
+    /// under "Abbott". Replaying 899 kept swipes with context: 829 right without a floor,
+    /// 830 at −12, 835 at −14, 832 at −16. Used for swipe ranking only, and applied to
+    /// stored samples too, so tuning and replays score the way the decoder does.
+    public static let swipeFloor = -14.0
+
+    /// A context log probability as swipe ranking uses it (`swipeFloor`).
+    public static func swipeScore(_ logProb: Double) -> Double {
+        max(logProb, swipeFloor)
+    }
+
     private let module: Module
     private let ids: [String: Int]
     /// Token id → word (index 0, padding, is empty).

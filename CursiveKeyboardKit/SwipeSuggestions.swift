@@ -45,6 +45,16 @@ public nonisolated struct SwipeSuggestions: Equatable, Sendable {
         current = casing.apply(to: first)
     }
 
+    /// The same suggestions with the best candidate moved behind the runner-up: for a word
+    /// the user just deleted and swiped again into the same word. Nil without a runner-up.
+    public func passingOverFirst() -> SwipeSuggestions? {
+        let rest = candidates.dropFirst().filter { $0.lowercased() != candidates[0].lowercased() }
+        guard let runnerUp = rest.first else { return nil }
+        return SwipeSuggestions(
+            candidates: [runnerUp, candidates[0]] + rest.dropFirst(), casing: casing
+        )
+    }
+
     /// Alternatives (cased, distinct, not the current word), best first.
     public var alternatives: [String] {
         var seen: Set<String> = [current]

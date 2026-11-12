@@ -52,7 +52,7 @@ public nonisolated enum SwipeReplay {
             let length = Double(candidate.keyLength)
             var fixed = weights.beta * length + weights.lambda * Double(candidate.frequency) + candidate.adjustment
             if sample.usedContext, let context = candidate.contextLogProb {
-                fixed += weights.alpha * context
+                fixed += weights.alpha * ContextLanguageModel.swipeScore(context)
             }
             if index == sample.label || candidate.spelling == labelSpelling, label < 0 {
                 label = candidates.count

@@ -42,7 +42,7 @@ public nonisolated struct SwipeSample: Codable, Equatable, Sendable {
             var score = ctcLogProb / pow(max(length, 1), weights.gamma) + weights.beta * length
                 + weights.lambda * Double(frequency) + adjustment
             if usingContext, let contextLogProb {
-                score += weights.alpha * contextLogProb
+                score += weights.alpha * ContextLanguageModel.swipeScore(contextLogProb)
             }
             return score
         }

@@ -223,13 +223,14 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case .notYetSwipeable:
             state.notYetSwipeable.isEmpty ? nil
                 : "New words seen once, and likely typos (one letter off a common word) until they're used "
-                + "4 times within a day. These don't change swiping."
+                + "4 times within a day. These don't change swiping. Swipe right to add one now."
         case .swipeLearning:
             "Kept swipes (each one's shape, the words offered and the one you kept) stay on this iPhone "
                 + "and are never backed up."
         case .demoted:
             state.demotedWords.isEmpty ? nil
-                : "Ranked lower: asked for, or often turned down lately. Swipe left to restore one."
+                : "Ranked lower: asked for, or turned down lately. Words you turn down only a little are "
+                + "still swipeable and recover with use. Swipe left to restore one."
         case .typeAdded:
             state.addedNotInPersonalDictionary.isEmpty ? nil
                 : "Types them into the text field. Use it in the Cursive app's Personal dictionary → Add words."
@@ -265,6 +266,21 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
             armed = indexPath
             tableView.reloadRows(at: [indexPath] + (previous.map { [$0] } ?? []), with: .none)
         }
+    }
+
+    public func tableView(
+        _: UITableView, leadingSwipeActionsConfigurationForRowAt indexPath: IndexPath
+    ) -> UISwipeActionsConfiguration? {
+        guard section(indexPath.section) == .notYetSwipeable, indexPath.row < state.notYetSwipeable.count else {
+            return nil
+        }
+        let word = state.notYetSwipeable[indexPath.row].word
+        let add = UIContextualAction(style: .normal, title: "Add now") { [weak self] _, _, done in
+            self?.onAction?(.addNow(word))
+            done(true)
+        }
+        add.backgroundColor = theme.swipeTrail
+        return UISwipeActionsConfiguration(actions: [add])
     }
 
     public func tableView(

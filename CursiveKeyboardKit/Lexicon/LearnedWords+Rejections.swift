@@ -86,6 +86,12 @@ public nonisolated extension LearnedWords {
         Set(rejections.filter { $0.value.score(at: now) >= Self.autoDemotedCount }.keys)
     }
 
+    /// Every word ranked lower in swiping: manually demoted, or with any rejection penalty
+    /// left (listed under "Suggested less" so none is hidden; user, 2026-11-11).
+    func rankedLower(now: Date = Date()) -> Set<String> {
+        demoted.union(rejections.filter { $0.value.score(at: now) >= Self.forgottenRejectionCount }.keys)
+    }
+
     /// Manually demoted words, plus auto-demoted ones when `includingAutomatic`.
     func suggestedLess(includingAutomatic: Bool, now: Date = Date()) -> Set<String> {
         includingAutomatic ? demoted.union(autoDemoted(now: now)) : demoted

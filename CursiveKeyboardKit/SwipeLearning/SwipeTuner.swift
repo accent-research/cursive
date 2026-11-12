@@ -173,7 +173,7 @@ public nonisolated enum SwipeTuner {
                     length.append(Double(candidate.keyLength))
                     frequency.append(Double(candidate.frequency))
                     fixed.append(candidate.adjustment)
-                    context.append(usingContext ? candidate.contextLogProb ?? 0 : 0)
+                    context.append(usingContext ? candidate.contextLogProb.map(ContextLanguageModel.swipeScore) ?? 0 : 0)
                 }
                 ranges.append((start ..< ctc.count, sample.label))
             }
