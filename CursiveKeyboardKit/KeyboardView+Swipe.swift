@@ -44,7 +44,7 @@ extension KeyboardView {
             tracking.isSwiping = true
             cancelHold()
             activeTouches[tracking.touch]?.isPressed = false
-            trailView.add(tracking.samples)
+            trailView.add(tracking.samples, newStroke: true)
         }
         swipeTracking = tracking
         return tracking.isSwiping

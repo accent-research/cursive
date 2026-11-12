@@ -9,6 +9,9 @@ final class SwipeTrailView: UIView {
     private struct Sample {
         let point: CGPoint
         let time: TimeInterval
+        /// The first point of a swipe: no segment joins it to the point before, which belongs
+        /// to the previous swipe's fading trail.
+        let startsStroke: Bool
     }
 
     /// Seconds a point stays visible.
@@ -50,9 +53,12 @@ final class SwipeTrailView: UIView {
         fatalError("init(coder:) is not supported")
     }
 
-    /// Adds points (in this view's coordinates) with their touch timestamps.
-    func add(_ points: [(CGPoint, TimeInterval)]) {
-        samples.append(contentsOf: points.map { Sample(point: $0.0, time: $0.1) })
+    /// Adds points (in this view's coordinates) with their touch timestamps. `newStroke`: the
+    /// first points of a swipe, not to be joined to an earlier swipe still fading.
+    func add(_ points: [(CGPoint, TimeInterval)], newStroke: Bool = false) {
+        samples.append(contentsOf: points.enumerated().map { index, point in
+            Sample(point: point.0, time: point.1, startsStroke: newStroke && index == 0)
+        })
         startAnimating()
     }
 
@@ -86,19 +92,36 @@ final class SwipeTrailView: UIView {
         setNeedsDisplay()
     }
 
+    /// A line segment to draw, and how much of its life is left (1 new … 0 gone).
+    struct Segment: Equatable {
+        let start: CGPoint
+        let end: CGPoint
+        let life: CGFloat
+    }
+
+    /// The visible segments at `now`: between consecutive points of the same swipe, aged
+    /// by their newer point.
+    func segments(at now: TimeInterval) -> [Segment] {
+        guard samples.count > 1 else { return [] }
+        return (1 ..< samples.count).compactMap { index in
+            let start = samples[index - 1]
+            let end = samples[index]
+            guard !end.startsStroke else { return nil }
+            let life = 1 - (now - end.time) / fadeDuration
+            guard life > 0 else { return nil }
+            return Segment(start: start.point, end: end.point, life: CGFloat(life))
+        }
+    }
+
     override func draw(_: CGRect) {
         guard samples.count > 1, let context = UIGraphicsGetCurrentContext() else { return }
         let now = ProcessInfo.processInfo.systemUptime
         context.setLineCap(.round)
-        for index in 1 ..< samples.count {
-            let start = samples[index - 1]
-            let end = samples[index]
-            let life = 1 - (now - end.time) / fadeDuration
-            guard life > 0 else { continue }
-            context.setStrokeColor(color.withAlphaComponent(CGFloat(life) * opacity).cgColor)
-            context.setLineWidth(max(1, maxWidth * CGFloat(life)))
-            context.move(to: start.point)
-            context.addLine(to: end.point)
+        for segment in segments(at: now) {
+            context.setStrokeColor(color.withAlphaComponent(segment.life * opacity).cgColor)
+            context.setLineWidth(max(1, maxWidth * segment.life))
+            context.move(to: segment.start)
+            context.addLine(to: segment.end)
             context.strokePath()
         }
         guard showsPoints else { return }

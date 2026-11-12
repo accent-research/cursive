@@ -33,7 +33,7 @@ struct KeyboardSettingsTests {
         #expect(settings.smartPunctuationEnabled)
         #expect(settings.trailFadeDuration == 0.35)
         #expect(settings.trailWidth == 12)
-        #expect(settings.trailOpacity == 0.7)
+        #expect(settings.trailOpacity == 0.4)
         #expect(!settings.trailPointsShown)
     }
 

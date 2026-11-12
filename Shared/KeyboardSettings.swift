@@ -80,7 +80,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
     )
     /// The swipe trail's opacity at the finger (0–1; it fades to 0).
     public static let trailOpacitySpec = NumericSettingSpec(
-        key: "trailOpacity", range: 0.2 ... 1.0, defaultValue: 0.7, resolution: 0.05
+        key: "trailOpacity", range: 0.2 ... 1.0, defaultValue: 0.4, resolution: 0.05
     )
 
     public static let allNumericSpecs = [
