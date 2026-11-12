@@ -17,9 +17,13 @@ The output is `word<TAB>count<TAB>size<TAB>source`, most frequent first, where
                   X's per X
       estimate    no usable count: a floor for the word's size (25th percentile of
                   the counted words of that size)
+      hyphen      hyphenated words ("built-in", "t-shirt"), which SCOWL leaves out (spell
+                  checkers check the parts): C4 counts scaled like apostrophe words, see
+                  `hyphenated_rows`
 
-Only SCOWL words are emitted: Ngram supplies weights, not vocabulary (book OCR
-has too much junk to add words from it unchecked). Standard library only.
+Only SCOWL words are emitted, plus hyphenated words made of common SCOWL words: Ngram
+supplies weights, not vocabulary (book OCR has too much junk to add words from it
+unchecked). Standard library only.
 """
 
 import statistics
@@ -32,6 +36,12 @@ SIZES = [35, 50, 60, 70, 80]
 FLOOR_PERCENTILE = 25
 # Fewer C4 uses than this and an apostrophe word counts as unseen.
 C4_MIN_COUNT = 5
+# Hyphenated words: used at least this often in the C4 sample, every part a SCOWL word
+# of at most this size, 2 to 4 parts. Below ~300 uses the sample turns up junk
+# ("rd-party", "e-m"); at 300 it's ~1,200 clean words (checked 2026-11-11).
+HYPHEN_MIN_C4 = 300
+HYPHEN_MAX_PART_SIZE = 70
+HYPHEN_MAX_PARTS = 4
 
 
 class Counts:
@@ -61,6 +71,35 @@ class Counts:
             for form in self.by_lower.get(word, [])
             if form == word or form not in self.size_of
         )
+
+
+def hyphenated_rows(c4: Counts, size_of: dict[str, int], scale: float) -> list[tuple[str, int, int, str]]:
+    """Hyphenated words from C4: lowercase, every part a common SCOWL word, used often.
+
+    The keyboard ignores hyphens when matching swipes, so "e-mail" and "email" are the same
+    swipe. A hyphenated word is left out when its joined-up spelling is a SCOWL word at
+    least as common in C4 (user, 2026-11-11: the more common spelling should win), so
+    swiping "email" keeps giving "email". Where the hyphenated form is more common
+    ("co-op" over "coop"), both stay and it ranks first.
+    """
+    rows = []
+    for token in list(c4.counts):
+        if "-" not in token or token != token.lower() or token in size_of:
+            continue
+        parts = token.split("-")
+        if not 2 <= len(parts) <= HYPHEN_MAX_PARTS:
+            continue
+        sizes = [size_of.get(part) for part in parts]
+        if any(size is None or size > HYPHEN_MAX_PART_SIZE for size in sizes):
+            continue
+        count = c4.get(token)
+        if count < HYPHEN_MIN_C4:
+            continue
+        joined = "".join(parts)
+        if joined in size_of and c4.get(joined) >= count:
+            continue
+        rows.append((token, round(count * scale), max(sizes), "hyphen"))
+    return rows
 
 
 def main() -> None:
@@ -114,6 +153,8 @@ def main() -> None:
         )
     for word in missing:
         rows.append((word, max(1, floors[size_of[word]]), size_of[word], "estimate"))
+    # After the floors, which are for SCOWL words only.
+    rows.extend(hyphenated_rows(c4, size_of, scale))
 
     rows.sort(key=lambda r: (-r[1], r[0]))
     with out_path.open("w", encoding="utf-8") as out:

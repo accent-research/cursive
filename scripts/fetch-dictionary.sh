@@ -185,8 +185,8 @@ licensed under the Creative Commons Attribution 3.0 Unported License
 matched to SCOWL words, case-folded, and reduced to a frequency per word.
 EOF
 cat >"$OUT_DIR/C4-NOTICE.txt" <<NOTICE
-Weights for words with apostrophes (contractions and possessives) are derived from
-word counts in C4 (allenai/c4, "en" variant, Hugging Face revision $C4_COMMIT,
+Weights for words with apostrophes (contractions and possessives), and the hyphenated
+words ("built-in", "t-shirt") with their weights, are derived from word counts in C4 (allenai/c4, "en" variant, Hugging Face revision $C4_COMMIT,
 shards ${C4_SHARD_LIST}of 1024), made available by the Allen Institute for AI under
 the Open Data Commons Attribution License (ODC-By) v1.0
 (opendatacommons.org/licenses/by/1-0/). The underlying text is from Common Crawl

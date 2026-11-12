@@ -117,7 +117,7 @@ struct AutocorrectionTests {
         }
         for typed in [
             "rizz", "yeet", "smol", "lowkey", "brb", "quokka", "kinda", "gonna", "grok", "cringe",
-            "ok", "ya", "yo", "uh", "tv", "pm", "jk", "ty", "ur", "lol",
+            "ok", "ya", "yo", "uh", "tv", "pm", "jk", "ty", "ur", "lol", "selfesteem", "xray",
         ] {
             #expect(correct(typed, [lexicon]) == nil, "\(typed)")
         }

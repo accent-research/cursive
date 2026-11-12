@@ -120,7 +120,8 @@ struct Acknowledgement: Identifiable {
             license: "CC BY 3.0", files: ["GoogleBooksNgram-NOTICE.txt"]
         ),
         Acknowledgement(
-            name: "C4 (Allen Institute for AI)", about: "How common words with apostrophes are.",
+            name: "C4 (Allen Institute for AI)",
+            about: "Hyphenated words, and how common they and words with apostrophes are.",
             license: "ODC-By 1.0", files: ["C4-NOTICE.txt"]
         ),
     ]

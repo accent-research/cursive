@@ -37,6 +37,30 @@ struct LexiconTests {
         #expect(lexicon.lookup("is").first?.frequency == 255)
     }
 
+    /// Hyphenated words (2026-11-11) are swiped without the hyphen and come out with it; a
+    /// more common joined-up spelling ranks first (the dictionary build keeps only
+    /// hyphenated forms more common than it).
+    @Test func hyphenatedWordsAreSwipedWithoutTheHyphen() throws {
+        let lexicon = try makeLexicon([("built-in", 500), ("co-op", 300), ("coop", 100), ("t-shirt", 400)])
+        #expect(lexicon.lookup("builtin").map(\.spelling) == ["built-in"])
+        #expect(lexicon.lookup("tshirt").map(\.spelling) == ["t-shirt"])
+        #expect(lexicon.lookup("coop").map(\.spelling) == ["co-op", "coop"])
+    }
+
+    /// The real dictionary: common hyphenated words are in, and a joined-up spelling that's
+    /// more common keeps winning its swipe (user, 2026-11-11).
+    @Test func realDictionaryHasHyphenatedWordsButJoinedOnesWin() {
+        let url = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "CursiveKeyboard/Lexicon/en-US.lexicon")
+        guard let lexicon = Lexicon(contentsOf: url) else { return } // the dictionary is fetched by a script
+        for (key, spelling) in [("builtin", "built-in"), ("tshirt", "t-shirt"), ("selfesteem", "self-esteem")] {
+            #expect(lexicon.lookup(key).first?.spelling == spelling, "\(key)")
+        }
+        for joined in ["email", "online", "setup", "makeup", "startup"] {
+            #expect(lexicon.lookup(joined).map(\.spelling) == [joined], "\(joined)")
+        }
+    }
+
     @Test func nodesAreBreadthFirstWithSortedChildren() throws {
         let lexicon = try makeLexicon([("ab", 1), ("ac", 1), ("b", 1)])
         let rootChildren = lexicon.children(of: Lexicon.root)

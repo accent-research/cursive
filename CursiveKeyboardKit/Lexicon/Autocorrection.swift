@@ -87,10 +87,13 @@ public nonisolated enum Autocorrection {
         guard !isUserWord(typed), !isUserWord(lower), !isKnown(normalised, in: lexicons) else { return nil }
 
         // Lowercase spellings only, except ones with the typed letters ("dont" → "don't").
+        // Never one that adds a hyphen: a compound typed joined up ("lowkey", "tshirt") is
+        // left as typed (2026-11-11, when hyphenated words joined the dictionary); the bar
+        // still offers the hyphenated form.
         let isShort = typed.count <= shortLength
         var scored = TypingSuggestions.correctionScores(for: key, lexicons: lexicons, slipsOnly: isShort)
             .filter { spelling, _ in
-                spelling != normalised && !isDemoted(spelling)
+                spelling != normalised && !isDemoted(spelling) && !spelling.contains("-")
                     && (spelling == spelling.lowercased() || LexiconFormat.key(for: spelling) == key)
             }.map { (spelling: $0.key, score: Float($0.value)) }
         scored.sort { $0.score != $1.score ? $0.score > $1.score : $0.spelling < $1.spelling }

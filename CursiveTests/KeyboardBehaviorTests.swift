@@ -374,3 +374,14 @@ extension KeyboardBehaviorTests {
         #expect(keyboard.keptSwipes.isEmpty)
     }
 }
+
+/// Hyphenated words (2026-11-11).
+extension KeyboardBehaviorTests {
+    @Test func aHyphenatedWordIsLearnedWhole() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.type("band-aid on ")
+        #expect(keyboard.uses("band-aid") == 1)
+        #expect(keyboard.uses("band") == 0)
+        #expect(keyboard.uses("aid") == 0)
+    }
+}
