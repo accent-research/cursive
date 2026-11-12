@@ -65,12 +65,13 @@ public nonisolated enum PunctuationSpacing {
     }
 
     /// Abbreviations that hardly ever end a sentence (user, 2026-11-12): titles before a name,
-    /// and Latin and other abbreviations used mid-sentence. No capital follows them. Ones that
-    /// often do end a sentence ("etc.", "a.m.", "Jr.", "Inc.") aren't here. Lowercase.
+    /// and Latin and other abbreviations used mid-sentence, and A.M./P.M. (user's choice,
+    /// though they often end a sentence). No capital follows them. Ones that often do end a
+    /// sentence ("etc.", "Jr.", "Inc.") aren't here. Lowercase.
     public static let midSentenceAbbreviations: Set<String> = [
         "mr.", "mrs.", "ms.", "dr.", "prof.", "st.", "mt.", "rev.", "hon.", "gov.", "sen.", "rep.", "gen.",
         "col.", "capt.", "lt.", "sgt.", "cpl.", "pvt.", "adm.", "cmdr.", "supt.", "messrs.",
-        "e.g.", "i.e.", "vs.", "cf.", "viz.", "ca.", "approx.", "esp.", "incl.",
+        "e.g.", "i.e.", "vs.", "cf.", "viz.", "ca.", "approx.", "esp.", "incl.", "a.m.", "p.m.",
     ]
 
     /// The text ends in one of `midSentenceAbbreviations` (its trailing letters and periods).

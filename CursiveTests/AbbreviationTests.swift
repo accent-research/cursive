@@ -6,10 +6,20 @@ import UIKit
 /// No capital after abbreviations that hardly ever end a sentence (user, 2026-11-12).
 struct AbbreviationTests {
     @Test func midSentenceAbbreviationsDontEndASentence() {
-        for text in ["such as e.g.", "that is, i.e.", "ask Dr.", "talk to Mr.", "red vs.", "(e.g.", "see cf."] {
+        for text in [
+            "such as e.g.",
+            "that is, i.e.",
+            "ask Dr.",
+            "talk to Mr.",
+            "red vs.",
+            "(e.g.",
+            "see cf.",
+            "at 5 P.M.",
+            "by 9 a.m.",
+        ] {
             #expect(!PunctuationSpacing.endsSentence(text), "\(text)")
         }
-        for text in ["apples, pears, etc.", "at 5 p.m.", "Smith Jr.", "Acme Inc.", "Done.", "really?"] {
+        for text in ["apples, pears, etc.", "Smith Jr.", "Acme Inc.", "Done.", "really?"] {
             #expect(PunctuationSpacing.endsSentence(text), "\(text)")
         }
     }
