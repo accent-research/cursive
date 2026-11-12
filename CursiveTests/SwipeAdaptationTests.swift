@@ -2,7 +2,7 @@
 import Foundation
 import Testing
 
-/// Steps 2–3 of "Adapt to my swiping": CTC scoring, touch calibration, the output adapter,
+/// Step 2 of "Adapt to my swiping": CTC scoring, touch calibration,
 /// and the held-out check that decides whether they're used.
 struct SwipeAdaptationTests {
     // MARK: - Synthetic keyboard and encoder
@@ -142,20 +142,6 @@ struct SwipeAdaptationTests {
         #expect(abs(forward - brute) < 1e-4)
     }
 
-    @Test func gradientMatchesFiniteDifferences() throws {
-        let steps = 6
-        let emissions = (0 ..< steps * 27).map { Float(-1 - 0.37 * Double($0 % 11)) }
-        let (base, gradient) = try #require(CTCScoring.logProbabilityAndGradient(
-            of: "toot", emissions: emissions, steps: steps
-        ))
-        for index in [19 * 1, 27 + 14, 2 * 27 + 26, 3 * 27 + 19, 5 * 27 + 14] {
-            var bumped = emissions
-            bumped[index] += 1e-2
-            let after = try #require(CTCScoring.logProbability(of: "toot", emissions: bumped, steps: steps))
-            #expect(abs((after - base) / 1e-2 - gradient[index]) < 2e-2, "index \(index)")
-        }
-    }
-
     @Test func doubleLetterCanComeFromOneEmission() throws {
         // h, e, l, o each emitted once: strict CTC can't make "hello", the merged reading can.
         var emissions = [Float](repeating: -12, count: 4 * 27)
@@ -190,52 +176,9 @@ struct SwipeAdaptationTests {
         #expect(TouchCalibration.identity.apply(to: path, keyCentres: Self.keyCentres) == path)
         #expect(TouchCalibration.fit([], keyCentres: Self.keyCentres) == TouchCalibration.identity)
     }
-
-    // MARK: - Output adapter
-
-    @Test func adapterLearnsAConsistentConfusion() {
-        /// The encoder reads this user's "o" as "i" ("cot" comes out as "cit").
-        func emissions(_ letters: String) -> [Float] {
-            var result: [Float] = []
-            for char in letters {
-                var row = [Float](repeating: log(0.01), count: 27)
-                row[char == "_" ? 26 : Self.letterIndex(char)] = log(0.7)
-                result += row
-            }
-            return result
-        }
-        let pairs = [("cot", "cit"), ("pot", "pit"), ("lot", "lit"), ("hot", "hit"), ("tot", "tit")]
-        let examples = (0 ..< 60).map { index -> SwipeReplay.Example in
-            let (word, misread) = pairs[index % pairs.count]
-            let read = "_" + misread.map { "\($0)_" }.joined()
-            return SwipeReplay.Example(
-                emissions: emissions(read), steps: read.count,
-                candidates: [misread, word].map { SwipeReplay.Candidate(spelling: $0, divisor: 1, fixed: 0) },
-                label: 1
-            )
-        }
-        #expect(examples.allSatisfy { !$0.isCorrect() })
-        let adapter = OutputAdapter.train(examples)
-        let adapted = examples.map { example in
-            var copy = example
-            copy.emissions = adapter.apply(to: example.emissions, steps: example.steps)
-            return copy
-        }
-        #expect(adapted.allSatisfy { $0.isCorrect() })
-        #expect(adapter.distanceFromIdentity > 0)
-    }
-
-    @Test func identityAdapterOnlyRenormalises() {
-        let emissions: [Float] = (0 ..< 27).map { log(1.0 / 27) + Float($0 == 3 ? 0 : 0) }
-        let adapted = OutputAdapter.identity.apply(to: emissions, steps: 1)
-        for index in 0 ..< 27 {
-            #expect(abs(adapted[index] - emissions[index]) < 1e-5)
-        }
-        #expect(OutputAdapter.identity.distanceFromIdentity == 0)
-    }
 }
 
-/// The held-out check that decides whether steps 2–3 are kept.
+/// The held-out check that decides whether touch calibration is kept.
 extension SwipeAdaptationTests {
     // MARK: - End to end (held-out check)
 
@@ -269,23 +212,12 @@ extension SwipeAdaptationTests {
         ))
         #expect(outcome.heldOutCorrectPlain >= heldOut * 9 / 10)
         #expect(outcome.calibration == nil)
-        #expect(outcome.adapter == nil)
         #expect(SwipePersonalizer.run(
             Array(samples.prefix(99)),
             tuning: nil,
             keyCentres: Self.keyCentres,
             encode: Self.fakeEncode
         ) == nil)
-    }
-
-    @Test func letterCorrectionsWaitForEnoughData() throws {
-        let (samples, _) = Self.samples(count: 200, offset: SIMD2(0.6, 0))
-        let outcome = try #require(SwipePersonalizer.run(
-            samples, tuning: nil, keyCentres: Self.keyCentres, encode: Self.fakeEncode
-        ))
-        #expect(outcome.adapterTrained == false)
-        #expect(outcome.adapter == nil)
-        #expect(outcome.distinctWords == Self.words.count)
     }
 
     @Test func nothingIsKeptWithTooFewDifferentWords() throws {
@@ -300,20 +232,5 @@ extension SwipeAdaptationTests {
         ))
         #expect((outcome.heldOutWords ?? 0) < 5)
         #expect(outcome.calibration == nil)
-        #expect(outcome.adapter == nil)
-    }
-
-    @Test func adapterThatHarmsCleanSwipesIsCaught() {
-        // Swaps r and t outright: clean swipes of words with either letter get much worse.
-        var weights = OutputAdapter.identity.weights
-        for (input, output) in [(17, 19), (19, 17)] {
-            weights[output * 27 + output] = 0
-            weights[output * 27 + input] = 1
-        }
-        let harmful = OutputAdapter(weights: weights, bias: OutputAdapter.identity.bias)
-        let loss = SwipePersonalizer.cleanSwipeLoss(of: harmful, keyCentres: Self.keyCentres, encode: Self.fakeEncode)
-        #expect(loss.loss > SwipePersonalizer.maxCleanSwipeLoss)
-        let none = SwipePersonalizer.cleanSwipeLoss(of: .identity, keyCentres: Self.keyCentres, encode: Self.fakeEncode)
-        #expect(none.loss < 0.1)
     }
 }

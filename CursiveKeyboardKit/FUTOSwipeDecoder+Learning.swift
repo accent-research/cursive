@@ -2,21 +2,8 @@ import ExecuTorch
 import Foundation
 
 /// "Adapt to my swiping": learning samples (see `SwipeSample`) and re-running the encoder
-/// for training (`SwipePersonalizer`), split from `FUTOSwipeDecoder.swift`.
+/// to check touch calibration (`SwipePersonalizer`), split from `FUTOSwipeDecoder.swift`.
 extension FUTOSwipeDecoder {
-    /// The encoder's output with the output adapter applied, and (when recording samples)
-    /// the encoder's own output for the sample: the adapter is reapplied when training.
-    func encodeAndAdapt(_ path: SwipePath, keys: [SwipeKey], timing: inout Timing)
-        -> (emissions: Emissions, sample: [Float])?
-    {
-        guard var emissions = encode(path, keys: keys, timing: &timing) else { return nil }
-        let sample = recordsSamples ? emissions.lettersAndBlank : []
-        if let outputAdapter {
-            emissions.adapt(with: outputAdapter)
-        }
-        return (emissions, sample)
-    }
-
     /// Learned-word boosts and demotion penalties.
     func applyPersonalAdjustments(to candidates: inout [CTCBeamSearch.Candidate]) {
         for index in candidates.indices {
@@ -69,7 +56,7 @@ extension FUTOSwipeDecoder {
     }
 
     /// Runs the encoder on stored input points (64 x then 64 y, as in `SwipeSample.points`)
-    /// with the current layout, no calibration and no adapter: steps × 27 (a–z, blank).
+    /// with the current layout and no calibration: steps × 27 (a–z, blank).
     /// Safe to call from a background thread; nil before the first swipe.
     public func reencode(_ features: [Float]) -> [Float]? {
         encoderLock.withLock {
@@ -85,7 +72,7 @@ extension FUTOSwipeDecoder {
     }
 
     /// The swipe as a learning sample, labelled with the top candidate for now.
-    /// `letters`: the encoder's output (steps × 27) before any adapter.
+    /// `letters`: the encoder's output (steps × 27).
     func sample(
         _ candidates: [SwipeSample.Candidate], usedContext: Bool, emissions: Emissions, letters: [Float]
     ) -> SwipeSample? {
@@ -110,20 +97,6 @@ extension FUTOSwipeDecoder {
 }
 
 extension FUTOSwipeDecoder.Emissions {
-    /// Applies the output adapter to the letter and blank classes, in place.
-    mutating func adapt(with adapter: OutputAdapter) {
-        let adapted = adapter.apply(to: lettersAndBlank, steps: steps)
-        for step in 0 ..< steps {
-            let row = step * classes
-            for (letter, cls) in letterClass.enumerated() {
-                if let cls {
-                    logProbs[row + cls] = adapted[step * 27 + letter]
-                }
-            }
-            logProbs[row + blankClass] = adapted[step * 27 + 26]
-        }
-    }
-
     /// steps × 27: a–z (−∞ for a missing key), then blank.
     var lettersAndBlank: [Float] {
         var result: [Float] = []

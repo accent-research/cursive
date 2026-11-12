@@ -108,8 +108,6 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
     }
 
     var calibration: TouchCalibration?
-    /// Step 3: a correction to the encoder's letter scores (nil: none).
-    public var outputAdapter: OutputAdapter?
     /// The most recent swipe as a learning sample (labelled with the top candidate; the
     /// keyboard relabels it with the word the user keeps). Kept only while
     /// `recordsSamples` is on.
@@ -138,7 +136,8 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
 
     public func decode(_ path: SwipePath, keys: [SwipeKey], context: [String]) -> [String] {
         var timing = Timing(preprocess: 0, inference: 0, search: 0, context: 0)
-        guard let (emissions, sampleEmissions) = encodeAndAdapt(path, keys: keys, timing: &timing) else { return [] }
+        guard let emissions = encode(path, keys: keys, timing: &timing) else { return [] }
+        let sampleEmissions = recordsSamples ? emissions.lettersAndBlank : []
 
         // The context model only helps with context: given none it predicts mid-sentence
         // words, not sentence starts. Without usable context, use FUTO's encoder-only weights.

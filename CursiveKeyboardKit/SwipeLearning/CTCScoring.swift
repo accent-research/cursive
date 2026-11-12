@@ -1,7 +1,7 @@
 import Foundation
 
-/// Forced CTC scoring of one word against a swipe's emissions, for "Adapt to my swiping"
-/// steps 2–3 (touch calibration and the output adapter; `docs/design-notes.md` → item 11).
+/// Forced CTC scoring of one word against a swipe's emissions, for checking touch
+/// calibration ("Adapt to my swiping" step 2; `docs/swipe-adaptation-findings.md`).
 ///
 /// Emissions are `steps` × 27 log probabilities: a–z, then blank (`SwipeSample.emissions`).
 /// Like `CTCBeamSearch`, a double letter ("ll") may also be read from a single emission at
@@ -29,31 +29,6 @@ public nonisolated enum CTCScoring {
             total = logAdd(total, score)
         }
         return total
-    }
-
-    /// log P(word | emissions) and its gradient with respect to each emission (steps × 27):
-    /// the expected number of times each step emits each class.
-    public static func logProbabilityAndGradient(
-        of spelling: String, emissions: [Float], steps: Int,
-        doubleLetterPenalty: Float = CTCScoring.doubleLetterPenalty
-    ) -> (logProb: Float, gradient: [Float])? {
-        guard let key = LexiconFormat.key(for: spelling) else { return nil }
-        var results: [(score: Float, gradient: [Float])] = []
-        for variant in variants(of: key) {
-            let (score, gradient) = forwardBackward(variant.labels, emissions, steps: steps)
-            results.append((score + Float(variant.merges) * doubleLetterPenalty, gradient))
-        }
-        let total = results.reduce(-Float.infinity) { logAdd($0, $1.score) }
-        guard total.isFinite else { return (total, [Float](repeating: 0, count: steps * classes)) }
-        var gradient = [Float](repeating: 0, count: steps * classes)
-        for result in results {
-            let weight = exp(result.score - total)
-            guard weight > 0 else { continue }
-            for index in gradient.indices {
-                gradient[index] += weight * result.gradient[index]
-            }
-        }
-        return (total, gradient)
     }
 
     /// The word's letters, plus readings with double letters merged (each merge costs the
@@ -117,44 +92,5 @@ public nonisolated enum CTCScoring {
         }
         let last = (steps - 1) * states
         return (alpha, logAdd(alpha[last + states - 1], alpha[last + states - 2]))
-    }
-
-    static func forwardBackward(_ labels: [UInt8], _ emissions: [Float], steps: Int)
-        -> (logProb: Float, gradient: [Float])
-    {
-        var gradient = [Float](repeating: 0, count: steps * classes)
-        let (alpha, logProb) = alphas(labels, emissions, steps: steps)
-        guard logProb.isFinite else { return (logProb, gradient) }
-        let states = 2 * labels.count + 1
-        // beta[t][s]: log P(emitting steps t… from state s at t), including step t's emission.
-        var beta = [Float](repeating: -.infinity, count: steps * states)
-        let last = (steps - 1) * states
-        beta[last + states - 1] = emission(emissions, steps - 1, blank)
-        beta[last + states - 2] = emission(emissions, steps - 1, symbol(states - 2, labels))
-        for step in stride(from: steps - 2, through: 0, by: -1) {
-            let row = step * states
-            let next = row + states
-            for state in 0 ..< states {
-                var value = beta[next + state]
-                if state + 1 < states {
-                    value = logAdd(value, beta[next + state + 1])
-                }
-                if state + 2 < states, canSkip(state + 2, labels) {
-                    value = logAdd(value, beta[next + state + 2])
-                }
-                beta[row + state] = value + emission(emissions, step, symbol(state, labels))
-            }
-        }
-        for step in 0 ..< steps {
-            for state in 0 ..< states {
-                let index = step * states + state
-                let cls = symbol(state, labels)
-                let occupancy = alpha[index] + beta[index] - emission(emissions, step, cls) - logProb
-                if occupancy > -30 {
-                    gradient[step * classes + cls] += exp(occupancy)
-                }
-            }
-        }
-        return (logProb, gradient)
     }
 }

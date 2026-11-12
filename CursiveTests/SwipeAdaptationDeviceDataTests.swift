@@ -3,7 +3,7 @@ import Foundation
 import Testing
 import UIKit
 
-/// Runs steps 2–3 of "Adapt to my swiping" on swipes copied off a phone, with the real
+/// Runs step 2 of "Adapt to my swiping" on swipes copied off a phone, with the real
 /// encoder. Skipped unless the test runner gets `CURSIVE_SAMPLES` (a `samples.jsonl` path):
 ///
 ///     TEST_RUNNER_CURSIVE_SAMPLES=/path/samples.jsonl xcodebuild test … \
@@ -15,7 +15,7 @@ struct SwipeAdaptationDeviceDataTests {
     nonisolated static let samplesPath = ProcessInfo.processInfo.environment["CURSIVE_SAMPLES"]
 
     @Test(.enabled(if: samplesPath != nil))
-    func stepsTwoAndThreeOnDeviceSwipes() throws {
+    func touchCalibrationOnDeviceSwipes() throws {
         let url = try URL(fileURLWithPath: #require(Self.samplesPath))
         let samples = try SwipeSampleStore.decodeLines(Data(contentsOf: url))
         let appex = try #require(Bundle.main.builtInPlugInsURL?.appending(path: "CursiveKeyboard.appex"))
@@ -45,14 +45,13 @@ struct SwipeAdaptationDeviceDataTests {
         print(String(format: "DEVICE-DATA encoder %.1f s of the total", encodeSeconds))
         let seconds = ProcessInfo.processInfo.systemUptime - start
         print(String(
-            format: "DEVICE-DATA samples %d, train %d, held out %d; correct plain %d, calibrated %d, adapted %d; "
-                + "calibration kept %@ (largest %.2f keys, mean x %.2f y %.2f); adapter kept %@ (change %.2f); "
-                + "%d encodes, %.1f s",
+            format: "DEVICE-DATA samples %d, train %d, held out %d; correct plain %d, calibrated %d; "
+                + "calibration kept %@ (largest %.2f keys, mean x %.2f y %.2f); %d encodes, %.1f s",
             samples.count, outcome.trainingCount, outcome.heldOutCount, outcome.heldOutCorrectPlain,
-            outcome.heldOutCorrectCalibrated, outcome.heldOutCorrectAdapted,
+            outcome.heldOutCorrectCalibrated,
             outcome.calibration == nil ? "no" : "yes", outcome.calibrationLargestOffset,
             outcome.calibrationMeanOffset[0], outcome.calibrationMeanOffset[1],
-            outcome.adapter == nil ? "no" : "yes", outcome.adapterChange, encodes, seconds
+            encodes, seconds
         ))
         // Re-encoding the stored path must reproduce what the phone's encoder saw.
         let first = try #require(samples.first)

@@ -7,7 +7,7 @@ import Foundation
 /// The candidates carry the numbers the final ranking is built from, so the ranking can be
 /// replayed with other weights (`SwipeTuner`) without the encoder, the search or the text
 /// around the swipe. The encoder's input and output are kept compactly for later steps
-/// (touch calibration, an output adapter), which need to re-run or correct them.
+/// (touch calibration), which re-runs the encoder on them.
 public nonisolated struct SwipeSample: Codable, Equatable, Sendable {
     /// A word the decoder offered, with the parts of its score.
     public struct Candidate: Codable, Equatable, Sendable {
@@ -62,7 +62,7 @@ public nonisolated struct SwipeSample: Codable, Equatable, Sendable {
     /// Index in `candidates` of the word the user kept.
     public var label: Int
     /// The encoder's output, `steps` × 27 (a–z, then blank) log probabilities as Float16
-    /// (with any touch calibration then in use, before the output adapter).
+    /// (with any touch calibration then in use).
     public var emissions: Data
     public var steps: Int
     /// The encoder's input: the path resampled to 64 points in its letter frame (64 x, then

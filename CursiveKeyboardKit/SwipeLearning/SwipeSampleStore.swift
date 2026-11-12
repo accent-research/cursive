@@ -22,7 +22,7 @@ public nonisolated struct SwipeSampleStore: @unchecked Sendable {
         folder.appending(path: "tuning.json")
     }
 
-    /// Steps 2–3: touch calibration and the output adapter (`SwipePersonalizer.Outcome`).
+    /// Step 2: touch calibration (`SwipePersonalizer.Outcome`).
     public var adaptationURL: URL {
         folder.appending(path: "adaptation.json")
     }
