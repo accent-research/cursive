@@ -2,7 +2,7 @@
 
 A privacy-first swipe-to-text keyboard for iOS. Runs entirely on-device with Full Access off, so iOS itself prevents the keyboard from using the network.
 
-Status: early development, in daily testing on an iPhone 14 Pro Max. Swipe typing (FUTO's on-device encoder, a 173k-word dictionary and a small context model), a suggestions bar with alternatives, completions and next-word predictions, and learning with a typo guard all work on the device. See `docs/` for requirements, design notes and the decision log.
+Status: early development, in daily testing on an iPhone 14 Pro Max. Swipe typing (FUTO's on-device encoder, a 173k-word dictionary and a small context model), a suggestions bar with alternatives, completions and next-word predictions, optional automatic typo correction with a Cautious / Balanced / Eager strength, and learning with a typo guard all work on the device. See `docs/` for requirements, design notes and the decision log.
 
 ## Building
 1. Fetch the swipe decoder's third-party binaries (ExecuTorch frameworks, the FUTO Swipe encoder and context model, and the license texts the About screen shows; about 21 MB, pinned by version and SHA-256, kept out of git): `./scripts/fetch-swipe-deps.sh`. Without them Xcode fails with "There is no XCFramework found at …/ThirdParty/ExecuTorch/…". If Xcode was already open, close and reopen the project afterwards; it caches the missing frameworks.
