@@ -77,6 +77,8 @@ struct LexiconTests {
         ] {
             #expect(lexicon.lookup(key).first?.spelling == spelling, "\(key)")
         }
+        // The user wants P.M. only: the other spellings left the dictionary.
+        #expect(lexicon.lookup("pm").map(\.spelling) == ["P.M."])
         for (key, word, abbreviation) in [("am", "am", "A.M."), ("us", "us", "U.S."), ("sat", "sat", "Sat.")] {
             let spellings = lexicon.lookup(key).map(\.spelling)
             #expect(spellings.first == word, "\(key)")

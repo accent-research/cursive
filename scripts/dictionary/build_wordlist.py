@@ -126,8 +126,10 @@ def abbreviation_rows(
         by_letters[letters_key(word)].append(word)
     added = []
     skipped = []
+    removed: set[str] = set()
     for line in path.read_text(encoding="utf-8").splitlines():
-        spellings = line.split()
+        spellings = [s for s in line.split() if not s.startswith("!")]
+        removed.update(s[1:] for s in line.split() if s.startswith("!"))
         if not spellings or spellings[0].startswith("#") or spellings[0] in counts:
             continue
         # Other ways of writing it ("A.M. a.m.") add their counts.
@@ -142,6 +144,8 @@ def abbreviation_rows(
         added.append((abbreviation, max(count, 1), 50, "abbrev"))
     if skipped:
         print(f"abbreviations without an Ngram count, skipped: {' '.join(skipped)}", file=sys.stderr)
+    # Spellings marked ! ("!pm") leave the dictionary: the abbreviation replaces them.
+    rows[:] = [row for row in rows if row[0] not in removed]
     return added
 
 
