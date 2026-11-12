@@ -3,6 +3,7 @@
 // 1024x1024 canvas, centred on its ink bounds.
 //
 // Usage: swift Design/Icon/make-glyph-svg.swift <font.ttf> <out.svg> [fillHex] [scale] [weight]
+//          [glow.svg] [glowOpacity] [glowBlur] [glowHex]
 //
 // weight: extra stroke width in canvas points (1024-pt canvas) unioned with the
 // outline to embolden it evenly, like a synthetic bold. 0 = the font's own weight.
@@ -12,7 +13,8 @@ import Foundation
 
 let args = CommandLine.arguments
 guard args.count >= 3 else {
-    print("usage: make-glyph-svg.swift <font.ttf> <out.svg> [fillHex] [scale] [weight] [glow.svg] [glowOpacity] [glowBlur]")
+    print("usage: make-glyph-svg.swift <font.ttf> <out.svg> [fillHex] [scale] [weight] [glow.svg] [glowOpacity] "
+        + "[glowBlur] [glowHex]")
     exit(1)
 }
 
@@ -23,6 +25,7 @@ let weight = args.count > 5 ? Double(args[5])! : 14 // extra stroke, canvas poin
 let glowOut = args.count > 6 ? args[6] : nil
 let glowOpacity = args.count > 7 ? Double(args[7])! : 0.45
 let glowBlur = args.count > 8 ? Double(args[8])! : 22 // stdDeviation, canvas points
+let glowFill = args.count > 9 ? args[9] : fill // the glow's colour (default: the C's)
 let canvas = 1024.0
 
 guard let descs =
@@ -83,7 +86,7 @@ if let glowOut {
           <feGaussianBlur stdDeviation="\(glowBlur)"/>
         </filter>
       </defs>
-      <path fill="\(fill)" fill-opacity="\(glowOpacity)" filter="url(#glow)" d="\(d)"/>
+      <path fill="\(glowFill)" fill-opacity="\(glowOpacity)" filter="url(#glow)" d="\(d)"/>
     </svg>
 
     """

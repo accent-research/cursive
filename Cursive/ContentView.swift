@@ -8,6 +8,7 @@ struct ContentView: View {
     @State private var isConfirmingDelete = false
     @State private var deleteRequested = false
     @State private var dictionary = PersonalDictionary.load()
+    @State private var themes = ThemeLibrary.load()
 
     var body: some View {
         NavigationStack {
@@ -23,6 +24,19 @@ struct ContentView: View {
                         .lineLimit(3 ... 6)
                         .accessibilityIdentifier("tryItField")
                         .focused($isTestFieldFocused)
+                }
+
+                Section {
+                    themeLink(isDark: false)
+                    themeLink(isDark: true)
+                } header: {
+                    Text("Theme")
+                } footer: {
+                    Text(
+                        "The keyboard follows the iPhone's appearance. Choose the same theme for both "
+                            + "to use it all the time. After switching between Light and Dark Mode, the keyboard "
+                            + "changes the next time it opens."
+                    )
                 }
 
                 Section {
@@ -195,10 +209,26 @@ struct ContentView: View {
             // The keyboard re-reads the file when its date changes.
             try? newValue.save()
         }
+        .onChange(of: themes) { _, newValue in
+            newValue.save()
+            KeyboardSettings.writeSharedFile()
+        }
         .onChange(of: settings) { _, newValue in
             newValue.save()
             KeyboardSettings.writeSharedFile()
         }
+    }
+
+    private func themeLink(isDark: Bool) -> some View {
+        NavigationLink {
+            ThemePickerView(library: $themes, isDark: isDark)
+        } label: {
+            HStack(spacing: 12) {
+                ThemeSwatch(theme: themes.theme(isDark: isDark))
+                LabeledContent(isDark ? "Dark Mode" : "Light Mode", value: themes.theme(isDark: isDark).name)
+            }
+        }
+        .accessibilityIdentifier(isDark ? "darkThemeLink" : "lightThemeLink")
     }
 
     private var learningFooter: String {

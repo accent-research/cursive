@@ -25,7 +25,7 @@ struct SwipeAdaptationDeviceDataTests {
         ))
 
         // One swipe on a phone-sized keyboard sets up the encoder's key inputs.
-        let view = KeyboardView(theme: .darkYellow)
+        let view = KeyboardView(theme: .amber)
         view.frame = CGRect(x: 0, y: 0, width: 430, height: 230)
         view.layoutIfNeeded()
         let keys = view.swipeKeys()

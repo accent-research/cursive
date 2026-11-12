@@ -103,10 +103,23 @@ extension KeyboardViewController {
         spikeLabel.text = [
             "id " + (currentDocumentIdentifier == nil ? "NONE" : "yes"),
             "kb " + keyboard,
-            "type " + (proxy.textContentType?.rawValue ?? "none"),
+            "type " + ((proxy.textContentType ?? nil)?.rawValue ?? "none"),
             "autocorrect " + autocorrect,
             isPrivateModeOn ? "private" : "normal",
+            "look \(Self.styleName(traitCollection.userInterfaceStyle))"
+                + "/\(Self.styleName(view.window?.traitCollection.userInterfaceStyle))"
+                + "/\(Self.styleName(view.window?.windowScene?.screen.traitCollection.userInterfaceStyle))"
+                + " field \(proxy.keyboardAppearance.map { "\($0.rawValue)" } ?? "-") → \(theme.name)",
         ].joined(separator: " · ")
+    }
+
+    private static func styleName(_ style: UIUserInterfaceStyle?) -> String {
+        switch style {
+        case .dark: "dark"
+        case .light: "light"
+        case .unspecified: "unspec"
+        default: "-"
+        }
     }
 
     func updateSpikeLabel(word: String?) {

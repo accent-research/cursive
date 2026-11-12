@@ -36,7 +36,7 @@ struct KeyboardLayoutTests {
     static let layers: [KeyboardLayer] = [.letters, .numbers, .symbols]
 
     private func makeKeyboard(_ size: Size, layer: KeyboardLayer = .letters, globe: Bool = true) -> KeyboardView {
-        let view = KeyboardView(theme: .darkYellow)
+        let view = KeyboardView(theme: .amber)
         view.frame = CGRect(x: 0, y: 0, width: size.width, height: size.keyAreaHeight)
         view.popupHeadroom = KeyboardView.topBarHeight
         view.showGlobe = globe

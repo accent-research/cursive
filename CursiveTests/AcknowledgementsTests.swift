@@ -8,7 +8,8 @@ import Testing
 @MainActor
 struct AcknowledgementsTests {
     @Test func everyLicenseFileIsBundled() {
-        let items = Acknowledgement.swipeModels + Acknowledgement.dictionary + [Acknowledgement.cursive]
+        let items = Acknowledgement.swipeModels + Acknowledgement.dictionary + Acknowledgement.themes
+            + [Acknowledgement.cursive]
         for item in items {
             for file in item.files {
                 #expect(Acknowledgement.licenseFile(file) != nil, "\(file) for \(item.name) isn't in the bundle")

@@ -2,7 +2,17 @@ import CursiveKeyboardKit
 import UIKit
 
 final class KeyboardViewController: UIInputViewController {
-    let theme = KeyboardTheme.darkYellow
+    /// The colors in use: the app's Light or Dark Mode theme (see `updateTheme`).
+    var theme = KeyboardTheme.amber {
+        didSet {
+            if theme != oldValue {
+                applyTheme()
+            }
+        }
+    }
+
+    /// The app's themes, read with the settings.
+    var themeLibrary = ThemeLibrary()
     lazy var keyboardView = KeyboardView(theme: theme)
     /// Top bar: the suggestions bar, plus the button for the keyboard's settings panel.
     let topBar = UIView()
@@ -41,7 +51,7 @@ final class KeyboardViewController: UIInputViewController {
     static var sharedPersonalDictionaryStamp: Date??
     let settingsButton = UIButton(type: .system)
     /// "Adapt to my swiping" (see `KeyboardViewController+SwipeLearning.swift`).
-    let swipeSamples = SwipeSampleStore()
+    var swipeSamples = SwipeSampleStore()
     /// The swipe just inserted, and the one before it once finished, until confirmed.
     var latestSwipeSample: PendingSwipeSample?
     var swipeSampleAwaitingConfirmation: PendingSwipeSample?
@@ -54,7 +64,7 @@ final class KeyboardViewController: UIInputViewController {
     /// Shared by every keyboard controller in the process (see `sharedDecoder`), so a new
     /// controller sees what the last one learned before it saved.
     let learnedWords = KeyboardViewController.sharedLearnedWords
-    static let sharedLearnedWords = LearnedWords()
+    static var sharedLearnedWords = LearnedWords()
     /// Private mode switched on in the panel, until turned off (keyboard-only, not persisted).
     /// Sensitive fields turn it on automatically too: see `isPrivateModeOn`.
     var isPrivateMode = false
@@ -73,6 +83,13 @@ final class KeyboardViewController: UIInputViewController {
     /// A swiped word just deleted with one backspace tap, and the text left before the
     /// cursor: a different word swiped straight back in rejects it.
     var deletedSwipe: (spelling: String, textBefore: String)?
+    /// A recalled swiped word being fixed by typing (see `+SwipeCorrection.swift`).
+    var swipeCorrection: SwipeCorrection?
+    /// Recently swiped words and where they are, for corrections (memory only).
+    var swipedWords: [SwipedWord] = []
+    /// A new word is being typed right in front of the next one (no space between): only
+    /// the text before the cursor is the word (see `+Insertion.swift`).
+    var typingBeforeNextWord = false
     lazy var panel = KeyboardPanelView(theme: theme)
     /// The swipe decoder (see `FUTOSwipeDecoder`) and a debug readout of its cost, shown in
     /// place of the suggestions bar when turned on (long-press the settings button).
@@ -83,6 +100,16 @@ final class KeyboardViewController: UIInputViewController {
     private var wordDeleteContext: BackspaceRepeat.WordDeleteRecord?
     private var heightConstraint: NSLayoutConstraint?
 
+    #if DEBUG
+        /// Unit tests' stand-ins for the text field, settings and decoder (see
+        /// `KeyboardViewController+Testing.swift`). Never set outside tests.
+        var testEnvironment: KeyboardTestEnvironment?
+
+        override var textDocumentProxy: UITextDocumentProxy {
+            testEnvironment?.field ?? super.textDocumentProxy
+        }
+    #endif
+
     override func loadView() {
         // A custom root view so the system key click can play (see `KeyboardInputView`).
         inputView = KeyboardInputView(frame: .zero, inputViewStyle: .keyboard)
@@ -91,7 +118,7 @@ final class KeyboardViewController: UIInputViewController {
     override func viewDidLoad() {
         super.viewDidLoad()
         guard let inputView else { return }
-        inputView.backgroundColor = theme.background
+        applyTheme()
 
         topBar.translatesAutoresizingMaskIntoConstraints = false
         setUpSettingsButton()
@@ -122,6 +149,10 @@ final class KeyboardViewController: UIInputViewController {
             keyboardView.trailingAnchor.constraint(equalTo: inputView.trailingAnchor),
             keyboardView.bottomAnchor.constraint(equalTo: inputView.bottomAnchor),
         ])
+        // Light/Dark Mode switched while the keyboard is open.
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (controller: Self, _) in
+            controller.updateTheme()
+        }
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -134,9 +165,18 @@ final class KeyboardViewController: UIInputViewController {
     /// Reads the app's settings (read-only: the keyboard can't write to the App Group with
     /// Full Access off) from the shared file, which is never stale.
     private func reloadSettings() {
+        #if DEBUG
+            if let testEnvironment {
+                keyboardView.settings = testEnvironment.settings
+                applyLearningSettings()
+                return
+            }
+        #endif
         settingsDocument = currentDocumentIdentifier
         settingsStamp = KeyboardSettings.sharedFileModificationDate()
         keyboardView.settings = KeyboardSettings.loadShared()
+        themeLibrary = ThemeLibrary.loadShared()
+        updateTheme()
         reloadPersonalDictionaryIfChanged()
         applyLearningSettings()
     }
@@ -155,6 +195,11 @@ final class KeyboardViewController: UIInputViewController {
     /// Picks up settings changed in the app while the keyboard stayed open: when the text
     /// field changes or the app has rewritten the settings file since we read it.
     func refreshSettingsIfChanged() {
+        #if DEBUG
+            if testEnvironment != nil {
+                return
+            }
+        #endif
         if currentDocumentIdentifier != settingsDocument
             || KeyboardSettings.sharedFileModificationDate() != settingsStamp
         {
@@ -166,6 +211,9 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        finishSwipeCorrection()
+        swipedWords = []
+        typingBeforeNextWord = false
         commitPendingWord(ifLastWordIn: textDocumentProxy.documentContextBeforeInput ?? "")
         commitSwipeSamples(ifInPlaceIn: textDocumentProxy.documentContextBeforeInput ?? "")
         learnedWords.save()
@@ -197,6 +245,8 @@ final class KeyboardViewController: UIInputViewController {
 
     private func contextDidChange() {
         refreshSettingsIfChanged()
+        // A new field may ask for a dark (or light) keyboard.
+        updateTheme()
         showFieldReadout()
         isConfirmingForget = false
         updateAutoShift()
@@ -205,6 +255,11 @@ final class KeyboardViewController: UIInputViewController {
         // The user moved the cursor or the app changed the text: the bar no longer applies.
         let before = textDocumentProxy.documentContextBeforeInput ?? ""
         let after = textDocumentProxy.documentContextAfterInput ?? ""
+        // The user moved the cursor (not our own edit): a word started there begins afresh.
+        if ownEditContext.map({ $0.before != before || $0.after != after }) ?? true {
+            typingBeforeNextWord = false
+        }
+        refreshSwipeCorrection(before: before, after: after)
         noteTextChangedForLearning(before: before)
         if currentCorrection == nil {
             lastCorrection = nil
@@ -285,7 +340,10 @@ final class KeyboardViewController: UIInputViewController {
             .oneTimeCode, .creditCardNumber, .creditCardSecurityCode, .username, .password,
             .newPassword, .emailAddress,
         ]
-        return proxy.textContentType.map { sensitiveTypes.contains($0) } ?? false
+        // `UITextContentType!` behind an optional protocol member: flatten it, or a field that
+        // reports no type at all traps (found by the unit tests' fake field, 2026-11-11).
+        let contentType: UITextContentType? = proxy.textContentType ?? nil
+        return contentType.map { sensitiveTypes.contains($0) } ?? false
     }
 
     // MARK: - Text logic
@@ -339,6 +397,8 @@ final class KeyboardViewController: UIInputViewController {
 extension KeyboardViewController: KeyboardViewDelegate {
     func keyboardView(_ view: KeyboardView, didTrigger action: KeyAction) {
         refreshSettingsIfChanged()
+        noteTypingPosition(for: action)
+        noteActionForSwipeCorrection(action)
         wordDeleteContext = nil
         isConfirmingForget = false
         let swipeBeingDeleted = deletedSwipeCandidate(for: action)
@@ -412,6 +472,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
 
     func keyboardView(_ view: KeyboardView, didSwipe _: SwipePath, candidates: [String]) {
         refreshSettingsIfChanged()
+        finishSwipeCorrection()
         wordDeleteContext = nil
         isConfirmingForget = false
         lastCorrection = nil
@@ -441,6 +502,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
             proxy.insertText(" ")
         }
         proxy.insertText(word)
+        noteSwipedWord(new)
         captureSwipeSample(new)
         showSuggestions(new)
         updatePredictions()

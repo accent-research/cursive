@@ -13,7 +13,7 @@ final class SwipeTrailView: UIView {
     static let fadeDuration: TimeInterval = 0.35
     static let maxWidth: CGFloat = 7
 
-    private let color: UIColor
+    var color: UIColor
     private var samples: [Sample] = []
     private var displayLink: CADisplayLink?
 

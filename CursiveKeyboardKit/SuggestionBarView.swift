@@ -26,7 +26,24 @@ public final class SuggestionBarView: UIView {
         }
     }
 
-    private let theme: KeyboardTheme
+    public var theme: KeyboardTheme {
+        didSet {
+            guard theme != oldValue else { return }
+            separators.forEach { $0.backgroundColor = theme.barText.withAlphaComponent(0.25) }
+            switch shown {
+            case let .slots(slots): show(slots: slots)
+            case let .actions(actions): showActions(actions)
+            }
+        }
+    }
+
+    /// What the bar shows, to draw it again in a new theme.
+    private enum Shown {
+        case slots([SwipeSuggestions.Slot?])
+        case actions([Action?])
+    }
+
+    private var shown = Shown.slots([])
     private var buttons: [UIButton] = []
     private var separators: [UIView] = []
     private var words: [String?] = Array(repeating: nil, count: SwipeSuggestions.slotCount)
@@ -77,6 +94,7 @@ public final class SuggestionBarView: UIView {
 
     /// Shows buttons (one per slot, nil for an empty slot) instead of words.
     public func showActions(_ newActions: [Action?]) {
+        shown = .actions(newActions)
         for (index, button) in buttons.enumerated() {
             let action = index < newActions.count ? newActions[index] : nil
             words[index] = nil
@@ -108,6 +126,7 @@ public final class SuggestionBarView: UIView {
     }
 
     private func show(slots: [SwipeSuggestions.Slot?]) {
+        shown = .slots(slots)
         for (index, button) in buttons.enumerated() {
             let slot = index < slots.count ? slots[index] : nil
             words[index] = slot?.word

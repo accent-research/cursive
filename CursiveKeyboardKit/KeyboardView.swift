@@ -29,7 +29,16 @@ public protocol KeyboardViewDelegate: AnyObject {
 public final class KeyboardView: UIView {
     public weak var delegate: KeyboardViewDelegate?
 
-    let theme: KeyboardTheme
+    /// The keyboard's colors; the controller swaps it for Light/Dark Mode and app changes.
+    public var theme: KeyboardTheme {
+        didSet {
+            guard theme != oldValue else { return }
+            backgroundColor = theme.background
+            trailView.color = theme.swipeTrail
+            keyViews.flatMap(\.self).forEach { $0.theme = theme }
+        }
+    }
+
     var keyViews: [[KeyCapView]] = []
     var activeTouches: [ObjectIdentifier: KeyCapView] = [:]
     var repeatTimer: Timer?

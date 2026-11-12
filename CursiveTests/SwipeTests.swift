@@ -6,7 +6,7 @@ import UIKit
 @MainActor
 struct SwipeTests {
     private func makeKeyboard() -> KeyboardView {
-        let view = KeyboardView(theme: .darkYellow)
+        let view = KeyboardView(theme: .amber)
         view.frame = CGRect(
             x: 0, y: 0, width: 430,
             height: KeyboardView.preferredHeight(isLandscape: false) - KeyboardView.topBarHeight
@@ -94,7 +94,7 @@ struct FUTOPreprocessingTests {
     }
 
     @MainActor @Test func letterFrameMatchesFUTOsQwertyCentres() throws {
-        let view = KeyboardView(theme: .darkYellow)
+        let view = KeyboardView(theme: .amber)
         view.frame = CGRect(x: 0, y: 0, width: 430, height: 230)
         view.layoutIfNeeded()
         let keys = view.swipeKeys()

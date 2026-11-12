@@ -89,6 +89,27 @@ struct Acknowledgement: Identifiable {
         ),
     ]
 
+    /// Color palettes behind the community themes (`KeyboardTheme.community`). Their license
+    /// texts are committed in `ThirdParty/Themes/`.
+    static let themes: [Acknowledgement] = [
+        Acknowledgement(
+            name: "Solarized", about: "Colors of the Solarized Dark and Light themes. By Ethan Schoonover.",
+            license: "MIT", files: ["Solarized-LICENSE.txt"]
+        ),
+        Acknowledgement(
+            name: "gruvbox", about: "Colors of the Gruvbox Dark and Light themes. By Pavel Pertsev (morhetz).",
+            license: "MIT", files: ["Gruvbox-LICENSE.txt"]
+        ),
+        Acknowledgement(
+            name: "Nord", about: "Colors of the Nord theme. By Sven Greb.",
+            license: "MIT", files: ["Nord-LICENSE.txt"]
+        ),
+        Acknowledgement(
+            name: "Dracula", about: "Colors of the Dracula theme. By Dracula Theme.",
+            license: "MIT", files: ["Dracula-LICENSE.txt"]
+        ),
+    ]
+
     static let dictionary: [Acknowledgement] = [
         Acknowledgement(
             name: "SCOWL (English Speller Database)", about: "The English word list.",

@@ -5,7 +5,9 @@ final class KeyCapView: UIView {
     let spec: KeySpec
     private let label = UILabel()
     private let imageView = UIImageView()
-    private let theme: KeyboardTheme
+    var theme: KeyboardTheme {
+        didSet { applyTheme() }
+    }
 
     var isPressed = false {
         didSet { updateFill() }
@@ -29,14 +31,12 @@ final class KeyCapView: UIView {
         layer.cornerCurve = .continuous
 
         label.textAlignment = .center
-        label.textColor = theme.keyText
         label.adjustsFontSizeToFitWidth = true
         label.minimumScaleFactor = 0.5
-        imageView.tintColor = theme.keyText
         imageView.contentMode = .center
         addSubview(label)
         addSubview(imageView)
-        updateFill()
+        applyTheme()
     }
 
     @available(*, unavailable)
@@ -107,6 +107,12 @@ final class KeyCapView: UIView {
         } else {
             imageView.frame = bounds
         }
+    }
+
+    private func applyTheme() {
+        label.textColor = theme.keyText
+        imageView.tintColor = theme.keyText
+        updateFill()
     }
 
     private func updateFill() {

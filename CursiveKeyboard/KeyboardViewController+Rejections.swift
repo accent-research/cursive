@@ -21,7 +21,7 @@ extension KeyboardViewController {
     /// dropped when the dictionary has the word in lowercase).
     func dictionarySpelling(of shown: String) -> String {
         let lower = shown.lowercased()
-        guard lower != shown, let lexicon = futoDecoder?.lexicon else { return shown }
+        guard lower != shown, let lexicon else { return shown }
         func knows(_ spelling: String) -> Bool {
             lexicon.lookup(spelling).contains { $0.spelling == spelling }
                 || learnedWords.count(of: spelling) > 0 || learnedWords.personalWords.contains(spelling)

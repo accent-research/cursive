@@ -18,12 +18,23 @@
       "path": "CursiveKeyboard",
       "target-membership": [
         "CursiveKeyboard",
+        "CursiveTests",
       ],
       "membership-exceptions": [
         {
           "target": "CursiveKeyboard",
           "exclusions": [
             "Info.plist",
+          ],
+        },
+        {
+          "target": "CursiveTests",
+          "exclusions": [
+            "Info.plist",
+            "CursiveKeyboard.entitlements",
+            "PrivacyInfo.xcprivacy",
+            "Lexicon",
+            "SwipeModels",
           ],
         },
       ],
@@ -119,6 +130,7 @@
             "copy NOTICE Cursive-NOTICE.txt",
             "copy CursiveKeyboard/SwipeModels/FUTO-Model-Weights-License.md FUTO-Model-Weights-License.md",
             "for f in SCOWL-Copyright.txt GoogleBooksNgram-NOTICE.txt C4-NOTICE.txt; do copy \"ThirdParty/Dictionary/$f\" \"$f\"; done",
+            "for f in Solarized Gruvbox Nord Dracula; do copy \"ThirdParty/Themes/$f-LICENSE.txt\" \"$f-LICENSE.txt\"; done",
             "for f in ExecuTorch PyTorch XNNPACK KleidiAI-Apache-2.0 KleidiAI-BSD-3-Clause FlatBuffers pthreadpool cpuinfo FP16 pocketfft; do",
             "  copy \"ThirdParty/Licenses/$f.txt\" \"$f.txt\"",
             "done",

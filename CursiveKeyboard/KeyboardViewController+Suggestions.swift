@@ -77,6 +77,9 @@ extension KeyboardViewController {
             textDocumentProxy.documentContextBeforeInput ?? "",
             textDocumentProxy.documentContextAfterInput ?? ""
         )
+        if let context = ownEditContext {
+            refreshSwipeCorrection(before: context.before, after: context.after)
+        }
     }
 
     // MARK: - Next-word predictions
@@ -118,7 +121,9 @@ extension KeyboardViewController {
         typedWordTail = 0
         if new.isEmpty, let suggestions {
             suggestionBar.show(suggestions)
-        } else if new.isEmpty, suggestions == nil, let typed = wordBeingTyped(before: text, after: after) {
+        } else if new.isEmpty, suggestions == nil,
+                  let typed = wordBeingTyped(before: text, after: textAfterCursorForWord)
+        {
             typedWord = typed.word
             typedWordTail = typed.tail.count
             let found = futoDecoder.map {
@@ -173,7 +178,8 @@ extension KeyboardViewController {
             proxy.insertText(word)
             learnPickedSuggestion(word, casing: .asIs)
         }
-        if rest.isEmpty {
+        // At the end of the text, or in front of the next word: a space follows.
+        if rest.isEmpty || typingBeforeNextWord {
             learnFinishedWord()
             proxy.insertText(" ")
             noteAutomaticSpace()
@@ -195,7 +201,6 @@ extension KeyboardViewController {
         guard isLearningActive, let last = text.last, !(last.isLetter || last.isNumber) else { return nil }
         let trimmed = String(text.reversed().drop { !($0.isLetter || $0.isNumber) }.reversed())
         guard let finished = FinishedWord(textBeforeCursor: trimmed), finished.word.count >= 2 else { return nil }
-        let lexicon = futoDecoder?.lexicon
         let word = learnedWords.spellingToLearn(
             finished.word, capitalizedByShift: finished.atSentenceStart, lexicon: lexicon
         )
@@ -220,7 +225,6 @@ extension KeyboardViewController {
         let learned = spellings.first { learnedWords.knows($0) }
         let suggestedLess = suggestedLessWords
         let demoted = spellings.first { suggestedLess.contains($0) }
-        let lexicon = futoDecoder?.lexicon
         // Personal-dictionary words can be suggested less too (user, 2026-11-11).
         let inDictionary = spellings.first { spelling in
             lexicon?.lookup(spelling).contains { $0.spelling == spelling } == true
@@ -324,12 +328,13 @@ extension KeyboardViewController {
             proxy.deleteBackward()
         }
         proxy.insertText(change.insert)
+        let position = SwipeSample.position(before: String(before.dropLast(current.current.count)))
         relabelSwipeSample(
-            from: current.current, to: change.insert, spelling: current.spelling(of: change.insert),
-            position: SwipeSample.position(before: String(before.dropLast(current.current.count)))
+            from: current.current, to: change.insert, spelling: current.spelling(of: change.insert), position: position
         )
         learnPickedSuggestion(change.insert, casing: current.casing)
         current.didReplace(with: change.insert)
+        noteSwipedWordReplaced(current, at: position)
         let wasRecalled = isRecalled
         showSuggestions(current)
         isRecalled = wasRecalled

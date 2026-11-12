@@ -47,6 +47,10 @@ struct AboutView: View {
                 ForEach(Acknowledgement.dictionary) { AcknowledgementRow(item: $0) }
             }
 
+            Section("Theme colors") {
+                ForEach(Acknowledgement.themes) { AcknowledgementRow(item: $0) }
+            }
+
             Section {
                 NavigationLink("Cursive's license") {
                     LicenseTextView(item: .cursive)

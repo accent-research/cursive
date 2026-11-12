@@ -102,7 +102,7 @@ extension KeyboardViewController {
     /// Holds the swipe just inserted until it's confirmed.
     func captureSwipeSample(_ suggestions: SwipeSuggestions) {
         latestSwipeSample = nil
-        guard isSwipeLearningActive, var sample = futoDecoder?.lastSample,
+        guard isSwipeLearningActive, var sample = lastDecoderSample,
               let spelling = suggestions.candidates.first,
               let index = sample.candidates.firstIndex(where: { $0.spelling == spelling }),
               let word = FinishedWord(textBeforeCursor: suggestions.current)?.word
@@ -176,6 +176,11 @@ extension KeyboardViewController {
     /// several words sets aside the earliest one reached; the later ones went with it and
     /// count for nothing.
     func noteDeletionForSwipeLearning(textBefore: String) {
+        // A swiped word reached: what's typed in its place corrects it.
+        defer { beginSwipeCorrectionAfterDeletion(textBefore: textBefore) }
+        // Fixing a recalled word mid-text: `finishSwipeCorrection` relabels its swipe, and
+        // the swipes after it stay.
+        guard swipeCorrection?.fromRecall != true else { return }
         if let index = confirmedSwipeSamples.firstIndex(where: { Self.text(textBefore, endsAt: $0.prefix) }) {
             replacedSwipeSamples = [confirmedSwipeSamples[index]]
             confirmedSwipeSamples.removeSubrange(index...)
@@ -202,15 +207,14 @@ extension KeyboardViewController {
     }
 
     /// The word just finished went where deleted swipes were: if the decoder offered it for
-    /// them, they're labelled with it and kept, and the deleted word counts as wrong.
+    /// them, they're labelled with it and kept. (What's learned and turned down is
+    /// `finishSwipeCorrection`'s job, with "Adapt to my swiping" on or off.)
     private func labelReplacedSwipes(text: String, finished: FinishedWord) {
         guard let position = replacedSwipeSamples.first?.prefix else { return }
         let replaced = replacedSwipeSamples
         replacedSwipeSamples = []
         let rawLength = text.reversed().prefix(while: FinishedWord.isWordCharacter).count
         guard Self.text(String(text.dropLast(rawLength)), endsAt: position) else { return }
-        // A swiped replacement right away already counted the rejection (`noteReswipe`).
-        let replacementWasSwiped = latestSwipeSample?.word == finished.word
         for var pending in replaced {
             let candidates = pending.sample.candidates
             // Only a word the decoder offered for that swipe counts: anything else is a rewrite,
@@ -218,17 +222,6 @@ extension KeyboardViewController {
             guard let index = candidates.firstIndex(where: { $0.spelling == finished.word })
                 ?? candidates.firstIndex(where: { $0.spelling.lowercased() == finished.word.lowercased() })
             else { continue }
-            let original = candidates.indices.contains(pending.sample.label)
-                ? candidates[pending.sample.label].spelling : pending.word
-            if original.lowercased() != finished.word.lowercased() {
-                if !replacementWasSwiped || pending.wasConfirmed {
-                    rejectWord(original)
-                }
-                // A confirmed word was learned; it was a mistake after all.
-                if pending.wasConfirmed, isLearningActive {
-                    learnedWords.unlearn(learnedWords.knows(pending.word) ? pending.word : pending.word.lowercased())
-                }
-            }
             pending.sample.label = index
             storeSwipeSample(pending.sample)
         }

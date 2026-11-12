@@ -24,7 +24,7 @@ extension KeyboardViewController {
     func applyLearningSettings() {
         let settings = keyboardView.settings
         let handled = UserDefaults.standard.double(forKey: Self.handledWipeKey)
-        if let request = KeyboardSettings.sharedLearnedDataWipeRequest(),
+        if !isTesting, let request = KeyboardSettings.sharedLearnedDataWipeRequest(),
            request.timeIntervalSince1970 > handled
         {
             learnedWords.wipe()
@@ -117,7 +117,7 @@ extension KeyboardViewController {
 
     private func learn(_ word: String, capitalizedByShift: Bool, weight: Int) {
         let spelling = learnedWords.spellingToLearn(
-            word, capitalizedByShift: capitalizedByShift, lexicon: futoDecoder?.lexicon
+            word, capitalizedByShift: capitalizedByShift, lexicon: lexicon
         )
         let before = learnedWords.count(of: spelling)
         // Each kept use takes back a rejection (two for a word picked in the bar); the
@@ -128,7 +128,7 @@ extension KeyboardViewController {
         if keptOriginals.contains(spelling.lowercased()) {
             learnedWords.record(spelling, weight: max(weight, LearnedWords.newWordThreshold))
         } else {
-            learnedWords.record(spelling, weight: weight, lexicon: futoDecoder?.lexicon)
+            learnedWords.record(spelling, weight: weight, lexicon: lexicon)
         }
         let after = learnedWords.count(of: spelling)
         // A new word just became swipeable.
@@ -168,7 +168,7 @@ extension KeyboardViewController {
     }
 
     private func refreshPanel() {
-        let words = learnedWords.wordsByStatus(lexicon: futoDecoder?.lexicon)
+        let words = learnedWords.wordsByStatus(lexicon: lexicon)
         panel.show(KeyboardPanelView.State(
             privateMode: isPrivateModeOn,
             privateModeIsAutomatic: isSensitiveField,

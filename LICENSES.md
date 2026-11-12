@@ -10,6 +10,10 @@ The single list of everything in this repo, or used to build it, that isn't orig
 | Item | Where | License | License text | Ships in app? | Added |
 |---|---|---|---|---|---|
 | Great Vibes font (© 2010 The Great Vibes Pro Project Authors) | `Design/Fonts/GreatVibes/` | SIL OFL 1.1 | `Design/Fonts/GreatVibes/OFL.txt` | No, only used to generate the icon | 2026-11-09 |
+| Solarized color palette (© 2011 Ethan Schoonover), github.com/altercation/solarized commit `62f656a0` | Colors in `CursiveKeyboardKit/KeyboardTheme.swift` (Solarized Dark/Light themes) | MIT | `ThirdParty/Themes/Solarized-LICENSE.txt` (upstream `LICENSE`, SHA-256 `494aefda…`) | Yes (colors only) | 2026-11-11 |
+| gruvbox color palette (Pavel Pertsev, "morhetz"), github.com/morhetz/gruvbox commit `ef8864bb` | Colors in `KeyboardTheme.swift` (Gruvbox Dark/Light themes) | MIT (the README says "MIT/X11"; `package.json` says MIT) | `ThirdParty/Themes/Gruvbox-LICENSE.txt`: upstream has no license file, so this is the standard MIT text with the author as the source names him | Yes (colors only) | 2026-11-11 |
+| Nord color palette (© 2016-present Sven Greb), github.com/nordtheme/nord commit `1cef7160` | Colors in `KeyboardTheme.swift` (Nord theme) | MIT | `ThirdParty/Themes/Nord-LICENSE.txt` (upstream `license`, SHA-256 `25ac8188…`) | Yes (colors only) | 2026-11-11 |
+| Dracula color palette (© 2023 Dracula Theme), github.com/dracula/dracula-theme commit `8d33e549` | Colors in `KeyboardTheme.swift` (Dracula theme) | MIT | `ThirdParty/Themes/Dracula-LICENSE.txt` (upstream `LICENSE`, SHA-256 `38b806a7…`) | Yes (colors only) | 2026-11-11 |
 | App icon "C" outline (generated from Great Vibes) | `Cursive/AppIcon.icon/Assets/C.svg` | Apache-2.0 (Cursive's own). Artwork made with an OFL font isn't "Font Software" under the OFL, so the OFL doesn't apply to it. | — | Yes (icon) | 2026-11-09 |
 
 ## Fetched at development time (gitignored, see `scripts/fetch-swipe-deps.sh`)

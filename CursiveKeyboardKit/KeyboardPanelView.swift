@@ -32,7 +32,14 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         sections.indices.contains(index) ? sections[index] : nil
     }
 
-    private let theme: KeyboardTheme
+    public var theme: KeyboardTheme {
+        didSet {
+            guard theme != oldValue else { return }
+            applyTheme()
+            table.reloadData()
+        }
+    }
+
     private let table = UITableView(frame: .zero, style: .insetGrouped)
     private let doneButton = UIButton(type: .system)
     private let backButton = UIButton(type: .system)
@@ -46,14 +53,10 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     public init(theme: KeyboardTheme) {
         self.theme = theme
         super.init(frame: .zero)
-        backgroundColor = theme.background
-
         let title = titleLabel
         title.text = "Cursive"
         title.font = .systemFont(ofSize: 17, weight: .semibold)
-        title.textColor = theme.keyText
         backButton.setImage(UIImage(systemName: "chevron.left"), for: .normal)
-        backButton.tintColor = theme.keyText
         backButton.accessibilityLabel = "Back"
         backButton.accessibilityIdentifier = "panelBack"
         backButton.isHidden = true
@@ -62,15 +65,13 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         header.spacing = 8
         header.alignment = .center
         doneButton.setTitle("Done", for: .normal)
-        doneButton.tintColor = theme.keyText
         doneButton.titleLabel?.font = .systemFont(ofSize: 17, weight: .semibold)
         doneButton.accessibilityIdentifier = "panelDone"
         doneButton.addAction(UIAction { [weak self] _ in self?.onAction?(.close) }, for: .touchUpInside)
 
         table.dataSource = self
         table.delegate = self
-        table.backgroundColor = theme.background
-        table.separatorColor = theme.barText.withAlphaComponent(0.2)
+        applyTheme()
         table.accessibilityIdentifier = "keyboardPanel"
         table.sectionHeaderHeight = UITableView.automaticDimension
         table.estimatedSectionHeaderHeight = 32
@@ -98,6 +99,15 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     @available(*, unavailable)
     required init?(coder _: NSCoder) {
         fatalError("init(coder:) has not been implemented")
+    }
+
+    private func applyTheme() {
+        backgroundColor = theme.background
+        titleLabel.textColor = theme.keyText
+        backButton.tintColor = theme.keyText
+        doneButton.tintColor = theme.keyText
+        table.backgroundColor = theme.background
+        table.separatorColor = theme.barText.withAlphaComponent(0.2)
     }
 
     public func show(_ newState: State) {

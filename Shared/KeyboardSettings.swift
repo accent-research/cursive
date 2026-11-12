@@ -89,6 +89,10 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
     /// Not part of the settings value, so "Reset to defaults" doesn't touch it.
     public static let learnedDataWipeRequestKey = "learnedDataWipeRequest"
 
+    /// The app's themes (`ThemeLibrary`, JSON). Also apart from the settings value, so
+    /// "Reset to defaults" keeps the user's themes.
+    public static let themesKey = "themes"
+
     /// Finger travel per character at speed 1.0.
     public static let baseCursorStep: Double = 9
 
@@ -301,14 +305,14 @@ public extension KeyboardSettings {
             .appending(path: sharedFileName)
     }
 
-    /// Every stored key: the settings plus the wipe request.
+    /// Every stored key: the settings plus the wipe request and the themes.
     static var storedKeys: [String] {
         allNumericSpecs.map(\.key) + [
             BoolKey.wordDeleteEnabled, BoolKey.learningEnabled, BoolKey.learnedDataInBackups,
             BoolKey.swipeTuningEnabled,
             BoolKey.predictionsEnabled, BoolKey.typingSuggestionsEnabled, BoolKey.autocorrectEnabled,
             BoolKey.doubleSpacePeriodEnabled, BoolKey.smartPunctuationEnabled,
-            learnedDataWipeRequestKey,
+            learnedDataWipeRequestKey, themesKey,
         ]
     }
 

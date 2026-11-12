@@ -71,7 +71,7 @@ extension KeyboardViewController {
         let before = proxy.documentContextBeforeInput ?? ""
         // Only at the end of a word, not with the cursor inside one.
         guard before.last?.isLetter == true,
-              !(proxy.documentContextAfterInput?.first.map(FinishedWord.isWordCharacter) ?? false),
+              !wordContinuesPastCursor,
               let finished = FinishedWord(textBeforeCursor: before), before.hasSuffix(finished.word),
               !keptOriginals.contains(finished.word.lowercased())
         else { return nil }
@@ -105,7 +105,7 @@ extension KeyboardViewController {
         let proxy = textDocumentProxy
         guard proxy.autocapitalizationType != UITextAutocapitalizationType.none, !isSensitiveField else { return nil }
         let before = proxy.documentContextBeforeInput ?? ""
-        guard !(proxy.documentContextAfterInput?.first.map(FinishedWord.isWordCharacter) ?? false) else { return nil }
+        guard !wordContinuesPastCursor else { return nil }
         let typed = String(before.reversed().prefix(while: FinishedWord.isWordCharacter).reversed())
         guard let replacement = Autocorrection.capitalizedPronoun(typed), !keptOriginals.contains(typed.lowercased())
         else { return nil }
@@ -121,7 +121,7 @@ extension KeyboardViewController {
     private func fixCapitals(before separator: String, lexicons: [Lexicon]) -> LastCorrection? {
         let proxy = textDocumentProxy
         let before = proxy.documentContextBeforeInput ?? ""
-        guard !(proxy.documentContextAfterInput?.first.map(FinishedWord.isWordCharacter) ?? false) else { return nil }
+        guard !wordContinuesPastCursor else { return nil }
         let typed = String(before.reversed().prefix(while: FinishedWord.isWordCharacter).reversed())
         guard !typed.isEmpty, !keptOriginals.contains(typed.lowercased()) else { return nil }
         let learned = learnedWords
