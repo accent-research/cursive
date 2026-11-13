@@ -38,7 +38,8 @@ extension KeyboardViewController {
     }
 
     /// Swipe-learning state shared by every controller in the process (like the decoder).
-    static var swipeLearningLoaded = false
+    /// The layout whose swipes and tuning are loaded (nil: none yet).
+    static var swipeLearningLayout: LetterLayout?
     static var swipeSampleCount: Int?
     static var swipeTuning: SwipeTuner.Result?
     /// Step 2: touch calibration.
@@ -52,10 +53,11 @@ extension KeyboardViewController {
     static let swipesPerRetune = 25
 
     /// "Adapt to my swiping" on in the app, and learning in use ("Learn my words" on, not
-    /// private mode or a sensitive field). QWERTY only for now: kept swipes and touch
-    /// calibration are in QWERTY's key positions (2026-11-13, when other layouts came).
+    /// private mode or a sensitive field). Each letter layout learns on its own
+    /// (`SwipeSampleStore`; 2026-11-13).
     var isSwipeLearningActive: Bool {
-        keyboardView.settings.swipeTuningEnabled && isLearningActive && keyboardView.letterLayout == .qwerty
+        keyboardView.settings.swipeTuningEnabled && isLearningActive
+            && Self.swipeLearningLayout == keyboardView.letterLayout
     }
 
     /// Bumped when the swipe models change (2: Cursive's own encoder and n-gram context model,
@@ -75,11 +77,23 @@ extension KeyboardViewController {
         return Date(timeIntervalSince1970: defaults.double(forKey: swipeModelSinceKey))
     }
 
-    /// Loads the stored tuning and count once per keyboard process, and removes the old
-    /// swipe log's leftovers.
-    func setUpSwipeLearning() {
-        guard !Self.swipeLearningLoaded else { return }
-        Self.swipeLearningLoaded = true
+    /// Loads the stored tuning and count for `layout`: once per keyboard process, and again
+    /// when the layout changes (each layout learns on its own). Removes the old swipe log's
+    /// leftovers.
+    func setUpSwipeLearning(for layout: LetterLayout = .qwerty) {
+        if swipeSamples.layout != layout {
+            swipeSamples = swipeSamples.forLayout(layout)
+        }
+        guard Self.swipeLearningLayout != layout else { return }
+        if Self.swipeLearningLayout != nil {
+            // Swipes still waiting from the other layout are dropped, and its tuning stops.
+            Self.swipeDataGeneration += 1
+            latestSwipeSample = nil
+            swipeSampleAwaitingConfirmation = nil
+            replacedSwipeSamples = []
+            confirmedSwipeSamples = []
+        }
+        Self.swipeLearningLayout = layout
         swipeSamples.removeLegacySwipeLog()
         let since = Self.swipeModelSince()
         let count = swipeSamples.lineCount()
@@ -321,9 +335,13 @@ extension KeyboardViewController {
         }
     }
 
-    /// Deletes the stored swipes and the tuning.
-    func deleteSwipeData() {
-        swipeSamples.deleteAll()
+    /// Deletes the stored swipes and the tuning: this layout's, or every layout's.
+    func deleteSwipeData(allLayouts: Bool = false) {
+        if allLayouts {
+            swipeSamples.deleteAllLayouts()
+        } else {
+            swipeSamples.deleteAll()
+        }
         Self.swipeDataGeneration += 1
         Self.swipeSampleCount = 0
         Self.swipeTuning = nil
@@ -341,10 +359,6 @@ extension KeyboardViewController {
         let count = Self.swipeSampleCount ?? 0
         guard keyboardView.settings.swipeTuningEnabled, keyboardView.settings.learningEnabled else {
             return "Off. Turn on Adapt to my swiping in the Cursive app to tune swipe ranking to you."
-        }
-        if keyboardView.letterLayout != .qwerty {
-            return "Paused with the \(keyboardView.letterLayout.title) layout: tuning works with QWERTY only "
-                + "for now. The standard ranking is used and nothing is kept."
         }
         if isPrivateModeOn {
             return "Paused in private mode: the standard ranking is used and nothing is kept."

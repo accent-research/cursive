@@ -30,7 +30,7 @@ extension KeyboardViewController {
             learnedWords.wipe()
             // The decoder's learned-word lexicon is built from the store: rebuild it too.
             decoderEngine?.refreshLearnedWords()
-            deleteSwipeData()
+            deleteSwipeData(allLayouts: true)
             UserDefaults.standard.set(request.timeIntervalSince1970, forKey: Self.handledWipeKey)
         }
         learnedWords.includedInBackups = settings.learnedDataInBackups
@@ -176,7 +176,7 @@ extension KeyboardViewController {
 
     private func refreshPanel() {
         let words = learnedWords.wordsByStatus(lexicon: lexicon)
-        panel.show(KeyboardPanelView.State(
+        var state = KeyboardPanelView.State(
             privateMode: isPrivateModeOn,
             privateModeIsAutomatic: isSensitiveField,
             learningEnabled: keyboardView.settings.learningEnabled,
@@ -193,7 +193,11 @@ extension KeyboardViewController {
             swipeTuningSummary: swipeTuningSummary,
             addedNotInPersonalDictionary: isSensitiveField ? [] : learnedWords.addedNotInPersonalDictionary,
             demotedWords: learnedWords.rankedLower().sorted()
-        ))
+        )
+        state.layoutTitle = keyboardView.letterLayout.title
+        state.otherLayoutsSwipeCount = swipeSamples.countsByLayout()
+            .filter { $0.key != keyboardView.letterLayout }.values.reduce(0, +)
+        panel.show(state)
     }
 
     /// Private mode from the panel. Turning it on also clears what the bar shows about a word
@@ -234,9 +238,11 @@ extension KeyboardViewController {
             pendingWord = nil
             learnedWords.wipe()
             decoderEngine?.refreshLearnedWords()
-            deleteSwipeData()
+            deleteSwipeData(allLayouts: true)
         case .deleteSwipeData:
             deleteSwipeData()
+        case .deleteSwipeDataAllLayouts:
+            deleteSwipeData(allLayouts: true)
         case let .restore(word):
             learnedWords.restore(word)
             updatePersonalization()

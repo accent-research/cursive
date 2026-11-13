@@ -66,7 +66,7 @@ extension KeyboardViewController {
             sharedLearnedWords = learnedWords
             sharedDecoder = nil
             sharedPersonalDictionaryStamp = nil
-            swipeLearningLoaded = false
+            swipeLearningLayout = nil
             swipeSampleCount = nil
             swipeTuning = nil
             swipeAdaptation = nil

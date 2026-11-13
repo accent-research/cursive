@@ -320,7 +320,8 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case .typeAdded: 1
         case .addedWords: max(addedShown.count, 1)
         case .demoted: max(demotedShown.count, 1)
-        case .swipeLearning: 2
+        // Status, delete this layout's; and every layout's when another layout has some too.
+        case .swipeLearning: state.otherLayoutsSwipeCount > 0 ? 3 : 2
         case nil: 0
         }
     }
@@ -388,7 +389,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     public func tableView(_: UITableView, titleForHeaderInSection section: Int) -> String? {
         switch self.section(section) {
         case .learning: "Privacy"
-        case .swipeLearning: "Swipe tuning"
+        case .swipeLearning: state.layoutTitle == "QWERTY" ? "Swipe tuning" : "Swipe tuning (\(state.layoutTitle))"
         case .words: isSearching ? "Matches (\(learnedShown.count))" : "Swipeable (\(state.learnedWords.count))"
         case .wordsLink, .wordLists, .notYetSwipeable, .demoted, .deleteAll, .typeAdded, .addedWords, .search, .sort,
              nil: nil
@@ -595,11 +596,19 @@ private extension KeyboardPanelView {
             cell.textLabel?.numberOfLines = 0
             cell.textLabel?.font = .systemFont(ofSize: 15)
             cell.accessibilityIdentifier = "swipeTuningSummary"
-        } else {
+        } else if indexPath.row == 1 {
             let noun = state.swipeSampleCount == 1 ? "swipe" : "swipes"
+            let title = state.otherLayoutsSwipeCount > 0
+                ? "Delete \(state.layoutTitle) swipe data (\(state.swipeSampleCount) \(noun))"
+                : "Delete swipe data (\(state.swipeSampleCount) \(noun))"
             configureDestructive(
-                cell, at: indexPath, title: "Delete swipe data (\(state.swipeSampleCount) \(noun))",
-                identifier: "deleteSwipeData", enabled: state.swipeSampleCount > 0
+                cell, at: indexPath, title: title, identifier: "deleteSwipeData", enabled: state.swipeSampleCount > 0
+            )
+        } else {
+            let total = state.swipeSampleCount + state.otherLayoutsSwipeCount
+            configureDestructive(
+                cell, at: indexPath, title: "Delete swipe data for all layouts (\(total))",
+                identifier: "deleteSwipeDataAllLayouts"
             )
         }
     }
@@ -687,6 +696,8 @@ private extension KeyboardPanelView {
             .deleteAllLearned
         case .swipeLearning where indexPath.row == 1 && state.swipeSampleCount > 0:
             .deleteSwipeData
+        case .swipeLearning where indexPath.row == 2:
+            .deleteSwipeDataAllLayouts
         default:
             nil
         }

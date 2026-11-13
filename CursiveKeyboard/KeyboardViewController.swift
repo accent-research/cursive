@@ -147,7 +147,6 @@ final class KeyboardViewController: UIInputViewController {
         setUpSettingsButton()
         setUpSuggestionBar()
         setUpDecoder()
-        setUpSwipeLearning()
 
         keyboardView.delegate = self
         keyboardView.popupHeadroom = KeyboardView.topBarHeight
@@ -399,6 +398,7 @@ final class KeyboardViewController: UIInputViewController {
     private func applyLetterLayout() {
         let layout = keyboardView.settings.letterLayout
         TypingLayout.set(layout)
+        setUpSwipeLearning(for: layout)
         guard keyboardView.letterLayout != layout else { return }
         keyboardView.letterLayout = layout
         view.setNeedsLayout()

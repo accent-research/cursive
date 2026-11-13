@@ -21,6 +21,10 @@ public extension KeyboardPanelView {
         public var addedNotInPersonalDictionary: [String] = []
         /// Words ranked lower: asked for, or turned down lately.
         public var demotedWords: [String] = []
+        /// The letter layout in use: swipe tuning is per layout.
+        public var layoutTitle = "QWERTY"
+        /// Swipes kept for the other layouts.
+        public var otherLayoutsSwipeCount = 0
 
         public var hasLearnedData: Bool {
             !learnedWords.isEmpty || !notYetSwipeable.isEmpty || !demotedWords.isEmpty
@@ -65,8 +69,10 @@ public extension KeyboardPanelView {
         case setPrivateMode(Bool)
         case forget(String)
         case deleteAllLearned
-        /// Delete the kept swipes and the tuning made from them.
+        /// Delete the kept swipes and the tuning made from them, for the layout in use.
         case deleteSwipeData
+        /// The same for every layout.
+        case deleteSwipeDataAllLayouts
         /// Type these added words into the text field, one per line.
         case typeAddedWords([String])
         /// Suggest a demoted word normally again.

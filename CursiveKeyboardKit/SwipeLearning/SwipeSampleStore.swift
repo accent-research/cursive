@@ -7,6 +7,11 @@ import Foundation
 /// The files stay in the keyboard's own container (Application Support/SwipeLearning,
 /// excluded from backups), which the container app can't see; nothing leaves the device.
 /// The on/off switch is the app's "Adapt to my swiping" (`KeyboardSettings.swipeTuningEnabled`).
+///
+/// One store per letter layout (2026-11-13): a layout's swipes, tuning and calibration only
+/// fit that layout. QWERTY's files are in the SwipeLearning folder itself (where they were
+/// before layouts), each other layout's in a subfolder named after it; each has its own
+/// `capacity`.
 /// Callers must not record in private mode or sensitive fields. See `docs/privacy.md`.
 public nonisolated struct SwipeSampleStore: @unchecked Sendable {
     /// Samples kept (a few KB each). Past `capacity` + 10% the oldest are dropped.
@@ -14,6 +19,10 @@ public nonisolated struct SwipeSampleStore: @unchecked Sendable {
     static let pruneThreshold = capacity + capacity / 10
 
     public let folder: URL
+    /// The SwipeLearning folder: QWERTY's files, and every other layout's subfolder.
+    public let root: URL
+    public let layout: LetterLayout
+    private let base: URL
     public var samplesURL: URL {
         folder.appending(path: "samples.jsonl")
     }
@@ -32,12 +41,32 @@ public nonisolated struct SwipeSampleStore: @unchecked Sendable {
     private let legacyLogFolder: URL
 
     /// `directory` and `defaults` are for tests; the keyboard uses its own container.
-    public init(directory: URL? = nil, defaults: UserDefaults = .standard) {
+    public init(directory: URL? = nil, defaults: UserDefaults = .standard, layout: LetterLayout = .qwerty) {
         let base = directory
             ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        folder = base.appending(path: "SwipeLearning")
+        self.base = base
+        self.layout = layout
+        root = base.appending(path: "SwipeLearning")
+        folder = layout == .qwerty ? root : root.appending(path: layout.rawValue)
         legacyLogFolder = base.appending(path: "SwipeLog")
         self.defaults = defaults
+    }
+
+    /// The same place's store for another layout.
+    public func forLayout(_ layout: LetterLayout) -> SwipeSampleStore {
+        SwipeSampleStore(directory: base, defaults: defaults, layout: layout)
+    }
+
+    /// Swipes kept for each layout that has any.
+    public func countsByLayout() -> [LetterLayout: Int] {
+        var counts: [LetterLayout: Int] = [:]
+        for layout in LetterLayout.allCases {
+            let count = forLayout(layout).lineCount()
+            if count > 0 {
+                counts[layout] = count
+            }
+        }
+        return counts
     }
 
     /// Deletes what the old swipe log left behind (shapes recorded while "Log my swipes"
@@ -124,9 +153,21 @@ public nonisolated struct SwipeSampleStore: @unchecked Sendable {
         try? write(data, to: adaptationURL)
     }
 
-    /// Deletes the samples, the tuning and the adaptation.
+    /// Deletes this layout's samples, tuning and adaptation (QWERTY's leave the other
+    /// layouts' subfolders alone).
     public func deleteAll() {
-        try? FileManager.default.removeItem(at: folder)
+        if layout == .qwerty {
+            for url in [samplesURL, tuningURL, adaptationURL] {
+                try? FileManager.default.removeItem(at: url)
+            }
+        } else {
+            try? FileManager.default.removeItem(at: folder)
+        }
+    }
+
+    /// Deletes every layout's swipes and tuning.
+    public func deleteAllLayouts() {
+        try? FileManager.default.removeItem(at: root)
     }
 
     private static let encoder: JSONEncoder = {

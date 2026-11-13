@@ -184,7 +184,29 @@ struct SwipeLearningTests {
         store.deleteAll()
         #expect(store.samples().isEmpty)
         #expect(store.tuning() == nil)
-        #expect(!FileManager.default.fileExists(atPath: store.folder.path))
+        #expect(!FileManager.default.fileExists(atPath: store.samplesURL.path))
+    }
+
+    /// Each letter layout keeps its own swipes and tuning (2026-11-13).
+    @Test func eachLayoutKeepsItsOwnSwipes() throws {
+        let (qwerty, folder, _) = try makeStore()
+        defer { try? FileManager.default.removeItem(at: folder) }
+        let kasroz = qwerty.forLayout(.kasroz)
+        let one = sample([candidate("a", length: 1, ctc: -1)], label: 0, at: 1)
+        qwerty.append(one)
+        qwerty.append(one)
+        kasroz.append(one)
+        #expect(qwerty.lineCount() == 2)
+        #expect(kasroz.lineCount() == 1)
+        #expect(qwerty.countsByLayout() == [.qwerty: 2, .kasroz: 1])
+
+        qwerty.deleteAll() // QWERTY's own files only
+        #expect(qwerty.lineCount() == 0)
+        #expect(kasroz.lineCount() == 1)
+
+        qwerty.append(one)
+        qwerty.deleteAllLayouts()
+        #expect(qwerty.countsByLayout().isEmpty)
     }
 
     @Test func storeDropsTheOldestWhenFull() throws {
