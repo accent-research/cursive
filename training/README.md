@@ -39,6 +39,18 @@ cd .. && TEST_RUNNER_CURSIVE_EVAL_DIR=$PWD/training/data/eval xcodebuild test -s
 
 Sets: swipe-1 test, KASROZ and ClearFlow (English swipes from swipe-5 without distance codes). Each run decodes every set with FUTO's encoder (ExecuTorch, as in the keyboard) and with every `emissions-<model>.f32` in the set's folder, prints `EVAL` lines (top-1/3/10, split by words the app's lexicon has and words added for the test), each twice: `isolated` (no context, the binding encoder comparison) and `context` (the words before the target from FUTO's prompt sentence, `context.txt`, through the keyboard's context search and the bundled context model) and writes `data/eval/results/<time>.json`. Options: `TEST_RUNNER_CURSIVE_EVAL_LIMIT=<n>` (first n swipes per set; 500 takes seconds), `TEST_RUNNER_CURSIVE_EVAL_MODELS=futo,<model>`, `TEST_RUNNER_CURSIVE_EVAL_SEARCH=plain` (FUTO's search as published, without the keyboard's tweaks), `TEST_RUNNER_CURSIVE_EVAL_CONTEXT=off`, `TEST_RUNNER_CURSIVE_EVAL_LEXICON=<file>` (a `word<TAB>count` list searched instead of the app's lexicon, e.g. the top 162K lines of `ThirdParty/Dictionary/en-US.tsv` to compare with the paper). `TEST_RUNNER_CURSIVE_EVAL_SHOW=<word,…>` prints the candidates for a word's first swipes. Each run also writes per-swipe ranks (`ranks-<model>-<mode>.u8`); `uv run python -m cursive_train.errors` breaks the misses down (rank band, distance codes, length, which model missed). Sets exported before 2026-11-12 lack `context.txt`: rebuild the caches (`python -m cursive_train.data swipe1-test swipe5`) and export again. The full run takes ~2 min on the M1, mostly FUTO's encoder. Emissions take ~0.5 GB per model, mostly swipe-1 test; delete old ones from `data/eval/*/`.
 
+## Scoring in Python (any machine)
+
+`cursive_train.beamsearch` is the app's word search ported to Python (same dictionary, settings and ranking as the Swift harness; identical ranks on all 61,769 test swipes, isolated and with an n-gram table, 2026-11-12). Use it for sweeps on many cores; the Swift harness stays the binding check.
+
+```sh
+uv run python -m cursive_train.beamsearch --model <name> --checkpoint runs/<config>/<time>/best.pt   # emit, then score
+uv run python -m cursive_train.beamsearch --model <name> --ngram ../CursiveKeyboard/Lexicon/en-US.ngram   # in context
+uv run python -m cursive_train.beamsearch --model reproduce --compare   # check against the Swift harness's ranks
+```
+
+~15 ms per swipe per core: the three test sets take ~2 min on 7 M1 cores.
+
 ## Context model (n-grams) and Core ML
 
 ```sh

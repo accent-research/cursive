@@ -2,7 +2,7 @@
 
 Goal: replace FUTO's swipe weights and the ExecuTorch runtime with our own models, trained from public, permissively licensed data and run through Core ML. Lives in this repo under `training/`, but nothing in `training/` is part of the app build.
 
-Status (2026-11-12): **phase 0 done** (see `training/README.md`); **phase 1 harness built**: `cursive_train.evalset` writes the test sets and our models' emissions, and `CursiveTests/SwipeModelEvaluationTests` decodes them with the app's beam search and lexicon, next to FUTO's encoder through ExecuTorch (`training/README.md` → "Comparing with FUTO"). **Phase 2's first run beats FUTO** (2026-11-12, below). Still to do in phase 1: the device baseline re-measure, and a Python beam search for the per-epoch metric (greedy top-1 for now).
+Status (2026-11-12): **phase 0 done** (see `training/README.md`); **phase 1 harness built**: `cursive_train.evalset` writes the test sets and our models' emissions, and `CursiveTests/SwipeModelEvaluationTests` decodes them with the app's beam search and lexicon, next to FUTO's encoder through ExecuTorch (`training/README.md` → "Comparing with FUTO"). **Phase 2's first run beats FUTO** (2026-11-12, below). Still to do in phase 1: the device baseline re-measure. **Python port of the word search done (2026-11-12):** `cursive_train.beamsearch` gives the same rank as the Swift harness on all 61,769 test swipes, isolated and with the n-gram table, at ~15 ms per swipe per core; not yet wired into training as a per-epoch metric (it would add ~20 s per epoch on the training machine for the dev subset).
 
 ## Targets (all must hold before Cursive switches)
 
