@@ -46,6 +46,7 @@ extension KeyboardViewController {
             Self.sharedCoreMLEncoder = .some(Bundle.main.url(forResource: "CursiveEncoder", withExtension: "mlmodelc")
                 .flatMap { CoreMLSwipeEncoder(compiledModelURL: $0) })
             let loadMs = (ProcessInfo.processInfo.systemUptime - start) * 1000
+            SwipeSignposts.event("CoreMLEncoderLoad", milliseconds: loadMs)
             if !spikeLabel.isHidden {
                 spikeLabel.text = String(
                     format: "Core ML encoder %@ in %.0f ms · %.1f MB", (Self.sharedCoreMLEncoder ?? nil) == nil ? "missing" : "loaded",
@@ -67,8 +68,10 @@ extension KeyboardViewController {
             return
         }
         if Self.sharedNGramModel == nil {
+            let start = ProcessInfo.processInfo.systemUptime
             Self.sharedNGramModel = .some(Bundle.main.url(forResource: "en-US", withExtension: "ngram")
                 .flatMap { NGramModel(contentsOf: $0, lexicon: decoder.lexicon) })
+            SwipeSignposts.event("NGramModelLoad", milliseconds: (ProcessInfo.processInfo.systemUptime - start) * 1000)
         }
         if decoder.ngramModel == nil, let model = Self.sharedNGramModel ?? nil {
             decoder.ngramModel = model
@@ -117,6 +120,7 @@ extension KeyboardViewController {
             futoDecoder = FUTOSwipeDecoder(encoderPath: encoder, lexicon: lexicon, contextModel: contextModel)
         }
         let loadMs = (ProcessInfo.processInfo.systemUptime - start) * 1000
+        SwipeSignposts.event("FUTOModelsLoad", milliseconds: loadMs)
         let after = MemoryFootprint.megabytes()
         if let futoDecoder {
             keyboardView.swipeDecoder = futoDecoder

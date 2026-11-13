@@ -149,8 +149,12 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
     }
 
     public func decode(_ path: SwipePath, keys: [SwipeKey], context: [String]) -> [String] {
+        let signpost = SwipeSignposts.begin()
         var timing = Timing(preprocess: 0, inference: 0, search: 0, context: 0)
-        guard let emissions = encode(path, keys: keys, timing: &timing) else { return [] }
+        guard let emissions = encode(path, keys: keys, timing: &timing) else {
+            SwipeSignposts.end(signpost, timing: timing, encoder: "failed", context: "none")
+            return []
+        }
         let sampleEmissions = recordsSamples ? emissions.lettersAndBlank : []
 
         // The context model only helps with context: given none it predicts mid-sentence
@@ -214,6 +218,10 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
         }
         timing.context = (ProcessInfo.processInfo.systemUptime - contextStart) * 1000
         lastTiming = timing
+        SwipeSignposts.end(
+            signpost, timing: timing, encoder: coreMLEncoder == nil ? "futo" : "cursive",
+            context: ngram != nil ? "ngram" : (useContext ? "futo" : "none")
+        )
         lastSample = recordsSamples
             ? sample(sampleCandidates, usedContext: useContext, emissions: emissions, letters: sampleEmissions) : nil
 
