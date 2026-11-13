@@ -1,0 +1,64 @@
+import XCTest
+
+/// Opens the real keyboard many times in a row, typing and swiping a little each time, so the
+/// keyboard process's memory can be watched across sessions from outside (iOS keeps the
+/// process alive across apps and makes a new controller each time; on the device it grew
+/// until the 77 MB limit killed it, 2026-11-12). Measure with, while this runs:
+/// `while :; do footprint -p "$(pgrep -n CursiveKeyboard)" | grep -m1 Footprint; sleep 2; done`
+///
+/// Requirements as in `KeyboardBehaviorUITests` (iPhone 14 Pro Max simulator, Cursive
+/// selected, software keyboard showing).
+@MainActor
+final class KeyboardMemoryUITests: XCTestCase {
+    private enum KeyPoint {
+        static let letterE = CGPoint(x: 107, y: 655)
+        static let letterX = CGPoint(x: 129, y: 771)
+        static let letterH = CGPoint(x: 258, y: 713)
+        static let letterO = CGPoint(x: 366, y: 655)
+        static let space = CGPoint(x: 189, y: 828)
+    }
+
+    func testManySessions() {
+        let sessions = Int(ProcessInfo.processInfo.environment["CURSIVE_SESSIONS"] ?? "") ?? 30
+        for index in 1 ... sessions {
+            let app = XCUIApplication()
+            app.launchArguments = ["-CursiveUITest", "YES", "-CursiveUITestText", ""]
+            app.launch()
+            XCTAssertTrue(app.descendants(matching: .any)["tryItField"].firstMatch.waitForExistence(timeout: 5))
+            Thread.sleep(forTimeInterval: 1.0)
+            // A fresh simulator's system keyboard shows a one-time "slide to type" sheet.
+            let onboarding = app.buttons["Continue"]
+            if onboarding.exists {
+                onboarding.tap()
+                Thread.sleep(forTimeInterval: 1.0)
+            }
+            for point in [KeyPoint.letterH, KeyPoint.letterE, KeyPoint.letterX, KeyPoint.space] {
+                screen(point).tap()
+            }
+            // A swipe: h → e → o.
+            screen(KeyPoint.letterH).press(
+                forDuration: 0.05, thenDragTo: screen(KeyPoint.letterE),
+                withVelocity: 600, thenHoldForDuration: 0
+            )
+            screen(KeyPoint.letterE).press(
+                forDuration: 0.01, thenDragTo: screen(KeyPoint.letterO),
+                withVelocity: 600, thenHoldForDuration: 0
+            )
+            screen(KeyPoint.space).tap()
+            Thread.sleep(forTimeInterval: 0.5)
+            print("Session \(index) done at \(Date().timeIntervalSince1970)")
+            app.terminate()
+            Thread.sleep(forTimeInterval: 0.5)
+        }
+        // Optionally keep the keyboard process alive for inspection (`heap`, `footprint`).
+        if let hold = Double(ProcessInfo.processInfo.environment["CURSIVE_HOLD"] ?? "") {
+            print("Holding for \(hold) s")
+            Thread.sleep(forTimeInterval: hold)
+        }
+    }
+
+    private func screen(_ point: CGPoint) -> XCUICoordinate {
+        XCUIApplication().coordinate(withNormalizedOffset: .zero)
+            .withOffset(CGVector(dx: point.x, dy: point.y))
+    }
+}

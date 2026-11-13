@@ -115,6 +115,15 @@ final class KeyboardViewController: UIInputViewController {
         inputView = KeyboardInputView(frame: .zero, inputViewStyle: .keyboard)
     }
 
+    /// UIKit never frees a `UIInputView` (even a bare one, outside any controller), so each
+    /// keyboard session's root view outlives its controller, and with it everything inside:
+    /// iOS makes a new controller at every app switch while the process lives on, so memory
+    /// grew ~1.2 MB a switch until the 77 MB limit killed the keyboard (device, 2026-11-12).
+    /// Empty the root as the controller goes, so what's left behind is a bare shell.
+    isolated deinit {
+        inputView?.subviews.forEach { $0.removeFromSuperview() }
+    }
+
     override func viewDidLoad() {
         super.viewDidLoad()
         guard let inputView else { return }
