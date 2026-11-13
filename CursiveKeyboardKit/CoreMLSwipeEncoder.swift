@@ -15,7 +15,12 @@ public final nonisolated class CoreMLSwipeEncoder: @unchecked Sendable {
     private let mask: MLMultiArray
 
     /// Loads a compiled model (`.mlmodelc`). Nil if it's missing or won't load.
-    public init?(compiledModelURL url: URL, computeUnits: MLComputeUnits = .all) {
+    /// CPU only by default. Measured on the iPhone 14 Pro Max (2026-11-13,
+    /// `CoreMLComputeUnitTimingTests`): predictions 0.24 ms p50 on the CPU against 0.43 ms with the
+    /// Neural Engine (its per-call overhead outweighs the speed-up for a model this small; Core ML's
+    /// own plan already kept 85 % on the CPU), and a cold load (compile) of 123 ms against
+    /// 520–984 ms with the Neural Engine.
+    public init?(compiledModelURL url: URL, computeUnits: MLComputeUnits = .cpuOnly) {
         let configuration = MLModelConfiguration()
         configuration.computeUnits = computeUnits
         guard let model = try? MLModel(contentsOf: url, configuration: configuration),

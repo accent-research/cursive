@@ -86,3 +86,65 @@ struct CoreMLComputePlanTests {
         }
     }
 }
+
+/// Load and prediction times of our encoder per compute-unit setting, each from a fresh copy of
+/// the model (a new path, so Core ML can't reuse a compiled cache). Meaningful on the device.
+struct CoreMLComputeUnitTimingTests {
+    @Test(.enabled(if: CoreMLSwipeEncoderTests.modelURL != nil))
+    func timeEachComputeUnitSetting() throws {
+        let source = try #require(CoreMLSwipeEncoderTests.modelURL)
+        let settings: [(String, MLComputeUnits)] = [
+            ("cpuOnly", .cpuOnly), ("cpuAndNeuralEngine", .cpuAndNeuralEngine), ("all", .all), ("cpuAndGPU", .cpuAndGPU),
+        ]
+        var features = [Float](repeating: 0, count: 128)
+        for index in 0 ..< 64 {
+            features[index] = Float(index) / 64
+            features[64 + index] = 0.3 + 0.2 * sin(Float(index) / 8)
+        }
+        var centres = [Float](repeating: 0, count: 128)
+        for key in 0 ..< 26 {
+            centres[2 * key] = Float(key % 10) / 10 + 0.05
+            centres[2 * key + 1] = Float(key / 10) / 3 + 0.17
+        }
+        let used = (0 ..< 64).map { $0 < 26 }
+        for (name, units) in settings {
+            for run in ["fresh path", "same path again"] {
+                let copy = FileManager.default.temporaryDirectory.appending(path: "enc-\(name).mlmodelc")
+                if run == "fresh path" {
+                    try? FileManager.default.removeItem(at: copy)
+                    try FileManager.default.copyItem(at: source, to: copy)
+                }
+                let start = ProcessInfo.processInfo.systemUptime
+                // The initialiser loads and runs one warm-up prediction.
+                let encoder = try #require(CoreMLSwipeEncoder(compiledModelURL: copy, computeUnits: units))
+                let loadMs = (ProcessInfo.processInfo.systemUptime - start) * 1000
+                var times: [Double] = []
+                for _ in 0 ..< 300 {
+                    let t = ProcessInfo.processInfo.systemUptime
+                    _ = encoder.run(features: features, centres: centres, used: used)
+                    times.append((ProcessInfo.processInfo.systemUptime - t) * 1000)
+                }
+                times.sort()
+                print(String(
+                    format: "COREML-UNITS %@ (%@): load+warm-up %.1f ms, predict p50 %.3f ms, p95 %.3f ms",
+                    name, run, loadMs, times[150], times[285]
+                ))
+            }
+        }
+    }
+
+    /// The one operation the Neural Engine can't run.
+    @Test(.enabled(if: CoreMLSwipeEncoderTests.modelURL != nil))
+    func listOperationsTheNeuralEngineCantRun() async throws {
+        let url = try #require(CoreMLSwipeEncoderTests.modelURL)
+        let plan = try await MLComputePlan.load(contentsOf: url, configuration: MLModelConfiguration())
+        guard case let .program(program) = plan.modelStructure, let main = program.functions["main"] else { return }
+        for operation in main.block.operations {
+            guard let usage = plan.deviceUsage(for: operation) else { continue }
+            let onNE = usage.supported.contains { if case .neuralEngine = $0 { true } else { false } }
+            if !onNE {
+                print("COREML-NOT-NE \(operation.operatorName) outputs \(operation.outputs.map(\.name))")
+            }
+        }
+    }
+}
