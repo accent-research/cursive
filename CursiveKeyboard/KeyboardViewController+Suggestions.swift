@@ -183,6 +183,8 @@ extension KeyboardViewController {
         }
         // At the end of the text, or in front of the next word: a space follows.
         if rest.isEmpty || typingBeforeNextWord {
+            // "i" tapped in the bar: capitalise it as the space does.
+            _ = capitalizePronoun(before: " ")
             learnFinishedWord()
             proxy.insertText(" ")
             noteAutomaticSpace()
