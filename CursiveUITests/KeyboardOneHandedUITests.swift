@@ -58,8 +58,10 @@ final class KeyboardOneHandedUITests: XCTestCase {
     private var app = XCUIApplication()
     private let width: CGFloat = 0.65
 
+    /// The narrowest setting, but never narrower than keeps keys 24 pt wide (10 keys and 9
+    /// gaps on QWERTY: `KeyboardView.minimumKeyAreaWidth`).
     private var narrowWidth: CGFloat {
-        (Geometry.screenWidth * width).rounded()
+        max((Geometry.screenWidth * width).rounded(), 10 * 24 + 9 * 6 + 6)
     }
 
     /// The strip's two buttons: move across above, full width below (`layoutOneHandedButtons`).

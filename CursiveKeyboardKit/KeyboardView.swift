@@ -125,6 +125,14 @@ public final class KeyboardView: UIView {
     lazy var oneHandedButtons = makeOneHandedButtons()
 
     /// Where the keys go: the full width, or the one-handed part of it.
+    /// The narrowest the keys can be laid out with every key at least `minimumKeyWidth`.
+    var minimumKeyAreaWidth: CGFloat {
+        let fixedRows = keyViews.filter { !$0.contains(where: \.spec.isFlexible) }
+        let units = fixedRows.map { $0.reduce(0) { $0 + $1.spec.width } }.max() ?? 10
+        let count = CGFloat(fixedRows.map(\.count).max() ?? 10)
+        return units * Self.minimumKeyWidth + (count - 1) * 6 + 2 * 3
+    }
+
     var keyArea: CGRect {
         guard let side = effectiveOneHandedSide else {
             if letterLayout.isGrid, currentLayer == .letters, bounds.width > Self.landscapeGridMaxWidth,
@@ -135,7 +143,9 @@ public final class KeyboardView: UIView {
             }
             return bounds
         }
-        let width = (bounds.width * settings.oneHandedWidth).rounded()
+        // The one-handed width, but never so narrow the keys get smaller than the minimum (on a
+        // small phone, or with Dvorak's eleven-key row, it's wider than the setting).
+        let width = min(bounds.width, max((bounds.width * settings.oneHandedWidth).rounded(), minimumKeyAreaWidth))
         return CGRect(x: side == .left ? 0 : bounds.width - width, y: 0, width: width, height: bounds.height)
     }
 
@@ -160,8 +170,17 @@ public final class KeyboardView: UIView {
         // The grid layouts have five letter rows: taller, so keys stay a usable size (user,
         // 2026-11-13: not too tall, the grid is meant for one hand).
         let base: CGFloat = layout.isGrid ? (isLandscape ? 230 : 320) : (isLandscape ? 200 : 270)
-        return topBarHeight + ((base - topBarHeight) * CGFloat(scale)).rounded()
+        // Never so short that a row of keys gets thinner than `minimumKeyHeight` (the grid's six
+        // rows in landscape at the smallest height did, 2026-11-13).
+        let rows: CGFloat = layout.isGrid ? 6 : 4
+        let keys = max(((base - topBarHeight) * CGFloat(scale)).rounded(), rows * (minimumKeyHeight + 8))
+        return topBarHeight + keys
     }
+
+    /// The smallest keys the layout makes: a floor against squeezed layouts (small phones,
+    /// narrow one-handed keyboards, short keyboards), not a comfort target.
+    public static let minimumKeyWidth: CGFloat = 24
+    public static let minimumKeyHeight: CGFloat = 24
 
     /// The grid layouts in landscape keep their keys to a block in the middle rather than
     /// stretching eight columns across the whole screen.
