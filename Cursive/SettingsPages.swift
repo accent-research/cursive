@@ -184,8 +184,8 @@ struct KeysSettingsView: View {
             } footer: {
                 Text(
                     "Left moves the keyboard's settings button, its panel's buttons and return to the "
-                        + "left. One-handed narrows the keys toward this hand: turn it on and off with the "
-                        + "keyboard button next to the sliders button above the keys. Beside the narrowed keys, one "
+                        + "left. One-handed narrows the keys toward this hand: turn it on and off in the "
+                        + "keyboard's settings (the sliders button above the keys), next to its hide button. Beside the narrowed keys, one "
                         + "button moves them across and the other widens them again. Portrait only."
                 )
             }

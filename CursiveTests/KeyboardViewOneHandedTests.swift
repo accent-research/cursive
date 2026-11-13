@@ -70,7 +70,7 @@ struct KeyboardViewOneHandedTests {
     }
 }
 
-/// The top bar's one-handed button (user, 2026-11-13).
+/// The panel's one-handed button (user, 2026-11-13).
 @MainActor
 struct OneHandedButtonTests {
     @Test func buttonTogglesTowardTheHand() throws {
@@ -80,10 +80,10 @@ struct OneHandedButtonTests {
         let controller = harness.controller
         controller.setOneHanded(false)
         defer { controller.setOneHanded(false) }
-        controller.oneHandedButton.sendActions(for: .touchUpInside)
+        controller.panel.oneHandedButton.sendActions(for: .touchUpInside)
         #expect(controller.keyboardView.oneHandedSide == .left)
         #expect(controller.keyboardView.isMirrored)
-        controller.oneHandedButton.sendActions(for: .touchUpInside)
+        controller.panel.oneHandedButton.sendActions(for: .touchUpInside)
         #expect(controller.keyboardView.oneHandedSide == nil)
     }
 }

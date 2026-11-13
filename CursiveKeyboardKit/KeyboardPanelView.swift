@@ -74,6 +74,10 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     private let table = UITableView(frame: .zero, style: .insetGrouped)
     private let doneButton = UIButton(type: .system)
     private let hideKeyboardButton = UIButton(type: .system)
+    /// Next to the hide button: switches the one-handed keyboard (user, 2026-11-13, moved here
+    /// from the top bar to leave the suggestions their room). The keyboard sets its icon and
+    /// action.
+    public let oneHandedButton = UIButton(type: .system)
     /// The chevron and the page title together: the whole area goes back a level (user,
     /// 2026-11-13: less reaching than the chevron alone).
     private let backControl = UIControl()
@@ -154,13 +158,15 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         table.sectionFooterHeight = UITableView.automaticDimension
         table.estimatedSectionFooterHeight = 44
 
-        for view in [backControl, doneButton, hideKeyboardButton, table] as [UIView] {
+        oneHandedButton.accessibilityIdentifier = "oneHandedButton"
+        for view in [backControl, doneButton, hideKeyboardButton, oneHandedButton, table] as [UIView] {
             view.translatesAutoresizingMaskIntoConstraints = false
             addSubview(view)
         }
         rightHandedHeader = [
             backControl.leadingAnchor.constraint(equalTo: leadingAnchor),
-            backControl.trailingAnchor.constraint(lessThanOrEqualTo: hideKeyboardButton.leadingAnchor, constant: -8),
+            backControl.trailingAnchor.constraint(lessThanOrEqualTo: oneHandedButton.leadingAnchor, constant: -8),
+            oneHandedButton.trailingAnchor.constraint(equalTo: hideKeyboardButton.leadingAnchor, constant: -4),
             header.leadingAnchor.constraint(equalTo: backControl.leadingAnchor, constant: 16),
             header.trailingAnchor.constraint(equalTo: backControl.trailingAnchor, constant: -8),
             doneButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
@@ -169,7 +175,8 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         leftHandedHeader = [
             doneButton.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
             hideKeyboardButton.leadingAnchor.constraint(equalTo: doneButton.trailingAnchor, constant: 8),
-            backControl.leadingAnchor.constraint(greaterThanOrEqualTo: hideKeyboardButton.trailingAnchor, constant: 8),
+            oneHandedButton.leadingAnchor.constraint(equalTo: hideKeyboardButton.trailingAnchor, constant: 4),
+            backControl.leadingAnchor.constraint(greaterThanOrEqualTo: oneHandedButton.trailingAnchor, constant: 8),
             backControl.trailingAnchor.constraint(equalTo: trailingAnchor),
             header.leadingAnchor.constraint(equalTo: backControl.leadingAnchor, constant: 8),
             header.trailingAnchor.constraint(equalTo: backControl.trailingAnchor, constant: -16),
@@ -183,6 +190,9 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
             hideKeyboardButton.centerYAnchor.constraint(equalTo: backControl.centerYAnchor),
             hideKeyboardButton.widthAnchor.constraint(equalToConstant: 44),
             hideKeyboardButton.heightAnchor.constraint(equalToConstant: 44),
+            oneHandedButton.centerYAnchor.constraint(equalTo: backControl.centerYAnchor),
+            oneHandedButton.widthAnchor.constraint(equalToConstant: 44),
+            oneHandedButton.heightAnchor.constraint(equalToConstant: 44),
             table.topAnchor.constraint(equalTo: backControl.bottomAnchor),
             table.leadingAnchor.constraint(equalTo: leadingAnchor),
             table.trailingAnchor.constraint(equalTo: trailingAnchor),

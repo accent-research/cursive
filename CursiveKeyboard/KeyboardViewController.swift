@@ -50,10 +50,6 @@ final class KeyboardViewController: UIInputViewController {
 
     static var sharedPersonalDictionaryStamp: Date??
     let settingsButton = UIButton(type: .system)
-    /// Next to the settings button: switches the one-handed keyboard (user, 2026-11-13).
-    let oneHandedButton = UIButton(type: .system)
-    /// Collapses the one-handed button in landscape, where one-handed doesn't apply.
-    private var oneHandedButtonWidth: NSLayoutConstraint?
     /// "Adapt to my swiping" (see `KeyboardViewController+SwipeLearning.swift`).
     var swipeSamples = SwipeSampleStore()
     /// The swipe just inserted, and the one before it once finished, until confirmed.
@@ -253,8 +249,8 @@ final class KeyboardViewController: UIInputViewController {
         if heightConstraint?.constant != height {
             heightConstraint?.constant = height
         }
-        oneHandedButton.isHidden = isLandscape
-        oneHandedButtonWidth?.constant = isLandscape ? 0 : 40
+        // One-handed doesn't apply in landscape.
+        panel.oneHandedButton.isHidden = isLandscape
         super.viewWillLayoutSubviews()
     }
 
@@ -311,35 +307,25 @@ final class KeyboardViewController: UIInputViewController {
     // MARK: - Hand and one-handed keyboard
 
     private func setUpHandedness() {
-        oneHandedButton.translatesAutoresizingMaskIntoConstraints = false
-        oneHandedButton.accessibilityIdentifier = "oneHandedButton"
-        oneHandedButton.addAction(UIAction { [weak self] _ in
+        // In the panel next to its hide button; tapping it closes the panel so the change shows.
+        panel.oneHandedButton.addAction(UIAction { [weak self] _ in
             guard let self else { return }
             setOneHanded(keyboardView.oneHandedSide == nil)
+            panel.isHidden = true
         }, for: .touchUpInside)
-        topBar.addSubview(oneHandedButton)
-        let width = oneHandedButton.widthAnchor.constraint(equalToConstant: 40)
-        oneHandedButtonWidth = width
-        NSLayoutConstraint.activate([
-            width,
-            oneHandedButton.heightAnchor.constraint(equalToConstant: 40),
-            oneHandedButton.centerYAnchor.constraint(equalTo: topBar.centerYAnchor),
-        ])
-        // Right hand: [suggestions][one-handed][settings]; left hand the mirror image.
+        // Right hand: [suggestions][settings]; left hand the mirror image.
         rightHandedTopBar = [
             settingsButton.trailingAnchor.constraint(equalTo: topBar.trailingAnchor, constant: -6),
-            oneHandedButton.trailingAnchor.constraint(equalTo: settingsButton.leadingAnchor),
             suggestionBar.leadingAnchor.constraint(equalTo: topBar.leadingAnchor),
-            suggestionBar.trailingAnchor.constraint(equalTo: oneHandedButton.leadingAnchor),
+            suggestionBar.trailingAnchor.constraint(equalTo: settingsButton.leadingAnchor),
             spikeLabel.leadingAnchor.constraint(equalTo: topBar.leadingAnchor, constant: 8),
-            spikeLabel.trailingAnchor.constraint(equalTo: oneHandedButton.leadingAnchor, constant: -4),
+            spikeLabel.trailingAnchor.constraint(equalTo: settingsButton.leadingAnchor, constant: -4),
         ]
         leftHandedTopBar = [
             settingsButton.leadingAnchor.constraint(equalTo: topBar.leadingAnchor, constant: 6),
-            oneHandedButton.leadingAnchor.constraint(equalTo: settingsButton.trailingAnchor),
-            suggestionBar.leadingAnchor.constraint(equalTo: oneHandedButton.trailingAnchor),
+            suggestionBar.leadingAnchor.constraint(equalTo: settingsButton.trailingAnchor),
             suggestionBar.trailingAnchor.constraint(equalTo: topBar.trailingAnchor),
-            spikeLabel.leadingAnchor.constraint(equalTo: oneHandedButton.trailingAnchor, constant: 4),
+            spikeLabel.leadingAnchor.constraint(equalTo: settingsButton.trailingAnchor, constant: 4),
             spikeLabel.trailingAnchor.constraint(equalTo: topBar.trailingAnchor, constant: -8),
         ]
         NSLayoutConstraint.activate(rightHandedTopBar)
@@ -355,14 +341,14 @@ final class KeyboardViewController: UIInputViewController {
     /// one-handed is on.
     func updateOneHandedButton() {
         let side = keyboardView.oneHandedSide ?? keyboardView.settings.hand
-        let config = UIImage.SymbolConfiguration(pointSize: 16, weight: .regular)
-        oneHandedButton.setImage(
+        let config = UIImage.SymbolConfiguration(pointSize: 18, weight: .regular)
+        panel.oneHandedButton.setImage(
             UIImage(systemName: "keyboard.onehanded.\(side.rawValue)", withConfiguration: config), for: .normal
         )
         let isOn = keyboardView.oneHandedSide != nil
-        oneHandedButton.tintColor = isOn ? theme.swipeTrail : theme.barText
-        oneHandedButton.accessibilityLabel = "One-handed keyboard"
-        oneHandedButton.accessibilityValue = isOn ? "On" : "Off"
+        panel.oneHandedButton.tintColor = isOn ? theme.swipeTrail : theme.keyText
+        panel.oneHandedButton.accessibilityLabel = "One-handed keyboard"
+        panel.oneHandedButton.accessibilityValue = isOn ? "On" : "Off"
     }
 
     /// The app's hand: the settings button, the panel's buttons and return move to its side.
