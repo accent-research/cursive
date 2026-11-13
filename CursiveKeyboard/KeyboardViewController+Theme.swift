@@ -18,6 +18,7 @@ extension KeyboardViewController {
         panel.theme = theme
         spikeLabel.textColor = theme.barText
         updateSettingsButton()
+        updateOneHandedButton()
         // System parts (scroll bars, swipe-action text, switches) match the theme, not the
         // iPhone. Set on the subviews: the controller's own traits must keep reporting the
         // iPhone's appearance for `updateTheme`.

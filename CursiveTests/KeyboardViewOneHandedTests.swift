@@ -69,3 +69,21 @@ struct KeyboardViewOneHandedTests {
         #expect(q.frame.minX >= 1 - KeyboardSettings.defaults.oneHandedWidth - 0.01)
     }
 }
+
+/// The top bar's one-handed button (user, 2026-11-13).
+@MainActor
+struct OneHandedButtonTests {
+    @Test func buttonTogglesTowardTheHand() throws {
+        var settings = KeyboardHarness.adaptingSettings
+        settings.hand = .left
+        let harness = try KeyboardHarness(settings: settings)
+        let controller = harness.controller
+        controller.setOneHanded(false)
+        defer { controller.setOneHanded(false) }
+        controller.oneHandedButton.sendActions(for: .touchUpInside)
+        #expect(controller.keyboardView.oneHandedSide == .left)
+        #expect(controller.keyboardView.isMirrored)
+        controller.oneHandedButton.sendActions(for: .touchUpInside)
+        #expect(controller.keyboardView.oneHandedSide == nil)
+    }
+}

@@ -34,14 +34,14 @@ struct KeyboardPanelViewTests {
 
     @Test func learnedWordsPageShowsSwipeableWordsUnderTheOtherLists() {
         let (panel, table) = makePanel(state)
-        panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 2)) // Learned words
+        panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 1)) // Learned words
         #expect(texts(panel, table, section: 0) == ["Not swipeable yet"]) // empty lists left out
         #expect(texts(panel, table, section: 3) == ["cursive", "swipe"])
     }
 
     @Test func otherListsOpenTheirOwnPageAndBackReturns() {
         let (panel, table) = makePanel(state)
-        panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 2))
+        panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 1))
         panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 0)) // Not swipeable yet
         #expect(panel.numberOfSections(in: table) == 1)
         #expect(texts(panel, table, section: 0) == ["blorp"])
@@ -49,6 +49,6 @@ struct KeyboardPanelViewTests {
         back(panel)
         #expect(texts(panel, table, section: 3) == ["cursive", "swipe"])
         back(panel)
-        #expect(texts(panel, table, section: 2) == ["Learned words"])
+        #expect(texts(panel, table, section: 1) == ["Learned words"])
     }
 }

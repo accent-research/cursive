@@ -10,7 +10,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     public var onAction: ((Action) -> Void)?
 
     private enum Section {
-        case oneHanded, learning, wordsLink, swipeLearning // main page
+        case learning, wordsLink, swipeLearning // main page
         case wordLists, typeAdded, deleteAll // learned-words page
         case words, notYetSwipeable, demoted // one list per page
     }
@@ -46,7 +46,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     private var page = Page.main
     private var sections: [Section] {
         switch page {
-        case .main: [.oneHanded, .learning, .wordsLink, .swipeLearning]
+        case .main: [.learning, .wordsLink, .swipeLearning]
         // The swipeable words are this page's own list (user, 2026-11-13), last: long lists
         // go at the bottom of a page, with every row and button above them.
         case .words: [.wordLists, .typeAdded, .deleteAll, .words]
@@ -226,7 +226,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
 
     public func tableView(_: UITableView, numberOfRowsInSection section: Int) -> Int {
         switch self.section(section) {
-        case .oneHanded, .learning, .wordsLink: 1
+        case .learning, .wordsLink: 1
         case .words: max(state.learnedWords.count, 1)
         case .wordLists: wordListPages.count
         case .notYetSwipeable: max(state.notYetSwipeable.count, 1)
@@ -293,15 +293,12 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case .learning: "Privacy"
         case .swipeLearning: "Swipe tuning"
         case .words: "Swipeable (\(state.learnedWords.count))"
-        case .oneHanded, .wordsLink, .wordLists, .notYetSwipeable, .demoted, .deleteAll, .typeAdded, nil: nil
+        case .wordsLink, .wordLists, .notYetSwipeable, .demoted, .deleteAll, .typeAdded, nil: nil
         }
     }
 
     public func tableView(_: UITableView, titleForFooterInSection section: Int) -> String? {
         switch self.section(section) {
-        case .oneHanded:
-            "Narrows the keys toward your \(state.hand == .left ? "left" : "right") hand (set the hand and width in the "
-                + "Cursive app → Keys). The buttons beside the keys move them across or widen them again."
         case .learning where state.privateModeIsAutomatic:
             "On by itself in this field (passwords, email, numbers and the like): nothing is learned or "
                 + "logged and learned words aren't used. Your personal dictionary still works."
@@ -416,11 +413,6 @@ private extension KeyboardPanelView {
 
     func fill(_ cell: UITableViewCell, at indexPath: IndexPath) {
         switch section(indexPath.section) {
-        case .oneHanded:
-            configureSwitch(cell, title: "One-handed keyboard", isOn: state.oneHanded, enabled: true) { [weak self] isOn in
-                self?.onAction?(.setOneHanded(isOn))
-            }
-            .accessibilityIdentifier = "oneHandedSwitch"
         case .learning:
             configureSwitch(
                 cell, title: "Private mode", isOn: state.privateMode,

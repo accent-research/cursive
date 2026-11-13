@@ -21,10 +21,6 @@ public extension KeyboardPanelView {
         public var addedNotInPersonalDictionary: [String] = []
         /// Words ranked lower: asked for, or turned down lately.
         public var demotedWords: [String] = []
-        /// The keyboard is narrowed toward `hand`.
-        public var oneHanded = false
-        /// The hand set in the app.
-        public var hand = Hand.right
 
         public var hasLearnedData: Bool {
             !learnedWords.isEmpty || !notYetSwipeable.isEmpty || !demotedWords.isEmpty
@@ -35,11 +31,8 @@ public extension KeyboardPanelView {
             learnedWords: [LearnedWord],
             notYetSwipeable: [LearnedWord] = [], swipeSampleCount: Int,
             swipeTuningSummary: String = "",
-            addedNotInPersonalDictionary: [String] = [], demotedWords: [String] = [],
-            oneHanded: Bool = false, hand: Hand = .right
+            addedNotInPersonalDictionary: [String] = [], demotedWords: [String] = []
         ) {
-            self.oneHanded = oneHanded
-            self.hand = hand
             self.demotedWords = demotedWords
             self.addedNotInPersonalDictionary = addedNotInPersonalDictionary
             self.privateModeIsAutomatic = privateModeIsAutomatic
@@ -80,7 +73,5 @@ public extension KeyboardPanelView {
         case restore(String)
         /// Make a word that isn't swipeable yet swipeable now (like the bar's Add button).
         case addNow(String)
-        /// Narrow the keyboard toward the hand, or back to full width.
-        case setOneHanded(Bool)
     }
 }
