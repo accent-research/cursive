@@ -90,6 +90,15 @@ public final class KeyboardView: UIView {
         }
     }
 
+    /// The letters' layout (see `LetterLayout`).
+    public var letterLayout = LetterLayout.qwerty {
+        didSet {
+            if letterLayout != oldValue {
+                rebuild()
+            }
+        }
+    }
+
     /// Left hand: the bottom row is mirrored (see `KeyboardLayout.rows`).
     public var isMirrored = false {
         didSet {
@@ -136,8 +145,9 @@ public final class KeyboardView: UIView {
 
     /// The whole keyboard's height, top bar included. Landscape is shorter, like the
     /// system keyboard.
-    public static func preferredHeight(isLandscape: Bool) -> CGFloat {
-        isLandscape ? 200 : 270
+    public static func preferredHeight(isLandscape: Bool, layout: LetterLayout = .qwerty) -> CGFloat {
+        // The grid layouts have five letter rows: taller, so keys stay a comfortable size.
+        layout.isGrid ? (isLandscape ? 260 : 350) : (isLandscape ? 200 : 270)
     }
 
     public init(theme: KeyboardTheme) {
@@ -168,7 +178,9 @@ public final class KeyboardView: UIView {
 
     private func rebuild() {
         keyViews.flatMap(\.self).forEach { $0.removeFromSuperview() }
-        keyViews = KeyboardLayout.rows(for: currentLayer, showGlobe: showGlobe, mirrored: isMirrored).map { row in
+        keyViews = KeyboardLayout.rows(
+            for: currentLayer, showGlobe: showGlobe, mirrored: isMirrored, letters: letterLayout
+        ).map { row in
             row.map { spec in
                 let view = KeyCapView(spec: spec, theme: theme)
                 addSubview(view)

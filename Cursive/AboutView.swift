@@ -53,6 +53,17 @@ struct AboutView: View {
                 ForEach(Acknowledgement.dictionary) { AcknowledgementRow(item: $0) }
             }
 
+            Section("Keyboard layouts") {
+                ForEach(Acknowledgement.layouts, id: \.name) { layout in
+                    VStack(alignment: .leading, spacing: 2) {
+                        Text(layout.name)
+                        Text(layout.credit)
+                            .font(.footnote)
+                            .foregroundStyle(.secondary)
+                    }
+                }
+            }
+
             Section("Theme colors") {
                 ForEach(Acknowledgement.themes) { AcknowledgementRow(item: $0) }
             }

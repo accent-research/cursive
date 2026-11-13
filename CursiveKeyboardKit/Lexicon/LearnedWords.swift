@@ -228,34 +228,11 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         return false
     }
 
-    /// Each letter's neighbouring keys on QWERTY (letters as 0–25). Rows are offset by about
-    /// half a key, so a key touches keys i and i+1 in the row above, i-1 and i below.
-    static let neighbours: [[UInt8]] = {
-        let rows = ["qwertyuiop", "asdfghjkl", "zxcvbnm"].map { $0.unicodeScalars.map { UInt8($0.value - 97) } }
-        var result = [[UInt8]](repeating: [], count: 26)
-        for (rowIndex, row) in rows.enumerated() {
-            for (index, letter) in row.enumerated() {
-                var near: [UInt8] = []
-                func add(_ row: [UInt8], _ position: Int) {
-                    if row.indices.contains(position) {
-                        near.append(row[position])
-                    }
-                }
-                add(row, index - 1)
-                add(row, index + 1)
-                if rowIndex > 0 {
-                    add(rows[rowIndex - 1], index)
-                    add(rows[rowIndex - 1], index + 1)
-                }
-                if rowIndex < rows.count - 1 {
-                    add(rows[rowIndex + 1], index - 1)
-                    add(rows[rowIndex + 1], index)
-                }
-                result[Int(letter)] = near
-            }
-        }
-        return result
-    }()
+    /// Each letter's neighbouring keys on the layout in use (letters as 0–25; see
+    /// `TypingLayout`).
+    static var neighbours: [[UInt8]] {
+        TypingLayout.neighbours
+    }
 
     /// Records a use. With a `lexicon`, a new word that looks like a typo of a common word
     /// goes on trial instead (see `nearMissUses`).

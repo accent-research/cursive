@@ -144,7 +144,9 @@ enum KeyboardLayout {
 
     /// `mirrored` (left hand) reverses the bottom row, putting return under the left thumb;
     /// the letter rows stay as they are.
-    static func rows(for layer: KeyboardLayer, showGlobe: Bool, mirrored: Bool = false) -> [[KeySpec]] {
+    static func rows(
+        for layer: KeyboardLayer, showGlobe: Bool, mirrored: Bool = false, letters: LetterLayout = .qwerty
+    ) -> [[KeySpec]] {
         var bottom: [KeySpec] = []
         switch layer {
         case .letters:
@@ -162,11 +164,26 @@ enum KeyboardLayout {
         }
 
         switch layer {
-        case .letters:
+        case .letters where letters.isGrid:
+            // FUTO's grid, 8 key widths wide: the 4-key rows leave two widths each side, for
+            // shift and an apostrophe above, a comma and backspace below.
+            let rows = letters.rowStrings
             return [
-                KeySpec.chars("qwertyuiop"),
-                KeySpec.chars("asdfghjkl"),
-                [KeySpec(.shift, width: 1.4)] + KeySpec.chars("zxcvbnm") + [KeySpec(.backspace, width: 1.4)],
+                [KeySpec(.shift, width: 2)] + KeySpec.chars(rows[0]) + [KeySpec(.character("'"), width: 2)],
+                KeySpec.chars(rows[1]),
+                KeySpec.chars(rows[2]),
+                KeySpec.chars(rows[3]),
+                [KeySpec(.character(","), width: 2)] + KeySpec.chars(rows[4]) + [KeySpec(.backspace, width: 2)],
+                bottom,
+            ]
+        case .letters:
+            let rows = letters.rowStrings
+            // Dvorak's bottom row has nine letters: narrower shift and backspace.
+            let side: CGFloat = rows[2].count > 7 ? 1 : 1.4
+            return [
+                KeySpec.chars(rows[0]),
+                KeySpec.chars(rows[1]),
+                [KeySpec(.shift, width: side)] + KeySpec.chars(rows[2]) + [KeySpec(.backspace, width: side)],
                 bottom,
             ]
         case .numbers:

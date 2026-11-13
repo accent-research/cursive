@@ -105,6 +105,23 @@ struct KeysSettingsView: View {
     var body: some View {
         Form {
             Section {
+                Picker("Layout", selection: $settings.letterLayout) {
+                    ForEach(LetterLayout.allCases, id: \.self) { layout in
+                        Text(layout.title).tag(layout)
+                    }
+                }
+                .accessibilityIdentifier("layoutPicker")
+            } header: {
+                Text("Layout")
+            } footer: {
+                Text(
+                    "Swiping works with every layout. KASROZ and ClearFlow are FUTO's five-row grid, "
+                        + "designed for swiping, on a taller keyboard. Adapt to my swiping works with "
+                        + "QWERTY only for now. Credits are in About."
+                )
+            }
+
+            Section {
                 SettingSlider(
                     title: "Delay before repeat", value: $settings.keyRepeatDelay,
                     spec: KeyboardSettings.keyRepeatDelaySpec, step: 0.05, unit: .seconds

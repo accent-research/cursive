@@ -116,7 +116,9 @@ public nonisolated enum Autocorrection {
     }
 
     /// The letters on the row above the space bar, which a thumb aiming for it hits.
-    static let spaceBarNeighbours: Set<Character> = ["x", "c", "v", "b", "n", "m"]
+    static var spaceBarNeighbours: Set<Character> {
+        TypingLayout.current.spaceBarNeighbours
+    }
 
     /// A letter tapped instead of the space bar between two words (user, 2026-11-13):
     /// "hellonworld" → "hello world", "ofcthe" → "of the". The letter must be one above the

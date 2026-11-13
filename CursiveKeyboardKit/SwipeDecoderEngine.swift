@@ -241,7 +241,9 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
 
     func encode(_ path: SwipePath, keys: [SwipeKey], timing: inout Timing) -> Emissions? {
         let start = ProcessInfo.processInfo.systemUptime
-        let letters = keys.sorted { $0.label < $1.label }
+        // The letters only: the encoder knows nothing of punctuation keys (Dvorak's ' , .).
+        let letters = keys.filter { $0.label.count == 1 && ("a" ... "z").contains($0.label) }
+            .sorted { $0.label < $1.label }
         guard path.points.count > 1, !letters.isEmpty, letters.count <= Self.maxKeys,
               let frame = LetterFrame(keys: letters)
         else { return nil }
@@ -342,28 +344,36 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     }
 }
 
-/// Maps our key-area coordinates into the frame FUTO's encoder was trained on: the three
-/// letter rows span y 0…1 (row centres at 1/6, 1/2, 5/6) and Q…P centres sit at x 0.05…0.95.
+/// Maps our key-area coordinates into the frame FUTO's encoder was trained on, by matching the
+/// letter keys' centres. QWERTY-shaped layouts: the three letter rows span y 1/6…5/6 and the
+/// widest row's end keys sit at x 0.05…0.95 (FUTO's `qwerty.json`). The five-row grid
+/// (KASROZ, ClearFlow): columns at x 0.1875…0.8125 and rows at y 0.1…0.9, as in their
+/// `kasroz.json`. x and y are scaled separately, so a narrower or taller keyboard reads the same.
 nonisolated struct LetterFrame {
     let originX: Double
     let xScale: Double
     let originY: Double
     let yScale: Double
+    let target: (minX: Double, minY: Double)
 
     init?(keys: [SwipeKey]) {
-        func centre(_ label: String) -> CGPoint? {
-            keys.first { $0.label == label }?.center
-        }
-        guard let keyQ = centre("q"), let keyP = centre("p"), let keyZ = centre("z"),
-              keyP.x > keyQ.x, keyZ.y > keyQ.y
+        let centres = keys.filter { $0.label.count == 1 && ("a" ... "z").contains($0.label) }.map(\.center)
+        guard let minX = centres.map(\.x).min(), let maxX = centres.map(\.x).max(),
+              let minY = centres.map(\.y).min(), let maxY = centres.map(\.y).max(),
+              maxX > minX, maxY > minY
         else { return nil }
-        originX = keyQ.x
-        xScale = 0.9 / (keyP.x - keyQ.x)
-        originY = keyQ.y
-        yScale = (2.0 / 3.0) / (keyZ.y - keyQ.y)
+        let rows = Set(centres.map { ($0.y * 1000).rounded() }).count
+        let target = rows >= 5
+            ? (minX: 0.1875, maxX: 0.8125, minY: 0.1, maxY: 0.9)
+            : (minX: 0.05, maxX: 0.95, minY: 1.0 / 6.0, maxY: 5.0 / 6.0)
+        originX = Double(minX)
+        xScale = (target.maxX - target.minX) / Double(maxX - minX)
+        originY = Double(minY)
+        yScale = (target.maxY - target.minY) / Double(maxY - minY)
+        self.target = (target.minX, target.minY)
     }
 
     func map(x: Double, y: Double, time: Double) -> SwipePoint {
-        SwipePoint(x: 0.05 + (x - originX) * xScale, y: 1.0 / 6.0 + (y - originY) * yScale, time: time)
+        SwipePoint(x: target.minX + (x - originX) * xScale, y: target.minY + (y - originY) * yScale, time: time)
     }
 }

@@ -213,6 +213,7 @@ final class KeyboardViewController: UIInputViewController {
             if let testEnvironment {
                 keyboardView.settings = testEnvironment.settings
                 applyHand()
+                applyLetterLayout()
                 applyLearningSettings()
                 return
             }
@@ -221,6 +222,7 @@ final class KeyboardViewController: UIInputViewController {
         settingsStamp = KeyboardSettings.sharedFileModificationDate()
         keyboardView.settings = KeyboardSettings.loadShared()
         applyHand()
+        applyLetterLayout()
         themeLibrary = ThemeLibrary.loadShared()
         updateTheme()
         reloadPersonalDictionaryIfChanged()
@@ -275,7 +277,7 @@ final class KeyboardViewController: UIInputViewController {
         keyboardView.showGlobe = needsInputModeSwitchKey
         let isLandscape = traitCollection.verticalSizeClass == .compact
         let extra = isPanelSearching ? Self.searchRoom(isLandscape: isLandscape) : 0
-        let height = KeyboardView.preferredHeight(isLandscape: isLandscape) + extra
+        let height = KeyboardView.preferredHeight(isLandscape: isLandscape, layout: keyboardView.letterLayout) + extra
         topBarTop?.constant = extra
         if heightConstraint?.constant != height {
             heightConstraint?.constant = height
@@ -391,6 +393,15 @@ final class KeyboardViewController: UIInputViewController {
         NSLayoutConstraint.deactivate(isLeft ? rightHandedTopBar : leftHandedTopBar)
         NSLayoutConstraint.activate(isLeft ? leftHandedTopBar : rightHandedTopBar)
         updateOneHandedButton()
+    }
+
+    /// The app's letter layout: the keys, and the neighbours typo correction uses.
+    private func applyLetterLayout() {
+        let layout = keyboardView.settings.letterLayout
+        TypingLayout.set(layout)
+        guard keyboardView.letterLayout != layout else { return }
+        keyboardView.letterLayout = layout
+        view.setNeedsLayout()
     }
 
     /// The top bar's button: narrow the keys toward the app's hand, or back to full width.

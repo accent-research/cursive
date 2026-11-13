@@ -111,6 +111,8 @@ Accuracy should rise with size and then level off, while Neural Engine time stay
 
 ## KASROZ layout option (and ClearFlow)
 
+**Built 2026-11-13** with Dvorak, Colemak, Colemak-DH and Workman (`requirements.md` → Layout). Ideal swipes of 50 common words through the real model: QWERTY 50, Colemak-DH 49, ClearFlow 47, KASROZ 46, Workman 44, Colemak 42, Dvorak 38 (`LetterLayoutTests`); misses are mostly straight paths that run through other letters (real swipes curve) and doubled letters (good → god). Dvorak is FUTO's 4-row desktop geometry in the training data and our 3-row mobile form in the app, which may explain it scoring lowest.
+
 KASROZ is the main alternative layout (user, 2026-11-11): FUTO's layout, found by scoring about 800,000 candidate layouts with their encoder plus travel time, and the most accurate layout in their paper (97.7 % top-1 vs 92.9 % for QWERTY). ClearFlow uses the same key grid with a different letter assignment and comes almost for free once KASROZ works.
 
 - The encoder takes the layout as input, so a new letter layout needs no retraining. Key geometry: `kasroz.json` / `clearflow.json` from the dataset (5 rows, 4-6-6-6-4 grid, vertical space bar in FUTO Keyboard).

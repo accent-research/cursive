@@ -52,9 +52,10 @@ extension KeyboardViewController {
     static let swipesPerRetune = 25
 
     /// "Adapt to my swiping" on in the app, and learning in use ("Learn my words" on, not
-    /// private mode or a sensitive field).
+    /// private mode or a sensitive field). QWERTY only for now: kept swipes and touch
+    /// calibration are in QWERTY's key positions (2026-11-13, when other layouts came).
     var isSwipeLearningActive: Bool {
-        keyboardView.settings.swipeTuningEnabled && isLearningActive
+        keyboardView.settings.swipeTuningEnabled && isLearningActive && keyboardView.letterLayout == .qwerty
     }
 
     /// Bumped when the swipe models change (2: Cursive's own encoder and n-gram context model,
@@ -340,6 +341,10 @@ extension KeyboardViewController {
         let count = Self.swipeSampleCount ?? 0
         guard keyboardView.settings.swipeTuningEnabled, keyboardView.settings.learningEnabled else {
             return "Off. Turn on Adapt to my swiping in the Cursive app to tune swipe ranking to you."
+        }
+        if keyboardView.letterLayout != .qwerty {
+            return "Paused with the \(keyboardView.letterLayout.title) layout: tuning works with QWERTY only "
+                + "for now. The standard ranking is used and nothing is kept."
         }
         if isPrivateModeOn {
             return "Paused in private mode: the standard ranking is used and nothing is kept."

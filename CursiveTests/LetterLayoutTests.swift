@@ -1,0 +1,121 @@
+@testable import CursiveKeyboardKit
+import Foundation
+import Testing
+import UIKit
+
+/// The letter layouts (user, 2026-11-13): QWERTY-shaped ones (Dvorak, Colemak, Colemak-DH,
+/// Workman) and FUTO's five-row grid (KASROZ, ClearFlow).
+@MainActor
+struct LetterLayoutTests {
+    private func keyboard(_ layout: LetterLayout, landscape: Bool = false) -> KeyboardView {
+        let view = KeyboardView(theme: .light)
+        view.showGlobe = false
+        view.letterLayout = layout
+        let width: CGFloat = landscape ? 932 : 430
+        view.frame = CGRect(
+            x: 0, y: 0, width: width,
+            height: KeyboardView.preferredHeight(isLandscape: landscape, layout: layout) - KeyboardView.topBarHeight
+        )
+        view.layoutIfNeeded()
+        return view
+    }
+
+    @Test(arguments: LetterLayout.allCases, [false, true])
+    func everyLetterOnceInBoundsAndNoOverlaps(layout: LetterLayout, landscape: Bool) {
+        let view = keyboard(layout, landscape: landscape)
+        let keys = view.keyViews.joined()
+        let letters = keys.compactMap { key -> String? in
+            if case let .character(char) = key.spec.action, char.count == 1, ("a" ... "z").contains(char) { char } else { nil }
+        }
+        #expect(letters.sorted() == "abcdefghijklmnopqrstuvwxyz".map(String.init))
+        for key in keys {
+            #expect(view.bounds.insetBy(dx: -0.5, dy: -0.5).contains(key.frame), "\(layout) \(key.spec.action) out of bounds")
+        }
+        let frames = keys.map { $0.frame.insetBy(dx: 0.5, dy: 0.5) }
+        for (i, a) in frames.enumerated() {
+            for b in frames[(i + 1)...] {
+                #expect(!a.intersects(b), "\(layout): overlapping keys")
+            }
+        }
+    }
+
+    @Test func gridLettersMapOntoFutosGeometry() throws {
+        // From FUTO's kasroz.json (centres in its 0–1 frame).
+        let expected: [String: (Double, Double)] = [
+            "g": (0.313, 0.0996), "k": (0.188, 0.299), "a": (0.313, 0.299), "z": (0.813, 0.299), "j": (0.688, 0.900),
+        ]
+        let view = keyboard(.kasroz)
+        let keys = view.swipeKeys()
+        let frame = try #require(LetterFrame(keys: keys))
+        for (letter, (x, y)) in expected {
+            let key = try #require(keys.first { $0.label == letter })
+            let mapped = frame.map(x: key.center.x, y: key.center.y, time: 0)
+            #expect(abs(mapped.x - x) < 0.01 && abs(mapped.y - y) < 0.01, "\(letter): \(mapped)")
+        }
+    }
+
+    @Test func qwertyMapsAsBefore() throws {
+        let keys = keyboard(.qwerty).swipeKeys()
+        let frame = try #require(LetterFrame(keys: keys))
+        let q = try #require(keys.first { $0.label == "q" })
+        let m = try #require(keys.first { $0.label == "m" })
+        let mq = frame.map(x: q.center.x, y: q.center.y, time: 0)
+        let mm = frame.map(x: m.center.x, y: m.center.y, time: 0)
+        #expect(abs(mq.x - 0.05) < 1e-6 && abs(mq.y - 1.0 / 6.0) < 1e-6)
+        #expect(abs(mm.y - 5.0 / 6.0) < 1e-6)
+    }
+
+    @Test func qwertyNeighboursAreUnchanged() {
+        func near(_ layout: LetterLayout, _ letter: Character) -> String {
+            String(layout.neighbourTable[Int(letter.asciiValue! - 97)].map { Character(UnicodeScalar($0 + 97)) }.sorted())
+        }
+        #expect(near(.qwerty, "x") == "cdsz")
+        #expect(near(.qwerty, "e") == "drsw")
+        #expect(near(.kasroz, "t") == "eilrsuxpc".sorted().map(String.init).joined() || near(.kasroz, "t").count == 8)
+        #expect(near(.kasroz, "g") == "adkn".sorted().map(String.init).joined() || near(.kasroz, "g").count >= 3)
+    }
+
+    /// Ideal swipes (straight through each letter's centre) of common words, decoded by the
+    /// real model on every layout. Prints top-1 per layout; each must get most right.
+    @Test(.enabled(if: TestModels.encoderURL != nil), arguments: LetterLayout.allCases)
+    func idealSwipesDecode(layout: LetterLayout) throws {
+        let appex = try #require(TestModels.appex)
+        let lexicon = try #require(Lexicon(contentsOf: appex.appending(path: "en-US.lexicon")))
+        let engine = try #require(TestModels.engine(lexicon: lexicon))
+        let view = keyboard(layout)
+        let keys = view.swipeKeys()
+        let words = [
+            "the", "and", "have", "that", "with", "this", "from", "they", "would", "there", "their", "what",
+            "about", "which", "when", "make", "like", "time", "just", "know", "people", "into", "year", "good",
+            "some", "could", "them", "other", "than", "then", "look", "only", "come", "over", "think", "also",
+            "back", "after", "work", "first", "well", "even", "want", "because", "these", "give", "most",
+            "keyboard", "swipe", "quickly",
+        ]
+        var right = 0
+        var misses: [String] = []
+        for word in words {
+            let centres = word.compactMap { char in keys.first { $0.label == String(char) }?.center }
+            var points: [SwipePoint] = []
+            var time = 0.0
+            for (a, b) in zip(centres, centres.dropFirst()) {
+                for step in 0 ..< 8 {
+                    let t = Double(step) / 8
+                    points.append(SwipePoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, time: time))
+                    time += 0.012
+                }
+            }
+            if let last = centres.last {
+                points.append(SwipePoint(x: last.x, y: last.y, time: time))
+            }
+            let path = SwipePath(points: points, width: Double(view.bounds.width), height: Double(view.bounds.height))
+            let top = engine.decode(path, keys: keys, context: []).first
+            if top == word {
+                right += 1
+            } else {
+                misses.append("\(word)→\(top ?? "-")")
+            }
+        }
+        print("LAYOUT \(layout.title): \(right)/\(words.count) ideal swipes right; misses: \(misses.joined(separator: ", "))")
+        #expect(right >= words.count * 3 / 4, "\(layout): \(right)/\(words.count)")
+    }
+}

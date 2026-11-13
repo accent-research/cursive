@@ -49,6 +49,17 @@ struct Acknowledgement: Identifiable {
         ),
     ]
 
+    /// The keyboard layouts other than QWERTY: arrangements of letters, credited as their
+    /// authors ask (none needs a license text; see `LICENSES.md`).
+    static let layouts: [(name: String, credit: String)] = [
+        ("KASROZ", "By FUTO, found by searching layouts for swipe accuracy; from FUTO's swipe dataset (MIT)."),
+        ("ClearFlow", "Public domain, free for any keyboard."),
+        ("Dvorak", "By August Dvorak and William Dealey (1936)."),
+        ("Colemak", "By Shai Coleman. Public domain."),
+        ("Colemak-DH", "Colemak Mod-DH by Steve P. Public domain (CC0)."),
+        ("Workman", "Workman keyboard layout originally proposed by OJ Bucao (workmanlayout.org)."),
+    ]
+
     /// Color palettes behind the community themes (`KeyboardTheme.community`). Their license
     /// texts are committed in `ThirdParty/Themes/`.
     static let themes: [Acknowledgement] = [

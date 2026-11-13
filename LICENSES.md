@@ -91,3 +91,14 @@ Track these here when they land; details are in `docs/design-notes.md`.
 
 ## When something ships in the app
 If an item's license requires attribution in the distributed app (OFL if a font is bundled, BSD/MIT notices, FUTO model attribution, SCOWL, Google Books Ngram and C4 notices), it also needs an entry in the app's **About** screen: a row in `Cursive/Acknowledgements.swift`, its license text fetched by a script, and a `copy` line in the app target's "About: build info and license notices" build phase, which copies the texts into the bundle (and warns when one is missing).
+
+## Keyboard layouts (letter arrangements, written into the code; added 2026-11-13)
+
+| Layout | Source | Terms | Credit |
+|---|---|---|---|
+| KASROZ | FUTO, `swipe-5/layouts/kasroz.json` in the MIT swipe dataset (above) | MIT (dataset); no separate statement for the arrangement | "KASROZ layout by FUTO" in About |
+| ClearFlow | `swipe-5/layouts/clearflow.json`; the layout's site | Public domain, free for any keyboard (its site) | In About |
+| Dvorak | August Dvorak and William Dealey, 1936 (mobile form) | Long public; arrangements aren't copyrightable | In About |
+| Colemak | Shai Coleman, colemak.com | Public domain | In About |
+| Colemak-DH | Colemak Mod-DH, Steve P, colemakmods.github.io/mod-dh | Public domain (CC0) | In About (encouraged, not required) |
+| Workman | OJ Bucao, github.com/workman-layout/Workman `LICENSE` | Free to use and implement; asks for attribution to OJ Bucao with workmanlayout.org; reserves the name "Workman" | "Workman keyboard layout originally proposed by OJ Bucao (workmanlayout.org)" in About |

@@ -60,6 +60,40 @@ public nonisolated enum Hand: String, CaseIterable, Sendable {
     }
 }
 
+/// The letter layout (user, 2026-11-13). QWERTY-shaped layouts (rows of about 10, 10 and 7
+/// or 9 keys) use the usual geometry; KASROZ and ClearFlow are FUTO's 4-6-6-6-4 grid, five
+/// letter rows, on a taller keyboard. The swipe model takes key positions as input, so
+/// every layout works without retraining (`docs/training-plan.md` → KASROZ).
+public nonisolated enum LetterLayout: String, CaseIterable, Sendable {
+    case qwerty
+    case dvorak
+    case colemak
+    case colemakDH
+    case workman
+    case kasroz
+    case clearflow
+
+    public static let key = "letterLayout"
+    public static let defaultValue = LetterLayout.qwerty
+
+    public var title: String {
+        switch self {
+        case .qwerty: "QWERTY"
+        case .dvorak: "Dvorak"
+        case .colemak: "Colemak"
+        case .colemakDH: "Colemak-DH"
+        case .workman: "Workman"
+        case .kasroz: "KASROZ"
+        case .clearflow: "ClearFlow"
+        }
+    }
+
+    /// FUTO's five-row grid rather than QWERTY's three rows.
+    public var isGrid: Bool {
+        self == .kasroz || self == .clearflow
+    }
+}
+
 /// User settings shared through the App Group. Compiled into both targets.
 ///
 /// Data flows one way: the container app writes, the keyboard only reads. With Full Access
@@ -222,6 +256,9 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
     /// future hardware or iOS versions where that changes.
     public var neuralEngineEnabled = false
 
+    /// The letter layout.
+    public var letterLayout = LetterLayout.defaultValue
+
     /// The hand the keyboard favours: mirrors its controls for the left hand, and is the side
     /// the one-handed keyboard starts on.
     public var hand = Hand.defaultValue
@@ -335,6 +372,8 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         settings.trailWidth = number(trailWidthSpec)
         settings.trailOpacity = number(trailOpacitySpec)
         settings.hand = (value(Hand.key) as? String).flatMap(Hand.init(rawValue:)) ?? Hand.defaultValue
+        settings.letterLayout = (value(LetterLayout.key) as? String).flatMap(LetterLayout.init(rawValue:))
+            ?? LetterLayout.defaultValue
         settings.oneHandedWidth = number(oneHandedWidthSpec)
         return settings
     }
@@ -391,6 +430,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         store.set(trailWidth, forKey: Self.trailWidthSpec.key)
         store.set(trailOpacity, forKey: Self.trailOpacitySpec.key)
         store.set(hand.rawValue, forKey: Hand.key)
+        store.set(letterLayout.rawValue, forKey: LetterLayout.key)
         store.set(oneHandedWidth, forKey: Self.oneHandedWidthSpec.key)
     }
 }
@@ -437,7 +477,7 @@ public extension KeyboardSettings {
             BoolKey.predictionsEnabled, BoolKey.typingSuggestionsEnabled, BoolKey.autocorrectEnabled,
             CorrectionStrength.key, BoolKey.doubleSpacePeriodEnabled, BoolKey.smartPunctuationEnabled,
             BoolKey.trailPointsShown,
-            BoolKey.symbolHintsShown, BoolKey.neuralEngineEnabled, Hand.key,
+            BoolKey.symbolHintsShown, BoolKey.neuralEngineEnabled, Hand.key, LetterLayout.key,
             learnedDataWipeRequestKey, themesKey,
         ]
     }
