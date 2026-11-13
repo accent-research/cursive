@@ -54,7 +54,8 @@ extension KeyboardViewController {
     /// "Adapt to my swiping" on in the app, and learning in use ("Learn my words" on, not
     /// private mode or a sensitive field).
     var isSwipeLearningActive: Bool {
-        keyboardView.settings.swipeTuningEnabled && isLearningActive
+        // Paused with the experimental n-gram context model: samples and tuning assume FUTO's.
+        keyboardView.settings.swipeTuningEnabled && isLearningActive && !keyboardView.settings.ngramContextEnabled
     }
 
     /// Loads the stored tuning and count once per keyboard process, and removes the old
@@ -79,6 +80,7 @@ extension KeyboardViewController {
     /// The decoder records samples and uses the tuning only while swipe learning is active.
     func updateSwipeLearning() {
         guard let futoDecoder else { return }
+        updateContextModel(futoDecoder)
         let active = isSwipeLearningActive
         if futoDecoder.recordsSamples != active {
             futoDecoder.recordsSamples = active

@@ -188,6 +188,19 @@ struct ContentView: View {
                 }
 
                 Section {
+                    Toggle("Cursive context model", isOn: $settings.ngramContextEnabled)
+                        .accessibilityIdentifier("ngramContextToggle")
+                } header: {
+                    Text("Experimental")
+                } footer: {
+                    Text(
+                        "Ranks swiped words by the words before them with Cursive's own model, "
+                            + "built from web text, instead of FUTO's. \"Adapt to my swiping\" pauses "
+                            + "while it's on."
+                    )
+                }
+
+                Section {
                     Button("Reset to defaults") {
                         settings = .defaults
                     }

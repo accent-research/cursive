@@ -23,6 +23,28 @@ extension KeyboardViewController {
     /// The decoder and models, loaded once per keyboard process (see `setUpDecoder`).
     static var sharedDecoder: (decoder: FUTOSwipeDecoder, readout: String)?
 
+    /// The experimental n-gram context model (`en-US.ngram`, built by
+    /// `scripts/build-context-ngrams.sh`), loaded once per process the first time the setting
+    /// is on. Nil if the file is missing or was built against another dictionary.
+    static var sharedNGramModel: NGramModel??
+
+    /// Applies `KeyboardSettings.ngramContextEnabled` to the decoder.
+    func updateContextModel(_ decoder: FUTOSwipeDecoder) {
+        guard keyboardView.settings.ngramContextEnabled else {
+            if decoder.ngramModel != nil {
+                decoder.ngramModel = nil
+            }
+            return
+        }
+        if Self.sharedNGramModel == nil {
+            Self.sharedNGramModel = .some(Bundle.main.url(forResource: "en-US", withExtension: "ngram")
+                .flatMap { NGramModel(contentsOf: $0, lexicon: decoder.lexicon) })
+        }
+        if decoder.ngramModel == nil, let model = Self.sharedNGramModel ?? nil {
+            decoder.ngramModel = model
+        }
+    }
+
     func setUpDecoder() {
         spikeLabel.isHidden = !UserDefaults.standard.bool(forKey: Self.readoutKey)
         suggestionBar.isHidden = !spikeLabel.isHidden

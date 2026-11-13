@@ -348,6 +348,52 @@ def lexicon_vocabulary(path: Path) -> tuple[dict[str, int], int, int]:
     return ids, entries, pool
 
 
+def prepare_shard(shard: str, remap: np.ndarray | None, tag: str) -> Path:
+    folder = COUNTS_DIR / tag / shard
+    if (folder / "done").exists():
+        return folder
+    folder.mkdir(parents=True, exist_ok=True)
+    with np.load(COUNTS_DIR / f"{shard}.npz") as z:
+        uni, parts = z["uni"], {"bi": (z["bi_keys"], z["bi_counts"]), "tri": (z["tri_keys"], z["tri_counts"])}
+    if remap is not None:
+        new_uni = np.zeros(int(remap.max()) + 1, dtype=np.int64)
+        np.add.at(new_uni, remap, uni)
+        uni = new_uni
+        mask = (1 << BITS) - 1
+        for name, order in (("bi", 2), ("tri", 3)):
+            keys, counts = parts[name]
+            cols = [(keys >> (BITS * (order - 1 - k))) & mask for k in range(order)]
+            parts[name] = unique_counts(pack(*(remap[c] for c in cols)), counts)
+    np.save(folder / "uni.npy", uni)
+    for name, (keys, counts) in parts.items():
+        np.save(folder / f"{name}_keys.npy", keys)
+        np.save(folder / f"{name}_counts.npy", counts)
+    (folder / "done").touch()
+    return folder
+
+
+def merge_files(parts: list[tuple[Path, Path]], minimum: int, partitions: int = 32) -> tuple[np.ndarray, np.ndarray]:
+    """Sums counts of the same key across shards (each sorted by key, memory-mapped), keeping keys
+    with a total of at least `minimum`, one key range at a time to bound memory."""
+    loaded = [(np.load(k, mmap_mode="r"), np.load(c, mmap_mode="r")) for k, c in parts]
+    sample = np.asarray(loaded[0][0])
+    bounds = np.unique(np.quantile(sample, np.linspace(0, 1, partitions + 1)[1:-1]).astype(np.int64)) if len(sample) else []
+    edges = [None, *bounds, None]
+    out_keys, out_counts = [], []
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        keys, counts = [], []
+        for k, c in loaded:
+            a = 0 if lo is None else np.searchsorted(k, lo)
+            b = len(k) if hi is None else np.searchsorted(k, hi)
+            keys.append(np.asarray(k[a:b]))
+            counts.append(np.asarray(c[a:b]))
+        merged_keys, merged_counts = unique_counts(np.concatenate(keys), np.concatenate(counts))
+        keep = merged_counts >= minimum
+        out_keys.append(merged_keys[keep])
+        out_counts.append(merged_counts[keep])
+    return np.concatenate(out_keys), np.concatenate(out_counts)
+
+
 def build_compact(n: int, min_bigram: int, min_trigram: int, prune: float, bits: int, out: Path | None,
                   lexicon: Path | None = None):
     """Format CNG2: 3-byte entries, codebook scores, pruning by count × |score − back-off score|.
@@ -363,36 +409,30 @@ def build_compact(n: int, min_bigram: int, min_trigram: int, prune: float, bits:
     """
     vocab = vocabulary()
     _, pinned = shards()
-    parts = [np.load(COUNTS_DIR / f"{shard}.npz") for shard, _ in pinned[:n]]
-    uni = sum(p["uni"] for p in parts)
     V = len(vocab)
     start, unk = vocab.index(START), vocab.index(UNK)
     mask = (1 << BITS) - 1
-    bi_parts = [(p["bi_keys"], p["bi_counts"]) for p in parts]
-    tri_parts = [(p["tri_keys"], p["tri_counts"]) for p in parts]
+    remap = None
+    tag = "plain"
     if lexicon:
         # Re-key the counts from the word-list vocabulary to the dictionary's entry ids.
         ids, lex_entries, lex_pool = lexicon_vocabulary(lexicon)
-        new_start, new_unk = lex_entries, lex_entries + 1
-        remap = np.array([ids.get(w, new_unk) for w in vocab], dtype=np.int64)
-        remap[start], remap[unk] = new_start, new_unk
-        V, start, unk = lex_entries + 2, new_start, new_unk
-        new_uni = np.zeros(V, dtype=np.int64)
-        np.add.at(new_uni, remap, uni)
-        uni = new_uni
-
-        def rekey(keys, counts, order):
-            cols = [(keys >> (BITS * (order - 1 - k))) & mask for k in range(order)]
-            return unique_counts(pack(*(remap[c] for c in cols)), counts)
-
-        bi_parts = [rekey(k, c, 2) for k, c in bi_parts]
-        tri_parts = [rekey(k, c, 3) for k, c in tri_parts]
+        remap = np.array([ids.get(w, lex_entries + 1) for w in vocab], dtype=np.int64)
+        remap[start], remap[unk] = lex_entries, lex_entries + 1
+        V, start, unk = lex_entries + 2, lex_entries, lex_entries + 1
+        tag = f"lex-{lex_entries}-{lex_pool}"
+    # Per shard, once: (re-keyed) sorted counts as .npy files, memory-mapped by the merges below.
+    folders = [prepare_shard(shard, remap, tag) for shard, _ in pinned[:n]]
+    uni = sum(np.load(f / "uni.npy") for f in folders)
+    if lexicon:
         print(f"shared vocabulary: {lexicon.name}, {lex_entries:,} entries, {len(ids):,} lowercase words; "
               f"unknown {uni[unk] / (uni.sum() - uni[start]):.2%} of tokens")
+    bi_parts = [(f / "bi_keys.npy", f / "bi_counts.npy") for f in folders]
+    tri_parts = [(f / "tri_keys.npy", f / "tri_counts.npy") for f in folders]
     total = uni.sum() - uni[start]
     uni_logp = np.log(np.maximum(uni, 1) / total)
 
-    all_bi_keys, all_bi_counts = Counter.merge(bi_parts, 1)
+    all_bi_keys, all_bi_counts = merge_files(bi_parts, 1)
     keep = all_bi_counts >= min_bigram
     b_keys, b_counts = all_bi_keys[keep], all_bi_counts[keep]
     b_u, b_w = b_keys >> BITS, b_keys & mask
@@ -401,7 +441,7 @@ def build_compact(n: int, min_bigram: int, min_trigram: int, prune: float, bits:
     keep = b_counts * np.abs(b_score - b_backoff) >= prune
     b_keys, b_u, b_w, b_score = b_keys[keep], b_u[keep], b_w[keep], b_score[keep]
 
-    t_keys, t_counts = Counter.merge(tri_parts, min_trigram)
+    t_keys, t_counts = merge_files(tri_parts, min_trigram)
     t_ctx, t_w = t_keys >> BITS, t_keys & mask
     pos = np.minimum(np.searchsorted(all_bi_keys, t_ctx), len(all_bi_keys) - 1)
     ctx_counts = np.where(all_bi_keys[pos] == t_ctx, all_bi_counts[pos], 0)

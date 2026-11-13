@@ -50,6 +50,12 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
 
     public let lexicon: Lexicon
     public let contextModel: ContextLanguageModel?
+    /// Experimental (`KeyboardSettings.ngramContextEnabled`): when set, swipes are ranked with
+    /// this n-gram model instead of `contextModel`, with the encoder-only search settings plus
+    /// `ngramAlpha` × its score, sentence starts included (tuned on swipe-1 dev, 2026-11-12;
+    /// `docs/training-plan.md` phase 6). `contextModel` still serves next-word predictions.
+    public var ngramModel: NGramModel?
+    static let ngramAlpha = 0.4
     /// What the user has taught the keyboard (nil: no personalisation, e.g. learning off).
     public var learnedWords: LearnedWords? {
         didSet { refreshLearnedWords() }
@@ -141,12 +147,14 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
 
         // The context model only helps with context: given none it predicts mid-sentence
         // words, not sentence starts. Without usable context, use FUTO's encoder-only weights.
-        let contextTokens = contextModel?.tokens(for: context) ?? []
+        let ngram = ngramModel
+        let contextTokens = ngram == nil ? contextModel?.tokens(for: context) ?? [] : []
         let useContext = !contextTokens.isEmpty
         search.parameters = useContext ? .withContextModel : .encoderOnly
         search.parameters.doubleLetterPenalty = doubleLetterPenalty
         search.parameters.capitalizedPenalty = capitalizedPenalty
-        if let weights = personalWeights?.weights(usingContext: useContext) {
+        // Personal weights are fitted to FUTO's context model: not used with the n-gram model.
+        if ngram == nil, let weights = personalWeights?.weights(usingContext: useContext) {
             search.parameters = weights.applied(to: search.parameters)
         }
 
@@ -169,7 +177,17 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
         timing.search = (contextStart - searchStart) * 1000
 
         var sampleCandidates = recordsSamples ? candidates.map { sampleCandidate($0) } : []
-        if useContext, let contextModel, !candidates.isEmpty,
+        if let ngram, !candidates.isEmpty {
+            let scores = ngram.logProbabilities(of: candidates.map(\.spelling), after: context)
+            for index in candidates.indices {
+                candidates[index].score += Self.ngramAlpha * ContextLanguageModel.swipeScore(Double(scores[index]))
+            }
+            let order = candidates.indices.sorted { candidates[$0].score > candidates[$1].score }
+            candidates = order.map { candidates[$0] }
+            if recordsSamples {
+                sampleCandidates = order.map { sampleCandidates[$0] }
+            }
+        } else if useContext, let contextModel, !candidates.isEmpty,
            let lmLogProbs = contextModel.logProbabilities(of: candidates.map(\.spelling), after: context)
         {
             for index in candidates.indices {
