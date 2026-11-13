@@ -171,6 +171,24 @@ final class KeyboardViewController: UIInputViewController {
         }
     }
 
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        allowTouchesAtScreenEdges()
+    }
+
+    /// iOS holds back touches that start near the screen's left and right edges (its window
+    /// gestures wait to see whether they're edge swipes), so a hold on q, p or the other edge
+    /// keys often started late or not at all (user, 2026-11-13). Let those touches through at
+    /// once. The simulator's synthesized touches skip this delay, so only the device shows it.
+    private func allowTouchesAtScreenEdges() {
+        var view: UIView? = inputView
+        while let current = view {
+            current.gestureRecognizers?.forEach { $0.delaysTouchesBegan = false }
+            view = current.superview
+        }
+        inputView?.window?.gestureRecognizers?.forEach { $0.delaysTouchesBegan = false }
+    }
+
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         reloadSettings()

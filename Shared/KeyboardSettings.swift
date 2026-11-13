@@ -125,9 +125,10 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         key: "trailOpacity", range: 0.2 ... 1.0, defaultValue: 0.4, resolution: 0.05
     )
 
-    /// The one-handed keyboard's width, as a fraction of the full width.
+    /// The one-handed keyboard's width, as a fraction of the full width. At most 90 %: at 95 %
+    /// the strip beside the keys was too narrow for its buttons (user, 2026-11-13).
     public static let oneHandedWidthSpec = NumericSettingSpec(
-        key: "oneHandedWidth", range: 0.65 ... 0.95, defaultValue: 0.8, resolution: 0.05
+        key: "oneHandedWidth", range: 0.65 ... 0.9, defaultValue: 0.8, resolution: 0.05
     )
 
     public static let allNumericSpecs = [

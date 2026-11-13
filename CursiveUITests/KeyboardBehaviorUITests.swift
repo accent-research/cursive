@@ -15,6 +15,9 @@ final class KeyboardBehaviorUITests: XCTestCase {
     private enum KeyPoint {
         static let backspace = CGPoint(x: 394, y: 771)
         static let letterE = CGPoint(x: 107, y: 655)
+        /// The top row's end keys, against the screen's edges.
+        static let letterQ = CGPoint(x: 21.5, y: 655)
+        static let letterP = CGPoint(x: 408.5, y: 655)
         static let letterX = CGPoint(x: 129, y: 771)
         static let space = CGPoint(x: 189, y: 828)
     }
@@ -215,6 +218,26 @@ final class KeyboardBehaviorUITests: XCTestCase {
         let topRate = max(settings.wordDeleteMaxRate, settings.wordDeleteStartRate)
         let toleranceWords = 2 + topRate * 0.12 + expectedWords * 0.05
         XCTAssertEqual(deletedWords, expectedWords, accuracy: toleranceWords)
+    }
+
+    /// Holding the keys at the screen's edges (q, p) opens their pop-ups like any other key
+    /// (user, 2026-11-13: they often didn't, because iOS holds back touches near the edges).
+    func testHoldEdgeKeys() {
+        var settings = KeyboardSettings()
+        settings.longPressDelay = 0.2
+        let field = launch(settings, text: "test ")
+        var typed: [String] = []
+        for _ in 0 ..< 5 {
+            for (key, symbol) in [(KeyPoint.letterQ, "1"), (KeyPoint.letterP, "0")] {
+                let before = contents(of: field)
+                screen(key).press(forDuration: 0.6)
+                Thread.sleep(forTimeInterval: 0.3)
+                let added = String(contents(of: field).dropFirst(before.count))
+                typed.append(added)
+                XCTAssertEqual(added, symbol, "holding an edge key")
+            }
+        }
+        report("edge holds typed \(typed)")
     }
 
     private func checkHoldTime(_ holdTime: TimeInterval) {
