@@ -27,6 +27,10 @@ public final nonisolated class CoreMLSwipeEncoder: @unchecked Sendable {
         self.path = path
         self.keys = keys
         self.mask = mask
+        // Warm up: the first prediction after loading took ~36 ms on the iPhone 14 Pro Max
+        // (later ones ~3 ms, 2026-11-13). Pay it here, at load, not on the user's first swipe.
+        _ = run(features: [Float](repeating: 0.5, count: 128), centres: [Float](repeating: 0.5, count: 128),
+                used: [Bool](repeating: true, count: 64))
     }
 
     /// One swipe: `features` 64 x then 64 y, `centres` 64 × (x, y), `used` per key slot.
