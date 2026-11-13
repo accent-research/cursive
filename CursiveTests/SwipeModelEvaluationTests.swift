@@ -3,7 +3,8 @@ import Foundation
 import Testing
 
 /// The binding model comparison (phase 1 of `docs/training-plan.md`): swipes from FUTO's public
-/// test sets go through the app's own beam search and lexicon, decoded once with FUTO's encoder
+/// test sets go through the app's own beam search and lexicon, decoded once with the keyboard's
+/// bundled encoder (Core ML, model "keyboard"; FUTO's encoder until 2026-11-13)
 /// (ExecuTorch, as in the keyboard) and once from each of our models' emissions, written by
 /// `training/cursive_train/evalset.py`. Skipped unless the test runner gets `CURSIVE_EVAL_DIR`:
 ///
@@ -11,7 +12,7 @@ import Testing
 ///         -only-testing:CursiveTests/SwipeModelEvaluationTests
 ///
 /// Optional: `CURSIVE_EVAL_LIMIT` (first N swipes of each set), `CURSIVE_EVAL_MODELS`
-/// (comma-separated: `futo` and/or emission names; default all). Results are printed as
+/// (comma-separated: `keyboard` and/or emission names; default all). Results are printed as
 /// `EVAL` lines and written to `<dir>/results/<UTC time>.json`. `CURSIVE_EVAL_SEARCH=plain`
 /// searches as FUTO published it, without the keyboard's double-letter and capitals tweaks.
 /// `CURSIVE_EVAL_LEXICON=<word<TAB>count file>` searches that word list instead of the app's.
@@ -39,9 +40,9 @@ struct SwipeModelEvaluationTests {
         (ProcessInfo.processInfo.environment["CURSIVE_EVAL_SHOW"] ?? "").split(separator: ",")
             .compactMap { LexiconFormat.key(for: String($0)) }
     )
-    /// An n-gram table (`cursive_train.ngrams build`) to score context with instead of FUTO's model.
+    /// An n-gram table (`cursive_train.ngrams build`) to score context with (default: the bundled one).
     nonisolated static let ngramFile = ProcessInfo.processInfo.environment["CURSIVE_EVAL_NGRAM"]
-    /// The context term's weight (default: FUTO's tuned `alpha`).
+    /// The context term's weight (default: `CTCBeamSearch.Parameters.withContextModel.alpha`).
     nonisolated static let alpha = ProcessInfo.processInfo.environment["CURSIVE_EVAL_ALPHA"].flatMap { Double($0) }
     /// `encoder`: search swipes with context using the encoder-only settings (plus the context term),
     /// not FUTO's settings tuned for its context model.
@@ -54,7 +55,7 @@ struct SwipeModelEvaluationTests {
         .map { Set($0.split(separator: ",").map(String.init)) }
 
     nonisolated static let steps = 32
-    nonisolated static let classes = FUTOSwipeDecoder.maxKeys + 1
+    nonisolated static let classes = SwipeDecoderEngine.maxKeys + 1
     nonisolated static let ranksKept = 10
 
     struct Score: Codable {
@@ -93,17 +94,15 @@ struct SwipeModelEvaluationTests {
             print("EVAL lexicon: \(words.count) words from \(path)")
             return try #require(Lexicon(data: LexiconBuilder.build(words)))
         } ?? #require(Lexicon(contentsOf: appex.appending(path: "en-US.lexicon")))
-        let futo = try #require(FUTOSwipeDecoder(
-            encoderPath: appex.appending(path: "honorable_sturgeon_fp32.pte").path, lexicon: lexicon, contextModel: nil
-        ))
-        let contextModel: (any ContextScorer)? = try Self.scoresContext ? Self.ngramFile.map { path in
-            let model = try #require(NGramModel(contentsOf: URL(fileURLWithPath: path), lexicon: lexicon))
-            print("EVAL context model: n-grams from \(path), \(model.vocabularySize) words")
+        // The keyboard's own encoder (bundled Core ML model), scored as model "keyboard".
+        let bundled = try #require(TestModels.engine(lexicon: lexicon))
+        let ngramURL = Self.ngramFile.map { URL(fileURLWithPath: $0) }
+            ?? appex.appending(path: "en-US.ngram")
+        let contextModel: (any ContextScorer)? = try Self.scoresContext ? {
+            let model = try #require(NGramModel(contentsOf: ngramURL, lexicon: lexicon))
+            print("EVAL context model: n-grams from \(ngramURL.lastPathComponent), \(model.vocabularySize) words")
             return model
-        } ?? #require(ContextLanguageModel(
-            modelPath: appex.appending(path: "chosen_planarian_context_lm.pte").path,
-            vocabularyPath: appex.appending(path: "chosen_planarian_vocab.txt").path
-        )) : nil
+        }() : nil
         var scores: [Score] = []
         let sets = try FileManager.default.contentsOfDirectory(atPath: root.path)
             .filter { FileManager.default.fileExists(atPath: root.appending(path: "\($0)/meta.json").path) }
@@ -112,7 +111,7 @@ struct SwipeModelEvaluationTests {
         #expect(!sets.isEmpty, "no evaluation sets: run `python -m cursive_train.evalset export`")
         for name in sets {
             scores += try evaluate(
-                set: root.appending(path: name), name: name, lexicon: lexicon, futo: futo, contextModel: contextModel
+                set: root.appending(path: name), name: name, lexicon: lexicon, bundled: bundled, contextModel: contextModel
             )
         }
         let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "")
@@ -129,7 +128,7 @@ struct SwipeModelEvaluationTests {
     }
 
     private func evaluate(
-        set folder: URL, name: String, lexicon: Lexicon, futo: FUTOSwipeDecoder, contextModel: (any ContextScorer)?
+        set folder: URL, name: String, lexicon: Lexicon, bundled: SwipeDecoderEngine, contextModel: (any ContextScorer)?
     ) throws -> [Score] {
         let meta = try JSONDecoder().decode(Meta.self, from: Data(contentsOf: folder.appending(path: "meta.json")))
         let count = min(meta.count, Self.limit ?? meta.count)
@@ -167,9 +166,9 @@ struct SwipeModelEvaluationTests {
         }
 
         var scores: [Score] = []
-        if Self.models?.contains("futo") ?? true {
-            scores += try futoScores(folder: folder, name: name, count: count, letterClass: letterClass,
-                                     futo: futo, searcher: searcher, added: added, context: context)
+        if Self.models?.contains("keyboard") ?? true {
+            scores += try bundledScores(folder: folder, name: name, count: count, letterClass: letterClass,
+                                        bundled: bundled, searcher: searcher, added: added, context: context)
         }
         let emissionFiles = try FileManager.default.contentsOfDirectory(atPath: folder.path)
             .filter { $0.hasPrefix("emissions-") && $0.hasSuffix(".f32") }.sorted()
@@ -189,8 +188,8 @@ struct SwipeModelEvaluationTests {
         return scores
     }
 
-    private func futoScores(
-        folder: URL, name: String, count: Int, letterClass: [Int?], futo: FUTOSwipeDecoder, searcher: Searcher,
+    private func bundledScores(
+        folder: URL, name: String, count: Int, letterClass: [Int?], bundled: SwipeDecoderEngine, searcher: Searcher,
         added: [Bool], context: (any ContextScorer, [[String]])?
     ) throws -> [Score] {
         let points = try Data(contentsOf: folder.appending(path: "points.f32"), options: .alwaysMapped)
@@ -198,11 +197,11 @@ struct SwipeModelEvaluationTests {
         let maskData = try Data(contentsOf: folder.appending(path: "mask.u8"))
         let centres = keyData.withUnsafeBytes { Array($0.bindMemory(to: Float.self)) }
         let mask = maskData.map { $0 != 0 }
-        let inputs = FUTOSwipeDecoder.KeyInputs(
+        let inputs = SwipeDecoderEngine.KeyInputs(
             centres: centres, mask: mask, letterClass: letterClass,
             letterCentres: [SIMD2<Double>?](repeating: nil, count: LexiconFormat.alphabetSize)
         )
-        let pointFloats = 2 * FUTOSwipeDecoder.pointCount
+        let pointFloats = 2 * SwipeDecoderEngine.pointCount
 
         // Encode serially (ExecuTorch's module isn't thread-safe), then search in parallel.
         var emissions: [[Float]] = []
@@ -212,13 +211,13 @@ struct SwipeModelEvaluationTests {
             let features = points.withUnsafeBytes { raw in
                 Array(raw.bindMemory(to: Float.self)[(index * pointFloats) ..< ((index + 1) * pointFloats)])
             }
-            let output = try #require(futo.encoderLock.withLock { futo.runEncoder(features, inputs) })
+            let output = try #require(bundled.encoderLock.withLock { bundled.runEncoder(features, inputs) })
             #expect(output.steps == Self.steps && output.classes == Self.classes)
             emissions.append(output.logProbs)
         }
         let encodeSeconds = ProcessInfo.processInfo.systemUptime - encodeStart
         let encoded = emissions
-        return modeScores(set: name, model: "futo", count: count, searcher: searcher, added: added,
+        return modeScores(set: name, model: "keyboard", count: count, searcher: searcher, added: added,
                           context: context, encode: encodeSeconds) { encoded[$0] }
     }
 
@@ -245,7 +244,7 @@ struct SwipeModelEvaluationTests {
                             lengths: searcher.targets.map(\.count))]
         guard let (contextModel, contexts) = context else { return scores }
 
-        // As `FUTOSwipeDecoder.decode`: context settings only where the model can use the
+        // As `SwipeDecoderEngine.decode`: context settings only where the model can use the
         // context, then the context model's term added and the candidates re-sorted (serially:
         // the model isn't thread-safe).
         start = ProcessInfo.processInfo.systemUptime
@@ -257,7 +256,7 @@ struct SwipeModelEvaluationTests {
                 of: found[index].map(\.spelling), after: contexts[index]
             ) else { continue }
             for slot in found[index].indices {
-                found[index][slot].score += alpha * ContextLanguageModel.swipeScore(Double(logProbs[slot]))
+                found[index][slot].score += alpha * ContextScore.swipeScore(Double(logProbs[slot]))
             }
         }
         let contextRanks = found.indices.map { searcher.rank(found[$0], target: searcher.targets[$0]) }
@@ -328,7 +327,7 @@ private nonisolated struct Searcher: Sendable {
     let targets: [[UInt8]]
 
     /// Per swipe, the keyboard's candidates before the context model's term (best
-    /// `FUTOSwipeDecoder.searchLimit`). `usesContext[i]`: search with the context settings.
+    /// `SwipeDecoderEngine.searchLimit`). `usesContext[i]`: search with the context settings.
     func candidates(
         count: Int, usesContext: [Bool]?, emissions: @escaping @Sendable (Int) -> [Float]
     ) -> [[CTCBeamSearch.Candidate]] {
@@ -340,7 +339,7 @@ private nonisolated struct Searcher: Sendable {
     }
 
     func candidates(_ logProbs: [Float], context: Bool) -> [CTCBeamSearch.Candidate] {
-        // As `FUTOSwipeDecoder.decode`: the context settings keep the keyboard's tweaks.
+        // As `SwipeDecoderEngine.decode`: the context settings keep the keyboard's tweaks.
         var parameters: CTCBeamSearch.Parameters =
             context && SwipeModelEvaluationTests.contextSearchSettings != "encoder" ? .withContextModel : .encoderOnly
         parameters.doubleLetterPenalty = CTCBeamSearch.Parameters.encoderOnly.doubleLetterPenalty
@@ -353,16 +352,16 @@ private nonisolated struct Searcher: Sendable {
         let classes = SwipeModelEvaluationTests.classes
         var candidates = CTCBeamSearch(lexicon: lexicon, parameters: parameters).search(
             logProbs: logProbs, steps: steps, classes: classes, letterClass: letterClass,
-            blankClass: classes - 1, limit: FUTOSwipeDecoder.searchLimit
+            blankClass: classes - 1, limit: SwipeDecoderEngine.searchLimit
         )
         if let extra {
             candidates += CTCBeamSearch(lexicon: extra, parameters: parameters).search(
                 logProbs: logProbs, steps: steps, classes: classes, letterClass: letterClass,
-                blankClass: classes - 1, limit: FUTOSwipeDecoder.searchLimit
+                blankClass: classes - 1, limit: SwipeDecoderEngine.searchLimit
             )
         }
         candidates.sort { $0.score > $1.score }
-        return Array(candidates.prefix(FUTOSwipeDecoder.searchLimit))
+        return Array(candidates.prefix(SwipeDecoderEngine.searchLimit))
     }
 
     func rank(_ candidates: [CTCBeamSearch.Candidate], target: [UInt8]) -> Int {
@@ -395,21 +394,11 @@ private final nonisolated class ResultBox<Value>: @unchecked Sendable {
     }
 }
 
-/// A context model the harness can score with: FUTO's, or our n-gram table.
+/// A context model the harness can score with (the n-gram table).
 protocol ContextScorer {
     /// Whether the model can use this context (the keyboard falls back to encoder-only otherwise).
     func canUse(_ context: [String]) -> Bool
     func scores(of candidates: [String], after context: [String]) -> [Float]?
-}
-
-extension ContextLanguageModel: ContextScorer {
-    func canUse(_ context: [String]) -> Bool {
-        !tokens(for: context).isEmpty
-    }
-
-    func scores(of candidates: [String], after context: [String]) -> [Float]? {
-        logProbabilities(of: candidates, after: context)
-    }
 }
 
 extension NGramModel: ContextScorer {

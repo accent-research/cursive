@@ -108,7 +108,7 @@ extension KeyboardViewController {
         }
         var new: [String] = []
         if canPredict, keyboardView.settings.predictionsEnabled, !hidesTypedText,
-           let model = futoDecoder?.contextModel
+           let model = decoderEngine?.contextModel
         {
             let demoted = suggestedLessWords
             new = Array(model.predictions(
@@ -126,7 +126,7 @@ extension KeyboardViewController {
         {
             typedWord = typed.word
             typedWordTail = typed.tail.count
-            let found = futoDecoder.map {
+            let found = decoderEngine.map {
                 TypingSuggestions.suggestions(for: typed.word, lexicons: $0.lexiconsForTyping, limit: 4)
             } ?? []
             // Words the user asked to see less of go last.
@@ -218,7 +218,7 @@ extension KeyboardViewController {
     func addWord(_ word: String) {
         guard isLearningActive else { return }
         learnedWords.addDeliberately(word)
-        futoDecoder?.refreshLearnedWords()
+        decoderEngine?.refreshLearnedWords()
         suggestionBar.showActions([nil, .init(title: "Added “\(word)”", style: .done) {}, nil])
     }
 
@@ -233,14 +233,14 @@ extension KeyboardViewController {
         // Personal-dictionary words can be suggested less too (user, 2026-11-11).
         let inDictionary = spellings.first { spelling in
             lexicon?.lookup(spelling).contains { $0.spelling == spelling } == true
-                || futoDecoder?.personalWords.contains(spelling) == true
+                || decoderEngine?.personalWords.contains(spelling) == true
         }
         var actions: [SuggestionBarView.Action] = []
         if let learned {
             actions.append(.init(title: "Forget “\(learned)”", style: .destructive) { [weak self] in
                 guard let self else { return }
                 learnedWords.forget(learned)
-                futoDecoder?.refreshLearnedWords()
+                decoderEngine?.refreshLearnedWords()
                 restoreBar()
             })
         }

@@ -1,9 +1,8 @@
-import ExecuTorch
 import Foundation
 
 /// "Adapt to my swiping": learning samples (see `SwipeSample`) and re-running the encoder
-/// to check touch calibration (`SwipePersonalizer`), split from `FUTOSwipeDecoder.swift`.
-extension FUTOSwipeDecoder {
+/// to check touch calibration (`SwipePersonalizer`), split from `SwipeDecoderEngine.swift`.
+extension SwipeDecoderEngine {
     /// Learned-word boosts and demotion penalties.
     func applyPersonalAdjustments(to candidates: inout [CTCBeamSearch.Candidate]) {
         for index in candidates.indices {
@@ -40,18 +39,8 @@ extension FUTOSwipeDecoder {
     }
 
     func runEncoder(_ features: [Float], _ inputs: KeyInputs) -> EncoderOutput? {
-        if let coreML = coreMLEncoderStorage {
-            return coreML.run(features: features, centres: inputs.centres, used: inputs.mask)
-                .map { EncoderOutput(logProbs: $0.logProbs, steps: $0.steps, classes: $0.classes) }
-        }
-        guard let outputs = try? module.forward(
-            Tensor<Float>(features, shape: [1, 2, Self.pointCount]),
-            Tensor<Float>(inputs.centres, shape: [1, Self.maxKeys, 2]),
-            Tensor<Bool>(inputs.mask, shape: [1, Self.maxKeys])
-        ), let emissions: Tensor<Float> = outputs.first?.tensor(), emissions.shape.count == 3 else {
-            return nil
-        }
-        return EncoderOutput(logProbs: emissions.scalars(), steps: emissions.shape[1], classes: emissions.shape[2])
+        encoder.run(features: features, centres: inputs.centres, used: inputs.mask)
+            .map { EncoderOutput(logProbs: $0.logProbs, steps: $0.steps, classes: $0.classes) }
     }
 
     /// The a–z key centres in the encoder's letter frame, once a swipe has been decoded.
@@ -100,7 +89,7 @@ extension FUTOSwipeDecoder {
     }
 }
 
-extension FUTOSwipeDecoder.Emissions {
+extension SwipeDecoderEngine.Emissions {
     /// steps × 27: a–z (−∞ for a missing key), then blank.
     var lettersAndBlank: [Float] {
         var result: [Float] = []

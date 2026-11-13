@@ -4,7 +4,7 @@
 # CursiveEncoder.mlmodelc in the keyboard's bundle). Used by the experimental "Cursive swipe
 # model" setting (docs/training-plan.md, phase 3).
 #
-# Our weights are trained from FUTO's MIT-licensed swipe data (training/); they aren't in git
+# Our weights are trained from FUTO's MIT-licensed swipe data (training/; its MIT license is copied next to the model for About); they aren't in git
 # (see docs/training-plan.md → App integration for where they'll live). Needs uv (the
 # training/ environment) and macOS.
 #
@@ -20,4 +20,6 @@ uv run python -m cursive_train.export_coreml "$CHECKPOINT" --name cursive-encode
 mkdir -p "$ROOT/CursiveKeyboard/SwipeModels"
 rm -rf "$ROOT/CursiveKeyboard/SwipeModels/CursiveEncoder.mlpackage"
 cp -R "data/models/cursive-encoder-$PRECISION.mlpackage" "$ROOT/CursiveKeyboard/SwipeModels/CursiveEncoder.mlpackage"
+# The training data's license, shown in About (MIT, FUTO).
+cp data/swipe.futo.org/LICENSE "$ROOT/CursiveKeyboard/SwipeModels/FUTO-Swipe-Dataset-LICENSE.txt"
 echo "installed CursiveKeyboard/SwipeModels/CursiveEncoder.mlpackage from $CHECKPOINT ($PRECISION)"

@@ -23,7 +23,7 @@ public nonisolated extension LearnedWords {
     /// Penalty per rejection, in decoder score units (log-likelihood): one rejection is
     /// about a factor of e, three reach the cap.
     static let penaltyPerRejection = 1.0
-    /// The cap, the same as the manual "Suggest less" (`FUTOSwipeDecoder.demotedPenalty`).
+    /// The cap, the same as the manual "Suggest less" (`SwipeDecoderEngine.demotedPenalty`).
     static let maxRejectionPenalty = 3.0
     /// Counts stop growing here, so a word rejected many times recovers within weeks.
     static let maxRejectionCount = 4.0

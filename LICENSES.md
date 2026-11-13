@@ -16,7 +16,16 @@ The single list of everything in this repo, or used to build it, that isn't orig
 | Dracula color palette (© 2023 Dracula Theme), github.com/dracula/dracula-theme commit `8d33e549` | Colors in `KeyboardTheme.swift` (Dracula theme) | MIT | `ThirdParty/Themes/Dracula-LICENSE.txt` (upstream `LICENSE`, SHA-256 `38b806a7…`) | Yes (colors only) | 2026-11-11 |
 | App icon "C" outline (generated from Great Vibes) | `Cursive/AppIcon.icon/Assets/C.svg` | Apache-2.0 (Cursive's own). Artwork made with an OFL font isn't "Font Software" under the OFL, so the OFL doesn't apply to it. | — | Yes (icon) | 2026-11-09 |
 
-## Fetched at development time (gitignored, see `scripts/fetch-swipe-deps.sh`)
+## Swipe models (gitignored, built at development time)
+
+| Item | Where | License | Notes |
+|---|---|---|---|
+| Cursive swipe encoder (`CursiveKeyboard/SwipeModels/CursiveEncoder.mlpackage`, compiled into the keyboard) | Built by `scripts/export-cursive-encoder.sh` from a checkpoint trained in `training/` | Cursive's own weights (Apache-2.0 like the repo, to be confirmed before release) | Trained on FUTO's MIT swipe dataset (below); its MIT notice ships as `FUTO-Swipe-Dataset-LICENSE.txt` (copied by the export script) and shows in About. Ships in the app since 2026-11-13. |
+| N-gram context model (`CursiveKeyboard/Lexicon/en-US.ngram`) | Built by `scripts/build-context-ngrams.sh` | Derived from C4 (ODC-By 1.0) | See the C4 rows; attribution in About. Ships since 2026-11-13. |
+
+## Formerly shipped, removed 2026-11-13 (FUTO's models and ExecuTorch; were fetched by `scripts/fetch-swipe-deps.sh`, in git history)
+
+Cursive's own models replaced these. Nothing below is in the app any more; kept for the record.
 Not committed; the script downloads them pinned by version and SHA-256. First downloaded 2026-11-10 with the user's OK. All ship in the app (models in the keyboard, the runtime linked into `CursiveKeyboardKit`), and each has an entry in the app's About screen (`Cursive/Acknowledgements.swift`). The license texts of the code inside ExecuTorch's binaries are fetched by the same script into `ThirdParty/Licenses/` (pinned per commit, 2026-11-11); which libraries are inside was found from the binaries' symbols, so recheck when the ExecuTorch version changes.
 | Item | Where | License | Notes |
 |---|---|---|---|

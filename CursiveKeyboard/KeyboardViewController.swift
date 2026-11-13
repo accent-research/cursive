@@ -91,9 +91,9 @@ final class KeyboardViewController: UIInputViewController {
     /// the text before the cursor is the word (see `+Insertion.swift`).
     var typingBeforeNextWord = false
     lazy var panel = KeyboardPanelView(theme: theme)
-    /// The swipe decoder (see `FUTOSwipeDecoder`) and a debug readout of its cost, shown in
+    /// The swipe decoder (see `SwipeDecoderEngine`) and a debug readout of its cost, shown in
     /// place of the suggestions bar when turned on (long-press the settings button).
-    var futoDecoder: FUTOSwipeDecoder?
+    var decoderEngine: SwipeDecoderEngine?
     let spikeLabel = UILabel()
     private var lastShiftTap: Date?
     /// What the proxy reported, and what we expect after our deletes, during word delete.

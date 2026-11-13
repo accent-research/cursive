@@ -17,7 +17,7 @@ extension KeyboardViewController {
                 return testEnvironment.lexicon
             }
         #endif
-        return futoDecoder?.lexicon
+        return decoderEngine?.lexicon
     }
 
     /// What the decoder recorded about the last swipe (the test's, in tests).
@@ -27,7 +27,7 @@ extension KeyboardViewController {
                 return testEnvironment.nextSample
             }
         #endif
-        return futoDecoder?.lastSample
+        return decoderEngine?.lastSample
     }
 
     /// Running under unit tests: leave the App Group (the app's wipe requests) alone.

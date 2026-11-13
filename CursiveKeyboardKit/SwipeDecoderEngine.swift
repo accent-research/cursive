@@ -1,17 +1,15 @@
-import ExecuTorch
 import Foundation
 
-/// The swipe decoder: FUTO Swipe's encoder (`honorable_sturgeon`, ExecuTorch + XNNPACK) turns
-/// the path into per-step letter probabilities, `CTCBeamSearch` finds the lexicon words that
-/// fit them, and the optional `ContextLanguageModel` reranks those by the words before the
-/// cursor. See `docs/design-notes.md` → "Swipe capture and decoder feasibility".
-///
-/// The model weights are under the FUTO Model Weights License 1.0 (attribution required).
+/// The swipe decoder: Cursive's encoder (`CoreMLSwipeEncoder`, trained in `training/` from
+/// FUTO's public swipe data) turns the path into per-step letter probabilities,
+/// `CTCBeamSearch` finds the lexicon words that fit them, and the n-gram context model
+/// (`NGramModel`) reranks those by the words before the cursor. See `docs/design-notes.md`
+/// and `docs/training-plan.md`.
 ///
 /// Not thread-safe: call `decode` from one thread only, which today is the main thread via
 /// `KeyboardView`. The one exception is `reencode`, for training in the background: every
-/// use of ExecuTorch's `Module` (which isn't thread-safe) is behind `encoderLock`.
-public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendable {
+/// use of the encoder is behind `encoderLock`.
+public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Sendable {
     /// Timings of the most recent `decode`, in milliseconds.
     public struct Timing: Sendable {
         public var preprocess: Double
@@ -42,20 +40,16 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
     static let searchLimit = 16
     static let resultLimit = 5
 
-    let module: Module
+    let encoder: CoreMLSwipeEncoder
     let encoderLock = NSLock()
     /// The encoder's key inputs from the last swipe (layout-dependent, so the same until the
     /// layout changes), for `reencode`. Guarded by `encoderLock`.
     var keyInputs: KeyInputs?
 
     public let lexicon: Lexicon
-    public let contextModel: ContextLanguageModel?
-    /// Experimental (`KeyboardSettings.ngramContextEnabled`): when set, swipes are ranked with
-    /// this n-gram model instead of `contextModel`, with the encoder-only search settings plus
-    /// `ngramAlpha` × its score, sentence starts included (tuned on swipe-1 dev, 2026-11-12;
-    /// `docs/training-plan.md` phase 6). `contextModel` still serves next-word predictions.
-    public var ngramModel: NGramModel?
-    static let ngramAlpha = 0.4
+    /// Ranks candidates by the words before them (sentence starts included), and makes the
+    /// bar's next-word predictions. Nil: no context (the table wasn't built).
+    public let contextModel: NGramModel?
     /// What the user has taught the keyboard (nil: no personalisation, e.g. learning off).
     public var learnedWords: LearnedWords? {
         didSet { refreshLearnedWords() }
@@ -103,7 +97,7 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
     /// See `CTCBeamSearch.Parameters.capitalizedPenalty`.
     var capitalizedPenalty = CTCBeamSearch.Parameters.encoderOnly.capitalizedPenalty
     public private(set) var lastTiming: Timing?
-    /// The ranking weights "Adapt to my swiping" fitted to this user (nil: FUTO's). Only
+    /// The ranking weights "Adapt to my swiping" fitted to this user (nil: the defaults). Only
     /// set while learning is in use.
     public var personalWeights: SwipeTuner.Result?
     /// Step 2: where this user's swipes pass relative to the keys, taken out of new swipes
@@ -114,14 +108,6 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
     }
 
     var calibration: TouchCalibration?
-    /// Experimental (`KeyboardSettings.coreMLEncoderEnabled`): Cursive's own encoder through
-    /// Core ML in place of FUTO's, same inputs and outputs. Swapped under `encoderLock`.
-    public var coreMLEncoder: CoreMLSwipeEncoder? {
-        get { encoderLock.withLock { coreMLEncoderStorage } }
-        set { encoderLock.withLock { coreMLEncoderStorage = newValue } }
-    }
-
-    var coreMLEncoderStorage: CoreMLSwipeEncoder?
     /// The most recent swipe as a learning sample (labelled with the top candidate; the
     /// keyboard relabels it with the word the user keeps). Kept only while
     /// `recordsSamples` is on.
@@ -134,15 +120,8 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
         }
     }
 
-    /// Loads the encoder (memory-mapped). Returns nil if the file is missing or won't load.
-    public init?(encoderPath: String, lexicon: Lexicon, contextModel: ContextLanguageModel?) {
-        guard FileManager.default.fileExists(atPath: encoderPath) else { return nil }
-        module = Module(filePath: encoderPath, loadMode: .mmap)
-        do {
-            try module.load("forward")
-        } catch {
-            return nil
-        }
+    public init(encoder: CoreMLSwipeEncoder, lexicon: Lexicon, contextModel: NGramModel?) {
+        self.encoder = encoder
         self.lexicon = lexicon
         self.contextModel = contextModel
         search = CTCBeamSearch(lexicon: lexicon, parameters: .encoderOnly)
@@ -157,16 +136,12 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
         }
         let sampleEmissions = recordsSamples ? emissions.lettersAndBlank : []
 
-        // The context model only helps with context: given none it predicts mid-sentence
-        // words, not sentence starts. Without usable context, use FUTO's encoder-only weights.
-        let ngram = ngramModel
-        let contextTokens = ngram == nil ? contextModel?.tokens(for: context) ?? [] : []
-        let useContext = !contextTokens.isEmpty
+        // The n-gram model scores sentence starts too, so context is used whenever it's loaded.
+        let useContext = contextModel != nil
         search.parameters = useContext ? .withContextModel : .encoderOnly
         search.parameters.doubleLetterPenalty = doubleLetterPenalty
         search.parameters.capitalizedPenalty = capitalizedPenalty
-        // Personal weights are fitted to FUTO's context model: not used with the n-gram model.
-        if ngram == nil, let weights = personalWeights?.weights(usingContext: useContext) {
+        if let weights = personalWeights?.weights(usingContext: useContext) {
             search.parameters = weights.applied(to: search.parameters)
         }
 
@@ -189,24 +164,12 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
         timing.search = (contextStart - searchStart) * 1000
 
         var sampleCandidates = recordsSamples ? candidates.map { sampleCandidate($0) } : []
-        if let ngram, !candidates.isEmpty {
-            let scores = ngram.logProbabilities(of: candidates.map(\.spelling), after: context)
+        if useContext, let contextModel, !candidates.isEmpty {
+            let scores = contextModel.logProbabilities(of: candidates.map(\.spelling), after: context)
             for index in candidates.indices {
-                candidates[index].score += Self.ngramAlpha * ContextLanguageModel.swipeScore(Double(scores[index]))
-            }
-            let order = candidates.indices.sorted { candidates[$0].score > candidates[$1].score }
-            candidates = order.map { candidates[$0] }
-            if recordsSamples {
-                sampleCandidates = order.map { sampleCandidates[$0] }
-            }
-        } else if useContext, let contextModel, !candidates.isEmpty,
-           let lmLogProbs = contextModel.logProbabilities(of: candidates.map(\.spelling), after: context)
-        {
-            for index in candidates.indices {
-                candidates[index].score += search.parameters.alpha
-                    * ContextLanguageModel.swipeScore(Double(lmLogProbs[index]))
+                candidates[index].score += search.parameters.alpha * ContextScore.swipeScore(Double(scores[index]))
                 if recordsSamples {
-                    sampleCandidates[index].contextLogProb = Double(lmLogProbs[index])
+                    sampleCandidates[index].contextLogProb = Double(scores[index])
                 }
             }
             // One order for both, so the samples line up with the candidates.
@@ -218,10 +181,7 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
         }
         timing.context = (ProcessInfo.processInfo.systemUptime - contextStart) * 1000
         lastTiming = timing
-        SwipeSignposts.end(
-            signpost, timing: timing, encoder: coreMLEncoder == nil ? "futo" : "cursive",
-            context: ngram != nil ? "ngram" : (useContext ? "futo" : "none")
-        )
+        SwipeSignposts.end(signpost, timing: timing, encoder: "cursive", context: useContext ? "ngram" : "none")
         lastSample = recordsSamples
             ? sample(sampleCandidates, usedContext: useContext, emissions: emissions, letters: sampleEmissions) : nil
 

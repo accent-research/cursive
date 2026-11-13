@@ -63,7 +63,7 @@ extension KeyboardViewController {
         if let pronoun = capitalizePronoun(before: separator) {
             return pronoun
         }
-        guard isAutocorrectActive, let decoder = futoDecoder else { return nil }
+        guard isAutocorrectActive, let decoder = decoderEngine else { return nil }
         if let capitals = fixCapitals(before: separator, lexicons: decoder.lexiconsForTyping) {
             return capitals
         }

@@ -16,9 +16,7 @@ struct SwipeRetuneMemoryTests {
     @Test func retuneMemoryWithAFullStore() throws {
         let appex = try #require(Bundle.main.builtInPlugInsURL?.appending(path: "CursiveKeyboard.appex"))
         let lexicon = try #require(Lexicon(contentsOf: appex.appending(path: "en-US.lexicon")))
-        let decoder = try #require(FUTOSwipeDecoder(
-            encoderPath: appex.appending(path: "honorable_sturgeon_fp32.pte").path, lexicon: lexicon, contextModel: nil
-        ))
+        let decoder = try #require(TestModels.engine(lexicon: lexicon))
         decoder.recordsSamples = true
         let view = KeyboardView(theme: .amber)
         view.frame = CGRect(x: 0, y: 0, width: 430, height: 230)

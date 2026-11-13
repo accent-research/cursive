@@ -15,7 +15,7 @@ struct RejectedWordsTests {
     @Test func oneRejectionIsAGentlePenaltyAndThreeReachTheManualCap() {
         let (store, directory) = makeStore()
         defer { try? FileManager.default.removeItem(at: directory) }
-        #expect(LearnedWords.maxRejectionPenalty == FUTOSwipeDecoder.demotedPenalty)
+        #expect(LearnedWords.maxRejectionPenalty == SwipeDecoderEngine.demotedPenalty)
         store.reject("tumor", now: start)
         #expect(store.rejectionPenalties(now: start)["tumor"] == 1)
         #expect(store.autoDemoted(now: start).isEmpty)

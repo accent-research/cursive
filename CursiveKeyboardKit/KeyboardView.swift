@@ -73,7 +73,7 @@ public final class KeyboardView: UIView {
     var swipeTracking: SwipeTracking?
     lazy var trailView = makeTrailView()
 
-    /// Turns finished swipes into word candidates. The keyboard installs `FUTOSwipeDecoder`
+    /// Turns finished swipes into word candidates. The keyboard installs `SwipeDecoderEngine`
     /// when its model and lexicon load; the stub is the fallback.
     public var swipeDecoder: any SwipeDecoder = KeySequenceDecoder()
 

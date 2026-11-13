@@ -34,13 +34,16 @@ nonisolated struct CTCBeamSearch {
         /// word, and sentence starts are capitalised by shift anyway.
         var capitalizedPenalty = 1.5
 
-        /// FUTO's tuned values for `honorable_sturgeon` alone (`scoring.json`).
+        /// FUTO's tuned values for its encoder alone (`scoring.json`), which also suit Cursive's
+        /// (checked on swipe-1 dev, 2026-11-12).
         static let encoderOnly = Parameters(
             gamma: 0.4056, lambda: 0.0176, beta: 0.9866, alpha: 0, gammaPrune: 0.4234, betaPrune: 1.0382
         )
-        /// FUTO's tuned values for `honorable_sturgeon` with the `chosen_planarian` context LM.
+        /// With the n-gram context model: the encoder-only values plus its weight, tuned on
+        /// swipe-1 dev with Cursive's encoder (α 0.4; 0.4–0.5 flat, 2026-11-12). FUTO's own set for
+        /// its neural context model did worse with n-grams.
         static let withContextModel = Parameters(
-            gamma: 0.0422, lambda: 0.0244, beta: 3.049, alpha: 0.6638, gammaPrune: 0.2566, betaPrune: 1.0054
+            gamma: 0.4056, lambda: 0.0176, beta: 0.9866, alpha: 0.4, gammaPrune: 0.4234, betaPrune: 1.0382
         )
     }
 
@@ -191,4 +194,19 @@ nonisolated func logAdd(_ lhs: Float, _ rhs: Float) -> Float {
     }
     let high = max(lhs, rhs)
     return high + log1p(exp(-abs(lhs - rhs)))
+}
+
+/// How a context model's log score enters swipe ranking.
+public nonisolated enum ContextScore {
+    /// The lowest context score a swipe candidate gets. A context model sometimes rules a common
+    /// word all but impossible (device data, 2026-11-11, FUTO's model: "about" at −25.9 after a
+    /// word that expects a noun, while unknown words got −12), which buried a clean swipe.
+    /// Replaying 899 kept swipes: best at −14. Used for swipe ranking only, and applied to stored
+    /// samples too, so tuning and replays score the way the decoder does.
+    public static let swipeFloor = -14.0
+
+    /// A context log score as swipe ranking uses it (`swipeFloor`).
+    public static func swipeScore(_ logProb: Double) -> Double {
+        max(logProb, swipeFloor)
+    }
 }

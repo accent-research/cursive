@@ -5,9 +5,9 @@ import Foundation
 /// installed by `scripts/export-cursive-encoder.sh`). Same interface as FUTO's encoder:
 /// `path` [1, 2, 64] (x row then y row, in the letter frame), `keys` [1, 64, 2] (key centres),
 /// `mask` [1, 64] (1 for a key slot in use) → `log_probs` [1, 32, 65] (key slots, then blank).
-/// Experimental: used by `FUTOSwipeDecoder` when `KeyboardSettings.coreMLEncoderEnabled` is on.
+/// Experimental: used by `SwipeDecoderEngine` when `KeyboardSettings.coreMLEncoderEnabled` is on.
 ///
-/// Not thread-safe by itself: `FUTOSwipeDecoder` calls it with `encoderLock` held.
+/// Not thread-safe by itself: `SwipeDecoderEngine` calls it with `encoderLock` held.
 public final nonisolated class CoreMLSwipeEncoder: @unchecked Sendable {
     private let model: MLModel
     private let path: MLMultiArray

@@ -1,12 +1,12 @@
 @testable import CursiveKeyboardKit
 import Testing
 
-/// The context model's floor in swipe ranking (`ContextLanguageModel.swipeFloor`): it
+/// The context model's floor in swipe ranking (`ContextScore.swipeFloor`): it
 /// can't bury a clean swipe of a common word (device data, 2026-11-11: "about" vs "Abbott").
 struct ContextFloorTests {
     @Test func veryUnlikelyWordsAreScoredAtTheFloor() {
-        #expect(ContextLanguageModel.swipeScore(-25.9) == ContextLanguageModel.swipeFloor)
-        #expect(ContextLanguageModel.swipeScore(-3) == -3)
+        #expect(ContextScore.swipeScore(-25.9) == ContextScore.swipeFloor)
+        #expect(ContextScore.swipeScore(-3) == -3)
     }
 
     @Test func aCleanSwipeOfAboutBeatsAbbottAfterAnOddContext() {

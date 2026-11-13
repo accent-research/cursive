@@ -80,14 +80,14 @@ struct FUTOPreprocessingTests {
         for best in steps {
             logProbs += (0 ..< 3).map { $0 == best ? 0 : -5 }
         }
-        #expect(FUTOSwipeDecoder.greedyCTC(logProbs, steps: steps.count, classes: 3) == [0, 0, 1])
+        #expect(SwipeDecoderEngine.greedyCTC(logProbs, steps: steps.count, classes: 3) == [0, 0, 1])
     }
 
     @Test func resampleGivesSixtyFourPointsEndToEnd() {
         let points = [
             SwipePoint(x: 0, y: 0, time: 0), SwipePoint(x: 1, y: 0.5, time: 0.5), SwipePoint(x: 1, y: 1, time: 1),
         ]
-        let resampled = FUTOSwipeDecoder.resample(points)
+        let resampled = SwipeDecoderEngine.resample(points)
         #expect(resampled.count == 64)
         #expect(resampled.first?.x == 0)
         #expect(abs((resampled.last?.y ?? 0) - 1) < 1e-9)

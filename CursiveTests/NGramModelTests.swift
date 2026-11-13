@@ -28,17 +28,15 @@ struct NGramModelTests {
         #expect(best(["the", "thee", "then"], after: []) == "the") // a sentence start
     }
 
-    /// The decoder's n-gram path (`FUTOSwipeDecoder.ngramModel`) on synthetic swipes through
+    /// The decoder's n-gram path (`SwipeDecoderEngine.contextModel`) on synthetic swipes through
     /// the key centres, decoded by the real encoder.
     @Test(.enabled(if: tableURL != nil))
     func decoderRanksWithTheNGramModel() throws {
         let appex = try #require(Bundle.main.builtInPlugInsURL?.appending(path: "CursiveKeyboard.appex"))
         let lexicon = try #require(Lexicon(contentsOf: appex.appending(path: "en-US.lexicon")))
-        let decoder = try #require(FUTOSwipeDecoder(
-            encoderPath: appex.appending(path: "honorable_sturgeon_fp32.pte").path, lexicon: lexicon, contextModel: nil
-        ))
         let url = try #require(Self.tableURL)
-        decoder.ngramModel = try #require(NGramModel(contentsOf: url, lexicon: lexicon))
+        let ngram = try #require(NGramModel(contentsOf: url, lexicon: lexicon))
+        let decoder = try #require(TestModels.engine(lexicon: lexicon, contextModel: ngram))
         let view = KeyboardView(theme: .amber)
         view.frame = CGRect(x: 0, y: 0, width: 430, height: 230)
         view.layoutIfNeeded()
@@ -60,6 +58,16 @@ struct NGramModelTests {
         #expect(decoder.decode(swipe("much"), keys: keys, context: ["thank", "you", "very"]).first == "much")
         #expect(decoder.decode(swipe("hello"), keys: keys, context: []).first == "hello")
         #expect(decoder.decode(swipe("world"), keys: keys, context: ["hello"]).first == "world")
+    }
+
+    @Test(.enabled(if: tableURL != nil))
+    func predictsNextWords() throws {
+        let lexicon = try #require(Self.keyboard?.url(forResource: "en-US", withExtension: "lexicon").flatMap { Lexicon(contentsOf: $0) })
+        let url = try #require(Self.tableURL)
+        let model = try #require(NGramModel(contentsOf: url, lexicon: lexicon))
+        #expect(model.predictions(after: ["thank", "you", "very"], limit: 3).first == "much")
+        #expect(model.predictions(after: ["I", "don't"], limit: 5).contains("know"))
+        #expect(model.predictions(after: [], limit: 3).isEmpty) // none at a sentence start
     }
 
     @Test func formatThreeNeedsItsDictionary() throws {

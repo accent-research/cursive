@@ -42,50 +42,10 @@ struct Acknowledgement: Identifiable {
 
     static let swipeModels: [Acknowledgement] = [
         Acknowledgement(
-            name: "FUTO Swipe models",
-            about: "Swipe recognition: the encoder that reads the shape of a swipe (honorable_sturgeon) "
-                + "and the context model that ranks words by the words before them (chosen_planarian). "
-                + "© FUTO. Used unmodified.",
-            license: "FUTO Model Weights License 1.0", files: ["FUTO-Model-Weights-License.md"]
-        ),
-        Acknowledgement(
-            name: "ExecuTorch", about: "Runs the swipe models on the iPhone (version 1.6.0).",
-            license: "BSD 3-Clause", files: ["ExecuTorch.txt"]
-        ),
-        Acknowledgement(
-            name: "PyTorch", about: "Core headers (c10) that ExecuTorch includes.",
-            license: "BSD 3-Clause", files: ["PyTorch.txt"]
-        ),
-        Acknowledgement(
-            name: "XNNPACK", about: "Fast neural-network operations for ExecuTorch.",
-            license: "BSD 3-Clause", files: ["XNNPACK.txt"]
-        ),
-        Acknowledgement(
-            name: "KleidiAI",
-            about: "Arm-optimised matrix routines used by XNNPACK. "
-                + "Copyright 2024–2026 Arm Limited and/or its affiliates.",
-            license: "Apache License 2.0 (some files BSD 3-Clause)",
-            files: ["KleidiAI-Apache-2.0.txt", "KleidiAI-BSD-3-Clause.txt"]
-        ),
-        Acknowledgement(
-            name: "FlatBuffers", about: "Reads the model files. Copyright Google Inc.",
-            license: "Apache License 2.0", files: ["FlatBuffers.txt"]
-        ),
-        Acknowledgement(
-            name: "pthreadpool", about: "Spreads model work across the CPU cores.",
-            license: "BSD 2-Clause", files: ["pthreadpool.txt"]
-        ),
-        Acknowledgement(
-            name: "cpuinfo", about: "Detects which CPU features the models can use.",
-            license: "BSD 2-Clause", files: ["cpuinfo.txt"]
-        ),
-        Acknowledgement(
-            name: "FP16", about: "Half-precision number conversion in XNNPACK.",
-            license: "MIT", files: ["FP16.txt"]
-        ),
-        Acknowledgement(
-            name: "pocketfft", about: "Fourier transforms in ExecuTorch's optimised kernels.",
-            license: "BSD 3-Clause", files: ["pocketfft.txt"]
+            name: "FUTO Swipe dataset",
+            about: "Cursive's swipe model is trained on FUTO's public swipe data (swipe.futo.org). "
+                + "Copyright (c) 2025 FUTO.",
+            license: "MIT", files: ["FUTO-Swipe-Dataset-LICENSE.txt"]
         ),
     ]
 

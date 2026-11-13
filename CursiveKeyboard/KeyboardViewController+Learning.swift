@@ -29,7 +29,7 @@ extension KeyboardViewController {
         {
             learnedWords.wipe()
             // The decoder's learned-word lexicon is built from the store: rebuild it too.
-            futoDecoder?.refreshLearnedWords()
+            decoderEngine?.refreshLearnedWords()
             deleteSwipeData()
             UserDefaults.standard.set(request.timeIntervalSince1970, forKey: Self.handledWipeKey)
         }
@@ -47,8 +47,8 @@ extension KeyboardViewController {
         personalDictionaryStamp = .some(stamp)
         let words = PersonalDictionary.load().words
         learnedWords.personalWords = Set(words)
-        futoDecoder?.setPersonalWords(words)
-        futoDecoder?.refreshLearnedWords()
+        decoderEngine?.setPersonalWords(words)
+        decoderEngine?.refreshLearnedWords()
     }
 
     /// The decoder uses learned words only while learning is active.
@@ -57,16 +57,16 @@ extension KeyboardViewController {
             pendingWord = nil
         }
         let words = isLearningActive ? learnedWords : nil
-        if futoDecoder?.learnedWords !== words {
-            futoDecoder?.learnedWords = words
+        if decoderEngine?.learnedWords !== words {
+            decoderEngine?.learnedWords = words
         }
-        if let futoDecoder {
+        if let decoderEngine {
             var penalties = isLearningActive ? learnedWords.rejectionPenalties() : [:]
             for word in learnedWords.demoted {
-                penalties[word] = FUTOSwipeDecoder.demotedPenalty
+                penalties[word] = SwipeDecoderEngine.demotedPenalty
             }
-            if futoDecoder.demotionPenalties != penalties {
-                futoDecoder.demotionPenalties = penalties
+            if decoderEngine.demotionPenalties != penalties {
+                decoderEngine.demotionPenalties = penalties
             }
         }
         updateSwipeLearning()
@@ -133,7 +133,7 @@ extension KeyboardViewController {
         let after = learnedWords.count(of: spelling)
         // A new word just became swipeable.
         if before < LearnedWords.newWordThreshold, after >= LearnedWords.newWordThreshold {
-            futoDecoder?.refreshLearnedWords()
+            decoderEngine?.refreshLearnedWords()
         }
         if wasRejected {
             updatePersonalization()
@@ -211,11 +211,11 @@ extension KeyboardViewController {
             setPrivateMode(isOn)
         case let .forget(word):
             learnedWords.forget(word)
-            futoDecoder?.refreshLearnedWords()
+            decoderEngine?.refreshLearnedWords()
         case .deleteAllLearned:
             pendingWord = nil
             learnedWords.wipe()
-            futoDecoder?.refreshLearnedWords()
+            decoderEngine?.refreshLearnedWords()
             deleteSwipeData()
         case .deleteSwipeData:
             deleteSwipeData()
@@ -224,7 +224,7 @@ extension KeyboardViewController {
             updatePersonalization()
         case let .addNow(word):
             learnedWords.addDeliberately(word)
-            futoDecoder?.refreshLearnedWords()
+            decoderEngine?.refreshLearnedWords()
         case .typeAddedWords:
             // Into the field, for the app's personal dictionary to pick up (the keyboard
             // can't write the App Group). Never into a sensitive field.

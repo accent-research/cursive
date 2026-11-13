@@ -69,7 +69,7 @@ The app is where you change settings and try the keyboard. It contains no networ
 
 ## Dictionaries and models
 
-The word list, its frequencies and the swipe-recognition models (FUTO Swipe) are built into the app. Nothing is downloaded after you install it. Extra words only ever come from files you choose in the Files app (see `docs/dictionaries.md` for public word lists that work).
+The word list, its frequencies and the swipe-recognition models (Cursive's own, trained on FUTO's public swipe data) are built into the app. Nothing is downloaded after you install it. Extra words only ever come from files you choose in the Files app (see `docs/dictionaries.md` for public word lists that work).
 
 ## Check it yourself
 
@@ -91,4 +91,4 @@ These notes keep the store listing consistent with the above.
 - **Privacy manifests** (`PrivacyInfo.xcprivacy`, required): one each for the app, the keyboard and `CursiveKeyboardKit` (added 2026-11-10). All declare no tracking and no collected data, plus the "required reason" APIs that bundle's code calls: `UserDefaults` (CA92.1 own settings, 1C8F.1 App Group) everywhere; system uptime (35F9.1, timing between events) in the keyboard and the framework; file metadata (C617.1, sizes of files in the container) in the framework. The ExecuTorch libraries linked into the framework add none (checked with `nm -u`). Re-check before each submission.
 - **Listing text (draft; the learning sentence describes planned features, so trim it if they haven't shipped):**
 
-  > Cursive is a swipe keyboard that keeps what you type on your iPhone. It works with Full Access turned off, so iOS itself blocks it from the network, and the app has no analytics, ads or tracking. Learning is optional, visible, and can be wiped with one tap. Swipe recognition is powered by "FUTO Swipe" technology.
+  > Cursive is a swipe keyboard that keeps what you type on your iPhone. It works with Full Access turned off, so iOS itself blocks it from the network, and the app has no analytics, ads or tracking. Learning is optional, visible, and can be wiped with one tap. Swipe recognition is built on FUTO's swipe typing research and data.

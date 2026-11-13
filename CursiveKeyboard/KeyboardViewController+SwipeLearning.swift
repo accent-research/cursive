@@ -54,9 +54,24 @@ extension KeyboardViewController {
     /// "Adapt to my swiping" on in the app, and learning in use ("Learn my words" on, not
     /// private mode or a sensitive field).
     var isSwipeLearningActive: Bool {
-        // Paused with the experimental models: samples and tuning assume FUTO's.
-        keyboardView.settings.swipeTuningEnabled && isLearningActive && !keyboardView.settings.ngramContextEnabled
-            && !keyboardView.settings.coreMLEncoderEnabled
+        keyboardView.settings.swipeTuningEnabled && isLearningActive
+    }
+
+    /// Bumped when the swipe models change (2: Cursive's own encoder and n-gram context model,
+    /// replacing FUTO's, 2026-11-13). Swipes recorded and results saved before the keyboard
+    /// first ran with the current models aren't used: they hold another encoder's scores. They
+    /// stay stored until pruned or deleted like any others.
+    static let swipeModelGeneration = 2
+    static let swipeModelGenerationKey = "swipeModelGeneration"
+    static let swipeModelSinceKey = "swipeModelSince"
+
+    /// When this keyboard first ran with the current swipe models.
+    static func swipeModelSince(_ defaults: UserDefaults = .standard) -> Date {
+        if defaults.integer(forKey: swipeModelGenerationKey) < swipeModelGeneration {
+            defaults.set(swipeModelGeneration, forKey: swipeModelGenerationKey)
+            defaults.set(Date().timeIntervalSince1970, forKey: swipeModelSinceKey)
+        }
+        return Date(timeIntervalSince1970: defaults.double(forKey: swipeModelSinceKey))
     }
 
     /// Loads the stored tuning and count once per keyboard process, and removes the old
@@ -65,13 +80,15 @@ extension KeyboardViewController {
         guard !Self.swipeLearningLoaded else { return }
         Self.swipeLearningLoaded = true
         swipeSamples.removeLegacySwipeLog()
+        let since = Self.swipeModelSince()
         let count = swipeSamples.lineCount()
-        let tuning = swipeSamples.tuning()
+        // Tuning and calibration from before the current models are redone.
+        let tuning = swipeSamples.tuning().flatMap { $0.date >= since ? $0 : nil }
         Self.swipeSampleCount = count
         Self.swipeTuning = tuning
         // Results from an older method are dropped and redone at the next kept swipe.
         let adaptation = swipeSamples.adaptation()
-        let current = adaptation?.formatVersion == SwipePersonalizer.formatVersion
+        let current = adaptation?.formatVersion == SwipePersonalizer.formatVersion && tuning != nil
         Self.swipeAdaptation = current ? adaptation : nil
         Self.swipesSinceTuning = tuning
             .map { $0.sampleCount == count && (current || adaptation == nil) ? 0 : Self.swipesPerRetune }
@@ -80,20 +97,18 @@ extension KeyboardViewController {
 
     /// The decoder records samples and uses the tuning only while swipe learning is active.
     func updateSwipeLearning() {
-        guard let futoDecoder else { return }
-        updateContextModel(futoDecoder)
-        updateEncoder(futoDecoder)
+        guard let decoderEngine else { return }
         let active = isSwipeLearningActive
-        if futoDecoder.recordsSamples != active {
-            futoDecoder.recordsSamples = active
+        if decoderEngine.recordsSamples != active {
+            decoderEngine.recordsSamples = active
         }
         let weights = active ? Self.swipeTuning : nil
-        if futoDecoder.personalWeights != weights {
-            futoDecoder.personalWeights = weights
+        if decoderEngine.personalWeights != weights {
+            decoderEngine.personalWeights = weights
         }
         let calibration = active ? Self.swipeAdaptation?.calibration : nil
-        if futoDecoder.touchCalibration != calibration {
-            futoDecoder.touchCalibration = calibration
+        if decoderEngine.touchCalibration != calibration {
+            decoderEngine.touchCalibration = calibration
         }
         if !active {
             latestSwipeSample = nil
@@ -273,10 +288,12 @@ extension KeyboardViewController {
         Self.isTuningSwipes = true
         let store = swipeSamples
         let generation = Self.swipeDataGeneration
-        let decoder = futoDecoder
+        let decoder = decoderEngine
         let centres = decoder?.letterCentres
+        let since = Self.swipeModelSince()
         Task.detached(priority: .utility) {
-            let samples = store.samples()
+            // Only swipes read by the current models: older ones carry another encoder's scores.
+            let samples = store.samples().filter { $0.date >= since }
             let result = SwipeTuner.tune(samples)
             // Steps 2–3 re-run the encoder (about a second for a few hundred swipes); it shares
             // the decoder's lock, so a swipe meanwhile waits for one encoder run at most.

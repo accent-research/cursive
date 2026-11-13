@@ -21,77 +21,7 @@ extension KeyboardViewController {
     static var readoutPage = ReadoutPage.decoder
 
     /// The decoder and models, loaded once per keyboard process (see `setUpDecoder`).
-    static var sharedDecoder: (decoder: FUTOSwipeDecoder, readout: String)?
-
-    /// The experimental n-gram context model (`en-US.ngram`, built by
-    /// `scripts/build-context-ngrams.sh`), loaded once per process the first time the setting
-    /// is on. Nil if the file is missing or was built against another dictionary.
-    static var sharedNGramModel: NGramModel??
-
-    /// Cursive's Core ML encoder (`CursiveEncoder.mlmodelc`, from
-    /// `scripts/export-cursive-encoder.sh`), loaded once per process the first time the
-    /// setting is on. Nil if the model isn't in the bundle or won't load.
-    static var sharedCoreMLEncoder: CoreMLSwipeEncoder??
-    static var isLoadingCoreMLEncoder = false
-
-    /// Applies `KeyboardSettings.coreMLEncoderEnabled` to the decoder. The model loads in the
-    /// background: after a reboot Core ML compiles it for the device, which took ~800 ms on the
-    /// iPhone 14 Pro Max (2026-11-13) and froze the keyboard while it appeared. Until it's ready,
-    /// swipes use FUTO's encoder.
-    func updateEncoder(_ decoder: FUTOSwipeDecoder) {
-        guard keyboardView.settings.coreMLEncoderEnabled else {
-            if decoder.coreMLEncoder != nil {
-                decoder.coreMLEncoder = nil
-            }
-            return
-        }
-        guard let loaded = Self.sharedCoreMLEncoder else {
-            guard !Self.isLoadingCoreMLEncoder else { return }
-            Self.isLoadingCoreMLEncoder = true
-            let url = Bundle.main.url(forResource: "CursiveEncoder", withExtension: "mlmodelc")
-            Task.detached(priority: .userInitiated) { [weak self] in
-                let start = ProcessInfo.processInfo.systemUptime
-                let encoder = url.flatMap { CoreMLSwipeEncoder(compiledModelURL: $0) }
-                let loadMs = (ProcessInfo.processInfo.systemUptime - start) * 1000
-                SwipeSignposts.event("CoreMLEncoderLoad", milliseconds: loadMs)
-                await MainActor.run {
-                    Self.sharedCoreMLEncoder = .some(encoder)
-                    Self.isLoadingCoreMLEncoder = false
-                    guard let self, let decoder = self.futoDecoder else { return }
-                    self.updateEncoder(decoder)
-                    if !self.spikeLabel.isHidden {
-                        self.spikeLabel.text = String(
-                            format: "Core ML encoder %@ in %.0f ms (background) · %.1f MB",
-                            encoder == nil ? "missing" : "loaded", loadMs, MemoryFootprint.megabytes()
-                        )
-                    }
-                }
-            }
-            return
-        }
-        if decoder.coreMLEncoder == nil, let encoder = loaded {
-            decoder.coreMLEncoder = encoder
-        }
-    }
-
-    /// Applies `KeyboardSettings.ngramContextEnabled` to the decoder.
-    func updateContextModel(_ decoder: FUTOSwipeDecoder) {
-        guard keyboardView.settings.ngramContextEnabled else {
-            if decoder.ngramModel != nil {
-                decoder.ngramModel = nil
-            }
-            return
-        }
-        if Self.sharedNGramModel == nil {
-            let start = ProcessInfo.processInfo.systemUptime
-            Self.sharedNGramModel = .some(Bundle.main.url(forResource: "en-US", withExtension: "ngram")
-                .flatMap { NGramModel(contentsOf: $0, lexicon: decoder.lexicon) })
-            SwipeSignposts.event("NGramModelLoad", milliseconds: (ProcessInfo.processInfo.systemUptime - start) * 1000)
-        }
-        if decoder.ngramModel == nil, let model = Self.sharedNGramModel ?? nil {
-            decoder.ngramModel = model
-        }
-    }
+    static var sharedDecoder: (decoder: SwipeDecoderEngine, readout: String)?
 
     func setUpDecoder() {
         spikeLabel.isHidden = !UserDefaults.standard.bool(forKey: Self.readoutKey)
@@ -114,38 +44,76 @@ extension KeyboardViewController {
 
         // iOS creates a new keyboard controller at many app and field switches while the
         // process (and the models it loaded) stays alive: reuse them, so the keys appear
-        // at once instead of after ~30 ms or more of model loading (device, 2026-11-11).
+        // at once instead of after model loading (device, 2026-11-11).
         if let shared = Self.sharedDecoder {
-            futoDecoder = shared.decoder
+            decoderEngine = shared.decoder
             keyboardView.swipeDecoder = shared.decoder
             spikeLabel.text = shared.readout + " · reused"
             return
         }
-        let before = MemoryFootprint.megabytes()
-        let start = ProcessInfo.processInfo.systemUptime
-        let bundle = Bundle.main
-        let lexicon = bundle.url(forResource: "en-US", withExtension: "lexicon").flatMap { Lexicon(contentsOf: $0) }
-        let contextModel: ContextLanguageModel? = {
-            guard let model = bundle.path(forResource: "chosen_planarian_context_lm", ofType: "pte"),
-                  let vocabulary = bundle.path(forResource: "chosen_planarian_vocab", ofType: "txt")
-            else { return nil }
-            return ContextLanguageModel(modelPath: model, vocabularyPath: vocabulary)
-        }()
-        if let encoder = bundle.path(forResource: "honorable_sturgeon_fp32", ofType: "pte"), let lexicon {
-            futoDecoder = FUTOSwipeDecoder(encoderPath: encoder, lexicon: lexicon, contextModel: contextModel)
+        // First keyboard in this process: load in the background (Core ML compiles the encoder
+        // after a reboot, ~800 ms), with `PendingSwipeDecoder` holding any swipe meanwhile.
+        NotificationCenter.default.addObserver(
+            forName: Self.decoderReadyNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.adoptSharedDecoder() }
         }
-        let loadMs = (ProcessInfo.processInfo.systemUptime - start) * 1000
-        SwipeSignposts.event("FUTOModelsLoad", milliseconds: loadMs)
-        let after = MemoryFootprint.megabytes()
-        if let futoDecoder {
-            keyboardView.swipeDecoder = futoDecoder
-            spikeLabel.text = String(
-                format: "load %.0f ms%@ · %.1f→%.1f MB · avail %.0f MB",
-                loadMs, contextModel == nil ? " (no LM)" : "", before, after, MemoryFootprint.availableMegabytes()
-            )
-            Self.sharedDecoder = (futoDecoder, spikeLabel.text ?? "")
-        } else {
-            spikeLabel.text = lexicon == nil ? "No lexicon (stub decoder)" : "FUTO encoder not loaded (stub decoder)"
+        keyboardView.swipeDecoder = Self.pendingDecoder
+        spikeLabel.text = "loading models…"
+        guard !Self.isLoadingDecoder else { return }
+        Self.isLoadingDecoder = true
+        let pending = Self.pendingDecoder
+        Task.detached(priority: .userInitiated) {
+            let before = MemoryFootprint.megabytes()
+            let start = ProcessInfo.processInfo.systemUptime
+            let bundle = Bundle.main
+            let lexicon = bundle.url(forResource: "en-US", withExtension: "lexicon").flatMap { Lexicon(contentsOf: $0) }
+            let contextModel = lexicon.flatMap { lexicon in
+                bundle.url(forResource: "en-US", withExtension: "ngram").flatMap { NGramModel(contentsOf: $0, lexicon: lexicon) }
+            }
+            let encoder = bundle.url(forResource: "CursiveEncoder", withExtension: "mlmodelc")
+                .flatMap { CoreMLSwipeEncoder(compiledModelURL: $0) }
+            let engine = lexicon.flatMap { lexicon in
+                encoder.map { SwipeDecoderEngine(encoder: $0, lexicon: lexicon, contextModel: contextModel) }
+            }
+            let loadMs = (ProcessInfo.processInfo.systemUptime - start) * 1000
+            SwipeSignposts.event("ModelsLoad", milliseconds: loadMs)
+            pending.finish(with: engine)
+            let readout = engine == nil
+                ? (lexicon == nil ? "No lexicon (stub decoder)" : "Swipe model not loaded (stub decoder)")
+                : String(
+                    format: "load %.0f ms%@ · %.1f→%.1f MB · avail %.0f MB", loadMs,
+                    contextModel == nil ? " (no context model)" : "", before, MemoryFootprint.megabytes(),
+                    MemoryFootprint.availableMegabytes()
+                )
+            await MainActor.run {
+                if let engine {
+                    Self.sharedDecoder = (engine, readout)
+                }
+                Self.isLoadingDecoder = false
+                Self.loadReadout = readout
+                NotificationCenter.default.post(name: Self.decoderReadyNotification, object: nil)
+            }
+        }
+    }
+
+    static let decoderReadyNotification = Notification.Name("CursiveDecoderReady")
+    static let pendingDecoder = PendingSwipeDecoder()
+    static var isLoadingDecoder = false
+    static var loadReadout = ""
+
+    /// Takes over the decoder the background load produced (every keyboard controller of the
+    /// process that was waiting for it).
+    func adoptSharedDecoder() {
+        guard decoderEngine == nil else { return }
+        if let shared = Self.sharedDecoder {
+            decoderEngine = shared.decoder
+            keyboardView.swipeDecoder = shared.decoder
+            applyLearningSettings()
+            reloadPersonalDictionaryIfChanged()
+        }
+        if !spikeLabel.isHidden {
+            spikeLabel.text = Self.loadReadout
         }
     }
 
@@ -219,7 +187,7 @@ extension KeyboardViewController {
             showLearningReadout()
             return
         }
-        guard let timing = futoDecoder?.lastTiming else { return }
+        guard let timing = decoderEngine?.lastTiming else { return }
         spikeLabel.text = String(
             format: "%@ · %.1f ms (nn %.1f, search %.1f, lm %.1f) · %.1f MB · avail %.0f",
             word ?? "–", timing.total, timing.inference, timing.search, timing.context,
@@ -254,7 +222,7 @@ extension KeyboardViewController {
             return
         }
         let state = outcome.calibration == nil ? "not kept"
-            : futoDecoder?.touchCalibration != nil ? "in use" : "not applied"
+            : decoderEngine?.touchCalibration != nil ? "in use" : "not applied"
         spikeLabel.text = String(
             format: "touch: max %.2f keys, mean →%.2f ↓%.2f · %@\n"
                 + "test %d/%d right (plain %d) · %d new words · %d swipes, %d words",
@@ -306,7 +274,7 @@ extension KeyboardViewController {
         if defaults == .withContextModel {
             parts.append(weight("α", \.alpha, "%.2f"))
         }
-        let applied = futoDecoder?.personalWeights != nil
+        let applied = decoderEngine?.personalWeights != nil
         let result = outcome.weights == nil ? "kept FUTO" : (applied ? "in use" : "not applied")
         let test = "test \(outcome.heldOutCorrectAfter)/\(outcome.heldOutCount)"
             + " (FUTO \(outcome.heldOutCorrectBefore))"

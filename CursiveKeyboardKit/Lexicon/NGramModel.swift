@@ -2,9 +2,9 @@ import Foundation
 
 /// An n-gram context model (`training/cursive_train/ngrams.py`, format "CNG1"): stupid-backoff
 /// scores for a candidate word given the two words before it, read from a memory-mapped file.
-/// R&D for our own context model (phase 6 of `docs/training-plan.md`); not used by the keyboard
-/// yet. Words are lowercased; each sentence starts with `<s>`, so unlike FUTO's model it also
-/// scores a sentence's first word.
+/// The keyboard's context model (phase 6 of `docs/training-plan.md`): it ranks swiped words and
+/// makes next-word predictions. Words are lowercased; each sentence starts with `<s>`, so it
+/// also scores a sentence's first word.
 public final nonisolated class NGramModel: @unchecked Sendable {
     /// log 0.4 per backoff step (stupid backoff).
     static let backoff = Float(log(0.4))
@@ -296,6 +296,50 @@ public final nonisolated class NGramModel: @unchecked Sendable {
         let ids = [startID] + context.suffix(2).map { id(for: $0) ?? unknownID }
         let words = Array(ids.suffix(2))
         return words.count == 2 ? (words[0], words[1]) : (nil, words[0])
+    }
+
+    /// Like `logProbabilities(of:after:)`, nil only for parity with callers that expect a model
+    /// that can't use some contexts (this one uses every context, sentence starts included).
+    public func contextualLogProbabilities(of candidates: [String], after context: [String]) -> [Float]? {
+        logProbabilities(of: candidates, after: context)
+    }
+
+    /// The likeliest next words after the context, best first (`<s>` and `<unk>` never). Only
+    /// for tables that share the dictionary's vocabulary (format 3), which can spell their ids.
+    /// Candidates come from the context's trigrams, then its last word's bigrams; each is scored
+    /// with the full back-off (`logScore`).
+    public func predictions(after context: [String], limit: Int) -> [String] {
+        // None at a sentence start, as before (the bar would offer "The", "I" everywhere).
+        guard compact, let lexicon, limit > 0, !context.isEmpty else { return [] }
+        let (first, second) = contextIDs(context)
+        var candidates = Set<Int>()
+        if let first {
+            let from = u32(contextStart + 4 * first), to = u32(contextStart + 4 * first + 4)
+            if let ctx = findEntry(second, in: contextWord, from: from, to: to) {
+                let start = u32(trigramStart + 4 * ctx.index), end = u32(trigramStart + 4 * ctx.index + 4)
+                for index in start ..< end {
+                    candidates.insert(entry(trigramWord, index).word)
+                }
+            }
+        }
+        let from = u32(bigramStart + 4 * second), to = u32(bigramStart + 4 * second + 4)
+        for index in from ..< to {
+            candidates.insert(entry(bigramWord, index).word)
+        }
+        candidates.remove(startID)
+        candidates.remove(unknownID)
+        let ranked = candidates.map { ($0, logScore($0, first: first, second: second)) }
+            .sorted { $0.1 > $1.1 }
+        var seen = Set<String>()
+        var result: [String] = []
+        for (id, _) in ranked {
+            guard let word = lexicon.spelling(atEntry: id), seen.insert(word.lowercased()).inserted else { continue }
+            result.append(word)
+            if result.count == limit {
+                break
+            }
+        }
+        return result
     }
 
     /// Log score of each candidate after the context (the words before it in the sentence; empty

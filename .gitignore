@@ -20,6 +20,8 @@ build/
 
 # Swipe decoder binaries: fetched by scripts/fetch-swipe-deps.sh, never committed.
 ThirdParty/ExecuTorch/
+# FUTO's models, used before 2026-11-13; kept locally for reference only.
+ThirdParty/FUTOSwipe/
 ThirdParty/*.version
 ThirdParty/Licenses/
 CursiveKeyboard/SwipeModels/

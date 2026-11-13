@@ -33,7 +33,7 @@ public nonisolated enum SwipeSignposts {
 
     /// Ends the swipe's interval with its stage times (ms) and setup.
     @inline(__always)
-    static func end(_ interval: Interval, timing: FUTOSwipeDecoder.Timing, encoder: String, context: String) {
+    static func end(_ interval: Interval, timing: SwipeDecoderEngine.Timing, encoder: String, context: String) {
         #if DEBUG
             logger.notice(
                 "swipe encoder=\(encoder, privacy: .public) context=\(context, privacy: .public) inference=\(timing.inference, format: .fixed(precision: 3)) search=\(timing.search, format: .fixed(precision: 3)) rerank=\(timing.context, format: .fixed(precision: 3)) total=\(timing.total, format: .fixed(precision: 3)) footprintMB=\(MemoryFootprint.megabytes(), format: .fixed(precision: 1))"

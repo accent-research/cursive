@@ -19,10 +19,10 @@ struct AboutView: View {
                 }
             }
 
-            // Stays near the top even after our own models replace FUTO's and the license no
-            // longer requires the notice (user decision 2026-11-11): only the first line changes.
+            // Stays near the top now that our own models have replaced FUTO's (user decision
+            // 2026-11-11; switched 2026-11-13): only the first line changed.
             Section {
-                Text("Swipe recognition is powered by “FUTO Swipe” technology.")
+                Text("Swipe recognition is built on FUTO's swipe typing research and data.")
             } footer: {
                 Text(
                     "Thank you to FUTO for their swipe typing research and for publishing their models, "

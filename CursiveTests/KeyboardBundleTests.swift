@@ -7,8 +7,7 @@ import Testing
 /// folders were symlinks copied them into subfolders and shipped that way (2026-11-12).
 struct KeyboardBundleTests {
     @Test(arguments: [
-        ("en-US", "lexicon"), ("honorable_sturgeon_fp32", "pte"), ("chosen_planarian_context_lm", "pte"),
-        ("chosen_planarian_vocab", "txt"),
+        ("en-US", "lexicon"), ("en-US", "ngram"), ("CursiveEncoder", "mlmodelc"),
     ])
     func keyboardHasItsDictionaryAndModels(name: String, type: String) throws {
         let plugins = try #require(Bundle.main.builtInPlugInsURL)

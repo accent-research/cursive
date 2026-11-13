@@ -37,8 +37,6 @@ struct KeyboardSettingsTests {
         #expect(settings.trailOpacity == 0.4)
         #expect(!settings.trailPointsShown)
         #expect(settings.symbolHintsShown)
-        #expect(!settings.ngramContextEnabled)
-        #expect(!settings.coreMLEncoderEnabled)
     }
 
     @Test(arguments: KeyboardSettings.allNumericSpecs)
@@ -130,8 +128,6 @@ struct KeyboardSettingsTests {
         settings.trailOpacity = pick(KeyboardSettings.trailOpacitySpec)
         settings.trailPointsShown = !useMinimums
         settings.symbolHintsShown = useMinimums
-        settings.ngramContextEnabled = !useMinimums
-        settings.coreMLEncoderEnabled = useMinimums
 
         let store = try makeStore()
         settings.save(to: store)

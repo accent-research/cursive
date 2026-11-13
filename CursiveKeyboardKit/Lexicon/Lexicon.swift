@@ -145,6 +145,12 @@ public final nonisolated class Lexicon: @unchecked Sendable {
         return node
     }
 
+    /// The spelling of the entry at a global index (an n-gram table's word id), nil if out of range.
+    public func spelling(atEntry index: Int) -> String? {
+        guard index >= 0, index < entryCount else { return nil }
+        return entry(at: index).spelling
+    }
+
     /// The global index of the first entry (in file order) whose spelling, lowercased with
     /// straight apostrophes, is `word` lowercased: the word's id in an n-gram table that shares
     /// this lexicon's vocabulary (`NGramModel`, format CNG3). "Hill" and "hill" share one id.

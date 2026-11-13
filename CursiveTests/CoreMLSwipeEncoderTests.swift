@@ -14,13 +14,7 @@ struct CoreMLSwipeEncoderTests {
     func decoderReadsSwipesWithTheCoreMLEncoder() throws {
         let appex = try #require(Self.appex)
         let lexicon = try #require(Lexicon(contentsOf: appex.appending(path: "en-US.lexicon")))
-        let decoder = try #require(FUTOSwipeDecoder(
-            encoderPath: appex.appending(path: "honorable_sturgeon_fp32.pte").path, lexicon: lexicon, contextModel: nil
-        ))
-        let url = try #require(Self.modelURL)
-        let encoder = CoreMLSwipeEncoder(compiledModelURL: url)
-        #expect(encoder != nil)
-        decoder.coreMLEncoder = encoder
+        let decoder = try #require(TestModels.engine(lexicon: lexicon))
         let view = KeyboardView(theme: .amber)
         view.frame = CGRect(x: 0, y: 0, width: 430, height: 230)
         view.layoutIfNeeded()
