@@ -89,7 +89,10 @@ extension KeyboardViewController {
             isUserWord: { learned.count(of: $0) > 0 },
             isDemoted: { suggestedLess.contains($0) },
             atSentenceStart: finished.atSentenceStart,
-            contextLogProbabilities: scores
+            contextLogProbabilities: scores,
+            pairLogProbability: decoder.contextModel.map { model in
+                { first, second in model.contextualLogProbabilities(of: [second], after: context + [first])?.first }
+            }
         ) else { return nil }
         for _ in 0 ..< typed.count {
             proxy.deleteBackward()

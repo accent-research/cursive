@@ -68,6 +68,9 @@ public nonisolated enum Autocorrection {
         /// How far it leads the runner-up, after any context reranking (infinity if alone).
         var margin: Float
         var isShort: Bool
+        /// Reached only by slips onto neighbouring keys or swapped letters (no added or
+        /// dropped letters), which is how thumbs mistype.
+        var isSlip = false
     }
 
     /// The replacement for `typed`, cased like it, or nil to leave it.
@@ -86,7 +89,8 @@ public nonisolated enum Autocorrection {
         isUserWord: (String) -> Bool = { _ in false },
         isDemoted: (String) -> Bool = { _ in false },
         atSentenceStart: Bool,
-        contextLogProbabilities: (([String]) -> [Float]?)? = nil
+        contextLogProbabilities: (([String]) -> [Float]?)? = nil,
+        pairLogProbability: ((String, String) -> Float?)? = nil
     ) -> String? {
         let assessment = assess(
             typed, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
@@ -97,7 +101,7 @@ public nonisolated enum Autocorrection {
         }
         // Only when no one-word fix is sure enough: a letter tapped for the space bar.
         if let slip = spaceSlip(typed, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
-                                atSentenceStart: atSentenceStart),
+                                atSentenceStart: atSentenceStart, pairLogProbability: pairLogProbability),
             slip.score >= strength.minimumScore
         {
             return slip.text
@@ -112,14 +116,22 @@ public nonisolated enum Autocorrection {
     /// "hellonworld" → "hello world", "ofcthe" → "of the". The letter must be one above the
     /// space bar and both sides must be words, each at least two letters except "a" and "I".
     /// `score` is the less common side's frequency (0–255; a user's own word counts as 255),
-    /// so a split is only made into common words. Nil if `typed` is a known word, not
-    /// correctable casing, two words joined up without a slip, or nothing fits.
+    /// so a split is only made into common words.
+    ///
+    /// Two words typed joined up ("nevermind", "youtube") are left as typed, like hyphenated
+    /// compounds, rather than read as a slip that drops a letter ("never ind", "next loud"):
+    /// every split is weighed, with and without a slip, and a slip is made only if it wins.
+    /// With `pairLogProbability` (log P(second word | first word), from the context model)
+    /// they're weighed by how likely the two words are together ("it is" over "it bis");
+    /// without it by their frequencies. Nil if `typed` is a known word, not correctable
+    /// casing, or nothing fits.
     static func spaceSlip(
         _ typed: String,
         lexicons: [Lexicon],
         isUserWord: (String) -> Bool = { _ in false },
         isDemoted: (String) -> Bool = { _ in false },
-        atSentenceStart: Bool
+        atSentenceStart: Bool,
+        pairLogProbability: ((String, String) -> Float?)? = nil
     ) -> (text: String, score: Float)? {
         let lower = typed.lowercased()
         guard typed.count >= 4, typed.allSatisfy(\.isLetter),
@@ -135,28 +147,41 @@ public nonisolated enum Autocorrection {
                 return 255
             }
             let found = lexicons.flatMap { $0.lookup(word) }.filter { $0.spelling.lowercased() == word }
-            return found.map { Float($0.frequency) }.max()
+            guard let best = found.map({ Float($0.frequency) }).max() else { return nil }
+            // Two-letter words only if very common ("is", "to", "my"), not "nb" in "airbnb".
+            return word.count == 2 && best < shortMinimumScore ? nil : best
         }
         let letters = Array(lower)
-        // Two words typed joined up ("nevermind", "lowkey") are left as typed, like
-        // hyphenated compounds: not read as a slip that drops a letter ("never ind").
-        for index in 2 ..< letters.count - 1
-            where frequency(String(letters[..<index])) != nil && frequency(String(letters[index...])) != nil
-        {
-            return nil
+        struct Split {
+            var left: String
+            var right: String
+            var frequency: Float
+            var isSlip: Bool
         }
-        var best: (text: String, score: Float)?
-        for index in 1 ..< letters.count - 1 where spaceBarNeighbours.contains(letters[index]) {
+        var splits: [Split] = []
+        for index in 1 ..< letters.count {
+            // Joined up: the two words with nothing between them.
             let left = String(letters[..<index])
-            let right = String(letters[(index + 1)...])
-            guard let leftFrequency = frequency(left), let rightFrequency = frequency(right) else { continue }
-            let score = min(leftFrequency, rightFrequency)
-            if score > best?.score ?? -.infinity {
-                let words = [left, right].map { $0 == "i" ? "I" : $0 }
-                best = (TypingSuggestions.cased(words.joined(separator: " "), like: typed), score)
+            if index >= 2, index <= letters.count - 2, let lf = frequency(left),
+               let rf = frequency(String(letters[index...]))
+            {
+                splits.append(Split(left: left, right: String(letters[index...]), frequency: min(lf, rf), isSlip: false))
+            }
+            // A slip: the letter at `index` stood for the space.
+            if index < letters.count - 1, spaceBarNeighbours.contains(letters[index]),
+               let lf = frequency(left), let rf = frequency(String(letters[(index + 1)...]))
+            {
+                splits.append(Split(
+                    left: left, right: String(letters[(index + 1)...]), frequency: min(lf, rf), isSlip: true
+                ))
             }
         }
-        return best
+        func weight(_ split: Split) -> Float {
+            pairLogProbability?(split.left, split.right) ?? split.frequency
+        }
+        guard let best = splits.max(by: { weight($0) < weight($1) }), best.isSlip else { return nil }
+        let words = [best.left, best.right].map { $0 == "i" ? "I" : $0 }
+        return (TypingSuggestions.cased(words.joined(separator: " "), like: typed), best.frequency)
     }
 
     static func assess(
@@ -201,7 +226,9 @@ public nonisolated enum Autocorrection {
         let best = scored[0]
         guard let bestRaw = raw[best.spelling] else { return nil }
         let margin = scored.count > 1 ? best.score - scored[1].score : .infinity
-        return Assessment(spelling: best.spelling, score: bestRaw, margin: margin, isShort: isShort)
+        let slips = TypingSuggestions.slipScores(for: key, lexicons: lexicons)
+        let isSlip = slips[best.spelling].map { Float($0) >= bestRaw } ?? false
+        return Assessment(spelling: best.spelling, score: bestRaw, margin: margin, isShort: isShort, isSlip: isSlip)
     }
 
     /// Lowercase, or capitalised at a sentence start. Not names mid-sentence, acronyms or
@@ -243,10 +270,34 @@ public extension CorrectionStrength {
         }
     }
 
+    /// For a word reached only by thumb slips (`Assessment.isSlip`) that clearly leads: a
+    /// lower score is enough, so less common words are fixed too ("oftrntimes" → "oftentimes",
+    /// "boticinf" → "noticing"; user, 2026-11-13). The lead must be large, since it's what
+    /// keeps slang ("omw", "rn") from being forced into a word.
+    var slipMinimumScore: Float {
+        switch self {
+        case .cautious: 100
+        case .balanced: 80
+        case .eager: 60
+        }
+    }
+
+    var slipMinimumMargin: Float {
+        switch self {
+        case .cautious: 40
+        case .balanced: 30
+        case .eager: 20
+        }
+    }
+
     internal func accepts(_ assessment: Autocorrection.Assessment) -> Bool {
-        assessment.isShort
-            ? assessment.score >= Autocorrection.shortMinimumScore
+        if assessment.isShort {
+            return assessment.score >= Autocorrection.shortMinimumScore
                 && assessment.margin >= Autocorrection.shortMinimumMargin
-            : assessment.score >= minimumScore && assessment.margin >= minimumMargin
+        }
+        if assessment.score >= minimumScore, assessment.margin >= minimumMargin {
+            return true
+        }
+        return assessment.isSlip && assessment.score >= slipMinimumScore && assessment.margin >= slipMinimumMargin
     }
 }

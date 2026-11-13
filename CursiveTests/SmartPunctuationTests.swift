@@ -15,7 +15,8 @@ extension KeyboardBehaviorTests {
     @Test func threePeriodsBecomeAnEllipsis() throws {
         let keyboard = try KeyboardHarness()
         keyboard.type("so...")
-        #expect(keyboard.text == "so…")
+        // The space after punctuation following a typed word (2026-11-13) stays after it.
+        #expect(keyboard.text == "so… ")
     }
 
     @Test func straightQuotesBecomeCurly() throws {

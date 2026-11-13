@@ -540,7 +540,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         deletedSwipe = nil
         // A backspace tap right after a correction undoes it; a space or punctuation may
         // correct the tapped word before it.
-        let (undid, newCorrection) = handleCorrection(for: action)
+        var (undid, newCorrection) = handleCorrection(for: action)
         guard !undid else { return }
         // A backspace tap right after a swipe deletes the whole swiped word (before it's
         // learned, so a wrong swipe isn't learned either); a letter starts a new word.
@@ -571,9 +571,13 @@ extension KeyboardViewController: KeyboardViewDelegate {
         let proxy = textDocumentProxy
         switch action {
         case let .character(char):
-            insertTappedCharacter(
+            let spaced = insertTappedCharacter(
                 char, in: view, followsSwipe: followsSwipe, afterAutomaticSpace: afterAutomaticSpace
             )
+            // A correction's separator includes that space, so a backspace still undoes it.
+            if spaced {
+                newCorrection?.separator += " "
+            }
         case .shift:
             handleShiftTap()
             return
@@ -586,7 +590,10 @@ extension KeyboardViewController: KeyboardViewDelegate {
             }
             noteDeletionForSwipeLearning(textBefore: proxy.documentContextBeforeInput ?? "")
         case .space:
-            insertSpace()
+            // Swallowed once: a second space goes in as usual.
+            if !isSpaceAlreadyAdded(afterAutomaticSpace: afterAutomaticSpace) {
+                insertSpace()
+            }
             if view.currentLayer != .letters {
                 view.setLayer(.letters)
             }

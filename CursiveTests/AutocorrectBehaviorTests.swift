@@ -32,4 +32,42 @@ struct AutocorrectBehaviorTests {
         harness.tap(.backspace) // a backspace right after puts the original back
         #expect(harness.text == "We said hellonworld")
     }
+
+    // MARK: - A space after punctuation typed after a typed word (user, 2026-11-13)
+
+    @Test func punctuationAfterATypedWordGetsASpace() throws {
+        let harness = try harness()
+        harness.type("hello")
+        harness.tap(.character("."))
+        #expect(harness.text == "We said hello. ")
+        harness.tap(.character("!")) // more punctuation goes before the space
+        #expect(harness.text == "We said hello.! ")
+        harness.tap(.space) // a space tapped out of habit isn't doubled
+        #expect(harness.text == "We said hello.! ")
+    }
+
+    @Test func noSpaceAfterOneLetterAbbreviations() throws {
+        let harness = try harness()
+        harness.type("e")
+        harness.tap(.character("."))
+        harness.type("g")
+        harness.tap(.character("."))
+        #expect(harness.text == "We said e.g.")
+    }
+
+    @Test func aCorrectionBeforePunctuationIsStillUndoneByBackspace() throws {
+        let harness = try harness()
+        harness.type("helo")
+        harness.tap(.character(","))
+        #expect(harness.text == "We said hello, ")
+        harness.tap(.backspace)
+        #expect(harness.text == "We said helo")
+    }
+
+    @Test func aLetterTappedForTheSpaceBarIsSplitWithTheContextModel() throws {
+        let harness = try harness()
+        harness.type("wenwere")
+        harness.tap(.space)
+        #expect(harness.text == "We said wenwere ", "harness dictionary has no 'were': nothing to split")
+    }
 }

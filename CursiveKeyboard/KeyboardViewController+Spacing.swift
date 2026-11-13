@@ -8,6 +8,17 @@ extension KeyboardViewController {
     /// Punctuation that attaches to the word before it.
     static let attachingPunctuation: Set<String> = [".", ",", "!", "?", ";", ":"]
 
+    /// A space goes in by itself after this punctuation typed right after a typed word
+    /// ("word" + "." → "word. "), as it does after a swiped word (user, 2026-11-13: a period
+    /// held on z after a typed word got no space). Not after one letter ("e.g.", "U.S."), not
+    /// before text that follows the cursor, not in sensitive fields (addresses, URLs).
+    func addsSpaceAfter(_ char: String, before: String) -> Bool {
+        guard Self.attachingPunctuation.contains(char), !isSensitiveField else { return false }
+        guard before.reversed().prefix(while: \.isLetter).count >= 2 else { return false }
+        let after = textDocumentProxy.documentContextAfterInput ?? ""
+        return after.first.map { $0.isNewline } ?? true
+    }
+
     /// Call right after inserting a trailing space automatically.
     func noteAutomaticSpace() {
         automaticSpaceContext = textDocumentProxy.documentContextBeforeInput
@@ -63,18 +74,29 @@ extension KeyboardViewController {
         }
     }
 
-    /// Inserts a tapped character, with the automatic spacing above.
+    /// Inserts a tapped character, with the automatic spacing above. Returns whether a space
+    /// went in after it by itself.
+    @discardableResult
     func insertTappedCharacter(
         _ char: String, in view: KeyboardView, followsSwipe: Bool, afterAutomaticSpace: Bool
-    ) {
+    ) -> Bool {
         let proxy = textDocumentProxy
         let typed = char
         var char = char
-        let before = proxy.documentContextBeforeInput ?? ""
+        var before = proxy.documentContextBeforeInput ?? ""
         // A swiped abbreviation already has its period ("Mr.", "e.g."): a period typed out of
         // habit right after it isn't doubled (2026-11-12, when they joined the dictionary).
         if char == ".", followsSwipe, before.hasSuffix(".") {
-            return
+            return false
+        }
+        // "word " + "." → "word. ", and a closing quote or bracket likewise: the space the
+        // keyboard added goes after the punctuation. Taken out first, so smart punctuation
+        // sees what's really before ("so.." + "." → "so…").
+        let movesSpace = afterAutomaticSpace
+            && (Self.attachingPunctuation.contains(char) || PunctuationSpacing.role(of: char, after: String(before.dropLast())) == .closing)
+        if movesSpace {
+            proxy.deleteBackward()
+            before = proxy.documentContextBeforeInput ?? ""
         }
         if let smart = smartReplacement(for: char, after: before) {
             for _ in 0 ..< smart.deleteCount {
@@ -90,15 +112,15 @@ extension KeyboardViewController {
             learnFinishedWord()
             proxy.insertText(" ")
         }
-        // "word " + "." → "word. ", and a closing quote or bracket likewise.
-        let movesSpace = afterAutomaticSpace && (Self.attachingPunctuation.contains(char) || role == .closing)
-        if movesSpace {
-            proxy.deleteBackward()
-        }
+        let spacesAfter = !movesSpace && !followsSwipe && addsSpaceAfter(char, before: before)
         let shifted = view.currentLayer == .letters && view.shiftState != .off
         proxy.insertText(shifted ? char.uppercased() : char)
-        if movesSpace {
+        if movesSpace || spacesAfter {
             proxy.insertText(" ")
+        }
+        // Still the keyboard's own space: more punctuation ("?!", "...") goes before it too.
+        if movesSpace || spacesAfter {
+            noteAutomaticSpace()
         }
         if view.shiftState == .once {
             view.shiftState = .off
@@ -106,6 +128,17 @@ extension KeyboardViewController {
         if view.currentLayer != .letters, typed == "'" {
             view.setLayer(.letters)
         }
+        return spacesAfter
+    }
+
+    /// A space tapped right after the space that went in by itself after punctuation is
+    /// already there: it isn't doubled ("word. " + space stays "word. ").
+    func isSpaceAlreadyAdded(afterAutomaticSpace: Bool) -> Bool {
+        guard afterAutomaticSpace, let before = textDocumentProxy.documentContextBeforeInput,
+              before.hasSuffix(" "), let mark = before.dropLast().last
+        else { return false }
+        return Self.attachingPunctuation.contains(String(mark))
+            || PunctuationSpacing.role(of: String(mark), after: String(before.dropLast(2))) == .closing
     }
 }
 

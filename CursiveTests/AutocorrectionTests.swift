@@ -156,7 +156,12 @@ struct AutocorrectionTests {
             ("skrrt", [nil, nil, nil]), // a dead heat
             ("lowkey", [nil, nil, nil]), // no hyphen added
             ("bae", [nil, nil, "be"]),
-            ("glowup", [nil, nil, nil]), // "blowup" is too rare even for Eager
+            // One slip from "blowup" with nothing else near: corrected from Balanced since thumb
+            // slips need less (2026-11-13); the price of fixing "boticinf" → "noticing".
+            ("glowup", [nil, "blowup", "blowup"]),
+            ("boticinf", [nil, "noticing", "noticing"]),
+            ("oftrntimes", ["oftentimes", "oftentimes", "oftentimes"]),
+            ("xoreect", ["correct", "correct", "correct"]),
             ("srsly", [nil, nil, nil]), // nothing common enough
         ]
         for item in cases {
