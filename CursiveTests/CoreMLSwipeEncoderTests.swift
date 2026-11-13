@@ -52,11 +52,12 @@ struct CoreMLSwipeEncoderTests {
 /// Which compute unit Core ML plans for each operation of our encoder (`MLComputePlan`), weighted
 /// by its cost estimate. Meaningful on the device: run with `-destination id=<device>`.
 struct CoreMLComputePlanTests {
-    @Test(.enabled(if: CoreMLSwipeEncoderTests.modelURL != nil))
-    func reportComputeUnits() async throws {
+    @Test(.enabled(if: CoreMLSwipeEncoderTests.modelURL != nil), arguments: ["all", "cpuAndGPU"])
+    func reportComputeUnits(setting: String) async throws {
         let url = try #require(CoreMLSwipeEncoderTests.modelURL)
         let configuration = MLModelConfiguration()
-        configuration.computeUnits = .all
+        configuration.computeUnits = setting == "all" ? .all : .cpuAndGPU
+        print("COMPUTEPLAN setting \(setting)")
         let plan = try await MLComputePlan.load(contentsOf: url, configuration: configuration)
         guard case let .program(program) = plan.modelStructure, let main = program.functions["main"] else {
             Issue.record("not an ML Program")
