@@ -13,6 +13,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case learning, wordsLink, swipeLearning // main page
         case wordLists, deleteAll, words // learned-words page (its list: swipeable words)
         case notYetSwipeable, demoted // one list per page
+        case search // above each long list
         case typeAdded, addedWords // my added words: the type-out button, then the list
     }
 
@@ -52,10 +53,10 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case .main: [.learning, .wordsLink, .swipeLearning]
         // The swipeable words are this page's own list (user, 2026-11-13), last: long lists
         // go at the bottom of a page, with every row and button above them.
-        case .words: [.wordLists, .deleteAll, .words]
-        case .waiting: [.notYetSwipeable]
-        case .demoted: [.demoted]
-        case .added: [.typeAdded, .addedWords]
+        case .words: isSearching ? [.search, .words] : [.wordLists, .deleteAll, .search, .words]
+        case .waiting: [.search, .notYetSwipeable]
+        case .demoted: [.search, .demoted]
+        case .added: isSearching ? [.search, .addedWords] : [.typeAdded, .search, .addedWords]
         }
     }
 
@@ -103,6 +104,44 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     /// Added words left out of the next type-out (tapped off on their page). Reset when the
     /// page opens.
     private var skippedAdded: Set<String> = []
+
+    /// What's typed into the search above a list with the keyboard's own keys (user,
+    /// 2026-11-13: the lists grow unwieldy), lowercase; nil while not searching. While
+    /// searching, the keyboard is taller, the panel above its keys, and only the search and
+    /// the list show.
+    public private(set) var searchQuery: String?
+
+    public var isSearching: Bool {
+        searchQuery != nil
+    }
+
+    public func setSearchQuery(_ query: String?) {
+        guard query?.lowercased() != searchQuery else { return }
+        searchQuery = query?.lowercased()
+        armed = nil
+        table.reloadData()
+    }
+
+    private func matches(_ word: String) -> Bool {
+        guard let query = searchQuery, !query.isEmpty else { return true }
+        return word.lowercased().contains(query)
+    }
+
+    private var learnedShown: [LearnedWord] {
+        state.learnedWords.filter { matches($0.word) }
+    }
+
+    private var waitingShown: [LearnedWord] {
+        state.notYetSwipeable.filter { matches($0.word) }
+    }
+
+    private var demotedShown: [String] {
+        state.demotedWords.filter(matches)
+    }
+
+    private var addedShown: [String] {
+        state.addedNotInPersonalDictionary.filter(matches)
+    }
 
     private var includedAdded: [String] {
         state.addedNotInPersonalDictionary.filter { !skippedAdded.contains($0) }
@@ -157,6 +196,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         table.estimatedSectionHeaderHeight = 32
         table.sectionFooterHeight = UITableView.automaticDimension
         table.estimatedSectionFooterHeight = 44
+        table.sectionHeaderTopPadding = 0
 
         oneHandedButton.accessibilityIdentifier = "oneHandedButton"
         for view in [backControl, doneButton, hideKeyboardButton, oneHandedButton, table] as [UIView] {
@@ -227,6 +267,10 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     }
 
     private func showPage(_ newPage: Page) {
+        if isSearching {
+            searchQuery = nil
+            onAction?(.endSearch)
+        }
         page = newPage
         armed = nil
         if newPage == .added {
@@ -251,13 +295,14 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     public func tableView(_: UITableView, numberOfRowsInSection section: Int) -> Int {
         switch self.section(section) {
         case .learning, .wordsLink: 1
-        case .words: max(state.learnedWords.count, 1)
+        case .search: 1
+        case .words: max(learnedShown.count, 1)
         case .wordLists: wordListPages.count
-        case .notYetSwipeable: max(state.notYetSwipeable.count, 1)
+        case .notYetSwipeable: max(waitingShown.count, 1)
         case .deleteAll: state.hasLearnedData ? 1 : 0
         case .typeAdded: 1
-        case .addedWords: max(state.addedNotInPersonalDictionary.count, 1)
-        case .demoted: max(state.demotedWords.count, 1)
+        case .addedWords: max(addedShown.count, 1)
+        case .demoted: max(demotedShown.count, 1)
         case .swipeLearning: 2
         case nil: 0
         }
@@ -278,7 +323,14 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
 
     /// Hides the "delete all" and "type added" sections entirely while they're empty.
     public func tableView(_: UITableView, heightForHeaderInSection section: Int) -> CGFloat {
-        isHiddenSection(section) ? .leastNonzeroMagnitude : UITableView.automaticDimension
+        if isHiddenSection(section) {
+            return .leastNonzeroMagnitude
+        }
+        // The search row sits close under what's above it; while searching, room is short.
+        if self.section(section) == .search {
+            return isSearching ? 4 : 12
+        }
+        return UITableView.automaticDimension
     }
 
     public func tableView(_: UITableView, heightForFooterInSection section: Int) -> CGFloat {
@@ -316,13 +368,17 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         switch self.section(section) {
         case .learning: "Privacy"
         case .swipeLearning: "Swipe tuning"
-        case .words: "Swipeable (\(state.learnedWords.count))"
-        case .wordsLink, .wordLists, .notYetSwipeable, .demoted, .deleteAll, .typeAdded, .addedWords, nil: nil
+        case .words: isSearching ? "Matches (\(learnedShown.count))" : "Swipeable (\(state.learnedWords.count))"
+        case .wordsLink, .wordLists, .notYetSwipeable, .demoted, .deleteAll, .typeAdded, .addedWords, .search, nil: nil
         }
     }
 
     public func tableView(_: UITableView, titleForFooterInSection section: Int) -> String? {
-        switch self.section(section) {
+        // While searching there's little room: no explanations.
+        if isSearching {
+            return nil
+        }
+        return switch self.section(section) {
         case .learning where state.privateModeIsAutomatic:
             "On by itself in this field (passwords, email, numbers and the like): nothing is learned or "
                 + "logged and learned words aren't used. Your personal dictionary still works."
@@ -335,7 +391,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case .wordsLink:
             "Words and how often you use them, nothing else. Stays on this iPhone. Words you add on "
                 + "purpose, or import from a file, are in the Cursive app's Personal dictionary."
-        case .wordLists: nil
+        case .wordLists, .search: nil
         case .words:
             "Words learned from your typing, which you can now swipe. Swipe left to forget a word, or "
                 + "long-press it in the suggestions bar."
@@ -376,14 +432,18 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
             showPage(wordListPages[indexPath.row])
             return
         }
+        if section(indexPath.section) == .search {
+            onAction?(isSearching ? .endSearch : .beginSearch)
+            return
+        }
         if section(indexPath.section) == .typeAdded {
             if !includedAdded.isEmpty {
                 onAction?(.typeAddedWords(includedAdded))
             }
             return
         }
-        if section(indexPath.section) == .addedWords, indexPath.row < state.addedNotInPersonalDictionary.count {
-            let word = state.addedNotInPersonalDictionary[indexPath.row]
+        if section(indexPath.section) == .addedWords, indexPath.row < addedShown.count {
+            let word = addedShown[indexPath.row]
             if skippedAdded.remove(word) == nil {
                 skippedAdded.insert(word)
             }
@@ -404,10 +464,10 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     public func tableView(
         _: UITableView, leadingSwipeActionsConfigurationForRowAt indexPath: IndexPath
     ) -> UISwipeActionsConfiguration? {
-        guard section(indexPath.section) == .notYetSwipeable, indexPath.row < state.notYetSwipeable.count else {
+        guard section(indexPath.section) == .notYetSwipeable, indexPath.row < waitingShown.count else {
             return nil
         }
-        let word = state.notYetSwipeable[indexPath.row].word
+        let word = waitingShown[indexPath.row].word
         let add = UIContextualAction(style: .normal, title: "Add now") { [weak self] _, _, done in
             self?.onAction?(.addNow(word))
             done(true)
@@ -421,14 +481,14 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     ) -> UISwipeActionsConfiguration? {
         let word: String
         switch section(indexPath.section) {
-        case .words where indexPath.row < state.learnedWords.count:
-            word = state.learnedWords[indexPath.row].word
-        case .notYetSwipeable where indexPath.row < state.notYetSwipeable.count:
-            word = state.notYetSwipeable[indexPath.row].word
-        case .addedWords where indexPath.row < state.addedNotInPersonalDictionary.count:
-            word = state.addedNotInPersonalDictionary[indexPath.row]
-        case .demoted where indexPath.row < state.demotedWords.count:
-            let demoted = state.demotedWords[indexPath.row]
+        case .words where indexPath.row < learnedShown.count:
+            word = learnedShown[indexPath.row].word
+        case .notYetSwipeable where indexPath.row < waitingShown.count:
+            word = waitingShown[indexPath.row].word
+        case .addedWords where indexPath.row < addedShown.count:
+            word = addedShown[indexPath.row]
+        case .demoted where indexPath.row < demotedShown.count:
+            let demoted = demotedShown[indexPath.row]
             let restore = UIContextualAction(style: .normal, title: "Restore") { [weak self] _, _, done in
                 self?.onAction?(.restore(demoted))
                 done(true)
@@ -473,27 +533,30 @@ private extension KeyboardPanelView {
             }
             configureLink(cell, identifier: "wordList-\(listPage.title)")
         case .words:
-            if indexPath.row < state.learnedWords.count {
-                let entry = state.learnedWords[indexPath.row]
+            let shown = learnedShown
+            if indexPath.row < shown.count {
+                let entry = shown[indexPath.row]
                 cell.textLabel?.text = entry.word
                 cell.detailTextLabel?.text = entry.added ? "added · \(entry.count)" : "\(entry.count)"
             } else {
-                cell.textLabel?.text = "Nothing learned yet"
+                cell.textLabel?.text = isSearching ? "No matches" : "Nothing learned yet"
                 cell.textLabel?.textColor = theme.barText
             }
         case .typeAdded:
             configureTypeAdded(cell)
-        case .demoted where indexPath.row < state.demotedWords.count:
-            configurePlain(cell, text: state.demotedWords[indexPath.row])
+        case .demoted where indexPath.row < demotedShown.count:
+            configurePlain(cell, text: demotedShown[indexPath.row])
         case .deleteAll:
             configureDestructive(cell, at: indexPath, title: "Delete all learned data", identifier: "deleteLearned")
-        case .notYetSwipeable where indexPath.row < state.notYetSwipeable.count:
-            let entry = state.notYetSwipeable[indexPath.row]
+        case .notYetSwipeable where indexPath.row < waitingShown.count:
+            let entry = waitingShown[indexPath.row]
             configurePlain(cell, text: entry.word, detail: "\(entry.count)")
-        case .addedWords where indexPath.row < state.addedNotInPersonalDictionary.count:
-            configureAddedWord(cell, word: state.addedNotInPersonalDictionary[indexPath.row])
+        case .addedWords where indexPath.row < addedShown.count:
+            configureAddedWord(cell, word: addedShown[indexPath.row])
         case .demoted, .notYetSwipeable, .addedWords:
-            configurePlain(cell, text: "None")
+            configurePlain(cell, text: isSearching ? "No matches" : "None")
+        case .search:
+            configureSearch(cell)
         case .swipeLearning:
             configureSwipeLearning(cell, at: indexPath)
         case nil:
@@ -536,6 +599,31 @@ private extension KeyboardPanelView {
         cell.textLabel?.textColor = count > 0 ? theme.swipeTrail : theme.barText.withAlphaComponent(0.4)
         cell.accessibilityIdentifier = "typeAddedWords"
         cell.selectionStyle = count > 0 ? .default : .none
+    }
+
+    /// "Search", or while searching what's typed with a caret and a button to stop.
+    func configureSearch(_ cell: UITableViewCell) {
+        cell.imageView?.image = UIImage(systemName: "magnifyingglass")
+        cell.imageView?.tintColor = theme.barText
+        if let query = searchQuery {
+            cell.textLabel?.text = query + "|"
+            cell.textLabel?.textColor = theme.keyText
+            if query.isEmpty {
+                cell.textLabel?.text = "Type to search|"
+                cell.textLabel?.textColor = theme.barText
+            }
+            let stop = UIImageView(image: UIImage(systemName: "xmark.circle.fill"))
+            stop.tintColor = theme.barText
+            cell.accessoryView = stop
+            cell.accessibilityLabel = "Search: \(query)"
+            cell.accessibilityHint = "Tap to stop searching."
+        } else {
+            cell.textLabel?.text = "Search"
+            cell.textLabel?.textColor = theme.barText
+            cell.accessibilityHint = "Type with the keyboard to find a word."
+        }
+        cell.accessibilityIdentifier = "panelSearch"
+        cell.selectionStyle = .default
     }
 
     /// A tick for words that will be typed; a left-out word is dimmed.

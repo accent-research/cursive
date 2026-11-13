@@ -73,5 +73,9 @@ public extension KeyboardPanelView {
         case restore(String)
         /// Make a word that isn't swipeable yet swipeable now (like the bar's Add button).
         case addNow(String)
+        /// Start searching the list: the keyboard grows and its keys type into the search.
+        case beginSearch
+        /// Stop searching.
+        case endSearch
     }
 }

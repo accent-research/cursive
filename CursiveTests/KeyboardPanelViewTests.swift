@@ -36,18 +36,18 @@ struct KeyboardPanelViewTests {
         let (panel, table) = makePanel(state)
         panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 1)) // Learned words
         #expect(texts(panel, table, section: 0) == ["Not swipeable yet"]) // empty lists left out
-        #expect(texts(panel, table, section: 2) == ["cursive", "swipe"])
+        #expect(texts(panel, table, section: 3) == ["cursive", "swipe"])
     }
 
     @Test func otherListsOpenTheirOwnPageAndBackReturns() {
         let (panel, table) = makePanel(state)
         panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 1))
         panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 0)) // Not swipeable yet
-        #expect(panel.numberOfSections(in: table) == 1)
-        #expect(texts(panel, table, section: 0) == ["blorp"])
+        #expect(panel.numberOfSections(in: table) == 2) // search, then the list
+        #expect(texts(panel, table, section: 1) == ["blorp"])
 
         back(panel)
-        #expect(texts(panel, table, section: 2) == ["cursive", "swipe"])
+        #expect(texts(panel, table, section: 3) == ["cursive", "swipe"])
         back(panel)
         #expect(texts(panel, table, section: 1) == ["Learned words"])
     }
@@ -71,9 +71,54 @@ struct AddedWordsPageTests {
         let first = panel.tableView(table, cellForRowAt: IndexPath(row: 0, section: 0)).textLabel?.text
         #expect(first == "My added words")
         panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 0))
-        panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 1)) // leave out "teh"
+        panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 2)) // leave out "teh"
         #expect(panel.tableView(table, cellForRowAt: IndexPath(row: 0, section: 0)).textLabel?.text == "Type 1 word")
         panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 0))
         #expect(typed == [["spaxr"]])
     }
+
+/// Searching a list with the keyboard's own keys (user, 2026-11-13).
+@MainActor
+struct PanelSearchTests {
+    @Test func searchFiltersTheListAndHidesTheRest() {
+        let panel = KeyboardPanelView(theme: .light)
+        panel.frame = CGRect(x: 0, y: 0, width: 430, height: 400)
+        panel.show(.init(
+            privateMode: false, learningEnabled: true,
+            learnedWords: ["cursive", "swipe", "curious"].map { .init(word: $0, count: 1) },
+            notYetSwipeable: [.init(word: "blorp", count: 1)], swipeSampleCount: 0
+        ))
+        let table = panel.subviews.compactMap { $0 as? UITableView }.first!
+        var actions: [KeyboardPanelView.Action] = []
+        panel.onAction = { actions.append($0) }
+        panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 1)) // Learned words
+        panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 2)) // Search
+        #expect(actions == [.beginSearch])
+        panel.setSearchQuery("cur")
+        #expect(panel.numberOfSections(in: table) == 2, "only the search and the list while searching")
+        let words = (0 ..< panel.tableView(table, numberOfRowsInSection: 1)).map {
+            panel.tableView(table, cellForRowAt: IndexPath(row: $0, section: 1)).textLabel?.text ?? ""
+        }
+        #expect(words == ["cursive", "curious"])
+        panel.setSearchQuery("zzz")
+        #expect(panel.tableView(table, cellForRowAt: IndexPath(row: 0, section: 1)).textLabel?.text == "No matches")
+    }
+
+    @Test func keysTypeIntoTheSearchNotTheApp() throws {
+        let harness = try KeyboardHarness(text: "hello ")
+        let controller = harness.controller
+        controller.showPanel()
+        controller.panel.onAction?(.beginSearch)
+        #expect(controller.isPanelSearching)
+        harness.type("cu")
+        harness.tap(.backspace)
+        harness.tap(.character("r"))
+        #expect(controller.panel.searchQuery == "cr")
+        #expect(harness.text == "hello ", "nothing typed into the app")
+        harness.tap(.returnKey)
+        #expect(!controller.isPanelSearching)
+        #expect(controller.panel.searchQuery == nil)
+        #expect(harness.text == "hello ")
+    }
+}
 }

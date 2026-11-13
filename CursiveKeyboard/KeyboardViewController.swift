@@ -99,6 +99,14 @@ final class KeyboardViewController: UIInputViewController {
     /// What the proxy reported, and what we expect after our deletes, during word delete.
     private var wordDeleteContext: BackspaceRepeat.WordDeleteRecord?
     private var heightConstraint: NSLayoutConstraint?
+    /// The top bar's distance from the top: 0, or while searching the panel's list the room
+    /// the panel takes above the keys (see `KeyboardViewController+Search.swift`).
+    var topBarTop: NSLayoutConstraint?
+    /// The panel's bottom: the keyboard's bottom, or while searching the top bar's bottom.
+    var panelBottomFull: NSLayoutConstraint?
+    var panelBottomSearch: NSLayoutConstraint?
+    /// The panel's list is being searched with the keyboard's keys.
+    var isPanelSearching = false
     /// The top bar's horizontal layout for each hand (settings button at that hand's side).
     private var rightHandedTopBar: [NSLayoutConstraint] = []
     private var leftHandedTopBar: [NSLayoutConstraint] = []
@@ -154,9 +162,11 @@ final class KeyboardViewController: UIInputViewController {
             .constraint(equalToConstant: KeyboardView.preferredHeight(isLandscape: false))
         height.priority = .defaultHigh
         heightConstraint = height
+        let top = topBar.topAnchor.constraint(equalTo: inputView.topAnchor)
+        topBarTop = top
         NSLayoutConstraint.activate([
             height,
-            topBar.topAnchor.constraint(equalTo: inputView.topAnchor),
+            top,
             topBar.leadingAnchor.constraint(equalTo: inputView.leadingAnchor),
             topBar.trailingAnchor.constraint(equalTo: inputView.trailingAnchor),
             topBar.heightAnchor.constraint(equalToConstant: keyboardView.popupHeadroom),
@@ -247,6 +257,7 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
+        endPanelSearch()
         finishSwipeCorrection()
         swipedWords = []
         typingBeforeNextWord = false
@@ -263,7 +274,9 @@ final class KeyboardViewController: UIInputViewController {
     override func viewWillLayoutSubviews() {
         keyboardView.showGlobe = needsInputModeSwitchKey
         let isLandscape = traitCollection.verticalSizeClass == .compact
-        let height = KeyboardView.preferredHeight(isLandscape: isLandscape)
+        let extra = isPanelSearching ? Self.searchRoom(isLandscape: isLandscape) : 0
+        let height = KeyboardView.preferredHeight(isLandscape: isLandscape) + extra
+        topBarTop?.constant = extra
         if heightConstraint?.constant != height {
             heightConstraint?.constant = height
         }
@@ -531,6 +544,10 @@ final class KeyboardViewController: UIInputViewController {
 
 extension KeyboardViewController: KeyboardViewDelegate {
     func keyboardView(_ view: KeyboardView, didTrigger action: KeyAction) {
+        if isPanelSearching {
+            typeIntoPanelSearch(action, in: view)
+            return
+        }
         refreshSettingsIfChanged()
         noteTypingPosition(for: action)
         noteActionForSwipeCorrection(action)
@@ -615,6 +632,13 @@ extension KeyboardViewController: KeyboardViewDelegate {
     }
 
     func keyboardView(_ view: KeyboardView, didSwipe _: SwipePath, candidates: [String]) {
+        // While searching the panel's list, a swiped word is the search.
+        if isPanelSearching {
+            if let word = candidates.first {
+                panel.setSearchQuery(word)
+            }
+            return
+        }
         refreshSettingsIfChanged()
         finishSwipeCorrection()
         wordDeleteContext = nil
@@ -670,11 +694,16 @@ extension KeyboardViewController: KeyboardViewDelegate {
     }
 
     func keyboardView(_: KeyboardView, moveCursorBy offset: Int) {
+        guard !isPanelSearching else { return }
         clearSuggestions()
         textDocumentProxy.adjustTextPosition(byCharacterOffset: offset)
     }
 
     func keyboardViewDeleteWord(_: KeyboardView) {
+        if isPanelSearching {
+            panel.setSearchQuery("")
+            return
+        }
         clearSuggestions()
         let proxy = textDocumentProxy
         let reported = proxy.documentContextBeforeInput ?? ""

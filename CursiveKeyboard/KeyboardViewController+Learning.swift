@@ -156,8 +156,11 @@ extension KeyboardViewController {
             panel.topAnchor.constraint(equalTo: container.topAnchor),
             panel.leadingAnchor.constraint(equalTo: container.leadingAnchor),
             panel.trailingAnchor.constraint(equalTo: container.trailingAnchor),
-            panel.bottomAnchor.constraint(equalTo: container.bottomAnchor),
         ])
+        let full = panel.bottomAnchor.constraint(equalTo: container.bottomAnchor)
+        panelBottomFull = full
+        panelBottomSearch = panel.bottomAnchor.constraint(equalTo: topBar.bottomAnchor)
+        full.isActive = true
     }
 
     func showPanel() {
@@ -202,9 +205,17 @@ extension KeyboardViewController {
     private func handlePanel(_ action: KeyboardPanelView.Action) {
         switch action {
         case .close:
+            endPanelSearch()
             panel.isHidden = true
             return
+        case .beginSearch:
+            beginPanelSearch()
+            return
+        case .endSearch:
+            endPanelSearch()
+            return
         case .hideKeyboard:
+            endPanelSearch()
             hideKeyboard()
             return
         case let .setPrivateMode(isOn):
