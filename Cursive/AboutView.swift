@@ -13,6 +13,12 @@ struct AboutView: View {
                         .textSelection(.enabled)
                 }
                 .accessibilityIdentifier("aboutCommit")
+                NavigationLink {
+                    LicenseTextView(item: .cursive)
+                } label: {
+                    LabeledContent("License", value: Acknowledgement.cursive.license)
+                }
+                .accessibilityIdentifier("aboutLicense")
             } footer: {
                 if let copyright = BuildInfo.copyright {
                     Text(copyright)
@@ -49,12 +55,6 @@ struct AboutView: View {
 
             Section("Theme colors") {
                 ForEach(Acknowledgement.themes) { AcknowledgementRow(item: $0) }
-            }
-
-            Section {
-                NavigationLink("Cursive's license") {
-                    LicenseTextView(item: .cursive)
-                }
             }
         }
         .navigationTitle("About")

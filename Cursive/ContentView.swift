@@ -8,6 +8,7 @@ struct ContentView: View {
     @State private var testText = UITestHook.initialText ?? ""
     @FocusState private var isTestFieldFocused: Bool
     @State private var deleteRequested = false
+    @State private var isConfirmingReset = false
     @State private var dictionary = PersonalDictionary.load()
     @State private var themes = ThemeLibrary.load()
 
@@ -67,6 +68,24 @@ struct ContentView: View {
                     Text("Changes apply the next time the keyboard opens.")
                 }
 
+                // Under the settings it resets, in its own section so it isn't tapped by mistake.
+                Section {
+                    Button("Reset settings to defaults", role: .destructive) {
+                        isConfirmingReset = true
+                    }
+                    .disabled(settings == .defaults)
+                    .confirmationDialog(
+                        "Reset all settings to their defaults?", isPresented: $isConfirmingReset,
+                        titleVisibility: .visible
+                    ) {
+                        Button("Reset settings", role: .destructive) {
+                            settings = .defaults
+                        }
+                    } message: {
+                        Text("Themes, your dictionary and learned data stay as they are.")
+                    }
+                }
+
                 Section {
                     NavigationLink {
                         AboutView()
@@ -74,12 +93,6 @@ struct ContentView: View {
                         LabeledContent("About", value: BuildInfo.version)
                     }
                     .accessibilityIdentifier("aboutLink")
-                    Button("Reset settings to defaults") {
-                        settings = .defaults
-                    }
-                    .disabled(settings == .defaults)
-                } footer: {
-                    Text("Resetting leaves themes, your dictionary and learned data as they are.")
                 }
             }
             .navigationTitle("Cursive")
