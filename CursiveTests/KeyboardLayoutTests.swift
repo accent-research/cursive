@@ -85,8 +85,8 @@ struct KeyboardLayoutTests {
 
     // MARK: - Third row on 123
 
-    /// The punctuation keys span from where shift is on the letters layer to backspace, which
-    /// lines up with the letters layer's (the #+= key that sat at the left went, 2026-11-13).
+    /// Backspace lines up with the letters layer's, and the punctuation keys keep the size and
+    /// place they had next to the #+= key, which left an empty space (2026-11-13).
     @Test(arguments: Size.allCases)
     func thirdRowEndsLineUpWithShiftRow(size: Size) throws {
         let letters = makeKeyboard(size)
@@ -98,7 +98,8 @@ struct KeyboardLayoutTests {
         let first = try #require(row.first)
         let last = try #require(row.last)
         #expect(first.spec.action == .character("."))
-        #expect(abs(first.frame.minX - shift.frame.minX) < 0.5, "third row starts away from shift")
+        // An empty space where shift is (user, 2026-11-13), then the punctuation.
+        #expect(abs(first.frame.minX - (shift.frame.maxX + 6)) < 0.5, "punctuation should start after shift's place")
         #expect(last.spec.action == .backspace)
         #expect(abs(last.frame.maxX - lettersBackspace.frame.maxX) < 0.5)
         #expect(!row.contains { if case .switchLayer = $0.spec.action { true } else { false } }, "no #+= key")

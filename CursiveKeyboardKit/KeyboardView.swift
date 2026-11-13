@@ -216,8 +216,10 @@ public final class KeyboardView: UIView {
             + hGap * CGFloat(shiftRow.count - 1)
 
         for (rowIndex, row) in keyViews.enumerated() {
-            let gaps = hGap * CGFloat(row.count - 1)
-            let fixedUnits = row.filter { !$0.spec.isFlexible }.reduce(0) { $0 + $1.spec.width }
+            // Empty room at the row's start counts like a key that isn't drawn.
+            let leading = KeyboardLayout.leadingSpace(row: rowIndex, layer: currentLayer)
+            let gaps = hGap * CGFloat(row.count - 1) + (leading > 0 ? hGap : 0)
+            let fixedUnits = row.filter { !$0.spec.isFlexible }.reduce(0) { $0 + $1.spec.width } + leading
             let flexibleCount = CGFloat(row.count(where: \.spec.isFlexible))
             var flexibleWidth: CGFloat = 0
             var rowWidth = fixedUnits * unit + gaps
@@ -231,7 +233,7 @@ public final class KeyboardView: UIView {
                 stretch = (target - gaps) / (fixedUnits * unit)
                 rowWidth = target
             }
-            var x = area.minX + (area.width - rowWidth) / 2
+            var x = area.minX + (area.width - rowWidth) / 2 + (leading > 0 ? leading * unit * stretch + hGap : 0)
             let y = vGap / 2 + CGFloat(rowIndex) * (rowHeight + vGap)
             for key in row {
                 let width = key.spec.isFlexible ? flexibleWidth : key.spec.width * unit * stretch

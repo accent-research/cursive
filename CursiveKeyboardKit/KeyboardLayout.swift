@@ -123,6 +123,13 @@ enum KeyboardLayout {
 
     /// `mirrored` (left hand) reverses the bottom row, putting return under the left thumb;
     /// the letter rows stay as they are.
+    /// Empty room at the start of a row, in key widths. The 123 third row keeps the space
+    /// where its #+= key was (user, 2026-11-13: the punctuation keys looked out of place
+    /// stretched across it), so its keys keep their size and place.
+    static func leadingSpace(row: Int, layer: KeyboardLayer) -> CGFloat {
+        layer == .numbers && row == 2 ? 1.4 : 0
+    }
+
     static func rows(for layer: KeyboardLayer, showGlobe: Bool, mirrored: Bool = false) -> [[KeySpec]] {
         var bottom: [KeySpec] = []
         switch layer {
@@ -152,8 +159,8 @@ enum KeyboardLayout {
             return [
                 KeySpec.chars("1234567890"),
                 KeySpec.chars("-/:;()$&@\""),
-                // The five punctuation keys widen to span from where shift is on the letters
-                // layer to backspace, which lines up with the letters layer's.
+                // Backspace lines up with the letters layer's; the five punctuation keys widen
+                // to fill the rest, after an empty space where shift is (`leadingSpace`).
                 KeySpec.chars(".,?!'", flexible: true) + [KeySpec(.backspace, width: 1.4)],
                 bottom,
             ]
