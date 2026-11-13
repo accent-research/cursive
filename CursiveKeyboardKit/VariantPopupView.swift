@@ -5,6 +5,9 @@ import UIKit
 /// one. It does no touch handling of its own; `KeyboardView` drives it.
 final class VariantPopupView: UIView {
     let variants: [String]
+    /// The first cell on the right and the rest leftward, for keys near the right edge (user,
+    /// 2026-11-13: a pop-up shifted left to fit put its first cells far from the finger).
+    let isRightToLeft: Bool
     private let cellWidth: CGFloat
     private let padding: CGFloat = 4
     private let theme: KeyboardTheme
@@ -33,8 +36,11 @@ final class VariantPopupView: UIView {
         }
     }
 
-    init(variants: [String], shifted: Bool, cellSize: CGSize, theme: KeyboardTheme) {
+    init(
+        variants: [String], shifted: Bool, cellSize: CGSize, theme: KeyboardTheme, isRightToLeft: Bool = false
+    ) {
         self.variants = variants
+        self.isRightToLeft = isRightToLeft
         cellWidth = cellSize.width
         self.theme = theme
         super.init(frame: CGRect(
@@ -63,8 +69,9 @@ final class VariantPopupView: UIView {
             label.layer.cornerRadius = 6
             label.layer.cornerCurve = .continuous
             label.clipsToBounds = true
+            let slot = isRightToLeft ? variants.count - 1 - index : index
             label.frame = CGRect(
-                x: padding + CGFloat(index) * cellWidth, y: padding,
+                x: padding + CGFloat(slot) * cellWidth, y: padding,
                 width: cellWidth, height: cellSize.height
             )
             addSubview(label)
@@ -80,8 +87,8 @@ final class VariantPopupView: UIView {
 
     /// Selects the cell under `x` (in this view's coordinates), clamped to the ends.
     func select(atX x: CGFloat) {
-        let index = Int(((x - padding) / cellWidth).rounded(.down))
-        let clamped = min(max(index, 0), variants.count - 1)
+        let slot = min(max(Int(((x - padding) / cellWidth).rounded(.down)), 0), variants.count - 1)
+        let clamped = isRightToLeft ? variants.count - 1 - slot : slot
         if clamped != selectedIndex {
             selectedIndex = clamped
         }

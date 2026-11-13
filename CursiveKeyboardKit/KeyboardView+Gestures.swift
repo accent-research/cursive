@@ -78,16 +78,23 @@ extension KeyboardView {
         // key), then any accents.
         guard let cells = KeyboardLayout.popupCharacters(for: character, layer: currentLayer) else { return }
         let shifted = currentLayer == .letters && shiftState != .off
+        // Above the key, starting over it and running right; if that would run off the right
+        // edge, starting over it and running left instead, so the first cells stay near the
+        // finger. Above the top row it may cover the suggestions bar (`popupHeadroom`), but
+        // no further.
+        let width = CGFloat(cells.count) * key.bounds.width + 8
+        let isRightToLeft = key.frame.minX - 4 + width > bounds.maxX - 2
         let popup = VariantPopupView(
-            variants: cells, shifted: shifted, cellSize: key.bounds.size, theme: theme
+            variants: cells, shifted: shifted, cellSize: key.bounds.size, theme: theme,
+            isRightToLeft: isRightToLeft
         )
         popup.keyIndex = symbol == nil ? nil : 0
         popup.isOnKey = true
-        // Above the key, starting over it; shift left if it would run off the edge. Above the
-        // top row it may cover the suggestions bar (`popupHeadroom`), but no further.
         var frame = popup.frame
-        frame.origin.x = min(key.frame.minX - 4, bounds.maxX - frame.width - 2)
-        frame.origin.x = max(frame.origin.x, 2)
+        frame.origin.x = isRightToLeft
+            ? min(key.frame.maxX + 4, bounds.maxX - 2) - frame.width
+            : key.frame.minX - 4
+        frame.origin.x = min(max(frame.origin.x, 2), bounds.maxX - frame.width - 2)
         frame.origin.y = max(key.frame.minY - frame.height - 4, -popupHeadroom + 2)
         popup.frame = frame
         addSubview(popup)

@@ -213,7 +213,9 @@ struct KeyboardLayoutTests {
         let popup = try #require(view.popup)
         #expect(popup.selectedVariant == nil, "nothing chosen until the finger moves up")
         #expect(popup.variants == ["@", "ł"], "the symbol letting go types, then the accents")
-        let accentCell = CGPoint(x: popup.frame.minX + 4 + key.bounds.width * 1.5, y: popup.frame.midY)
+        // "l" is near the right edge, so its pop-up runs right to left: "ł" is one cell left.
+        #expect(popup.isRightToLeft)
+        let accentCell = CGPoint(x: popup.frame.maxX - 4 - key.bounds.width * 1.5, y: popup.frame.midY)
         #expect(view.releaseHeld(at: accentCell) == "ł")
         view.dismissPopup()
         _ = try hold("l", on: view)
@@ -260,6 +262,28 @@ struct KeyboardLayoutTests {
         // Holding 6 offers % (letting go), then ‰ further along the pop-up.
         #expect(KeyboardLayout.popupCharacters(for: "6", layer: .numbers) == ["%", "‰"])
         #expect(KeyboardLayout.popupCharacters(for: "$", layer: .numbers) == ["€", "£", "¥", "¢", "₩"])
+    }
+
+    /// Near the right edge the pop-up runs right to left from above the key, so its first
+    /// cells are next to the finger (user, 2026-11-13: holding " was unusable).
+    @Test func rightEdgePopupsStartOverTheKey() throws {
+        let view = makeKeyboard(.maxPortrait, layer: .numbers)
+        let key = try hold("\"", on: view)
+        let popup = try #require(view.popup)
+        #expect(popup.isRightToLeft)
+        #expect(abs(popup.frame.maxX - (key.frame.maxX + 4)) <= 4, "should end over the key")
+        // Up from the key: the first cell (the symbol), then one cell left the next.
+        let up = popup.frame.midY
+        view.updateHeld(at: CGPoint(x: key.frame.midX, y: up))
+        #expect(popup.selectedVariant == popup.variants[0])
+        view.updateHeld(at: CGPoint(x: key.frame.midX - key.bounds.width, y: up))
+        #expect(popup.selectedVariant == popup.variants[1])
+        view.dismissPopup()
+        // A key on the left still runs left to right.
+        let one = try hold("1", on: view)
+        #expect(view.popup?.isRightToLeft == false)
+        #expect(abs((view.popup?.frame.minX ?? 0) - (one.frame.minX - 4)) <= 4)
+        view.dismissPopup()
     }
 
     @Test func theBubbleShowsWhatLettingGoTypes() throws {
