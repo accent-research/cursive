@@ -188,6 +188,18 @@ struct ContentView: View {
                 }
 
                 Section {
+                    Toggle("Use the Neural Engine", isOn: $settings.neuralEngineEnabled)
+                        .accessibilityIdentifier("neuralEngineToggle")
+                } header: {
+                    Text("Advanced")
+                } footer: {
+                    Text(
+                        "Lets the swipe model run on the Neural Engine as well as the CPU. Off is faster "
+                            + "on current iPhones for this small model, and loads it quicker after a restart."
+                    )
+                }
+
+                Section {
                     Button("Reset to defaults") {
                         settings = .defaults
                     }

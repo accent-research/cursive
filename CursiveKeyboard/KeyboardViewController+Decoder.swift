@@ -1,3 +1,4 @@
+import CoreML
 import CursiveKeyboardKit
 import UIKit
 
@@ -93,6 +94,31 @@ extension KeyboardViewController {
                 Self.isLoadingDecoder = false
                 Self.loadReadout = readout
                 NotificationCenter.default.post(name: Self.decoderReadyNotification, object: nil)
+            }
+        }
+    }
+
+    static var isReloadingEncoder = false
+
+    /// Applies `KeyboardSettings.neuralEngineEnabled`: reloads the same model for the other
+    /// compute units in the background and swaps it in; swipes meanwhile use the current one.
+    func updateComputeUnits(_ engine: SwipeDecoderEngine) {
+        let wanted: MLComputeUnits = keyboardView.settings.neuralEngineEnabled ? .all : .cpuOnly
+        guard engine.encoderComputeUnits != wanted, !Self.isReloadingEncoder,
+              let url = Bundle.main.url(forResource: "CursiveEncoder", withExtension: "mlmodelc")
+        else { return }
+        Self.isReloadingEncoder = true
+        Task.detached(priority: .userInitiated) { [weak self] in
+            let start = ProcessInfo.processInfo.systemUptime
+            let encoder = CoreMLSwipeEncoder(compiledModelURL: url, computeUnits: wanted)
+            SwipeSignposts.event("EncoderReload", milliseconds: (ProcessInfo.processInfo.systemUptime - start) * 1000)
+            if let encoder {
+                engine.replaceEncoder(encoder)
+            }
+            await MainActor.run {
+                Self.isReloadingEncoder = false
+                // The setting may have flipped back meanwhile.
+                self?.updateComputeUnits(engine)
             }
         }
     }

@@ -122,6 +122,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         public static let smartPunctuationEnabled = "smartPunctuationEnabled"
         public static let trailPointsShown = "trailPointsShown"
         public static let symbolHintsShown = "symbolHintsShown"
+        public static let neuralEngineEnabled = "neuralEngineEnabled"
     }
 
     /// When the app last asked the keyboard to delete its learned data (seconds since 1970).
@@ -187,6 +188,12 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
 
     /// Each letter shows the symbol its long press offers, small in a corner.
     public var symbolHintsShown = true
+
+    /// Advanced: let Core ML run the swipe model on the Neural Engine as well as the CPU. Off by
+    /// default: on the iPhone 14 Pro Max the CPU alone is faster for this small model and loads it
+    /// without the Neural Engine's compile (~120 vs ~800 ms after a reboot; 2026-11-13). For
+    /// future hardware or iOS versions where that changes.
+    public var neuralEngineEnabled = false
 
     /// Dots on the swipe trail at each touch sample iOS reported (how finely a swipe is
     /// tracked). Off by default.
@@ -286,6 +293,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         settings.typoUsesPerDay = number(typoUsesPerDaySpec)
         settings.trailPointsShown = flag(BoolKey.trailPointsShown, false)
         settings.symbolHintsShown = flag(BoolKey.symbolHintsShown, true)
+        settings.neuralEngineEnabled = flag(BoolKey.neuralEngineEnabled, false)
         settings.trailFadeDuration = number(trailFadeDurationSpec)
         settings.trailWidth = number(trailWidthSpec)
         settings.trailOpacity = number(trailOpacitySpec)
@@ -339,6 +347,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         store.set(typoUsesPerDay, forKey: Self.typoUsesPerDaySpec.key)
         store.set(trailPointsShown, forKey: BoolKey.trailPointsShown)
         store.set(symbolHintsShown, forKey: BoolKey.symbolHintsShown)
+        store.set(neuralEngineEnabled, forKey: BoolKey.neuralEngineEnabled)
         store.set(trailFadeDuration, forKey: Self.trailFadeDurationSpec.key)
         store.set(trailWidth, forKey: Self.trailWidthSpec.key)
         store.set(trailOpacity, forKey: Self.trailOpacitySpec.key)
@@ -387,7 +396,7 @@ public extension KeyboardSettings {
             BoolKey.predictionsEnabled, BoolKey.typingSuggestionsEnabled, BoolKey.autocorrectEnabled,
             CorrectionStrength.key, BoolKey.doubleSpacePeriodEnabled, BoolKey.smartPunctuationEnabled,
             BoolKey.trailPointsShown,
-            BoolKey.symbolHintsShown,
+            BoolKey.symbolHintsShown, BoolKey.neuralEngineEnabled,
             learnedDataWipeRequestKey, themesKey,
         ]
     }

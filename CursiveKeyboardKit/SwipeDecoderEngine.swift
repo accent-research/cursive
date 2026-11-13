@@ -1,3 +1,4 @@
+import CoreML
 import Foundation
 
 /// The swipe decoder: Cursive's encoder (`CoreMLSwipeEncoder`, trained in `training/` from
@@ -40,7 +41,19 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     static let searchLimit = 16
     static let resultLimit = 5
 
-    let encoder: CoreMLSwipeEncoder
+    /// The encoder; swapped under `encoderLock` (`replaceEncoder`) when the compute-unit setting
+    /// changes. Read it with the lock held.
+    var encoder: CoreMLSwipeEncoder
+
+    /// The same model loaded for other compute units (`KeyboardSettings.neuralEngineEnabled`).
+    public func replaceEncoder(_ new: CoreMLSwipeEncoder) {
+        encoderLock.withLock { encoder = new }
+    }
+
+    /// The current encoder's compute units.
+    public var encoderComputeUnits: MLComputeUnits {
+        encoderLock.withLock { encoder.computeUnits }
+    }
     let encoderLock = NSLock()
     /// The encoder's key inputs from the last swipe (layout-dependent, so the same until the
     /// layout changes), for `reencode`. Guarded by `encoderLock`.

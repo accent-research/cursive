@@ -10,6 +10,8 @@ import Foundation
 /// Not thread-safe by itself: `SwipeDecoderEngine` calls it with `encoderLock` held.
 public final nonisolated class CoreMLSwipeEncoder: @unchecked Sendable {
     private let model: MLModel
+    /// Where Core ML may run it (`.cpuOnly` or `.all`).
+    public let computeUnits: MLComputeUnits
     private let path: MLMultiArray
     private let keys: MLMultiArray
     private let mask: MLMultiArray
@@ -29,6 +31,7 @@ public final nonisolated class CoreMLSwipeEncoder: @unchecked Sendable {
               let mask = try? MLMultiArray(shape: [1, 64], dataType: .float32)
         else { return nil }
         self.model = model
+        self.computeUnits = computeUnits
         self.path = path
         self.keys = keys
         self.mask = mask
