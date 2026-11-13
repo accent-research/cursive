@@ -46,3 +46,49 @@ struct CoreMLSwipeEncoderTests {
         print(String(format: "COREML encoder %.2f ms", timing.inference))
     }
 }
+
+import CoreML
+
+/// Which compute unit Core ML plans for each operation of our encoder (`MLComputePlan`), weighted
+/// by its cost estimate. Meaningful on the device: run with `-destination id=<device>`.
+struct CoreMLComputePlanTests {
+    @Test(.enabled(if: CoreMLSwipeEncoderTests.modelURL != nil))
+    func reportComputeUnits() async throws {
+        let url = try #require(CoreMLSwipeEncoderTests.modelURL)
+        let configuration = MLModelConfiguration()
+        configuration.computeUnits = .all
+        let plan = try await MLComputePlan.load(contentsOf: url, configuration: configuration)
+        guard case let .program(program) = plan.modelStructure, let main = program.functions["main"] else {
+            Issue.record("not an ML Program")
+            return
+        }
+        var counts: [String: Int] = [:]
+        var cost: [String: Double] = [:]
+        var supportsNE = 0
+        var byType: [String: Double] = [:]
+        for operation in main.block.operations {
+            guard let usage = plan.deviceUsage(for: operation) else { continue }
+            let name = switch usage.preferred {
+            case .cpu: "CPU"
+            case .gpu: "GPU"
+            case .neuralEngine: "Neural Engine"
+            @unknown default: "other"
+            }
+            counts[name, default: 0] += 1
+            cost[name, default: 0] += plan.estimatedCost(of: operation)?.weight ?? 0
+            let key = "\(name) \(operation.operatorName)"
+            byType[key, default: 0] += plan.estimatedCost(of: operation)?.weight ?? 0
+            if usage.supported.contains(where: { if case .neuralEngine = $0 { true } else { false } }) {
+                supportsNE += 1
+            }
+        }
+        let total = counts.values.reduce(0, +)
+        for (name, count) in counts.sorted(by: { $0.key < $1.key }) {
+            print(String(format: "COMPUTEPLAN %@: %d of %d ops, %.1f %% of estimated cost", name, count, total, 100 * (cost[name] ?? 0)))
+        }
+        print("COMPUTEPLAN ops that could run on the Neural Engine: \(supportsNE) of \(total)")
+        for (key, weight) in byType.sorted(by: { $0.value > $1.value }).prefix(12) {
+            print(String(format: "COMPUTEPLAN cost %.1f %%: %@", 100 * weight, key))
+        }
+    }
+}
