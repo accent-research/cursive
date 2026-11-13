@@ -11,17 +11,18 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
 
     private enum Section {
         case learning, wordsLink, swipeLearning // main page
-        case wordLists, typeAdded, deleteAll // learned-words page
-        case words, notYetSwipeable, demoted // one list per page
+        case wordLists, deleteAll, words // learned-words page (its list: swipeable words)
+        case notYetSwipeable, demoted // one list per page
+        case typeAdded, addedWords // my added words: the type-out button, then the list
     }
 
     private enum Page {
-        case main, words, waiting, demoted
+        case main, words, waiting, demoted, added
 
         var parent: Page {
             switch self {
             case .main, .words: .main
-            case .waiting, .demoted: .words
+            case .waiting, .demoted, .added: .words
             }
         }
 
@@ -31,6 +32,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
             case .words: "Learned words"
             case .waiting: "Not swipeable yet"
             case .demoted: "Suggested less"
+            case .added: "My added words"
             }
         }
     }
@@ -38,6 +40,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     /// Rows at the top of the learned-words page opening the other lists, only those with words.
     private var wordListPages: [Page] {
         var pages: [Page] = []
+        if !state.addedNotInPersonalDictionary.isEmpty { pages.append(.added) }
         if !state.notYetSwipeable.isEmpty { pages.append(.waiting) }
         if !state.demotedWords.isEmpty { pages.append(.demoted) }
         return pages
@@ -49,9 +52,10 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case .main: [.learning, .wordsLink, .swipeLearning]
         // The swipeable words are this page's own list (user, 2026-11-13), last: long lists
         // go at the bottom of a page, with every row and button above them.
-        case .words: [.wordLists, .typeAdded, .deleteAll, .words]
+        case .words: [.wordLists, .deleteAll, .words]
         case .waiting: [.notYetSwipeable]
         case .demoted: [.demoted]
+        case .added: [.typeAdded, .addedWords]
         }
     }
 
@@ -92,6 +96,13 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
 
     /// Destructive rows need a second tap; this holds the row armed by the first.
     private var armed: IndexPath?
+    /// Added words left out of the next type-out (tapped off on their page). Reset when the
+    /// page opens.
+    private var skippedAdded: Set<String> = []
+
+    private var includedAdded: [String] {
+        state.addedNotInPersonalDictionary.filter { !skippedAdded.contains($0) }
+    }
 
     public init(theme: KeyboardTheme) {
         self.theme = theme
@@ -208,6 +219,9 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     private func showPage(_ newPage: Page) {
         page = newPage
         armed = nil
+        if newPage == .added {
+            skippedAdded = []
+        }
         backChevron.isHidden = newPage == .main
         backControl.isEnabled = newPage != .main
         backControl.accessibilityLabel = newPage == .main ? newPage.title : "Back to \(newPage.parent.title)"
@@ -231,7 +245,8 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case .wordLists: wordListPages.count
         case .notYetSwipeable: max(state.notYetSwipeable.count, 1)
         case .deleteAll: state.hasLearnedData ? 1 : 0
-        case .typeAdded: state.addedNotInPersonalDictionary.isEmpty ? 0 : 1
+        case .typeAdded: 1
+        case .addedWords: max(state.addedNotInPersonalDictionary.count, 1)
         case .demoted: max(state.demotedWords.count, 1)
         case .swipeLearning: 2
         case nil: 0
@@ -264,7 +279,6 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         switch self.section(section) {
         case .deleteAll: !state.hasLearnedData
         case .wordLists: wordListPages.isEmpty
-        case .typeAdded: state.addedNotInPersonalDictionary.isEmpty
         default: false
         }
     }
@@ -293,7 +307,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case .learning: "Privacy"
         case .swipeLearning: "Swipe tuning"
         case .words: "Swipeable (\(state.learnedWords.count))"
-        case .wordsLink, .wordLists, .notYetSwipeable, .demoted, .deleteAll, .typeAdded, nil: nil
+        case .wordsLink, .wordLists, .notYetSwipeable, .demoted, .deleteAll, .typeAdded, .addedWords, nil: nil
         }
     }
 
@@ -325,8 +339,10 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
             "Ranked lower: asked for, or turned down lately. Words you turn down only a little are "
                 + "still swipeable and recover with use. Swipe left to restore one."
         case .typeAdded:
-            state.addedNotInPersonalDictionary.isEmpty ? nil
-                : "Types them into the text field. Use it in the Cursive app's Personal dictionary → Add words."
+            "Types the ticked words into the text field, one per line: do it in the Cursive app's "
+                + "Personal dictionary → Add words to keep them there. Tap a word to leave it out; swipe "
+                + "left to forget it."
+        case .addedWords: nil
         case .deleteAll, nil: nil
         }
     }
@@ -351,7 +367,17 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
             return
         }
         if section(indexPath.section) == .typeAdded {
-            onAction?(.typeAddedWords)
+            if !includedAdded.isEmpty {
+                onAction?(.typeAddedWords(includedAdded))
+            }
+            return
+        }
+        if section(indexPath.section) == .addedWords, indexPath.row < state.addedNotInPersonalDictionary.count {
+            let word = state.addedNotInPersonalDictionary[indexPath.row]
+            if skippedAdded.remove(word) == nil {
+                skippedAdded.insert(word)
+            }
+            tableView.reloadData()
             return
         }
         guard let action = destructiveAction(at: indexPath) else { return }
@@ -389,6 +415,8 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
             word = state.learnedWords[indexPath.row].word
         case .notYetSwipeable where indexPath.row < state.notYetSwipeable.count:
             word = state.notYetSwipeable[indexPath.row].word
+        case .addedWords where indexPath.row < state.addedNotInPersonalDictionary.count:
+            word = state.addedNotInPersonalDictionary[indexPath.row]
         case .demoted where indexPath.row < state.demotedWords.count:
             let demoted = state.demotedWords[indexPath.row]
             let restore = UIContextualAction(style: .normal, title: "Restore") { [weak self] _, _, done in
@@ -430,6 +458,7 @@ private extension KeyboardPanelView {
             cell.detailTextLabel?.text = switch listPage {
             case .waiting: "\(state.notYetSwipeable.count)"
             case .demoted: "\(state.demotedWords.count)"
+            case .added: "\(state.addedNotInPersonalDictionary.count)"
             default: ""
             }
             configureLink(cell, identifier: "wordList-\(listPage.title)")
@@ -451,7 +480,9 @@ private extension KeyboardPanelView {
         case .notYetSwipeable where indexPath.row < state.notYetSwipeable.count:
             let entry = state.notYetSwipeable[indexPath.row]
             configurePlain(cell, text: entry.word, detail: "\(entry.count)")
-        case .demoted, .notYetSwipeable:
+        case .addedWords where indexPath.row < state.addedNotInPersonalDictionary.count:
+            configureAddedWord(cell, word: state.addedNotInPersonalDictionary[indexPath.row])
+        case .demoted, .notYetSwipeable, .addedWords:
             configurePlain(cell, text: "None")
         case .swipeLearning:
             configureSwipeLearning(cell, at: indexPath)
@@ -490,9 +521,22 @@ private extension KeyboardPanelView {
     }
 
     func configureTypeAdded(_ cell: UITableViewCell) {
-        cell.textLabel?.text = "Type my added words (\(state.addedNotInPersonalDictionary.count))"
-        cell.textLabel?.textColor = theme.swipeTrail
+        let count = includedAdded.count
+        cell.textLabel?.text = count == 1 ? "Type 1 word" : "Type \(count) words"
+        cell.textLabel?.textColor = count > 0 ? theme.swipeTrail : theme.barText.withAlphaComponent(0.4)
         cell.accessibilityIdentifier = "typeAddedWords"
+        cell.selectionStyle = count > 0 ? .default : .none
+    }
+
+    /// A tick for words that will be typed; a left-out word is dimmed.
+    func configureAddedWord(_ cell: UITableViewCell, word: String) {
+        let included = !skippedAdded.contains(word)
+        cell.textLabel?.text = word
+        cell.textLabel?.textColor = included ? theme.keyText : theme.barText.withAlphaComponent(0.5)
+        let tick = UIImageView(image: UIImage(systemName: included ? "checkmark.circle.fill" : "circle"))
+        tick.tintColor = included ? theme.swipeTrail : theme.barText
+        cell.accessoryView = tick
+        cell.accessibilityValue = included ? "Will be typed" : "Left out"
         cell.selectionStyle = .default
     }
 

@@ -67,8 +67,8 @@ public extension KeyboardPanelView {
         case deleteAllLearned
         /// Delete the kept swipes and the tuning made from them.
         case deleteSwipeData
-        /// Type `addedNotInPersonalDictionary` into the text field, one per line.
-        case typeAddedWords
+        /// Type these added words into the text field, one per line.
+        case typeAddedWords([String])
         /// Suggest a demoted word normally again.
         case restore(String)
         /// Make a word that isn't swipeable yet swipeable now (like the bar's Add button).

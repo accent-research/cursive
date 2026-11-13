@@ -225,12 +225,12 @@ extension KeyboardViewController {
         case let .addNow(word):
             learnedWords.addDeliberately(word)
             decoderEngine?.refreshLearnedWords()
-        case .typeAddedWords:
+        case let .typeAddedWords(words):
             // Into the field, for the app's personal dictionary to pick up (the keyboard
             // can't write the App Group). Never into a sensitive field.
             guard !isSensitiveField else { return }
             panel.isHidden = true
-            textDocumentProxy.insertText(learnedWords.addedNotInPersonalDictionary.joined(separator: "\n"))
+            textDocumentProxy.insertText(words.joined(separator: "\n"))
             noteOwnEdit()
             return
         }

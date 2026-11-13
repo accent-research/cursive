@@ -268,7 +268,7 @@ struct PersonalDictionaryView: View {
     }
 }
 
-/// Typing or pasting words to add. The keyboard's "Type my added words" types its Add-button
+/// Typing or pasting words to add. The keyboard's My added words page types its Add-button
 /// words in here, one per line.
 private struct AddWordsSheet: View {
     let onAdd: (String) -> Void
@@ -291,7 +291,7 @@ private struct AddWordsSheet: View {
                         "One word per line, or separated by spaces or commas. Type them with capitals "
                             + "only where they always have one (names). To bring over words added with "
                             + "Add “word” in the keyboard, open the keyboard's settings (the sliders "
-                            + "button) → Learned words → Type my added words."
+                            + "button) → Learned words → My added words → Type."
                     )
                 }
             }
