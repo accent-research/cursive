@@ -555,7 +555,11 @@ extension KeyboardViewController: KeyboardViewDelegate {
     }
 
     func keyboardViewSwipeContext(_: KeyboardView) -> [String] {
-        SwipeContext.words(before: textDocumentProxy.documentContextBeforeInput ?? "")
+        // Asked right before a swipe is decoded: pick up settings changed in the app first, so
+        // the swipe uses them (checked only after decoding, a switch flipped in the app took
+        // effect a swipe late, 2026-11-13).
+        refreshSettingsIfChanged()
+        return SwipeContext.words(before: textDocumentProxy.documentContextBeforeInput ?? "")
     }
 
     func keyboardViewNextKeyboard(_: KeyboardView, from: UIView, with event: UIEvent) {

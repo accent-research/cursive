@@ -43,16 +43,33 @@ public final nonisolated class CoreMLSwipeEncoder: @unchecked Sendable {
             logProbs.shape.count == 3
         else { return nil }
         let steps = logProbs.shape[1].intValue, classes = logProbs.shape[2].intValue
+        // Read by the array's strides: on the Neural Engine Core ML can return rows padded
+        // for alignment (the simulator's CPU path is packed, so a flat read passed there and
+        // gave garbage on the phone, 2026-11-13).
+        let stepStride = logProbs.strides[1].intValue, classStride = logProbs.strides[2].intValue
         var values = [Float](repeating: 0, count: steps * classes)
-        if logProbs.dataType == .float32 {
+        switch logProbs.dataType {
+        case .float32:
             logProbs.withUnsafeBufferPointer(ofType: Float.self) { buffer in
-                for index in values.indices {
-                    values[index] = buffer[index]
+                for step in 0 ..< steps {
+                    for cls in 0 ..< classes {
+                        values[step * classes + cls] = buffer[step * stepStride + cls * classStride]
+                    }
                 }
             }
-        } else {
-            for index in values.indices {
-                values[index] = logProbs[index].floatValue
+        case .float16:
+            logProbs.withUnsafeBufferPointer(ofType: Float16.self) { buffer in
+                for step in 0 ..< steps {
+                    for cls in 0 ..< classes {
+                        values[step * classes + cls] = Float(buffer[step * stepStride + cls * classStride])
+                    }
+                }
+            }
+        default:
+            for step in 0 ..< steps {
+                for cls in 0 ..< classes {
+                    values[step * classes + cls] = logProbs[[0, step, cls] as [NSNumber]].floatValue
+                }
             }
         }
         return (values, steps, classes)

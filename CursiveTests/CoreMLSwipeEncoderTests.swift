@@ -43,6 +43,6 @@ struct CoreMLSwipeEncoderTests {
             #expect(decoder.decode(swipe(word), keys: keys, context: []).first == word, "\(word)")
         }
         let timing = try #require(decoder.lastTiming)
-        print(String(format: "COREML encoder %.2f ms (simulator)", timing.inference))
+        print(String(format: "COREML encoder %.2f ms", timing.inference))
     }
 }
