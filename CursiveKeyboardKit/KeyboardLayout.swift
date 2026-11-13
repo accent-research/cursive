@@ -11,11 +11,13 @@ public enum KeyAction: Equatable, Sendable {
     case nextKeyboard
 }
 
-/// Letters, and one layer of numbers and punctuation. The #+= layer was removed
-/// (2026-11-13, design-notes item 14): its symbols are holds on the 123 keys.
+/// Letters; numbers and punctuation; math and science (Greek letters and operators). The #+=
+/// layer was removed (2026-11-13, design-notes item 14): its symbols are holds on the 123
+/// keys, and its key's place on 123 opens the math layer.
 public enum KeyboardLayer: Equatable, Sendable {
     case letters
     case numbers
+    case math
 }
 
 struct KeySpec: Equatable {
@@ -43,6 +45,17 @@ enum KeyboardLayout {
     /// Long-press pop-up characters, keyed by the base character (lowercase for letters;
     /// shift is applied when shown and inserted).
     static let variants: [String: [String]] = [
+        // Math layer (user, 2026-11-13, "like the Wolfram Alpha keyboard"): Greek variant
+        // forms, then each operator's family.
+        "ε": ["ϵ"], "θ": ["ϑ"], "π": ["ϖ"], "σ": ["ς"], "φ": ["ϕ"], "ρ": ["ϱ"], "κ": ["ϰ"],
+        "∫": ["∬", "∭"],
+        "∂": ["∆", "′", "″"],
+        "√": ["∜", "²", "³", "ⁿ", "⁻¹"],
+        "∑": ["∐", "∈", "∉", "⊂", "⊆", "∪", "∩"],
+        "∞": ["∝", "ℵ", "ℏ", "∀", "∃", "¬", "∧", "∨"],
+        "±": ["×", "÷", "·", "°"],
+        "≈": ["≡", "≅", "∼", "≤", "≥", "≪", "≫"],
+        "→": ["←", "↔", "⇔", "↦", "↑", "↓"],
         "a": ["à", "á", "â", "ä", "æ", "ã", "å", "ā"],
         "c": ["ç", "ć", "č"],
         "e": ["è", "é", "ê", "ë", "ē", "ė", "ę"],
@@ -94,11 +107,19 @@ enum KeyboardLayout {
         "\\": "÷", "~": "≈", "<": "≤", ">": "≥", "•": "·",
     ]
 
+    /// On the math layer, what letting go of a held key types: a Greek letter's capital (only
+    /// those that differ from Latin ones), an operator's closest relative.
+    static let mathSecondaries: [String: String] = [
+        "γ": "Γ", "δ": "Δ", "θ": "Θ", "λ": "Λ", "π": "Π", "σ": "Σ", "φ": "Φ", "ψ": "Ψ", "ω": "Ω", "ξ": "Ξ",
+        "∫": "∮", "∂": "∇", "√": "∛", "∑": "∏", "∞": "∅", "±": "∓", "≈": "≠", "→": "⇒",
+    ]
+
     /// What letting go of a held key types on `layer`, if it has one: the key's symbol.
     static func secondary(for character: String, layer: KeyboardLayer) -> String? {
         switch layer {
         case .letters: letterSymbols[character]
         case .numbers: numberSymbols[character]
+        case .math: mathSecondaries[character]
         }
     }
 
@@ -123,19 +144,12 @@ enum KeyboardLayout {
 
     /// `mirrored` (left hand) reverses the bottom row, putting return under the left thumb;
     /// the letter rows stay as they are.
-    /// Empty room at the start of a row, in key widths. The 123 third row keeps the space
-    /// where its #+= key was (user, 2026-11-13: the punctuation keys looked out of place
-    /// stretched across it), so its keys keep their size and place.
-    static func leadingSpace(row: Int, layer: KeyboardLayer) -> CGFloat {
-        layer == .numbers && row == 2 ? 1.4 : 0
-    }
-
     static func rows(for layer: KeyboardLayer, showGlobe: Bool, mirrored: Bool = false) -> [[KeySpec]] {
         var bottom: [KeySpec] = []
         switch layer {
         case .letters:
             bottom.append(KeySpec(.switchLayer(.numbers), width: 1.25))
-        case .numbers:
+        case .numbers, .math:
             bottom.append(KeySpec(.switchLayer(.letters), width: 1.25))
         }
         if showGlobe {
@@ -159,9 +173,18 @@ enum KeyboardLayout {
             return [
                 KeySpec.chars("1234567890"),
                 KeySpec.chars("-/:;()$&@\""),
-                // Backspace lines up with the letters layer's; the five punctuation keys widen
-                // to fill the rest, after an empty space where shift is (`leadingSpace`).
-                KeySpec.chars(".,?!'", flexible: true) + [KeySpec(.backspace, width: 1.4)],
+                // Like the system keyboard: the math key and backspace line up with shift and
+                // backspace on the letters layer; the five punctuation keys widen to fill.
+                [KeySpec(.switchLayer(.math), width: 1.4)] + KeySpec.chars(".,?!'", flexible: true)
+                    + [KeySpec(.backspace, width: 1.4)],
+                bottom,
+            ]
+        case .math:
+            return [
+                KeySpec.chars("αβγδεθλμπσ"),
+                KeySpec.chars("τφχψωηρκνξ"),
+                [KeySpec(.switchLayer(.numbers), width: 1.4)] + KeySpec.chars("∫∂√∑∞±≈→", flexible: true)
+                    + [KeySpec(.backspace, width: 1.4)],
                 bottom,
             ]
         }

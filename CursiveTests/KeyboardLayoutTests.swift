@@ -33,7 +33,7 @@ struct KeyboardLayoutTests {
         }
     }
 
-    static let layers: [KeyboardLayer] = [.letters, .numbers]
+    static let layers: [KeyboardLayer] = [.letters, .numbers, .math]
 
     private func makeKeyboard(_ size: Size, layer: KeyboardLayer = .letters, globe: Bool = true) -> KeyboardView {
         let view = KeyboardView(theme: .amber)
@@ -83,26 +83,42 @@ struct KeyboardLayoutTests {
         }
     }
 
-    // MARK: - Third row on 123
+    // MARK: - Third row on 123 and math
 
-    /// Backspace lines up with the letters layer's, and the punctuation keys keep the size and
-    /// place they had next to the #+= key, which left an empty space (2026-11-13).
-    @Test(arguments: Size.allCases)
-    func thirdRowEndsLineUpWithShiftRow(size: Size) throws {
+    /// The layer key (π∫ on 123, 123 on math; where #+= was until 2026-11-13) and backspace
+    /// line up with shift and backspace on the letters layer.
+    @Test(arguments: Size.allCases, [KeyboardLayer.numbers, .math])
+    func thirdRowEndsLineUpWithShiftRow(size: Size, layer: KeyboardLayer) throws {
         let letters = makeKeyboard(size)
         let shift = try #require(key(.shift, in: letters))
         let lettersBackspace = try #require(letters.keyViews[2].last)
 
-        let numbers = makeKeyboard(size, layer: .numbers)
-        let row = numbers.keyViews[2]
+        let other = makeKeyboard(size, layer: layer)
+        let row = other.keyViews[2]
         let first = try #require(row.first)
         let last = try #require(row.last)
-        #expect(first.spec.action == .character("."))
-        // An empty space where shift is (user, 2026-11-13), then the punctuation.
-        #expect(abs(first.frame.minX - (shift.frame.maxX + 6)) < 0.5, "punctuation should start after shift's place")
+        #expect(first.spec.action == .switchLayer(layer == .numbers ? .math : .numbers))
+        #expect(abs(first.frame.minX - shift.frame.minX) < 0.5, "\(layer) third row starts away from shift")
+        #expect(abs(first.frame.width - shift.frame.width) < 0.5)
         #expect(last.spec.action == .backspace)
         #expect(abs(last.frame.maxX - lettersBackspace.frame.maxX) < 0.5)
-        #expect(!row.contains { if case .switchLayer = $0.spec.action { true } else { false } }, "no #+= key")
+    }
+
+    /// The math layer (user, 2026-11-13): Greek letters on two rows, operators on the third,
+    /// capitals and related symbols on holds.
+    @Test func mathLayerHoldsCapitalsAndOperatorFamilies() {
+        let rows = KeyboardLayout.rows(for: .math, showGlobe: false)
+        #expect(rows[0].count == 10 && rows[1].count == 10)
+        #expect(KeyboardLayout.popupCharacters(for: "σ", layer: .math) == ["Σ", "ς"])
+        #expect(KeyboardLayout.popupCharacters(for: "∫", layer: .math) == ["∮", "∬", "∭"])
+        #expect(KeyboardLayout.popupCharacters(for: "α", layer: .math) == nil, "Α looks like A")
+        let offered = Set(rows.joined().compactMap { spec -> [String]? in
+            guard case let .character(char) = spec.action else { return nil }
+            return [char] + (KeyboardLayout.popupCharacters(for: char, layer: .math) ?? [])
+        }.joined())
+        for symbol in ["∇", "∈", "∀", "≤", "≠", "⇒", "²", "√", "Ω", "∞", "×"] {
+            #expect(offered.contains(symbol), "missing \(symbol)")
+        }
     }
 
     @Test(arguments: Size.allCases)

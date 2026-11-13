@@ -114,6 +114,7 @@ final class KeyCapView: UIView {
             label.text = switch layer {
             case .letters: "ABC"
             case .numbers: "123"
+            case .math: "π∫"
             }
             label.font = .systemFont(ofSize: 16)
         case .nextKeyboard:

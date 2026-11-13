@@ -205,27 +205,28 @@ public final class KeyboardView: UIView {
         guard rowCount > 0 else { return }
         let rowHeight = (bounds.height - vGap * rowCount) / rowCount
         // Unit width is set by the widest row (the 10-key top row).
-        let maxUnits = keyViews.map { $0.reduce(0) { $0 + $1.spec.width } }.max() ?? 10
-        let maxCount = CGFloat(keyViews.map(\.count).max() ?? 10)
+        // Rows with flexible keys fit themselves to the others, so they don't count.
+        let fixedRows = keyViews.filter { !$0.contains(where: \.spec.isFlexible) }
+        let maxUnits = fixedRows.map { $0.reduce(0) { $0 + $1.spec.width } }.max() ?? 10
+        let maxCount = CGFloat(fixedRows.map(\.count).max() ?? 10)
         let unit = (area.width - 2 * sideInset - hGap * (maxCount - 1)) / maxUnits
 
-        // Rows with flexible keys span the same width as the letters layer's shift row, so
+        // Rows with flexible keys span the same width as the letters layer's shift row (keys
+        // may be narrower than letters, down to three quarters: the math row has eight), so
         // their end keys line up with shift and backspace.
         let shiftRow = KeyboardLayout.rows(for: .letters, showGlobe: false)[2]
         let shiftRowWidth = shiftRow.reduce(0) { $0 + $1.width } * unit
             + hGap * CGFloat(shiftRow.count - 1)
 
         for (rowIndex, row) in keyViews.enumerated() {
-            // Empty room at the row's start counts like a key that isn't drawn.
-            let leading = KeyboardLayout.leadingSpace(row: rowIndex, layer: currentLayer)
-            let gaps = hGap * CGFloat(row.count - 1) + (leading > 0 ? hGap : 0)
-            let fixedUnits = row.filter { !$0.spec.isFlexible }.reduce(0) { $0 + $1.spec.width } + leading
+            let gaps = hGap * CGFloat(row.count - 1)
+            let fixedUnits = row.filter { !$0.spec.isFlexible }.reduce(0) { $0 + $1.spec.width }
             let flexibleCount = CGFloat(row.count(where: \.spec.isFlexible))
             var flexibleWidth: CGFloat = 0
             var rowWidth = fixedUnits * unit + gaps
             var stretch: CGFloat = 1
             if flexibleCount > 0 {
-                flexibleWidth = max(unit, (shiftRowWidth - fixedUnits * unit - gaps) / flexibleCount)
+                flexibleWidth = max(unit * 0.75, (shiftRowWidth - fixedUnits * unit - gaps) / flexibleCount)
                 rowWidth += flexibleWidth * flexibleCount
             } else if rowIndex == keyViews.count - 1 {
                 // The bottom row always spans the full width.
@@ -233,7 +234,7 @@ public final class KeyboardView: UIView {
                 stretch = (target - gaps) / (fixedUnits * unit)
                 rowWidth = target
             }
-            var x = area.minX + (area.width - rowWidth) / 2 + (leading > 0 ? leading * unit * stretch + hGap : 0)
+            var x = area.minX + (area.width - rowWidth) / 2
             let y = vGap / 2 + CGFloat(rowIndex) * (rowHeight + vGap)
             for key in row {
                 let width = key.spec.isFlexible ? flexibleWidth : key.spec.width * unit * stretch
