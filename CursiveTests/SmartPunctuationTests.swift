@@ -81,6 +81,6 @@ extension KeyboardBehaviorTests {
         let plain = try KeyboardHarness()
         plain.swipe("hello")
         plain.type(".")
-        #expect(plain.text == "hello.")
+        #expect(plain.text == "hello. ", "a space after it since 2026-11-13")
     }
 }

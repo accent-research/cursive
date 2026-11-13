@@ -70,4 +70,12 @@ struct AutocorrectBehaviorTests {
         harness.tap(.space)
         #expect(harness.text == "We said wenwere ", "harness dictionary has no 'were': nothing to split")
     }
+
+    @Test func punctuationAfterASwipedWordGetsASpaceToo() throws {
+        let harness = try harness()
+        harness.swipe("hello")
+        harness.tap(.character("."))
+        harness.type("we")
+        #expect(harness.text == "We said hello. We" || harness.text == "We said hello. we", "got \(harness.text)")
+    }
 }

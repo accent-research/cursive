@@ -112,7 +112,7 @@ extension KeyboardViewController {
             learnFinishedWord()
             proxy.insertText(" ")
         }
-        let spacesAfter = !movesSpace && !followsSwipe && addsSpaceAfter(char, before: before)
+        let spacesAfter = !movesSpace && addsSpaceAfter(char, before: before)
         let shifted = view.currentLayer == .letters && view.shiftState != .off
         proxy.insertText(shifted ? char.uppercased() : char)
         if movesSpace || spacesAfter {

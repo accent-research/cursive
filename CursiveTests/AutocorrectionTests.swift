@@ -241,4 +241,15 @@ struct AutocorrectionTests {
         #expect(correct("ranng", [lexicon]) != "ran g") // never a lone letter but "a" or "I"
         #expect(correct("nevermind", [lexicon]) == nil) // joined up, not "never ind"
     }
+
+    /// A typo of the user's own word is fixed like a typo of a common word (user, 2026-11-13:
+    /// "lkngpeess" wasn't corrected to the added word "longpress").
+    @Test func correctsTyposOfTheUsersOwnWords() throws {
+        let dictionary = try lexicon()
+        let user = try #require(Lexicon(data: LexiconBuilder.build(
+            [.init(spelling: "longpress", count: 1)], fixedFrequency: 120
+        )))
+        #expect(correct("lkngpeess", [dictionary, user]) == "longpress")
+        #expect(correct("lkngpeess", [dictionary]) == nil)
+    }
 }

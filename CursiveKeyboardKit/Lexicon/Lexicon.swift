@@ -120,6 +120,11 @@ public final nonisolated class Lexicon: @unchecked Sendable {
         return (0 ..< Int(bytes[base + 10])).map { entry(at: first + $0) }
     }
 
+    /// Every entry, in storage order. For the small user lexicons (a few hundred words).
+    public func allEntries() -> [Entry] {
+        (0 ..< entryCount).map(entry(at:))
+    }
+
     private func entry(at index: Int) -> Entry {
         let base = entriesOffset + index * LexiconFormat.entrySize
         let start = poolOffset + Int(u32(base))

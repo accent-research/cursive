@@ -15,6 +15,12 @@ public nonisolated enum Autocorrection {
     static let shortLength = 2
     static let shortMinimumScore: Float = 200
     static let shortMinimumMargin: Float = 40
+    /// The frequency a word in the user's own lexicons (personal dictionary, learned and
+    /// added words: every lexicon after the first) counts as when correcting: as common as a
+    /// frequent dictionary word, so a typo of one is fixed like a typo of "people" (user,
+    /// 2026-11-13: "lkngpeess" wasn't corrected to the added word "longpress").
+    static let userWordFrequency = 200
+
     /// Score points per nat of the context model's log-probability, when it has context.
     static let contextWeight: Float = 4
     /// How many of the best corrections the context model reranks.
@@ -205,7 +211,11 @@ public nonisolated enum Autocorrection {
         // left as typed (2026-11-11, when hyphenated words joined the dictionary); the bar
         // still offers the hyphenated form.
         let isShort = typed.count <= shortLength
+        let userBoost = userWordBoosts(lexicons)
         var scored = TypingSuggestions.correctionScores(for: key, lexicons: lexicons, slipsOnly: isShort)
+            .reduce(into: [String: Int]()) { result, item in
+                result[item.key] = item.value + (userBoost[item.key] ?? 0)
+            }
             .filter { spelling, _ in
                 spelling != normalised && !isDemoted(spelling) && !spelling.contains("-")
                     && (spelling == spelling.lowercased() || LexiconFormat.key(for: spelling) == key)
@@ -227,8 +237,21 @@ public nonisolated enum Autocorrection {
         guard let bestRaw = raw[best.spelling] else { return nil }
         let margin = scored.count > 1 ? best.score - scored[1].score : .infinity
         let slips = TypingSuggestions.slipScores(for: key, lexicons: lexicons)
-        let isSlip = slips[best.spelling].map { Float($0) >= bestRaw } ?? false
+        let isSlip = slips[best.spelling].map { Float($0 + (userBoost[best.spelling] ?? 0)) >= bestRaw } ?? false
         return Assessment(spelling: best.spelling, score: bestRaw, margin: margin, isShort: isShort, isSlip: isSlip)
+    }
+
+    /// For words only in the user's lexicons (every lexicon after the first), how much to add
+    /// to their frequency to reach `userWordFrequency`.
+    static func userWordBoosts(_ lexicons: [Lexicon]) -> [String: Int] {
+        guard lexicons.count > 1 else { return [:] }
+        var boosts: [String: Int] = [:]
+        for lexicon in lexicons.dropFirst() {
+            for entry in lexicon.allEntries() where !isKnown(entry.spelling.lowercased(), in: [lexicons[0]]) {
+                boosts[entry.spelling] = max(boosts[entry.spelling] ?? 0, userWordFrequency - Int(entry.frequency))
+            }
+        }
+        return boosts
     }
 
     /// Lowercase, or capitalised at a sentence start. Not names mid-sentence, acronyms or
