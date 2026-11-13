@@ -88,12 +88,75 @@ public nonisolated enum Autocorrection {
         atSentenceStart: Bool,
         contextLogProbabilities: (([String]) -> [Float]?)? = nil
     ) -> String? {
-        guard let assessment = assess(
+        let assessment = assess(
             typed, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
             atSentenceStart: atSentenceStart, contextLogProbabilities: contextLogProbabilities
-        ), strength.accepts(assessment)
+        ).flatMap { strength.accepts($0) ? $0 : nil }
+        if let assessment {
+            return TypingSuggestions.cased(assessment.spelling, like: typed)
+        }
+        // Only when no one-word fix is sure enough: a letter tapped for the space bar.
+        if let slip = spaceSlip(typed, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
+                                atSentenceStart: atSentenceStart),
+            slip.score >= strength.minimumScore
+        {
+            return slip.text
+        }
+        return nil
+    }
+
+    /// The letters on the row above the space bar, which a thumb aiming for it hits.
+    static let spaceBarNeighbours: Set<Character> = ["x", "c", "v", "b", "n", "m"]
+
+    /// A letter tapped instead of the space bar between two words (user, 2026-11-13):
+    /// "hellonworld" → "hello world", "ofcthe" → "of the". The letter must be one above the
+    /// space bar and both sides must be words, each at least two letters except "a" and "I".
+    /// `score` is the less common side's frequency (0–255; a user's own word counts as 255),
+    /// so a split is only made into common words. Nil if `typed` is a known word, not
+    /// correctable casing, two words joined up without a slip, or nothing fits.
+    static func spaceSlip(
+        _ typed: String,
+        lexicons: [Lexicon],
+        isUserWord: (String) -> Bool = { _ in false },
+        isDemoted: (String) -> Bool = { _ in false },
+        atSentenceStart: Bool
+    ) -> (text: String, score: Float)? {
+        let lower = typed.lowercased()
+        guard typed.count >= 4, typed.allSatisfy(\.isLetter),
+              isCorrectableCasing(typed, atSentenceStart: atSentenceStart),
+              !isUserWord(typed), !isUserWord(lower), !isKnown(lower, in: lexicons)
         else { return nil }
-        return TypingSuggestions.cased(assessment.spelling, like: typed)
+        func frequency(_ word: String) -> Float? {
+            if word.count == 1 {
+                guard word == "a" || word == "i" else { return nil }
+            }
+            guard !isDemoted(word) else { return nil }
+            if isUserWord(word) {
+                return 255
+            }
+            let found = lexicons.flatMap { $0.lookup(word) }.filter { $0.spelling.lowercased() == word }
+            return found.map { Float($0.frequency) }.max()
+        }
+        let letters = Array(lower)
+        // Two words typed joined up ("nevermind", "lowkey") are left as typed, like
+        // hyphenated compounds: not read as a slip that drops a letter ("never ind").
+        for index in 2 ..< letters.count - 1
+            where frequency(String(letters[..<index])) != nil && frequency(String(letters[index...])) != nil
+        {
+            return nil
+        }
+        var best: (text: String, score: Float)?
+        for index in 1 ..< letters.count - 1 where spaceBarNeighbours.contains(letters[index]) {
+            let left = String(letters[..<index])
+            let right = String(letters[(index + 1)...])
+            guard let leftFrequency = frequency(left), let rightFrequency = frequency(right) else { continue }
+            let score = min(leftFrequency, rightFrequency)
+            if score > best?.score ?? -.infinity {
+                let words = [left, right].map { $0 == "i" ? "I" : $0 }
+                best = (TypingSuggestions.cased(words.joined(separator: " "), like: typed), score)
+            }
+        }
+        return best
     }
 
     static func assess(

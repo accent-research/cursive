@@ -202,4 +202,38 @@ struct AutocorrectionTests {
             #expect(Autocorrection.capitalizedName(word) == nil, "\(word)")
         }
     }
+
+    // MARK: - A letter tapped for the space bar (user, 2026-11-13)
+
+    private func spaceLexicon() throws -> Lexicon {
+        let data = try LexiconBuilder.build([
+            .init(spelling: "hello", count: 100_000), .init(spelling: "world", count: 100_000),
+            .init(spelling: "of", count: 1_000_000), .init(spelling: "the", count: 1_000_000),
+            .init(spelling: "a", count: 1_000_000), .init(spelling: "dog", count: 30000),
+            .init(spelling: "i", count: 1_000_000), .init(spelling: "think", count: 100_000),
+            .init(spelling: "quokka", count: 10), .init(spelling: "ran", count: 30000),
+            .init(spelling: "rang", count: 30000),
+            .init(spelling: "never", count: 100_000), .init(spelling: "mind", count: 100_000),
+            .init(spelling: "ind", count: 100_000),
+        ])
+        return try #require(Lexicon(data: data))
+    }
+
+    @Test func splitsALetterTappedForTheSpaceBar() throws {
+        let lexicon = try spaceLexicon()
+        #expect(correct("hellonworld", [lexicon]) == "hello world")
+        #expect(correct("ofcthe", [lexicon]) == "of the")
+        #expect(correct("ibthink", [lexicon]) == "I think")
+        #expect(correct("Hellonworld", [lexicon], atSentenceStart: true) == "Hello world")
+    }
+
+    @Test func splitsOnlyAtKeysAboveTheSpaceBarIntoCommonWords() throws {
+        let lexicon = try spaceLexicon()
+        #expect(correct("hellopworld", [lexicon]) == nil) // p is nowhere near the space bar
+        #expect(correct("ofcquokka", [lexicon]) == nil) // "quokka" is too rare to force
+        #expect(correct("ofcquokka", [lexicon], userWords: ["quokka"]) == "of quokka")
+        #expect(correct("rang", [lexicon]) == nil) // a word as typed is never split
+        #expect(correct("ranng", [lexicon]) != "ran g") // never a lone letter but "a" or "I"
+        #expect(correct("nevermind", [lexicon]) == nil) // joined up, not "never ind"
+    }
 }
