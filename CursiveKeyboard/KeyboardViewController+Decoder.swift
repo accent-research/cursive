@@ -28,6 +28,36 @@ extension KeyboardViewController {
     /// is on. Nil if the file is missing or was built against another dictionary.
     static var sharedNGramModel: NGramModel??
 
+    /// Cursive's Core ML encoder (`CursiveEncoder.mlmodelc`, from
+    /// `scripts/export-cursive-encoder.sh`), loaded once per process the first time the
+    /// setting is on. Nil if the model isn't in the bundle or won't load.
+    static var sharedCoreMLEncoder: CoreMLSwipeEncoder??
+
+    /// Applies `KeyboardSettings.coreMLEncoderEnabled` to the decoder.
+    func updateEncoder(_ decoder: FUTOSwipeDecoder) {
+        guard keyboardView.settings.coreMLEncoderEnabled else {
+            if decoder.coreMLEncoder != nil {
+                decoder.coreMLEncoder = nil
+            }
+            return
+        }
+        if Self.sharedCoreMLEncoder == nil {
+            let start = ProcessInfo.processInfo.systemUptime
+            Self.sharedCoreMLEncoder = .some(Bundle.main.url(forResource: "CursiveEncoder", withExtension: "mlmodelc")
+                .flatMap { CoreMLSwipeEncoder(compiledModelURL: $0) })
+            let loadMs = (ProcessInfo.processInfo.systemUptime - start) * 1000
+            if !spikeLabel.isHidden {
+                spikeLabel.text = String(
+                    format: "Core ML encoder %@ in %.0f ms · %.1f MB", (Self.sharedCoreMLEncoder ?? nil) == nil ? "missing" : "loaded",
+                    loadMs, MemoryFootprint.megabytes()
+                )
+            }
+        }
+        if decoder.coreMLEncoder == nil, let encoder = Self.sharedCoreMLEncoder ?? nil {
+            decoder.coreMLEncoder = encoder
+        }
+    }
+
     /// Applies `KeyboardSettings.ngramContextEnabled` to the decoder.
     func updateContextModel(_ decoder: FUTOSwipeDecoder) {
         guard keyboardView.settings.ngramContextEnabled else {

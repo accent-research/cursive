@@ -188,15 +188,17 @@ struct ContentView: View {
                 }
 
                 Section {
+                    Toggle("Cursive swipe model", isOn: $settings.coreMLEncoderEnabled)
+                        .accessibilityIdentifier("coreMLEncoderToggle")
                     Toggle("Cursive context model", isOn: $settings.ngramContextEnabled)
                         .accessibilityIdentifier("ngramContextToggle")
                 } header: {
                     Text("Experimental")
                 } footer: {
                     Text(
-                        "Ranks swiped words by the words before them with Cursive's own model, "
-                            + "built from web text, instead of FUTO's. \"Adapt to my swiping\" pauses "
-                            + "while it's on."
+                        "Cursive's own models in place of FUTO's: the swipe model reads the path, the "
+                            + "context model ranks words by the ones before them (built from web text). "
+                            + "\"Adapt to my swiping\" pauses while either is on."
                     )
                 }
 

@@ -114,6 +114,14 @@ public final nonisolated class FUTOSwipeDecoder: SwipeDecoder, @unchecked Sendab
     }
 
     var calibration: TouchCalibration?
+    /// Experimental (`KeyboardSettings.coreMLEncoderEnabled`): Cursive's own encoder through
+    /// Core ML in place of FUTO's, same inputs and outputs. Swapped under `encoderLock`.
+    public var coreMLEncoder: CoreMLSwipeEncoder? {
+        get { encoderLock.withLock { coreMLEncoderStorage } }
+        set { encoderLock.withLock { coreMLEncoderStorage = newValue } }
+    }
+
+    var coreMLEncoderStorage: CoreMLSwipeEncoder?
     /// The most recent swipe as a learning sample (labelled with the top candidate; the
     /// keyboard relabels it with the word the user keeps). Kept only while
     /// `recordsSamples` is on.

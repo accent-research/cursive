@@ -40,6 +40,10 @@ extension FUTOSwipeDecoder {
     }
 
     func runEncoder(_ features: [Float], _ inputs: KeyInputs) -> EncoderOutput? {
+        if let coreML = coreMLEncoderStorage {
+            return coreML.run(features: features, centres: inputs.centres, used: inputs.mask)
+                .map { EncoderOutput(logProbs: $0.logProbs, steps: $0.steps, classes: $0.classes) }
+        }
         guard let outputs = try? module.forward(
             Tensor<Float>(features, shape: [1, 2, Self.pointCount]),
             Tensor<Float>(inputs.centres, shape: [1, Self.maxKeys, 2]),

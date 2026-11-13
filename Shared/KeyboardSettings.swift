@@ -123,6 +123,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         public static let trailPointsShown = "trailPointsShown"
         public static let symbolHintsShown = "symbolHintsShown"
         public static let ngramContextEnabled = "ngramContextEnabled"
+        public static let coreMLEncoderEnabled = "coreMLEncoderEnabled"
     }
 
     /// When the app last asked the keyboard to delete its learned data (seconds since 1970).
@@ -193,6 +194,10 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
     /// (`NGramModel`, built from C4 web text) instead of FUTO's. Off by default; while it's on,
     /// "Adapt to my swiping" pauses (its tuning is fitted to FUTO's model).
     public var ngramContextEnabled = false
+
+    /// Experimental: read swipes with Cursive's own encoder (Core ML) instead of FUTO's
+    /// (ExecuTorch). Off by default; "Adapt to my swiping" pauses while it's on.
+    public var coreMLEncoderEnabled = false
 
     /// Dots on the swipe trail at each touch sample iOS reported (how finely a swipe is
     /// tracked). Off by default.
@@ -293,6 +298,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         settings.trailPointsShown = flag(BoolKey.trailPointsShown, false)
         settings.symbolHintsShown = flag(BoolKey.symbolHintsShown, true)
         settings.ngramContextEnabled = flag(BoolKey.ngramContextEnabled, false)
+        settings.coreMLEncoderEnabled = flag(BoolKey.coreMLEncoderEnabled, false)
         settings.trailFadeDuration = number(trailFadeDurationSpec)
         settings.trailWidth = number(trailWidthSpec)
         settings.trailOpacity = number(trailOpacitySpec)
@@ -347,6 +353,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         store.set(trailPointsShown, forKey: BoolKey.trailPointsShown)
         store.set(symbolHintsShown, forKey: BoolKey.symbolHintsShown)
         store.set(ngramContextEnabled, forKey: BoolKey.ngramContextEnabled)
+        store.set(coreMLEncoderEnabled, forKey: BoolKey.coreMLEncoderEnabled)
         store.set(trailFadeDuration, forKey: Self.trailFadeDurationSpec.key)
         store.set(trailWidth, forKey: Self.trailWidthSpec.key)
         store.set(trailOpacity, forKey: Self.trailOpacitySpec.key)
@@ -395,7 +402,7 @@ public extension KeyboardSettings {
             BoolKey.predictionsEnabled, BoolKey.typingSuggestionsEnabled, BoolKey.autocorrectEnabled,
             CorrectionStrength.key, BoolKey.doubleSpacePeriodEnabled, BoolKey.smartPunctuationEnabled,
             BoolKey.trailPointsShown,
-            BoolKey.symbolHintsShown, BoolKey.ngramContextEnabled,
+            BoolKey.symbolHintsShown, BoolKey.ngramContextEnabled, BoolKey.coreMLEncoderEnabled,
             learnedDataWipeRequestKey, themesKey,
         ]
     }
