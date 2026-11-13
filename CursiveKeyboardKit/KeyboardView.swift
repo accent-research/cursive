@@ -126,7 +126,15 @@ public final class KeyboardView: UIView {
 
     /// Where the keys go: the full width, or the one-handed part of it.
     var keyArea: CGRect {
-        guard let side = effectiveOneHandedSide else { return bounds }
+        guard let side = effectiveOneHandedSide else {
+            if letterLayout.isGrid, currentLayer == .letters, bounds.width > Self.landscapeGridMaxWidth,
+               bounds.width > 2 * bounds.height
+            {
+                let width = Self.landscapeGridMaxWidth
+                return CGRect(x: (bounds.width - width) / 2, y: 0, width: width, height: bounds.height)
+            }
+            return bounds
+        }
         let width = (bounds.width * settings.oneHandedWidth).rounded()
         return CGRect(x: side == .left ? 0 : bounds.width - width, y: 0, width: width, height: bounds.height)
     }
@@ -145,10 +153,19 @@ public final class KeyboardView: UIView {
 
     /// The whole keyboard's height, top bar included. Landscape is shorter, like the
     /// system keyboard.
-    public static func preferredHeight(isLandscape: Bool, layout: LetterLayout = .qwerty) -> CGFloat {
-        // The grid layouts have five letter rows: taller, so keys stay a comfortable size.
-        layout.isGrid ? (isLandscape ? 260 : 350) : (isLandscape ? 200 : 270)
+    /// `scale` is the user's keyboard height (`KeyboardSettings.keyboardHeight`): it scales
+    /// the key rows, not the suggestions bar. A fraction of each device's usual height, so it
+    /// carries over to other screen sizes.
+    public static func preferredHeight(isLandscape: Bool, layout: LetterLayout = .qwerty, scale: Double = 1) -> CGFloat {
+        // The grid layouts have five letter rows: taller, so keys stay a usable size (user,
+        // 2026-11-13: not too tall, the grid is meant for one hand).
+        let base: CGFloat = layout.isGrid ? (isLandscape ? 230 : 320) : (isLandscape ? 200 : 270)
+        return topBarHeight + ((base - topBarHeight) * CGFloat(scale)).rounded()
     }
+
+    /// The grid layouts in landscape keep their keys to a block in the middle rather than
+    /// stretching eight columns across the whole screen.
+    static let landscapeGridMaxWidth: CGFloat = 560
 
     public init(theme: KeyboardTheme) {
         self.theme = theme
@@ -167,7 +184,7 @@ public final class KeyboardView: UIView {
     /// Holding this character's key opens a pop-up: every letter (its symbol, user
     /// 2026-11-12; before, only letters with accents did) and characters with variants.
     func holdOpensPopup(for character: String) -> Bool {
-        KeyboardLayout.popupCharacters(for: character, layer: currentLayer) != nil
+        KeyboardLayout.popupCharacters(for: character, layer: currentLayer, letters: letterLayout) != nil
     }
 
     public func setLayer(_ newLayer: KeyboardLayer) {
@@ -197,7 +214,7 @@ public final class KeyboardView: UIView {
         for key in keyViews.flatMap(\.self) {
             key.configure(shift: effectiveShift)
             if case let .character(char) = key.spec.action, settings.symbolHintsShown {
-                key.hint = KeyboardLayout.secondary(for: char, layer: currentLayer)
+                key.hint = KeyboardLayout.secondary(for: char, layer: currentLayer, letters: letterLayout)
             } else {
                 key.hint = nil
             }

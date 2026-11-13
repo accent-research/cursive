@@ -19,6 +19,21 @@ extension LetterLayout {
         }
     }
 
+    /// The QWERTY key in the same place as `character` on this layout (for symbol holds),
+    /// nil if QWERTY has none there. Itself on QWERTY and on the grid, which keeps symbols by
+    /// letter; also itself for anything not on the letter rows.
+    func qwertyCounterpart(of character: String) -> String? {
+        guard self != .qwerty, !isGrid, let char = character.first, character.count == 1 else { return character }
+        let rows = rowStrings.map(Array.init)
+        let qwerty = LetterLayout.qwerty.rowStrings.map(Array.init)
+        for (r, row) in rows.enumerated() {
+            if let index = row.firstIndex(of: char) {
+                return qwerty[r].indices.contains(index) ? String(qwerty[r][index]) : nil
+            }
+        }
+        return character
+    }
+
     /// The letters just above the space bar, which a thumb aiming for it hits instead
     /// (`Autocorrection.spaceSlip`).
     public var spaceBarNeighbours: Set<Character> {

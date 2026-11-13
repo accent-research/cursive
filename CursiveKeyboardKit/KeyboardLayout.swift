@@ -115,9 +115,12 @@ enum KeyboardLayout {
     ]
 
     /// What letting go of a held key types on `layer`, if it has one: the key's symbol.
-    static func secondary(for character: String, layer: KeyboardLayer) -> String? {
+    /// On QWERTY-shaped layouts the symbol goes by position: a key holds what the QWERTY key
+    /// in its place holds, so the top row is 1–0 on every layout (user, 2026-11-13). The grid
+    /// has no QWERTY positions: its letters keep their own symbols.
+    static func secondary(for character: String, layer: KeyboardLayer, letters: LetterLayout = .qwerty) -> String? {
         switch layer {
-        case .letters: letterSymbols[character]
+        case .letters: letters.qwertyCounterpart(of: character).flatMap { letterSymbols[$0] }
         case .numbers: numberSymbols[character]
         case .math: mathSecondaries[character]
         }
@@ -126,9 +129,9 @@ enum KeyboardLayout {
     /// What holding `character` offers: its secondary (typed by letting go on the key), then
     /// its accents or other variants, then on the 123 layer what goes with the secondary
     /// (its related character and variants: 6 → %, ‰). Nil if nothing.
-    static func popupCharacters(for character: String, layer: KeyboardLayer) -> [String]? {
+    static func popupCharacters(for character: String, layer: KeyboardLayer, letters: LetterLayout = .qwerty) -> [String]? {
         var characters: [String] = []
-        let secondary = secondary(for: character, layer: layer)
+        let secondary = secondary(for: character, layer: layer, letters: letters)
         if let secondary {
             characters.append(secondary)
         }

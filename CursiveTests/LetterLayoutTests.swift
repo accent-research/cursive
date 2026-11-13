@@ -118,4 +118,28 @@ struct LetterLayoutTests {
         print("LAYOUT \(layout.title): \(right)/\(words.count) ideal swipes right; misses: \(misses.joined(separator: ", "))")
         #expect(right >= words.count * 3 / 4, "\(layout): \(right)/\(words.count)")
     }
+
+    /// QWERTY-shaped layouts hold the symbol of the QWERTY key in the same place; the grid
+    /// keeps symbols by letter (2026-11-13).
+    @Test func holdsGoByPositionOnQwertyShapedLayouts() {
+        #expect(KeyboardLayout.secondary(for: "'", layer: .letters, letters: .dvorak) == "1")
+        #expect(KeyboardLayout.secondary(for: "p", layer: .letters, letters: .dvorak) == "4")
+        #expect(KeyboardLayout.secondary(for: "f", layer: .letters, letters: .colemak) == "3")
+        #expect(KeyboardLayout.secondary(for: "o", layer: .letters, letters: .colemak) == nil, "QWERTY has no key there")
+        #expect(KeyboardLayout.secondary(for: "q", layer: .letters, letters: .kasroz) == "1")
+        #expect(KeyboardLayout.secondary(for: "q", layer: .letters, letters: .qwerty) == "1")
+    }
+
+    @Test func heightScalesTheKeysNotTheBar() {
+        #expect(KeyboardView.preferredHeight(isLandscape: false) == 270)
+        #expect(abs(KeyboardView.preferredHeight(isLandscape: false, scale: 0.8) - 224) < 0.5)
+        #expect(KeyboardView.preferredHeight(isLandscape: false, layout: .kasroz) == 320)
+    }
+
+    @Test func gridKeysStayInABlockInLandscape() {
+        let view = keyboard(.kasroz, landscape: true)
+        let letters = view.keyViews.joined().filter { if case .character = $0.spec.action { true } else { false } }
+        let span = (letters.map(\.frame.maxX).max() ?? 0) - (letters.map(\.frame.minX).min() ?? 0)
+        #expect(span <= KeyboardView.landscapeGridMaxWidth)
+    }
 }

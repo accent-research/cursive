@@ -159,6 +159,12 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         key: "trailOpacity", range: 0.2 ... 1.0, defaultValue: 0.4, resolution: 0.05
     )
 
+    /// The keyboard's height, as a fraction of its usual height for the device, orientation
+    /// and layout (user, 2026-11-13). Scales the key rows; the suggestions bar stays as is.
+    public static let keyboardHeightSpec = NumericSettingSpec(
+        key: "keyboardHeight", range: 0.8 ... 1.25, defaultValue: 1.0, resolution: 0.05
+    )
+
     /// The one-handed keyboard's width, as a fraction of the full width. At most 90 %: at 95 %
     /// the strip beside the keys was too narrow for its buttons (user, 2026-11-13).
     public static let oneHandedWidthSpec = NumericSettingSpec(
@@ -169,6 +175,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         keyRepeatDelaySpec, keyRepeatRateSpec, wordDeleteDelaySpec, wordDeleteStartRateSpec,
         wordDeleteAccelerationSpec, wordDeleteMaxRateSpec, longPressDelaySpec, spaceCursorSpeedSpec,
         typoUsesPerDaySpec, trailFadeDurationSpec, trailWidthSpec, trailOpacitySpec, oneHandedWidthSpec,
+        keyboardHeightSpec,
     ]
 
     public enum BoolKey {
@@ -258,6 +265,11 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
 
     /// The letter layout.
     public var letterLayout = LetterLayout.defaultValue
+
+    /// The keyboard's height (fraction of its usual height).
+    public var keyboardHeight: Double = KeyboardSettings.keyboardHeightSpec.defaultValue {
+        didSet { keyboardHeight = Self.keyboardHeightSpec.normalize(keyboardHeight) }
+    }
 
     /// The hand the keyboard favours: mirrors its controls for the left hand, and is the side
     /// the one-handed keyboard starts on.
@@ -375,6 +387,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         settings.letterLayout = (value(LetterLayout.key) as? String).flatMap(LetterLayout.init(rawValue:))
             ?? LetterLayout.defaultValue
         settings.oneHandedWidth = number(oneHandedWidthSpec)
+        settings.keyboardHeight = number(keyboardHeightSpec)
         return settings
     }
 
@@ -432,6 +445,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         store.set(hand.rawValue, forKey: Hand.key)
         store.set(letterLayout.rawValue, forKey: LetterLayout.key)
         store.set(oneHandedWidth, forKey: Self.oneHandedWidthSpec.key)
+        store.set(keyboardHeight, forKey: Self.keyboardHeightSpec.key)
     }
 }
 

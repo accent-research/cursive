@@ -276,7 +276,9 @@ final class KeyboardViewController: UIInputViewController {
         keyboardView.showGlobe = needsInputModeSwitchKey
         let isLandscape = traitCollection.verticalSizeClass == .compact
         let extra = isPanelSearching ? Self.searchRoom(isLandscape: isLandscape) : 0
-        let height = KeyboardView.preferredHeight(isLandscape: isLandscape, layout: keyboardView.letterLayout) + extra
+        let height = KeyboardView.preferredHeight(
+            isLandscape: isLandscape, layout: keyboardView.letterLayout, scale: keyboardView.settings.keyboardHeight
+        ) + extra
         topBarTop?.constant = extra
         if heightConstraint?.constant != height {
             heightConstraint?.constant = height
@@ -399,6 +401,7 @@ final class KeyboardViewController: UIInputViewController {
         let layout = keyboardView.settings.letterLayout
         TypingLayout.set(layout)
         setUpSwipeLearning(for: layout)
+        view.setNeedsLayout() // the keyboard height setting may have changed
         guard keyboardView.letterLayout != layout else { return }
         keyboardView.letterLayout = layout
         view.setNeedsLayout()

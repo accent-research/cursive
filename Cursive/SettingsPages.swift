@@ -111,13 +111,18 @@ struct KeysSettingsView: View {
                     }
                 }
                 .accessibilityIdentifier("layoutPicker")
+                SettingSlider(
+                    title: "Keyboard height", value: $settings.keyboardHeight,
+                    spec: KeyboardSettings.keyboardHeightSpec, step: 0.05, unit: .percent
+                )
             } header: {
                 Text("Layout")
             } footer: {
                 Text(
-                    "Swiping works with every layout. KASROZ and ClearFlow are FUTO's five-row grid, "
-                        + "designed for swiping, on a taller keyboard. Adapt to my swiping works with "
-                        + "QWERTY only for now. Credits are in About."
+                    "Swiping works with every layout, and Adapt to my swiping learns each one separately. "
+                        + "KASROZ and ClearFlow are FUTO's five-row grid, designed for swiping, on a taller "
+                        + "keyboard. On QWERTY-shaped layouts a key's hold has the symbol of the QWERTY key "
+                        + "in its place (the top row is 1–0). Keyboard height scales the keys. Credits are in About."
                 )
             }
 

@@ -134,6 +134,8 @@ struct KeyboardSettingsTests {
         settings.neuralEngineEnabled = !useMinimums
         settings.hand = useMinimums ? .left : .right
         settings.oneHandedWidth = pick(KeyboardSettings.oneHandedWidthSpec)
+        settings.keyboardHeight = pick(KeyboardSettings.keyboardHeightSpec)
+        settings.letterLayout = useMinimums ? .kasroz : .dvorak
 
         let store = try makeStore()
         settings.save(to: store)
