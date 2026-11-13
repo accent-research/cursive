@@ -32,8 +32,12 @@ extension KeyboardViewController {
     /// `scripts/export-cursive-encoder.sh`), loaded once per process the first time the
     /// setting is on. Nil if the model isn't in the bundle or won't load.
     static var sharedCoreMLEncoder: CoreMLSwipeEncoder??
+    static var isLoadingCoreMLEncoder = false
 
-    /// Applies `KeyboardSettings.coreMLEncoderEnabled` to the decoder.
+    /// Applies `KeyboardSettings.coreMLEncoderEnabled` to the decoder. The model loads in the
+    /// background: after a reboot Core ML compiles it for the device, which took ~800 ms on the
+    /// iPhone 14 Pro Max (2026-11-13) and froze the keyboard while it appeared. Until it's ready,
+    /// swipes use FUTO's encoder.
     func updateEncoder(_ decoder: FUTOSwipeDecoder) {
         guard keyboardView.settings.coreMLEncoderEnabled else {
             if decoder.coreMLEncoder != nil {
@@ -41,20 +45,31 @@ extension KeyboardViewController {
             }
             return
         }
-        if Self.sharedCoreMLEncoder == nil {
-            let start = ProcessInfo.processInfo.systemUptime
-            Self.sharedCoreMLEncoder = .some(Bundle.main.url(forResource: "CursiveEncoder", withExtension: "mlmodelc")
-                .flatMap { CoreMLSwipeEncoder(compiledModelURL: $0) })
-            let loadMs = (ProcessInfo.processInfo.systemUptime - start) * 1000
-            SwipeSignposts.event("CoreMLEncoderLoad", milliseconds: loadMs)
-            if !spikeLabel.isHidden {
-                spikeLabel.text = String(
-                    format: "Core ML encoder %@ in %.0f ms · %.1f MB", (Self.sharedCoreMLEncoder ?? nil) == nil ? "missing" : "loaded",
-                    loadMs, MemoryFootprint.megabytes()
-                )
+        guard let loaded = Self.sharedCoreMLEncoder else {
+            guard !Self.isLoadingCoreMLEncoder else { return }
+            Self.isLoadingCoreMLEncoder = true
+            let url = Bundle.main.url(forResource: "CursiveEncoder", withExtension: "mlmodelc")
+            Task.detached(priority: .userInitiated) { [weak self] in
+                let start = ProcessInfo.processInfo.systemUptime
+                let encoder = url.flatMap { CoreMLSwipeEncoder(compiledModelURL: $0) }
+                let loadMs = (ProcessInfo.processInfo.systemUptime - start) * 1000
+                SwipeSignposts.event("CoreMLEncoderLoad", milliseconds: loadMs)
+                await MainActor.run {
+                    Self.sharedCoreMLEncoder = .some(encoder)
+                    Self.isLoadingCoreMLEncoder = false
+                    guard let self, let decoder = self.futoDecoder else { return }
+                    self.updateEncoder(decoder)
+                    if !self.spikeLabel.isHidden {
+                        self.spikeLabel.text = String(
+                            format: "Core ML encoder %@ in %.0f ms (background) · %.1f MB",
+                            encoder == nil ? "missing" : "loaded", loadMs, MemoryFootprint.megabytes()
+                        )
+                    }
+                }
             }
+            return
         }
-        if decoder.coreMLEncoder == nil, let encoder = Self.sharedCoreMLEncoder ?? nil {
+        if decoder.coreMLEncoder == nil, let encoder = loaded {
             decoder.coreMLEncoder = encoder
         }
     }
