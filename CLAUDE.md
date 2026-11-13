@@ -26,6 +26,7 @@ Read these before planning work:
 
 ## Working conventions
 - Target the current release of iOS, not betas.
+- UI rules (user, 2026-11-13): a long list goes at the bottom of its page, with every button and row above it. Any button that resets settings or deletes user data asks for confirmation first (a dialog in the app; in the keyboard, which can't show alerts, a second tap on the armed row). Swipe-to-delete on a single list row is confirmation enough.
 - Keyboard extensions have a tight memory limit. Profile on the real device early and often.
 - Simulate on the iPhone 14 Pro Max simulator to match the real device.
 - The Xcode MCP tools can't sign device builds (their background service doesn't see the Apple account). Build for the iPhone with `xcodebuild -scheme Cursive -destination 'id=<device>' -allowProvisioningUpdates build` and install with `xcrun devicectl device install app`.

@@ -47,9 +47,9 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     private var sections: [Section] {
         switch page {
         case .main: [.oneHanded, .learning, .wordsLink, .swipeLearning]
-        // The swipeable words are this page's own list (user, 2026-11-13), with the other
-        // lists and Type my added words above it and Delete all at the bottom.
-        case .words: [.wordLists, .typeAdded, .words, .deleteAll]
+        // The swipeable words are this page's own list (user, 2026-11-13), last: long lists
+        // go at the bottom of a page, with every row and button above them.
+        case .words: [.wordLists, .typeAdded, .deleteAll, .words]
         case .waiting: [.notYetSwipeable]
         case .demoted: [.demoted]
         }

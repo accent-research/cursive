@@ -86,6 +86,7 @@ struct ThemeEditorView: View {
     @Binding var library: ThemeLibrary
     let themeID: String
     @Environment(\.dismiss) private var dismiss
+    @State private var isConfirmingDelete = false
 
     var body: some View {
         if let index = library.custom.firstIndex(where: { $0.id == themeID }) {
@@ -125,9 +126,19 @@ struct ThemeEditorView: View {
                     library.addCopy(of: theme.wrappedValue)
                 }
                 Button("Delete Theme", role: .destructive) {
-                    let id = themeID
-                    dismiss()
-                    library.remove(id: id)
+                    isConfirmingDelete = true
+                }
+                .confirmationDialog(
+                    "Delete “\(theme.wrappedValue.name)”?", isPresented: $isConfirmingDelete,
+                    titleVisibility: .visible
+                ) {
+                    Button("Delete Theme", role: .destructive) {
+                        let id = themeID
+                        dismiss()
+                        library.remove(id: id)
+                    }
+                } message: {
+                    Text("This can't be undone.")
                 }
             }
         }
