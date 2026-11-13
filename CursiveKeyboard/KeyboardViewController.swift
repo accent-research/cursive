@@ -99,6 +99,12 @@ final class KeyboardViewController: UIInputViewController {
     /// What the proxy reported, and what we expect after our deletes, during word delete.
     private var wordDeleteContext: BackspaceRepeat.WordDeleteRecord?
     private var heightConstraint: NSLayoutConstraint?
+    /// The top bar's horizontal layout for each hand (settings button at that hand's side).
+    private var rightHandedTopBar: [NSLayoutConstraint] = []
+    private var leftHandedTopBar: [NSLayoutConstraint] = []
+    /// Where the keyboard keeps its one-handed choice (its own defaults: it can't write the
+    /// App Group). Absent: full width.
+    static let oneHandedKey = "oneHandedSide"
 
     #if DEBUG
         /// Unit tests' stand-ins for the text field, settings and decoder (see
@@ -142,6 +148,7 @@ final class KeyboardViewController: UIInputViewController {
         inputView.addSubview(topBar)
         inputView.addSubview(keyboardView)
         setUpPanel(in: inputView)
+        setUpHandedness()
 
         let height = inputView.heightAnchor
             .constraint(equalToConstant: KeyboardView.preferredHeight(isLandscape: false))
@@ -184,6 +191,7 @@ final class KeyboardViewController: UIInputViewController {
         settingsDocument = currentDocumentIdentifier
         settingsStamp = KeyboardSettings.sharedFileModificationDate()
         keyboardView.settings = KeyboardSettings.loadShared()
+        applyHand()
         themeLibrary = ThemeLibrary.loadShared()
         updateTheme()
         reloadPersonalDictionaryIfChanged()
@@ -293,6 +301,47 @@ final class KeyboardViewController: UIInputViewController {
         }
     }
 
+    // MARK: - Hand and one-handed keyboard
+
+    private func setUpHandedness() {
+        rightHandedTopBar = [
+            settingsButton.trailingAnchor.constraint(equalTo: topBar.trailingAnchor, constant: -6),
+            suggestionBar.leadingAnchor.constraint(equalTo: topBar.leadingAnchor),
+            suggestionBar.trailingAnchor.constraint(equalTo: settingsButton.leadingAnchor),
+            spikeLabel.leadingAnchor.constraint(equalTo: topBar.leadingAnchor, constant: 8),
+            spikeLabel.trailingAnchor.constraint(equalTo: settingsButton.leadingAnchor, constant: -4),
+        ]
+        leftHandedTopBar = [
+            settingsButton.leadingAnchor.constraint(equalTo: topBar.leadingAnchor, constant: 6),
+            suggestionBar.leadingAnchor.constraint(equalTo: settingsButton.trailingAnchor),
+            suggestionBar.trailingAnchor.constraint(equalTo: topBar.trailingAnchor),
+            spikeLabel.leadingAnchor.constraint(equalTo: settingsButton.trailingAnchor, constant: 4),
+            spikeLabel.trailingAnchor.constraint(equalTo: topBar.trailingAnchor, constant: -8),
+        ]
+        NSLayoutConstraint.activate(rightHandedTopBar)
+        keyboardView.oneHandedSide = UserDefaults.standard.string(forKey: Self.oneHandedKey).flatMap(Hand.init)
+        keyboardView.onOneHandedChange = { side in
+            UserDefaults.standard.set(side?.rawValue, forKey: Self.oneHandedKey)
+        }
+    }
+
+    /// The app's hand: the settings button, the panel's buttons and return move to its side.
+    private func applyHand() {
+        let isLeft = keyboardView.settings.hand == .left
+        guard keyboardView.isMirrored != isLeft || panel.isMirrored != isLeft else { return }
+        keyboardView.isMirrored = isLeft
+        panel.isMirrored = isLeft
+        NSLayoutConstraint.deactivate(isLeft ? rightHandedTopBar : leftHandedTopBar)
+        NSLayoutConstraint.activate(isLeft ? leftHandedTopBar : rightHandedTopBar)
+    }
+
+    /// The panel's switch: narrow the keys toward the app's hand, or back to full width.
+    func setOneHanded(_ isOn: Bool) {
+        let side = isOn ? keyboardView.settings.hand : nil
+        keyboardView.oneHandedSide = side
+        UserDefaults.standard.set(side?.rawValue, forKey: Self.oneHandedKey)
+    }
+
     // MARK: - Settings button
 
     /// Opens the keyboard's own settings panel (private mode, learned words, swipe learning).
@@ -304,7 +353,6 @@ final class KeyboardViewController: UIInputViewController {
         settingsButton.addAction(UIAction { [weak self] _ in self?.showPanel() }, for: .touchUpInside)
         topBar.addSubview(settingsButton)
         NSLayoutConstraint.activate([
-            settingsButton.trailingAnchor.constraint(equalTo: topBar.trailingAnchor, constant: -6),
             settingsButton.centerYAnchor.constraint(equalTo: topBar.centerYAnchor),
             settingsButton.widthAnchor.constraint(equalToConstant: 40),
             settingsButton.heightAnchor.constraint(equalToConstant: 40),

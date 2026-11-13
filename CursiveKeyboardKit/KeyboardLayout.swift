@@ -113,7 +113,9 @@ enum KeyboardLayout {
         return characters.isEmpty ? nil : characters
     }
 
-    static func rows(for layer: KeyboardLayer, showGlobe: Bool) -> [[KeySpec]] {
+    /// `mirrored` (left hand) reverses the bottom row, putting return under the left thumb;
+    /// the letter rows stay as they are.
+    static func rows(for layer: KeyboardLayer, showGlobe: Bool, mirrored: Bool = false) -> [[KeySpec]] {
         var bottom: [KeySpec] = []
         switch layer {
         case .letters:
@@ -126,6 +128,9 @@ enum KeyboardLayout {
         }
         bottom.append(KeySpec(.space, width: showGlobe ? 5 : 6.25))
         bottom.append(KeySpec(.returnKey, width: 2.5))
+        if mirrored {
+            bottom.reverse()
+        }
 
         switch layer {
         case .letters:

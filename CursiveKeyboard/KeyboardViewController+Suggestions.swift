@@ -22,8 +22,6 @@ extension KeyboardViewController {
         suggestionBar.onLongPress = { [weak self] word in self?.offerWordActions(word) }
         topBar.addSubview(suggestionBar)
         NSLayoutConstraint.activate([
-            suggestionBar.leadingAnchor.constraint(equalTo: topBar.leadingAnchor),
-            suggestionBar.trailingAnchor.constraint(equalTo: settingsButton.leadingAnchor),
             suggestionBar.topAnchor.constraint(equalTo: topBar.topAnchor),
             suggestionBar.bottomAnchor.constraint(equalTo: topBar.bottomAnchor),
         ])

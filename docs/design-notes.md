@@ -177,6 +177,7 @@ Wiring: `scripts/fetch-swipe-deps.sh` downloads the binaries (pinned versions an
    - **Text sources:** mC4 (C4's multilingual version) for word weights and context-model text in 100+ languages; check its license per language before use.
    - **Which language:** iOS gives `Locale.preferredLanguages` and each keyboard's declared `PrimaryLanguage` (the globe menu lists keyboards by it, so the usual design is one keyboard entry per language), plus `textDocumentProxy.documentInputMode` as a per-field hint. None needs Full Access. Mixing two languages in one sentence: search both dictionaries side by side (the decoder already searches extra lexicons) and let context pick.
 
+17. ~~**Left-handed and one-handed keyboard**~~ (built 2026-11-13; see `requirements.md` → Layout and `decisions.md`) (user, 2026-11-13): a Hand setting that mirrors the controls, and a one-handed keyboard narrowed toward that hand.
 ## Versioning (2026-11-11)
 - **One version for everything.** `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` are set once, at the project level in `project.xcproj`; targets never override them. Apple rejects a keyboard extension whose version differs from its app's. The About screen shows the version, the build number and the git commit.
 - **Simple numbered releases:** `0.1`, `0.2`, … with no release names. Development happens on the current number: everything until the next milestone is "0.1".

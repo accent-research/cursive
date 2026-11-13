@@ -38,8 +38,6 @@ extension KeyboardViewController {
         addReadoutGestures()
         topBar.addSubview(spikeLabel)
         NSLayoutConstraint.activate([
-            spikeLabel.leadingAnchor.constraint(equalTo: topBar.leadingAnchor, constant: 8),
-            spikeLabel.trailingAnchor.constraint(equalTo: settingsButton.leadingAnchor, constant: -4),
             spikeLabel.centerYAnchor.constraint(equalTo: topBar.centerYAnchor),
         ])
 

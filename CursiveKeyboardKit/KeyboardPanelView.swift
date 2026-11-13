@@ -10,7 +10,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     public var onAction: ((Action) -> Void)?
 
     private enum Section {
-        case learning, wordsLink, swipeLearning // main page
+        case oneHanded, learning, wordsLink, swipeLearning // main page
         case wordLists, typeAdded, deleteAll // learned-words page
         case words, notYetSwipeable, demoted // one list per page
     }
@@ -46,7 +46,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     private var page = Page.main
     private var sections: [Section] {
         switch page {
-        case .main: [.learning, .wordsLink, .swipeLearning]
+        case .main: [.oneHanded, .learning, .wordsLink, .swipeLearning]
         // The swipeable words are this page's own list (user, 2026-11-13), with the other
         // lists and Type my added words above it and Delete all at the bottom.
         case .words: [.wordLists, .typeAdded, .words, .deleteAll]
@@ -78,6 +78,18 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     private var state = State(
         privateMode: false, learningEnabled: true, learnedWords: [], swipeSampleCount: 0
     )
+    /// Left hand: Done and the hide button on the left, the title on the right.
+    public var isMirrored = false {
+        didSet {
+            guard isMirrored != oldValue else { return }
+            NSLayoutConstraint.deactivate(isMirrored ? rightHandedHeader : leftHandedHeader)
+            NSLayoutConstraint.activate(isMirrored ? leftHandedHeader : rightHandedHeader)
+        }
+    }
+
+    private var rightHandedHeader: [NSLayoutConstraint] = []
+    private var leftHandedHeader: [NSLayoutConstraint] = []
+
     /// Destructive rows need a second tap; this holds the row armed by the first.
     private var armed: IndexPath?
 
@@ -135,18 +147,28 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
             view.translatesAutoresizingMaskIntoConstraints = false
             addSubview(view)
         }
-        NSLayoutConstraint.activate([
+        rightHandedHeader = [
             backControl.leadingAnchor.constraint(equalTo: leadingAnchor),
-            backControl.topAnchor.constraint(equalTo: topAnchor),
-            backControl.heightAnchor.constraint(equalToConstant: 44),
             backControl.trailingAnchor.constraint(lessThanOrEqualTo: hideKeyboardButton.leadingAnchor, constant: -8),
             header.leadingAnchor.constraint(equalTo: backControl.leadingAnchor, constant: 16),
             header.trailingAnchor.constraint(equalTo: backControl.trailingAnchor, constant: -8),
+            doneButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
+            hideKeyboardButton.trailingAnchor.constraint(equalTo: doneButton.leadingAnchor, constant: -8),
+        ]
+        leftHandedHeader = [
+            doneButton.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
+            hideKeyboardButton.leadingAnchor.constraint(equalTo: doneButton.trailingAnchor, constant: 8),
+            backControl.leadingAnchor.constraint(greaterThanOrEqualTo: hideKeyboardButton.trailingAnchor, constant: 8),
+            backControl.trailingAnchor.constraint(equalTo: trailingAnchor),
+            header.leadingAnchor.constraint(equalTo: backControl.leadingAnchor, constant: 8),
+            header.trailingAnchor.constraint(equalTo: backControl.trailingAnchor, constant: -16),
+        ]
+        NSLayoutConstraint.activate(rightHandedHeader + [
+            backControl.topAnchor.constraint(equalTo: topAnchor),
+            backControl.heightAnchor.constraint(equalToConstant: 44),
             header.centerYAnchor.constraint(equalTo: backControl.centerYAnchor),
             backChevron.widthAnchor.constraint(equalToConstant: 14),
-            doneButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
             doneButton.centerYAnchor.constraint(equalTo: backControl.centerYAnchor),
-            hideKeyboardButton.trailingAnchor.constraint(equalTo: doneButton.leadingAnchor, constant: -8),
             hideKeyboardButton.centerYAnchor.constraint(equalTo: backControl.centerYAnchor),
             hideKeyboardButton.widthAnchor.constraint(equalToConstant: 44),
             hideKeyboardButton.heightAnchor.constraint(equalToConstant: 44),
@@ -204,7 +226,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
 
     public func tableView(_: UITableView, numberOfRowsInSection section: Int) -> Int {
         switch self.section(section) {
-        case .learning, .wordsLink: 1
+        case .oneHanded, .learning, .wordsLink: 1
         case .words: max(state.learnedWords.count, 1)
         case .wordLists: wordListPages.count
         case .notYetSwipeable: max(state.notYetSwipeable.count, 1)
@@ -271,12 +293,15 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case .learning: "Privacy"
         case .swipeLearning: "Swipe tuning"
         case .words: "Swipeable (\(state.learnedWords.count))"
-        case .wordsLink, .wordLists, .notYetSwipeable, .demoted, .deleteAll, .typeAdded, nil: nil
+        case .oneHanded, .wordsLink, .wordLists, .notYetSwipeable, .demoted, .deleteAll, .typeAdded, nil: nil
         }
     }
 
     public func tableView(_: UITableView, titleForFooterInSection section: Int) -> String? {
         switch self.section(section) {
+        case .oneHanded:
+            "Narrows the keys toward your \(state.hand == .left ? "left" : "right") hand (set the hand and width in the "
+                + "Cursive app → Keys). The buttons beside the keys move them across or widen them again."
         case .learning where state.privateModeIsAutomatic:
             "On by itself in this field (passwords, email, numbers and the like): nothing is learned or "
                 + "logged and learned words aren't used. Your personal dictionary still works."
@@ -391,6 +416,11 @@ private extension KeyboardPanelView {
 
     func fill(_ cell: UITableViewCell, at indexPath: IndexPath) {
         switch section(indexPath.section) {
+        case .oneHanded:
+            configureSwitch(cell, title: "One-handed keyboard", isOn: state.oneHanded, enabled: true) { [weak self] isOn in
+                self?.onAction?(.setOneHanded(isOn))
+            }
+            .accessibilityIdentifier = "oneHandedSwitch"
         case .learning:
             configureSwitch(
                 cell, title: "Private mode", isOn: state.privateMode,

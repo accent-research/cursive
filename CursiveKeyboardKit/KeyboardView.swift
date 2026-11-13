@@ -35,6 +35,7 @@ public final class KeyboardView: UIView {
             guard theme != oldValue else { return }
             backgroundColor = theme.background
             trailView.color = theme.swipeTrail
+            updateOneHandedButtons()
             trailView.pointColor = theme.keyText
             keyViews.flatMap(\.self).forEach { $0.theme = theme }
         }
@@ -54,6 +55,9 @@ public final class KeyboardView: UIView {
             trailView.apply(settings)
             if settings.symbolHintsShown != oldValue.symbolHintsShown {
                 refreshLabels()
+            }
+            if settings.oneHandedWidth != oldValue.oneHandedWidth {
+                setNeedsLayout()
             }
         }
     }
@@ -84,6 +88,43 @@ public final class KeyboardView: UIView {
                 rebuild()
             }
         }
+    }
+
+    /// Left hand: the bottom row is mirrored (see `KeyboardLayout.rows`).
+    public var isMirrored = false {
+        didSet {
+            if isMirrored != oldValue {
+                rebuild()
+            }
+        }
+    }
+
+    /// The one-handed keyboard's side, or nil for the full width. Ignored in landscape.
+    public var oneHandedSide: Hand? {
+        didSet {
+            if oneHandedSide != oldValue {
+                updateOneHandedButtons()
+                setNeedsLayout()
+            }
+        }
+    }
+
+    /// The user switched one-handed with the buttons beside the narrowed keys (flip sides, or
+    /// nil for full width). The controller keeps the choice.
+    public var onOneHandedChange: ((Hand?) -> Void)?
+
+    lazy var oneHandedButtons = makeOneHandedButtons()
+
+    /// Where the keys go: the full width, or the one-handed part of it.
+    var keyArea: CGRect {
+        guard let side = effectiveOneHandedSide else { return bounds }
+        let width = (bounds.width * settings.oneHandedWidth).rounded()
+        return CGRect(x: side == .left ? 0 : bounds.width - width, y: 0, width: width, height: bounds.height)
+    }
+
+    /// One-handed only in portrait: landscape is wide and short enough for both thumbs.
+    var effectiveOneHandedSide: Hand? {
+        bounds.width > 3 * bounds.height ? nil : oneHandedSide
     }
 
     public var shiftState: ShiftState = .once {
@@ -127,7 +168,7 @@ public final class KeyboardView: UIView {
 
     private func rebuild() {
         keyViews.flatMap(\.self).forEach { $0.removeFromSuperview() }
-        keyViews = KeyboardLayout.rows(for: currentLayer, showGlobe: showGlobe).map { row in
+        keyViews = KeyboardLayout.rows(for: currentLayer, showGlobe: showGlobe, mirrored: isMirrored).map { row in
             row.map { spec in
                 let view = KeyCapView(spec: spec, theme: theme)
                 addSubview(view)
@@ -154,6 +195,8 @@ public final class KeyboardView: UIView {
     override public func layoutSubviews() {
         super.layoutSubviews()
         trailView.frame = bounds
+        let area = keyArea
+        layoutOneHandedButtons(beside: area)
         let hGap: CGFloat = 6
         // Tighter rows when short (landscape), so keys stay a usable height.
         let vGap: CGFloat = bounds.height < 200 ? 8 : 11
@@ -164,7 +207,7 @@ public final class KeyboardView: UIView {
         // Unit width is set by the widest row (the 10-key top row).
         let maxUnits = keyViews.map { $0.reduce(0) { $0 + $1.spec.width } }.max() ?? 10
         let maxCount = CGFloat(keyViews.map(\.count).max() ?? 10)
-        let unit = (bounds.width - 2 * sideInset - hGap * (maxCount - 1)) / maxUnits
+        let unit = (area.width - 2 * sideInset - hGap * (maxCount - 1)) / maxUnits
 
         // Rows with flexible keys span the same width as the letters layer's shift row, so
         // their end keys line up with shift and backspace.
@@ -184,11 +227,11 @@ public final class KeyboardView: UIView {
                 rowWidth += flexibleWidth * flexibleCount
             } else if rowIndex == keyViews.count - 1 {
                 // The bottom row always spans the full width.
-                let target = bounds.width - 2 * sideInset
+                let target = area.width - 2 * sideInset
                 stretch = (target - gaps) / (fixedUnits * unit)
                 rowWidth = target
             }
-            var x = (bounds.width - rowWidth) / 2
+            var x = area.minX + (area.width - rowWidth) / 2
             let y = vGap / 2 + CGFloat(rowIndex) * (rowHeight + vGap)
             for key in row {
                 let width = key.spec.isFlexible ? flexibleWidth : key.spec.width * unit * stretch
@@ -204,7 +247,10 @@ public final class KeyboardView: UIView {
     static let holdSlop: CGFloat = 10
 
     /// The key whose (gap-expanded) area contains the point, else the nearest key center.
+    /// Nil beside the one-handed keyboard (that strip has its own buttons).
     func key(at point: CGPoint) -> KeyCapView? {
+        let area = keyArea
+        guard point.x >= area.minX - 6, point.x <= area.maxX + 6 else { return nil }
         let all = keyViews.flatMap(\.self)
         if let hit = all.first(where: { $0.frame.insetBy(dx: -3, dy: -6).contains(point) }) {
             return hit

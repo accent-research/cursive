@@ -39,6 +39,27 @@ public nonisolated enum CorrectionStrength: String, CaseIterable, Sendable {
     }
 }
 
+/// Which hand the keyboard favours: which side its controls go and where the one-handed
+/// keyboard sits (user, 2026-11-13).
+public nonisolated enum Hand: String, CaseIterable, Sendable {
+    case right
+    case left
+
+    public static let key = "hand"
+    public static let defaultValue = Hand.right
+
+    public var title: String {
+        switch self {
+        case .right: "Right"
+        case .left: "Left"
+        }
+    }
+
+    public var other: Hand {
+        self == .right ? .left : .right
+    }
+}
+
 /// User settings shared through the App Group. Compiled into both targets.
 ///
 /// Data flows one way: the container app writes, the keyboard only reads. With Full Access
@@ -104,10 +125,15 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         key: "trailOpacity", range: 0.2 ... 1.0, defaultValue: 0.4, resolution: 0.05
     )
 
+    /// The one-handed keyboard's width, as a fraction of the full width.
+    public static let oneHandedWidthSpec = NumericSettingSpec(
+        key: "oneHandedWidth", range: 0.65 ... 0.95, defaultValue: 0.8, resolution: 0.05
+    )
+
     public static let allNumericSpecs = [
         keyRepeatDelaySpec, keyRepeatRateSpec, wordDeleteDelaySpec, wordDeleteStartRateSpec,
         wordDeleteAccelerationSpec, wordDeleteMaxRateSpec, longPressDelaySpec, spaceCursorSpeedSpec,
-        typoUsesPerDaySpec, trailFadeDurationSpec, trailWidthSpec, trailOpacitySpec,
+        typoUsesPerDaySpec, trailFadeDurationSpec, trailWidthSpec, trailOpacitySpec, oneHandedWidthSpec,
     ]
 
     public enum BoolKey {
@@ -194,6 +220,16 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
     /// without the Neural Engine's compile (~120 vs ~800 ms after a reboot; 2026-11-13). For
     /// future hardware or iOS versions where that changes.
     public var neuralEngineEnabled = false
+
+    /// The hand the keyboard favours: mirrors its controls for the left hand, and is the side
+    /// the one-handed keyboard starts on.
+    public var hand = Hand.defaultValue
+
+    /// The one-handed keyboard's width (fraction of the full width). One-handed itself is
+    /// switched in the keyboard, which keeps that choice in its own container.
+    public var oneHandedWidth: Double = KeyboardSettings.oneHandedWidthSpec.defaultValue {
+        didSet { oneHandedWidth = Self.oneHandedWidthSpec.normalize(oneHandedWidth) }
+    }
 
     /// Dots on the swipe trail at each touch sample iOS reported (how finely a swipe is
     /// tracked). Off by default.
@@ -297,6 +333,8 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         settings.trailFadeDuration = number(trailFadeDurationSpec)
         settings.trailWidth = number(trailWidthSpec)
         settings.trailOpacity = number(trailOpacitySpec)
+        settings.hand = (value(Hand.key) as? String).flatMap(Hand.init(rawValue:)) ?? Hand.defaultValue
+        settings.oneHandedWidth = number(oneHandedWidthSpec)
         return settings
     }
 
@@ -351,6 +389,8 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         store.set(trailFadeDuration, forKey: Self.trailFadeDurationSpec.key)
         store.set(trailWidth, forKey: Self.trailWidthSpec.key)
         store.set(trailOpacity, forKey: Self.trailOpacitySpec.key)
+        store.set(hand.rawValue, forKey: Hand.key)
+        store.set(oneHandedWidth, forKey: Self.oneHandedWidthSpec.key)
     }
 }
 
@@ -396,7 +436,7 @@ public extension KeyboardSettings {
             BoolKey.predictionsEnabled, BoolKey.typingSuggestionsEnabled, BoolKey.autocorrectEnabled,
             CorrectionStrength.key, BoolKey.doubleSpacePeriodEnabled, BoolKey.smartPunctuationEnabled,
             BoolKey.trailPointsShown,
-            BoolKey.symbolHintsShown, BoolKey.neuralEngineEnabled,
+            BoolKey.symbolHintsShown, BoolKey.neuralEngineEnabled, Hand.key,
             learnedDataWipeRequestKey, themesKey,
         ]
     }

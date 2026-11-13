@@ -185,7 +185,9 @@ extension KeyboardViewController {
             swipeSampleCount: Self.swipeSampleCount ?? 0,
             swipeTuningSummary: swipeTuningSummary,
             addedNotInPersonalDictionary: isSensitiveField ? [] : learnedWords.addedNotInPersonalDictionary,
-            demotedWords: learnedWords.rankedLower().sorted()
+            demotedWords: learnedWords.rankedLower().sorted(),
+            oneHanded: keyboardView.oneHandedSide != nil,
+            hand: keyboardView.settings.hand
         ))
     }
 
@@ -209,6 +211,8 @@ extension KeyboardViewController {
             return
         case let .setPrivateMode(isOn):
             setPrivateMode(isOn)
+        case let .setOneHanded(isOn):
+            setOneHanded(isOn)
         case let .forget(word):
             learnedWords.forget(word)
             decoderEngine?.refreshLearnedWords()

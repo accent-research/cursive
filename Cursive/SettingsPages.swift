@@ -168,6 +168,29 @@ struct KeysSettingsView: View {
             }
 
             Section {
+                Picker("Hand", selection: $settings.hand) {
+                    ForEach(Hand.allCases, id: \.self) { hand in
+                        Text(hand.title).tag(hand)
+                    }
+                }
+                .pickerStyle(.segmented)
+                .accessibilityIdentifier("handPicker")
+                SettingSlider(
+                    title: "One-handed width", value: $settings.oneHandedWidth,
+                    spec: KeyboardSettings.oneHandedWidthSpec, step: 0.05, unit: .percent
+                )
+            } header: {
+                Text("Hand")
+            } footer: {
+                Text(
+                    "Left moves the keyboard's settings button, its panel's buttons and return to the "
+                        + "left. One-handed narrows the keys toward this hand: turn it on in the keyboard's "
+                        + "settings (the sliders button above the keys). Beside the narrowed keys, one "
+                        + "button moves them across and the other widens them again. Portrait only."
+                )
+            }
+
+            Section {
                 SettingSlider(
                     title: "Space-bar cursor speed", value: $settings.spaceCursorSpeed,
                     spec: KeyboardSettings.spaceCursorSpeedSpec, step: 0.05, unit: .multiplier
