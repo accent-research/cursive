@@ -52,6 +52,38 @@ final class KeyCapView: UIView {
         addSubview(imageView)
         addSubview(hintLabel)
         applyTheme()
+        // Each key is an accessibility element named after what it does, so VoiceOver can read
+        // it and UI tests can find it on any screen size ("key-e", "key-backspace").
+        isAccessibilityElement = true
+        accessibilityTraits = .keyboardKey
+        accessibilityIdentifier = Self.identifier(for: spec.action)
+        accessibilityLabel = Self.spokenName(for: spec.action)
+    }
+
+    static func identifier(for action: KeyAction) -> String {
+        switch action {
+        case let .character(char): "key-\(char)"
+        case .shift: "key-shift"
+        case .backspace: "key-backspace"
+        case .space: "key-space"
+        case .returnKey: "key-return"
+        case let .switchLayer(layer): "key-layer-\(layer)"
+        case .nextKeyboard: "key-globe"
+        }
+    }
+
+    static func spokenName(for action: KeyAction) -> String {
+        switch action {
+        case let .character(char): char
+        case .shift: "Shift"
+        case .backspace: "Delete"
+        case .space: "Space"
+        case .returnKey: "Return"
+        case .switchLayer(.letters): "Letters"
+        case .switchLayer(.numbers): "Numbers"
+        case .switchLayer(.math): "Math symbols"
+        case .nextKeyboard: "Next keyboard"
+        }
     }
 
     @available(*, unavailable)

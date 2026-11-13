@@ -4,22 +4,22 @@ import XCTest
 /// against what the settings ask for (`BackspaceRepeat`, compiled in from `Shared/`). The
 /// point is to find where iOS itself (timers, the text proxy, touch delivery) can't keep up.
 ///
-/// Requirements: the iPhone 14 Pro Max simulator (key positions below are for its
-/// 430 × 932 pt screen), Cursive added as a keyboard and currently selected, and the
-/// software keyboard showing (Simulator → I/O → Keyboard → Connect Hardware Keyboard off).
+/// Requirements: any iPhone simulator (keys are found by identifier), Cursive added as a
+/// keyboard and currently selected, and the software keyboard showing (Simulator → I/O →
+/// Keyboard → Connect Hardware Keyboard off).
 ///
 /// Each measurement is logged as an activity named "Measured: …" in the test report.
 @MainActor
 final class KeyboardBehaviorUITests: XCTestCase {
-    /// Key centers in screen points on the iPhone 14 Pro Max with Cursive showing.
+    /// Keys by their accessibility identifiers (`KeyCapView.identifier`), so the tests run on
+    /// any iPhone (2026-11-13; they had hard-coded positions for the 14 Pro Max).
     private enum KeyPoint {
-        static let backspace = CGPoint(x: 394, y: 771)
-        static let letterE = CGPoint(x: 107, y: 655)
-        /// The top row's end keys, against the screen's edges.
-        static let letterQ = CGPoint(x: 21.5, y: 655)
-        static let letterP = CGPoint(x: 408.5, y: 655)
-        static let letterX = CGPoint(x: 129, y: 771)
-        static let space = CGPoint(x: 189, y: 828)
+        static let backspace = "key-backspace"
+        static let letterE = "key-e"
+        static let letterX = "key-x"
+        static let space = "key-space"
+        static let letterQ = "key-q"
+        static let letterP = "key-p"
     }
 
     private var app = XCUIApplication()
@@ -152,8 +152,11 @@ final class KeyboardBehaviorUITests: XCTestCase {
         ]
     }
 
-    private func screen(_ point: CGPoint) -> XCUICoordinate {
-        app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: point.x, dy: point.y))
+    /// The centre of the key with this identifier.
+    private func screen(_ key: String) -> XCUICoordinate {
+        let element = app.descendants(matching: .any)[key].firstMatch
+        XCTAssertTrue(element.waitForExistence(timeout: 3), "\(key) not found: is Cursive the keyboard showing?")
+        return element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
     }
 
     private func contents(of field: XCUIElement) -> String {
@@ -267,8 +270,9 @@ final class KeyboardBehaviorUITests: XCTestCase {
         let field = launch(settings, text: original)
 
         let distance: CGFloat = 120
-        let start = screen(KeyPoint.space)
-        let end = screen(CGPoint(x: KeyPoint.space.x - distance, y: KeyPoint.space.y))
+        // Centred on the space bar, so the drag stays on it on narrow phones too.
+        let start = screen(KeyPoint.space).withOffset(CGVector(dx: distance / 2, dy: 0))
+        let end = start.withOffset(CGVector(dx: -distance, dy: 0))
         start.press(forDuration: 0.05, thenDragTo: end, withVelocity: 200, thenHoldForDuration: 0.1)
         Thread.sleep(forTimeInterval: 0.3)
         screen(KeyPoint.letterX).tap()

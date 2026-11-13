@@ -10,12 +10,13 @@ import XCTest
 /// selected, software keyboard showing).
 @MainActor
 final class KeyboardMemoryUITests: XCTestCase {
+    /// Keys by their accessibility identifiers (`KeyCapView.identifier`): any iPhone.
     private enum KeyPoint {
-        static let letterE = CGPoint(x: 107, y: 655)
-        static let letterX = CGPoint(x: 129, y: 771)
-        static let letterH = CGPoint(x: 258, y: 713)
-        static let letterO = CGPoint(x: 366, y: 655)
-        static let space = CGPoint(x: 189, y: 828)
+        static let letterE = "key-e"
+        static let letterX = "key-x"
+        static let letterH = "key-h"
+        static let letterO = "key-o"
+        static let space = "key-space"
     }
 
     func testManySessions() {
@@ -57,8 +58,10 @@ final class KeyboardMemoryUITests: XCTestCase {
         }
     }
 
-    private func screen(_ point: CGPoint) -> XCUICoordinate {
-        XCUIApplication().coordinate(withNormalizedOffset: .zero)
-            .withOffset(CGVector(dx: point.x, dy: point.y))
+    /// The centre of the key with this identifier.
+    private func screen(_ key: String) -> XCUICoordinate {
+        let element = XCUIApplication().descendants(matching: .any)[key].firstMatch
+        _ = element.waitForExistence(timeout: 3)
+        return element.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.5))
     }
 }
