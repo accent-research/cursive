@@ -232,6 +232,51 @@ def count_shard(args) -> str:
             f"evaluation sentences), {len(bi_keys):,} pairs, {len(tri_keys):,} triples, {time.time() - started:.0f} s")
 
 
+TATOEBA = DATA_DIR / "tatoeba" / "eng_sentences.tsv.bz2"
+# Tatoeba's weekly export (CC BY 2.0 FR; downloads.tatoeba.org/exports/per_language/eng/), as
+# fetched for the 2026-11-12 experiment. The export changes weekly: a newer one needs a new pin.
+TATOEBA_SHA = "1a2d75ac07aa5d035bff4e2bf053139dfd3b1f1645f6fd3d76fc852cc9ef6020"
+
+
+def count_tatoeba():
+    """Counts Tatoeba's English sentences (short everyday sentences, CC BY 2.0 FR) like a C4
+    shard, as the extra source `tatoeba` for `build --extra tatoeba=WEIGHT`."""
+    import bz2
+
+    data = TATOEBA.read_bytes()
+    if hashlib.sha256(data).hexdigest() != TATOEBA_SHA:
+        raise SystemExit(f"{TATOEBA}: SHA-256 mismatch (a newer export? update TATOEBA_SHA)")
+    vocab = vocabulary()
+    index = {w: i for i, w in enumerate(vocab)}
+    start, unk = index[START], index[UNK]
+    contaminated = eval_hashes(index)
+    counter = Counter(len(vocab), start)
+    ids, dropped, sentences = [], 0, 0
+    for line in bz2.decompress(data).decode().splitlines():
+        fields = line.split("\t")
+        if len(fields) < 3:
+            continue
+        sentences += 1
+        sent = []
+        for words in tokens(fields[2]):
+            sent.append(start)
+            sent.extend(index.get(w, unk) for w in words)
+        arr = np.array(sent, dtype=np.int64)
+        hashes = window_hashes(arr, start, unk)
+        if len(hashes) and (contaminated[np.minimum(np.searchsorted(contaminated, hashes), len(contaminated) - 1)] == hashes).any():
+            dropped += 1
+            continue
+        ids.append(arr)
+    counter.add(np.concatenate(ids))
+    bi_keys, bi_counts = Counter.merge(counter.bi, 1)
+    tri_keys, tri_counts = Counter.merge(counter.tri, 1)
+    COUNTS_DIR.mkdir(parents=True, exist_ok=True)
+    np.savez(COUNTS_DIR / "tatoeba.npz", uni=counter.uni, bi_keys=bi_keys, bi_counts=bi_counts, tri_keys=tri_keys,
+             tri_counts=tri_counts, meta=np.array([sentences, dropped, int(counter.uni.sum())]))
+    print(f"tatoeba: {sentences:,} sentences ({dropped} dropped as overlapping the evaluation sentences), "
+          f"{counter.uni.sum():,} tokens, {len(bi_keys):,} pairs, {len(tri_keys):,} triples")
+
+
 def count(n: int, workers: int):
     commit, pinned = shards()
     jobs = [(shard, sha, commit) for shard, sha in pinned[:n]]
@@ -348,13 +393,16 @@ def lexicon_vocabulary(path: Path) -> tuple[dict[str, int], int, int]:
     return ids, entries, pool
 
 
-def prepare_shard(shard: str, remap: np.ndarray | None, tag: str) -> Path:
-    folder = COUNTS_DIR / tag / shard
+def prepare_shard(shard: str, remap: np.ndarray | None, tag: str, weight: float = 1.0) -> Path:
+    folder = COUNTS_DIR / tag / (shard if weight == 1.0 else f"{shard}-x{weight:g}")
     if (folder / "done").exists():
         return folder
     folder.mkdir(parents=True, exist_ok=True)
     with np.load(COUNTS_DIR / f"{shard}.npz") as z:
         uni, parts = z["uni"], {"bi": (z["bi_keys"], z["bi_counts"]), "tri": (z["tri_keys"], z["tri_counts"])}
+    if weight != 1.0:  # an extra source counted as if it were `weight` times as large
+        uni = np.round(uni * weight).astype(np.int64)
+        parts = {k: (keys, np.round(counts * weight).astype(np.int64)) for k, (keys, counts) in parts.items()}
     if remap is not None:
         new_uni = np.zeros(int(remap.max()) + 1, dtype=np.int64)
         np.add.at(new_uni, remap, uni)
@@ -395,7 +443,7 @@ def merge_files(parts: list[tuple[Path, Path]], minimum: int, partitions: int = 
 
 
 def build_compact(n: int, min_bigram: int, min_trigram: int, prune: float, bits: int, out: Path | None,
-                  lexicon: Path | None = None):
+                  lexicon: Path | None = None, extra: dict[str, float] | None = None):
     """Format CNG2: 3-byte entries, codebook scores, pruning by count × |score − back-off score|.
 
     Layout (little-endian, sections padded to 4 bytes):
@@ -423,6 +471,7 @@ def build_compact(n: int, min_bigram: int, min_trigram: int, prune: float, bits:
         tag = f"lex-{lex_entries}-{lex_pool}"
     # Per shard, once: (re-keyed) sorted counts as .npy files, memory-mapped by the merges below.
     folders = [prepare_shard(shard, remap, tag) for shard, _ in pinned[:n]]
+    folders += [prepare_shard(name, remap, tag, weight) for name, weight in (extra or {}).items()]
     uni = sum(np.load(f / "uni.npy") for f in folders)
     if lexicon:
         print(f"shared vocabulary: {lexicon.name}, {lex_entries:,} entries, {len(ids):,} lowercase words; "
@@ -478,7 +527,8 @@ def build_compact(n: int, min_bigram: int, min_trigram: int, prune: float, bits:
         np.searchsorted(c_u, np.arange(V + 1)).astype("<u4").tobytes(), pad(entries3(c_v, np.zeros(len(c_v)))),
         np.r_[first, len(t_ctx)].astype("<u4").tobytes(), pad(entries3(t_w, encode(t_score, t_book))),
     ]
-    out = out or NGRAM_DIR / f"c4-{n}shards-b{min_bigram}-t{min_trigram}-p{prune:g}-q{bits}{'-lex' if lexicon else ''}.ngram"
+    extras = "".join(f"-{k}{v:g}" for k, v in (extra or {}).items())
+    out = out or NGRAM_DIR / f"c4-{n}shards{extras}-b{min_bigram}-t{min_trigram}-p{prune:g}-q{bits}{'-lex' if lexicon else ''}.ngram"
     out.write_bytes(b"".join(body))
     raw = out.stat().st_size
     deflated = len(zlib.compress(out.read_bytes(), 9))
@@ -501,12 +551,17 @@ def main():
     p.add_argument("--prune", type=float, default=0.0, help="drop n-grams with count × |score − back-off| below this")
     p.add_argument("--bits", type=int, default=6, help="codebook bits (≤ 6) for CNG2")
     p.add_argument("--lexicon", type=Path, help="share word ids with this app dictionary (format CNG3)")
+    p.add_argument("--extra", action="append", default=[], help="NAME=WEIGHT: add counted source NAME (e.g. tatoeba) × WEIGHT")
+    sub.add_parser("count-tatoeba", help="count Tatoeba's English sentences (data/tatoeba/)")
     args = parser.parse_args()
-    if args.command == "count":
+    if args.command == "count-tatoeba":
+        count_tatoeba()
+    elif args.command == "count":
         count(args.shards, args.workers)
     elif args.compact:
         assert len(vocabulary()) < (1 << ID_BITS) and args.bits <= 6
-        build_compact(args.shards, args.min_bigram, args.min_trigram, args.prune, args.bits, args.out, args.lexicon)
+        extra = {k: float(v) for k, v in (e.split("=") for e in args.extra)}
+        build_compact(args.shards, args.min_bigram, args.min_trigram, args.prune, args.bits, args.out, args.lexicon, extra)
     else:
         build(args.shards, args.min_bigram, args.min_trigram, args.out)
 

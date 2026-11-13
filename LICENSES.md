@@ -64,6 +64,7 @@ Not committed; the script fetches pinned sources and builds `ThirdParty/Dictiona
 | NumPy | BSD 3-clause | `training/` only |
 | coremltools 9 (and its dependencies: protobuf, PyYAML, pyaml, tqdm, attrs, cattrs, sympy, packaging) | BSD 3-clause (Apple); others BSD / MIT / Apache-2.0 / MPL-2.0 (tqdm) | `training/` only: Core ML export (`cursive_train.export_coreml`); nothing of it ships in the app |
 | C4 (`allenai/c4` `en`, 64 shards pinned in `training/c4-shards.txt`) | ODC-By 1.0 (Allen Institute for AI); text from Common Crawl, under its terms of use | Counts for the n-gram context model; the built table ships in the keyboard (see the C4 row above) |
+| Tatoeba English sentences (`downloads.tatoeba.org/exports/per_language/eng/eng_sentences.tsv.bz2`, export of 2026-11-07, SHA-256 pinned in `training/cursive_train/ngrams.py`) | CC BY 2.0 FR (some sentences also CC0; the Tanaka Corpus part is public domain) | `training/` only: an experimental conversational source for the n-gram context model; not bundled. If a table built with it ships: attribution to Tatoeba with a link and the license, in About. |
 | pytest (with iniconfig, packaging, pluggy, Pygments) | MIT; packaging Apache-2.0 or BSD; Pygments BSD 2-clause | `training/` tests |
 
 ## Planned (not added yet)
