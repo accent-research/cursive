@@ -145,6 +145,22 @@ public final nonisolated class Lexicon: @unchecked Sendable {
         return node
     }
 
+    /// The global index of the first entry (in file order) whose spelling, lowercased with
+    /// straight apostrophes, is `word` lowercased: the word's id in an n-gram table that shares
+    /// this lexicon's vocabulary (`NGramModel`, format CNG3). "Hill" and "hill" share one id.
+    public func entryIndex(ofLowercased word: String) -> Int? {
+        let wanted = word.lowercased().replacingOccurrences(of: "’", with: "'")
+        guard let key = LexiconFormat.key(for: wanted), let node = node(forKey: key) else { return nil }
+        let base = nodeBase(node)
+        let first = Int(u32(base + 4))
+        for index in first ..< first + Int(bytes[base + 10])
+            where entry(at: index).spelling.lowercased().replacingOccurrences(of: "’", with: "'") == wanted
+        {
+            return index
+        }
+        return nil
+    }
+
     /// Spellings for a word as typed (e.g. "dont" → ["don't", "dont"?]), most frequent first.
     public func lookup(_ word: String) -> [Entry] {
         guard let key = LexiconFormat.key(for: word), let node = node(forKey: key) else { return [] }

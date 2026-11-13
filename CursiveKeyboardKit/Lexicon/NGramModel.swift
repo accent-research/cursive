@@ -23,23 +23,96 @@ public final nonisolated class NGramModel: @unchecked Sendable {
     private let trigramStart: Int
     private let trigramWord: Int
     private let trigramScore: Int
+    /// Format 2 (compact): 3-byte entries (18-bit word id, 6-bit score code), score codebooks,
+    /// trigram contexts grouped by first word.
+    private let compact: Bool
+    private let bigramBook: [Float]
+    private let trigramBook: [Float]
+    private let contextStart: Int
+    private let contextWord: Int
+    /// Format 3: word ids are this lexicon's entry indices (no word list in the file).
+    private let lexicon: Lexicon?
     /// Ids of `<s>` and `<unk>`, ordinary entries of the sorted vocabulary.
     private(set) var startID = 0
     private(set) var unknownID = 0
 
-    public init?(contentsOf url: URL) {
-        guard let data = try? Data(contentsOf: url, options: .alwaysMapped), data.count >= 32,
-              data.prefix(4) == Data("CNG1".utf8)
-        else { return nil }
+    /// `lexicon`: the dictionary a format-3 table shares its word ids with (must be the one it
+    /// was built against: checked by entry count). Ignored for formats 1 and 2.
+    public init?(contentsOf url: URL, lexicon: Lexicon? = nil) {
+        guard let data = try? Data(contentsOf: url, options: .alwaysMapped), data.count >= 36 else { return nil }
         func u32(_ offset: Int) -> Int {
             Int(data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset, as: UInt32.self) })
         }
-        guard u32(4) == 1 else { return nil }
-        let words = u32(8), bigrams = u32(12), contexts = u32(16), trigrams = u32(20), blobBytes = u32(28)
-        step = data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 24, as: Float.self) }
+        func floats(_ offset: Int, _ count: Int) -> [Float] {
+            (0 ..< count).map { index in data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset + 4 * index, as: Float.self) } }
+        }
         func padded(_ n: Int) -> Int {
             (n + 3) / 4 * 4
         }
+        let shared = data.prefix(4) == Data("CNG3".utf8) && u32(4) == 3
+        if shared || (data.prefix(4) == Data("CNG2".utf8) && u32(4) == 2) {
+            let words = u32(8), bigrams = u32(12), contexts = u32(16), trigrams = u32(20), levels = u32(24)
+            step = data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 28, as: Float.self) }
+            var offset: Int
+            if shared {
+                guard let lexicon, lexicon.entryCount == u32(32), words == lexicon.entryCount + 2 else { return nil }
+                self.lexicon = lexicon
+                offset = 40
+                wordOffsets = 0
+                wordBlob = 0
+            } else {
+                self.lexicon = nil
+                let blobBytes = u32(32)
+                offset = 36
+                wordOffsets = offset
+                offset += 4 * (words + 1)
+                wordBlob = offset
+                offset += padded(blobBytes)
+            }
+            unigrams = offset
+            offset += padded(words)
+            bigramBook = floats(offset, levels)
+            trigramBook = floats(offset + 4 * levels, levels)
+            offset += 8 * levels
+            bigramStart = offset
+            offset += 4 * (words + 1)
+            bigramWord = offset
+            offset += padded(3 * bigrams)
+            contextStart = offset
+            offset += 4 * (words + 1)
+            contextWord = offset
+            offset += padded(3 * contexts)
+            trigramStart = offset
+            offset += 4 * (contexts + 1)
+            trigramWord = offset
+            offset += padded(3 * trigrams)
+            guard offset <= data.count else { return nil }
+            compact = true
+            bigramScore = 0
+            trigramContexts = 0
+            trigramScore = 0
+            self.data = data
+            vocabularySize = words
+            trigramContextCount = contexts
+            if shared {
+                startID = words - 2
+                unknownID = words - 1
+                return
+            }
+            guard let start = id(exactly: "<s>"), let unknown = id(exactly: "<unk>") else { return nil }
+            startID = start
+            unknownID = unknown
+            return
+        }
+        self.lexicon = nil
+        guard data.prefix(4) == Data("CNG1".utf8), u32(4) == 1 else { return nil }
+        compact = false
+        bigramBook = []
+        trigramBook = []
+        contextStart = 0
+        contextWord = 0
+        let words = u32(8), bigrams = u32(12), contexts = u32(16), trigrams = u32(20), blobBytes = u32(28)
+        step = data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 24, as: Float.self) }
         var offset = 32
         wordOffsets = offset
         offset += 4 * (words + 1)
@@ -84,7 +157,10 @@ public final nonisolated class NGramModel: @unchecked Sendable {
 
     /// The word's id: lowercased, curly apostrophes made straight.
     func id(for word: String) -> Int? {
-        id(exactly: word.lowercased().replacingOccurrences(of: "’", with: "'"))
+        if let lexicon {
+            return lexicon.entryIndex(ofLowercased: word)
+        }
+        return id(exactly: word.lowercased().replacingOccurrences(of: "’", with: "'"))
     }
 
     private func id(exactly word: String) -> Int? {
@@ -155,8 +231,53 @@ public final nonisolated class NGramModel: @unchecked Sendable {
         return nil
     }
 
+    /// A 3-byte entry: (word id, score code).
+    private func entry(_ base: Int, _ index: Int) -> (word: Int, code: Int) {
+        let offset = data.startIndex + base + 3 * index
+        let value = Int(data[offset]) | Int(data[offset + 1]) << 8 | Int(data[offset + 2]) << 16
+        return (value & 0x3FFFF, value >> 18)
+    }
+
+    /// Index of `word` in the sorted 3-byte entries [from, to), with its code.
+    private func findEntry(_ word: Int, in base: Int, from: Int, to: Int) -> (index: Int, code: Int)? {
+        var low = from, high = to
+        while low < high {
+            let mid = (low + high) / 2
+            let found = entry(base, mid)
+            if found.word == word {
+                return (mid, found.code)
+            }
+            if found.word < word {
+                low = mid + 1
+            } else {
+                high = mid
+            }
+        }
+        return nil
+    }
+
+    private func compactLogScore(_ word: Int, first: Int?, second: Int) -> Float {
+        if let first {
+            let from = u32(contextStart + 4 * first), to = u32(contextStart + 4 * first + 4)
+            if let context = findEntry(second, in: contextWord, from: from, to: to) {
+                let start = u32(trigramStart + 4 * context.index), end = u32(trigramStart + 4 * context.index + 4)
+                if let found = findEntry(word, in: trigramWord, from: start, to: end) {
+                    return trigramBook[found.code]
+                }
+            }
+        }
+        let from = u32(bigramStart + 4 * second), to = u32(bigramStart + 4 * second + 4)
+        if let found = findEntry(word, in: bigramWord, from: from, to: to) {
+            return Self.backoff + bigramBook[found.code]
+        }
+        return 2 * Self.backoff - byte(unigrams + word) * step
+    }
+
     /// Stupid-backoff log score of `word` after `first second` (ids; `first` may be nil).
     func logScore(_ word: Int, first: Int?, second: Int) -> Float {
+        if compact {
+            return compactLogScore(word, first: first, second: second)
+        }
         if let first, let context = trigramContext(first, second) {
             let from = u32(trigramStart + 4 * context), to = u32(trigramStart + 4 * context + 4)
             if let index = find(word, in: trigramWord, from: from, to: to) {

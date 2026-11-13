@@ -97,7 +97,7 @@ struct SwipeModelEvaluationTests {
             encoderPath: appex.appending(path: "honorable_sturgeon_fp32.pte").path, lexicon: lexicon, contextModel: nil
         ))
         let contextModel: (any ContextScorer)? = try Self.scoresContext ? Self.ngramFile.map { path in
-            let model = try #require(NGramModel(contentsOf: URL(fileURLWithPath: path)))
+            let model = try #require(NGramModel(contentsOf: URL(fileURLWithPath: path), lexicon: lexicon))
             print("EVAL context model: n-grams from \(path), \(model.vocabularySize) words")
             return model
         } ?? #require(ContextLanguageModel(

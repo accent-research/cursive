@@ -31,6 +31,7 @@ import argparse
 import hashlib
 import json
 import multiprocessing as mp
+import os
 import re
 import struct
 import time
@@ -46,10 +47,13 @@ SHARD_LIST = TRAINING_DIR / "c4-shards.txt"
 C4_URL = "https://huggingface.co/datasets/allenai/c4/resolve/{commit}/en/c4-train.{shard}-of-01024.json.gz"
 WORD_LIST = TRAINING_DIR.parent / "ThirdParty" / "Dictionary" / "en-US.tsv"
 NGRAM_DIR = DATA_DIR / "ngrams"
-COUNTS_DIR = NGRAM_DIR / "counts"
+# Per-shard counts are ~225 MB each: keep them out of a synced folder with CURSIVE_NGRAM_COUNTS.
+COUNTS_DIR = Path(os.environ.get("CURSIVE_NGRAM_COUNTS", NGRAM_DIR / "counts")).expanduser()
 
 START, UNK = "<s>", "<unk>"
 BITS = 20  # word id bits in packed keys (V < 2^20)
+ID_BITS = 18  # word id bits in the compact format's 3-byte entries (V < 2^18)
+ID_MASK = (1 << ID_BITS) - 1
 WINDOW = 8  # contamination check: shared 8-word sequences
 STEP = 0.1  # nats per quantisation step
 BACKOFF = float(np.log(0.4))
@@ -301,6 +305,147 @@ def build(n: int, min_bigram: int, min_trigram: int, out: Path | None):
           f"unknown words {uni[unk] / total:.2%} of tokens")
 
 
+def lloyd_codebook(values: np.ndarray, levels: int, iterations: int = 20) -> np.ndarray:
+    """1-D k-means (Lloyd) codebook for the scores, started from quantiles."""
+    sample = values if len(values) <= 2_000_000 else np.random.default_rng(0).choice(values, 2_000_000, replace=False)
+    centres = np.quantile(sample, (np.arange(levels) + 0.5) / levels)
+    for _ in range(iterations):
+        edges = (centres[1:] + centres[:-1]) / 2
+        code = np.searchsorted(edges, sample)
+        sums = np.bincount(code, weights=sample, minlength=levels)
+        counts = np.bincount(code, minlength=levels)
+        centres = np.where(counts > 0, sums / np.maximum(counts, 1), centres)
+        centres = np.sort(centres)
+    return centres.astype(np.float32)
+
+
+def encode(values: np.ndarray, codebook: np.ndarray) -> np.ndarray:
+    edges = (codebook[1:] + codebook[:-1]) / 2
+    return np.searchsorted(edges, values).astype(np.uint32)
+
+
+def entries3(words: np.ndarray, codes: np.ndarray) -> bytes:
+    """3-byte little-endian entries: word id in the low 18 bits, score code in the high 6."""
+    packed = (words.astype(np.uint32) & ID_MASK) | (codes.astype(np.uint32) << ID_BITS)
+    return packed.astype("<u4").view(np.uint8).reshape(-1, 4)[:, :3].tobytes()
+
+
+def lexicon_vocabulary(path: Path) -> tuple[dict[str, int], int, int]:
+    """Word ids shared with the app's dictionary (`CursiveKeyboardKit/Lexicon/LexiconFormat.swift`):
+    a word's id is the global index of the first entry, in file order, whose spelling lowercased
+    is the word (entries of one node are most frequent first, so "hill" and "Hill" share one id).
+    Returns (word → id, entry count, pool size); `<s>` and `<unk>` take ids entryCount and +1."""
+    data = path.read_bytes()
+    magic, version, nodes, entries, pool = struct.unpack_from("<5I", data, 0)
+    assert magic == 0x584C5643 and version == 1, f"{path}: not a CVLX v1 lexicon"
+    entries_at = 32 + 12 * nodes
+    pool_at = entries_at + 8 * entries
+    ids: dict[str, int] = {}
+    for index in range(entries):
+        offset, length = struct.unpack_from("<IB", data, entries_at + 8 * index)
+        word = data[pool_at + offset : pool_at + offset + length].decode().replace("’", "'").lower()
+        ids.setdefault(word, index)
+    return ids, entries, pool
+
+
+def build_compact(n: int, min_bigram: int, min_trigram: int, prune: float, bits: int, out: Path | None,
+                  lexicon: Path | None = None):
+    """Format CNG2: 3-byte entries, codebook scores, pruning by count × |score − back-off score|.
+
+    Layout (little-endian, sections padded to 4 bytes):
+      header: b"CNG2", u32 version (2), V, bigram entries, trigram contexts, trigram entries,
+              u32 codebook levels, f32 unigram step, u32 vocab blob bytes
+      vocab offsets u32[V + 1], blob; unigram u8 q[V] (−q × step nats)
+      f32 bigram codebook[L], f32 trigram codebook[L] (log scores, stupid backoff weights not included)
+      bigrams: u32 start[V + 1] by first word, 3-byte entries (word, code)
+      trigram contexts: u32 start[V + 1] by first word, 3-byte entries (second word, code unused),
+                        u32 entry start[nc + 1]; trigrams: 3-byte entries (word, code)
+    """
+    vocab = vocabulary()
+    _, pinned = shards()
+    parts = [np.load(COUNTS_DIR / f"{shard}.npz") for shard, _ in pinned[:n]]
+    uni = sum(p["uni"] for p in parts)
+    V = len(vocab)
+    start, unk = vocab.index(START), vocab.index(UNK)
+    mask = (1 << BITS) - 1
+    bi_parts = [(p["bi_keys"], p["bi_counts"]) for p in parts]
+    tri_parts = [(p["tri_keys"], p["tri_counts"]) for p in parts]
+    if lexicon:
+        # Re-key the counts from the word-list vocabulary to the dictionary's entry ids.
+        ids, lex_entries, lex_pool = lexicon_vocabulary(lexicon)
+        new_start, new_unk = lex_entries, lex_entries + 1
+        remap = np.array([ids.get(w, new_unk) for w in vocab], dtype=np.int64)
+        remap[start], remap[unk] = new_start, new_unk
+        V, start, unk = lex_entries + 2, new_start, new_unk
+        new_uni = np.zeros(V, dtype=np.int64)
+        np.add.at(new_uni, remap, uni)
+        uni = new_uni
+
+        def rekey(keys, counts, order):
+            cols = [(keys >> (BITS * (order - 1 - k))) & mask for k in range(order)]
+            return unique_counts(pack(*(remap[c] for c in cols)), counts)
+
+        bi_parts = [rekey(k, c, 2) for k, c in bi_parts]
+        tri_parts = [rekey(k, c, 3) for k, c in tri_parts]
+        print(f"shared vocabulary: {lexicon.name}, {lex_entries:,} entries, {len(ids):,} lowercase words; "
+              f"unknown {uni[unk] / (uni.sum() - uni[start]):.2%} of tokens")
+    total = uni.sum() - uni[start]
+    uni_logp = np.log(np.maximum(uni, 1) / total)
+
+    all_bi_keys, all_bi_counts = Counter.merge(bi_parts, 1)
+    keep = all_bi_counts >= min_bigram
+    b_keys, b_counts = all_bi_keys[keep], all_bi_counts[keep]
+    b_u, b_w = b_keys >> BITS, b_keys & mask
+    b_score = np.log(b_counts / np.maximum(uni[b_u], 1))
+    b_backoff = BACKOFF + uni_logp[b_w]
+    keep = b_counts * np.abs(b_score - b_backoff) >= prune
+    b_keys, b_u, b_w, b_score = b_keys[keep], b_u[keep], b_w[keep], b_score[keep]
+
+    t_keys, t_counts = Counter.merge(tri_parts, min_trigram)
+    t_ctx, t_w = t_keys >> BITS, t_keys & mask
+    pos = np.minimum(np.searchsorted(all_bi_keys, t_ctx), len(all_bi_keys) - 1)
+    ctx_counts = np.where(all_bi_keys[pos] == t_ctx, all_bi_counts[pos], 0)
+    ok = ctx_counts > 0
+    t_ctx, t_w, t_counts, ctx_counts = t_ctx[ok], t_w[ok], t_counts[ok], ctx_counts[ok]
+    t_score = np.log(np.minimum(t_counts / ctx_counts, 1.0))
+    # What the model would say without the triple: the kept pair's score, else the unigram's.
+    vw = ((t_ctx & mask) << BITS) | t_w
+    pos = np.minimum(np.searchsorted(b_keys, vw), max(len(b_keys) - 1, 0))
+    has_pair = b_keys[pos] == vw
+    fallback = np.where(has_pair, BACKOFF + b_score[pos], 2 * BACKOFF + uni_logp[t_w])
+    keep = t_counts * np.abs(t_score - fallback) >= prune
+    t_ctx, t_w, t_score = t_ctx[keep], t_w[keep], t_score[keep]
+
+    levels = 1 << bits
+    b_book, t_book = lloyd_codebook(b_score, levels), lloyd_codebook(t_score, levels)
+    contexts, first = np.unique(t_ctx, return_index=True)
+    c_u, c_v = contexts >> BITS, contexts & mask
+
+    if lexicon:
+        # CNG3: no word list; ids are the dictionary's entries (checked by entry count and pool size).
+        header = b"CNG3" + struct.pack("<IIIIIIfII", 3, V, len(b_w), len(contexts), len(t_w), levels, STEP,
+                                       lex_entries, lex_pool)
+        vocab_part = [pad(header)]
+    else:
+        blob = b"".join(w.encode() for w in vocab)
+        offsets = np.r_[0, np.cumsum([len(w.encode()) for w in vocab])].astype("<u4")
+        header = b"CNG2" + struct.pack("<IIIIIIfI", 2, V, len(b_w), len(contexts), len(t_w), levels, STEP, len(blob))
+        vocab_part = [pad(header), offsets.tobytes(), pad(blob)]
+    body = vocab_part + [
+        pad(quantise(uni_logp).tobytes()),
+        b_book.astype("<f4").tobytes(), t_book.astype("<f4").tobytes(),
+        np.searchsorted(b_u, np.arange(V + 1)).astype("<u4").tobytes(), pad(entries3(b_w, encode(b_score, b_book))),
+        np.searchsorted(c_u, np.arange(V + 1)).astype("<u4").tobytes(), pad(entries3(c_v, np.zeros(len(c_v)))),
+        np.r_[first, len(t_ctx)].astype("<u4").tobytes(), pad(entries3(t_w, encode(t_score, t_book))),
+    ]
+    out = out or NGRAM_DIR / f"c4-{n}shards-b{min_bigram}-t{min_trigram}-p{prune:g}-q{bits}{'-lex' if lexicon else ''}.ngram"
+    out.write_bytes(b"".join(body))
+    raw = out.stat().st_size
+    deflated = len(zlib.compress(out.read_bytes(), 9))
+    print(f"{out.name}: {raw / 1e6:.1f} MB, deflate {deflated / 1e6:.1f} MB; {len(b_w):,} pairs, {len(t_w):,} triples "
+          f"in {len(contexts):,} contexts ({levels}-level codebooks)")
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
@@ -312,9 +457,16 @@ def main():
     p.add_argument("--min-bigram", type=int, default=2)
     p.add_argument("--min-trigram", type=int, default=3)
     p.add_argument("--out", type=Path)
+    p.add_argument("--compact", action="store_true", help="format CNG2 (3-byte entries, codebook scores, pruning)")
+    p.add_argument("--prune", type=float, default=0.0, help="drop n-grams with count × |score − back-off| below this")
+    p.add_argument("--bits", type=int, default=6, help="codebook bits (≤ 6) for CNG2")
+    p.add_argument("--lexicon", type=Path, help="share word ids with this app dictionary (format CNG3)")
     args = parser.parse_args()
     if args.command == "count":
         count(args.shards, args.workers)
+    elif args.compact:
+        assert len(vocabulary()) < (1 << ID_BITS) and args.bits <= 6
+        build_compact(args.shards, args.min_bigram, args.min_trigram, args.prune, args.bits, args.out, args.lexicon)
     else:
         build(args.shards, args.min_bigram, args.min_trigram, args.out)
 
