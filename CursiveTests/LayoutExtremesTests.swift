@@ -2,14 +2,24 @@
 import Testing
 import UIKit
 
-/// Every letter layout, layer, screen width and orientation, at the smallest and largest
+/// Every letter layout, layer, supported iPhone screen size and orientation, at the smallest and largest
 /// keyboard heights, with and without the narrowest one-handed keyboard (2026-11-13): keys in
 /// bounds, not overlapping, big enough to hit, and pop-ups on screen.
 @MainActor
 struct LayoutExtremesTests {
-    /// Screen widths: iPhone SE / mini, 14 Pro Max (portrait); SE, 14 Pro Max (landscape).
-    nonisolated static let portraitWidths: [CGFloat] = [320, 375, 430]
-    nonisolated static let landscapeWidths: [CGFloat] = [568, 932]
+    /// Every screen size (points, portrait) of the iPhones iOS 27.2 supports, read from the
+    /// simulator's device profiles (2026-11-13): 12/13 mini; SE 2nd/3rd; 11 Pro; 12–14, 16e,
+    /// 17e; 14 Pro, 15, 15 Pro, 16; 16 Pro, 17, 17 Pro, 18 Pro; 11, 11 Pro Max; Air; 12/13 Pro
+    /// Max, 14 Plus; 14 Pro Max, 15 Plus/Pro Max, 16 Plus; 16–18 Pro Max; and the iPhone Duo.
+    /// Landscape is the same screen turned: the height becomes the width.
+    nonisolated static let screens: [CGSize] = [
+        CGSize(width: 360, height: 780), CGSize(width: 375, height: 667), CGSize(width: 375, height: 812),
+        CGSize(width: 390, height: 844), CGSize(width: 393, height: 852), CGSize(width: 402, height: 874),
+        CGSize(width: 414, height: 896), CGSize(width: 420, height: 912), CGSize(width: 428, height: 926),
+        CGSize(width: 430, height: 932), CGSize(width: 440, height: 956), CGSize(width: 466, height: 678),
+    ]
+    nonisolated static let portraitWidths = Array(Set(screens.map(\.width))).sorted()
+    nonisolated static let landscapeWidths = Array(Set(screens.map(\.height))).sorted()
     nonisolated static let scales = [KeyboardSettings.keyboardHeightSpec.range.lowerBound, 1.0,
                          KeyboardSettings.keyboardHeightSpec.range.upperBound]
 
