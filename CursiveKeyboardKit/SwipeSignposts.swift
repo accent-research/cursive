@@ -1,6 +1,6 @@
 import os
 
-/// Performance markers for Instruments (os_signpost, subsystem `net.willis936.cursive`,
+/// Performance markers for Instruments (os_signpost and matching log lines, subsystem `net.willis936.cursive`,
 /// category `Swipe`): one interval per decoded swipe, with the time of each stage, the models
 /// in use and the memory footprint as numbers. Never words or text.
 ///
@@ -11,6 +11,9 @@ import os
 public nonisolated enum SwipeSignposts {
     #if DEBUG
         static let signposter = OSSignposter(subsystem: "net.willis936.cursive", category: "Swipe")
+        /// The same numbers as log lines: Instruments sometimes misses a keyboard extension's
+        /// signposts (2026-11-13), while its log messages come through.
+        static let logger = Logger(subsystem: "net.willis936.cursive", category: "SwipeTiming")
     #endif
 
     public struct Interval {
@@ -32,6 +35,9 @@ public nonisolated enum SwipeSignposts {
     @inline(__always)
     static func end(_ interval: Interval, timing: FUTOSwipeDecoder.Timing, encoder: String, context: String) {
         #if DEBUG
+            logger.notice(
+                "swipe encoder=\(encoder, privacy: .public) context=\(context, privacy: .public) inference=\(timing.inference, format: .fixed(precision: 3)) search=\(timing.search, format: .fixed(precision: 3)) rerank=\(timing.context, format: .fixed(precision: 3)) total=\(timing.total, format: .fixed(precision: 3)) footprintMB=\(MemoryFootprint.megabytes(), format: .fixed(precision: 1))"
+            )
             signposter.endInterval(
                 "Swipe", interval.state,
                 "encoder=\(encoder, privacy: .public) context=\(context, privacy: .public) preprocess=\(timing.preprocess, format: .fixed(precision: 3)) inference=\(timing.inference, format: .fixed(precision: 3)) search=\(timing.search, format: .fixed(precision: 3)) rerank=\(timing.context, format: .fixed(precision: 3)) total=\(timing.total, format: .fixed(precision: 3)) footprintMB=\(MemoryFootprint.megabytes(), format: .fixed(precision: 1))"
@@ -43,6 +49,7 @@ public nonisolated enum SwipeSignposts {
     @inline(__always)
     public static func event(_ name: StaticString, milliseconds: Double) {
         #if DEBUG
+            logger.notice("load \(name, privacy: .public) ms=\(milliseconds, format: .fixed(precision: 2)) footprintMB=\(MemoryFootprint.megabytes(), format: .fixed(precision: 1))")
             signposter.emitEvent(name, "ms=\(milliseconds, format: .fixed(precision: 2)) footprintMB=\(MemoryFootprint.megabytes(), format: .fixed(precision: 1))")
         #endif
     }
