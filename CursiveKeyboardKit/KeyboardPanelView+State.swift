@@ -77,5 +77,7 @@ public extension KeyboardPanelView {
         case beginSearch
         /// Stop searching.
         case endSearch
+        /// The learned-word lists by use (true) or alphabetically; for the keyboard to keep.
+        case setSortByUse(Bool)
     }
 }

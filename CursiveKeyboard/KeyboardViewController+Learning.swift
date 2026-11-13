@@ -163,7 +163,11 @@ extension KeyboardViewController {
         full.isActive = true
     }
 
+    /// The panel's sort choice, kept in the keyboard's own defaults.
+    static let sortByUseKey = "panelSortsByUse"
+
     func showPanel() {
+        panel.sortsByUse = UserDefaults.standard.bool(forKey: Self.sortByUseKey)
         clearSuggestions()
         panel.showMainPage()
         refreshPanel()
@@ -207,6 +211,9 @@ extension KeyboardViewController {
         case .close:
             endPanelSearch()
             panel.isHidden = true
+            return
+        case let .setSortByUse(byUse):
+            UserDefaults.standard.set(byUse, forKey: Self.sortByUseKey)
             return
         case .beginSearch:
             beginPanelSearch()

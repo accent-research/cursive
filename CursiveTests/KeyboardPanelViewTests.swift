@@ -36,18 +36,18 @@ struct KeyboardPanelViewTests {
         let (panel, table) = makePanel(state)
         panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 1)) // Learned words
         #expect(texts(panel, table, section: 0) == ["Not swipeable yet"]) // empty lists left out
-        #expect(texts(panel, table, section: 3) == ["cursive", "swipe"])
+        #expect(texts(panel, table, section: 4) == ["cursive", "swipe"])
     }
 
     @Test func otherListsOpenTheirOwnPageAndBackReturns() {
         let (panel, table) = makePanel(state)
         panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 1))
         panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 0)) // Not swipeable yet
-        #expect(panel.numberOfSections(in: table) == 2) // search, then the list
-        #expect(texts(panel, table, section: 1) == ["blorp"])
+        #expect(panel.numberOfSections(in: table) == 3) // sort, search, then the list
+        #expect(texts(panel, table, section: 2) == ["blorp"])
 
         back(panel)
-        #expect(texts(panel, table, section: 3) == ["cursive", "swipe"])
+        #expect(texts(panel, table, section: 4) == ["cursive", "swipe"])
         back(panel)
         #expect(texts(panel, table, section: 1) == ["Learned words"])
     }
@@ -92,14 +92,14 @@ struct PanelSearchTests {
         var actions: [KeyboardPanelView.Action] = []
         panel.onAction = { actions.append($0) }
         panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 1)) // Learned words
-        panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 2)) // Search
+        panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 3)) // Search
         #expect(actions == [.beginSearch])
         panel.setSearchQuery("cur")
         #expect(panel.numberOfSections(in: table) == 2, "only the search and the list while searching")
         let words = (0 ..< panel.tableView(table, numberOfRowsInSection: 1)).map {
             panel.tableView(table, cellForRowAt: IndexPath(row: $0, section: 1)).textLabel?.text ?? ""
         }
-        #expect(words == ["cursive", "curious"])
+        #expect(words == ["curious", "cursive"], "alphabetical by default")
         panel.setSearchQuery("zzz")
         #expect(panel.tableView(table, cellForRowAt: IndexPath(row: 0, section: 1)).textLabel?.text == "No matches")
     }
@@ -121,4 +121,24 @@ struct PanelSearchTests {
         #expect(harness.text == "hello ")
     }
 }
+
+    @Test func sortsAlphabeticallyOrByUse() {
+        let panel = KeyboardPanelView(theme: .light)
+        panel.frame = CGRect(x: 0, y: 0, width: 430, height: 400)
+        panel.show(.init(
+            privateMode: false, learningEnabled: true,
+            learnedWords: [.init(word: "zebra", count: 9), .init(word: "apple", count: 1), .init(word: "Mango", count: 4)],
+            swipeSampleCount: 0
+        ))
+        let table = panel.subviews.compactMap { $0 as? UITableView }.first!
+        panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 1)) // Learned words
+        func words() -> [String] {
+            (0 ..< panel.tableView(table, numberOfRowsInSection: 4)).map {
+                panel.tableView(table, cellForRowAt: IndexPath(row: $0, section: 4)).textLabel?.text ?? ""
+            }
+        }
+        #expect(words() == ["apple", "Mango", "zebra"])
+        panel.sortsByUse = true
+        #expect(words() == ["zebra", "Mango", "apple"])
+    }
 }

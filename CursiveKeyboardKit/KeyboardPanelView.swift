@@ -14,6 +14,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case wordLists, deleteAll, words // learned-words page (its list: swipeable words)
         case notYetSwipeable, demoted // one list per page
         case search // above each long list
+        case sort // A–Z or by use, above the lists of learned words
         case typeAdded, addedWords // my added words: the type-out button, then the list
     }
 
@@ -53,8 +54,8 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case .main: [.learning, .wordsLink, .swipeLearning]
         // The swipeable words are this page's own list (user, 2026-11-13), last: long lists
         // go at the bottom of a page, with every row and button above them.
-        case .words: isSearching ? [.search, .words] : [.wordLists, .deleteAll, .search, .words]
-        case .waiting: [.search, .notYetSwipeable]
+        case .words: isSearching ? [.search, .words] : [.wordLists, .deleteAll, .sort, .search, .words]
+        case .waiting: isSearching ? [.search, .notYetSwipeable] : [.sort, .search, .notYetSwipeable]
         case .demoted: [.search, .demoted]
         case .added: isSearching ? [.search, .addedWords] : [.typeAdded, .search, .addedWords]
         }
@@ -127,12 +128,28 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         return word.lowercased().contains(query)
     }
 
+    /// The learned-word lists by use (most first) rather than alphabetically, the default
+    /// (user, 2026-11-13). The keyboard keeps the choice.
+    public var sortsByUse = false {
+        didSet {
+            if sortsByUse != oldValue {
+                table.reloadData()
+            }
+        }
+    }
+
+    private func sorted(_ words: [LearnedWord]) -> [LearnedWord] {
+        sortsByUse
+            ? words.sorted { $0.count != $1.count ? $0.count > $1.count : $0.word < $1.word }
+            : words.sorted { $0.word.localizedStandardCompare($1.word) == .orderedAscending }
+    }
+
     private var learnedShown: [LearnedWord] {
-        state.learnedWords.filter { matches($0.word) }
+        sorted(state.learnedWords.filter { matches($0.word) })
     }
 
     private var waitingShown: [LearnedWord] {
-        state.notYetSwipeable.filter { matches($0.word) }
+        sorted(state.notYetSwipeable.filter { matches($0.word) })
     }
 
     private var demotedShown: [String] {
@@ -295,7 +312,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     public func tableView(_: UITableView, numberOfRowsInSection section: Int) -> Int {
         switch self.section(section) {
         case .learning, .wordsLink: 1
-        case .search: 1
+        case .search, .sort: 1
         case .words: max(learnedShown.count, 1)
         case .wordLists: wordListPages.count
         case .notYetSwipeable: max(waitingShown.count, 1)
@@ -328,13 +345,17 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         }
         // The search row sits close under what's above it; while searching, room is short.
         if self.section(section) == .search {
-            return isSearching ? 4 : 12
+            return 4
         }
         return UITableView.automaticDimension
     }
 
     public func tableView(_: UITableView, heightForFooterInSection section: Int) -> CGFloat {
-        isHiddenSection(section) ? .leastNonzeroMagnitude : UITableView.automaticDimension
+        if isHiddenSection(section) {
+            return .leastNonzeroMagnitude
+        }
+        // Sort and Search sit together just above the list.
+        return self.section(section) == .sort ? 4 : UITableView.automaticDimension
     }
 
     private func isHiddenSection(_ section: Int) -> Bool {
@@ -369,7 +390,8 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case .learning: "Privacy"
         case .swipeLearning: "Swipe tuning"
         case .words: isSearching ? "Matches (\(learnedShown.count))" : "Swipeable (\(state.learnedWords.count))"
-        case .wordsLink, .wordLists, .notYetSwipeable, .demoted, .deleteAll, .typeAdded, .addedWords, .search, nil: nil
+        case .wordsLink, .wordLists, .notYetSwipeable, .demoted, .deleteAll, .typeAdded, .addedWords, .search, .sort,
+             nil: nil
         }
     }
 
@@ -391,7 +413,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case .wordsLink:
             "Words and how often you use them, nothing else. Stays on this iPhone. Words you add on "
                 + "purpose, or import from a file, are in the Cursive app's Personal dictionary."
-        case .wordLists, .search: nil
+        case .wordLists, .search, .sort: nil
         case .words:
             "Words learned from your typing, which you can now swipe. Swipe left to forget a word, or "
                 + "long-press it in the suggestions bar."
@@ -557,6 +579,8 @@ private extension KeyboardPanelView {
             configurePlain(cell, text: isSearching ? "No matches" : "None")
         case .search:
             configureSearch(cell)
+        case .sort:
+            configureSort(cell)
         case .swipeLearning:
             configureSwipeLearning(cell, at: indexPath)
         case nil:
@@ -599,6 +623,25 @@ private extension KeyboardPanelView {
         cell.textLabel?.textColor = count > 0 ? theme.swipeTrail : theme.barText.withAlphaComponent(0.4)
         cell.accessibilityIdentifier = "typeAddedWords"
         cell.selectionStyle = count > 0 ? .default : .none
+    }
+
+    /// Sort: A–Z or By use.
+    func configureSort(_ cell: UITableViewCell) {
+        cell.textLabel?.text = "Sort"
+        cell.textLabel?.textColor = theme.keyText
+        let control = UISegmentedControl(items: ["A–Z", "By use"])
+        control.selectedSegmentIndex = sortsByUse ? 1 : 0
+        control.selectedSegmentTintColor = theme.swipeTrail
+        control.backgroundColor = theme.pressedFill
+        control.setTitleTextAttributes([.foregroundColor: theme.keyText], for: .normal)
+        control.accessibilityIdentifier = "panelSort"
+        control.addAction(UIAction { [weak self, weak control] _ in
+            guard let self, let control else { return }
+            sortsByUse = control.selectedSegmentIndex == 1
+            onAction?(.setSortByUse(sortsByUse))
+        }, for: .valueChanged)
+        control.sizeToFit()
+        cell.accessoryView = control
     }
 
     /// "Search", or while searching what's typed with a caret and a button to stop.
