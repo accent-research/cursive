@@ -33,7 +33,7 @@ struct KeyboardLayoutTests {
         }
     }
 
-    static let layers: [KeyboardLayer] = [.letters, .numbers, .symbols]
+    static let layers: [KeyboardLayer] = [.letters, .numbers]
 
     private func makeKeyboard(_ size: Size, layer: KeyboardLayer = .letters, globe: Bool = true) -> KeyboardView {
         let view = KeyboardView(theme: .amber)
@@ -83,21 +83,25 @@ struct KeyboardLayoutTests {
         }
     }
 
-    // MARK: - Third row on 123 and #+=
+    // MARK: - Third row on 123
 
-    @Test(arguments: Size.allCases, [KeyboardLayer.numbers, .symbols])
-    func thirdRowEndsLineUpWithShiftRow(size: Size, layer: KeyboardLayer) throws {
+    /// The punctuation keys span from where shift is on the letters layer to backspace, which
+    /// lines up with the letters layer's (the #+= key that sat at the left went, 2026-11-13).
+    @Test(arguments: Size.allCases)
+    func thirdRowEndsLineUpWithShiftRow(size: Size) throws {
         let letters = makeKeyboard(size)
         let shift = try #require(key(.shift, in: letters))
         let lettersBackspace = try #require(letters.keyViews[2].last)
 
-        let other = makeKeyboard(size, layer: layer)
-        let row = other.keyViews[2]
+        let numbers = makeKeyboard(size, layer: .numbers)
+        let row = numbers.keyViews[2]
         let first = try #require(row.first)
         let last = try #require(row.last)
-        #expect(abs(first.frame.minX - shift.frame.minX) < 0.5, "\(layer) third row starts away from shift")
-        #expect(abs(first.frame.width - shift.frame.width) < 0.5)
+        #expect(first.spec.action == .character("."))
+        #expect(abs(first.frame.minX - shift.frame.minX) < 0.5, "third row starts away from shift")
+        #expect(last.spec.action == .backspace)
         #expect(abs(last.frame.maxX - lettersBackspace.frame.maxX) < 0.5)
+        #expect(!row.contains { if case .switchLayer = $0.spec.action { true } else { false } }, "no #+= key")
     }
 
     @Test(arguments: Size.allCases)
@@ -228,20 +232,17 @@ struct KeyboardLayoutTests {
         view.dismissPopup()
     }
 
-    @Test func numberKeysHoldTheirSymbolsLayerCounterpart() throws {
-        /// User, 2026-11-12: the #+= symbols as alternates on the 123 keys, by position.
-        func row(_ layer: KeyboardLayer, _ index: Int) -> [String] {
-            KeyboardLayout.rows(for: layer, showGlobe: true)[index].compactMap { spec in
-                if case let .character(char) = spec.action {
-                    char
-                } else {
-                    nil
-                }
-            }
+    @Test func numberKeysHoldTheFormerSymbolsLayer() throws {
+        /// User, 2026-11-12: the #+= symbols as alternates on the 123 keys, by position; since
+        /// 2026-11-13 the only way to them, so every one of them must be on a hold.
+        let formerSymbols = Array("[]{}#%^*+=_\\|~<>€£¥•").map(String.init)
+        let numberKeys = KeyboardLayout.rows(for: .numbers, showGlobe: true).joined().compactMap { spec in
+            if case let .character(char) = spec.action { char } else { nil }
         }
-        for index in 0 ..< 2 {
-            #expect(row(.numbers, index).map { KeyboardLayout.numberSymbols[$0] ?? "" } == row(.symbols, index))
-        }
+        let offered = Set(numberKeys.flatMap { KeyboardLayout.popupCharacters(for: $0, layer: .numbers) ?? [] })
+        #expect(formerSymbols.allSatisfy(offered.contains), "missing: \(formerSymbols.filter { !offered.contains($0) })")
+        let related = ["⟨", "⟩", "«", "»", "№", "‰", "°", "×", "±", "≠", "÷", "≈", "≤", "≥", "·"]
+        #expect(related.allSatisfy(offered.contains), "missing: \(related.filter { !offered.contains($0) })")
         let view = makeKeyboard(.maxPortrait, layer: .numbers)
         let key = try hold("-", on: view)
         #expect(key.heldText == "_")
@@ -254,15 +255,10 @@ struct KeyboardLayoutTests {
         view.dismissPopup()
     }
 
-    @Test func symbolKeysHoldARelatedCharacterOrThemselves() throws {
-        let view = makeKeyboard(.maxPortrait, layer: .symbols)
-        let percent = try hold("%", on: view)
-        #expect(view.releaseHeld(at: CGPoint(x: percent.frame.midX, y: percent.frame.midY)) == "‰")
-        view.dismissPopup()
-        let euro = try hold("€", on: view)
-        #expect(euro.heldText == nil, "no secondary")
-        #expect(view.releaseHeld(at: CGPoint(x: euro.frame.midX, y: euro.frame.midY)) == nil, "nothing to hold")
-        view.dismissPopup()
+    @Test func numberKeysOfferTheirSymbolsRelatedCharacterNext() {
+        // Holding 6 offers % (letting go), then ‰ further along the pop-up.
+        #expect(KeyboardLayout.popupCharacters(for: "6", layer: .numbers) == ["%", "‰"])
+        #expect(KeyboardLayout.popupCharacters(for: "$", layer: .numbers) == ["€", "£", "¥", "¢", "₩"])
     }
 
     @Test func theBubbleShowsWhatLettingGoTypes() throws {
@@ -292,8 +288,7 @@ struct KeyboardLayoutTests {
         #expect(KeyboardLayout.popupCharacters(for: "e", layer: .letters)?.prefix(2) == ["3", "è"])
         #expect(KeyboardLayout.popupCharacters(for: "q", layer: .letters) == ["1"])
         #expect(KeyboardLayout.popupCharacters(for: "-", layer: .numbers) == ["_", "–", "—", "•"])
-        #expect(KeyboardLayout.popupCharacters(for: "1", layer: .numbers) == ["["])
-        #expect(KeyboardLayout.popupCharacters(for: "€", layer: .symbols) == nil)
+        #expect(KeyboardLayout.popupCharacters(for: "1", layer: .numbers) == ["[", "⟨"])
     }
 
     /// Every letter opens its pop-up when held, not only the ones with accents (user report,

@@ -11,10 +11,11 @@ public enum KeyAction: Equatable, Sendable {
     case nextKeyboard
 }
 
+/// Letters, and one layer of numbers and punctuation. The #+= layer was removed
+/// (2026-11-13, design-notes item 14): its symbols are holds on the 123 keys.
 public enum KeyboardLayer: Equatable, Sendable {
     case letters
     case numbers
-    case symbols
 }
 
 struct KeySpec: Equatable {
@@ -79,15 +80,15 @@ enum KeyboardLayout {
         "z": ".", "x": "\"", "c": ",", "v": "?", "b": "!", "n": "*", "m": "'",
     ]
 
-    /// On the 123 layer, each key's counterpart on the #+= layer, by position (user,
-    /// 2026-11-12). The bottom row is the same on both, so it has none.
+    /// On the 123 layer, the symbol each key's hold types (user, 2026-11-12): what used to be
+    /// its counterpart on the #+= layer, by position.
     static let numberSymbols: [String: String] = [
         "1": "[", "2": "]", "3": "{", "4": "}", "5": "#", "6": "%", "7": "^", "8": "*", "9": "+", "0": "=",
         "-": "_", "/": "\\", ":": "|", ";": "~", "(": "<", ")": ">", "$": "€", "&": "£", "@": "¥", "\"": "•",
     ]
 
-    /// On the #+= layer, a related character for keys that have a useful one (user,
-    /// 2026-11-12: "% with a secondary ‰").
+    /// A related character for some of those symbols (user, 2026-11-12: "% with a secondary
+    /// ‰"), offered further along the 123 key's pop-up: holding 6 offers %, then ‰.
     static let symbolSecondaries: [String: String] = [
         "[": "⟨", "]": "⟩", "{": "«", "}": "»", "#": "№", "%": "‰", "^": "°", "*": "×", "+": "±", "=": "≠",
         "\\": "÷", "~": "≈", "<": "≤", ">": "≥", "•": "·",
@@ -98,18 +99,25 @@ enum KeyboardLayout {
         switch layer {
         case .letters: letterSymbols[character]
         case .numbers: numberSymbols[character]
-        case .symbols: symbolSecondaries[character]
         }
     }
 
     /// What holding `character` offers: its secondary (typed by letting go on the key), then
-    /// its accents or other variants (chosen in the pop-up). Nil if nothing.
+    /// its accents or other variants, then on the 123 layer what goes with the secondary
+    /// (its related character and variants: 6 → %, ‰). Nil if nothing.
     static func popupCharacters(for character: String, layer: KeyboardLayer) -> [String]? {
         var characters: [String] = []
-        if let secondary = secondary(for: character, layer: layer) {
+        let secondary = secondary(for: character, layer: layer)
+        if let secondary {
             characters.append(secondary)
         }
-        characters += (variants[character] ?? []).filter { !characters.contains($0) }
+        var more = variants[character] ?? []
+        if layer == .numbers, let secondary {
+            more += [symbolSecondaries[secondary]].compactMap(\.self) + (variants[secondary] ?? [])
+        }
+        for candidate in more where !characters.contains(candidate) && candidate != character {
+            characters.append(candidate)
+        }
         return characters.isEmpty ? nil : characters
     }
 
@@ -120,7 +128,7 @@ enum KeyboardLayout {
         switch layer {
         case .letters:
             bottom.append(KeySpec(.switchLayer(.numbers), width: 1.25))
-        case .numbers, .symbols:
+        case .numbers:
             bottom.append(KeySpec(.switchLayer(.letters), width: 1.25))
         }
         if showGlobe {
@@ -144,18 +152,9 @@ enum KeyboardLayout {
             return [
                 KeySpec.chars("1234567890"),
                 KeySpec.chars("-/:;()$&@\""),
-                // Like the system keyboard: #+= and backspace line up with shift and
-                // backspace on the letters layer; the five punctuation keys widen to fill.
-                [KeySpec(.switchLayer(.symbols), width: 1.4)] + KeySpec.chars(".,?!'", flexible: true)
-                    + [KeySpec(.backspace, width: 1.4)],
-                bottom,
-            ]
-        case .symbols:
-            return [
-                KeySpec.chars("[]{}#%^*+="),
-                KeySpec.chars("_\\|~<>€£¥•"),
-                [KeySpec(.switchLayer(.numbers), width: 1.4)] + KeySpec.chars(".,?!'", flexible: true)
-                    + [KeySpec(.backspace, width: 1.4)],
+                // The five punctuation keys widen to span from where shift is on the letters
+                // layer to backspace, which lines up with the letters layer's.
+                KeySpec.chars(".,?!'", flexible: true) + [KeySpec(.backspace, width: 1.4)],
                 bottom,
             ]
         }
