@@ -2,8 +2,8 @@
 import Testing
 import UIKit
 
-/// The keyboard panel's learned-words page: one row per list, each opening its own page
-/// (user, 2026-11-13).
+/// The keyboard panel's learned-words page: the swipeable words, with rows opening the other
+/// lists on their own pages (user, 2026-11-13).
 @MainActor
 struct KeyboardPanelViewTests {
     private func makePanel(_ state: KeyboardPanelView.State) -> (KeyboardPanelView, UITableView) {
@@ -20,6 +20,11 @@ struct KeyboardPanelViewTests {
         }
     }
 
+    private func back(_ panel: KeyboardPanelView) {
+        let control = panel.subviews.first { $0.accessibilityIdentifier == "panelBack" } as! UIControl
+        control.sendActions(for: .touchUpInside)
+    }
+
     private let state = KeyboardPanelView.State(
         privateMode: false, learningEnabled: true,
         learnedWords: [.init(word: "cursive", count: 3), .init(word: "swipe", count: 2)],
@@ -27,25 +32,23 @@ struct KeyboardPanelViewTests {
         demotedWords: []
     )
 
-    @Test func learnedWordsPageListsOnlyNonEmptyLists() {
+    @Test func learnedWordsPageShowsSwipeableWordsUnderTheOtherLists() {
         let (panel, table) = makePanel(state)
         panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 1)) // Learned words
-        #expect(texts(panel, table, section: 0) == ["Swipeable", "Not swipeable yet"])
+        #expect(texts(panel, table, section: 0) == ["Not swipeable yet"]) // empty lists left out
+        #expect(texts(panel, table, section: 2) == ["cursive", "swipe"])
     }
 
-    @Test func eachListOpensItsOwnPageAndBackReturns() {
+    @Test func otherListsOpenTheirOwnPageAndBackReturns() {
         let (panel, table) = makePanel(state)
         panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 1))
-        panel.tableView(table, didSelectRowAt: IndexPath(row: 1, section: 0)) // Not swipeable yet
+        panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 0)) // Not swipeable yet
         #expect(panel.numberOfSections(in: table) == 1)
         #expect(texts(panel, table, section: 0) == ["blorp"])
 
-        let back = panel.subviews.compactMap { $0 as? UIStackView }.first!.arrangedSubviews
-            .compactMap { $0 as? UIButton }.first!
-        back.sendActions(for: .touchUpInside)
-        #expect(texts(panel, table, section: 0) == ["Swipeable", "Not swipeable yet"])
-
-        panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 0)) // Swipeable
-        #expect(texts(panel, table, section: 0) == ["cursive", "swipe"])
+        back(panel)
+        #expect(texts(panel, table, section: 2) == ["cursive", "swipe"])
+        back(panel)
+        #expect(texts(panel, table, section: 1) == ["Learned words"])
     }
 }

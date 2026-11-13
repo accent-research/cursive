@@ -16,12 +16,12 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     }
 
     private enum Page {
-        case main, words, swipeable, waiting, demoted
+        case main, words, waiting, demoted
 
         var parent: Page {
             switch self {
             case .main, .words: .main
-            case .swipeable, .waiting, .demoted: .words
+            case .waiting, .demoted: .words
             }
         }
 
@@ -29,16 +29,15 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
             switch self {
             case .main: "Cursive"
             case .words: "Learned words"
-            case .swipeable: "Swipeable"
             case .waiting: "Not swipeable yet"
             case .demoted: "Suggested less"
             }
         }
     }
 
-    /// The learned-words page's list rows, in order: only lists with words, except Swipeable.
+    /// Rows at the top of the learned-words page opening the other lists, only those with words.
     private var wordListPages: [Page] {
-        var pages = [Page.swipeable]
+        var pages: [Page] = []
         if !state.notYetSwipeable.isEmpty { pages.append(.waiting) }
         if !state.demotedWords.isEmpty { pages.append(.demoted) }
         return pages
@@ -48,8 +47,9 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     private var sections: [Section] {
         switch page {
         case .main: [.learning, .wordsLink, .swipeLearning]
-        case .words: [.wordLists, .typeAdded, .deleteAll]
-        case .swipeable: [.words]
+        // The swipeable words are this page's own list (user, 2026-11-13), with the other
+        // lists and Type my added words above it and Delete all at the bottom.
+        case .words: [.wordLists, .typeAdded, .words, .deleteAll]
         case .waiting: [.notYetSwipeable]
         case .demoted: [.demoted]
         }
@@ -70,7 +70,10 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     private let table = UITableView(frame: .zero, style: .insetGrouped)
     private let doneButton = UIButton(type: .system)
     private let hideKeyboardButton = UIButton(type: .system)
-    private let backButton = UIButton(type: .system)
+    /// The chevron and the page title together: the whole area goes back a level (user,
+    /// 2026-11-13: less reaching than the chevron alone).
+    private let backControl = UIControl()
+    private let backChevron = UIImageView(image: UIImage(systemName: "chevron.left"))
     private let titleLabel = UILabel()
     private var state = State(
         privateMode: false, learningEnabled: true, learnedWords: [], swipeSampleCount: 0
@@ -84,25 +87,34 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         let title = titleLabel
         title.text = "Cursive"
         title.font = .systemFont(ofSize: 17, weight: .semibold)
-        backButton.setImage(UIImage(systemName: "chevron.left"), for: .normal)
-        backButton.accessibilityLabel = "Back"
-        backButton.accessibilityIdentifier = "panelBack"
-        backButton.isHidden = true
-        backButton.addAction(
+        title.lineBreakMode = .byTruncatingTail
+        title.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        backChevron.contentMode = .center
+        backChevron.preferredSymbolConfiguration = UIImage.SymbolConfiguration(pointSize: 17, weight: .semibold)
+        backChevron.isHidden = true
+        let header = UIStackView(arrangedSubviews: [backChevron, title])
+        header.spacing = 6
+        header.alignment = .center
+        header.isUserInteractionEnabled = false
+        header.translatesAutoresizingMaskIntoConstraints = false
+        backControl.addSubview(header)
+        backControl.isEnabled = false
+        backControl.isAccessibilityElement = true
+        backControl.accessibilityTraits = .button
+        backControl.accessibilityLabel = "Cursive"
+        backControl.accessibilityIdentifier = "panelBack"
+        backControl.addAction(
             UIAction { [weak self] _ in
                 guard let self else { return }
                 showPage(page.parent)
             }, for: .touchUpInside
         )
-        let header = UIStackView(arrangedSubviews: [backButton, title])
-        header.spacing = 8
-        header.alignment = .center
         doneButton.setTitle("Done", for: .normal)
         doneButton.titleLabel?.font = .systemFont(ofSize: 17, weight: .semibold)
         doneButton.accessibilityIdentifier = "panelDone"
         doneButton.addAction(UIAction { [weak self] _ in self?.onAction?(.close) }, for: .touchUpInside)
-        // In the middle of the top bar: puts the keyboard away (user, 2026-11-12; some apps
-        // give no other way).
+        // Puts the keyboard away (user, 2026-11-12; some apps give no other way). Next to Done
+        // on the right (user, 2026-11-13: long page titles clipped it in the middle).
         hideKeyboardButton.setImage(UIImage(systemName: "keyboard.chevron.compact.down"), for: .normal)
         hideKeyboardButton.accessibilityLabel = "Hide keyboard"
         hideKeyboardButton.accessibilityIdentifier = "panelHideKeyboard"
@@ -119,22 +131,26 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         table.sectionFooterHeight = UITableView.automaticDimension
         table.estimatedSectionFooterHeight = 44
 
-        for view in [header, doneButton, hideKeyboardButton, table] as [UIView] {
+        for view in [backControl, doneButton, hideKeyboardButton, table] as [UIView] {
             view.translatesAutoresizingMaskIntoConstraints = false
             addSubview(view)
         }
         NSLayoutConstraint.activate([
-            header.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 16),
-            header.topAnchor.constraint(equalTo: topAnchor),
-            header.heightAnchor.constraint(equalToConstant: 40),
-            backButton.widthAnchor.constraint(equalToConstant: 28),
+            backControl.leadingAnchor.constraint(equalTo: leadingAnchor),
+            backControl.topAnchor.constraint(equalTo: topAnchor),
+            backControl.heightAnchor.constraint(equalToConstant: 44),
+            backControl.trailingAnchor.constraint(lessThanOrEqualTo: hideKeyboardButton.leadingAnchor, constant: -8),
+            header.leadingAnchor.constraint(equalTo: backControl.leadingAnchor, constant: 16),
+            header.trailingAnchor.constraint(equalTo: backControl.trailingAnchor, constant: -8),
+            header.centerYAnchor.constraint(equalTo: backControl.centerYAnchor),
+            backChevron.widthAnchor.constraint(equalToConstant: 14),
             doneButton.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -16),
-            doneButton.centerYAnchor.constraint(equalTo: header.centerYAnchor),
-            hideKeyboardButton.centerXAnchor.constraint(equalTo: centerXAnchor),
-            hideKeyboardButton.centerYAnchor.constraint(equalTo: header.centerYAnchor),
+            doneButton.centerYAnchor.constraint(equalTo: backControl.centerYAnchor),
+            hideKeyboardButton.trailingAnchor.constraint(equalTo: doneButton.leadingAnchor, constant: -8),
+            hideKeyboardButton.centerYAnchor.constraint(equalTo: backControl.centerYAnchor),
             hideKeyboardButton.widthAnchor.constraint(equalToConstant: 44),
-            hideKeyboardButton.heightAnchor.constraint(equalToConstant: 40),
-            table.topAnchor.constraint(equalTo: header.bottomAnchor),
+            hideKeyboardButton.heightAnchor.constraint(equalToConstant: 44),
+            table.topAnchor.constraint(equalTo: backControl.bottomAnchor),
             table.leadingAnchor.constraint(equalTo: leadingAnchor),
             table.trailingAnchor.constraint(equalTo: trailingAnchor),
             table.bottomAnchor.constraint(equalTo: bottomAnchor),
@@ -149,7 +165,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     private func applyTheme() {
         backgroundColor = theme.background
         titleLabel.textColor = theme.keyText
-        backButton.tintColor = theme.keyText
+        backChevron.tintColor = theme.keyText
         doneButton.tintColor = theme.keyText
         hideKeyboardButton.tintColor = theme.keyText
         table.backgroundColor = theme.background
@@ -170,7 +186,9 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     private func showPage(_ newPage: Page) {
         page = newPage
         armed = nil
-        backButton.isHidden = newPage == .main
+        backChevron.isHidden = newPage == .main
+        backControl.isEnabled = newPage != .main
+        backControl.accessibilityLabel = newPage == .main ? newPage.title : "Back to \(newPage.parent.title)"
         titleLabel.text = newPage.title
         table.reloadData()
         if table.numberOfSections > 0 {
@@ -223,6 +241,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     private func isHiddenSection(_ section: Int) -> Bool {
         switch self.section(section) {
         case .deleteAll: !state.hasLearnedData
+        case .wordLists: wordListPages.isEmpty
         case .typeAdded: state.addedNotInPersonalDictionary.isEmpty
         default: false
         }
@@ -251,7 +270,8 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         switch self.section(section) {
         case .learning: "Privacy"
         case .swipeLearning: "Swipe tuning"
-        case .wordsLink, .wordLists, .words, .notYetSwipeable, .demoted, .deleteAll, .typeAdded, nil: nil
+        case .words: "Swipeable (\(state.learnedWords.count))"
+        case .wordsLink, .wordLists, .notYetSwipeable, .demoted, .deleteAll, .typeAdded, nil: nil
         }
     }
 
@@ -269,8 +289,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case .wordsLink:
             "Words and how often you use them, nothing else. Stays on this iPhone. Words you add on "
                 + "purpose, or import from a file, are in the Cursive app's Personal dictionary."
-        case .wordLists:
-            "Words and how often you've used them. Stays on this iPhone."
+        case .wordLists: nil
         case .words:
             "Words learned from your typing, which you can now swipe. Swipe left to forget a word, or "
                 + "long-press it in the suggestions bar."
@@ -389,7 +408,7 @@ private extension KeyboardPanelView {
             cell.detailTextLabel?.text = switch listPage {
             case .waiting: "\(state.notYetSwipeable.count)"
             case .demoted: "\(state.demotedWords.count)"
-            default: "\(state.learnedWords.count)"
+            default: ""
             }
             configureLink(cell, identifier: "wordList-\(listPage.title)")
         case .words:
