@@ -38,6 +38,8 @@ struct KeyboardSettingsTests {
         #expect(!settings.trailPointsShown)
         #expect(settings.symbolHintsShown)
         #expect(!settings.neuralEngineEnabled)
+        #expect(settings.hand == .right)
+        #expect(settings.oneHandedWidth == 0.8)
     }
 
     @Test(arguments: KeyboardSettings.allNumericSpecs)
@@ -130,6 +132,8 @@ struct KeyboardSettingsTests {
         settings.trailPointsShown = !useMinimums
         settings.symbolHintsShown = useMinimums
         settings.neuralEngineEnabled = !useMinimums
+        settings.hand = useMinimums ? .left : .right
+        settings.oneHandedWidth = pick(KeyboardSettings.oneHandedWidthSpec)
 
         let store = try makeStore()
         settings.save(to: store)
@@ -144,8 +148,10 @@ struct KeyboardSettingsTests {
         store.set("garbage", forKey: "keyRepeatDelay")
         store.set("9999", forKey: "wordDeleteMaxRate")
         store.set("reckless", forKey: "correctionStrength")
+        store.set("both", forKey: "hand")
         let settings = KeyboardSettings.load(from: store)
         #expect(settings.correctionStrength == .balanced)
+        #expect(settings.hand == .right)
         #expect(settings.keyRepeatRate == 40)
         #expect(settings.longPressDelay == 0.15)
         #expect(!settings.wordDeleteEnabled)
@@ -166,6 +172,10 @@ struct KeyboardSettingsTests {
         settings.typoUsesPerDay = 7
         settings.trailWidth = 20
         settings.trailPointsShown = true
+        settings.symbolHintsShown = false
+        settings.neuralEngineEnabled = true
+        settings.hand = .left
+        settings.oneHandedWidth = 0.7
         settings.save(to: store)
         KeyboardSettings.requestLearnedDataWipe(at: Date(timeIntervalSince1970: 1_800_000_000), in: store)
         let url = FileManager.default.temporaryDirectory.appendingPathComponent("settings-\(UUID()).plist")
@@ -175,5 +185,17 @@ struct KeyboardSettingsTests {
         #expect(KeyboardSettings.load(values: values) == settings)
         #expect(KeyboardSettings.learnedDataWipeRequest(values: values) == Date(timeIntervalSince1970: 1_800_000_000))
         #expect(KeyboardSettings.load(values: [:]) == .defaults)
+    }
+
+    /// Every key `save` writes reaches the keyboard: a setting missing from `storedKeys` would
+    /// be saved by the app but never copied into the shared file.
+    @Test func sharedFileCarriesEverySavedKey() throws {
+        let store = try makeStore()
+        KeyboardSettings.defaults.save(to: store)
+        // A suite's dictionary also holds global defaults: subtract an empty suite's.
+        let baseline = try Set(makeStore().dictionaryRepresentation().keys)
+        let saved = Set(store.dictionaryRepresentation().keys).subtracting(baseline)
+        #expect(!saved.isEmpty)
+        #expect(saved.isSubset(of: Set(KeyboardSettings.storedKeys)), "missing: \(saved.subtracting(KeyboardSettings.storedKeys))")
     }
 }
