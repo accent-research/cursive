@@ -36,6 +36,8 @@ EVAL_DIR = DATA_DIR / "eval"
 # swipes without distance codes (dual-finger and the undocumented ones).
 SETS = {
     "swipe1-test": ("swipe1-test", {}),
+    # For tuning search and context weights (never for reporting): a fifth of swipe-1 dev.
+    "swipe1-dev": ("swipe1-dev", {"fraction": 0.2}),
     "kasroz": ("swipe5", {"layouts": ["kasroz"], "languages": ["en"], "max_distance": DISTANCE_CODE - 1}),
     "clearflow": ("swipe5", {"layouts": ["clearflow"], "languages": ["en"], "max_distance": DISTANCE_CODE - 1}),
 }

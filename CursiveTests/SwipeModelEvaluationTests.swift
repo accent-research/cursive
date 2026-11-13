@@ -39,6 +39,16 @@ struct SwipeModelEvaluationTests {
         (ProcessInfo.processInfo.environment["CURSIVE_EVAL_SHOW"] ?? "").split(separator: ",")
             .compactMap { LexiconFormat.key(for: String($0)) }
     )
+    /// An n-gram table (`cursive_train.ngrams build`) to score context with instead of FUTO's model.
+    nonisolated static let ngramFile = ProcessInfo.processInfo.environment["CURSIVE_EVAL_NGRAM"]
+    /// The context term's weight (default: FUTO's tuned `alpha`).
+    nonisolated static let alpha = ProcessInfo.processInfo.environment["CURSIVE_EVAL_ALPHA"].flatMap { Double($0) }
+    /// `encoder`: search swipes with context using the encoder-only settings (plus the context term),
+    /// not FUTO's settings tuned for its context model.
+    nonisolated static let contextSearchSettings = ProcessInfo.processInfo.environment["CURSIVE_EVAL_CONTEXT_SEARCH"]
+    /// Comma-separated set names (default: all but `swipe1-dev`, which is for tuning).
+    nonisolated static let sets = ProcessInfo.processInfo.environment["CURSIVE_EVAL_SETS"]
+        .map { Set($0.split(separator: ",").map(String.init)) }
     nonisolated static let scoresContext = ProcessInfo.processInfo.environment["CURSIVE_EVAL_CONTEXT"] != "off"
     nonisolated static let models = ProcessInfo.processInfo.environment["CURSIVE_EVAL_MODELS"]
         .map { Set($0.split(separator: ",").map(String.init)) }
@@ -86,13 +96,18 @@ struct SwipeModelEvaluationTests {
         let futo = try #require(FUTOSwipeDecoder(
             encoderPath: appex.appending(path: "honorable_sturgeon_fp32.pte").path, lexicon: lexicon, contextModel: nil
         ))
-        let contextModel = Self.scoresContext ? try #require(ContextLanguageModel(
+        let contextModel: (any ContextScorer)? = try Self.scoresContext ? Self.ngramFile.map { path in
+            let model = try #require(NGramModel(contentsOf: URL(fileURLWithPath: path)))
+            print("EVAL context model: n-grams from \(path), \(model.vocabularySize) words")
+            return model
+        } ?? #require(ContextLanguageModel(
             modelPath: appex.appending(path: "chosen_planarian_context_lm.pte").path,
             vocabularyPath: appex.appending(path: "chosen_planarian_vocab.txt").path
         )) : nil
         var scores: [Score] = []
         let sets = try FileManager.default.contentsOfDirectory(atPath: root.path)
             .filter { FileManager.default.fileExists(atPath: root.appending(path: "\($0)/meta.json").path) }
+            .filter { Self.sets?.contains($0) ?? ($0 != "swipe1-dev") }
             .sorted()
         #expect(!sets.isEmpty, "no evaluation sets: run `python -m cursive_train.evalset export`")
         for name in sets {
@@ -114,7 +129,7 @@ struct SwipeModelEvaluationTests {
     }
 
     private func evaluate(
-        set folder: URL, name: String, lexicon: Lexicon, futo: FUTOSwipeDecoder, contextModel: ContextLanguageModel?
+        set folder: URL, name: String, lexicon: Lexicon, futo: FUTOSwipeDecoder, contextModel: (any ContextScorer)?
     ) throws -> [Score] {
         let meta = try JSONDecoder().decode(Meta.self, from: Data(contentsOf: folder.appending(path: "meta.json")))
         let count = min(meta.count, Self.limit ?? meta.count)
@@ -140,13 +155,13 @@ struct SwipeModelEvaluationTests {
         let added = words.map { missing.contains($0) }
 
         // The words before each target, as the keyboard would read them before the cursor.
-        var context: (ContextLanguageModel, [[String]])?
+        var context: (any ContextScorer, [[String]])?
         if let contextModel {
             let lines = try String(contentsOf: folder.appending(path: "context.txt"), encoding: .utf8)
                 .split(separator: "\n", omittingEmptySubsequences: false).prefix(count)
             #expect(lines.count == count, "context.txt is shorter than the set: export it again")
             let contexts = lines.map { SwipeContext.words(before: $0.isEmpty ? "" : $0 + " ") }
-            let usable = contexts.count { !contextModel.tokens(for: $0).isEmpty }
+            let usable = contexts.count { contextModel.canUse($0) }
             print("EVAL \(name): context usable by the context model for \(usable) of \(count) swipes")
             context = (contextModel, contexts)
         }
@@ -176,7 +191,7 @@ struct SwipeModelEvaluationTests {
 
     private func futoScores(
         folder: URL, name: String, count: Int, letterClass: [Int?], futo: FUTOSwipeDecoder, searcher: Searcher,
-        added: [Bool], context: (ContextLanguageModel, [[String]])?
+        added: [Bool], context: (any ContextScorer, [[String]])?
     ) throws -> [Score] {
         let points = try Data(contentsOf: folder.appending(path: "points.f32"), options: .alwaysMapped)
         let keyData = try Data(contentsOf: folder.appending(path: "keys.f32"))
@@ -210,7 +225,7 @@ struct SwipeModelEvaluationTests {
     /// Isolated, then (with a context model) in context, from the same emissions.
     private func modeScores(
         set: String, model: String, count: Int, searcher: Searcher, added: [Bool],
-        context: (ContextLanguageModel, [[String]])?, encode: Double?,
+        context: (any ContextScorer, [[String]])?, encode: Double?,
         emissions: @escaping @Sendable (Int) -> [Float]
     ) -> [Score] {
         var start = ProcessInfo.processInfo.systemUptime
@@ -234,11 +249,11 @@ struct SwipeModelEvaluationTests {
         // context, then the context model's term added and the candidates re-sorted (serially:
         // the model isn't thread-safe).
         start = ProcessInfo.processInfo.systemUptime
-        let usesContext = contexts.map { !contextModel.tokens(for: $0).isEmpty }
+        let usesContext = contexts.map { contextModel.canUse($0) }
         var found = searcher.candidates(count: count, usesContext: usesContext, emissions: emissions)
-        let alpha = CTCBeamSearch.Parameters.withContextModel.alpha
+        let alpha = Self.alpha ?? CTCBeamSearch.Parameters.withContextModel.alpha
         for index in found.indices where usesContext[index] && !found[index].isEmpty {
-            guard let logProbs = contextModel.logProbabilities(
+            guard let logProbs = contextModel.scores(
                 of: found[index].map(\.spelling), after: contexts[index]
             ) else { continue }
             for slot in found[index].indices {
@@ -326,7 +341,8 @@ private nonisolated struct Searcher: Sendable {
 
     func candidates(_ logProbs: [Float], context: Bool) -> [CTCBeamSearch.Candidate] {
         // As `FUTOSwipeDecoder.decode`: the context settings keep the keyboard's tweaks.
-        var parameters: CTCBeamSearch.Parameters = context ? .withContextModel : .encoderOnly
+        var parameters: CTCBeamSearch.Parameters =
+            context && SwipeModelEvaluationTests.contextSearchSettings != "encoder" ? .withContextModel : .encoderOnly
         parameters.doubleLetterPenalty = CTCBeamSearch.Parameters.encoderOnly.doubleLetterPenalty
         parameters.capitalizedPenalty = CTCBeamSearch.Parameters.encoderOnly.capitalizedPenalty
         if SwipeModelEvaluationTests.plainSearch {
@@ -376,5 +392,34 @@ private final nonisolated class ResultBox<Value>: @unchecked Sendable {
 
     func set(_ index: Int, _ value: Value) {
         lock.withLock { values[index] = value }
+    }
+}
+
+/// A context model the harness can score with: FUTO's, or our n-gram table.
+protocol ContextScorer {
+    /// Whether the model can use this context (the keyboard falls back to encoder-only otherwise).
+    func canUse(_ context: [String]) -> Bool
+    func scores(of candidates: [String], after context: [String]) -> [Float]?
+}
+
+extension ContextLanguageModel: ContextScorer {
+    func canUse(_ context: [String]) -> Bool {
+        !tokens(for: context).isEmpty
+    }
+
+    func scores(of candidates: [String], after context: [String]) -> [Float]? {
+        logProbabilities(of: candidates, after: context)
+    }
+}
+
+extension NGramModel: ContextScorer {
+    /// Every context, a sentence start included (`<s>`). `CURSIVE_EVAL_NGRAM_START=off`: like
+    /// FUTO's, only with at least one word before.
+    func canUse(_ context: [String]) -> Bool {
+        ProcessInfo.processInfo.environment["CURSIVE_EVAL_NGRAM_START"] != "off" || !context.isEmpty
+    }
+
+    func scores(of candidates: [String], after context: [String]) -> [Float]? {
+        logProbabilities(of: candidates, after: context)
     }
 }

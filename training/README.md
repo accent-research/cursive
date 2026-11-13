@@ -39,6 +39,16 @@ cd .. && TEST_RUNNER_CURSIVE_EVAL_DIR=$PWD/training/data/eval xcodebuild test -s
 
 Sets: swipe-1 test, KASROZ and ClearFlow (English swipes from swipe-5 without distance codes). Each run decodes every set with FUTO's encoder (ExecuTorch, as in the keyboard) and with every `emissions-<model>.f32` in the set's folder, prints `EVAL` lines (top-1/3/10, split by words the app's lexicon has and words added for the test), each twice: `isolated` (no context, the binding encoder comparison) and `context` (the words before the target from FUTO's prompt sentence, `context.txt`, through the keyboard's context search and the bundled context model) and writes `data/eval/results/<time>.json`. Options: `TEST_RUNNER_CURSIVE_EVAL_LIMIT=<n>` (first n swipes per set; 500 takes seconds), `TEST_RUNNER_CURSIVE_EVAL_MODELS=futo,<model>`, `TEST_RUNNER_CURSIVE_EVAL_SEARCH=plain` (FUTO's search as published, without the keyboard's tweaks), `TEST_RUNNER_CURSIVE_EVAL_CONTEXT=off`, `TEST_RUNNER_CURSIVE_EVAL_LEXICON=<file>` (a `word<TAB>count` list searched instead of the app's lexicon, e.g. the top 162K lines of `ThirdParty/Dictionary/en-US.tsv` to compare with the paper). `TEST_RUNNER_CURSIVE_EVAL_SHOW=<word,…>` prints the candidates for a word's first swipes. Each run also writes per-swipe ranks (`ranks-<model>-<mode>.u8`); `uv run python -m cursive_train.errors` breaks the misses down (rank band, distance codes, length, which model missed). Sets exported before 2026-11-12 lack `context.txt`: rebuild the caches (`python -m cursive_train.data swipe1-test swipe5`) and export again. The full run takes ~2 min on the M1, mostly FUTO's encoder. Emissions take ~0.5 GB per model, mostly swipe-1 test; delete old ones from `data/eval/*/`.
 
+## Context model (n-grams) and Core ML
+
+```sh
+uv run python -m cursive_train.ngrams count --shards 16 --workers 4    # ~5 min per 4 shards on the M1; cached in data/ngrams/counts/
+uv run python -m cursive_train.ngrams build --shards 16 --min-bigram 10 --min-trigram 20
+uv run python -m cursive_train.export_coreml runs/<config>/<time>/best.pt [--precision fp16] [--emit <name>]
+```
+
+`ngrams` streams the C4 shards pinned in `c4-shards.txt` (SHA-256 checked), drops documents overlapping the evaluation prompts, and writes `data/ngrams/*.ngram` for `NGramModel`. Score one through the harness with `TEST_RUNNER_CURSIVE_EVAL_NGRAM=<file>`, `TEST_RUNNER_CURSIVE_EVAL_ALPHA=0.4`, `TEST_RUNNER_CURSIVE_EVAL_CONTEXT_SEARCH=encoder`; tune on `TEST_RUNNER_CURSIVE_EVAL_SETS=swipe1-dev` (exported with the other sets; skipped by default). `export_coreml` writes `data/models/<name>-<precision>.mlpackage`, compares it with PyTorch, and with `--emit` writes Core ML's emissions so the harness can score the converted model.
+
 ## Other machines
 
 Copy `remote.example.env` to `remote.env` (gitignored) and set the SSH alias, remote directory and backend. Host names, users and keys live in `~/.ssh/config` only, never in the repo.

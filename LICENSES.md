@@ -62,6 +62,8 @@ Not committed; the script fetches pinned sources and builds `ThirdParty/Dictiona
 | Python 3.12 | PSF License | `training/` only, installed by uv |
 | PyTorch 2.14.1 (and its dependencies: filelock, fsspec, Jinja2, MarkupSafe, mpmath, networkx, sympy, typing-extensions, setuptools) | BSD 3-clause form (PyTorch); others MIT / BSD / PSF / Apache-2.0 | `training/` only; ROCm build plus `triton-rocm` (MIT) on Linux |
 | NumPy | BSD 3-clause | `training/` only |
+| coremltools 9 (and its dependencies: protobuf, PyYAML, pyaml, tqdm, attrs, cattrs, sympy, packaging) | BSD 3-clause (Apple); others BSD / MIT / Apache-2.0 / MPL-2.0 (tqdm) | `training/` only: Core ML export (`cursive_train.export_coreml`); nothing of it ships in the app |
+| C4 (`allenai/c4` `en`, 64 shards pinned in `training/c4-shards.txt`) | ODC-By 1.0 (Allen Institute for AI); text from Common Crawl, under its terms of use | `training/` only so far: word-pair and triple counts for the n-gram context model (R&D, not bundled; attribution needed if a table ships) |
 | pytest (with iniconfig, packaging, pluggy, Pygments) | MIT; packaging Apache-2.0 or BSD; Pygments BSD 2-clause | `training/` tests |
 
 ## Planned (not added yet)
