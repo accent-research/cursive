@@ -40,8 +40,30 @@ struct AboutView: View {
                 Text(
                     "Cursive keeps what you type on your iPhone. It works with Full Access turned off, "
                         + "so iOS itself blocks the keyboard from the network, and the app has no "
-                        + "networking code, analytics, ads or tracking. What it learns stays on this "
-                        + "iPhone and can be deleted at any time."
+                        + "networking code, analytics, ads or tracking. Nothing is ever sent anywhere."
+                )
+                PrivacyRow(
+                    title: "What it keeps",
+                    detail: "Only words you finish typing or swiping, and how often you use them, so it can "
+                        + "suggest them and swipe new ones. Also words you add, words you turn down or ask to "
+                        + "see less, and your settings."
+                )
+                PrivacyRow(
+                    title: "When",
+                    detail: "Only while Learn my words is on. Never in private mode, and never in password, "
+                        + "email, web address, number or other sensitive fields."
+                )
+                PrivacyRow(
+                    title: "What it never keeps",
+                    detail: "The shape of your swipes, the sentences you write, or the text around a word. "
+                        + "The words before the cursor are read at that moment to rank suggestions, then "
+                        + "dropped."
+                )
+                PrivacyRow(
+                    title: "Where it stays",
+                    detail: "On this iPhone, inside the keyboard. Learned words stay out of iPhone backups "
+                        + "unless you turn backups on. See and delete them in the keyboard's settings, or "
+                        + "delete everything with Delete learned data."
                 )
             }
 
@@ -168,5 +190,19 @@ enum BuildInfo {
 #Preview {
     NavigationStack {
         AboutView()
+    }
+}
+
+/// One point of the privacy summary: a short heading over a sentence or two.
+private struct PrivacyRow: View {
+    let title: String
+    let detail: String
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            Text(title).font(.subheadline.weight(.semibold))
+            Text(detail).font(.subheadline).foregroundStyle(.secondary)
+        }
+        .padding(.vertical, 2)
     }
 }
