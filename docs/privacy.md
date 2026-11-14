@@ -87,7 +87,7 @@ These notes keep the store listing consistent with the above.
 
 - **App Privacy ("nutrition label"):** **Data Not Collected.** Apple counts data as collected only when it's sent off the device; Cursive sends nothing. Revisit this if anything ever changes, but the plan is that it never will.
 - **Privacy policy URL** (required for every app): publish this page, or a copy of it, at a stable URL.
-- **Privacy manifests** (`PrivacyInfo.xcprivacy`, required): one each for the app, the keyboard and `CursiveKeyboardKit` (added 2026-11-10). All declare no tracking and no collected data, plus the "required reason" APIs that bundle's code calls: `UserDefaults` (CA92.1 own settings, 1C8F.1 App Group) everywhere; system uptime (35F9.1, timing between events) in the keyboard and the framework; file metadata (C617.1, sizes of files in the container) in the framework. The ExecuTorch libraries linked into the framework add none (checked with `nm -u`). Re-check before each submission.
-- **Listing text (draft; the learning sentence describes planned features, so trim it if they haven't shipped):**
+- **Privacy manifests** (`PrivacyInfo.xcprivacy`, required): one each for the app, the keyboard and `CursiveKeyboardKit` (added 2026-11-10). All declare no tracking and no collected data, plus the "required reason" APIs that bundle's code calls: `UserDefaults` (CA92.1 own settings, 1C8F.1 App Group) everywhere; system uptime (35F9.1, timing between events) in the keyboard and the framework; file metadata (C617.1, sizes of files in the container) in the framework. Re-check before each submission.
+- **Listing text (draft):**
 
   > Cursive is a swipe keyboard that keeps what you type on your iPhone. It works with Full Access turned off, so iOS itself blocks it from the network, and the app has no analytics, ads or tracking. Learning is optional, visible, and can be wiped with one tap. Swipe recognition is built on FUTO's swipe typing research and data.
