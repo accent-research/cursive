@@ -115,9 +115,6 @@ public nonisolated enum Autocorrection {
         return nil
     }
 
-    /// A word this short (and very common) next to a missed space gets split off.
-    static let missedSpaceShortWord = 3
-
     /// The letters on the row above the space bar, which a thumb aiming for it hits.
     static var spaceBarNeighbours: Set<Character> {
         TypingLayout.current.spaceBarNeighbours
@@ -129,12 +126,10 @@ public nonisolated enum Autocorrection {
     /// `score` is the less common side's frequency (0–255; a user's own word counts as 255),
     /// so a split is only made into common words.
     ///
-    /// Two words typed joined up ("nevermind", "youtube") are left as typed, like hyphenated
-    /// compounds, rather than read as a slip that drops a letter ("never ind", "next loud"):
-    /// every split is weighed, with and without a slip, and a slip is made only if it wins.
-    /// A missed space after a short, very common word ("ofwhat", "inthe", "itis") is split
-    /// though (user, 2026-11-14): those aren't compounds anyone means. Not before one:
-    /// "glowup" and "signup" are.
+    /// Two words typed joined up are split too ("ofwhat" → "of what"; user, 2026-11-14):
+    /// real compounds ("nevermind") are in the dictionary and never get here, so an unknown
+    /// join is a missed space. Every split is weighed, with and without a slip, so a join
+    /// isn't read as a slip that drops a letter ("never ind", "next loud").
     /// With `pairLogProbability` (log P(second word | first word), from the context model)
     /// they're weighed by how likely the two words are together ("it is" over "it bis");
     /// without it by their frequencies. Nil if `typed` is a known word, not correctable
@@ -171,8 +166,6 @@ public nonisolated enum Autocorrection {
             var right: String
             var frequency: Float
             var isSlip: Bool
-            /// Joined up, but one side is a short, very common word: a missed space.
-            var isMissedSpace = false
         }
         var splits: [Split] = []
         for index in 1 ..< letters.count {
@@ -181,12 +174,7 @@ public nonisolated enum Autocorrection {
             if index <= letters.count - 2, let lf = frequency(left),
                let rf = frequency(String(letters[index...]))
             {
-                let right = String(letters[index...])
-                // The short word first: "glowup", "signup" stay compounds.
-                let short = left.count <= Self.missedSpaceShortWord && lf >= shortMinimumScore
-                splits.append(Split(
-                    left: left, right: right, frequency: min(lf, rf), isSlip: false, isMissedSpace: short
-                ))
+                splits.append(Split(left: left, right: String(letters[index...]), frequency: min(lf, rf), isSlip: false))
             }
             // A slip: the letter at `index` stood for the space.
             if index < letters.count - 1, spaceBarNeighbours.contains(letters[index]),
@@ -200,8 +188,7 @@ public nonisolated enum Autocorrection {
         func weight(_ split: Split) -> Float {
             pairLogProbability?(split.left, split.right) ?? split.frequency
         }
-        guard let best = splits.max(by: { weight($0) < weight($1) }), best.isSlip || best.isMissedSpace
-        else { return nil }
+        guard let best = splits.max(by: { weight($0) < weight($1) }) else { return nil }
         let words = [best.left, best.right].map { $0 == "i" ? "I" : $0 }
         return (TypingSuggestions.cased(words.joined(separator: " "), like: typed), best.frequency)
     }

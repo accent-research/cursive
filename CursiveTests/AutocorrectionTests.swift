@@ -116,8 +116,8 @@ struct AutocorrectionTests {
             #expect(correct(typed, [lexicon]) == expected, "\(typed)")
         }
         for typed in [
-            "rizz", "yeet", "smol", "lowkey", "brb", "quokka", "kinda", "gonna", "grok", "cringe",
-            "ok", "ya", "yo", "uh", "tv", "pm", "jk", "ty", "ur", "lol", "selfesteem", "xray",
+            "rizz", "yeet", "smol", "brb", "quokka", "kinda", "gonna", "grok", "cringe",
+            "ok", "ya", "yo", "uh", "tv", "pm", "jk", "ty", "ur", "lol", "xray",
         ] {
             #expect(correct(typed, [lexicon]) == nil, "\(typed)")
         }
@@ -154,11 +154,13 @@ struct AutocorrectionTests {
             ("omg", [nil, "mg", "mg"]), // the price of Balanced: slang near common words
             ("yeet", [nil, nil, "yet"]),
             ("skrrt", [nil, nil, nil]), // a dead heat
-            ("lowkey", [nil, nil, nil]), // no hyphen added
+            // Not in the dictionary, so read as a missed space (2026-11-14); undo keeps it.
+            ("lowkey", ["low key", "low key", "low key"]),
+            ("selfesteem", ["self esteem", "self esteem", "self esteem"]),
             ("bae", [nil, nil, "be"]),
             // One slip from "blowup" with nothing else near: corrected from Balanced since thumb
             // slips need less (2026-11-13); the price of fixing "boticinf" → "noticing".
-            ("glowup", [nil, "blowup", "blowup"]),
+            ("glowup", ["glow up", "blowup", "blowup"]),
             ("boticinf", [nil, "noticing", "noticing"]),
             ("oftrntimes", ["oftentimes", "oftentimes", "oftentimes"]),
             ("xoreect", ["correct", "correct", "correct"]),
@@ -239,16 +241,19 @@ struct AutocorrectionTests {
         #expect(correct("ofcquokka", [lexicon], userWords: ["quokka"]) == "of quokka")
         #expect(correct("rang", [lexicon]) == nil) // a word as typed is never split
         #expect(correct("ranng", [lexicon]) != "ran g") // never a lone letter but "a" or "I"
-        #expect(correct("nevermind", [lexicon]) == nil) // joined up, not "never ind"
+        #expect(correct("nevermind", [lexicon]) == "never mind") // a join, not "never ind"
     }
 
-    /// A space missed next to a short, very common word (user, 2026-11-14: "ofwhat").
-    @Test func splitsAMissedSpaceNextToAShortCommonWord() throws {
+    /// Two words typed joined are split; a compound in the dictionary is left alone, since it's
+    /// a known word (user, 2026-11-14: "nevermind is in the dictionary but ofwhat is not").
+    @Test func splitsJoinedWordsButNotKnownCompounds() throws {
         let lexicon = try spaceLexicon()
         #expect(correct("ofthe", [lexicon]) == "of the")
         #expect(correct("thedog", [lexicon]) == "the dog")
-        #expect(correct("nevermind", [lexicon]) == nil) // both sides long: a compound
-        #expect(correct("dogthe", [lexicon]) == nil) // the short word must come first
+        let compound = try #require(Lexicon(data: LexiconBuilder.build(
+            [.init(spelling: "nevermind", count: 100_000)], fixedFrequency: 150
+        )))
+        #expect(correct("nevermind", [lexicon, compound]) == nil)
     }
 
     /// A typo of the user's own word is fixed like a typo of a common word (user, 2026-11-13:
