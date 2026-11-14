@@ -109,9 +109,13 @@ extension KeyboardViewController {
            let model = decoderEngine?.contextModel
         {
             let demoted = suggestedLessWords
-            new = Array(model.predictions(
-                after: SwipeContext.words(before: text), limit: SwipeSuggestions.slotCount + demoted.count
-            ).filter { !demoted.contains($0) }.prefix(SwipeSuggestions.slotCount))
+            let context = SwipeContext.words(before: text)
+            // The user's own pairs first (Learn word pairs), then the model's.
+            let own = decoderEngine?.phraseTable.predictions(after: context, limit: SwipeSuggestions.slotCount) ?? []
+            var seen = Set<String>()
+            new = Array((own + model.predictions(after: context, limit: SwipeSuggestions.slotCount + demoted.count))
+                .filter { !demoted.contains($0) && seen.insert($0.lowercased()).inserted }
+                .prefix(SwipeSuggestions.slotCount))
         }
         predictions = new
         typingSuggestions = []
@@ -247,6 +251,8 @@ extension KeyboardViewController {
             actions.append(.init(title: "Forget “\(learned)”", style: .destructive) { [weak self] in
                 guard let self else { return }
                 learnedWords.forget(learned)
+                learnedPhrases.forget(learned)
+                updatePersonalization()
                 decoderEngine?.refreshLearnedWords()
                 restoreBar()
             })

@@ -45,8 +45,9 @@ struct AboutView: View {
                 PrivacyRow(
                     title: "What it keeps",
                     detail: "Only words you finish typing or swiping, and how often you use them, so it can "
-                        + "suggest them and swipe new ones. Also words you add, words you turn down or ask to "
-                        + "see less, and your settings."
+                        + "suggest them and swipe new ones; with Learn word pairs on, also which word you use "
+                        + "after which. Also words you add, words you turn down or ask to see less, and your "
+                        + "settings."
                 )
                 PrivacyRow(
                     title: "When",
@@ -55,7 +56,8 @@ struct AboutView: View {
                 )
                 PrivacyRow(
                     title: "What it never keeps",
-                    detail: "The shape of your swipes, the sentences you write, or the text around a word. "
+                    detail: "The shape of your swipes, your sentences (at most a pair of words, if you turn "
+                        + "that on), or the text around a word. "
                         + "The words before the cursor are read at that moment to rank suggestions, then "
                         + "dropped."
                 )

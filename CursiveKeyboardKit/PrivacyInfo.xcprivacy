@@ -32,7 +32,7 @@
 				<string>35F9.1</string>
 			</array>
 		</dict>
-		<!-- fstat / file attributes: size of files inside the container (dictionary, swipe log), and the modification date of the settings file in the App Group -->
+		<!-- fstat / file attributes: size of files inside the container (dictionary, learned words), and the modification date of the settings file in the App Group -->
 		<dict>
 			<key>NSPrivacyAccessedAPIType</key>
 			<string>NSPrivacyAccessedAPICategoryFileTimestamp</string>

@@ -2,8 +2,7 @@ import UIKit
 
 /// The keyboard's own settings panel, opened from the top bar: things only the keyboard can
 /// do, because their data lives in the keyboard's container (see `docs/privacy.md`).
-/// The main page has private mode, a row opening the learned-words page, and swipe tuning
-/// (status and delete; it's switched on in the app);
+/// The main page has private mode and a row opening the learned-words page;
 /// the learned-words page has a row per list (swipeable, not swipeable yet, suggested less),
 /// each opening its own page (user, 2026-11-13: the lists grow long), and deletes them all.
 public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableViewDelegate {

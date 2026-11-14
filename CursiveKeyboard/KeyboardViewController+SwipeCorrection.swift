@@ -4,8 +4,7 @@ import UIKit
 /// Fixing a swiped word by typing (user, 2026-11-11): when the swipe got a word wrong and the
 /// user types the right one in its place, that word gets what picking an alternative would
 /// have given it: it's learned as a picked word (weight 2), the swiped word's use is taken
-/// back and it's turned down, and the kept swipe (with "Adapt to my swiping" on, while it's
-/// still held) is relabelled with it.
+/// back and it's turned down.
 ///
 /// Two ways in, handled the same:
 /// - going back into a swiped word (its alternatives come back in the bar) and editing it;

@@ -14,7 +14,7 @@ public nonisolated struct SwipePoint: Equatable, Codable, Sendable {
         self.time = time
     }
 
-    /// Short keys keep the swipe log compact.
+    /// Short keys keep encoded paths (test fixtures) compact.
     private enum CodingKeys: String, CodingKey {
         case x, y
         case time = "t"

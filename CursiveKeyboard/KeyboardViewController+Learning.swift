@@ -28,11 +28,13 @@ extension KeyboardViewController {
            request.timeIntervalSince1970 > handled
         {
             learnedWords.wipe()
+            learnedPhrases.wipe()
             // The decoder's learned-word lexicon is built from the store: rebuild it too.
             decoderEngine?.refreshLearnedWords()
             UserDefaults.standard.set(request.timeIntervalSince1970, forKey: Self.handledWipeKey)
         }
         learnedWords.includedInBackups = settings.learnedDataInBackups
+        learnedPhrases.includedInBackups = settings.learnedDataInBackups
         learnedWords.requiredTrialUses = Int(settings.typoUsesPerDay)
         updatePersonalization()
     }
@@ -78,6 +80,10 @@ extension KeyboardViewController {
             if decoderEngine.demotionPenalties != penalties {
                 decoderEngine.demotionPenalties = penalties
             }
+            let phrases = isPhraseLearningActive ? learnedPhrases.table : .empty
+            if decoderEngine.phraseTable != phrases {
+                decoderEngine.phraseTable = phrases
+            }
         }
         updateSettingsButton()
     }
@@ -91,14 +97,37 @@ extension KeyboardViewController {
         guard isLearningActive, let finished = FinishedWord(textBeforeCursor: text) else { return }
         if let pending = pendingWord, FinishedWord.lastWords(in: text, count: 2) == [pending.word, finished.word] {
             learn(pending.word, capitalizedByShift: pending.capitalizedByShift, weight: 1)
+            learnPair(endingWith: pending)
         }
         pendingWord = (finished.word, finished.atSentenceStart)
+        // The word before it in the same sentence, for Learn word pairs.
+        let sentence = SwipeContext.words(before: text)
+        pendingPrevious = sentence.last == finished.word && sentence.count >= 2
+            ? (finished.word, sentence[sentence.count - 2]) : nil
+    }
+
+    /// Learn word pairs: on in the app, with learning active (not in private mode or
+    /// sensitive fields).
+    var isPhraseLearningActive: Bool {
+        isLearningActive && keyboardView.settings.learnPhrases
+    }
+
+    /// Counts the pending word after the word before it, once the word itself is learned.
+    private func learnPair(endingWith pending: (word: String, capitalizedByShift: Bool)) {
+        guard isPhraseLearningActive, let pair = pendingPrevious, pair.word == pending.word else { return }
+        let spelling = learnedWords.spellingToLearn(pending.word, capitalizedByShift: pending.capitalizedByShift, lexicon: lexicon)
+        let before = learnedPhrases.count(of: spelling, after: pair.previous)
+        learnedPhrases.record(spelling, after: pair.previous)
+        if before < LearnedPhrases.minimumUses, before + 1 >= LearnedPhrases.minimumUses {
+            updatePersonalization()
+        }
     }
 
     /// Learns the pending word if it's still the last word in `text` (the keyboard is closing).
     func commitPendingWord(ifLastWordIn text: String) {
         if let pending = pendingWord, isLearningActive, FinishedWord.lastWords(in: text, count: 1) == [pending.word] {
             learn(pending.word, capitalizedByShift: pending.capitalizedByShift, weight: 1)
+            learnPair(endingWith: pending)
         }
         pendingWord = nil
     }
@@ -110,6 +139,7 @@ extension KeyboardViewController {
         else { return }
         if isLearningActive {
             learn(pending.word, capitalizedByShift: pending.capitalizedByShift, weight: 1)
+            learnPair(endingWith: pending)
         }
         pendingWord = nil
     }
@@ -233,10 +263,14 @@ extension KeyboardViewController {
             setPrivateMode(isOn)
         case let .forget(word):
             learnedWords.forget(word)
+            learnedPhrases.forget(word)
+            updatePersonalization()
             decoderEngine?.refreshLearnedWords()
         case .deleteAllLearned:
             pendingWord = nil
             learnedWords.wipe()
+            learnedPhrases.wipe()
+            updatePersonalization()
             decoderEngine?.refreshLearnedWords()
         case let .restore(word):
             learnedWords.restore(word)

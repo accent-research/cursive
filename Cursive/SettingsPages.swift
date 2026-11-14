@@ -282,7 +282,7 @@ struct KeysSettingsView: View {
     }
 }
 
-/// The swipe trail and how the swipe model runs.
+/// The swipe trail and the live preview.
 struct SwipingSettingsView: View {
     @Binding var settings: KeyboardSettings
 
@@ -326,7 +326,7 @@ struct SwipingSettingsView: View {
     }
 }
 
-/// Learned words, swipe adaptation, backups, the personal dictionary and deleting it all.
+/// Learned words, backups, the personal dictionary and deleting what was learned.
 struct LearningSettingsView: View {
     @Binding var settings: KeyboardSettings
     @Binding var dictionary: PersonalDictionary
@@ -347,6 +347,19 @@ struct LearningSettingsView: View {
             }
 
             Group {
+                Section {
+                    Toggle("Learn word pairs", isOn: $settings.learnPhrases)
+                        .accessibilityIdentifier("learnWordPairsToggle")
+                } footer: {
+                    Text(
+                        "Also learns which word you use after which (\"see you\", \"on my way\"), to "
+                            + "predict your next word and rank swipes and corrections your way. A pair counts "
+                            + "once you've used it \(LearnedPhrases.minimumUses) times. Pairs say more about "
+                            + "what you write than single words, so this is off unless you turn it on. Kept "
+                            + "with your learned words, deleted with them."
+                    )
+                }
+
                 Section {
                     SettingSlider(
                         title: "Uses in a day to learn a likely typo", value: $settings.typoUsesPerDay,
@@ -407,7 +420,7 @@ struct LearningSettingsView: View {
                 Text(
                     deleteRequested
                         ? "Deletion requested: the keyboard deletes its learned data the next time it opens."
-                        : "Removes learned words and kept swipes. Your personal dictionary stays."
+                        : "Removes learned words and the words you asked to see less of. Your personal dictionary stays."
                 )
             }
         }

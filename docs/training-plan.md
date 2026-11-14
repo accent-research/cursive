@@ -12,7 +12,7 @@ Status (2026-11-13, evening): **Cursive ships its own models**, and swipes on se
 | Accuracy, KASROZ (the main alternative layout) | top-1 ≥ FUTO's on the KASROZ swipes in `swipe-5`, with KASROZ kept out of training for this comparison | Paper: 97.68 % (2,804 swipes; that they're in `swipe-5` is likely but unconfirmed, see phase 0) |
 | Accuracy, unseen layout | top-1 ≥ FUTO's on the ClearFlow swipes in `swipe-5`, with ClearFlow kept out of training for this comparison | Paper: 96.84 % (11,028 swipes) |
 | Accuracy in context (user, 2026-11-12: the shipped model is context-aware) | top-1 and top-3 ≥ FUTO's on all three sets scored in context: our encoder with our context model against FUTO's encoder with `chosen_planarian`, both through the keyboard's context search (`context` mode of the harness) | FUTO in context, full sets: swipe-1 92.64 %, KASROZ 96.56 %, ClearFlow 96.35 % top-1 (+3.8, +1.8, +2.6 points over isolated) |
-| Accuracy, real use | Not worse than FUTO on the user's own kept swipes (`SwipeSampleStore`), judged by unseen words | Re-measure at the time |
+| Accuracy, real use | Not worse than FUTO on the user's own kept swipes, judged by unseen words (*kept swipes went with "Adapt to my swiping", 2026-11-14; real use is now judged by the user on the phone*) | Re-measure at the time |
 | Per-swipe time on the iPhone 14 Pro Max | Encoder + search, p50 and p95, shorter than FUTO's | ~9 ms total (encoder 4.5, search 4.9), Release, 2026-11-10 |
 | Keyboard memory | Footprint after swiping lower than FUTO's | 33.3 MB, of which ~18 MB is ExecuTorch/XNNPACK |
 | Compile and load | **No swipe ever waits for model compilation**, cold or warm (see "Core ML and compile time") | ExecuTorch: load 2 ms, first swipe a little slower than later ones |
@@ -165,7 +165,6 @@ The word search keeps 16 candidates; the right word is first 95.4 % of the time 
 ## Also to remember
 
 - Oldest supported iPhone (A13 under the current iOS): its memory limit and Neural Engine speed may differ; measure there before shipping widely.
-- Touch calibration and ranking weights in "Adapt to my swiping" were fitted to FUTO's output; recheck after the switch and drop saved results tied to FUTO (bump `formatVersion`).
 - Python dev tools (PyTorch, coremltools, numpy, `uv`; BSD/MIT/Apache) go in `LICENSES.md` → build tools when they land.
 - Disk: the dataset, augmented caches and checkpoints need several GB per machine; checkpoints and runs stay out of git.
 - Determinism: fixed seeds and pinned versions so a published model can be rebuilt.

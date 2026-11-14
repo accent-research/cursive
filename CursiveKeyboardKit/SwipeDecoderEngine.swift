@@ -67,6 +67,9 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     /// deliberate choice) and a graded penalty for rejected ones
     /// (`LearnedWords.rejectionPenalties`, only while learning is in use). Kept swipeable.
     public var demotionPenalties: [String: Double] = [:]
+    /// The user's word pairs in use (empty unless Learn word pairs is on and learning is
+    /// active), mixed into the context model's scores.
+    public var phraseTable = PhraseTable.empty
     /// About a factor of 20 in likelihood: a demoted word still wins when the swipe clearly
     /// spells it, but loses close calls.
     public static let demotedPenalty = 3.0
@@ -148,7 +151,10 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         timing.search = (contextStart - searchStart) * 1000
 
         if useContext, let contextModel, !candidates.isEmpty {
-            let scores = contextModel.logProbabilities(of: candidates.map(\.spelling), after: context)
+            let spellings = candidates.map(\.spelling)
+            let scores = phraseTable.blend(
+                contextModel.logProbabilities(of: spellings, after: context), of: spellings, after: context
+            )
             for index in candidates.indices {
                 candidates[index].score += search.parameters.alpha * ContextScore.swipeScore(Double(scores[index]))
             }

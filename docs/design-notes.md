@@ -27,7 +27,7 @@ Personal-use iOS swipe-to-text keyboard for an iPhone 14 Pro Max. Zero telemetry
 - `KeyboardView+Swipe.swift` tells taps from swipes, records the path (normalised 0–1 over the key area, plus seconds since touch-down, coalesced touches for full sampling rate), and draws the trail (`SwipeTrailView`).
 - Decoder seam: `SwipeDecoder` protocol (`SwipePath` + letter-key frames + the sentence's previous words → ranked candidates) in `SwipePath.swift`; `KeySequenceDecoder` is the fallback stub.
 - **The decoder (since 2026-11-13):** `SwipeDecoderEngine` = our Core ML encoder (`CoreMLSwipeEncoder`) → `CTCBeamSearch` over the memory-mapped `Lexicon`, with the n-gram context model (`NGramModel`) scored inside the search. From 2026-11-10 to 11-13 it was `FUTOSwipeDecoder`: FUTO's encoder through ExecuTorch, reranked with FUTO's context LM (`ContextLanguageModel`); "Decoder implementation" below describes that version.
-- Opt-in "Adapt to my swiping" (`SwipeSampleStore`, replaced the swipe log 2026-11-11): confirmed swipes as a personal training and test set; see `requirements.md` → Adapt to my swiping.
+- *(Removed 2026-11-14)* Opt-in "Adapt to my swiping" (`SwipeSampleStore`, which replaced the swipe log 2026-11-11) kept confirmed swipes as a personal training and test set; gone with the feature (`requirements.md` → Adapt to my swiping). No swipe shapes are stored now.
 
 ### Option A: FUTO Swipe models via ExecuTorch, our own beam search
 **Where things come from**

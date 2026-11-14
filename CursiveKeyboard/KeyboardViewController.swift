@@ -62,6 +62,11 @@ final class KeyboardViewController: UIInputViewController {
     /// controller sees what the last one learned before it saved.
     let learnedWords = KeyboardViewController.sharedLearnedWords
     static var sharedLearnedWords = LearnedWords()
+    var learnedPhrases: LearnedPhrases {
+        Self.sharedLearnedPhrases
+    }
+
+    static var sharedLearnedPhrases = LearnedPhrases()
     /// Private mode switched on in the panel, until turned off (keyboard-only, not persisted).
     /// Sensitive fields turn it on automatically too: see `isPrivateModeOn`.
     var isPrivateMode = false
@@ -69,6 +74,8 @@ final class KeyboardViewController: UIInputViewController {
     /// The last finished word, learned only once the next word is finished with it still in
     /// place (so a typo the user goes back and fixes isn't learned).
     var pendingWord: (word: String, capitalizedByShift: Bool)?
+    /// The word before `pendingWord` in its sentence, for Learn word pairs.
+    var pendingPrevious: (word: String, previous: String)?
     /// The last automatic correction (see `KeyboardViewController+Autocorrect.swift`).
     var lastCorrection: LastCorrection?
     /// The text before the cursor right after the keyboard added a trailing space itself
@@ -264,6 +271,7 @@ final class KeyboardViewController: UIInputViewController {
         typingBeforeNextWord = false
         commitPendingWord(ifLastWordIn: textDocumentProxy.documentContextBeforeInput ?? "")
         learnedWords.save()
+        learnedPhrases.save()
         recentSwipes = []
         keptOriginals = []
         keptLowercaseAt = nil
@@ -480,8 +488,7 @@ final class KeyboardViewController: UIInputViewController {
         dismissKeyboard()
     }
 
-    /// The button's icon also shows private mode (eye crossed out) and that swipes are
-    /// being kept for learning (amber).
+    /// The button's icon also shows private mode (eye crossed out).
     func updateSettingsButton() {
         let config = UIImage.SymbolConfiguration(pointSize: 16, weight: .regular)
         let name = isPrivateModeOn ? "eye.slash" : "slider.horizontal.3"

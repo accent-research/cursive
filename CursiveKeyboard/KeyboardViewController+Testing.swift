@@ -52,6 +52,9 @@ extension KeyboardViewController {
         /// a freshly launched keyboard with its own stores.
         static func resetSharedState(learnedWords: LearnedWords) {
             sharedLearnedWords = learnedWords
+            sharedLearnedPhrases = LearnedPhrases(
+                directory: FileManager.default.temporaryDirectory.appending(path: "phrases-\(UUID().uuidString)")
+            )
             sharedDecoder = nil
             sharedPersonalDictionaryStamp = nil
             sharedDictionaryChanges = DictionaryChanges()
