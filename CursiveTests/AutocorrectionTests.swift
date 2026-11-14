@@ -156,11 +156,13 @@ struct AutocorrectionTests {
             ("skrrt", [nil, nil, nil]), // a dead heat
             // Not in the dictionary, so read as a missed space (2026-11-14); undo keeps it.
             ("lowkey", ["low key", "low key", "low key"]),
+            // One letter off "seamless" as well as a join: the misspelling wins (2026-11-14).
+            ("seemless", [nil, nil, nil]), // without context: ambiguous, left as typed
             ("selfesteem", ["self esteem", "self esteem", "self esteem"]),
             ("bae", [nil, nil, "be"]),
             // One slip from "blowup" with nothing else near: corrected from Balanced since thumb
             // slips need less (2026-11-13); the price of fixing "boticinf" → "noticing".
-            ("glowup", ["glow up", "blowup", "blowup"]),
+            ("glowup", [nil, "blowup", "blowup"]),
             ("boticinf", [nil, "noticing", "noticing"]),
             ("oftrntimes", ["oftentimes", "oftentimes", "oftentimes"]),
             ("xoreect", ["correct", "correct", "correct"]),
@@ -281,6 +283,47 @@ struct AutocorrectionTests {
             #expect(correct(typed, [dictionary, added], strength: strength) == "spacebar", "\(typed)")
             let suggested = TypingSuggestions.suggestions(for: typed, lexicons: [dictionary, added], limit: 4)
             #expect(suggested.contains("spacebar"), "\(typed): \(suggested)")
+        }
+    }
+
+    /// A word that is both a join and close to one word: the sentence decides (2026-11-14).
+    @Test func theContextDecidesBetweenTwoWordsAndOne() throws {
+        let url = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "CursiveKeyboard/Lexicon/en-US.lexicon")
+        guard let lexicon = Lexicon(contentsOf: url) else { return }
+        // Stand-in context model: log P(word | sentence) and log P(second | first).
+        let single: [String: Float] = ["seamless": -8, "seem": -7, "forth": -11, "for": -4]
+        let pairs: [String: Float] = ["seem less": -9, "for the": -1.5]
+        func correct(_ typed: String) -> String? {
+            Autocorrection.correction(
+                for: typed, lexicons: [lexicon], strength: .balanced, atSentenceStart: false,
+                contextLogProbabilities: { words in words.map { single[$0] ?? -14 } },
+                pairLogProbability: { pairs["\($0) \($1)"] ?? -14 }
+            )
+        }
+        #expect(correct("seemless") == "seamless")
+        #expect(correct("forthe") == "for the")
+    }
+
+    /// The same with the real context model (skipped if the table isn't built): the sentence
+    /// picks two words or one (2026-11-14).
+    @Test func theRealContextModelDecidesJoins() throws {
+        let base = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "CursiveKeyboard/Lexicon")
+        guard let lexicon = Lexicon(contentsOf: base.appending(path: "en-US.lexicon")),
+              let model = NGramModel(contentsOf: base.appending(path: "en-US.ngram"), lexicon: lexicon)
+        else { return }
+        for (typed, context, expected) in [
+            ("seemless", ["it", "felt"], "seamless"), ("forthe", ["thanks"], "for the"),
+            ("alot", ["thanks"], "a lot"), ("upto", ["what", "are", "you"], "up to"),
+            ("infact", [], "in fact"), ("ofwhat", ["think"], "of what"),
+        ] as [(String, [String], String)] {
+            let out = Autocorrection.correction(
+                for: typed, lexicons: [lexicon], strength: .balanced, atSentenceStart: context.isEmpty,
+                contextLogProbabilities: { model.contextualLogProbabilities(of: $0, after: context) },
+                pairLogProbability: { model.contextualLogProbabilities(of: [$1], after: context + [$0])?.first }
+            )
+            #expect(out?.lowercased() == expected, "\(typed) after \(context)")
         }
     }
 }

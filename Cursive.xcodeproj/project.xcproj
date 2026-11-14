@@ -26,15 +26,11 @@
           "exclusions": [
             "Info.plist",
           ],
-        },
-        {
+        }, {
           "target": "CursiveTests",
           "exclusions": [
             "Info.plist",
-            "CursiveKeyboard.entitlements",
             "PrivacyInfo.xcprivacy",
-            "Lexicon",
-            "SwipeModels",
           ],
         },
       ],

@@ -98,22 +98,43 @@ public nonisolated enum Autocorrection {
         contextLogProbabilities: (([String]) -> [Float]?)? = nil,
         pairLogProbability: ((String, String) -> Float?)? = nil
     ) -> String? {
-        let assessment = assess(
+        let raw = assess(
             typed, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
             atSentenceStart: atSentenceStart, contextLogProbabilities: contextLogProbabilities
-        ).flatMap { strength.accepts($0) ? $0 : nil }
-        if let assessment {
-            return TypingSuggestions.cased(assessment.spelling, like: typed)
+        )
+        let accepted = raw.flatMap { strength.accepts($0) ? $0 : nil }
+        // A letter tapped for the space bar, or two words typed joined.
+        let slip = spaceSlip(typed, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
+                             atSentenceStart: atSentenceStart, pairLogProbability: pairLogProbability)
+            .flatMap { $0.score >= strength.minimumScore ? $0 : nil }
+        guard let slip else {
+            return accepted.map { TypingSuggestions.cased($0.spelling, like: typed) }
         }
-        // Only when no one-word fix is sure enough: a letter tapped for the space bar.
-        if let slip = spaceSlip(typed, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
-                                atSentenceStart: atSentenceStart, pairLogProbability: pairLogProbability),
-            slip.score >= strength.minimumScore
+        guard let near = raw else { return slip.text }
+        // Both two words and one ("seemless": "seem less" or "seamless"; "forthe": "for the"
+        // or "forth"; user, 2026-11-14). The sentence decides: the two words against the one
+        // by the context model, a clear winner taken. Without the model, or no clear winner:
+        // the one word if it was sure enough on its own, otherwise nothing.
+        let words = slip.text.lowercased().split(separator: " ").map(String.init)
+        if words.count == 2, let pairLogProbability, let contextLogProbabilities,
+           let pair = pairLogProbability(words[0], words[1]),
+           let singles = contextLogProbabilities([words[0], near.spelling]), singles.count == 2
         {
-            return slip.text
+            let split = singles[0] + pair
+            let single = singles[1]
+            if split > single + Self.splitDecisionMargin {
+                return slip.text
+            }
+            if single > split + Self.splitDecisionMargin {
+                return TypingSuggestions.cased(near.spelling, like: typed)
+            }
+            return nil
         }
-        return nil
+        return accepted.map { TypingSuggestions.cased($0.spelling, like: typed) }
     }
+
+    /// Nats by which two words must beat one word (or the reverse) for a split to be decided.
+    static let splitDecisionMargin: Float = 1
 
     /// The letters on the row above the space bar, which a thumb aiming for it hits.
     static var spaceBarNeighbours: Set<Character> {
@@ -141,7 +162,7 @@ public nonisolated enum Autocorrection {
         isDemoted: (String) -> Bool = { _ in false },
         atSentenceStart: Bool,
         pairLogProbability: ((String, String) -> Float?)? = nil
-    ) -> (text: String, score: Float)? {
+    ) -> (text: String, score: Float, isSlip: Bool)? {
         let lower = typed.lowercased()
         guard typed.count >= 4, typed.allSatisfy(\.isLetter),
               isCorrectableCasing(typed, atSentenceStart: atSentenceStart),
@@ -190,7 +211,7 @@ public nonisolated enum Autocorrection {
         }
         guard let best = splits.max(by: { weight($0) < weight($1) }) else { return nil }
         let words = [best.left, best.right].map { $0 == "i" ? "I" : $0 }
-        return (TypingSuggestions.cased(words.joined(separator: " "), like: typed), best.frequency)
+        return (TypingSuggestions.cased(words.joined(separator: " "), like: typed), best.frequency, best.isSlip)
     }
 
     static func assess(
