@@ -9,6 +9,18 @@ Read these before planning work:
 - `LICENSES.md` — every third-party item and its license
 - `docs/training-plan.md` — training our own swipe models (`training/`, not part of the app build)
 - **On the Linux training machine (RX 9070)**: read `training/README.md` → "Linux, RX 9070 (ROCm): setup checklist" first. The repo folder there is shared with the Mac through the folder sync: no git writes from that machine, and keep its Python environment outside the folder.
+- `docs/privacy.md` (what's stored, the App Store label), `docs/app-store.md` (App Store Connect, TestFlight), `training/README.md` (training machines)
+
+## Before acting (user, 2026-11-14: "there are important instructions in the documentation that must be followed")
+The docs hold rules this file doesn't repeat. Read the section for an area before acting in it, not only before planning:
+- **Version, release, tag, TestFlight upload:** `docs/design-notes.md` → Versioning, then `docs/app-store.md`. Follow them step by step.
+- **Any area:** search `docs/decisions.md` for earlier decisions on it first; they stand until the user changes them.
+- **Never change a documented rule or decision on your own** (versioning, licenses, privacy, UI rules, test conventions). If one looks unclear or wrong, say so and propose the change; change it only when the user agrees.
+- **Outward actions** (TestFlight uploads, inviting testers, App Store Connect changes, GitLab releases, force pushes): confirm with the user each time unless they've asked for that exact action.
+- **Simulators the user may be using** (the one shown in the simulator panel): don't run UI tests on them or reboot them without saying so; automated runs go to dedicated "Cursive …" simulators.
+- **Tests:** a bug the user reports gets a test that reproduces it before the fix (`KeyboardBehaviorTests` and the harness for keyboard behaviour; `ReportedCornerCaseTests` for cases with no other home).
+- **Worktrees:** copy the fetched folders (`CursiveKeyboard/Lexicon`, `CursiveKeyboard/SwipeModels`, `ThirdParty/*`), never symlink them (`design-notes.md` → Tooling).
+- **The training machine:** `training/remote.sh`; host names and users only in `~/.ssh/config` and the gitignored `training/remote.env`; `training/data/` and `training/runs/` sync through the folder sync on purpose, so don't move or delete them.
 
 ## Hard rules
 - The keyboard extension's `RequestsOpenAccess` stays `NO`. Never turn it on to make a feature work. If a feature seems to need Full Access, stop and ask.
