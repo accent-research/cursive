@@ -424,6 +424,10 @@ public final class KeyboardView: UIView {
         // Long presses only count for a finger that lands on an otherwise untouched keyboard,
         // so a pop-up never opens mid-typing or mid-swipe. Any new finger cancels a pending one.
         let keyboardWasIdle = activeTouches.isEmpty && touches.count == 1
+        // Split keyboard: a thumb on the other half may continue the word under way.
+        if touches.count == 1, let touch = touches.first, joinSwipe(touch) {
+            return
+        }
         cancelHold()
         // Likewise a new finger ends a would-be swipe (a swipe already under way carries on).
         if swipeTracking?.isSwiping == false {
@@ -486,7 +490,13 @@ public final class KeyboardView: UIView {
                 updateSpaceDrag(to: point)
                 continue
             }
-            if swipeTracking?.touch == id, trackSwipe(touch, with: event) {
+            if swipeTracking?.others[id] != nil {
+                trackOtherThumb(touch, with: event)
+                if swipeTracking?.isSwiping == true {
+                    continue
+                }
+            }
+            if swipeTracking?.touch == id, swipeTracking?.isTouchDown == true, trackSwipe(touch, with: event) {
                 continue
             }
             if activeTouches[id]?.spec.action == .nextKeyboard, let event {
@@ -510,6 +520,9 @@ public final class KeyboardView: UIView {
             let id = ObjectIdentifier(touch)
             if holdCandidate?.touch == id {
                 cancelHold()
+            }
+            if liftThumb(touch) {
+                continue
             }
             if let tracking = swipeTracking, tracking.touch == id {
                 swipeTracking = nil
