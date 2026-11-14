@@ -1,3 +1,4 @@
+import AudioToolbox
 import UIKit
 
 public enum ShiftState {
@@ -43,13 +44,6 @@ public final class KeyboardView: UIView {
 
     var keyViews: [[KeyCapView]] = []
     var activeTouches: [ObjectIdentifier: KeyCapView] = [:]
-    /// The tap felt when a finger lands on a key.
-    let keyTapHaptics = KeyTapHaptics()
-
-    /// Stops the haptics engine (call when the keyboard goes away).
-    public func stopHaptics() {
-        keyTapHaptics.stop()
-    }
     var repeatTimer: Timer?
 
     var repeatStart: TimeInterval = 0
@@ -374,7 +368,9 @@ public final class KeyboardView: UIView {
             UIDevice.current.playInputClick()
             // Once per finger landing, so a swipe taps once at its start, not on every key it
             // crosses.
-            keyTapHaptics.play(settings.keyHaptics, strength: settings.keyHapticsStrength)
+            if settings.keyHapticsEnabled {
+                AudioServicesPlaySystemSound(KeyboardSettings.keyTapSoundID)
+            }
             switch key.spec.action {
             case .backspace:
                 delegate?.keyboardView(self, didTrigger: .backspace)

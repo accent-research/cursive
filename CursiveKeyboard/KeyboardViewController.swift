@@ -258,7 +258,6 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        keyboardView.stopHaptics()
         endPanelSearch()
         finishSwipeCorrection()
         swipedWords = []

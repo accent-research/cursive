@@ -60,42 +60,6 @@ public nonisolated enum Hand: String, CaseIterable, Sendable {
     }
 }
 
-/// A tap felt on each key press (user, 2026-11-14, after a research report). Without Full
-/// Access the haptic APIs (`UIImpactFeedbackGenerator` and friends) do nothing (device,
-/// 2026-11-09), but system sounds 1519 ("peek") and 1520 ("pop") play as taps of the Taptic
-/// Engine (one developer's device test, iOS 26.6.1). Those IDs aren't documented by Apple, and
-/// they ignore the iPhone's own Keyboard Feedback → Haptic setting, hence this one. Off by
-/// default until it's checked on the device.
-public nonisolated enum KeyHaptics: String, CaseIterable, Sendable {
-    case off
-    /// Core Haptics at the strength set by `keyHapticsStrengthSpec`, to match the system
-    /// keyboard's tap (user, 2026-11-14: Light and Firm feel much stronger).
-    case adjustable
-    case light
-    case firm
-
-    public static let key = "keyHaptics"
-    public static let defaultValue = KeyHaptics.off
-
-    public var title: String {
-        switch self {
-        case .off: "Off"
-        case .adjustable: "Adjustable"
-        case .light: "Light"
-        case .firm: "Firm"
-        }
-    }
-
-    /// The system sound that plays the tap, nil when off.
-    public var systemSoundID: UInt32? {
-        switch self {
-        case .off, .adjustable: nil
-        case .light: 1519
-        case .firm: 1520
-        }
-    }
-}
-
 /// How wide the keys spread on the iPad's full-size keyboard (user, 2026-11-13): across the
 /// whole screen with tab, caps lock and a hide-keyboard key like the system keyboard, or a
 /// centred block about as wide as a big iPhone's keys, shorter to swipe across.
@@ -225,16 +189,11 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         key: "oneHandedWidth", range: 0.65 ... 0.9, defaultValue: 0.8, resolution: 0.05
     )
 
-    /// The Adjustable key tap's intensity (Core Haptics, 0–1).
-    public static let keyHapticsStrengthSpec = NumericSettingSpec(
-        key: "keyHapticsStrength", range: 0.05 ... 1.0, defaultValue: 0.4, resolution: 0.05
-    )
-
     public static let allNumericSpecs = [
         keyRepeatDelaySpec, keyRepeatRateSpec, wordDeleteDelaySpec, wordDeleteStartRateSpec,
         wordDeleteAccelerationSpec, wordDeleteMaxRateSpec, longPressDelaySpec, spaceCursorSpeedSpec,
         typoUsesPerDaySpec, trailFadeDurationSpec, trailWidthSpec, trailOpacitySpec, oneHandedWidthSpec,
-        keyboardHeightSpec, keyHapticsStrengthSpec,
+        keyboardHeightSpec,
     ]
 
     public enum BoolKey {
@@ -249,6 +208,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         public static let smartPunctuationEnabled = "smartPunctuationEnabled"
         public static let trailPointsShown = "trailPointsShown"
         public static let symbolHintsShown = "symbolHintsShown"
+        public static let keyHapticsEnabled = "keyHapticsEnabled"
         public static let neuralEngineEnabled = "neuralEngineEnabled"
     }
 
@@ -326,10 +286,6 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
     public var letterLayout = LetterLayout.defaultValue
 
     /// The keyboard's height (fraction of its usual height).
-    public var keyHapticsStrength: Double = KeyboardSettings.keyHapticsStrengthSpec.defaultValue {
-        didSet { keyHapticsStrength = Self.keyHapticsStrengthSpec.normalize(keyHapticsStrength) }
-    }
-
     public var keyboardHeight: Double = KeyboardSettings.keyboardHeightSpec.defaultValue {
         didSet { keyboardHeight = Self.keyboardHeightSpec.normalize(keyboardHeight) }
     }
@@ -341,8 +297,14 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
     /// On the iPad: keys across the screen, or a centred block.
     public var padKeyWidth = PadKeyWidth.defaultValue
 
-    /// A tap felt when a finger lands on a key (`KeyHaptics`).
-    public var keyHaptics = KeyHaptics.defaultValue
+    /// A tap felt when a finger lands on a key (user, 2026-11-14). Without Full Access the
+    /// haptic APIs (`UIImpactFeedbackGenerator` and friends, and Core Haptics) do nothing
+    /// (device, 2026-11-09 and 2026-11-14), but system sound 1519 ("peek") taps the Taptic
+    /// Engine. It has a fixed strength, the lightest of the system sounds that tap; the ID isn't
+    /// documented by Apple, and it ignores the iPhone's own Keyboard Feedback → Haptic setting,
+    /// which third-party keyboards can't read, hence this switch. Off by default.
+    public var keyHapticsEnabled = false
+    public static let keyTapSoundID: UInt32 = 1519
 
     /// The one-handed keyboard's width (fraction of the full width). One-handed itself is
     /// switched in the keyboard, which keeps that choice in its own container.
@@ -455,13 +417,11 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         settings.hand = (value(Hand.key) as? String).flatMap(Hand.init(rawValue:)) ?? Hand.defaultValue
         settings.letterLayout = (value(LetterLayout.key) as? String).flatMap(LetterLayout.init(rawValue:))
             ?? LetterLayout.defaultValue
-        settings.keyHaptics = (value(KeyHaptics.key) as? String).flatMap(KeyHaptics.init(rawValue:))
-            ?? KeyHaptics.defaultValue
+        settings.keyHapticsEnabled = flag(BoolKey.keyHapticsEnabled, false)
         settings.padKeyWidth = (value(PadKeyWidth.key) as? String).flatMap(PadKeyWidth.init(rawValue:))
             ?? PadKeyWidth.defaultValue
         settings.oneHandedWidth = number(oneHandedWidthSpec)
         settings.keyboardHeight = number(keyboardHeightSpec)
-        settings.keyHapticsStrength = number(keyHapticsStrengthSpec)
         return settings
     }
 
@@ -519,10 +479,9 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         store.set(hand.rawValue, forKey: Hand.key)
         store.set(letterLayout.rawValue, forKey: LetterLayout.key)
         store.set(padKeyWidth.rawValue, forKey: PadKeyWidth.key)
-        store.set(keyHaptics.rawValue, forKey: KeyHaptics.key)
+        store.set(keyHapticsEnabled, forKey: BoolKey.keyHapticsEnabled)
         store.set(oneHandedWidth, forKey: Self.oneHandedWidthSpec.key)
         store.set(keyboardHeight, forKey: Self.keyboardHeightSpec.key)
-        store.set(keyHapticsStrength, forKey: Self.keyHapticsStrengthSpec.key)
     }
 }
 
@@ -569,7 +528,7 @@ public extension KeyboardSettings {
             CorrectionStrength.key, BoolKey.doubleSpacePeriodEnabled, BoolKey.smartPunctuationEnabled,
             BoolKey.trailPointsShown,
             BoolKey.symbolHintsShown, BoolKey.neuralEngineEnabled, Hand.key, LetterLayout.key,
-            PadKeyWidth.key, KeyHaptics.key, learnedDataWipeRequestKey, themesKey,
+            PadKeyWidth.key, BoolKey.keyHapticsEnabled, learnedDataWipeRequestKey, themesKey,
         ]
     }
 

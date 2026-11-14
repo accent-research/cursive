@@ -107,27 +107,16 @@ struct KeysSettingsView: View {
     var body: some View {
         Form {
             Section {
-                Picker("Vibrate on key press", selection: $settings.keyHaptics) {
-                    ForEach(KeyHaptics.allCases, id: \.self) { haptics in
-                        Text(haptics.title).tag(haptics)
-                    }
-                }
-                .accessibilityIdentifier("keyHapticsPicker")
-                if settings.keyHaptics == .adjustable {
-                    SettingSlider(
-                        title: "Vibration strength", value: $settings.keyHapticsStrength,
-                        spec: KeyboardSettings.keyHapticsStrengthSpec, step: 0.05, unit: .percent
-                    )
-                }
+                Toggle("Vibrate on key press", isOn: $settings.keyHapticsEnabled)
+                    .accessibilityIdentifier("keyHapticsToggle")
             } header: {
                 Text("Feedback")
             } footer: {
                 Text(
                     "A tap when a finger lands on a key, once per swipe. Third-party keyboards "
                         + "can't follow the iPhone's own Keyboard Feedback → Haptic setting, so it's "
-                        + "set here. Adjustable can be made as light as the system keyboard's tap; "
-                        + "Light and Firm are stronger. The key click follows Settings → Sounds & "
-                        + "Haptics → Keyboard Feedback → Sound."
+                        + "set here. The key click follows Settings → Sounds & Haptics → Keyboard "
+                        + "Feedback → Sound."
                 )
             }
 
