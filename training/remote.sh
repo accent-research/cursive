@@ -6,6 +6,7 @@
 #   training/remote.sh setup            sync, create the uv environment, fetch and cache the data
 #   training/remote.sh train <config>   sync, then train in a detached tmux session
 #   training/remote.sh queue <configs…> train them one after another, after any running run
+#   training/remote.sh job <name> <cmd> any command, queued after running sessions (log: runs/<name>.log)
 #   training/remote.sh status           tmux sessions and the tail of each running log
 #   training/remote.sh pull             copy runs/ back (checkpoints included)
 #   training/remote.sh ssh              open a shell in the remote training/ folder
@@ -82,6 +83,18 @@ queue)
 	remote "mkdir -p runs && tmux new-session -d -s cursive-queue sh -c '$REMOTE_ENV $steps'"
 	echo "queued on $REMOTE_HOST in tmux session cursive-queue: $*"
 	;;
+job)
+	# Any training-folder command, queued like `queue` (after other cursive-* sessions).
+	name=${2:?usage: remote.sh job <name> <command...>}
+	shift 2
+	[ $# -gt 0 ] || { echo "usage: remote.sh job <name> <command...>"; exit 2; }
+	sync
+	wrap=""
+	[ "$REMOTE_BACKEND" = mps ] && wrap="caffeinate -i"
+	wait="while tmux ls -F \\#S 2>/dev/null | grep ^cursive- | grep -qvx cursive-$name; do sleep 60; done"
+	remote "mkdir -p runs && tmux new-session -d -s cursive-$name sh -c '$REMOTE_ENV $wait; $wrap $* > runs/$name.log 2>&1'"
+	echo "queued on $REMOTE_HOST in tmux session cursive-$name: $*"
+	;;
 status) remote 'tmux ls 2>/dev/null || echo "no tmux sessions"; for f in runs/*.log; do [ -f "$f" ] && { echo "== $f"; tail -n 3 "$f"; }; done; true' ;;
 pull)
 	[ "$REMOTE_SHARED" = 1 ] && {
@@ -94,7 +107,7 @@ pull)
 	;;
 ssh) ssh -t "$REMOTE_HOST" "sh -c '$REMOTE_ENV cd $REMOTE_TRAINING && exec \"\$SHELL\" -l'" ;;
 *)
-	sed -n '2,12p' "$0" | sed 's/^# \{0,1\}//'
+	sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
 	exit 2
 	;;
 esac
