@@ -118,7 +118,10 @@ extension KeyboardView {
 
     /// Which half of the split keyboard a point is on.
     private func isLeftHalf(_ point: CGPoint) -> Bool {
-        point.x < (splitShift.map { $0.mid + $0.left / 2 + $0.right / 2 } ?? bounds.midX)
+        if let fold = foldGap {
+            return point.x < fold.midX
+        }
+        return point.x < (splitShift.map { $0.mid + $0.left / 2 + $0.right / 2 } ?? bounds.midX)
     }
 
     /// A finger landing on a letter on the other half while a word is under way joins it: its
@@ -130,7 +133,8 @@ extension KeyboardView {
     }
 
     func joinSwipe(id: ObjectIdentifier, at point: CGPoint, time: TimeInterval) -> Bool {
-        guard splitShift != nil, currentLayer == .letters, var tracking = swipeTracking,
+        // Split keyboards, and the iPhone Duo partly folded (the fold splits the keys).
+        guard splitShift != nil || foldGap != nil, currentLayer == .letters, var tracking = swipeTracking,
               tracking.isTouchDown || !tracking.others.isEmpty
         else { return false }
         guard let key = key(at: point), case .character = key.spec.action,

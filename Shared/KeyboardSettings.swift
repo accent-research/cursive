@@ -82,6 +82,24 @@ public nonisolated enum PadKeyWidth: String, CaseIterable, Sendable {
     }
 }
 
+/// Keys on a wide iPhone screen in landscape: the iPhone Duo unfolded (user, 2026-11-14).
+/// Split puts half at each edge for two thumbs, like the iPad's Split; Full width stretches
+/// the iPhone's rows across.
+public nonisolated enum WideScreenKeys: String, CaseIterable, Sendable {
+    case split
+    case fullWidth
+
+    public static let key = "wideScreenKeys"
+    public static let defaultValue = WideScreenKeys.split
+
+    public var title: String {
+        switch self {
+        case .split: "Split"
+        case .fullWidth: "Full width"
+        }
+    }
+}
+
 /// The letter layout (user, 2026-11-13). QWERTY-shaped layouts (rows of about 10, 10 and 7
 /// or 9 keys) use the usual geometry; KASROZ and ClearFlow are FUTO's 4-6-6-6-4 grid, five
 /// letter rows, on a taller keyboard. The swipe model takes key positions as input, so
@@ -288,6 +306,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
 
     /// On the iPad: keys across the screen, or a centred block.
     public var padKeyWidth = PadKeyWidth.defaultValue
+    public var wideScreenKeys = WideScreenKeys.defaultValue
 
     /// A tap felt when a finger lands on a key (user, 2026-11-14). Without Full Access the
     /// haptic APIs (`UIImpactFeedbackGenerator` and friends, and Core Haptics) do nothing
@@ -410,6 +429,8 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         settings.letterLayout = (value(LetterLayout.key) as? String).flatMap(LetterLayout.init(rawValue:))
             ?? LetterLayout.defaultValue
         settings.keyHapticsEnabled = flag(BoolKey.keyHapticsEnabled, false)
+        settings.wideScreenKeys = (value(WideScreenKeys.key) as? String).flatMap(WideScreenKeys.init(rawValue:))
+            ?? WideScreenKeys.defaultValue
         settings.padKeyWidth = (value(PadKeyWidth.key) as? String).flatMap(PadKeyWidth.init(rawValue:))
             ?? PadKeyWidth.defaultValue
         settings.oneHandedWidth = number(oneHandedWidthSpec)
@@ -469,6 +490,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         store.set(hand.rawValue, forKey: Hand.key)
         store.set(letterLayout.rawValue, forKey: LetterLayout.key)
         store.set(padKeyWidth.rawValue, forKey: PadKeyWidth.key)
+        store.set(wideScreenKeys.rawValue, forKey: WideScreenKeys.key)
         store.set(keyHapticsEnabled, forKey: BoolKey.keyHapticsEnabled)
         store.set(oneHandedWidth, forKey: Self.oneHandedWidthSpec.key)
         store.set(keyboardHeight, forKey: Self.keyboardHeightSpec.key)
@@ -517,7 +539,7 @@ public extension KeyboardSettings {
             CorrectionStrength.key, BoolKey.doubleSpacePeriodEnabled, BoolKey.smartPunctuationEnabled,
             BoolKey.liveSwipePreview,
             BoolKey.symbolHintsShown, Hand.key, LetterLayout.key,
-            PadKeyWidth.key, BoolKey.keyHapticsEnabled, learnedDataWipeRequestKey, themesKey,
+            PadKeyWidth.key, WideScreenKeys.key, BoolKey.keyHapticsEnabled, learnedDataWipeRequestKey, themesKey,
         ]
     }
 

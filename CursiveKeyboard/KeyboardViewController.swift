@@ -267,21 +267,31 @@ final class KeyboardViewController: UIInputViewController {
         // The iPad's full-width keyboard; its floating keyboard is phone-sized (compact width)
         // and lays out like the iPhone's.
         let isPad = traitCollection.userInterfaceIdiom == .pad && traitCollection.horizontalSizeClass == .regular
-        keyboardView.padKeyWidth = isPad ? keyboardView.settings.padKeyWidth : nil
+        // The iPhone Duo unfolded: an iPhone with a screen no iPhone otherwise has (every other
+        // one is under 450 pt on its short side). In landscape it gets the split keyboard.
+        let screen = view.window?.windowScene?.screen.bounds.size ?? .zero
+        let isWideLandscape = traitCollection.userInterfaceIdiom == .phone
+            && min(screen.width, screen.height) >= Self.wideScreenMinimum && screen.width > screen.height
+        let wideSplit = isWideLandscape && keyboardView.settings.wideScreenKeys == .split
+        keyboardView.padKeyWidth = isPad ? keyboardView.settings.padKeyWidth : (wideSplit ? .split : nil)
         let extra = isPanelSearching ? Self.searchRoom(isLandscape: isLandscape) : 0
         let height = KeyboardView.preferredHeight(
             isLandscape: isLandscape, layout: keyboardView.letterLayout,
             scale: keyboardView.settings.keyboardHeight, isPad: isPad,
-            isSplit: isPad && keyboardView.settings.padKeyWidth == .split
+            isSplit: (isPad && keyboardView.settings.padKeyWidth == .split) || wideSplit
         ) + extra
         topBarTop?.constant = extra
         if heightConstraint?.constant != height {
             heightConstraint?.constant = height
         }
         // One-handed doesn't apply in landscape or on the iPad.
-        panel.oneHandedButton.isHidden = isLandscape || isPad
+        panel.oneHandedButton.isHidden = isLandscape || isPad || isWideLandscape
         super.viewWillLayoutSubviews()
     }
+
+    /// Short side of the screen above which an iPhone counts as wide (the Duo's inner screen is
+    /// 669 pt; other iPhones are at most 440).
+    static let wideScreenMinimum: CGFloat = 600
 
     override func textDidChange(_: UITextInput?) {
         contextDidChange()

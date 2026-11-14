@@ -103,6 +103,12 @@ struct KeysSettingsView: View {
     @Binding var settings: KeyboardSettings
     /// The iPad has its own key width choice and no one-handed keyboard.
     private let isPad = UIDevice.current.userInterfaceIdiom == .pad
+    /// An iPhone with a wide screen (the iPhone Duo unfolded); only then is its setting shown.
+    private var isWidePhone: Bool {
+        guard UIDevice.current.userInterfaceIdiom == .phone else { return false }
+        let size = UIScreen.main.bounds.size
+        return min(size.width, size.height) >= 600
+    }
 
     var body: some View {
         Form {
@@ -135,6 +141,14 @@ struct KeysSettingsView: View {
                     }
                     .accessibilityIdentifier("padKeyWidthPicker")
                 }
+                if isWidePhone {
+                    Picker("Wide screen in landscape", selection: $settings.wideScreenKeys) {
+                        ForEach(WideScreenKeys.allCases, id: \.self) { keys in
+                            Text(keys.title).tag(keys)
+                        }
+                    }
+                    .accessibilityIdentifier("wideScreenKeysPicker")
+                }
                 SettingSlider(
                     title: "Keyboard height", value: $settings.keyboardHeight,
                     spec: KeyboardSettings.keyboardHeightSpec, step: 0.05, unit: .percent
@@ -143,7 +157,7 @@ struct KeysSettingsView: View {
                 Text("Layout")
             } footer: {
                 Text(
-                    "Swiping works with every layout, and Adapt to my swiping learns each one separately. "
+                    "Swiping works with every layout. "
                         + "KASROZ and ClearFlow are FUTO's five-row grid, designed for swiping, on a taller "
                         + "keyboard. On QWERTY-shaped layouts a key's hold has the symbol of the QWERTY key "
                         + "in its place (the top row is 1–0). Keyboard height scales the keys. Credits are in About."
@@ -151,6 +165,10 @@ struct KeysSettingsView: View {
                             ? " iPad keys: Full width spreads them across the screen, with tab, caps lock and a "
                             + "hide-keyboard key; Compact keeps them to a block in the middle, shorter to swipe across; "
                             + "Split puts half at each edge for your thumbs (swipe across the gap as if it weren't there)."
+                            : "")
+                        + (isWidePhone
+                            ? " Wide screen (the iPhone Duo unfolded, in landscape): Split puts half the keys at each "
+                            + "edge for two thumbs; a thumb on the other half carries on the word you're swiping."
                             : "")
                 )
             }

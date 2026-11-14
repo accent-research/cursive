@@ -67,4 +67,23 @@ struct SplitKeyboardTests {
         view.layoutIfNeeded()
         #expect(t.frame.minX > flatT.minX, "flat again: keys back where they were")
     }
+
+    /// The iPhone Duo partly folded: a thumb on the other side of the fold joins the word, as
+    /// on the split keyboard (user, 2026-11-14).
+    @Test func aThumbAcrossTheFoldJoinsTheWord() throws {
+        let view = KeyboardView(theme: .light)
+        view.showGlobe = false
+        view.testFoldGap = CGRect(x: 455, y: 0, width: 41, height: 230)
+        view.frame = CGRect(x: 0, y: 0, width: 951, height: 230)
+        view.layoutIfNeeded()
+        let key = { (letter: String) in view.keyViews.joined().first { $0.spec.action == .character(letter) }! }
+        let left = NSObject(), right = NSObject()
+        view.beginSwipeTracking(id: ObjectIdentifier(left), at: key("t").center, time: 0, on: key("t"))
+        #expect(view.joinSwipe(id: ObjectIdentifier(right), at: key("h").center, time: 0.1))
+        let third = NSObject()
+        // The lead is now on the right (h): another finger on the right doesn't join.
+        #expect(!view.joinSwipe(id: ObjectIdentifier(third), at: key("j").center, time: 0.2))
+        _ = third
+        _ = (left, right)
+    }
 }
