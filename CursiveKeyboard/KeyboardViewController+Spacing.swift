@@ -147,7 +147,7 @@ extension KeyAction {
     /// before (punctuation lives on the 123 layer).
     var keepsTextUnchanged: Bool {
         switch self {
-        case .shift, .switchLayer, .nextKeyboard: true
+        case .shift, .capsLock, .dismissKeyboard, .switchLayer, .nextKeyboard: true
         default: false
         }
     }

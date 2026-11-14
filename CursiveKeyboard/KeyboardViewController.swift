@@ -275,16 +275,21 @@ final class KeyboardViewController: UIInputViewController {
     override func viewWillLayoutSubviews() {
         keyboardView.showGlobe = needsInputModeSwitchKey
         let isLandscape = traitCollection.verticalSizeClass == .compact
+        // The iPad's full-width keyboard; its floating keyboard is phone-sized (compact width)
+        // and lays out like the iPhone's.
+        let isPad = traitCollection.userInterfaceIdiom == .pad && traitCollection.horizontalSizeClass == .regular
+        keyboardView.padKeyWidth = isPad ? keyboardView.settings.padKeyWidth : nil
         let extra = isPanelSearching ? Self.searchRoom(isLandscape: isLandscape) : 0
         let height = KeyboardView.preferredHeight(
-            isLandscape: isLandscape, layout: keyboardView.letterLayout, scale: keyboardView.settings.keyboardHeight
+            isLandscape: isLandscape, layout: keyboardView.letterLayout,
+            scale: keyboardView.settings.keyboardHeight, isPad: isPad
         ) + extra
         topBarTop?.constant = extra
         if heightConstraint?.constant != height {
             heightConstraint?.constant = height
         }
-        // One-handed doesn't apply in landscape.
-        panel.oneHandedButton.isHidden = isLandscape
+        // One-handed doesn't apply in landscape or on the iPad.
+        panel.oneHandedButton.isHidden = isLandscape || isPad
         super.viewWillLayoutSubviews()
     }
 
@@ -591,12 +596,12 @@ extension KeyboardViewController: KeyboardViewDelegate {
                 learnFinishedWord()
             }
             clearSuggestions()
-        case .space, .returnKey:
+        case .space, .returnKey, .tab:
             learnFinishedWord()
             clearSuggestions()
         case .backspace:
             clearSuggestions()
-        case .shift, .switchLayer, .nextKeyboard:
+        case .shift, .capsLock, .dismissKeyboard, .switchLayer, .nextKeyboard:
             break
         }
         let proxy = textDocumentProxy
@@ -611,6 +616,12 @@ extension KeyboardViewController: KeyboardViewDelegate {
             }
         case .shift:
             handleShiftTap()
+            return
+        case .capsLock:
+            keyboardView.shiftState = keyboardView.shiftState == .locked ? .off : .locked
+            return
+        case .dismissKeyboard:
+            dismissKeyboard()
             return
         case .backspace:
             for _ in 0 ..< backspaceCount {
@@ -632,6 +643,8 @@ extension KeyboardViewController: KeyboardViewDelegate {
             }
         case .returnKey:
             proxy.insertText("\n")
+        case .tab:
+            proxy.insertText("\t")
         case let .switchLayer(layer):
             view.setLayer(layer)
             return

@@ -2,7 +2,8 @@
 import Testing
 import UIKit
 
-/// Every letter layout, layer, supported iPhone screen size and orientation, at the smallest and largest
+/// Every letter layout, layer, supported iPhone and iPad screen size and orientation (and the
+/// iPad's floating keyboard), at the smallest and largest
 /// keyboard heights, with and without the narrowest one-handed keyboard (2026-11-13): keys in
 /// bounds, not overlapping, big enough to hit, and pop-ups on screen.
 @MainActor
@@ -18,7 +19,18 @@ struct LayoutExtremesTests {
         CGSize(width: 414, height: 896), CGSize(width: 420, height: 912), CGSize(width: 428, height: 926),
         CGSize(width: 430, height: 932), CGSize(width: 440, height: 956), CGSize(width: 466, height: 678),
     ]
-    nonisolated static let portraitWidths = Array(Set(screens.map(\.width))).sorted()
+    /// Every iPad screen size in the simulator's profiles (2026-11-13), portrait: mini 6th
+    /// gen/A17 Pro; mini A20 Pro; 5th gen, mini 4/5; 7th–9th gen; 10th gen, A16, Air 11";
+    /// Air 3rd gen, Pro 10.5"; Pro 11" 1st–4th gen; Pro 11" M4/M5; Air 13", Pro 12.9"; Pro 13".
+    nonisolated static let padScreens: [CGSize] = [
+        CGSize(width: 744, height: 1133), CGSize(width: 756, height: 1158), CGSize(width: 768, height: 1024),
+        CGSize(width: 810, height: 1080), CGSize(width: 820, height: 1180), CGSize(width: 834, height: 1112),
+        CGSize(width: 834, height: 1194), CGSize(width: 834, height: 1210), CGSize(width: 1024, height: 1366),
+        CGSize(width: 1032, height: 1376),
+    ]
+    /// The iPad's floating keyboard (phone-sized, laid out like the iPhone's).
+    nonisolated static let floatingWidth: CGFloat = 320
+    nonisolated static let portraitWidths = Array(Set(screens.map(\.width) + [floatingWidth])).sorted()
     nonisolated static let landscapeWidths = Array(Set(screens.map(\.height))).sorted()
     nonisolated static let scales = [KeyboardSettings.keyboardHeightSpec.range.lowerBound, 1.0,
                          KeyboardSettings.keyboardHeightSpec.range.upperBound]
@@ -30,8 +42,11 @@ struct LayoutExtremesTests {
         var landscape: Bool
         var scale: Double
         var oneHanded: Bool
+        var padKeyWidth: PadKeyWidth?
+        var isPad: Bool { padKeyWidth != nil }
         var testDescription: String {
-            "\(layout.title) \(layer) \(Int(width))\(landscape ? "L" : "P") ×\(scale)\(oneHanded ? " one-handed" : "")"
+            "\(padKeyWidth.map { "iPad \($0.title) " } ?? "")\(layout.title) \(layer) \(Int(width))\(landscape ? "L" : "P") ×\(scale)"
+                + (oneHanded ? " one-handed" : "")
         }
     }
 
@@ -46,6 +61,17 @@ struct LayoutExtremesTests {
                     }
                     for width in landscapeWidths {
                         all.append(Case(layout: layout, layer: layer, width: width, landscape: true, scale: scale, oneHanded: false))
+                    }
+                    // The iPad: one-handed is off, whatever the setting says.
+                    for screen in padScreens {
+                        for (width, landscape) in [(screen.width, false), (screen.height, true)] {
+                            for padKeyWidth in PadKeyWidth.allCases {
+                                all.append(Case(
+                                    layout: layout, layer: layer, width: width, landscape: landscape, scale: scale,
+                                    oneHanded: true, padKeyWidth: padKeyWidth
+                                ))
+                            }
+                        }
                     }
                 }
             }
@@ -69,9 +95,11 @@ struct LayoutExtremesTests {
         settings.oneHandedWidth = KeyboardSettings.oneHandedWidthSpec.range.lowerBound
         view.settings = settings
         view.oneHandedSide = item.oneHanded ? .right : nil
+        view.padKeyWidth = item.padKeyWidth
         view.popupHeadroom = KeyboardView.topBarHeight
-        let height = KeyboardView.preferredHeight(isLandscape: item.landscape, layout: item.layout, scale: item.scale)
-            - KeyboardView.topBarHeight
+        let height = KeyboardView.preferredHeight(
+            isLandscape: item.landscape, layout: item.layout, scale: item.scale, isPad: item.isPad
+        ) - KeyboardView.topBarHeight
         view.frame = CGRect(x: 0, y: 0, width: item.width, height: height)
         view.layoutIfNeeded()
 
@@ -85,6 +113,24 @@ struct LayoutExtremesTests {
         for (i, a) in frames.enumerated() {
             for b in frames[(i + 1)...] where a.intersects(b) {
                 Issue.record("overlapping keys")
+            }
+        }
+        if item.isPad {
+            // Centred and never one-handed; compact keys no wider than their block, full-width
+            // ones (but the grid's) across the screen with every row's ends lined up.
+            let left = keys.map(\.frame.minX).min() ?? 0
+            let right = keys.map(\.frame.maxX).max() ?? 0
+            #expect(abs(left - (view.bounds.width - right)) <= 1.5, "keys not centred") // the block sits on whole points
+            #expect(view.effectiveOneHandedSide == nil, "one-handed on the iPad")
+            if item.padKeyWidth == .compact {
+                #expect(right - left <= KeyboardView.padKeyAreaWidth, "keys spread wider than the iPad's block")
+            } else if !(item.layer == .letters && item.layout.isGrid) {
+                #expect(right - left >= view.bounds.width - 8, "full-width keys don't span the screen")
+                for row in view.keyViews {
+                    let rowLeft = row.map(\.frame.minX).min() ?? 0
+                    let rowRight = row.map(\.frame.maxX).max() ?? 0
+                    #expect(abs(rowLeft - left) <= 1 && abs(rowRight - right) <= 1, "row ends don't line up")
+                }
             }
         }
         // Every key's centre hits that key.

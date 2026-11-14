@@ -37,7 +37,7 @@ extension KeyboardViewController {
     func handleCorrection(for action: KeyAction) -> (undid: Bool, correction: LastCorrection?) {
         let current = currentCorrection
         switch action {
-        case .shift, .switchLayer, .nextKeyboard:
+        case .shift, .capsLock, .dismissKeyboard, .switchLayer, .nextKeyboard:
             return (false, nil)
         case .backspace:
             lastCorrection = nil
@@ -50,7 +50,7 @@ extension KeyboardViewController {
         case let .character(char):
             lastCorrection = nil
             return (false, Self.correctingPunctuation.contains(char) ? autocorrectWord(before: char) : nil)
-        case .returnKey:
+        case .returnKey, .tab:
             lastCorrection = nil
             return (false, nil)
         }

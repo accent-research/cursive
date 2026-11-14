@@ -47,7 +47,9 @@ extension KeyboardViewController {
             endPanelSearch()
         case let .switchLayer(layer):
             view.setLayer(layer)
-        case .shift, .nextKeyboard:
+        case .dismissKeyboard:
+            endPanelSearch()
+        case .shift, .capsLock, .tab, .nextKeyboard:
             break
         }
         if view.shiftState == .once {

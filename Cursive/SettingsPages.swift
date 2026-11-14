@@ -101,6 +101,8 @@ struct TypingSettingsView: View {
 /// Key repeat, word delete, long press and the space-bar cursor.
 struct KeysSettingsView: View {
     @Binding var settings: KeyboardSettings
+    /// The iPad has its own key width choice and no one-handed keyboard.
+    private let isPad = UIDevice.current.userInterfaceIdiom == .pad
 
     var body: some View {
         Form {
@@ -111,6 +113,14 @@ struct KeysSettingsView: View {
                     }
                 }
                 .accessibilityIdentifier("layoutPicker")
+                if isPad {
+                    Picker("iPad keys", selection: $settings.padKeyWidth) {
+                        ForEach(PadKeyWidth.allCases, id: \.self) { width in
+                            Text(width.title).tag(width)
+                        }
+                    }
+                    .accessibilityIdentifier("padKeyWidthPicker")
+                }
                 SettingSlider(
                     title: "Keyboard height", value: $settings.keyboardHeight,
                     spec: KeyboardSettings.keyboardHeightSpec, step: 0.05, unit: .percent
@@ -123,6 +133,10 @@ struct KeysSettingsView: View {
                         + "KASROZ and ClearFlow are FUTO's five-row grid, designed for swiping, on a taller "
                         + "keyboard. On QWERTY-shaped layouts a key's hold has the symbol of the QWERTY key "
                         + "in its place (the top row is 1–0). Keyboard height scales the keys. Credits are in About."
+                        + (isPad
+                            ? " iPad keys: Full width spreads them across the screen, with tab, caps lock and a "
+                            + "hide-keyboard key; Compact keeps them to a block in the middle, shorter to swipe across."
+                            : "")
                 )
             }
 
@@ -197,19 +211,25 @@ struct KeysSettingsView: View {
                 }
                 .pickerStyle(.segmented)
                 .accessibilityIdentifier("handPicker")
-                SettingSlider(
-                    title: "One-handed width", value: $settings.oneHandedWidth,
-                    spec: KeyboardSettings.oneHandedWidthSpec, step: 0.05, unit: .percent
-                )
+                if !isPad {
+                    SettingSlider(
+                        title: "One-handed width", value: $settings.oneHandedWidth,
+                        spec: KeyboardSettings.oneHandedWidthSpec, step: 0.05, unit: .percent
+                    )
+                }
             } header: {
                 Text("Hand")
             } footer: {
-                Text(
-                    "Left moves the keyboard's settings button, its panel's buttons and return to the "
-                        + "left. One-handed narrows the keys toward this hand: turn it on and off in the "
-                        + "keyboard's settings (the sliders button above the keys), next to its hide button. Beside the narrowed keys, one "
-                        + "button moves them across and the other widens them again. Portrait only."
-                )
+                if isPad {
+                    Text("Left moves the keyboard's settings button, its panel's buttons and return to the left.")
+                } else {
+                    Text(
+                        "Left moves the keyboard's settings button, its panel's buttons and return to the "
+                            + "left. One-handed narrows the keys toward this hand: turn it on and off in the "
+                            + "keyboard's settings (the sliders button above the keys), next to its hide button. Beside the narrowed keys, one "
+                            + "button moves them across and the other widens them again. Portrait only."
+                    )
+                }
             }
 
             Section {

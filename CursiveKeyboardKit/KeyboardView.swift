@@ -135,11 +135,14 @@ public final class KeyboardView: UIView {
 
     var keyArea: CGRect {
         guard let side = effectiveOneHandedSide else {
-            if letterLayout.isGrid, currentLayer == .letters, bounds.width > Self.landscapeGridMaxWidth,
-               bounds.width > 2 * bounds.height
+            var maxWidth = padKeyWidth == .compact ? Self.padKeyAreaWidth : .infinity
+            if letterLayout.isGrid, currentLayer == .letters,
+               bounds.width > 2 * bounds.height || padKeyWidth != nil
             {
-                let width = Self.landscapeGridMaxWidth
-                return CGRect(x: (bounds.width - width) / 2, y: 0, width: width, height: bounds.height)
+                maxWidth = min(maxWidth, Self.landscapeGridMaxWidth)
+            }
+            if bounds.width > maxWidth {
+                return CGRect(x: ((bounds.width - maxWidth) / 2).rounded(), y: 0, width: maxWidth, height: bounds.height)
             }
             return bounds
         }
@@ -149,10 +152,33 @@ public final class KeyboardView: UIView {
         return CGRect(x: side == .left ? 0 : bounds.width - width, y: 0, width: width, height: bounds.height)
     }
 
-    /// One-handed only in portrait: landscape is wide and short enough for both thumbs.
+    /// One-handed only in portrait: landscape is wide and short enough for both thumbs. Never
+    /// on the iPad (`allowsOneHanded`).
     var effectiveOneHandedSide: Hand? {
-        bounds.width > 3 * bounds.height ? nil : oneHandedSide
+        padKeyWidth != nil || bounds.width > 3 * bounds.height ? nil : oneHandedSide
     }
+
+    /// The iPad's full-size keyboard and how wide its keys spread (`PadKeyWidth`); nil on the
+    /// iPhone and on the iPad's phone-sized floating keyboard. Full width has the iPad's own
+    /// rows (`KeyboardLayout.padRows`); compact keeps the iPhone's rows in a centred block
+    /// `padKeyAreaWidth` wide. The grid layouts keep to `landscapeGridMaxWidth` on the iPad
+    /// either way. No one-handed keyboard on the iPad.
+    public var padKeyWidth: PadKeyWidth? {
+        didSet {
+            if padKeyWidth != oldValue {
+                rebuild()
+            }
+        }
+    }
+
+    /// The iPad's own rows: full width, except the grid's letters (they keep their block).
+    var usesPadRows: Bool {
+        padKeyWidth == .fullWidth && !(currentLayer == .letters && letterLayout.isGrid)
+    }
+
+    /// The compact iPad keys' block: keys about as wide as on a big iPhone in landscape (iPad
+    /// mini in portrait, 744 pt, is just under it and uses its full width).
+    public static let padKeyAreaWidth: CGFloat = 760
 
     public var shiftState: ShiftState = .once {
         didSet { refreshLabels() }
@@ -166,10 +192,18 @@ public final class KeyboardView: UIView {
     /// `scale` is the user's keyboard height (`KeyboardSettings.keyboardHeight`): it scales
     /// the key rows, not the suggestions bar. A fraction of each device's usual height, so it
     /// carries over to other screen sizes.
-    public static func preferredHeight(isLandscape: Bool, layout: LetterLayout = .qwerty, scale: Double = 1) -> CGFloat {
+    /// `isPad`: the iPad's full-width keyboard (not its floating one), a little taller in
+    /// both orientations, like the system keyboard.
+    public static func preferredHeight(
+        isLandscape: Bool, layout: LetterLayout = .qwerty, scale: Double = 1, isPad: Bool = false
+    ) -> CGFloat {
         // The grid layouts have five letter rows: taller, so keys stay a usable size (user,
         // 2026-11-13: not too tall, the grid is meant for one hand).
-        let base: CGFloat = layout.isGrid ? (isLandscape ? 230 : 320) : (isLandscape ? 200 : 270)
+        let base: CGFloat = if isPad {
+            layout.isGrid ? 380 : 310
+        } else {
+            layout.isGrid ? (isLandscape ? 230 : 320) : (isLandscape ? 200 : 270)
+        }
         // Never so short that a row of keys gets thinner than `minimumKeyHeight` (the grid's six
         // rows in landscape at the smallest height did, 2026-11-13).
         let rows: CGFloat = layout.isGrid ? 6 : 4
@@ -215,7 +249,8 @@ public final class KeyboardView: UIView {
     private func rebuild() {
         keyViews.flatMap(\.self).forEach { $0.removeFromSuperview() }
         keyViews = KeyboardLayout.rows(
-            for: currentLayer, showGlobe: showGlobe, mirrored: isMirrored, letters: letterLayout
+            for: currentLayer, showGlobe: showGlobe, mirrored: isMirrored, letters: letterLayout,
+            pad: padKeyWidth == .fullWidth
         ).map { row in
             row.map { spec in
                 let view = KeyCapView(spec: spec, theme: theme)
@@ -262,7 +297,7 @@ public final class KeyboardView: UIView {
         // Rows with flexible keys span the same width as the letters layer's shift row (keys
         // may be narrower than letters, down to three quarters: the math row has eight), so
         // their end keys line up with shift and backspace.
-        let shiftRow = KeyboardLayout.rows(for: .letters, showGlobe: false)[2]
+        let shiftRow = KeyboardLayout.rows(for: .letters, showGlobe: false, pad: usesPadRows)[2]
         let shiftRowWidth = shiftRow.reduce(0) { $0 + $1.width } * unit
             + hGap * CGFloat(shiftRow.count - 1)
 
@@ -274,10 +309,13 @@ public final class KeyboardView: UIView {
             var rowWidth = fixedUnits * unit + gaps
             var stretch: CGFloat = 1
             if flexibleCount > 0 {
-                flexibleWidth = max(unit * 0.75, (shiftRowWidth - fixedUnits * unit - gaps) / flexibleCount)
+                // The iPad's rows all span the full width (`KeyboardLayout.padRows`).
+                let span = usesPadRows ? area.width - 2 * sideInset : shiftRowWidth
+                flexibleWidth = max(unit * 0.75, (span - fixedUnits * unit - gaps) / flexibleCount)
                 rowWidth += flexibleWidth * flexibleCount
-            } else if rowIndex == keyViews.count - 1 {
-                // The bottom row always spans the full width.
+            } else if rowIndex == keyViews.count - 1 || usesPadRows {
+                // The bottom row always spans the full width, and on the iPad every row does
+                // (rows with fewer keys have fewer gaps, so their keys widen a little).
                 let target = area.width - 2 * sideInset
                 stretch = (target - gaps) / (fixedUnits * unit)
                 rowWidth = target

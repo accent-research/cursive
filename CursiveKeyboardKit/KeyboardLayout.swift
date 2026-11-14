@@ -9,6 +9,11 @@ public enum KeyAction: Equatable, Sendable {
     case returnKey
     case switchLayer(KeyboardLayer)
     case nextKeyboard
+    /// The iPad's full-width keyboard (`KeyboardLayout.rows(pad:)`): tab, caps lock, and a
+    /// key that hides the keyboard.
+    case tab
+    case capsLock
+    case dismissKeyboard
 }
 
 /// Letters; numbers and punctuation; math and science (Greek letters and operators). The #+=
@@ -146,10 +151,14 @@ enum KeyboardLayout {
     }
 
     /// `mirrored` (left hand) reverses the bottom row, putting return under the left thumb;
-    /// the letter rows stay as they are.
+    /// the letter rows stay as they are. `pad`: the iPad's full-width keyboard (`padRows`).
     static func rows(
-        for layer: KeyboardLayer, showGlobe: Bool, mirrored: Bool = false, letters: LetterLayout = .qwerty
+        for layer: KeyboardLayer, showGlobe: Bool, mirrored: Bool = false, letters: LetterLayout = .qwerty,
+        pad: Bool = false
     ) -> [[KeySpec]] {
+        if pad, !(layer == .letters && letters.isGrid) {
+            return padRows(for: layer, showGlobe: showGlobe, mirrored: mirrored, letters: letters)
+        }
         var bottom: [KeySpec] = []
         switch layer {
         case .letters:
@@ -205,6 +214,64 @@ enum KeyboardLayout {
                 KeySpec.chars("τφχψωηρκνξ"),
                 [KeySpec(.switchLayer(.numbers), width: 1.4)] + KeySpec.chars("∫∂√∑∞±≈→", flexible: true)
                     + [KeySpec(.backspace, width: 1.4)],
+                bottom,
+            ]
+        }
+    }
+
+    /// Every iPad row is this many letter widths wide, so the rows' ends line up.
+    static let padRowUnits: CGFloat = 13
+
+    /// The iPad's full-width keyboard, like the system one (user, 2026-11-13): tab and
+    /// backspace beside the top row, caps lock and return beside the middle one, a shift at
+    /// each end of the bottom letter row with comma and period, and 123 on both sides of the
+    /// space bar with a key that hides the keyboard. The grid layouts keep their own rows
+    /// (their block stays narrow on the iPad).
+    private static func padRows(
+        for layer: KeyboardLayer, showGlobe: Bool, mirrored: Bool, letters: LetterLayout
+    ) -> [[KeySpec]] {
+        let units = padRowUnits
+        let layerKey = KeySpec(.switchLayer(layer == .letters ? .numbers : .letters), width: 1.5)
+        var bottom = [layerKey]
+        if showGlobe {
+            bottom.append(KeySpec(.nextKeyboard, width: 1.5))
+        }
+        bottom.append(KeySpec(.space, width: units - 4.5 - (showGlobe ? 1.5 : 0)))
+        bottom += [layerKey, KeySpec(.dismissKeyboard, width: 1.5)]
+        if mirrored {
+            bottom.reverse()
+        }
+        /// `keys` with a key each side sharing what's left of the row (`leftShare` of it left).
+        func framed(_ left: KeyAction, _ keys: [KeySpec], _ right: KeyAction, leftShare: CGFloat = 0.5) -> [KeySpec] {
+            let rest = units - keys.reduce(0) { $0 + $1.width }
+            return [KeySpec(left, width: rest * leftShare)] + keys + [KeySpec(right, width: rest * (1 - leftShare))]
+        }
+        switch layer {
+        case .letters:
+            let rows = letters.rowStrings
+            // Comma and period after the bottom letters, unless the layout has them already
+            // (Dvorak's top row).
+            let punctuation = [",", "."].filter { !rows.joined().contains($0) }
+            return [
+                framed(.tab, KeySpec.chars(rows[0]), .backspace),
+                framed(.capsLock, KeySpec.chars(rows[1]), .returnKey, leftShare: 0.45),
+                framed(.shift, KeySpec.chars(rows[2]) + punctuation.map { KeySpec(.character($0)) }, .shift),
+                bottom,
+            ]
+        case .numbers:
+            return [
+                framed(.tab, KeySpec.chars("1234567890"), .backspace),
+                KeySpec.chars("-/:;()$&@\"") + [KeySpec(.returnKey, width: units - 10)],
+                [KeySpec(.switchLayer(.math), width: 2)] + KeySpec.chars(".,?!'", flexible: true)
+                    + [KeySpec(.switchLayer(.math), width: 2)],
+                bottom,
+            ]
+        case .math:
+            return [
+                framed(.tab, KeySpec.chars("αβγδεθλμπσ"), .backspace),
+                KeySpec.chars("τφχψωηρκνξ") + [KeySpec(.returnKey, width: units - 10)],
+                [KeySpec(.switchLayer(.numbers), width: 2)] + KeySpec.chars("∫∂√∑∞±≈→", flexible: true)
+                    + [KeySpec(.switchLayer(.numbers), width: 2)],
                 bottom,
             ]
         }

@@ -60,6 +60,24 @@ public nonisolated enum Hand: String, CaseIterable, Sendable {
     }
 }
 
+/// How wide the keys spread on the iPad's full-size keyboard (user, 2026-11-13): across the
+/// whole screen with tab, caps lock and a hide-keyboard key like the system keyboard, or a
+/// centred block about as wide as a big iPhone's keys, shorter to swipe across.
+public nonisolated enum PadKeyWidth: String, CaseIterable, Sendable {
+    case fullWidth
+    case compact
+
+    public static let key = "padKeyWidth"
+    public static let defaultValue = PadKeyWidth.fullWidth
+
+    public var title: String {
+        switch self {
+        case .fullWidth: "Full width"
+        case .compact: "Compact"
+        }
+    }
+}
+
 /// The letter layout (user, 2026-11-13). QWERTY-shaped layouts (rows of about 10, 10 and 7
 /// or 9 keys) use the usual geometry; KASROZ and ClearFlow are FUTO's 4-6-6-6-4 grid, five
 /// letter rows, on a taller keyboard. The swipe model takes key positions as input, so
@@ -275,6 +293,9 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
     /// the one-handed keyboard starts on.
     public var hand = Hand.defaultValue
 
+    /// On the iPad: keys across the screen, or a centred block.
+    public var padKeyWidth = PadKeyWidth.defaultValue
+
     /// The one-handed keyboard's width (fraction of the full width). One-handed itself is
     /// switched in the keyboard, which keeps that choice in its own container.
     public var oneHandedWidth: Double = KeyboardSettings.oneHandedWidthSpec.defaultValue {
@@ -386,6 +407,8 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         settings.hand = (value(Hand.key) as? String).flatMap(Hand.init(rawValue:)) ?? Hand.defaultValue
         settings.letterLayout = (value(LetterLayout.key) as? String).flatMap(LetterLayout.init(rawValue:))
             ?? LetterLayout.defaultValue
+        settings.padKeyWidth = (value(PadKeyWidth.key) as? String).flatMap(PadKeyWidth.init(rawValue:))
+            ?? PadKeyWidth.defaultValue
         settings.oneHandedWidth = number(oneHandedWidthSpec)
         settings.keyboardHeight = number(keyboardHeightSpec)
         return settings
@@ -444,6 +467,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         store.set(trailOpacity, forKey: Self.trailOpacitySpec.key)
         store.set(hand.rawValue, forKey: Hand.key)
         store.set(letterLayout.rawValue, forKey: LetterLayout.key)
+        store.set(padKeyWidth.rawValue, forKey: PadKeyWidth.key)
         store.set(oneHandedWidth, forKey: Self.oneHandedWidthSpec.key)
         store.set(keyboardHeight, forKey: Self.keyboardHeightSpec.key)
     }
@@ -492,7 +516,7 @@ public extension KeyboardSettings {
             CorrectionStrength.key, BoolKey.doubleSpacePeriodEnabled, BoolKey.smartPunctuationEnabled,
             BoolKey.trailPointsShown,
             BoolKey.symbolHintsShown, BoolKey.neuralEngineEnabled, Hand.key, LetterLayout.key,
-            learnedDataWipeRequestKey, themesKey,
+            PadKeyWidth.key, learnedDataWipeRequestKey, themesKey,
         ]
     }
 

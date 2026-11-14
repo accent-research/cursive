@@ -69,6 +69,9 @@ final class KeyCapView: UIView {
         case .returnKey: "key-return"
         case let .switchLayer(layer): "key-layer-\(layer)"
         case .nextKeyboard: "key-globe"
+        case .tab: "key-tab"
+        case .capsLock: "key-capslock"
+        case .dismissKeyboard: "key-dismiss"
         }
     }
 
@@ -83,6 +86,9 @@ final class KeyCapView: UIView {
         case .switchLayer(.numbers): "Numbers"
         case .switchLayer(.math): "Math symbols"
         case .nextKeyboard: "Next keyboard"
+        case .tab: "Tab"
+        case .capsLock: "Caps lock"
+        case .dismissKeyboard: "Hide keyboard"
         }
     }
 
@@ -151,6 +157,15 @@ final class KeyCapView: UIView {
             label.font = .systemFont(ofSize: 16)
         case .nextKeyboard:
             imageView.image = UIImage(systemName: "globe", withConfiguration: symbolConfig)
+        case .tab:
+            label.text = "tab"
+            label.font = .systemFont(ofSize: 16)
+        case .capsLock:
+            imageView.image = UIImage(
+                systemName: shift == .locked ? "capslock.fill" : "capslock", withConfiguration: symbolConfig
+            )
+        case .dismissKeyboard:
+            imageView.image = UIImage(systemName: "keyboard.chevron.compact.down", withConfiguration: symbolConfig)
         }
     }
 

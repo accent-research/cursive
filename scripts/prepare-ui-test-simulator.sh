@@ -7,7 +7,7 @@
 # Keyboard, with a text field focused) if the simulator treats the Mac's keyboard as hardware.
 set -eu
 device=${1:?simulator name or UDID}
-app=$(ls -d "$HOME"/Library/Developer/Xcode/DerivedData/Cursive-*/Build/Products/Debug-iphonesimulator/Cursive.app | head -1)
+app=$(ls -dt "$HOME"/Library/Developer/Xcode/DerivedData/Cursive-*/Build/Products/Debug-iphonesimulator/Cursive.app | head -1) # newest build
 xcrun simctl boot "$device" 2>/dev/null || true
 xcrun simctl bootstatus "$device" -b >/dev/null
 xcrun simctl install "$device" "$app"
