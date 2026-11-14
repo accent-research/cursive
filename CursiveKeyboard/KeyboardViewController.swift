@@ -289,9 +289,14 @@ final class KeyboardViewController: UIInputViewController {
         // The iPhone Duo unfolded: an iPhone with a screen no iPhone otherwise has (every other
         // one is under 450 pt on its short side). In landscape it gets the split keyboard.
         let screen = view.window?.windowScene?.screen.bounds.size ?? .zero
-        let isWideLandscape = traitCollection.userInterfaceIdiom == .phone
-            && min(screen.width, screen.height) >= Self.wideScreenMinimum && screen.width > screen.height
-        let wideSplit = isWideLandscape && keyboardView.settings.wideScreenKeys == .split
+        let isWideScreen = traitCollection.userInterfaceIdiom == .phone
+            && min(screen.width, screen.height) >= Self.wideScreenMinimum
+        let isWideLandscape = isWideScreen && screen.width > screen.height
+        keyboardView.isWideScreen = isWideScreen
+        let wideSplit = Self.usesWideSplit(
+            isWideLandscape: isWideLandscape, setting: keyboardView.settings.wideScreenKeys,
+            isPartlyFolded: keyboardView.foldGap != nil
+        )
         keyboardView.padKeyWidth = isPad ? keyboardView.settings.padKeyWidth : (wideSplit ? .split : nil)
         let extra = isPanelSearching ? Self.searchRoom(isLandscape: isLandscape) : 0
         let height = KeyboardView.preferredHeight(
@@ -303,9 +308,15 @@ final class KeyboardViewController: UIInputViewController {
         if heightConstraint?.constant != height {
             heightConstraint?.constant = height
         }
-        // One-handed doesn't apply in landscape or on the iPad.
-        panel.oneHandedButton.isHidden = isLandscape || isPad || isWideLandscape
+        // One-handed doesn't apply in landscape, on the iPad, or on the Duo's inner screen.
+        panel.oneHandedButton.isHidden = isLandscape || isPad || isWideScreen
         super.viewWillLayoutSubviews()
+    }
+
+    /// The Duo's inner screen in landscape: split as set in the app, and always split while
+    /// partly folded, like Apple's keyboard (user, 2026-11-14, from a video of it).
+    static func usesWideSplit(isWideLandscape: Bool, setting: WideScreenKeys, isPartlyFolded: Bool) -> Bool {
+        isWideLandscape && (setting == .split || isPartlyFolded)
     }
 
     /// Short side of the screen above which an iPhone counts as wide (the Duo's inner screen is

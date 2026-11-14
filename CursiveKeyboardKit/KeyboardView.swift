@@ -166,9 +166,21 @@ public final class KeyboardView: UIView {
     }
 
     /// One-handed only in portrait: landscape is wide and short enough for both thumbs. Never
-    /// on the iPad (`allowsOneHanded`).
+    /// on the iPad, nor on the iPhone Duo's inner screen in either orientation (user,
+    /// 2026-11-14: it's held in both hands; the outer screen keeps it).
     var effectiveOneHandedSide: Hand? {
-        padKeyWidth != nil || bounds.width > 3 * bounds.height || foldGap != nil ? nil : oneHandedSide
+        padKeyWidth != nil || isWideScreen || bounds.width > 3 * bounds.height || foldGap != nil ? nil : oneHandedSide
+    }
+
+    /// An iPhone screen far wider than any phone's (the Duo's inner screen), set by the
+    /// keyboard controller.
+    public var isWideScreen = false {
+        didSet {
+            if isWideScreen != oldValue {
+                updateOneHandedButtons()
+                setNeedsLayout()
+            }
+        }
     }
 
     /// The iPad's full-size keyboard and how wide its keys spread (`PadKeyWidth`); nil on the
@@ -226,7 +238,7 @@ public final class KeyboardView: UIView {
     /// is to keep content off it (HIG "Designing for iPhone Duo" → Reserved regions). The keys
     /// split around it like the iPad's split keyboard, so the halves stay where they were and
     /// only the middle moves (user, 2026-11-14). Nil when flat, closed, or not on a Duo.
-    var foldGap: CGRect? {
+    public var foldGap: CGRect? {
         if let testFoldGap {
             return testFoldGap
         }
@@ -399,7 +411,8 @@ public final class KeyboardView: UIView {
     /// odd number of letters the middle one goes left ("g" in a s d f g | h j k l, as on
     /// Apple's split keyboard).
     private func splitKeys(area: CGRect) {
-        if let fold = foldGap {
+        // The split keyboard puts the fold in its gap; otherwise the keys just step off it.
+        if padKeyWidth != .split, let fold = foldGap {
             splitShift = nil
             clearFold(fold)
             return

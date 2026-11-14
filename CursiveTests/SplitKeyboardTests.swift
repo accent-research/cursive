@@ -86,4 +86,42 @@ struct SplitKeyboardTests {
         _ = third
         _ = (left, right)
     }
+
+    /// 2026-11-14 (user, from a video of Apple's keyboard on the Duo): partly folded in
+    /// landscape it's split whatever the setting; flat, the setting decides; never in portrait.
+    @Test func theDuoSplitsWhenPartlyFoldedWhateverTheSetting() {
+        #expect(KeyboardViewController.usesWideSplit(isWideLandscape: true, setting: .fullWidth, isPartlyFolded: true))
+        #expect(!KeyboardViewController.usesWideSplit(isWideLandscape: true, setting: .fullWidth, isPartlyFolded: false))
+        #expect(KeyboardViewController.usesWideSplit(isWideLandscape: true, setting: .split, isPartlyFolded: false))
+        #expect(!KeyboardViewController.usesWideSplit(isWideLandscape: false, setting: .split, isPartlyFolded: true))
+    }
+
+    /// Partly folded and split: the fold sits in the split's gap, not under squeezed keys.
+    @Test func theFoldFallsInTheSplitsGap() throws {
+        let view = KeyboardView(theme: .light)
+        view.showGlobe = false
+        view.padKeyWidth = .split
+        let fold = CGRect(x: 455, y: 0, width: 41, height: 230)
+        view.testFoldGap = fold
+        view.frame = CGRect(x: 0, y: 0, width: 951, height: 230)
+        view.layoutIfNeeded()
+        #expect(view.splitShift != nil)
+        let letters = view.keyViews.joined().filter { $0.spec.action != .space }
+        #expect(!letters.contains { $0.frame.intersects(fold) })
+        let t = try #require(letters.first { $0.spec.action == .character("t") })
+        let y = try #require(letters.first { $0.spec.action == .character("y") })
+        #expect(y.frame.minX - t.frame.maxX > 200, "a split's wide gap, not the fold's narrow one")
+    }
+
+    /// The Duo's inner screen has no one-handed keyboard in either orientation (user,
+    /// 2026-11-14); the outer screen keeps it.
+    @Test func noOneHandedKeyboardOnTheInnerScreen() {
+        let view = KeyboardView(theme: .light)
+        view.oneHandedSide = .left
+        view.frame = CGRect(x: 0, y: 0, width: 669, height: 270)
+        view.layoutIfNeeded()
+        #expect(view.effectiveOneHandedSide == .left, "a plain wide view still allows it")
+        view.isWideScreen = true
+        #expect(view.effectiveOneHandedSide == nil)
+    }
 }
