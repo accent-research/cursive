@@ -13,6 +13,9 @@ xcrun simctl bootstatus "$device" -b >/dev/null
 xcrun simctl install "$device" "$app"
 xcrun simctl spawn "$device" defaults write -g AppleKeyboards -array \
     "net.willis936.Cursive.CursiveKeyboard" "en_US@sw=QWERTY;hw=Automatic"
+# Without this a fresh iPad simulator ignores the list above and shows Apple's keyboard
+# (Settings sets it when a keyboard is added by hand; 2026-11-14).
+xcrun simctl spawn "$device" defaults write -g AppleKeyboardsExpanded -int 1
 # Keep the on-screen keyboard up when the simulator reports a hardware keyboard: the iPad
 # simulator does by default, and iPadOS then hides third-party keyboards altogether.
 xcrun simctl spawn "$device" defaults write com.apple.keyboard.preferences AutomaticMinimizationEnabled -bool NO

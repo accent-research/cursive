@@ -7,7 +7,7 @@
 Personal-use iOS swipe-to-text keyboard for an iPhone 14 Pro Max. Zero telemetry. Uncensored vocabulary (Apple's keyboard filters some words/combinations; that was a motivator).
 
 ## Decisions so far
-- **Full Access stays OFF.** iOS then blocks network access for the keyboard extension and blocks writes to the shared App Group container. That gives an OS-enforced "keyboard can't phone home" guarantee. Accept losing haptics (custom haptics require Full Access).
+- **Full Access stays OFF.** iOS then blocks network access for the keyboard extension and blocks writes to the shared App Group container. That gives an OS-enforced "keyboard can't phone home" guarantee. The haptic APIs need Full Access; a key tap via system sounds 1519/1520 is being tried instead (2026-11-14, `decisions.md`).
 - **Distribution:** enrolled in the paid Apple Developer Program (1-year provisioning instead of 7-day free sideload). Personal use only for now.
 - **Swipe engine plan:**
   1. Start with FUTO Swipe models plus our own permissively licensed dictionary-constrained beam search (avoids FUTO's GPL `swipe-library`).
@@ -178,6 +178,7 @@ Wiring: `scripts/fetch-swipe-deps.sh` downloads the binaries (pinned versions an
    - **Which language:** iOS gives `Locale.preferredLanguages` and each keyboard's declared `PrimaryLanguage` (the globe menu lists keyboards by it, so the usual design is one keyboard entry per language), plus `textDocumentProxy.documentInputMode` as a per-field hint. None needs Full Access. Mixing two languages in one sentence: search both dictionaries side by side (the decoder already searches extra lexicons) and let context pick.
 
 17. ~~**Left-handed and one-handed keyboard**~~ (built 2026-11-13; see `requirements.md` → Layout and `decisions.md`) (user, 2026-11-13): a Hand setting that mirrors the controls, and a one-handed keyboard narrowed toward that hand.
+18. **Exploratory: simultaneous swipes, one word per finger** (user, 2026-11-14; "likely not worth it", catalogued only). On a big screen (iPad), each finger swipes its own word at the same time. Today a second finger landing cancels a swipe that hasn't started, and the decoder reads one path. Open questions before any work: which word comes first (landing order? lift order? left to right?), how a slip between two fingers is told apart from two words, and whether it beats typing them one after the other. Distinct from a two-thumb handoff (one word split between thumbs), which would need the decoder to read a path with a jump in it.
 ## Versioning (2026-11-11)
 - **One version for everything.** `MARKETING_VERSION` and `CURRENT_PROJECT_VERSION` are set once, at the project level in `project.xcproj`; targets never override them. Apple rejects a keyboard extension whose version differs from its app's. The About screen shows the version, the build number and the git commit.
 - **Simple numbered releases:** `0.1`, `0.2`, … with no release names. Development happens on the current number: everything until the next milestone is "0.1".

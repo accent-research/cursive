@@ -1,3 +1,4 @@
+import AudioToolbox
 import UIKit
 
 public enum ShiftState {
@@ -365,6 +366,11 @@ public final class KeyboardView: UIView {
             activeTouches[id] = key
             key.isPressed = true
             UIDevice.current.playInputClick()
+            // Once per finger landing, so a swipe taps once at its start, not on every key it
+            // crosses.
+            if let sound = settings.keyHaptics.systemSoundID {
+                AudioServicesPlaySystemSound(sound)
+            }
             switch key.spec.action {
             case .backspace:
                 delegate?.keyboardView(self, didTrigger: .backspace)

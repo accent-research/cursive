@@ -60,6 +60,38 @@ public nonisolated enum Hand: String, CaseIterable, Sendable {
     }
 }
 
+/// A tap felt on each key press (user, 2026-11-14, after a research report). Without Full
+/// Access the haptic APIs (`UIImpactFeedbackGenerator` and friends) do nothing (device,
+/// 2026-11-09), but system sounds 1519 ("peek") and 1520 ("pop") play as taps of the Taptic
+/// Engine (one developer's device test, iOS 26.6.1). Those IDs aren't documented by Apple, and
+/// they ignore the iPhone's own Keyboard Feedback → Haptic setting, hence this one. Off by
+/// default until it's checked on the device.
+public nonisolated enum KeyHaptics: String, CaseIterable, Sendable {
+    case off
+    case light
+    case firm
+
+    public static let key = "keyHaptics"
+    public static let defaultValue = KeyHaptics.off
+
+    public var title: String {
+        switch self {
+        case .off: "Off"
+        case .light: "Light"
+        case .firm: "Firm"
+        }
+    }
+
+    /// The system sound that plays the tap, nil when off.
+    public var systemSoundID: UInt32? {
+        switch self {
+        case .off: nil
+        case .light: 1519
+        case .firm: 1520
+        }
+    }
+}
+
 /// How wide the keys spread on the iPad's full-size keyboard (user, 2026-11-13): across the
 /// whole screen with tab, caps lock and a hide-keyboard key like the system keyboard, or a
 /// centred block about as wide as a big iPhone's keys, shorter to swipe across.
@@ -296,6 +328,9 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
     /// On the iPad: keys across the screen, or a centred block.
     public var padKeyWidth = PadKeyWidth.defaultValue
 
+    /// A tap felt when a finger lands on a key (`KeyHaptics`).
+    public var keyHaptics = KeyHaptics.defaultValue
+
     /// The one-handed keyboard's width (fraction of the full width). One-handed itself is
     /// switched in the keyboard, which keeps that choice in its own container.
     public var oneHandedWidth: Double = KeyboardSettings.oneHandedWidthSpec.defaultValue {
@@ -407,6 +442,8 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         settings.hand = (value(Hand.key) as? String).flatMap(Hand.init(rawValue:)) ?? Hand.defaultValue
         settings.letterLayout = (value(LetterLayout.key) as? String).flatMap(LetterLayout.init(rawValue:))
             ?? LetterLayout.defaultValue
+        settings.keyHaptics = (value(KeyHaptics.key) as? String).flatMap(KeyHaptics.init(rawValue:))
+            ?? KeyHaptics.defaultValue
         settings.padKeyWidth = (value(PadKeyWidth.key) as? String).flatMap(PadKeyWidth.init(rawValue:))
             ?? PadKeyWidth.defaultValue
         settings.oneHandedWidth = number(oneHandedWidthSpec)
@@ -468,6 +505,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         store.set(hand.rawValue, forKey: Hand.key)
         store.set(letterLayout.rawValue, forKey: LetterLayout.key)
         store.set(padKeyWidth.rawValue, forKey: PadKeyWidth.key)
+        store.set(keyHaptics.rawValue, forKey: KeyHaptics.key)
         store.set(oneHandedWidth, forKey: Self.oneHandedWidthSpec.key)
         store.set(keyboardHeight, forKey: Self.keyboardHeightSpec.key)
     }
@@ -516,7 +554,7 @@ public extension KeyboardSettings {
             CorrectionStrength.key, BoolKey.doubleSpacePeriodEnabled, BoolKey.smartPunctuationEnabled,
             BoolKey.trailPointsShown,
             BoolKey.symbolHintsShown, BoolKey.neuralEngineEnabled, Hand.key, LetterLayout.key,
-            PadKeyWidth.key, learnedDataWipeRequestKey, themesKey,
+            PadKeyWidth.key, KeyHaptics.key, learnedDataWipeRequestKey, themesKey,
         ]
     }
 

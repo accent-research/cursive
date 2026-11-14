@@ -11,13 +11,16 @@ struct LayoutExtremesTests {
     /// Every screen size (points, portrait) of the iPhones iOS 27.2 supports, read from the
     /// simulator's device profiles (2026-11-13): 12/13 mini; SE 2nd/3rd; 11 Pro; 12–14, 16e,
     /// 17e; 14 Pro, 15, 15 Pro, 16; 16 Pro, 17, 17 Pro, 18 Pro; 11, 11 Pro Max; Air; 12/13 Pro
-    /// Max, 14 Plus; 14 Pro Max, 15 Plus/Pro Max, 16 Plus; 16–18 Pro Max; and the iPhone Duo.
+    /// Max, 14 Plus; 14 Pro Max, 15 Plus/Pro Max, 16 Plus; 16–18 Pro Max; and the iPhone Duo (folded and unfolded).
     /// Landscape is the same screen turned: the height becomes the width.
     nonisolated static let screens: [CGSize] = [
         CGSize(width: 360, height: 780), CGSize(width: 375, height: 667), CGSize(width: 375, height: 812),
         CGSize(width: 390, height: 844), CGSize(width: 393, height: 852), CGSize(width: 402, height: 874),
         CGSize(width: 414, height: 896), CGSize(width: 420, height: 912), CGSize(width: 428, height: 926),
         CGSize(width: 430, height: 932), CGSize(width: 440, height: 956), CGSize(width: 466, height: 678),
+        // The iPhone Duo's second, unfolded screen (its profile's "primary-1" display,
+        // 2007 × 2853 px at 3×), still the iPhone idiom so the iPhone layout.
+        CGSize(width: 669, height: 951),
     ]
     /// Every iPad screen size in the simulator's profiles (2026-11-13), portrait: mini 6th
     /// gen/A17 Pro; mini A20 Pro; 5th gen, mini 4/5; 7th–9th gen; 10th gen, A16, Air 11";
