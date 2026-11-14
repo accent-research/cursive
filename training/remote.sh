@@ -50,6 +50,14 @@ sync() {
 	echo "synced to $REMOTE_HOST:$REMOTE_TRAINING"
 }
 
+# Logs: Python unbuffered (lines appear as they're printed) and without the line ROCm's libdrm
+# prints at every start when it can't find its GPU name list ("(null): No such file or
+# directory", harmless). The pattern has no quotes so it survives the nested shells.
+log_env="export PYTHONUNBUFFERED=1;"
+clean="grep --line-buffered -v ^.null.:.No.such.file.or.directory"
+# Other cursive-* sessions still running (session names only; no tmux format string).
+others="tmux ls 2>/dev/null | cut -d: -f1 | grep ^cursive-"
+
 case "${1:-}" in
 sync) sync ;;
 setup)
@@ -64,7 +72,7 @@ train)
 	sync
 	wrap=""
 	[ "$REMOTE_BACKEND" = mps ] && wrap="caffeinate -i"
-	remote "mkdir -p runs && tmux new-session -d -s cursive-$name sh -c '$REMOTE_ENV $wrap uv run python -m cursive_train.train $config 2>&1 | tee runs/$name.log'"
+	remote "mkdir -p runs && tmux new-session -d -s cursive-$name sh -c '$REMOTE_ENV $log_env $wrap uv run python -m cursive_train.train $config 2>&1 | $clean | tee runs/$name.log'"
 	echo "started tmux session cursive-$name on $REMOTE_HOST (log: runs/$name.log)"
 	;;
 queue)
@@ -75,12 +83,12 @@ queue)
 	sync
 	wrap=""
 	[ "$REMOTE_BACKEND" = mps ] && wrap="caffeinate -i"
-	steps="while tmux ls -F \\#S 2>/dev/null | grep ^cursive- | grep -qvx cursive-queue; do sleep 60; done"
+	steps="while $others | grep -qvx cursive-queue; do sleep 60; done"
 	for config in "$@"; do
 		name=$(basename "$config" .json)
-		steps="$steps; $wrap uv run python -m cursive_train.train $config > runs/$name.log 2>&1"
+		steps="$steps; $wrap uv run python -m cursive_train.train $config 2>&1 | $clean > runs/$name.log"
 	done
-	remote "mkdir -p runs && tmux new-session -d -s cursive-queue sh -c '$REMOTE_ENV $steps'"
+	remote "mkdir -p runs && tmux new-session -d -s cursive-queue sh -c '$REMOTE_ENV $log_env $steps'"
 	echo "queued on $REMOTE_HOST in tmux session cursive-queue: $*"
 	;;
 job)
@@ -91,8 +99,8 @@ job)
 	sync
 	wrap=""
 	[ "$REMOTE_BACKEND" = mps ] && wrap="caffeinate -i"
-	wait="while tmux ls -F \\#S 2>/dev/null | grep ^cursive- | grep -qvx cursive-$name; do sleep 60; done"
-	remote "mkdir -p runs && tmux new-session -d -s cursive-$name sh -c '$REMOTE_ENV $wait; $wrap $* > runs/$name.log 2>&1'"
+	wait="while $others | grep -qvx cursive-$name; do sleep 60; done"
+	remote "mkdir -p runs && tmux new-session -d -s cursive-$name sh -c '$REMOTE_ENV $log_env $wait; $wrap $* 2>&1 | $clean > runs/$name.log'"
 	echo "queued on $REMOTE_HOST in tmux session cursive-$name: $*"
 	;;
 status) remote 'tmux ls 2>/dev/null || echo "no tmux sessions"; for f in runs/*.log; do [ -f "$f" ] && { echo "== $f"; tail -n 3 "$f"; }; done; true' ;;
