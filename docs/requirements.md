@@ -93,7 +93,7 @@
 
 ## Feedback
 - **Sound:** the system keyboard click (`UIDevice.playInputClick`) on every key. It follows the iPhone's own setting (Settings → Sounds & Haptics → Keyboard Feedback → Sound); Cursive has no setting of its own, because a keyboard can't read or change that setting and has no volume control without Full Access.
-- **Haptics:** optional, off by default: Keys → Feedback → Vibrate on key press (Off / Light / Firm) plays system sound 1519 or 1520, which taps the Taptic Engine, once per finger landing (so once per swipe). The haptic APIs (`UIImpactFeedbackGenerator` and friends) do nothing without Full Access (device test 2026-11-09), and Full Access stays off. **Device test pending** (2026-11-14).
+- **Haptics:** optional, off by default: Keys → Feedback (top of the page) → Vibrate on key press, a switch that plays system sound 1519, the lightest tap there is, once per finger landing (so once per swipe). Works on the device with Full Access off (2026-11-14). Its strength can't be set: the haptic APIs (`UIImpactFeedbackGenerator` and friends, and Core Haptics) do nothing without Full Access (device tests 2026-11-09 and 2026-11-14), and Full Access stays off. It can't follow iOS's own Keyboard Feedback → Haptic setting either (no API).
 
 ## Dictation
 - No custom implementation. On Face ID iPhones (including the 14 Pro Max), the system dictation mic sits below the keyboard and stays available with third-party keyboards. No public API lets a keyboard extension start system dictation, and extensions can't use the microphone at all, even with Full Access.
