@@ -49,6 +49,13 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     static var sharedPersonalDictionaryStamp: Date??
+    /// The app's Built-in dictionary changes (words ranked down or turned off) and the
+    /// file's date when last read. Process-wide, like the personal dictionary.
+    static var sharedDictionaryChanges = DictionaryChanges()
+    static var sharedDictionaryChangesStamp: Date??
+    var dictionaryChanges: DictionaryChanges {
+        Self.sharedDictionaryChanges
+    }
     let settingsButton = UIButton(type: .system)
     /// What the keyboard has learned (keyboard container only; see `docs/privacy.md`).
     /// Shared by every keyboard controller in the process (see `sharedDecoder`), so a new
@@ -684,7 +691,10 @@ extension KeyboardViewController: KeyboardViewDelegate {
     /// now, nothing tappable until it's finished. A cancelled swipe puts the bar back.
     func keyboardView(_ view: KeyboardView, previewSwipe candidates: [String]?) {
         guard !isPanelSearching else { return }
-        if let candidates {
+        let changes = dictionaryChanges
+        if let candidates = candidates.map({ changes.isEmpty ? $0 : $0.filter { !changes.isTurnedOff($0) } }),
+           !candidates.isEmpty
+        {
             if let preview = SwipeSuggestions(candidates: candidates, casing: swipeCasing(view)) {
                 suggestionBar.showPreview(preview)
             }
@@ -709,6 +719,9 @@ extension KeyboardViewController: KeyboardViewDelegate {
         isConfirmingForget = false
         lastCorrection = nil
         updateSpikeLabel(word: candidates.first)
+        // Words turned off in the app's Built-in dictionary page never come up.
+        let changes = dictionaryChanges
+        let candidates = changes.isEmpty ? candidates : candidates.filter { !changes.isTurnedOff($0) }
         guard let swiped = SwipeSuggestions(candidates: candidates, casing: swipeCasing(view)), !swiped.current.isEmpty else {
             clearSuggestions()
             return

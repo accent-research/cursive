@@ -54,6 +54,8 @@ extension KeyboardViewController {
             sharedLearnedWords = learnedWords
             sharedDecoder = nil
             sharedPersonalDictionaryStamp = nil
+            sharedDictionaryChanges = DictionaryChanges()
+            sharedDictionaryChangesStamp = .some(DictionaryChanges.modificationDate())
             removedSwipeData = true // tests use their own folders
         }
     }

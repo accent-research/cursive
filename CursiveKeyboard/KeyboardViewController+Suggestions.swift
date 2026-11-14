@@ -130,7 +130,9 @@ extension KeyboardViewController {
             // Words the user asked to see less of go last.
             let demoted = suggestedLessWords
             let isDemoted = { (word: String) in demoted.contains(word) || demoted.contains(word.lowercased()) }
-            let ranked = found.filter { !isDemoted($0) } + found.filter(isDemoted)
+            let changes = dictionaryChanges
+            let shown = found.filter { !changes.isTurnedOff($0) }
+            let ranked = shown.filter { !isDemoted($0) } + shown.filter(isDemoted)
             typingSuggestions = Array(
                 SwipeSuggestions.withoutAbbreviationVariants(ranked, shown: [typed.word]).prefix(2)
             )

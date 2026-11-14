@@ -6,8 +6,12 @@ import UIKit
 /// learning off, in private mode or in sensitive fields.
 extension KeyboardViewController {
     /// Manually demoted words, plus auto-demoted ones while learning is in use.
+    /// Also the words ranked down or turned off in the app's Built-in dictionary page (turned-off
+    /// ones are dropped entirely where the bar shows words; ranking them last is the fallback).
     var suggestedLessWords: Set<String> {
-        learnedWords.suggestedLess(includingAutomatic: isLearningActive)
+        let changes = dictionaryChanges
+        let own = learnedWords.suggestedLess(includingAutomatic: isLearningActive)
+        return changes.isEmpty ? own : own.union(changes.changes.keys)
     }
 
     /// Records that the user turned `word` down for another, and updates the decoder.

@@ -41,6 +41,7 @@ extension KeyboardViewController {
     /// It's used even with learning off or in private mode: it's part of the dictionary,
     /// not learned.
     func reloadPersonalDictionaryIfChanged() {
+        reloadDictionaryChangesIfChanged()
         let stamp = PersonalDictionary.modificationDate()
         guard personalDictionaryStamp != .some(stamp) else { return }
         personalDictionaryStamp = .some(stamp)
@@ -48,6 +49,16 @@ extension KeyboardViewController {
         learnedWords.personalWords = Set(words)
         decoderEngine?.setPersonalWords(words)
         decoderEngine?.refreshLearnedWords()
+    }
+
+    /// Re-reads the app's Built-in dictionary changes when the file has changed. Used even
+    /// with learning off or in private mode: the user chose them.
+    func reloadDictionaryChangesIfChanged() {
+        let stamp = DictionaryChanges.modificationDate()
+        guard Self.sharedDictionaryChangesStamp != .some(stamp) else { return }
+        Self.sharedDictionaryChangesStamp = .some(stamp)
+        Self.sharedDictionaryChanges = DictionaryChanges.load()
+        updatePersonalization()
     }
 
     /// The decoder uses learned words only while learning is active.
@@ -61,7 +72,7 @@ extension KeyboardViewController {
         }
         if let decoderEngine {
             var penalties = isLearningActive ? learnedWords.rejectionPenalties() : [:]
-            for word in learnedWords.demoted {
+            for word in learnedWords.demoted.union(dictionaryChanges.suggestedLess) {
                 penalties[word] = SwipeDecoderEngine.demotedPenalty
             }
             if decoderEngine.demotionPenalties != penalties {
