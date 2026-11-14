@@ -3,8 +3,8 @@
 # and makes Cursive the selected keyboard (with the system's English one second). Run after
 # building the Cursive scheme for the simulator. Usage:
 #   scripts/prepare-ui-test-simulator.sh "<simulator name or UDID>"
-# The software keyboard must also be showing (Simulator → I/O → Keyboard → Toggle Software
-# Keyboard, with a text field focused) if the simulator treats the Mac's keyboard as hardware.
+# It also keeps the software keyboard showing when the simulator reports a hardware keyboard
+# (below); if it still doesn't show, toggle it with a text field focused.
 set -eu
 device=${1:?simulator name or UDID}
 app=$(ls -dt "$HOME"/Library/Developer/Xcode/DerivedData/Cursive-*/Build/Products/Debug-iphonesimulator/Cursive.app | head -1) # newest build
@@ -13,6 +13,9 @@ xcrun simctl bootstatus "$device" -b >/dev/null
 xcrun simctl install "$device" "$app"
 xcrun simctl spawn "$device" defaults write -g AppleKeyboards -array \
     "net.willis936.Cursive.CursiveKeyboard" "en_US@sw=QWERTY;hw=Automatic"
+# Keep the on-screen keyboard up when the simulator reports a hardware keyboard: the iPad
+# simulator does by default, and iPadOS then hides third-party keyboards altogether.
+xcrun simctl spawn "$device" defaults write com.apple.keyboard.preferences AutomaticMinimizationEnabled -bool NO
 # The keyboard list is read at boot.
 xcrun simctl shutdown "$device"
 xcrun simctl boot "$device"

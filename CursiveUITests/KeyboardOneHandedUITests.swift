@@ -17,7 +17,8 @@ final class KeyboardOneHandedUITests: XCTestCase {
         continueAfterFailure = false
     }
 
-    func testNarrowestOneHandedKeyboard() {
+    func testNarrowestOneHandedKeyboard() throws {
+        try XCTSkipIf(UIDevice.current.userInterfaceIdiom == .pad, "the iPad has no one-handed keyboard")
         let field = launch(text: "test ")
         // Leave the keyboard full width for the other UI tests whatever happens below.
         addTeardownBlock { @MainActor [self] in
