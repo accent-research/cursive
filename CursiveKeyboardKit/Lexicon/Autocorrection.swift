@@ -98,6 +98,10 @@ public nonisolated enum Autocorrection {
         contextLogProbabilities: (([String]) -> [Float]?)? = nil,
         pairLogProbability: ((String, String) -> Float?)? = nil
     ) -> String? {
+        // A word the dictionaries have only as an acronym ("abd": ABD) is a typo of a word near
+        // it, but on Balanced's evidence even when Eager: "lol" is no slip for "low".
+        let lower = typed.lowercased()
+        let strength = strength == .eager && isAcronymOnly(lower, in: lexicons) ? .balanced : strength
         let raw = assess(
             typed, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
             atSentenceStart: atSentenceStart, contextLogProbabilities: contextLogProbabilities
@@ -111,6 +115,11 @@ public nonisolated enum Autocorrection {
             return accepted.map { TypingSuggestions.cased($0.spelling, like: typed) }
         }
         guard let near = raw else { return slip.text }
+        // The same letters as typed, only punctuation added ("builtin" → "built-in"): that's the
+        // word, not two.
+        if LexiconFormat.key(for: near.spelling) == LexiconFormat.key(for: typed) {
+            return TypingSuggestions.cased(near.spelling, like: typed)
+        }
         // Both two words and one ("seemless": "seem less" or "seamless"; "forthe": "for the"
         // or "forth"; user, 2026-11-14). The sentence decides: the two words against the one
         // by the context model, a clear winner taken. Without the model, or no clear winner:
@@ -231,9 +240,8 @@ public nonisolated enum Autocorrection {
         guard !isUserWord(typed), !isUserWord(lower), !isKnown(normalised, in: lexicons) else { return nil }
 
         // Lowercase spellings only, except ones with the typed letters ("dont" → "don't").
-        // Never one that adds a hyphen: a compound typed joined up ("lowkey", "tshirt") is
-        // left as typed (2026-11-11, when hyphenated words joined the dictionary); the bar
-        // still offers the hyphenated form.
+        // Hyphenated words count (user, 2026-11-14: "builtin" should become "built-in"; it
+        // was left as typed since 2026-11-11, then split into "built in").
         let isShort = typed.count <= shortLength
         let userBoost = userWordBoosts(lexicons)
         var scored = TypingSuggestions.correctionScores(for: key, lexicons: lexicons, slipsOnly: isShort)
@@ -241,7 +249,7 @@ public nonisolated enum Autocorrection {
                 result[item.key] = item.value + (userBoost[item.key] ?? 0)
             }
             .filter { spelling, _ in
-                spelling != normalised && !isDemoted(spelling) && !spelling.contains("-")
+                spelling != normalised && !isDemoted(spelling)
                     && (spelling == spelling.lowercased() || LexiconFormat.key(for: spelling) == key)
             }.map { (spelling: $0.key, score: Float($0.value)) }
         scored.sort { $0.score != $1.score ? $0.score > $1.score : $0.spelling < $1.spelling }
@@ -289,10 +297,23 @@ public nonisolated enum Autocorrection {
     }
 
     /// In a dictionary as typed (lowercase), so rare real words are kept.
+    /// Whether the dictionaries have the word. An acronym alone doesn't make its lowercase
+    /// spelling a word (user report, 2026-11-14: "abd" wasn't corrected to "and" because of
+    /// "ABD"); typed lowercase, it's a typo of a word unless nothing better is near.
     static func isKnown(_ lower: String, in lexicons: [Lexicon]) -> Bool {
         lexicons.contains { lexicon in
-            lexicon.lookup(lower).contains { $0.spelling.lowercased() == lower }
+            lexicon.lookup(lower).contains { $0.spelling.lowercased() == lower && !isAcronym($0.spelling, typed: lower) }
         }
+    }
+
+    /// The dictionaries have `lower` in capitals only ("LOL", "ABD").
+    static func isAcronymOnly(_ lower: String, in lexicons: [Lexicon]) -> Bool {
+        let entries = lexicons.flatMap { $0.lookup(lower) }.filter { $0.spelling.lowercased() == lower }
+        return !entries.isEmpty && entries.allSatisfy { isAcronym($0.spelling, typed: lower) }
+    }
+
+    private static func isAcronym(_ spelling: String, typed: String) -> Bool {
+        spelling.count > 1 && spelling == spelling.uppercased() && spelling != typed
     }
 }
 

@@ -117,10 +117,12 @@ struct AutocorrectionTests {
         }
         for typed in [
             "rizz", "yeet", "smol", "brb", "quokka", "kinda", "gonna", "grok", "cringe",
-            "ok", "ya", "yo", "uh", "tv", "pm", "jk", "ty", "ur", "lol", "xray",
+            "ok", "ya", "yo", "uh", "tv", "pm", "jk", "ty", "ur", "lol",
         ] {
             #expect(correct(typed, [lexicon]) == nil, "\(typed)")
         }
+        // A compound typed joined up takes its hyphen (user, 2026-11-14).
+        #expect(correct("xray", [lexicon]) == "x-ray")
     }
 
     @Test func strongerStepsTakeCloserCalls() throws {
@@ -154,11 +156,11 @@ struct AutocorrectionTests {
             ("omg", [nil, "mg", "mg"]), // the price of Balanced: slang near common words
             ("yeet", [nil, nil, "yet"]),
             ("skrrt", [nil, nil, nil]), // a dead heat
-            // Not in the dictionary, so read as a missed space (2026-11-14); undo keeps it.
-            ("lowkey", ["low key", "low key", "low key"]),
+            // In the dictionary hyphenated: the hyphen goes in (user, 2026-11-14); undo keeps it.
+            ("lowkey", ["low-key", "low-key", "low-key"]),
             // One letter off "seamless" as well as a join: the misspelling wins (2026-11-14).
             ("seemless", [nil, nil, nil]), // without context: ambiguous, left as typed
-            ("selfesteem", ["self esteem", "self esteem", "self esteem"]),
+            ("selfesteem", ["self-esteem", "self-esteem", "self-esteem"]),
             ("bae", [nil, nil, "be"]),
             // One slip from "blowup" with nothing else near: corrected from Balanced since thumb
             // slips need less (2026-11-13); the price of fixing "boticinf" → "noticing".

@@ -70,6 +70,9 @@ final class KeyboardViewController: UIInputViewController {
     /// Words (lowercased) whose correction the user undid. Memory only, cleared when the
     /// keyboard closes: they aren't corrected again, and are learned as words, not typos.
     var keptOriginals: Set<String> = []
+    /// The text before the cursor where a capital was just put back down ("I" → "i"): that
+    /// one stays lowercase, the next one is capitalised again (user, 2026-11-14).
+    var keptLowercaseAt: String?
     /// A swiped word just deleted with one backspace tap, and the text left before the
     /// cursor: a different word swiped straight back in rejects it.
     var deletedSwipe: (spelling: String, textBefore: String)?
@@ -256,6 +259,7 @@ final class KeyboardViewController: UIInputViewController {
         learnedWords.save()
         recentSwipes = []
         keptOriginals = []
+        keptLowercaseAt = nil
         lastCorrection = nil
         clearSuggestions()
         recordsSinceSave = 0

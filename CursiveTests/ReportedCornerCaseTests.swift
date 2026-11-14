@@ -70,16 +70,70 @@ struct ReportedCornerCaseTests {
         #expect(plain.text == "i ")
     }
 
-    /// 2026-11-14: a way to keep a lowercase "i". Backspace right after the fix puts it back,
-    /// and it stays lowercase for the rest of that field.
-    @Test func backspaceRightAfterKeepsALowercaseI() throws {
+    /// 2026-11-14: "i" before punctuation is capitalised too ("so i," → "so I,").
+    @Test(arguments: [",", ".", "?", "!"])
+    func iBeforePunctuationIsCapitalised(_ mark: String) throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.field.autocapitalizationType = .sentences
+        keyboard.type("so i")
+        keyboard.tap(.character(mark))
+        #expect(keyboard.text.hasPrefix("so I\(mark)"), "got \(keyboard.text)")
+    }
+
+    /// 2026-11-14: keeping a lowercase "i" is for that one "i": tapping "i" in the bar, or
+    /// backspace right after, puts it back, and the next "i" is capitalised again.
+    @Test func tappingIInTheBarKeepsThisOneLowercase() throws {
         let keyboard = try KeyboardHarness()
         keyboard.field.autocapitalizationType = .sentences
         keyboard.type("so i ")
         #expect(keyboard.text == "so I ")
+        keyboard.pick("i")
+        #expect(keyboard.text == "so i ")
+        keyboard.type("and i ")
+        #expect(keyboard.text == "so i and I ")
+    }
+
+    @Test func backspaceRightAfterKeepsThisOneLowercase() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.field.autocapitalizationType = .sentences
+        keyboard.type("so i ")
         keyboard.backspace()
         #expect(keyboard.text == "so i")
         keyboard.type(" and i ")
-        #expect(keyboard.text == "so i and i ")
+        #expect(keyboard.text == "so i and I ")
+    }
+
+    /// 2026-11-14: keeping a lowercase "i" taught the keyboard the word "i", which then beat "I".
+    @Test func keepingALowercaseILearnsNothing() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.field.autocapitalizationType = .sentences
+        keyboard.type("so i ")
+        keyboard.pick("i")
+        keyboard.type("we went home ")
+        keyboard.close()
+        #expect(keyboard.uses("i") == 0)
+        #expect(!LearnedWords.isLearnable("i") && !LearnedWords.isLearnable("i'm"))
+    }
+
+    /// 2026-11-14: "builtin" became "built in" and "buiktin" wasn't corrected; the dictionary
+    /// has "built-in". "abd" wasn't corrected to "and" (the dictionary has the acronym "ABD").
+    @Test func compoundsKeepTheirHyphenAndAcronymsDontBlockCorrections() throws {
+        let base = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "CursiveKeyboard/Lexicon")
+        guard let lexicon = Lexicon(contentsOf: base.appending(path: "en-US.lexicon")),
+              let model = NGramModel(contentsOf: base.appending(path: "en-US.ngram"), lexicon: lexicon)
+        else { return }
+        for (typed, context, expected) in [
+            ("builtin", ["a"], "built-in"), ("builtin", [], "Built-in"), ("buiktin", ["a"], "built-in"),
+            ("abd", ["salt"], "and"), ("abd", ["you"], "and"),
+        ] as [(String, [String], String)] {
+            let out = Autocorrection.correction(
+                for: context.isEmpty ? typed.capitalized : typed, lexicons: [lexicon], strength: .balanced,
+                atSentenceStart: context.isEmpty,
+                contextLogProbabilities: { model.contextualLogProbabilities(of: $0, after: context) },
+                pairLogProbability: { model.contextualLogProbabilities(of: [$1], after: context + [$0])?.first }
+            )
+            #expect(out == expected, "\(typed) after \(context): \(out ?? "nil")")
+        }
     }
 }
