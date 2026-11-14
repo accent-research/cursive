@@ -266,4 +266,21 @@ struct AutocorrectionTests {
         #expect(correct("lkngpeess", [dictionary, user]) == "longpress")
         #expect(correct("lkngpeess", [dictionary]) == nil)
     }
+
+    /// User report 2026-11-14: "spacebar" in My added words, yet "spaxebar" wasn't corrected
+    /// or suggested. The real dictionary plus the added word as the keyboard builds it.
+    @Test(arguments: CorrectionStrength.allCases)
+    func correctsTowardsAnAddedWordOnTheRealDictionary(_ strength: CorrectionStrength) throws {
+        let url = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "CursiveKeyboard/Lexicon/en-US.lexicon")
+        guard let dictionary = Lexicon(contentsOf: url) else { return }
+        let added = try #require(Lexicon(data: LexiconBuilder.build(
+            [.init(spelling: "spacebar", count: 1)], fixedFrequency: SwipeDecoderEngine.personalWordFrequency
+        )))
+        for typed in ["spaxebar", "spacebsr", "soacebar"] {
+            #expect(correct(typed, [dictionary, added], strength: strength) == "spacebar", "\(typed)")
+            let suggested = TypingSuggestions.suggestions(for: typed, lexicons: [dictionary, added], limit: 4)
+            #expect(suggested.contains("spacebar"), "\(typed): \(suggested)")
+        }
+    }
 }

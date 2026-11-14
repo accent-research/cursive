@@ -86,7 +86,9 @@ extension KeyboardViewController {
             for: typed,
             lexicons: decoder.lexiconsForTyping,
             strength: keyboardView.settings.correctionStrength,
-            isUserWord: { learned.count(of: $0) > 0 },
+            // Learned (used enough to swipe), not merely seen once: a typo typed once before
+            // its word was added used to be protected for good (user report 2026-11-14).
+            isUserWord: { learned.count(of: $0) >= LearnedWords.newWordThreshold },
             isDemoted: { suggestedLess.contains($0) },
             atSentenceStart: finished.atSentenceStart,
             contextLogProbabilities: scores,

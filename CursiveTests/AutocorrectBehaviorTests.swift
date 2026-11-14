@@ -78,4 +78,24 @@ struct AutocorrectBehaviorTests {
         harness.type("we")
         #expect(harness.text == "We said hello. We" || harness.text == "We said hello. we", "got \(harness.text)")
     }
+
+    /// User report 2026-11-14: "spacebar" was in My added words, yet "spaxebar" wasn't
+    /// corrected. A typo typed once before its word was added had been recorded as a use, and
+    /// any recorded use protected a word from correction.
+    @Test func aTypoTypedOnceBeforeItsWordWasAddedIsStillCorrected() throws {
+        let harness = try harness()
+        harness.learned.record("spaxebar") // typed and kept once, before the word was added
+        harness.controller.decoderEngine?.setPersonalWords(["spacebar"])
+        harness.type("spaxebar")
+        harness.tap(.space)
+        #expect(harness.text == "We said spacebar ")
+    }
+
+    @Test func aWordUsedEnoughToBeLearnedIsNotCorrected() throws {
+        let harness = try harness()
+        harness.learned.record("helo", weight: LearnedWords.newWordThreshold)
+        harness.type("helo")
+        harness.tap(.space)
+        #expect(harness.text == "We said helo ")
+    }
 }
