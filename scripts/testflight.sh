@@ -9,6 +9,10 @@
 # Needs the bundled data the build uses (gitignored, made by the fetch/build scripts):
 # the dictionary, the n-gram table and the swipe encoder.
 set -eu
+# macOS's own tools first: Xcode's packaging calls /usr/bin/rsync, which starts whichever rsync is
+# first on PATH, and Homebrew's 3.x doesn't take the options it passes ("Copy failed", 2026-11-14).
+PATH=/usr/bin:/bin:/usr/sbin:/sbin:$PATH
+export PATH
 cd "$(dirname "$0")/.."
 upload=no
 [ "${1:-}" = "--upload" ] && upload=yes
