@@ -12,6 +12,11 @@ What Cursive needs in App Store Connect, ready to paste (2026-11-14). The privac
 
 Builds expire 90 days after upload.
 
+## Scripts
+
+- `scripts/testflight.sh [--upload]`: archive and export or upload. The first upload went through Xcode's Organizer (2026-11-14: the App Manager key can't use cloud-managed distribution certificates; start Xcode from the Dock, not a terminal, or Homebrew's rsync breaks packaging).
+- `scripts/asc.py builds | what-to-test <build> <text> | groups`: the App Store Connect API with the same key (`uv run --no-project --with 'pyjwt[crypto]' python scripts/asc.py …`). Inviting team users needs an Admin key or the website.
+
 ## Test Information (TestFlight → Test Information)
 
 - **Beta app description:**

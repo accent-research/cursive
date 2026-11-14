@@ -67,6 +67,7 @@ Not committed; the script fetches pinned sources and builds `ThirdParty/Dictiona
 | SwiftLint | MIT | Via `Brewfile` |
 | xcbeautify | MIT | Via `Brewfile` |
 | Icon Composer / `ictool` | Xcode and Apple SDKs Agreement | Used to author and preview `AppIcon.icon` |
+| PyJWT (with cryptography, cffi, pycparser) | MIT (PyJWT); Apache-2.0 or BSD (cryptography); MIT-0 / BSD (cffi, pycparser) | `scripts/asc.py` only (App Store Connect API), fetched by `uv run --with` at run time |
 | uv | MIT or Apache-2.0 | Python environments for `training/` (`training/pyproject.toml`, `uv.lock`) |
 | Python 3.12 | PSF License | `training/` only, installed by uv |
 | PyTorch 2.14.1 (and its dependencies: filelock, fsspec, Jinja2, MarkupSafe, mpmath, networkx, sympy, typing-extensions, setuptools) | BSD 3-clause form (PyTorch); others MIT / BSD / PSF / Apache-2.0 | `training/` only; ROCm build plus `triton-rocm` (MIT) on Linux |
