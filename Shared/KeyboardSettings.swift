@@ -68,6 +68,9 @@ public nonisolated enum Hand: String, CaseIterable, Sendable {
 /// default until it's checked on the device.
 public nonisolated enum KeyHaptics: String, CaseIterable, Sendable {
     case off
+    /// Core Haptics at the strength set by `keyHapticsStrengthSpec`, to match the system
+    /// keyboard's tap (user, 2026-11-14: Light and Firm feel much stronger).
+    case adjustable
     case light
     case firm
 
@@ -77,6 +80,7 @@ public nonisolated enum KeyHaptics: String, CaseIterable, Sendable {
     public var title: String {
         switch self {
         case .off: "Off"
+        case .adjustable: "Adjustable"
         case .light: "Light"
         case .firm: "Firm"
         }
@@ -85,7 +89,7 @@ public nonisolated enum KeyHaptics: String, CaseIterable, Sendable {
     /// The system sound that plays the tap, nil when off.
     public var systemSoundID: UInt32? {
         switch self {
-        case .off: nil
+        case .off, .adjustable: nil
         case .light: 1519
         case .firm: 1520
         }
@@ -221,11 +225,16 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         key: "oneHandedWidth", range: 0.65 ... 0.9, defaultValue: 0.8, resolution: 0.05
     )
 
+    /// The Adjustable key tap's intensity (Core Haptics, 0–1).
+    public static let keyHapticsStrengthSpec = NumericSettingSpec(
+        key: "keyHapticsStrength", range: 0.05 ... 1.0, defaultValue: 0.4, resolution: 0.05
+    )
+
     public static let allNumericSpecs = [
         keyRepeatDelaySpec, keyRepeatRateSpec, wordDeleteDelaySpec, wordDeleteStartRateSpec,
         wordDeleteAccelerationSpec, wordDeleteMaxRateSpec, longPressDelaySpec, spaceCursorSpeedSpec,
         typoUsesPerDaySpec, trailFadeDurationSpec, trailWidthSpec, trailOpacitySpec, oneHandedWidthSpec,
-        keyboardHeightSpec,
+        keyboardHeightSpec, keyHapticsStrengthSpec,
     ]
 
     public enum BoolKey {
@@ -317,6 +326,10 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
     public var letterLayout = LetterLayout.defaultValue
 
     /// The keyboard's height (fraction of its usual height).
+    public var keyHapticsStrength: Double = KeyboardSettings.keyHapticsStrengthSpec.defaultValue {
+        didSet { keyHapticsStrength = Self.keyHapticsStrengthSpec.normalize(keyHapticsStrength) }
+    }
+
     public var keyboardHeight: Double = KeyboardSettings.keyboardHeightSpec.defaultValue {
         didSet { keyboardHeight = Self.keyboardHeightSpec.normalize(keyboardHeight) }
     }
@@ -448,6 +461,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
             ?? PadKeyWidth.defaultValue
         settings.oneHandedWidth = number(oneHandedWidthSpec)
         settings.keyboardHeight = number(keyboardHeightSpec)
+        settings.keyHapticsStrength = number(keyHapticsStrengthSpec)
         return settings
     }
 
@@ -508,6 +522,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         store.set(keyHaptics.rawValue, forKey: KeyHaptics.key)
         store.set(oneHandedWidth, forKey: Self.oneHandedWidthSpec.key)
         store.set(keyboardHeight, forKey: Self.keyboardHeightSpec.key)
+        store.set(keyHapticsStrength, forKey: Self.keyHapticsStrengthSpec.key)
     }
 }
 
