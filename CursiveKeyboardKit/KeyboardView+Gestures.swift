@@ -1,3 +1,4 @@
+import AudioToolbox
 import UIKit
 
 extension KeyboardView {
@@ -195,12 +196,26 @@ extension KeyboardView {
                     self.delegate?.keyboardView(self, didTrigger: .backspace)
                 case .word:
                     self.delegate?.keyboardViewDeleteWord(self)
+                    self.playWordDeleteTap()
                 }
                 self.repeatNextTick += tick.next
                 self.scheduleNextRepeat()
             }
         }
     }
+
+    /// A tap for each word a held backspace deletes (user, 2026-11-14), when key vibration is
+    /// on; at most one per `minimumTapInterval`, so the fastest word rate (30 a second) stays
+    /// separate taps rather than a buzz.
+    func playWordDeleteTap() {
+        guard settings.keyHapticsEnabled else { return }
+        let now = ProcessInfo.processInfo.systemUptime
+        guard now - lastRepeatTap >= Self.minimumTapInterval else { return }
+        lastRepeatTap = now
+        AudioServicesPlaySystemSound(KeyboardSettings.keyTapSoundID)
+    }
+
+    static let minimumTapInterval: TimeInterval = 0.05
 
     func stopRepeat() {
         repeatTimer?.invalidate()

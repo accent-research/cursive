@@ -16,7 +16,7 @@ extension KeyboardView {
         let startTime: TimeInterval
         var samples: [(CGPoint, TimeInterval)]
         var isSwiping = false
-        /// When the last preview was decoded (`liveSwipePreview`), and whether one was shown.
+        /// When the last live preview was decoded, and whether one was shown.
         var lastPreview: TimeInterval = 0
         var previewed = false
         /// The context words, read once per swipe for previews.
@@ -55,7 +55,7 @@ extension KeyboardView {
             activeTouches[tracking.touch]?.isPressed = false
             trailView.add(tracking.samples, newStroke: true)
         }
-        if tracking.isSwiping, settings.liveSwipePreview,
+        if tracking.isSwiping,
            touch.timestamp - tracking.lastPreview >= Self.previewInterval
         {
             tracking.lastPreview = touch.timestamp

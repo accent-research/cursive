@@ -18,7 +18,7 @@ public protocol KeyboardViewDelegate: AnyObject {
     /// The words before the cursor in the current sentence (see `SwipeContext`), for the
     /// decoder's context model.
     func keyboardViewSwipeContext(_ view: KeyboardView) -> [String]
-    /// While swiping (`KeyboardSettings.liveSwipePreview`): the words the swipe would give if
+    /// While swiping: the words the swipe would give if
     /// released now, best first; nil when the swipe ends without a word (cancelled).
     func keyboardView(_ view: KeyboardView, previewSwipe candidates: [String]?)
 }
@@ -51,6 +51,8 @@ public final class KeyboardView: UIView {
 
     var keyViews: [[KeyCapView]] = []
     var activeTouches: [ObjectIdentifier: KeyCapView] = [:]
+    /// When the last word-delete tap played (`playWordDeleteTap`).
+    var lastRepeatTap: TimeInterval = 0
     var repeatTimer: Timer?
 
     var repeatStart: TimeInterval = 0

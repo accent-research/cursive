@@ -113,7 +113,7 @@ struct KeysSettingsView: View {
                 Text("Feedback")
             } footer: {
                 Text(
-                    "A tap when a finger lands on a key, once per swipe. Third-party keyboards "
+                    "A tap when a finger lands on a key (once per swipe) and for each word a held delete removes. Third-party keyboards "
                         + "can't follow the iPhone's own Keyboard Feedback → Haptic setting, so it's "
                         + "set here. The key click follows Settings → Sounds & Haptics → Keyboard "
                         + "Feedback → Sound."
@@ -269,13 +269,6 @@ struct SwipingSettingsView: View {
 
     var body: some View {
         Form {
-            Section {
-                Toggle("Live preview", isOn: $settings.liveSwipePreview)
-                    .accessibilityIdentifier("liveSwipePreviewToggle")
-            } footer: {
-                Text("While you swipe, the suggestions bar shows the word you'd get if you let go now.")
-            }
-
             Section {
                 SettingSlider(
                     title: "Fade time", value: $settings.trailFadeDuration,
