@@ -271,7 +271,8 @@ final class KeyboardViewController: UIInputViewController {
         let extra = isPanelSearching ? Self.searchRoom(isLandscape: isLandscape) : 0
         let height = KeyboardView.preferredHeight(
             isLandscape: isLandscape, layout: keyboardView.letterLayout,
-            scale: keyboardView.settings.keyboardHeight, isPad: isPad
+            scale: keyboardView.settings.keyboardHeight, isPad: isPad,
+            isSplit: isPad && keyboardView.settings.padKeyWidth == .split
         ) + extra
         topBarTop?.constant = extra
         if heightConstraint?.constant != height {

@@ -144,7 +144,11 @@ public final class KeyboardView: UIView {
 
     var keyArea: CGRect {
         guard let side = effectiveOneHandedSide else {
-            var maxWidth = padKeyWidth == .compact ? Self.padKeyAreaWidth : .infinity
+            var maxWidth: CGFloat = switch padKeyWidth {
+            case .compact: Self.padKeyAreaWidth
+            case .split: Self.splitBlockWidth
+            default: .infinity
+            }
             if letterLayout.isGrid, currentLayer == .letters,
                bounds.width > 2 * bounds.height || padKeyWidth != nil
             {
@@ -189,6 +193,35 @@ public final class KeyboardView: UIView {
     /// mini in portrait, 744 pt, is just under it and uses its full width).
     public static let padKeyAreaWidth: CGFloat = 760
 
+    /// The split keyboard's two halves together: laid out like a big iPhone's keys in this
+    /// width, then pulled apart to the screen's edges (`splitShift`).
+    public static let splitBlockWidth: CGFloat = 480
+
+    /// The split keyboard's halves: keys left of `mid` (in the block they're laid out in) move
+    /// by `left`, the rest by `right`; the space bar spans the gap. Nil when not split.
+    struct SplitShift {
+        var mid: CGFloat
+        var left: CGFloat
+        var right: CGFloat
+
+        /// Where a point on screen was in the block before the split: the path and keys the
+        /// swipe model reads, so a split swipe looks like any other. A point in the gap
+        /// is spread across the middle.
+        func unsplit(_ x: CGFloat) -> CGFloat {
+            let leftEnd = mid + left
+            let rightStart = mid + right
+            if x <= leftEnd {
+                return x - left
+            }
+            if x >= rightStart {
+                return x - right
+            }
+            return mid
+        }
+    }
+
+    var splitShift: SplitShift?
+
     public var shiftState: ShiftState = .once {
         didSet { refreshLabels() }
     }
@@ -204,11 +237,12 @@ public final class KeyboardView: UIView {
     /// `isPad`: the iPad's full-width keyboard (not its floating one), a little taller in
     /// both orientations, like the system keyboard.
     public static func preferredHeight(
-        isLandscape: Bool, layout: LetterLayout = .qwerty, scale: Double = 1, isPad: Bool = false
+        isLandscape: Bool, layout: LetterLayout = .qwerty, scale: Double = 1, isPad: Bool = false,
+        isSplit: Bool = false
     ) -> CGFloat {
         // The grid layouts have five letter rows: taller, so keys stay a usable size (user,
         // 2026-11-13: not too tall, the grid is meant for one hand).
-        let base: CGFloat = if isPad {
+        let base: CGFloat = if isPad, !isSplit {
             layout.isGrid ? 380 : 310
         } else {
             layout.isGrid ? (isLandscape ? 230 : 320) : (isLandscape ? 200 : 270)
@@ -337,6 +371,30 @@ public final class KeyboardView: UIView {
                 x += width + hGap
             }
         }
+        splitKeys(area: area)
+    }
+
+    /// Pulls the split keyboard's halves to the screen's edges: each key by its centre, the
+    /// space bar stretched across the gap. On a row with an
+    /// odd number of letters the middle one goes left ("g" in a s d f g | h j k l, as on
+    /// Apple's split keyboard).
+    private func splitKeys(area: CGRect) {
+        guard padKeyWidth == .split, bounds.width > area.width + 1 else {
+            splitShift = nil
+            return
+        }
+        let shift = SplitShift(mid: area.midX, left: bounds.minX - area.minX, right: bounds.maxX - area.maxX)
+        splitShift = shift
+        for key in keyViews.joined() {
+            var frame = key.frame
+            if key.spec.action == .space {
+                frame.size.width += shift.right - shift.left
+                frame.origin.x += shift.left
+            } else {
+                frame.origin.x += frame.midX <= shift.mid + 1 ? shift.left : shift.right
+            }
+            key.frame = frame
+        }
     }
 
     // MARK: - Touch handling
@@ -347,9 +405,13 @@ public final class KeyboardView: UIView {
     /// The key whose (gap-expanded) area contains the point, else the nearest key center.
     /// Nil beside the one-handed keyboard (that strip has its own buttons).
     func key(at point: CGPoint) -> KeyCapView? {
+        let all = keyViews.flatMap(\.self)
+        if splitShift != nil {
+            // Split: the keys or nothing (the gap between the halves types nothing).
+            return all.first { $0.frame.insetBy(dx: -3, dy: -6).contains(point) }
+        }
         let area = keyArea
         guard point.x >= area.minX - 6, point.x <= area.maxX + 6 else { return nil }
-        let all = keyViews.flatMap(\.self)
         if let hit = all.first(where: { $0.frame.insetBy(dx: -3, dy: -6).contains(point) }) {
             return hit
         }

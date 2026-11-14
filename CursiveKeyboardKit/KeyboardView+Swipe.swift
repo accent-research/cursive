@@ -93,7 +93,8 @@ extension KeyboardView {
         let width = max(bounds.width, 1)
         let height = max(bounds.height, 1)
         let points = samples.map { point, time in
-            SwipePoint(x: point.x / width, y: point.y / height, time: max(0, time - startTime))
+            let x = splitShift?.unsplit(point.x) ?? point.x
+            return SwipePoint(x: x / width, y: point.y / height, time: max(0, time - startTime))
         }
         return SwipePath(points: points, width: bounds.width, height: bounds.height)
     }
@@ -104,7 +105,11 @@ extension KeyboardView {
         let height = max(bounds.height, 1)
         return keyViews.joined().compactMap { view in
             guard case let .character(char) = view.spec.action else { return nil }
-            let frame = view.frame
+            var frame = view.frame
+            if let shift = splitShift {
+                // Where the key was before the split, like the path (`normalizedPath`).
+                frame.origin.x = shift.unsplit(frame.midX) - frame.width / 2
+            }
             return SwipeKey(
                 label: char,
                 frame: CGRect(

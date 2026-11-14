@@ -66,6 +66,9 @@ public nonisolated enum Hand: String, CaseIterable, Sendable {
 public nonisolated enum PadKeyWidth: String, CaseIterable, Sendable {
     case fullWidth
     case compact
+    /// The iPhone's rows split into two halves at the screen's edges, for thumbs (user,
+    /// 2026-11-14; Apple's own split keyboard only exists on iPads with a Home button).
+    case split
 
     public static let key = "padKeyWidth"
     public static let defaultValue = PadKeyWidth.fullWidth
@@ -74,6 +77,7 @@ public nonisolated enum PadKeyWidth: String, CaseIterable, Sendable {
         switch self {
         case .fullWidth: "Full width"
         case .compact: "Compact"
+        case .split: "Split"
         }
     }
 }

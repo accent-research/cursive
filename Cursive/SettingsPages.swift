@@ -149,7 +149,8 @@ struct KeysSettingsView: View {
                         + "in its place (the top row is 1–0). Keyboard height scales the keys. Credits are in About."
                         + (isPad
                             ? " iPad keys: Full width spreads them across the screen, with tab, caps lock and a "
-                            + "hide-keyboard key; Compact keeps them to a block in the middle, shorter to swipe across."
+                            + "hide-keyboard key; Compact keeps them to a block in the middle, shorter to swipe across; "
+                            + "Split puts half at each edge for your thumbs (swipe across the gap as if it weren't there)."
                             : "")
                 )
             }

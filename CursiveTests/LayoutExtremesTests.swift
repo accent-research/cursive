@@ -101,7 +101,8 @@ struct LayoutExtremesTests {
         view.padKeyWidth = item.padKeyWidth
         view.popupHeadroom = KeyboardView.topBarHeight
         let height = KeyboardView.preferredHeight(
-            isLandscape: item.landscape, layout: item.layout, scale: item.scale, isPad: item.isPad
+            isLandscape: item.landscape, layout: item.layout, scale: item.scale, isPad: item.isPad,
+            isSplit: item.padKeyWidth == .split
         ) - KeyboardView.topBarHeight
         view.frame = CGRect(x: 0, y: 0, width: item.width, height: height)
         view.layoutIfNeeded()
@@ -127,6 +128,15 @@ struct LayoutExtremesTests {
             #expect(view.effectiveOneHandedSide == nil, "one-handed on the iPad")
             if item.padKeyWidth == .compact {
                 #expect(right - left <= KeyboardView.padKeyAreaWidth, "keys spread wider than the iPad's block")
+            } else if item.padKeyWidth == .split {
+                // The halves at the edges and nothing in the middle but the space bar.
+                #expect(left <= 4 && right >= view.bounds.width - 4, "split halves not at the edges")
+                for key in keys where key.frame.width < view.bounds.width / 4 {
+                    #expect(!key.frame.insetBy(dx: 1, dy: 0).contains(CGPoint(x: view.bounds.midX, y: key.frame.midY)),
+                            "\(key.spec.action) in the split's gap")
+                }
+                #expect(view.key(at: CGPoint(x: view.bounds.midX, y: view.bounds.height * 0.3)) == nil,
+                        "a tap in the gap hits a key")
             } else if !(item.layer == .letters && item.layout.isGrid) {
                 #expect(right - left >= view.bounds.width - 8, "full-width keys don't span the screen")
                 for row in view.keyViews {
