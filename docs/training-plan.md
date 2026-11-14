@@ -162,6 +162,8 @@ The word search keeps 16 candidates; the right word is first 95.4 % of the time 
 
 **Steps:** (1) `cursive_train.rerank` (built 2026-11-14; smoke-tested on the Mac: mining 2,799 swipes, true word among the 16 candidates 96.4 %, training and β sweep run): model (≈ 0.58 M parameters at width 128, 2 layers), candidate mining with `beamsearch` (encoder-only for training, in context for the evaluation sets), training loop, scoring with β swept on dev; `training/rerank-run.sh` does the first full run (30 % of swipe-1 train, 4 epochs), queued on the training machine behind the size sweep; (2) a run on the training machine once the size sweep frees the GPU; (3) if it gains, the Core ML export and the Swift side.
 
+**Results (2026-11-14):** multi-layout run (40 % of swipe-1): swipe-1 95.38 → 95.85 %, KASROZ 98.57 → 98.57 %, ClearFlow 97.98 → 97.70 %. Less QWERTY (10 %): 95.63 / 98.57 / 97.20 %. Gains stay on swipe-1; ClearFlow, the unseen layout, gets worse either way. On hold.
+
 ## Also to remember
 
 - Oldest supported iPhone (A13 under the current iOS): its memory limit and Neural Engine speed may differ; measure there before shipping widely.
