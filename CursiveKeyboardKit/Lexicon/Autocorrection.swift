@@ -102,6 +102,12 @@ public nonisolated enum Autocorrection {
         // it, but on Balanced's evidence even when Eager: "lol" is no slip for "low".
         let lower = typed.lowercased()
         let strength = strength == .eager && isAcronymOnly(lower, in: lexicons) ? .balanced : strength
+        if let contraction = missingApostrophe(
+            typed, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
+            atSentenceStart: atSentenceStart, contextLogProbabilities: contextLogProbabilities
+        ) {
+            return contraction
+        }
         let raw = assess(
             typed, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
             atSentenceStart: atSentenceStart, contextLogProbabilities: contextLogProbabilities
@@ -140,6 +146,47 @@ public nonisolated enum Autocorrection {
             return nil
         }
         return accepted.map { TypingSuggestions.cased($0.spelling, like: typed) }
+    }
+
+    /// How far (frequency points, plus `contextWeight` per nat of context) a contraction must
+    /// lead the word typed for its apostrophe to go in when the typed word is a word too.
+    static let contractionLead: Float = 30
+
+    /// A contraction typed without its apostrophe (user, 2026-11-14): "thats" → "that's",
+    /// "hes" → "he's"; and where the letters are a word too, only if the contraction is far
+    /// more likely there: "im" → "I'm", "cant" → "can't", "wont" → "won't", but not "its",
+    /// "were", "ill" or "lets". Nil otherwise.
+    static func missingApostrophe(
+        _ typed: String,
+        lexicons: [Lexicon],
+        isUserWord: (String) -> Bool = { _ in false },
+        isDemoted: (String) -> Bool = { _ in false },
+        atSentenceStart: Bool,
+        contextLogProbabilities: (([String]) -> [Float]?)? = nil
+    ) -> String? {
+        let lower = typed.lowercased()
+        guard typed.count >= 2, typed.allSatisfy(\.isLetter), isCorrectableCasing(typed, atSentenceStart: atSentenceStart),
+              !isUserWord(typed), !isUserWord(lower)
+        else { return nil }
+        let entries = lexicons.flatMap { $0.lookup(lower) }
+        let contractions = entries.filter { entry in
+            let spelling = entry.spelling
+            return (spelling.contains("'") || spelling.contains("’"))
+                && spelling.filter { $0 != "'" && $0 != "’" }.lowercased() == lower
+                && (spelling == spelling.lowercased() || spelling.hasPrefix("I'") || spelling.hasPrefix("I’"))
+                && !isDemoted(spelling)
+        }
+        guard let best = contractions.max(by: { $0.frequency < $1.frequency }) else { return nil }
+        let plain = entries.filter { $0.spelling.lowercased() == lower && !isAcronym($0.spelling, typed: lower) }
+            .map { Int($0.frequency) }.max()
+        if let plain {
+            var lead = Float(Int(best.frequency) - plain)
+            if let probabilities = contextLogProbabilities?([best.spelling, lower]), probabilities.count == 2 {
+                lead += contextWeight * (probabilities[0] - probabilities[1])
+            }
+            guard lead >= contractionLead else { return nil }
+        }
+        return TypingSuggestions.cased(best.spelling, like: typed)
     }
 
     /// Nats by which two words must beat one word (or the reverse) for a split to be decided.

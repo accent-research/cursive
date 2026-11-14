@@ -50,7 +50,11 @@ extension KeyboardViewController {
         case let .character(char):
             lastCorrection = nil
             return (false, Self.correctingPunctuation.contains(char) ? autocorrectWord(before: char) : nil)
-        case .returnKey, .tab:
+        case .returnKey:
+            // Like the system keyboard: the last word of a line is corrected too.
+            lastCorrection = nil
+            return (false, autocorrectWord(before: "\n"))
+        case .tab:
             lastCorrection = nil
             return (false, nil)
         }
@@ -114,7 +118,7 @@ extension KeyboardViewController {
         guard !wordContinuesPastCursor else { return nil }
         let typed = String(before.reversed().prefix(while: FinishedWord.isWordCharacter).reversed())
         guard let replacement = Autocorrection.capitalizedPronoun(typed), !keptOriginals.contains(typed.lowercased()),
-              keptLowercaseAt != before
+              keptLowercaseAt != before, !keepsOwnCasing(typed)
         else { return nil }
         for _ in 0 ..< typed.count {
             proxy.deleteBackward()
@@ -149,6 +153,13 @@ extension KeyboardViewController {
             || proxy.autocorrectionType != UITextAutocorrectionType.no
     }
 
+    /// The user keeps this spelling as typed: it's been learned in this casing ("i" kept
+    /// lowercase on purpose more than once), so the keyboard stops capitalising it. No rule
+    /// overrides what the user does (user, 2026-11-14); one keep alone isn't enough.
+    func keepsOwnCasing(_ typed: String) -> Bool {
+        learnedWords.count(of: typed) >= LearnedWords.newWordThreshold
+    }
+
     /// With "Correct typos automatically" on: "THe" → "The", and lowercase days and months
     /// capitalised ("monday" → "Monday"). Undone like a correction.
     private func fixCapitals(before separator: String, lexicons: [Lexicon]) -> LastCorrection? {
@@ -162,7 +173,7 @@ extension KeyboardViewController {
             lexicons.contains { LearnedWords.isKnown(word, in: $0) } || learned.count(of: word) > 0
         }
         guard let replacement = Autocorrection.fixedDoubleCapital(typed, isKnown: isKnown)
-            ?? Autocorrection.capitalizedName(typed)
+            ?? (keepsOwnCasing(typed) ? nil : Autocorrection.capitalizedName(typed))
         else { return nil }
         for _ in 0 ..< typed.count {
             proxy.deleteBackward()
@@ -185,19 +196,22 @@ extension KeyboardViewController {
         let restored = String(before.dropLast(correction.replacement.count + correction.separator.count))
             + correction.original
         // A capital put back down ("I" → "i", "Monday" → "monday") is kept for this one word
-        // only, isn't a turned-down word, and teaches nothing (user, 2026-11-14).
+        // only and isn't a turned-down word; it's learned like any word used, so keeping it
+        // lowercase again and again makes it stick (`keepsOwnCasing`; user, 2026-11-14).
         if correction.original.lowercased() == correction.replacement.lowercased() {
             keptLowercaseAt = restored
-            updateAutoShift()
-            updatePredictions()
-            noteOwnEdit()
-            return
+        } else {
+            keptOriginals.insert(correction.original.lowercased())
+            rejectWord(dictionarySpelling(of: correction.replacement))
         }
-        keptOriginals.insert(correction.original.lowercased())
-        rejectWord(dictionarySpelling(of: correction.replacement))
         // Kept with its separator, the original is a finished word waiting to be learned.
         if keepSeparator, isLearningActive, let finished = FinishedWord(textBeforeCursor: restored) {
             pendingWord = (finished.word, finished.atSentenceStart)
+        }
+        // Picked in the bar, the space after it counts as the keyboard's own, like after any
+        // picked word: punctuation goes before it ("teh" picked, then "." → "teh. ").
+        if keepSeparator, correction.separator == " " {
+            noteAutomaticSpace()
         }
         updateAutoShift()
         updatePredictions()
@@ -220,6 +234,9 @@ extension KeyboardViewController {
             undoCorrection(correction, keepSeparator: true)
         } else if word == correction.replacement {
             lastCorrection = nil
+            if correction.separator == " " {
+                noteAutomaticSpace()
+            }
             updatePredictions()
         } else {
             return false

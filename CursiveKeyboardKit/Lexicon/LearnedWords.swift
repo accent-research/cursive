@@ -98,11 +98,8 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
 
     /// Words that can be learned: something a swipe can spell (letters, plus apostrophes,
     /// hyphens, periods and accents), at most 40 characters.
-    /// Not the pronoun in lowercase ("i", "i'm"): a kept lowercase "i" taught the keyboard the
-    /// word "i", which then beat "I" (user report, 2026-11-14). Stored ones are dropped on load.
     public static func isLearnable(_ word: String) -> Bool {
         word.count <= maxWordLength && LexiconFormat.key(for: word) != nil
-            && Autocorrection.capitalizedPronoun(word) == nil
     }
 
     public func count(of word: String) -> Int {

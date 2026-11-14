@@ -137,9 +137,8 @@ struct WordListFileTests {
         // Subtitle frequency lists split "it's" into "it" and "'s".
         let file = WordListFile(text: "you 28787591\ni 27086011\n's 14291013\n- 1000\nmeme 5000\n")
         let plan = PersonalDictionary().importPlan(for: file)
-        // Nor is a lowercase "i": it would beat "I" (2026-11-14).
-        #expect(plan.newWords == ["you", "meme"])
-        #expect(plan.unusable == 3)
+        #expect(plan.newWords == ["you", "i", "meme"])
+        #expect(plan.unusable == 2)
     }
 
     @Test func classicMacLineEndings() {

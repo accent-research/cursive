@@ -103,16 +103,23 @@ struct ReportedCornerCaseTests {
         #expect(keyboard.text == "so i and I ")
     }
 
-    /// 2026-11-14: keeping a lowercase "i" taught the keyboard the word "i", which then beat "I".
-    @Test func keepingALowercaseILearnsNothing() throws {
+    /// 2026-11-14: one kept lowercase "i" became a learned word that beat "I". Now one keep
+    /// teaches only an ordinary use; keeping it lowercase again makes it stick, and then the
+    /// keyboard stops capitalising it (user: no rule should override what the user wants).
+    @Test func keepingALowercaseIAgainMakesItStick() throws {
         let keyboard = try KeyboardHarness()
         keyboard.field.autocapitalizationType = .sentences
         keyboard.type("so i ")
         keyboard.pick("i")
-        keyboard.type("we went home ")
-        keyboard.close()
-        #expect(keyboard.uses("i") == 0)
-        #expect(!LearnedWords.isLearnable("i") && !LearnedWords.isLearnable("i'm"))
+        keyboard.type("went ")
+        #expect(keyboard.uses("i") < LearnedWords.newWordThreshold)
+        keyboard.type("and i ")
+        #expect(keyboard.text == "so i went and I ", "one keep doesn't stick")
+        keyboard.pick("i")
+        keyboard.type("left ")
+        #expect(keyboard.uses("i") >= LearnedWords.newWordThreshold)
+        keyboard.type("so i ")
+        #expect(keyboard.text == "so i went and i left so i ")
     }
 
     /// 2026-11-14: "builtin" became "built in" and "buiktin" wasn't corrected; the dictionary
@@ -135,5 +142,61 @@ struct ReportedCornerCaseTests {
             )
             #expect(out == expected, "\(typed) after \(context): \(out ?? "nil")")
         }
+    }
+
+    /// Hunted down 2026-11-14 (the user remembered issues with corrections, manual fixes and
+    /// punctuation but not the details): the last word of a line wasn't corrected, nor "i"
+    /// capitalised, before return.
+    @Test func returnCorrectsTheLastWordOfALine() throws {
+        var settings = KeyboardHarness.testSettings
+        settings.autocorrectEnabled = true
+        let keyboard = try KeyboardHarness(text: "We ", settings: settings)
+        let lexicon = try #require(keyboard.controller.lexicon)
+        keyboard.controller.decoderEngine = TestModels.engine(lexicon: lexicon)
+        keyboard.type("helo")
+        keyboard.tap(.returnKey)
+        #expect(keyboard.text == "We hello\n")
+        keyboard.backspace() // undone like any correction
+        #expect(keyboard.text == "We helo")
+        let pronoun = try KeyboardHarness()
+        pronoun.field.autocapitalizationType = .sentences
+        pronoun.type("so i")
+        pronoun.tap(.returnKey)
+        #expect(pronoun.text == "so I\n")
+    }
+
+    /// Hunted down 2026-11-14: after picking the original or the correction in the bar,
+    /// punctuation went after the space ("teh ."), unlike after any other picked word.
+    @Test(arguments: [true, false])
+    func punctuationAfterAPickInTheCorrectionBarGoesBeforeTheSpace(_ keepsOriginal: Bool) throws {
+        var settings = KeyboardHarness.testSettings
+        settings.autocorrectEnabled = true
+        let keyboard = try KeyboardHarness(text: "We ", settings: settings)
+        let lexicon = try #require(keyboard.controller.lexicon)
+        keyboard.controller.decoderEngine = TestModels.engine(lexicon: lexicon)
+        keyboard.type("helo ")
+        #expect(keyboard.text == "We hello ")
+        keyboard.pick(keepsOriginal ? "helo" : "hello")
+        keyboard.tap(.character("."))
+        #expect(keyboard.text == (keepsOriginal ? "We helo. " : "We hello. "))
+    }
+
+    /// Hunted down 2026-11-14: contractions typed without the apostrophe. "thats", "hes",
+    /// "shes" weren't corrected (near "that", "her"); "im", "cant", "wont" are rare words
+    /// too, so need the contraction to be far more likely; "its", "were", "ill" stay.
+    @Test func missingApostrophesGoIn() throws {
+        let base = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "CursiveKeyboard/Lexicon")
+        guard let lexicon = Lexicon(contentsOf: base.appending(path: "en-US.lexicon")) else { return }
+        for (typed, expected) in [
+            ("thats", "that's"), ("hes", "he's"), ("shes", "she's"), ("im", "I'm"), ("ive", "I've"),
+            ("cant", "can't"), ("wont", "won't"), ("dont", "don't"), ("its", nil), ("were", nil), ("ill", nil),
+        ] as [(String, String?)] {
+            let out = Autocorrection.correction(for: typed, lexicons: [lexicon], atSentenceStart: false)
+            #expect(out == expected, "\(typed): \(out ?? "nil")")
+        }
+        #expect(Autocorrection.correction(for: "Thats", lexicons: [lexicon], atSentenceStart: true) == "That's")
+        #expect(Autocorrection.correction(for: "cant", lexicons: [lexicon], isUserWord: { $0 == "cant" },
+                                          atSentenceStart: false) == nil)
     }
 }
