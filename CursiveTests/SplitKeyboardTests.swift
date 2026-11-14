@@ -46,4 +46,25 @@ struct SplitKeyboardTests {
         let view = view(width: 480)
         #expect(view.splitShift == nil)
     }
+
+    /// The iPhone Duo partly folded in landscape (inner screen 951 pt wide): the keys split
+    /// around the fold, and the model still sees them together.
+    @Test func theKeysSplitAroundTheDuosFold() throws {
+        let view = KeyboardView(theme: .light)
+        view.showGlobe = false
+        let fold = CGRect(x: 455, y: 0, width: 41, height: 160)
+        view.testFoldGap = fold
+        view.frame = CGRect(x: 0, y: 0, width: 951, height: 160)
+        view.layoutIfNeeded()
+        for key in view.keyViews.joined() where key.spec.action != .space {
+            #expect(!key.frame.insetBy(dx: 0.5, dy: 0).intersects(fold), "\(key.spec.action) on the fold")
+            #expect(key.frame.width >= KeyboardView.minimumKeyWidth, "\(key.spec.action) too narrow")
+        }
+        let t = try #require(view.keyViews.joined().first { $0.spec.action == .character("t") })
+        let flatT = t.frame
+        view.testFoldGap = nil
+        view.setNeedsLayout()
+        view.layoutIfNeeded()
+        #expect(t.frame.minX > flatT.minX, "flat again: keys back where they were")
+    }
 }

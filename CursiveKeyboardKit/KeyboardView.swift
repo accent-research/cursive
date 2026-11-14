@@ -168,7 +168,7 @@ public final class KeyboardView: UIView {
     /// One-handed only in portrait: landscape is wide and short enough for both thumbs. Never
     /// on the iPad (`allowsOneHanded`).
     var effectiveOneHandedSide: Hand? {
-        padKeyWidth != nil || bounds.width > 3 * bounds.height ? nil : oneHandedSide
+        padKeyWidth != nil || bounds.width > 3 * bounds.height || foldGap != nil ? nil : oneHandedSide
     }
 
     /// The iPad's full-size keyboard and how wide its keys spread (`PadKeyWidth`); nil on the
@@ -221,6 +221,24 @@ public final class KeyboardView: UIView {
     }
 
     var splitShift: SplitShift?
+
+    /// The iPhone Duo's fold when it's partly folded and crosses the keyboard: Apple's guidance
+    /// is to keep content off it (HIG "Designing for iPhone Duo" → Reserved regions). The keys
+    /// split around it like the iPad's split keyboard, so the halves stay where they were and
+    /// only the middle moves (user, 2026-11-14). Nil when flat, closed, or not on a Duo.
+    var foldGap: CGRect? {
+        if let testFoldGap {
+            return testFoldGap
+        }
+        let fold = reservedRegions(kind: .division).first { region in
+            region.isActive && region.frame.intersects(bounds)
+                && region.frame.height >= bounds.height / 2 && region.frame.width < bounds.width / 3
+        }
+        return fold.map { $0.frame.intersection(bounds) }
+    }
+
+    /// Tests stand in for the fold (the simulator's poses are set in Xcode's Device Hub).
+    var testFoldGap: CGRect?
 
     public var shiftState: ShiftState = .once {
         didSet { refreshLabels() }
@@ -379,6 +397,11 @@ public final class KeyboardView: UIView {
     /// odd number of letters the middle one goes left ("g" in a s d f g | h j k l, as on
     /// Apple's split keyboard).
     private func splitKeys(area: CGRect) {
+        if let fold = foldGap {
+            splitShift = nil
+            clearFold(fold)
+            return
+        }
         guard padKeyWidth == .split, bounds.width > area.width + 1 else {
             splitShift = nil
             return
@@ -394,6 +417,33 @@ public final class KeyboardView: UIView {
                 frame.origin.x += frame.midX <= shift.mid + 1 ? shift.left : shift.right
             }
             key.frame = frame
+        }
+    }
+
+    /// The iPhone Duo partly folded: each half of every row is squeezed towards its edge so no
+    /// key sits on the fold (a few percent narrower; the space bar still spans it). A middle
+    /// key straddling the centre goes to the side its centre is on, trimmed at the fold. The
+    /// swipe model reads keys and path where they are on screen, so nothing else changes.
+    private func clearFold(_ fold: CGRect) {
+        let mid = bounds.midX
+        let leftScale = fold.minX / mid
+        let rightScale = (bounds.maxX - fold.maxX) / (bounds.maxX - mid)
+        func left(_ x: CGFloat) -> CGFloat {
+            min(x, mid) * leftScale
+        }
+        func right(_ x: CGFloat) -> CGFloat {
+            fold.maxX + (max(x, mid) - mid) * rightScale
+        }
+        for key in keyViews.joined() {
+            let frame = key.frame
+            let (minX, maxX): (CGFloat, CGFloat) = if key.spec.action == .space {
+                (left(frame.minX), right(frame.maxX))
+            } else if frame.midX <= mid + 1 {
+                (left(frame.minX), left(frame.maxX))
+            } else {
+                (right(frame.minX), right(frame.maxX))
+            }
+            key.frame = CGRect(x: minX, y: frame.minY, width: maxX - minX, height: frame.height)
         }
     }
 

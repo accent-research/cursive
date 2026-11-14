@@ -118,7 +118,7 @@ extension KeyboardView {
 
     /// Which half of the split keyboard a point is on.
     private func isLeftHalf(_ point: CGPoint) -> Bool {
-        point.x < bounds.midX
+        point.x < (splitShift.map { $0.mid + $0.left / 2 + $0.right / 2 } ?? bounds.midX)
     }
 
     /// A finger landing on a letter on the other half while a word is under way joins it: its
