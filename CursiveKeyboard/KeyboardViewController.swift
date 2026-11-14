@@ -301,12 +301,14 @@ final class KeyboardViewController: UIInputViewController {
             setting: splitOverride(basis: "wide:" + wideSetting.rawValue).map { $0 ? .split : .fullWidth } ?? wideSetting,
             isPartlyFolded: keyboardView.foldGap != nil
         )
-        // The iPad's floating keyboard has rounded corners; the bar's square top showed past
-        // them (user, iPad Air, 2026-11-14). Clipped to a matching curve.
+        // The iPad's floating keyboard: its frame has rounded top corners and the keys' square
+        // ones showed past them (user's screenshots, iPad Air, 2026-11-14). The system's own
+        // row (globe, dictation) sits below the keys, so only the top two are rounded.
         let isFloating = traitCollection.userInterfaceIdiom == .pad && traitCollection.horizontalSizeClass == .compact
         if let inputView, inputView.layer.masksToBounds != isFloating {
             inputView.layer.cornerRadius = isFloating ? Self.floatingCornerRadius : 0
             inputView.layer.cornerCurve = .continuous
+            inputView.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
             inputView.layer.masksToBounds = isFloating
         }
         keyboardView.hasDismissKey = isPad
