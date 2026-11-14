@@ -270,6 +270,16 @@ struct SwipingSettingsView: View {
     var body: some View {
         Form {
             Section {
+                Toggle("Live preview", isOn: $settings.liveSwipePreview)
+                    .accessibilityIdentifier("liveSwipePreviewToggle")
+            } footer: {
+                Text(
+                    "While you swipe, the suggestions bar shows, greyed out, the word you'd get if you "
+                        + "let go now. It becomes the real suggestions when you lift your finger."
+                )
+            }
+
+            Section {
                 SettingSlider(
                     title: "Fade time", value: $settings.trailFadeDuration,
                     spec: KeyboardSettings.trailFadeDurationSpec, step: 0.05, unit: .seconds
@@ -282,29 +292,15 @@ struct SwipingSettingsView: View {
                     title: "Opacity", value: $settings.trailOpacity,
                     spec: KeyboardSettings.trailOpacitySpec, step: 0.05, unit: .percent
                 )
-                Toggle("Show touch points", isOn: $settings.trailPointsShown)
             } header: {
                 Text("Swipe trail")
             } footer: {
                 Text(
                     "The line your finger leaves while swiping, in the theme's accent color. Width is at "
-                        + "the finger; the line narrows to nothing behind it over the fade time. Touch "
-                        + "points marks each position iOS reported for your finger, to show how finely "
-                        + "a swipe is followed."
+                        + "the finger; the line narrows to nothing behind it over the fade time."
                 )
             }
 
-            Section {
-                Toggle("Use the Neural Engine", isOn: $settings.neuralEngineEnabled)
-                    .accessibilityIdentifier("neuralEngineToggle")
-            } header: {
-                Text("Advanced")
-            } footer: {
-                Text(
-                    "Lets the swipe model run on the Neural Engine as well as the CPU. Off is faster "
-                        + "on current iPhones for this small model, and loads it quicker after a restart."
-                )
-            }
         }
         .navigationTitle("Swiping")
         .navigationBarTitleDisplayMode(.inline)

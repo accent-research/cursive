@@ -113,7 +113,6 @@ extension KeyboardViewController {
     /// The decoder records samples and uses the tuning only while swipe learning is active.
     func updateSwipeLearning() {
         guard let decoderEngine else { return }
-        updateComputeUnits(decoderEngine)
         let active = isSwipeLearningActive
         if decoderEngine.recordsSamples != active {
             decoderEngine.recordsSamples = active

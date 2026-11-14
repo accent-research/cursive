@@ -23,10 +23,13 @@ public nonisolated struct SwipeSuggestions: Equatable, Sendable {
         public var word: String
         /// The word currently in the text.
         public var isCurrent: Bool
+        /// Shown in quotes: typed as is, not a word the dictionaries know.
+        public var isQuoted: Bool
 
-        public init(word: String, isCurrent: Bool) {
+        public init(word: String, isCurrent: Bool, isQuoted: Bool = false) {
             self.word = word
             self.isCurrent = isCurrent
+            self.isQuoted = isQuoted
         }
     }
 

@@ -37,12 +37,6 @@ struct CoreMLSwipeEncoderTests {
         for word in ["hello", "world", "keyboard", "people", "thanks"] {
             #expect(decoder.decode(swipe(word), keys: keys, context: []).first == word, "\(word)")
         }
-        // The Neural Engine setting swaps in the same model for other compute units.
-        #expect(decoder.encoderComputeUnits == .cpuOnly)
-        let url = try #require(Self.modelURL)
-        decoder.replaceEncoder(try #require(CoreMLSwipeEncoder(compiledModelURL: url, computeUnits: .all)))
-        #expect(decoder.encoderComputeUnits == .all)
-        #expect(decoder.decode(swipe("hello"), keys: keys, context: []).first == "hello")
         let timing = try #require(decoder.lastTiming)
         print(String(format: "COREML encoder %.2f ms", timing.inference))
     }

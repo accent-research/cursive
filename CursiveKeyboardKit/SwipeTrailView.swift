@@ -20,20 +20,12 @@ final class SwipeTrailView: UIView {
     var maxWidth: CGFloat = KeyboardSettings.trailWidthSpec.defaultValue
     /// The trail's opacity (it narrows to nothing as it fades).
     var opacity: CGFloat = KeyboardSettings.trailOpacitySpec.defaultValue
-    /// Draw a dot at each touch sample.
-    var showsPoints = false
-    /// The dots' colour (the theme's key labels, which stand out on the background).
-    var pointColor: UIColor = .white
     var color: UIColor
-
-    /// Dots are drawn this big, fading with their point.
-    static let pointRadius: CGFloat = 2
 
     func apply(_ settings: KeyboardSettings) {
         fadeDuration = settings.trailFadeDuration
         maxWidth = settings.trailWidth
         opacity = settings.trailOpacity
-        showsPoints = settings.trailPointsShown
     }
 
     private var samples: [Sample] = []
@@ -201,16 +193,6 @@ final class SwipeTrailView: UIView {
         }
         context.endTransparencyLayer()
         context.setAlpha(1)
-        guard showsPoints else { return }
-        let radius = Self.pointRadius
-        for sample in samples {
-            let life = 1 - (now - sample.time) / fadeDuration
-            guard life > 0 else { continue }
-            context.setFillColor(pointColor.withAlphaComponent(CGFloat(life)).cgColor)
-            context.fillEllipse(in: CGRect(
-                x: sample.point.x - radius, y: sample.point.y - radius, width: 2 * radius, height: 2 * radius
-            ))
-        }
     }
 
     override func removeFromSuperview() {

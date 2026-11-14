@@ -134,7 +134,14 @@ extension KeyboardViewController {
             typingSuggestions = Array(
                 SwipeSuggestions.withoutAbbreviationVariants(ranked, shown: [typed.word]).prefix(2)
             )
-            suggestionBar.showTyping(typed.word, suggestions: typingSuggestions)
+            let isKnown = decoderEngine.map { engine in
+                // "Hello" at a sentence start is the word "hello".
+                let spellings = Set([typed.word, typed.word.lowercased()])
+                return engine.lexiconsForTyping.contains { lexicon in
+                    spellings.contains { LearnedWords.isKnown($0, in: lexicon) }
+                }
+            } ?? true
+            suggestionBar.showTyping(typed.word, suggestions: typingSuggestions, isKnown: isKnown)
         } else if new.isEmpty, suggestions == nil, !WordAtCursor.startsWord(after),
                   let word = addableWord(before: text)
         {

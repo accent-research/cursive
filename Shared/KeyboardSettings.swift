@@ -206,10 +206,9 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         public static let autocorrectEnabled = "autocorrectEnabled"
         public static let doubleSpacePeriodEnabled = "doubleSpacePeriodEnabled"
         public static let smartPunctuationEnabled = "smartPunctuationEnabled"
-        public static let trailPointsShown = "trailPointsShown"
+        public static let liveSwipePreview = "liveSwipePreview"
         public static let symbolHintsShown = "symbolHintsShown"
         public static let keyHapticsEnabled = "keyHapticsEnabled"
-        public static let neuralEngineEnabled = "neuralEngineEnabled"
     }
 
     /// When the app last asked the keyboard to delete its learned data (seconds since 1970).
@@ -276,12 +275,6 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
     /// Each letter shows the symbol its long press offers, small in a corner.
     public var symbolHintsShown = true
 
-    /// Advanced: let Core ML run the swipe model on the Neural Engine as well as the CPU. Off by
-    /// default: on the iPhone 14 Pro Max the CPU alone is faster for this small model and loads it
-    /// without the Neural Engine's compile (~120 vs ~800 ms after a reboot; 2026-11-13). For
-    /// future hardware or iOS versions where that changes.
-    public var neuralEngineEnabled = false
-
     /// The letter layout.
     public var letterLayout = LetterLayout.defaultValue
 
@@ -314,7 +307,9 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
 
     /// Dots on the swipe trail at each touch sample iOS reported (how finely a swipe is
     /// tracked). Off by default.
-    public var trailPointsShown = false
+    /// While swiping, the bar shows what the swipe would give if released now (user,
+    /// 2026-11-14). On by default; off for anyone who finds it cluttered.
+    public var liveSwipePreview = true
 
     public var trailFadeDuration: TimeInterval = KeyboardSettings.trailFadeDurationSpec.defaultValue {
         didSet { trailFadeDuration = Self.trailFadeDurationSpec.normalize(trailFadeDuration) }
@@ -408,9 +403,8 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         settings.longPressDelay = number(longPressDelaySpec)
         settings.spaceCursorSpeed = number(spaceCursorSpeedSpec)
         settings.typoUsesPerDay = number(typoUsesPerDaySpec)
-        settings.trailPointsShown = flag(BoolKey.trailPointsShown, false)
+        settings.liveSwipePreview = flag(BoolKey.liveSwipePreview, true)
         settings.symbolHintsShown = flag(BoolKey.symbolHintsShown, true)
-        settings.neuralEngineEnabled = flag(BoolKey.neuralEngineEnabled, false)
         settings.trailFadeDuration = number(trailFadeDurationSpec)
         settings.trailWidth = number(trailWidthSpec)
         settings.trailOpacity = number(trailOpacitySpec)
@@ -470,9 +464,8 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         store.set(longPressDelay, forKey: Self.longPressDelaySpec.key)
         store.set(spaceCursorSpeed, forKey: Self.spaceCursorSpeedSpec.key)
         store.set(typoUsesPerDay, forKey: Self.typoUsesPerDaySpec.key)
-        store.set(trailPointsShown, forKey: BoolKey.trailPointsShown)
+        store.set(liveSwipePreview, forKey: BoolKey.liveSwipePreview)
         store.set(symbolHintsShown, forKey: BoolKey.symbolHintsShown)
-        store.set(neuralEngineEnabled, forKey: BoolKey.neuralEngineEnabled)
         store.set(trailFadeDuration, forKey: Self.trailFadeDurationSpec.key)
         store.set(trailWidth, forKey: Self.trailWidthSpec.key)
         store.set(trailOpacity, forKey: Self.trailOpacitySpec.key)
@@ -526,8 +519,8 @@ public extension KeyboardSettings {
             BoolKey.swipeTuningEnabled,
             BoolKey.predictionsEnabled, BoolKey.typingSuggestionsEnabled, BoolKey.autocorrectEnabled,
             CorrectionStrength.key, BoolKey.doubleSpacePeriodEnabled, BoolKey.smartPunctuationEnabled,
-            BoolKey.trailPointsShown,
-            BoolKey.symbolHintsShown, BoolKey.neuralEngineEnabled, Hand.key, LetterLayout.key,
+            BoolKey.liveSwipePreview,
+            BoolKey.symbolHintsShown, Hand.key, LetterLayout.key,
             PadKeyWidth.key, BoolKey.keyHapticsEnabled, learnedDataWipeRequestKey, themesKey,
         ]
     }

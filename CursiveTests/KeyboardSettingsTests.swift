@@ -35,9 +35,8 @@ struct KeyboardSettingsTests {
         #expect(settings.trailFadeDuration == 0.35)
         #expect(settings.trailWidth == 12)
         #expect(settings.trailOpacity == 0.4)
-        #expect(!settings.trailPointsShown)
+        #expect(settings.liveSwipePreview)
         #expect(settings.symbolHintsShown)
-        #expect(!settings.neuralEngineEnabled)
         #expect(settings.hand == .right)
         #expect(settings.oneHandedWidth == 0.8)
     }
@@ -129,9 +128,8 @@ struct KeyboardSettingsTests {
         settings.trailFadeDuration = pick(KeyboardSettings.trailFadeDurationSpec)
         settings.trailWidth = pick(KeyboardSettings.trailWidthSpec)
         settings.trailOpacity = pick(KeyboardSettings.trailOpacitySpec)
-        settings.trailPointsShown = !useMinimums
+        settings.liveSwipePreview = useMinimums
         settings.symbolHintsShown = useMinimums
-        settings.neuralEngineEnabled = !useMinimums
         settings.hand = useMinimums ? .left : .right
         settings.oneHandedWidth = pick(KeyboardSettings.oneHandedWidthSpec)
         settings.keyboardHeight = pick(KeyboardSettings.keyboardHeightSpec)
@@ -173,9 +171,8 @@ struct KeyboardSettingsTests {
         settings.keyRepeatRate = 33
         settings.typoUsesPerDay = 7
         settings.trailWidth = 20
-        settings.trailPointsShown = true
+        settings.liveSwipePreview = false
         settings.symbolHintsShown = false
-        settings.neuralEngineEnabled = true
         settings.hand = .left
         settings.oneHandedWidth = 0.7
         settings.save(to: store)

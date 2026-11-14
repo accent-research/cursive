@@ -44,7 +44,6 @@ public final class KeyboardView: UIView {
             backgroundColor = theme.background
             trailView.color = theme.swipeTrail
             updateOneHandedButtons()
-            trailView.pointColor = theme.keyText
             keyViews.flatMap(\.self).forEach { $0.theme = theme }
         }
     }

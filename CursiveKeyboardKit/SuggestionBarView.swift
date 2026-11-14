@@ -31,7 +31,7 @@ public final class SuggestionBarView: UIView {
             guard theme != oldValue else { return }
             separators.forEach { $0.backgroundColor = theme.barText.withAlphaComponent(0.25) }
             switch shown {
-            case let .slots(slots): show(slots: slots)
+            case let .slots(slots, preview): show(slots: slots, preview: preview)
             case let .actions(actions): showActions(actions)
             }
         }
@@ -39,11 +39,11 @@ public final class SuggestionBarView: UIView {
 
     /// What the bar shows, to draw it again in a new theme.
     private enum Shown {
-        case slots([SwipeSuggestions.Slot?])
+        case slots([SwipeSuggestions.Slot?], preview: Bool)
         case actions([Action?])
     }
 
-    private var shown = Shown.slots([])
+    private var shown = Shown.slots([], preview: false)
     private var buttons: [UIButton] = []
     private var separators: [UIView] = []
     private var words: [String?] = Array(repeating: nil, count: SwipeSuggestions.slotCount)
@@ -84,6 +84,12 @@ public final class SuggestionBarView: UIView {
         show(slots: suggestions?.slots ?? Array(repeating: nil, count: SwipeSuggestions.slotCount))
     }
 
+    /// Shows a swipe still under way (live preview): its words greyed out and not tappable,
+    /// so they don't read as buttons.
+    public func showPreview(_ suggestions: SwipeSuggestions) {
+        show(slots: suggestions.slots, preview: true)
+    }
+
     /// Shows next-word predictions (best first), the best in the middle like the system bar.
     public func showPredictions(_ predictions: [String]) {
         let order = [1, 0, 2]
@@ -116,29 +122,33 @@ public final class SuggestionBarView: UIView {
         separators.forEach { $0.isHidden = true }
     }
 
-    /// Shows the word being typed in the middle and suggestions for it on either side.
-    public func showTyping(_ typed: String, suggestions: [String]) {
+    /// Shows the word being typed in the middle and suggestions for it on either side. A word
+    /// the dictionaries don't know is shown in quotes, like the system keyboard, so a plain
+    /// word in the middle means it's a real word (user, 2026-11-14). Tapping it still gives
+    /// the word without quotes.
+    public func showTyping(_ typed: String, suggestions: [String], isKnown: Bool = true) {
         show(slots: [
             suggestions.first.map { SwipeSuggestions.Slot(word: $0, isCurrent: false) },
-            SwipeSuggestions.Slot(word: typed, isCurrent: true),
+            SwipeSuggestions.Slot(word: typed, isCurrent: true, isQuoted: !isKnown),
             suggestions.dropFirst().first.map { SwipeSuggestions.Slot(word: $0, isCurrent: false) },
         ])
     }
 
-    private func show(slots: [SwipeSuggestions.Slot?]) {
-        shown = .slots(slots)
+    private func show(slots: [SwipeSuggestions.Slot?], preview: Bool = false) {
+        shown = .slots(slots, preview: preview)
         for (index, button) in buttons.enumerated() {
             let slot = index < slots.count ? slots[index] : nil
             words[index] = slot?.word
             actions[index] = nil
             let weight: UIFont.Weight = slot?.isCurrent == true ? .semibold : .regular
             button.setAttributedTitle(slot.map {
-                NSAttributedString(string: $0.word, attributes: [
+                NSAttributedString(string: $0.isQuoted ? "“\($0.word)”" : $0.word, attributes: [
                     .font: UIFont.systemFont(ofSize: 17, weight: weight),
-                    .foregroundColor: $0.isCurrent ? theme.keyText : theme.barText,
+                    .foregroundColor: (preview ? theme.barText.withAlphaComponent(0.5)
+                        : $0.isCurrent ? theme.keyText : theme.barText),
                 ])
             }, for: .normal)
-            button.isEnabled = slot != nil
+            button.isEnabled = slot != nil && !preview
             button.accessibilityLabel = slot?.word
         }
         separators.forEach { $0.isHidden = slots.allSatisfy { $0 == nil } }

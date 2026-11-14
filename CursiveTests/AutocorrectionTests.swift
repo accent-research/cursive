@@ -242,6 +242,15 @@ struct AutocorrectionTests {
         #expect(correct("nevermind", [lexicon]) == nil) // joined up, not "never ind"
     }
 
+    /// A space missed next to a short, very common word (user, 2026-11-14: "ofwhat").
+    @Test func splitsAMissedSpaceNextToAShortCommonWord() throws {
+        let lexicon = try spaceLexicon()
+        #expect(correct("ofthe", [lexicon]) == "of the")
+        #expect(correct("thedog", [lexicon]) == "the dog")
+        #expect(correct("nevermind", [lexicon]) == nil) // both sides long: a compound
+        #expect(correct("dogthe", [lexicon]) == nil) // the short word must come first
+    }
+
     /// A typo of the user's own word is fixed like a typo of a common word (user, 2026-11-13:
     /// "lkngpeess" wasn't corrected to the added word "longpress").
     @Test func correctsTyposOfTheUsersOwnWords() throws {

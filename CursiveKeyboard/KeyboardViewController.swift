@@ -683,7 +683,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         guard !isPanelSearching else { return }
         if let candidates {
             if let preview = SwipeSuggestions(candidates: candidates, casing: swipeCasing(view)) {
-                suggestionBar.show(preview)
+                suggestionBar.showPreview(preview)
             }
         } else if let suggestions {
             suggestionBar.show(suggestions)

@@ -55,7 +55,7 @@ extension KeyboardView {
             activeTouches[tracking.touch]?.isPressed = false
             trailView.add(tracking.samples, newStroke: true)
         }
-        if tracking.isSwiping,
+        if tracking.isSwiping, settings.liveSwipePreview,
            touch.timestamp - tracking.lastPreview >= Self.previewInterval
         {
             tracking.lastPreview = touch.timestamp
@@ -120,7 +120,6 @@ extension KeyboardView {
     /// The swipe trail, in the theme's colours and the app's trail settings.
     func makeTrailView() -> SwipeTrailView {
         let view = SwipeTrailView(color: theme.swipeTrail)
-        view.pointColor = theme.keyText
         view.apply(settings)
         return view
     }
