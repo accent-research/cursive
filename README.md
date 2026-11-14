@@ -2,7 +2,7 @@
 
 A privacy-first swipe-to-text keyboard for iOS. Runs entirely on-device with Full Access off, so iOS itself prevents the keyboard from using the network.
 
-Status: early development, in daily testing on an iPhone 14 Pro Max. Swipe typing (Cursive's own on-device encoder, trained on FUTO's public swipe data, a 173k-word dictionary and an n-gram context model), a suggestions bar with alternatives, completions and next-word predictions, optional automatic typo correction with a Cautious / Balanced / Eager strength, and learning with a typo guard all work on the device. See `docs/` for requirements, design notes and the decision log.
+Status: early development, in daily testing on an iPhone 14 Pro Max. Swipe typing (Cursive's own on-device encoder, trained on FUTO's public swipe data, a 173k-word dictionary and an n-gram context model), a suggestions bar with alternatives, completions and next-word predictions, optional automatic typo correction with a Cautious / Balanced / Eager strength, learning with a typo guard, seven letter layouts (QWERTY, Dvorak, Colemak, Colemak-DH, Workman, and FUTO's KASROZ and ClearFlow grid), a math and science layer, left-handed and one-handed modes, and an adjustable height all work on the device. iPhone only for now (every supported size is tested); iPad is next. See `docs/` for requirements, design notes and the decision log.
 
 ## Building
 1. Build the base dictionary (SCOWL word list weighted by Google Books Ngram and C4 counts; kept out of git): `./scripts/fetch-dictionary.sh`. Needs `git`, `python3`, `curl` and Xcode (it compiles the keyboard's lexicon with `swiftc`). The first run streams about 8 GB and takes a while; the reduced counts are cached in `ThirdParty/Dictionary/cache/`, so later runs are quick.

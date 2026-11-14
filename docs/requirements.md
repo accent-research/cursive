@@ -12,7 +12,7 @@
 - Ship the base dictionary inside the app. Anything more comes from one option: a dictionary file the user imports from Files (long stretch; formats in `design-notes.md` → Next steps 10). No network fetch, to keep zero telemetry.
 
 ## Devices
-- Support every iPhone and iPad that runs the current iOS/iPadOS release (roadmap, `design-notes.md` → Next steps 9). iPad needs its own layouts (full-size, floating, landscape, Stage Manager sizes).
+- Support every iPhone and iPad that runs the current iOS/iPadOS release (roadmap, `design-notes.md` → Next steps 9). Every iPhone screen size is covered and tested (2026-11-13); iPad needs its own layouts (full-size, floating, landscape, Stage Manager sizes) and is next.
 
 ## Privacy
 - The user-facing statement lives in `docs/privacy.md` and must stay accurate (README and App Store listing are derived from it). App Store privacy label: Data Not Collected.
