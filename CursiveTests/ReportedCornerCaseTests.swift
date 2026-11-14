@@ -48,4 +48,38 @@ struct ReportedCornerCaseTests {
         #expect(keyboard.controller.suggestionBar.shownTitles.contains("hello"))
         #expect(!keyboard.controller.suggestionBar.shownTitles.contains("“hello”"))
     }
+
+    /// 2026-11-14: "i" wasn't capitalised in Safari (search fields and many web fields turn
+    /// capitalisation off but keep correction on, and Apple's keyboard still fixes "i" there).
+    @Test func iIsCapitalisedInASearchFieldWithoutAutocapitalisation() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.field.keyboardType = .webSearch
+        keyboard.field.autocapitalizationType = .none
+        keyboard.type("so i ")
+        #expect(keyboard.text == "so I ")
+    }
+
+    @Test func iStaysLowercaseInAddressAndCorrectionFreeFields() throws {
+        let url = try KeyboardHarness()
+        url.field.keyboardType = .URL
+        url.type("i ")
+        #expect(url.text == "i ")
+        let plain = try KeyboardHarness()
+        plain.field.autocorrectionType = .no
+        plain.type("i ")
+        #expect(plain.text == "i ")
+    }
+
+    /// 2026-11-14: a way to keep a lowercase "i". Backspace right after the fix puts it back,
+    /// and it stays lowercase for the rest of that field.
+    @Test func backspaceRightAfterKeepsALowercaseI() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.field.autocapitalizationType = .sentences
+        keyboard.type("so i ")
+        #expect(keyboard.text == "so I ")
+        keyboard.backspace()
+        #expect(keyboard.text == "so i")
+        keyboard.type(" and i ")
+        #expect(keyboard.text == "so i and i ")
+    }
 }

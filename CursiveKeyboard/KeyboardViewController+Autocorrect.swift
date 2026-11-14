@@ -109,7 +109,7 @@ extension KeyboardViewController {
     /// fields (addresses, usernames). Undone like a correction.
     func capitalizePronoun(before separator: String) -> LastCorrection? {
         let proxy = textDocumentProxy
-        guard proxy.autocapitalizationType != UITextAutocapitalizationType.none, !isSensitiveField else { return nil }
+        guard allowsPronounFix else { return nil }
         let before = proxy.documentContextBeforeInput ?? ""
         guard !wordContinuesPastCursor else { return nil }
         let typed = String(before.reversed().prefix(while: FinishedWord.isWordCharacter).reversed())
@@ -120,6 +120,32 @@ extension KeyboardViewController {
         }
         proxy.insertText(replacement)
         return LastCorrection(original: typed, replacement: replacement, separator: separator)
+    }
+
+    /// Fields where "i" becomes "I": any that capitalises or corrects, like Apple's keyboard
+    /// (user report 2026-11-14: not in Safari, whose search fields and many web fields turn
+    /// capitalisation off but leave correction on). Never in passwords, codes, user names, web
+    /// or email addresses, or number fields. Nothing is learned here, so search fields qualify.
+    var allowsPronounFix: Bool {
+        let proxy = textDocumentProxy
+        guard proxy.isSecureTextEntry != true else { return false }
+        switch proxy.keyboardType ?? .default {
+        case .emailAddress, .URL, .numberPad, .phonePad, .numbersAndPunctuation, .decimalPad,
+             .namePhonePad, .asciiCapableNumberPad:
+            return false
+        default:
+            break
+        }
+        let excluded: Set<UITextContentType> = [
+            .oneTimeCode, .creditCardNumber, .creditCardSecurityCode, .username, .password,
+            .newPassword, .emailAddress, .URL,
+        ]
+        let contentType: UITextContentType? = proxy.textContentType ?? nil
+        if let contentType, excluded.contains(contentType) {
+            return false
+        }
+        return proxy.autocapitalizationType != UITextAutocapitalizationType.none
+            || proxy.autocorrectionType != UITextAutocorrectionType.no
     }
 
     /// With "Correct typos automatically" on: "THe" → "The", and lowercase days and months
