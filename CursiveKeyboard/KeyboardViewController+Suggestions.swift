@@ -327,7 +327,7 @@ extension KeyboardViewController {
             proxy.adjustTextPosition(byCharacterOffset: recalledAfterCount)
             recalledAfterCount = 0
         }
-        let position = SwipeSample.position(before: String(before.dropLast(current.current.count)))
+        let position = WordPosition.before(String(before.dropLast(current.current.count)))
         // What the word being replaced got since it went in (a counted use, an earlier pick)
         // was a mistake.
         takeBackSwipedWord(current.current, at: position, assumeCounted: isRecalled)
@@ -337,9 +337,6 @@ extension KeyboardViewController {
             proxy.deleteBackward()
         }
         proxy.insertText(change.insert)
-        relabelSwipeSample(
-            from: current.current, to: change.insert, spelling: current.spelling(of: change.insert), position: position
-        )
         learnPickedSuggestion(change.insert, casing: current.casing)
         current.didReplace(with: change.insert)
         noteSwipedWordReplaced(current, at: position)

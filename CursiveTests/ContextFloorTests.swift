@@ -10,14 +10,13 @@ struct ContextFloorTests {
     }
 
     @Test func aCleanSwipeOfAboutBeatsAbbottAfterAnOddContext() {
-        // Scores as stored for one of the phone's swipes (with-context tuned weights).
-        let weights = SwipeWeights(gamma: 0, lambda: 0.0225, beta: 2.5, alpha: 0.675)
-        let about = SwipeSample.Candidate(
-            spelling: "about", frequency: 217, keyLength: 5, ctcLogProb: -4.41, adjustment: 1.33, contextLogProb: -25.93
-        )
-        let abbott = SwipeSample.Candidate(
-            spelling: "Abbott", frequency: 153, keyLength: 6, ctcLogProb: -3.51, adjustment: -1.99, contextLogProb: -13.24
-        )
-        #expect(about.score(with: weights, usingContext: true) > abbott.score(with: weights, usingContext: true))
+        // Score parts as stored for one of the phone's swipes (with-context tuned weights:
+        // γ 0, λ 0.0225, β 2.5, α 0.675), combined as `CTCBeamSearch` does.
+        func score(ctc: Double, keyLength: Double, frequency: Double, adjustment: Double, context: Double) -> Double {
+            ctc + 2.5 * keyLength + 0.0225 * frequency + adjustment + 0.675 * ContextScore.swipeScore(context)
+        }
+        let about = score(ctc: -4.41, keyLength: 5, frequency: 217, adjustment: 1.33, context: -25.93)
+        let abbott = score(ctc: -3.51, keyLength: 6, frequency: 153, adjustment: -1.99, context: -13.24)
+        #expect(about > abbott)
     }
 }

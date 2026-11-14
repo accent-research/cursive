@@ -26,7 +26,7 @@ extension KeyboardBehaviorTests {
     }
 
     @Test func smartPunctuationOffLeavesThemStraight() throws {
-        var settings = KeyboardHarness.adaptingSettings
+        var settings = KeyboardHarness.testSettings
         settings.smartPunctuationEnabled = false
         let keyboard = try KeyboardHarness(settings: settings)
         keyboard.type("wait-- so... \"hi\" it's")

@@ -10,7 +10,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     public var onAction: ((Action) -> Void)?
 
     private enum Section {
-        case learning, wordsLink, swipeLearning // main page
+        case learning, wordsLink // main page
         case wordLists, deleteAll, words // learned-words page (its list: swipeable words)
         case notYetSwipeable, demoted // one list per page
         case search // above each long list
@@ -51,7 +51,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     private var page = Page.main
     private var sections: [Section] {
         switch page {
-        case .main: [.learning, .wordsLink, .swipeLearning]
+        case .main: [.learning, .wordsLink]
         // The swipeable words are this page's own list (user, 2026-11-13), last: long lists
         // go at the bottom of a page, with every row and button above them.
         case .words: isSearching ? [.search, .words] : [.wordLists, .deleteAll, .sort, .search, .words]
@@ -86,7 +86,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     private let backChevron = UIImageView(image: UIImage(systemName: "chevron.left"))
     private let titleLabel = UILabel()
     private var state = State(
-        privateMode: false, learningEnabled: true, learnedWords: [], swipeSampleCount: 0
+        privateMode: false, learningEnabled: true, learnedWords: []
     )
     /// Left hand: Done and the hide button on the left, the title on the right.
     public var isMirrored = false {
@@ -321,7 +321,6 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case .addedWords: max(addedShown.count, 1)
         case .demoted: max(demotedShown.count, 1)
         // Status, delete this layout's; and every layout's when another layout has some too.
-        case .swipeLearning: state.otherLayoutsSwipeCount > 0 ? 3 : 2
         case nil: 0
         }
     }
@@ -389,7 +388,6 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     public func tableView(_: UITableView, titleForHeaderInSection section: Int) -> String? {
         switch self.section(section) {
         case .learning: "Privacy"
-        case .swipeLearning: state.layoutTitle == "QWERTY" ? "Swipe tuning" : "Swipe tuning (\(state.layoutTitle))"
         case .words: isSearching ? "Matches (\(learnedShown.count))" : "Swipeable (\(state.learnedWords.count))"
         case .wordsLink, .wordLists, .notYetSwipeable, .demoted, .deleteAll, .typeAdded, .addedWords, .search, .sort,
              nil: nil
@@ -421,9 +419,6 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case .notYetSwipeable:
             "New words seen once, and likely typos (one letter off a common word) until they're used "
                 + "4 times within a day. These don't change swiping. Swipe right to add one now."
-        case .swipeLearning:
-            "Kept swipes (each one's shape, the words offered and the one you kept) stay on this iPhone "
-                + "and are never backed up."
         case .demoted:
             "Ranked lower: asked for, or turned down lately. Words you turn down only a little are "
                 + "still swipeable and recover with use. Swipe left to restore one."
@@ -582,34 +577,8 @@ private extension KeyboardPanelView {
             configureSearch(cell)
         case .sort:
             configureSort(cell)
-        case .swipeLearning:
-            configureSwipeLearning(cell, at: indexPath)
         case nil:
             break
-        }
-    }
-
-    /// Swipe tuning: what it has done (or that it's off), and delete.
-    func configureSwipeLearning(_ cell: UITableViewCell, at indexPath: IndexPath) {
-        if indexPath.row == 0 {
-            configurePlain(cell, text: state.swipeTuningSummary)
-            cell.textLabel?.numberOfLines = 0
-            cell.textLabel?.font = .systemFont(ofSize: 15)
-            cell.accessibilityIdentifier = "swipeTuningSummary"
-        } else if indexPath.row == 1 {
-            let noun = state.swipeSampleCount == 1 ? "swipe" : "swipes"
-            let title = state.otherLayoutsSwipeCount > 0
-                ? "Delete \(state.layoutTitle) swipe data (\(state.swipeSampleCount) \(noun))"
-                : "Delete swipe data (\(state.swipeSampleCount) \(noun))"
-            configureDestructive(
-                cell, at: indexPath, title: title, identifier: "deleteSwipeData", enabled: state.swipeSampleCount > 0
-            )
-        } else {
-            let total = state.swipeSampleCount + state.otherLayoutsSwipeCount
-            configureDestructive(
-                cell, at: indexPath, title: "Delete swipe data for all layouts (\(total))",
-                identifier: "deleteSwipeDataAllLayouts"
-            )
         }
     }
 
@@ -694,10 +663,6 @@ private extension KeyboardPanelView {
         switch section(indexPath.section) {
         case .deleteAll where state.hasLearnedData:
             .deleteAllLearned
-        case .swipeLearning where indexPath.row == 1 && state.swipeSampleCount > 0:
-            .deleteSwipeData
-        case .swipeLearning where indexPath.row == 2:
-            .deleteSwipeDataAllLayouts
         default:
             nil
         }

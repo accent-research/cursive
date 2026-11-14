@@ -8,8 +8,7 @@ import Foundation
 /// and `docs/training-plan.md`.
 ///
 /// Not thread-safe: call `decode` from one thread only, which today is the main thread via
-/// `KeyboardView`. The one exception is `reencode`, for training in the background: every
-/// use of the encoder is behind `encoderLock`.
+/// `KeyboardView`. The encoder itself is used behind `encoderLock`.
 public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Sendable {
     /// Timings of the most recent `decode`, in milliseconds.
     public struct Timing: Sendable {
@@ -46,11 +45,7 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     /// `encoderLock` held.
     let encoder: CoreMLSwipeEncoder
 
-    /// The current encoder's compute units.
     let encoderLock = NSLock()
-    /// The encoder's key inputs from the last swipe (layout-dependent, so the same until the
-    /// layout changes), for `reencode`. Guarded by `encoderLock`.
-    var keyInputs: KeyInputs?
 
     public let lexicon: Lexicon
     /// Ranks candidates by the words before them (sentence starts included), and makes the
@@ -103,28 +98,6 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     /// See `CTCBeamSearch.Parameters.capitalizedPenalty`.
     var capitalizedPenalty = CTCBeamSearch.Parameters.encoderOnly.capitalizedPenalty
     public private(set) var lastTiming: Timing?
-    /// The ranking weights "Adapt to my swiping" fitted to this user (nil: the defaults). Only
-    /// set while learning is in use.
-    public var personalWeights: SwipeTuner.Result?
-    /// Step 2: where this user's swipes pass relative to the keys, taken out of new swipes
-    /// before the encoder reads them (nil: none). Only set while learning is in use.
-    public var touchCalibration: TouchCalibration? {
-        get { encoderLock.withLock { calibration } }
-        set { encoderLock.withLock { calibration = newValue } }
-    }
-
-    var calibration: TouchCalibration?
-    /// The most recent swipe as a learning sample (labelled with the top candidate; the
-    /// keyboard relabels it with the word the user keeps). Kept only while
-    /// `recordsSamples` is on.
-    public private(set) var lastSample: SwipeSample?
-    public var recordsSamples = false {
-        didSet {
-            if !recordsSamples {
-                lastSample = nil
-            }
-        }
-    }
 
     public init(encoder: CoreMLSwipeEncoder, lexicon: Lexicon, contextModel: NGramModel?) {
         self.encoder = encoder
@@ -141,25 +114,20 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         run(path, keys: keys, context: context, recording: false)
     }
 
-    /// `recording`: keep the swipe's sample and timing (a finished swipe, not a preview).
+    /// `recording`: keep the swipe's timing (a finished swipe, not a preview).
     private func run(_ path: SwipePath, keys: [SwipeKey], context: [String], recording: Bool) -> [String] {
-        let recordsSamples = recording && recordsSamples
         let signpost = SwipeSignposts.begin()
         var timing = Timing(preprocess: 0, inference: 0, search: 0, context: 0)
         guard let emissions = encode(path, keys: keys, timing: &timing) else {
             SwipeSignposts.end(signpost, timing: timing, encoder: "failed", context: "none")
             return []
         }
-        let sampleEmissions = recordsSamples ? emissions.lettersAndBlank : []
 
         // The n-gram model scores sentence starts too, so context is used whenever it's loaded.
         let useContext = contextModel != nil
         search.parameters = useContext ? .withContextModel : .encoderOnly
         search.parameters.doubleLetterPenalty = doubleLetterPenalty
         search.parameters.capitalizedPenalty = capitalizedPenalty
-        if let weights = personalWeights?.weights(usingContext: useContext) {
-            search.parameters = weights.applied(to: search.parameters)
-        }
 
         let searchStart = ProcessInfo.processInfo.systemUptime
         var candidates = search.search(
@@ -179,31 +147,18 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         let contextStart = ProcessInfo.processInfo.systemUptime
         timing.search = (contextStart - searchStart) * 1000
 
-        var sampleCandidates = recordsSamples ? candidates.map { sampleCandidate($0) } : []
         if useContext, let contextModel, !candidates.isEmpty {
             let scores = contextModel.logProbabilities(of: candidates.map(\.spelling), after: context)
             for index in candidates.indices {
                 candidates[index].score += search.parameters.alpha * ContextScore.swipeScore(Double(scores[index]))
-                if recordsSamples {
-                    sampleCandidates[index].contextLogProb = Double(scores[index])
-                }
             }
-            // One order for both, so the samples line up with the candidates.
-            let order = candidates.indices.sorted { candidates[$0].score > candidates[$1].score }
-            candidates = order.map { candidates[$0] }
-            if recordsSamples {
-                sampleCandidates = order.map { sampleCandidates[$0] }
-            }
+            candidates.sort { $0.score > $1.score }
         }
         timing.context = (ProcessInfo.processInfo.systemUptime - contextStart) * 1000
         if recording {
             lastTiming = timing
         }
         SwipeSignposts.end(signpost, timing: timing, encoder: "cursive", context: useContext ? "ngram" : "none")
-        if recording {
-            lastSample = recordsSamples
-                ? sample(sampleCandidates, usedContext: useContext, emissions: emissions, letters: sampleEmissions) : nil
-        }
 
         var seen = Set<String>()
         return Array(candidates.map(\.spelling).filter { seen.insert($0).inserted }.prefix(Self.resultLimit))
@@ -275,20 +230,10 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
                 letterClass[Int(scalar.value - 97)] = index
             }
         }
-        var letterCentres = [SIMD2<Double>?](repeating: nil, count: LexiconFormat.alphabetSize)
-        for (letter, cls) in letterClass.enumerated() {
-            if let cls {
-                letterCentres[letter] = SIMD2(Double(keyCentres[cls * 2]), Double(keyCentres[cls * 2 + 1]))
-            }
-        }
-        let inputs = KeyInputs(centres: keyCentres, mask: mask, letterClass: letterClass, letterCentres: letterCentres)
+        let inputs = KeyInputs(centres: keyCentres, mask: mask, letterClass: letterClass)
         let afterPreprocess = ProcessInfo.processInfo.systemUptime
 
-        let output = encoderLock.withLock {
-            keyInputs = inputs
-            let input = calibration?.apply(to: features, keyCentres: letterCentres) ?? features
-            return runEncoder(input, inputs)
-        }
+        let output = encoderLock.withLock { runEncoder(features, inputs) }
         timing.preprocess = (afterPreprocess - start) * 1000
         timing.inference = (ProcessInfo.processInfo.systemUptime - afterPreprocess) * 1000
         guard let output else { return nil }

@@ -20,16 +20,6 @@ extension KeyboardViewController {
         return decoderEngine?.lexicon
     }
 
-    /// What the decoder recorded about the last swipe (the test's, in tests).
-    var lastDecoderSample: SwipeSample? {
-        #if DEBUG
-            if let testEnvironment {
-                return testEnvironment.nextSample
-            }
-        #endif
-        return decoderEngine?.lastSample
-    }
-
     /// Running under unit tests: leave the App Group (the app's wipe requests) alone.
     var isTesting: Bool {
         #if DEBUG
@@ -47,8 +37,6 @@ extension KeyboardViewController {
         var field: UITextDocumentProxy
         var settings: KeyboardSettings
         var lexicon: Lexicon?
-        /// The decoder's record for the swipe about to be made.
-        var nextSample: SwipeSample?
         /// The keyboard asked to be put away.
         var keyboardHidden = false
 
@@ -66,12 +54,7 @@ extension KeyboardViewController {
             sharedLearnedWords = learnedWords
             sharedDecoder = nil
             sharedPersonalDictionaryStamp = nil
-            swipeLearningLayout = nil
-            swipeSampleCount = nil
-            swipeTuning = nil
-            swipeAdaptation = nil
-            swipesSinceTuning = 0
-            isTuningSwipes = false
+            removedSwipeData = true // tests use their own folders
         }
     }
 #endif

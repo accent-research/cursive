@@ -50,7 +50,7 @@ struct KeyboardBehaviorTests {
     }
 
     @Test func nothingIsLearnedWithLearningOff() throws {
-        var settings = KeyboardHarness.adaptingSettings
+        var settings = KeyboardHarness.testSettings
         settings.learningEnabled = false
         let keyboard = try KeyboardHarness(settings: settings)
         keyboard.type("hello world we ")
@@ -59,7 +59,6 @@ struct KeyboardBehaviorTests {
         keyboard.close()
         #expect(keyboard.learned.counts.isEmpty)
         #expect(!keyboard.isTurnedDown("abbott"))
-        #expect(keyboard.keptSwipes.isEmpty)
     }
 
     @Test func nothingIsLearnedInPrivateMode() throws {
@@ -72,7 +71,6 @@ struct KeyboardBehaviorTests {
         keyboard.close()
         #expect(keyboard.learned.counts.isEmpty)
         #expect(!keyboard.isTurnedDown("abbott"))
-        #expect(keyboard.keptSwipes.isEmpty)
     }
 
     @Test func privateModeDoesntEchoTypedWords() throws {
@@ -109,7 +107,6 @@ struct KeyboardBehaviorTests {
         keyboard.close()
         #expect(keyboard.learned.counts.isEmpty)
         #expect(!keyboard.isTurnedDown("abbott"))
-        #expect(keyboard.keptSwipes.isEmpty)
     }
 
     // MARK: - Swiped words
@@ -187,7 +184,7 @@ struct KeyboardBehaviorTests {
 
     // MARK: - Fixing a swiped word by deleting back and retyping (user, 2026-11-11)
 
-    @Test func deletingBackToASwipedWordAndRetypingPromotesItEvenWithAdaptOff() throws {
+    @Test func deletingBackToASwipedWordAndRetypingPromotesIt() throws {
         let keyboard = try KeyboardHarness(settings: .defaults)
         keyboard.swipe("abbott", "about")
         keyboard.swipe("the")
@@ -323,80 +320,6 @@ struct KeyboardBehaviorTests {
         #expect(keyboard.text == " the cat")
         #expect(keyboard.uses("abbott") == 1)
         #expect(!keyboard.isTurnedDown("abbott"))
-    }
-}
-
-/// Kept swipes ("Adapt to my swiping"): which swipes are stored, and with which word.
-extension KeyboardBehaviorTests {
-    @Test func keptSwipesAreStoredWithTheirWords() throws {
-        let keyboard = try KeyboardHarness()
-        keyboard.swipe("about", "abbott")
-        keyboard.swipe("the")
-        keyboard.swipe("cat")
-        keyboard.close()
-        #expect(keyboard.keptSwipes.sorted() == ["about", "cat", "the"])
-    }
-
-    @Test func nothingIsKeptWithAdaptOff() throws {
-        let keyboard = try KeyboardHarness(settings: .defaults)
-        keyboard.swipe("about", "abbott")
-        keyboard.swipe("the")
-        keyboard.swipe("cat")
-        keyboard.close()
-        #expect(keyboard.keptSwipes.isEmpty)
-    }
-
-    @Test func aPickedAlternativeRelabelsTheSwipe() throws {
-        let keyboard = try KeyboardHarness()
-        keyboard.swipe("abbott", "about")
-        keyboard.pick("about")
-        keyboard.swipe("the")
-        keyboard.swipe("cat")
-        keyboard.close()
-        #expect(keyboard.keptSwipes.sorted() == ["about", "cat", "the"])
-    }
-
-    @Test func aRetypedOfferedWordRelabelsTheSwipeAndKeepsTheOnesAfterIt() throws {
-        let keyboard = try swipedAbbottTheCat()
-        keyboard.backspace(6)
-        keyboard.type("about")
-        keyboard.moveCursorToEnd()
-        keyboard.close()
-        #expect(keyboard.keptSwipes.sorted() == ["about", "cat", "the"])
-    }
-
-    @Test func aRetypedWordTheDecoderDidntOfferDropsTheSwipe() throws {
-        let keyboard = try swipedAbbottTheCat()
-        keyboard.backspace(6)
-        keyboard.type("great")
-        keyboard.moveCursorToEnd()
-        keyboard.close()
-        #expect(keyboard.keptSwipes.sorted() == ["cat", "the"])
-    }
-
-    @Test func deletingBackToASwipedWordAndRetypingItRelabelsTheSwipe() throws {
-        let keyboard = try KeyboardHarness()
-        keyboard.swipe("abbott", "about")
-        keyboard.swipe("the")
-        keyboard.backspace() // the whole swiped "the"
-        keyboard.backspace(7) // the space, then "abbott"
-        #expect(keyboard.text.isEmpty)
-        keyboard.type("about ")
-        #expect(keyboard.isTurnedDown("abbott"))
-        keyboard.close()
-        #expect(keyboard.keptSwipes == ["about"])
-    }
-
-    @Test func deletingBackAndWritingSomethingElseKeepsNoSwipe() throws {
-        let keyboard = try KeyboardHarness()
-        keyboard.swipe("abbott", "about")
-        keyboard.swipe("the")
-        keyboard.backspace()
-        keyboard.backspace(7)
-        keyboard.type("dog ")
-        #expect(!keyboard.isTurnedDown("abbott"))
-        keyboard.close()
-        #expect(keyboard.keptSwipes.isEmpty)
     }
 }
 

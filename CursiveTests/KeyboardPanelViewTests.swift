@@ -28,7 +28,7 @@ struct KeyboardPanelViewTests {
     private let state = KeyboardPanelView.State(
         privateMode: false, learningEnabled: true,
         learnedWords: [.init(word: "cursive", count: 3), .init(word: "swipe", count: 2)],
-        notYetSwipeable: [.init(word: "blorp", count: 1)], swipeSampleCount: 0,
+        notYetSwipeable: [.init(word: "blorp", count: 1)],
         demotedWords: []
     )
 
@@ -62,7 +62,7 @@ struct AddedWordsPageTests {
         panel.frame = CGRect(x: 0, y: 0, width: 430, height: 400)
         panel.show(.init(
             privateMode: false, learningEnabled: true, learnedWords: [.init(word: "cursive", count: 3)],
-            swipeSampleCount: 0, addedNotInPersonalDictionary: ["teh", "spaxr"]
+            addedNotInPersonalDictionary: ["teh", "spaxr"]
         ))
         let table = panel.subviews.compactMap { $0 as? UITableView }.first!
         var typed: [[String]] = []
@@ -86,7 +86,7 @@ struct PanelSearchTests {
         panel.show(.init(
             privateMode: false, learningEnabled: true,
             learnedWords: ["cursive", "swipe", "curious"].map { .init(word: $0, count: 1) },
-            notYetSwipeable: [.init(word: "blorp", count: 1)], swipeSampleCount: 0
+            notYetSwipeable: [.init(word: "blorp", count: 1)]
         ))
         let table = panel.subviews.compactMap { $0 as? UITableView }.first!
         var actions: [KeyboardPanelView.Action] = []
@@ -127,8 +127,7 @@ struct PanelSearchTests {
         panel.frame = CGRect(x: 0, y: 0, width: 430, height: 400)
         panel.show(.init(
             privateMode: false, learningEnabled: true,
-            learnedWords: [.init(word: "zebra", count: 9), .init(word: "apple", count: 1), .init(word: "Mango", count: 4)],
-            swipeSampleCount: 0
+            learnedWords: [.init(word: "zebra", count: 9), .init(word: "apple", count: 1), .init(word: "Mango", count: 4)]
         ))
         let table = panel.subviews.compactMap { $0 as? UITableView }.first!
         panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 1)) // Learned words

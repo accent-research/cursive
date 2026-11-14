@@ -50,16 +50,6 @@ final class KeyboardViewController: UIInputViewController {
 
     static var sharedPersonalDictionaryStamp: Date??
     let settingsButton = UIButton(type: .system)
-    /// "Adapt to my swiping" (see `KeyboardViewController+SwipeLearning.swift`).
-    var swipeSamples = SwipeSampleStore()
-    /// The swipe just inserted, and the one before it once finished, until confirmed.
-    var latestSwipeSample: PendingSwipeSample?
-    var swipeSampleAwaitingConfirmation: PendingSwipeSample?
-    /// Swiped words deleted outright, waiting for the word typed or swiped in their place.
-    var replacedSwipeSamples: [PendingSwipeSample] = []
-    /// Confirmed swipes not written yet, oldest first: a word fixed a few words later still
-    /// counts (see `correctionWindow`).
-    var confirmedSwipeSamples: [PendingSwipeSample] = []
     /// What the keyboard has learned (keyboard container only; see `docs/privacy.md`).
     /// Shared by every keyboard controller in the process (see `sharedDecoder`), so a new
     /// controller sees what the last one learned before it saved.
@@ -263,7 +253,6 @@ final class KeyboardViewController: UIInputViewController {
         swipedWords = []
         typingBeforeNextWord = false
         commitPendingWord(ifLastWordIn: textDocumentProxy.documentContextBeforeInput ?? "")
-        commitSwipeSamples(ifInPlaceIn: textDocumentProxy.documentContextBeforeInput ?? "")
         learnedWords.save()
         recentSwipes = []
         keptOriginals = []
@@ -405,7 +394,7 @@ final class KeyboardViewController: UIInputViewController {
     private func applyLetterLayout() {
         let layout = keyboardView.settings.letterLayout
         TypingLayout.set(layout)
-        setUpSwipeLearning(for: layout)
+        Self.removeSwipeLearningData()
         view.setNeedsLayout() // the keyboard height setting may have changed
         guard keyboardView.letterLayout != layout else { return }
         keyboardView.letterLayout = layout
@@ -475,10 +464,8 @@ final class KeyboardViewController: UIInputViewController {
         let config = UIImage.SymbolConfiguration(pointSize: 16, weight: .regular)
         let name = isPrivateModeOn ? "eye.slash" : "slider.horizontal.3"
         settingsButton.setImage(UIImage(systemName: name, withConfiguration: config), for: .normal)
-        settingsButton.tintColor = isSwipeLearningActive ? theme.swipeTrail : theme.barText
-        settingsButton.accessibilityValue = [
-            isPrivateModeOn ? "Private mode on" : nil, isSwipeLearningActive ? "Learning from swipes" : nil,
-        ].compactMap(\.self).joined(separator: ", ")
+        settingsButton.tintColor = theme.barText
+        settingsButton.accessibilityValue = isPrivateModeOn ? "Private mode on" : nil
     }
 
     /// The bar shows nothing worked out from the text: no echo of the word being typed or its
@@ -630,7 +617,8 @@ extension KeyboardViewController: KeyboardViewDelegate {
             if let swipeBeingDeleted {
                 deletedSwipe = (swipeBeingDeleted, proxy.documentContextBeforeInput ?? "")
             }
-            noteDeletionForSwipeLearning(textBefore: proxy.documentContextBeforeInput ?? "")
+            // A swiped word reached: what's typed in its place corrects it.
+            beginSwipeCorrectionAfterDeletion(textBefore: proxy.documentContextBeforeInput ?? "")
         case .space:
             // Swallowed once: a second space goes in as usual.
             if !isSpaceAlreadyAdded(afterAutomaticSpace: afterAutomaticSpace) {
@@ -724,7 +712,6 @@ extension KeyboardViewController: KeyboardViewDelegate {
         }
         proxy.insertText(word)
         noteSwipedWord(new)
-        captureSwipeSample(new)
         showSuggestions(new)
         updatePredictions()
         if view.shiftState == .once {
@@ -764,7 +751,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         // `BackspaceRepeat.wordDeleteBase`.
         let before = BackspaceRepeat.wordDeleteBase(reported: reported, last: wordDeleteContext)
         let count = BackspaceRepeat.wordDeleteLength(before: before)
-        if !spikeLabel.isHidden, Self.readoutPage == .decoder {
+        if !spikeLabel.isHidden {
             spikeLabel.text = "word delete: \(count) chars · context \(before.count) (app reported \(reported.count))"
         }
         for _ in 0 ..< count {
@@ -774,7 +761,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
             reported: reported, expected: String(before.dropLast(count)), deleted: String(before.suffix(count))
         )
         // The proxy can lag here (see above): use the text we expect.
-        noteDeletionForSwipeLearning(textBefore: String(before.dropLast(count)))
+        beginSwipeCorrectionAfterDeletion(textBefore: String(before.dropLast(count)))
         updateAutoShift()
         noteOwnEdit()
     }

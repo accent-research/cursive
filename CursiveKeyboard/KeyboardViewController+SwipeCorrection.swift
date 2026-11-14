@@ -18,7 +18,7 @@ extension KeyboardViewController {
     struct SwipeCorrection {
         /// The swipe being corrected.
         var swipe: SwipeSuggestions
-        /// Where the word starts (`SwipeSample.position` of the text before it).
+        /// Where the word starts (`WordPosition.before` the text before it).
         var position: String
         /// The word as it stands now.
         var word: String
@@ -47,7 +47,7 @@ extension KeyboardViewController {
         guard !isSensitiveField else { return }
         let before = textDocumentProxy.documentContextBeforeInput ?? ""
         guard before.hasSuffix(swipe.current) else { return }
-        let position = SwipeSample.position(before: String(before.dropLast(swipe.current.count)))
+        let position = WordPosition.before(String(before.dropLast(swipe.current.count)))
         swipedWords.removeAll { $0.position == position }
         swipedWords.append(SwipedWord(swipe: swipe, position: position, usesBefore: learnedUses(of: swipe.current)))
         if swipedWords.count > Self.swipedWordLimit {
@@ -118,7 +118,7 @@ extension KeyboardViewController {
         let before = textDocumentProxy.documentContextBeforeInput ?? ""
         let head = Self.wordEnd(of: before)
         guard !head.isEmpty else { return }
-        let position = SwipeSample.position(before: String(before.dropLast(head.count)))
+        let position = WordPosition.before(String(before.dropLast(head.count)))
         swipeCorrection = SwipeCorrection(
             swipe: suggestions, position: position, word: suggestions.current, fromRecall: true
         )
@@ -131,7 +131,7 @@ extension KeyboardViewController {
         let head = Self.wordEnd(of: textBefore)
         let start = String(textBefore.dropLast(head.count))
         guard let record = swipedWords.last(where: { record in
-            SwipeSample.text(start, endsAt: record.position) && head.count < record.swipe.current.count
+            WordPosition.text(start, endsAt: record.position) && head.count < record.swipe.current.count
                 && record.swipe.current.lowercased().hasPrefix(head.lowercased())
         }), swipeCorrection?.position != record.position else { return }
         finishSwipeCorrection()
@@ -145,7 +145,7 @@ extension KeyboardViewController {
     func refreshSwipeCorrection(before: String, after: String) {
         guard var correction = swipeCorrection else { return }
         let head = Self.wordEnd(of: before)
-        guard SwipeSample.text(String(before.dropLast(head.count)), endsAt: correction.position) else {
+        guard WordPosition.text(String(before.dropLast(head.count)), endsAt: correction.position) else {
             finishSwipeCorrection()
             return
         }
@@ -173,8 +173,6 @@ extension KeyboardViewController {
         // What the old word got since it went in was a mistake.
         takeBackSwipedWord(old, at: correction.position, assumeCounted: true)
         learnPickedSuggestion(new, casing: correction.swipe.casing)
-        // A word the decoder didn't offer can't label the swipe: it's dropped instead.
-        relabelSwipeSample(from: old, to: new, spelling: offered, position: correction.position)
         var swipe = correction.swipe
         swipe.didReplace(with: new)
         noteSwipedWordReplaced(swipe, at: correction.position)

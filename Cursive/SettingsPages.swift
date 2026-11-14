@@ -344,19 +344,6 @@ struct LearningSettingsView: View {
                 }
 
                 Section {
-                    Toggle("Adapt to my swiping", isOn: $settings.swipeTuningEnabled)
-                        .accessibilityIdentifier("adaptToSwipingToggle")
-                } footer: {
-                    Text(
-                        "Off by default. When on, the keyboard also keeps the shape of each swipe whose word "
-                            + "you kept, the words offered and the one you chose, and uses them to fit swipe "
-                            + "ranking to how you swipe, but only when that gets more of your own swipes "
-                            + "right. Kept swipes are never backed up; the keyboard's settings show how "
-                            + "tuning is doing and delete them."
-                    )
-                }
-
-                Section {
                     Toggle("Include in device backups", isOn: $settings.learnedDataInBackups)
                 } footer: {
                     Text(

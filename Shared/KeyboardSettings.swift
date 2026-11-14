@@ -200,7 +200,6 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         public static let wordDeleteEnabled = "wordDeleteEnabled"
         public static let learningEnabled = "learningEnabled"
         public static let learnedDataInBackups = "learnedDataInBackups"
-        public static let swipeTuningEnabled = "swipeTuningEnabled"
         public static let predictionsEnabled = "predictionsEnabled"
         public static let typingSuggestionsEnabled = "typingSuggestionsEnabled"
         public static let autocorrectEnabled = "autocorrectEnabled"
@@ -246,10 +245,6 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
     /// Leave learned data in iOS device backups (encrypted Finder/iCloud backups) so it can
     /// move to a new phone. Off: the keyboard excludes it from backups.
     public var learnedDataInBackups = false
-
-    /// "Adapt to my swiping": keep confirmed swipes and tune swipe ranking from them (see
-    /// `SwipeTuner`, `docs/privacy.md`). Off by default; only applies with `learningEnabled`.
-    public var swipeTuningEnabled = false
 
     /// Next-word predictions in the empty suggestions bar. They're drawn from the words before
     /// the cursor, so they hint at what was typed; some people want them off for that reason.
@@ -388,7 +383,6 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         settings.wordDeleteEnabled = flag(BoolKey.wordDeleteEnabled, true)
         settings.learningEnabled = flag(BoolKey.learningEnabled, true)
         settings.learnedDataInBackups = flag(BoolKey.learnedDataInBackups, false)
-        settings.swipeTuningEnabled = flag(BoolKey.swipeTuningEnabled, false)
         settings.predictionsEnabled = flag(BoolKey.predictionsEnabled, true)
         settings.typingSuggestionsEnabled = flag(BoolKey.typingSuggestionsEnabled, true)
         settings.autocorrectEnabled = flag(BoolKey.autocorrectEnabled, false)
@@ -450,7 +444,6 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         store.set(wordDeleteEnabled, forKey: BoolKey.wordDeleteEnabled)
         store.set(learningEnabled, forKey: BoolKey.learningEnabled)
         store.set(learnedDataInBackups, forKey: BoolKey.learnedDataInBackups)
-        store.set(swipeTuningEnabled, forKey: BoolKey.swipeTuningEnabled)
         store.set(predictionsEnabled, forKey: BoolKey.predictionsEnabled)
         store.set(typingSuggestionsEnabled, forKey: BoolKey.typingSuggestionsEnabled)
         store.set(autocorrectEnabled, forKey: BoolKey.autocorrectEnabled)
@@ -516,7 +509,6 @@ public extension KeyboardSettings {
     static var storedKeys: [String] {
         allNumericSpecs.map(\.key) + [
             BoolKey.wordDeleteEnabled, BoolKey.learningEnabled, BoolKey.learnedDataInBackups,
-            BoolKey.swipeTuningEnabled,
             BoolKey.predictionsEnabled, BoolKey.typingSuggestionsEnabled, BoolKey.autocorrectEnabled,
             CorrectionStrength.key, BoolKey.doubleSpacePeriodEnabled, BoolKey.smartPunctuationEnabled,
             BoolKey.liveSwipePreview,

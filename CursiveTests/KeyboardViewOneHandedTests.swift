@@ -74,7 +74,7 @@ struct KeyboardViewOneHandedTests {
 @MainActor
 struct OneHandedButtonTests {
     @Test func buttonTogglesTowardTheHand() throws {
-        var settings = KeyboardHarness.adaptingSettings
+        var settings = KeyboardHarness.testSettings
         settings.hand = .left
         let harness = try KeyboardHarness(settings: settings)
         let controller = harness.controller

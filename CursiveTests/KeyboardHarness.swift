@@ -79,35 +79,27 @@ final class KeyboardHarness {
         "good", "we", "said", "word", "dog", "ran",
     ]
 
-    /// Defaults, with "Adapt to my swiping" on so swipes are kept.
-    static var adaptingSettings: KeyboardSettings {
-        var settings = KeyboardSettings.defaults
-        settings.swipeTuningEnabled = true
-        return settings
+    static var testSettings: KeyboardSettings {
+        KeyboardSettings.defaults
     }
 
     let field: FakeTextField
     let controller: KeyboardViewController
     let learned: LearnedWords
-    let swipes: SwipeSampleStore
     let environment: KeyboardTestEnvironment
     private let directory: URL
     private let defaultsName: String
 
-    init(text: String = "", settings: KeyboardSettings = KeyboardHarness.adaptingSettings) throws {
+    init(text: String = "", settings: KeyboardSettings = KeyboardHarness.testSettings) throws {
         directory = FileManager.default.temporaryDirectory.appending(path: "harness-\(UUID().uuidString)")
         defaultsName = "CursiveTests.harness.\(UUID().uuidString)"
         learned = LearnedWords(directory: directory.appending(path: "learned"))
         KeyboardViewController.resetSharedState(learnedWords: learned)
-        swipes = try SwipeSampleStore(
-            directory: directory.appending(path: "swipes"), defaults: #require(UserDefaults(suiteName: defaultsName))
-        )
         let data = try LexiconBuilder.build(Self.dictionary.map { .init(spelling: $0, count: 1000) })
         let lexicon = try #require(Lexicon(data: data))
         field = FakeTextField(text: text)
         environment = KeyboardTestEnvironment(field: field, settings: settings, lexicon: lexicon)
         controller = KeyboardViewController()
-        controller.swipeSamples = swipes
         controller.testEnvironment = environment
         controller.loadViewIfNeeded()
         controller.viewWillAppear(false)
@@ -146,7 +138,6 @@ final class KeyboardHarness {
 
     /// A swipe the decoder read as `candidates`, best first.
     func swipe(_ candidates: String...) {
-        environment.nextSample = Self.sample(candidates)
         controller.keyboardView(
             controller.keyboardView, didSwipe: SwipePath(points: [], width: 1, height: 1), candidates: candidates
         )
@@ -207,25 +198,5 @@ final class KeyboardHarness {
 
     func isTurnedDown(_ word: String) -> Bool {
         learned.rejections[word] != nil
-    }
-
-    /// Kept swipes, as the word each was labelled with.
-    var keptSwipes: [String] {
-        swipes.samples().map { $0.candidates[$0.label].spelling }
-    }
-
-    // MARK: Decoder records
-
-    static func sample(_ candidates: [String]) -> SwipeSample {
-        SwipeSample(
-            date: Date(), usedContext: false,
-            candidates: candidates.enumerated().map { index, spelling in
-                SwipeSample.Candidate(
-                    spelling: spelling, frequency: 200, keyLength: spelling.count, ctcLogProb: -Double(index + 1),
-                    adjustment: 0, contextLogProb: nil
-                )
-            },
-            label: 0, emissions: SwipeSample.pack([-1, -2]), steps: 1, points: SwipeSample.pack([0.5, 0.25])
-        )
     }
 }

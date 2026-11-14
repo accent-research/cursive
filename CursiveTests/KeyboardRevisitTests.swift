@@ -109,15 +109,4 @@ extension KeyboardBehaviorTests {
         #expect(keyboard.uses("about") == 0)
         #expect(keyboard.uses("abbot") == 2)
     }
-
-    @Test func keptSwipesFollowTheLastChange() throws {
-        let keyboard = try KeyboardHarness()
-        keyboard.swipe("abbott", "about", "abbot")
-        keyboard.pick("about")
-        keyboard.pick("abbot")
-        keyboard.swipe("the")
-        keyboard.swipe("cat")
-        keyboard.close()
-        #expect(keyboard.keptSwipes.sorted() == ["abbot", "cat", "the"])
-    }
 }

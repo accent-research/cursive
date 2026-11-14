@@ -198,8 +198,7 @@ struct SwipeModelEvaluationTests {
         let centres = keyData.withUnsafeBytes { Array($0.bindMemory(to: Float.self)) }
         let mask = maskData.map { $0 != 0 }
         let inputs = SwipeDecoderEngine.KeyInputs(
-            centres: centres, mask: mask, letterClass: letterClass,
-            letterCentres: [SIMD2<Double>?](repeating: nil, count: LexiconFormat.alphabetSize)
+            centres: centres, mask: mask, letterClass: letterClass
         )
         let pointFloats = 2 * SwipeDecoderEngine.pointCount
 

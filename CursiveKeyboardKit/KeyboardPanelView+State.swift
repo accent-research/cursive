@@ -12,19 +12,11 @@ public extension KeyboardPanelView {
         public var learnedWords: [LearnedWord]
         /// New words seen once, and typo-like words on trial.
         public var notYetSwipeable: [LearnedWord]
-        /// Confirmed swipes kept for it.
-        public var swipeSampleCount: Int
-        /// Whether swipe tuning is on and what it has done so far, in a sentence or two.
-        public var swipeTuningSummary: String
         /// Words added with the bar's Add button that the app's personal dictionary lacks
         /// (offered for typing into the app, which can keep them there).
         public var addedNotInPersonalDictionary: [String] = []
         /// Words ranked lower: asked for, or turned down lately.
         public var demotedWords: [String] = []
-        /// The letter layout in use: swipe tuning is per layout.
-        public var layoutTitle = "QWERTY"
-        /// Swipes kept for the other layouts.
-        public var otherLayoutsSwipeCount = 0
 
         public var hasLearnedData: Bool {
             !learnedWords.isEmpty || !notYetSwipeable.isEmpty || !demotedWords.isEmpty
@@ -33,8 +25,7 @@ public extension KeyboardPanelView {
         public init(
             privateMode: Bool, privateModeIsAutomatic: Bool = false, learningEnabled: Bool,
             learnedWords: [LearnedWord],
-            notYetSwipeable: [LearnedWord] = [], swipeSampleCount: Int,
-            swipeTuningSummary: String = "",
+            notYetSwipeable: [LearnedWord] = [],
             addedNotInPersonalDictionary: [String] = [], demotedWords: [String] = []
         ) {
             self.demotedWords = demotedWords
@@ -44,8 +35,6 @@ public extension KeyboardPanelView {
             self.learningEnabled = learningEnabled
             self.learnedWords = learnedWords
             self.notYetSwipeable = notYetSwipeable
-            self.swipeSampleCount = swipeSampleCount
-            self.swipeTuningSummary = swipeTuningSummary
         }
     }
 
@@ -69,10 +58,6 @@ public extension KeyboardPanelView {
         case setPrivateMode(Bool)
         case forget(String)
         case deleteAllLearned
-        /// Delete the kept swipes and the tuning made from them, for the layout in use.
-        case deleteSwipeData
-        /// The same for every layout.
-        case deleteSwipeDataAllLayouts
         /// Type these added words into the text field, one per line.
         case typeAddedWords([String])
         /// Suggest a demoted word normally again.

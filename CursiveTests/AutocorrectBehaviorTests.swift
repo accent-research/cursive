@@ -8,7 +8,7 @@ import UIKit
 @MainActor
 struct AutocorrectBehaviorTests {
     private func harness() throws -> KeyboardHarness {
-        var settings = KeyboardHarness.adaptingSettings
+        var settings = KeyboardHarness.testSettings
         settings.autocorrectEnabled = true
         let harness = try KeyboardHarness(text: "We said ", settings: settings)
         let lexicon = try #require(harness.controller.lexicon)
