@@ -54,7 +54,7 @@ struct TypingSettingsView: View {
                 Text(
                     "While you tap out a word, the bar offers completions and fixes for typos; tap one "
                         + "to use it. Next-word predictions are worked out from the words before the cursor, "
-                        + "on this iPhone, so someone looking at the screen could guess at what you wrote. "
+                        + "on this \(UIDevice.current.model), so someone looking at the screen could guess at what you wrote. "
                         + "Swipe alternatives are always shown."
                 )
             }
@@ -342,7 +342,7 @@ struct LearningSettingsView: View {
             } footer: {
                 Text(
                     "The keyboard learns which words you use, and nothing else, to rank suggestions and "
-                        + "to offer new words. It stays on this iPhone; see and edit it in the keyboard's "
+                        + "to offer new words. It stays on this \(UIDevice.current.model); see and edit it in the keyboard's "
                         + "settings (the sliders button above the keys), where private mode pauses it."
                 )
             }
@@ -380,7 +380,7 @@ struct LearningSettingsView: View {
                     Toggle("Include in device backups", isOn: $settings.learnedDataInBackups)
                 } footer: {
                     Text(
-                        "Off keeps learned words out of iPhone backups; on lets an encrypted backup carry "
+                        "Off keeps learned words out of \(UIDevice.current.model) backups; on lets an encrypted backup carry "
                             + "them to a new phone."
                     )
                 }

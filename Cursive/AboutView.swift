@@ -63,7 +63,7 @@ struct AboutView: View {
                 )
                 PrivacyRow(
                     title: "Where it stays",
-                    detail: "On this iPhone, inside the keyboard. Learned words stay out of iPhone backups "
+                    detail: "On this \(UIDevice.current.model), inside the keyboard. Learned words stay out of \(UIDevice.current.model) backups "
                         + "unless you turn backups on. See and delete them in the keyboard's settings, or "
                         + "delete everything with Delete learned data."
                 )

@@ -413,7 +413,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
                 + "It turns on by itself in password, email, number and similar fields."
                 : "Learn my words is off in the Cursive app."
         case .wordsLink:
-            "Words and how often you use them, nothing else. Stays on this iPhone. Words you add on "
+            "Words and how often you use them, nothing else. Stays on this \(UIDevice.current.model). Words you add on "
                 + "purpose, or import from a file, are in the Cursive app's Personal dictionary."
         case .wordLists, .search, .sort: nil
         case .words:
