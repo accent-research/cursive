@@ -230,6 +230,8 @@ public final class KeyboardView: UIView {
         if let testFoldGap {
             return testFoldGap
         }
+        // Reserved regions (the Duo's fold) are iOS 27.1 and later; earlier there's no Duo.
+        guard #available(iOS 27.1, *) else { return nil }
         let fold = reservedRegions(kind: .division).first { region in
             region.isActive && region.frame.intersects(bounds)
                 && region.frame.height >= bounds.height / 2 && region.frame.width < bounds.width / 3
