@@ -32,6 +32,12 @@ struct PersonalDictionaryView: View {
                 Button("Add words", systemImage: "plus") { isAdding = true }
                 Button("Import from Files", systemImage: "square.and.arrow.down") { isImporting = true }
                 NavigationLink {
+                    BuiltInDictionaryView()
+                } label: {
+                    Label("Built-in dictionary", systemImage: "character.book.closed")
+                }
+                .accessibilityIdentifier("builtInDictionaryLink")
+                NavigationLink {
                     WordListSourcesView()
                 } label: {
                     Label("Where to find word lists", systemImage: "list.bullet.rectangle")
