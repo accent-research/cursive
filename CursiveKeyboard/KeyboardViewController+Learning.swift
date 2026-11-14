@@ -170,7 +170,7 @@ extension KeyboardViewController {
 
     private func refreshPanel() {
         let words = learnedWords.wordsByStatus(lexicon: lexicon)
-        var state = KeyboardPanelView.State(
+        let state = KeyboardPanelView.State(
             privateMode: isPrivateModeOn,
             privateModeIsAutomatic: isSensitiveField,
             learningEnabled: keyboardView.settings.learningEnabled,
