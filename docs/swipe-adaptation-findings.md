@@ -34,6 +34,20 @@ All runs used the real encoder on swipes copied off the phone with `devicectl` (
 - **Why the early numbers misled:** the data was dominated by a repeated test sentence (the 8 words of "the quick brown fox…" were 44% of 639 swipes). Holding out random swipes tested the model on the same words it was fitted to. Holding out whole words fixed the measurement and showed no real gain.
 - **Cost:** the background run took about 4.4 s (Mac simulator, 639 swipes) with step 3 and roughly a third of that without it; step 3 needed about 460 of 780 encoder runs at 320 swipes, and once it was being trained it was most of the run. Unoptimised, it took 75 s, which is why `CursiveKeyboardKit` now builds with `-O` in Debug too.
 
+## Cursive's own models, five folds (2026-11-14)
+
+The user asked for a thorough check before deciding whether the feature stays. 1,077 kept swipes of 450 words, all made on Cursive's own encoder with the n-gram context model, copied off the phone with permission and deleted afterwards (`SwipeAdaptationDeviceDataTests.adaptationAcrossFolds`). Five folds by word: every swipe is tested once, against fits that saw no swipe of its word. Both steps are paired per swipe with the plain model, with a bootstrap 95 % interval on the difference, and fitted on 25, 50 and 100 % of each fold's training swipes to see whether a gain grows with data.
+
+| Fitted on | Ranking weights (step 1) | Touch calibration (step 2) |
+|---|---|---|
+| 25 % | 1,011 vs 1,020 right; +2 / −11; −0.84 points (−1.49 to −0.19) | 1,011 vs 1,020; +6 / −15; −0.84 (−1.76 to 0.00) |
+| 50 % | 1,012 vs 1,020; +0 / −8; −0.74 (−1.30 to −0.28) | 1,010 vs 1,020; +6 / −16; −0.93 (−1.86 to −0.09) |
+| 100 % | 1,018 vs 1,020; +1 / −3; −0.19 (−0.56 to 0.19) | 1,009 vs 1,020; +8 / −19; −1.02 (−2.14 to −0.09) |
+
+The plain model ranks the kept word first for 1,020 of 1,077 (94.7 %). Neither step beats it at any amount of data. Calibration is worse with more data, not better, and its interval excludes a gain. Ranking weights approach the plain model as data grows (they converge back to the shipped weights) but never pass it. Same verdict as on FUTO's models, now with every swipe tested and intervals.
+
+Caveat: only kept swipes are labelled. Swipes the user deleted and redid are labelled only through the delete-and-reswipe signals, so the data leans towards swipes the model already got right. That makes a gain harder to show, but it's the same data the feature itself would learn from.
+
 ## What research says
 
 - **Touch offsets (step 2)** are well studied for *tapping*: per-user, nonlinear offset models beat pooled ones with about 200 examples (Weir et al., CHI 2014); personalised key-press models made typing about 15% faster (Findlater & Wobbrock); Cluster Touch needs about 20 examples (Mott & Wobbrock, CHI 2019); Gboard shipped tap-typing spatial personalisation and named *gesture* personalisation as harder future work, because swipe errors depend on neighbouring keys (Gboard, arXiv 2209.11311). That fits what we saw: per-key offsets measured on swipes didn't transfer.
