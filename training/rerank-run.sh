@@ -1,7 +1,9 @@
 #!/bin/sh
-# The re-ranking decoder's first full run (docs/training-plan.md → Re-ranking decoder):
-# mine training candidates, mine the evaluation sets in context, train and score.
+# Re-ranking decoder, multi-layout run (docs/training-plan.md → Re-ranking decoder):
+# swipe-1 train's cache rebuilt with its prompt sentences (for the context scores), then
+# candidates mined in context for training and for the evaluation sets, then training.
 set -e
-uv run python -m cursive_train.rerank mine --source swipe1-train --fraction 0.3
+uv run python -m cursive_train.data swipe1-train
+uv run python -m cursive_train.rerank mine --ngram ../CursiveKeyboard/Lexicon/en-US.ngram
 uv run python -m cursive_train.rerank mine-eval --ngram ../CursiveKeyboard/Lexicon/en-US.ngram
-uv run python -m cursive_train.rerank train --mined swipe1-train-0.3.npz --epochs 4
+uv run python -m cursive_train.rerank train --epochs 8
