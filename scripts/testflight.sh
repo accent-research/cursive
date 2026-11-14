@@ -41,7 +41,8 @@ archive="$out/Cursive-$build.xcarchive"
 mkdir -p "$out"
 echo "Archiving build $build ($commit)..."
 xcodebuild archive -scheme Cursive -configuration Release -destination 'generic/platform=iOS' \
-    -archivePath "$archive" -allowProvisioningUpdates $auth CURRENT_PROJECT_VERSION="$build" -quiet
+    -archivePath "$archive" -derivedDataPath "$out/DerivedData" -allowProvisioningUpdates $auth \
+    CURRENT_PROJECT_VERSION="$build" -quiet
 
 options="$out/ExportOptions.plist"
 destination=export
