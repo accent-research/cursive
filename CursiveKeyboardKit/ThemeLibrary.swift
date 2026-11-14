@@ -12,9 +12,10 @@ public nonisolated struct ThemeLibrary: Codable, Equatable, Sendable {
     public var lightThemeID = Self.defaultThemeID(isDark: false)
     public var darkThemeID = Self.defaultThemeID(isDark: true)
 
-    /// Light (system-like, navy labels) in Light Mode, Amber (dark/yellow) in Dark Mode.
+    /// Amber Light in Light Mode (user, 2026-11-14, replacing Light), Amber (dark/yellow) in
+    /// Dark Mode.
     public static func defaultThemeID(isDark: Bool) -> String {
-        isDark ? KeyboardTheme.amber.id : KeyboardTheme.light.id
+        isDark ? KeyboardTheme.amber.id : KeyboardTheme.amberLight.id
     }
 
     public init() {}

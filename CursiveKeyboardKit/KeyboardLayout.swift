@@ -154,7 +154,7 @@ enum KeyboardLayout {
     /// the letter rows stay as they are. `pad`: the iPad's full-width keyboard (`padRows`).
     static func rows(
         for layer: KeyboardLayer, showGlobe: Bool, mirrored: Bool = false, letters: LetterLayout = .qwerty,
-        pad: Bool = false
+        pad: Bool = false, dismissKey: Bool = false
     ) -> [[KeySpec]] {
         if pad, !(layer == .letters && letters.isGrid) {
             return padRows(for: layer, showGlobe: showGlobe, mirrored: mirrored, letters: letters)
@@ -169,8 +169,13 @@ enum KeyboardLayout {
         if showGlobe {
             bottom.append(KeySpec(.nextKeyboard, width: 1.25))
         }
-        bottom.append(KeySpec(.space, width: showGlobe ? 5 : 6.25))
+        bottom.append(KeySpec(.space, width: (showGlobe ? 5 : 6.25) - (dismissKey ? 1.25 : 0)))
         bottom.append(KeySpec(.returnKey, width: 2.5))
+        // The iPad's Compact and Split keys put the keyboard away too, as Full width does
+        // (user, 2026-11-14: the panel's hide button is then redundant on the iPad).
+        if dismissKey {
+            bottom.append(KeySpec(.dismissKeyboard, width: 1.25))
+        }
         if mirrored {
             bottom.reverse()
         }

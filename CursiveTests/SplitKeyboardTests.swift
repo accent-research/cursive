@@ -124,4 +124,32 @@ struct SplitKeyboardTests {
         view.isWideScreen = true
         #expect(view.effectiveOneHandedSide == nil)
     }
+
+    /// 2026-11-14 (user, iPad Air): Compact and Split get a hide-keyboard key like Full width,
+    /// so the panel's hide button can go on the iPad.
+    @Test func everyIPadLayoutHasAHideKey() {
+        for pad in [false, true] {
+            let rows = KeyboardLayout.rows(for: .letters, showGlobe: true, pad: pad, dismissKey: !pad)
+            #expect(rows.last?.contains { $0.action == .dismissKeyboard } == true)
+            let units = rows.last!.reduce(0) { $0 + $1.width }
+            let plain = KeyboardLayout.rows(for: .letters, showGlobe: true, pad: pad).last!.reduce(0) { $0 + $1.width }
+            #expect(abs(units - plain) < 0.01, "the row keeps its width")
+        }
+        #expect(KeyboardLayout.rows(for: .letters, showGlobe: true).last?.contains { $0.action == .dismissKeyboard } == false)
+    }
+
+    /// The panel's split button (user, 2026-11-14): kept in the keyboard, it holds until the
+    /// app's setting changes.
+    @Test func theSplitButtonHoldsUntilTheAppsSettingChanges() throws {
+        let keyboard = try KeyboardHarness()
+        let controller = keyboard.controller
+        defer { UserDefaults.standard.removeObject(forKey: KeyboardViewController.splitOverrideKey) }
+        UserDefaults.standard.removeObject(forKey: KeyboardViewController.splitOverrideKey)
+        #expect(controller.padKeyWidth(app: .compact) == .compact)
+        UserDefaults.standard.set(["split": true, "basis": "pad:compact"], forKey: KeyboardViewController.splitOverrideKey)
+        #expect(controller.padKeyWidth(app: .compact) == .split)
+        #expect(controller.padKeyWidth(app: .fullWidth) == .fullWidth, "the app's setting changed: it wins")
+        UserDefaults.standard.set(["split": false, "basis": "pad:split"], forKey: KeyboardViewController.splitOverrideKey)
+        #expect(controller.padKeyWidth(app: .split) == .fullWidth)
+    }
 }

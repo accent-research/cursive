@@ -67,9 +67,9 @@ struct ThemeTests {
         #expect(amber[.accent].hexString == "#FFB333")
     }
 
-    @Test func defaultsAreLightAndAmber() {
+    @Test func defaultsAreAmberLightAndAmber() { // Amber Light since 2026-11-14 (user)
         let library = ThemeLibrary()
-        #expect(library.theme(isDark: false) == .light)
+        #expect(library.theme(isDark: false) == .amberLight)
         #expect(library.theme(isDark: true) == .amber)
         #expect(library.custom.isEmpty)
     }
@@ -98,7 +98,7 @@ struct ThemeTests {
         #expect(library.theme(isDark: true).id == copy.id)
         library.remove(id: copy.id)
         #expect(library.theme(isDark: true) == .amber)
-        #expect(library.theme(isDark: false) == .light)
+        #expect(library.theme(isDark: false) == .amberLight)
         #expect(library.custom.count == 2)
     }
 
@@ -106,7 +106,7 @@ struct ThemeTests {
         var library = ThemeLibrary()
         library.lightThemeID = "gone"
         library.darkThemeID = "gone"
-        #expect(library.theme(isDark: false) == .light)
+        #expect(library.theme(isDark: false) == .amberLight)
         #expect(library.theme(isDark: true) == .amber)
     }
 

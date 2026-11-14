@@ -79,6 +79,10 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     /// from the top bar to leave the suggestions their room). The keyboard sets its icon and
     /// action.
     public let oneHandedButton = UIButton(type: .system)
+    /// Off where the keys have their own hide-keyboard key (the iPad).
+    public var showsHideKeyboardButton = true {
+        didSet { hideKeyboardButton.isHidden = !showsHideKeyboardButton }
+    }
     /// The chevron and the page title together: the whole area goes back a level (user,
     /// 2026-11-13: less reaching than the chevron alone).
     private let backControl = UIControl()

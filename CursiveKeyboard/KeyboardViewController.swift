@@ -120,6 +120,8 @@ final class KeyboardViewController: UIInputViewController {
     /// Where the keyboard keeps its one-handed choice (its own defaults: it can't write the
     /// App Group). Absent: full width.
     static let oneHandedKey = "oneHandedSide"
+    /// The panel's one-handed button splits the keys instead (iPad, Duo in landscape).
+    var isSplitSlot = false
 
     #if DEBUG
         /// Unit tests' stand-ins for the text field, settings and decoder (see
@@ -293,25 +295,43 @@ final class KeyboardViewController: UIInputViewController {
             && min(screen.width, screen.height) >= Self.wideScreenMinimum
         let isWideLandscape = isWideScreen && screen.width > screen.height
         keyboardView.isWideScreen = isWideScreen
+        let wideSetting = keyboardView.settings.wideScreenKeys
         let wideSplit = Self.usesWideSplit(
-            isWideLandscape: isWideLandscape, setting: keyboardView.settings.wideScreenKeys,
+            isWideLandscape: isWideLandscape,
+            setting: splitOverride(basis: "wide:" + wideSetting.rawValue).map { $0 ? .split : .fullWidth } ?? wideSetting,
             isPartlyFolded: keyboardView.foldGap != nil
         )
-        keyboardView.padKeyWidth = isPad ? keyboardView.settings.padKeyWidth : (wideSplit ? .split : nil)
+        // The iPad's floating keyboard has rounded corners; the bar's square top showed past
+        // them (user, iPad Air, 2026-11-14). Clipped to a matching curve.
+        let isFloating = traitCollection.userInterfaceIdiom == .pad && traitCollection.horizontalSizeClass == .compact
+        if let inputView, inputView.layer.masksToBounds != isFloating {
+            inputView.layer.cornerRadius = isFloating ? Self.floatingCornerRadius : 0
+            inputView.layer.cornerCurve = .continuous
+            inputView.layer.masksToBounds = isFloating
+        }
+        keyboardView.hasDismissKey = isPad
+        panel.showsHideKeyboardButton = !isPad
+        isSplitSlot = isPad || isWideLandscape
+        keyboardView.padKeyWidth = isPad ? padKeyWidth(app: keyboardView.settings.padKeyWidth) : (wideSplit ? .split : nil)
         let extra = isPanelSearching ? Self.searchRoom(isLandscape: isLandscape) : 0
         let height = KeyboardView.preferredHeight(
             isLandscape: isLandscape, layout: keyboardView.letterLayout,
             scale: keyboardView.settings.keyboardHeight, isPad: isPad,
-            isSplit: (isPad && keyboardView.settings.padKeyWidth == .split) || wideSplit
+            isSplit: (isPad && keyboardView.padKeyWidth == .split) || wideSplit
         ) + extra
         topBarTop?.constant = extra
         if heightConstraint?.constant != height {
             heightConstraint?.constant = height
         }
-        // One-handed doesn't apply in landscape, on the iPad, or on the Duo's inner screen.
-        panel.oneHandedButton.isHidden = isLandscape || isPad || isWideScreen
+        // One-handed doesn't apply in landscape, on the iPad, or on the Duo's inner screen; on
+        // the iPad and the Duo in landscape the same button splits the keys instead.
+        panel.oneHandedButton.isHidden = !isSplitSlot && (isLandscape || isWideScreen)
+        updateOneHandedButton()
         super.viewWillLayoutSubviews()
     }
+
+    /// The floating keyboard's corner radius (estimated; not published by Apple).
+    static let floatingCornerRadius: CGFloat = 20
 
     /// The Duo's inner screen in landscape: split as set in the app, and always split while
     /// partly folded, like Apple's keyboard (user, 2026-11-14, from a video of it).
@@ -379,7 +399,11 @@ final class KeyboardViewController: UIInputViewController {
         // In the panel next to its hide button; tapping it closes the panel so the change shows.
         panel.oneHandedButton.addAction(UIAction { [weak self] _ in
             guard let self else { return }
-            setOneHanded(keyboardView.oneHandedSide == nil)
+            if isSplitSlot {
+                toggleSplit()
+            } else {
+                setOneHanded(keyboardView.oneHandedSide == nil)
+            }
             panel.isHidden = true
         }, for: .touchUpInside)
         // Right hand: [suggestions][settings]; left hand the mirror image.
@@ -409,8 +433,19 @@ final class KeyboardViewController: UIInputViewController {
     /// The button shows the side the keys go to (or would go to), in the accent color while
     /// one-handed is on.
     func updateOneHandedButton() {
-        let side = keyboardView.oneHandedSide ?? keyboardView.settings.hand
         let config = UIImage.SymbolConfiguration(pointSize: 18, weight: .regular)
+        if isSplitSlot {
+            let isSplit = keyboardView.padKeyWidth == .split
+            panel.oneHandedButton.setImage(
+                UIImage(systemName: isSplit ? "rectangle.split.2x1.fill" : "rectangle.split.2x1", withConfiguration: config),
+                for: .normal
+            )
+            panel.oneHandedButton.tintColor = isSplit ? theme.swipeTrail : theme.keyText
+            panel.oneHandedButton.accessibilityLabel = "Split keyboard"
+            panel.oneHandedButton.accessibilityValue = isSplit ? "On" : "Off"
+            return
+        }
+        let side = keyboardView.oneHandedSide ?? keyboardView.settings.hand
         panel.oneHandedButton.setImage(
             UIImage(systemName: "keyboard.onehanded.\(side.rawValue)", withConfiguration: config), for: .normal
         )
@@ -440,6 +475,36 @@ final class KeyboardViewController: UIInputViewController {
         guard keyboardView.letterLayout != layout else { return }
         keyboardView.letterLayout = layout
         view.setNeedsLayout()
+    }
+
+    /// The panel's split button (iPad, and the Duo in landscape; user, 2026-11-14): a shortcut
+    /// for the app's setting, kept inside the keyboard (it can't change the app's settings).
+    /// It holds until the app's setting changes, which then wins.
+    static let splitOverrideKey = "splitOverride"
+
+    /// The split button's choice, if it was made against the app's current `basis` setting.
+    func splitOverride(basis: String) -> Bool? {
+        guard let stored = UserDefaults.standard.dictionary(forKey: Self.splitOverrideKey),
+              stored["basis"] as? String == basis
+        else { return nil }
+        return stored["split"] as? Bool
+    }
+
+    /// The iPad's key width: the app's, or the split button's choice made against it (not
+    /// split means the app's choice, or Full width when the app's is Split).
+    func padKeyWidth(app: PadKeyWidth) -> PadKeyWidth {
+        guard let split = splitOverride(basis: "pad:" + app.rawValue) else { return app }
+        return split ? .split : (app == .split ? .fullWidth : app)
+    }
+
+    func toggleSplit() {
+        let isPad = keyboardView.hasDismissKey
+        let basis = isPad ? "pad:" + keyboardView.settings.padKeyWidth.rawValue
+            : "wide:" + keyboardView.settings.wideScreenKeys.rawValue
+        UserDefaults.standard.set(["split": keyboardView.padKeyWidth != .split, "basis": basis], forKey: Self.splitOverrideKey)
+        view.setNeedsLayout()
+        view.layoutIfNeeded()
+        updateOneHandedButton()
     }
 
     /// The top bar's button: narrow the keys toward the app's hand, or back to full width.

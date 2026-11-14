@@ -172,6 +172,16 @@ public final class KeyboardView: UIView {
         padKeyWidth != nil || isWideScreen || bounds.width > 3 * bounds.height || foldGap != nil ? nil : oneHandedSide
     }
 
+    /// The iPad's full-size keyboard: every layout has a key that puts it away. Set by the
+    /// keyboard controller.
+    public var hasDismissKey = false {
+        didSet {
+            if hasDismissKey != oldValue {
+                rebuild()
+            }
+        }
+    }
+
     /// An iPhone screen far wider than any phone's (the Duo's inner screen), set by the
     /// keyboard controller.
     public var isWideScreen = false {
@@ -325,7 +335,7 @@ public final class KeyboardView: UIView {
         keyViews.flatMap(\.self).forEach { $0.removeFromSuperview() }
         keyViews = KeyboardLayout.rows(
             for: currentLayer, showGlobe: showGlobe, mirrored: isMirrored, letters: letterLayout,
-            pad: padKeyWidth == .fullWidth
+            pad: padKeyWidth == .fullWidth, dismissKey: hasDismissKey
         ).map { row in
             row.map { spec in
                 let view = KeyCapView(spec: spec, theme: theme)
