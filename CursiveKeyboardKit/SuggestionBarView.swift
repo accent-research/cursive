@@ -79,6 +79,11 @@ public final class SuggestionBarView: UIView {
         fatalError("init(coder:) has not been implemented")
     }
 
+    /// What each slot shows, for tests (quotes included).
+    var shownTitles: [String?] {
+        buttons.map { $0.attributedTitle(for: .normal)?.string }
+    }
+
     /// Shows the suggestions' slots, or clears the bar.
     public func show(_ suggestions: SwipeSuggestions?) {
         show(slots: suggestions?.slots ?? Array(repeating: nil, count: SwipeSuggestions.slotCount))

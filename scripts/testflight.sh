@@ -2,8 +2,10 @@
 # Archives a Release build of Cursive for TestFlight and exports it for App Store Connect.
 #   scripts/testflight.sh            archive and export (an .ipa in build/testflight/), no upload
 #   scripts/testflight.sh --upload   archive and upload to App Store Connect
-# Signs with the App Store Connect API key in scripts/appstoreconnect.env if present, else the
-# Xcode account (automatic signing, team in the project). The build number is
+# Exports with the Apple Distribution certificate in the keychain and the App Store
+# profiles "Cursive App Store" and "Cursive Keyboard App Store" (made 2026-11-14 with the API
+# key; remake them when the certificate is renewed), and uploads with the App Store Connect API
+# key in scripts/appstoreconnect.env. The build number is
 # the commit count, so every commit uploads with a higher one; the version is the project's
 # MARKETING_VERSION. Build from a clean, pushed commit so a build maps to one commit.
 # Needs the bundled data the build uses (gitignored, made by the fetch/build scripts):
@@ -54,7 +56,13 @@ cat > "$options" <<PLIST
 <dict>
     <key>method</key><string>app-store-connect</string>
     <key>destination</key><string>$destination</string>
-    <key>signingStyle</key><string>automatic</string>
+    <key>signingStyle</key><string>manual</string>
+    <key>signingCertificate</key><string>Apple Distribution</string>
+    <key>provisioningProfiles</key>
+    <dict>
+        <key>net.willis936.Cursive</key><string>Cursive App Store</string>
+        <key>net.willis936.Cursive.CursiveKeyboard</key><string>Cursive Keyboard App Store</string>
+    </dict>
     <key>teamID</key><string>NA7YBHWA2V</string>
     <key>manageAppVersionAndBuildNumber</key><false/>
     <key>uploadSymbols</key><true/>

@@ -54,10 +54,14 @@ public final nonisolated class CoreMLSwipeEncoder: @unchecked Sendable {
             let logProbs = output.featureValue(for: "log_probs")?.multiArrayValue,
             logProbs.shape.count == 3
         else { return nil }
+        return Self.read(logProbs)
+    }
+
+    /// The model's [1, steps, classes] output as packed rows, read by the array's strides: on
+    /// the Neural Engine Core ML can return rows padded for alignment (the simulator's CPU path
+    /// is packed, so a flat read passed there and gave garbage on the phone, 2026-11-13).
+    static func read(_ logProbs: MLMultiArray) -> (logProbs: [Float], steps: Int, classes: Int) {
         let steps = logProbs.shape[1].intValue, classes = logProbs.shape[2].intValue
-        // Read by the array's strides: on the Neural Engine Core ML can return rows padded
-        // for alignment (the simulator's CPU path is packed, so a flat read passed there and
-        // gave garbage on the phone, 2026-11-13).
         let stepStride = logProbs.strides[1].intValue, classStride = logProbs.strides[2].intValue
         var values = [Float](repeating: 0, count: steps * classes)
         switch logProbs.dataType {

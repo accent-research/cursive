@@ -1,0 +1,51 @@
+@testable import CursiveKeyboardKit
+import CoreML
+import Testing
+import UIKit
+
+/// Cases the user reported that had no test of their own (audit, 2026-11-14). Each names the
+/// report; the rest of the reported cases are covered where their feature is tested
+/// (`docs/decisions.md` lists them).
+@MainActor
+struct ReportedCornerCaseTests {
+    /// 2026-11-13: the swipe model gave garbage on the phone ("hello" → "hexastyle") because
+    /// Core ML returned rows padded for alignment and they were read as packed.
+    @Test(arguments: [MLMultiArrayDataType.float32, .float16])
+    func paddedModelOutputIsReadByStrides(_ type: MLMultiArrayDataType) throws {
+        let steps = 3, classes = 5, padded = 8
+        let size = type == .float32 ? 4 : 2
+        let pointer = UnsafeMutableRawPointer.allocate(byteCount: steps * padded * size, alignment: 16)
+        for step in 0 ..< steps {
+            for cls in 0 ..< padded {
+                let value: Float = cls < classes ? Float(step * 10 + cls) : -999 // padding
+                if type == .float32 {
+                    pointer.storeBytes(of: value, toByteOffset: (step * padded + cls) * 4, as: Float.self)
+                } else {
+                    pointer.storeBytes(of: Float16(value), toByteOffset: (step * padded + cls) * 2, as: Float16.self)
+                }
+            }
+        }
+        let array = try MLMultiArray(
+            dataPointer: pointer, shape: [1, NSNumber(value: steps), NSNumber(value: classes)], dataType: type,
+            strides: [NSNumber(value: steps * padded), NSNumber(value: padded), 1]
+        ) { $0.deallocate() }
+        let read = CoreMLSwipeEncoder.read(array)
+        #expect(read.steps == steps && read.classes == classes)
+        #expect(read.logProbs == (0 ..< steps).flatMap { step in (0 ..< classes).map { Float(step * 10 + $0) } })
+    }
+
+    /// 2026-11-14: "how do I know that the center suggestion is a real word?" A word the
+    /// dictionaries don't know is shown in quotes while it's typed; a real word plainly.
+    @Test func aTypedNonWordIsQuotedAndARealWordIsNot() throws {
+        let keyboard = try KeyboardHarness()
+        let lexicon = try #require(keyboard.controller.lexicon)
+        keyboard.controller.decoderEngine = TestModels.engine(lexicon: lexicon)
+        keyboard.type("helo")
+        #expect(keyboard.controller.suggestionBar.shownTitles.contains("“helo”"))
+        keyboard.type("x")
+        keyboard.backspace(2)
+        keyboard.type("lo")
+        #expect(keyboard.controller.suggestionBar.shownTitles.contains("hello"))
+        #expect(!keyboard.controller.suggestionBar.shownTitles.contains("“hello”"))
+    }
+}
