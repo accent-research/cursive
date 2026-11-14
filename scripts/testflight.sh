@@ -2,7 +2,8 @@
 # Archives a Release build of Cursive for TestFlight and exports it for App Store Connect.
 #   scripts/testflight.sh            archive and export (an .ipa in build/testflight/), no upload
 #   scripts/testflight.sh --upload   archive and upload to App Store Connect
-# Signs with the Xcode account (automatic signing, team in the project). The build number is
+# Signs with the App Store Connect API key in scripts/appstoreconnect.env if present, else the
+# Xcode account (automatic signing, team in the project). The build number is
 # the commit count, so every commit uploads with a higher one; the version is the project's
 # MARKETING_VERSION. Build from a clean, pushed commit so a build maps to one commit.
 # Needs the bundled data the build uses (gitignored, made by the fetch/build scripts):
@@ -21,6 +22,14 @@ if [ -n "$(git status --porcelain)" ]; then
     [ "$upload" = yes ] && exit 1
 fi
 
+# Sign and upload with the App Store Connect API key if it's set up (scripts/appstoreconnect.env,
+# see the example file); otherwise with the Xcode account.
+auth=""
+if [ -f scripts/appstoreconnect.env ]; then
+    . scripts/appstoreconnect.env
+    auth="-authenticationKeyPath $ASC_KEY_PATH -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER_ID"
+fi
+
 build=$(git rev-list --count HEAD)
 commit=$(git rev-parse --short HEAD)
 out=build/testflight
@@ -28,7 +37,7 @@ archive="$out/Cursive-$build.xcarchive"
 mkdir -p "$out"
 echo "Archiving build $build ($commit)..."
 xcodebuild archive -scheme Cursive -configuration Release -destination 'generic/platform=iOS' \
-    -archivePath "$archive" -allowProvisioningUpdates CURRENT_PROJECT_VERSION="$build" -quiet
+    -archivePath "$archive" -allowProvisioningUpdates $auth CURRENT_PROJECT_VERSION="$build" -quiet
 
 options="$out/ExportOptions.plist"
 destination=export
@@ -48,7 +57,7 @@ cat > "$options" <<PLIST
 </plist>
 PLIST
 xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$options" \
-    -exportPath "$out/export-$build" -allowProvisioningUpdates
+    -exportPath "$out/export-$build" -allowProvisioningUpdates $auth
 if [ "$upload" = yes ]; then
     echo "Uploaded build $build ($commit). It shows in App Store Connect → TestFlight after processing."
 else
