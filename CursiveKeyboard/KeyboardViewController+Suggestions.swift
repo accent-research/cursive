@@ -179,6 +179,12 @@ extension KeyboardViewController {
         if !tail.isEmpty {
             proxy.adjustTextPosition(byCharacterOffset: tail.count)
         }
+        // The word itself tapped while it's shown in quotes (not a known word): keep it as a
+        // word, wherever it is (user report, 2026-11-14: tapping "USB-C" after going back to it
+        // did nothing; only a word just finished got Add).
+        let adds = word == typed && isLearningActive && typed.count >= 2
+            && !learnedWords.isSwipeable(typed, lexicon: lexicon)
+            && !learnedWords.isSwipeable(typed.lowercased(), lexicon: lexicon)
         if word != typed {
             // Passing over the best suggestion for the other is a weak rejection.
             if typingSuggestions.count > 1, let best = typingSuggestions.first, word != best,
@@ -205,6 +211,9 @@ extension KeyboardViewController {
         typingSuggestions = []
         updateAutoShift()
         updatePredictions()
+        if adds {
+            addWord(typed)
+        }
         noteOwnEdit()
     }
 

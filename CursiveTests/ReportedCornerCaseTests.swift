@@ -215,4 +215,24 @@ struct ReportedCornerCaseTests {
         keyboard.type("so i ")
         #expect(keyboard.text == "so I ")
     }
+
+    /// 2026-11-14: "USB-C" typed, then gone back to: tapping it in quotes in the bar did
+    /// nothing. Tapping a quoted word keeps it as a word, wherever it is.
+    @Test func tappingAQuotedEarlierWordAddsIt() throws {
+        let keyboard = try KeyboardHarness()
+        let lexicon = try #require(keyboard.controller.lexicon)
+        keyboard.controller.decoderEngine = TestModels.engine(lexicon: lexicon)
+        keyboard.type("we said USB-C and more ")
+        try keyboard.moveCursor(after: "USB-C")
+        #expect(keyboard.controller.suggestionBar.shownTitles.contains("“USB-C”"))
+        keyboard.pick("USB-C")
+        #expect(keyboard.learned.added.contains("USB-C"))
+        // "Added", then the word without quotes: it's known now.
+        #expect(!keyboard.controller.suggestionBar.shownTitles.contains("“USB-C”"))
+        #expect(keyboard.text == "we said USB-C and more ", "the text is left alone")
+        // A known word tapped adds nothing.
+        try keyboard.moveCursor(after: "said")
+        keyboard.pick("said")
+        #expect(!keyboard.learned.added.contains("said"))
+    }
 }
