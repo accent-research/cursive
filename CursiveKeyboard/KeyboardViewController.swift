@@ -642,6 +642,12 @@ extension KeyboardViewController: KeyboardViewDelegate {
                 view.setLayer(.letters)
             }
         case .returnKey:
+            // A space the keyboard added by itself (after punctuation, or a picked suggestion)
+            // doesn't stay at the end of the line (user, 2026-11-14): "word. " + return gives
+            // "word.\n".
+            if afterAutomaticSpace, proxy.documentContextBeforeInput?.hasSuffix(" ") == true {
+                proxy.deleteBackward()
+            }
             proxy.insertText("\n")
         case .tab:
             proxy.insertText("\t")
@@ -658,6 +664,34 @@ extension KeyboardViewController: KeyboardViewDelegate {
         noteOwnEdit()
     }
 
+    /// How a swiped word is cased: by the shift key, or capitalised at a sentence start.
+    func swipeCasing(_ view: KeyboardView) -> SwipeSuggestions.Casing {
+        let casing: SwipeSuggestions.Casing = switch view.shiftState {
+        case .off: .asIs
+        case .once: .capitalized
+        case .locked: .upper
+        }
+        if casing == .asIs, swipeStartsSentence(after: textDocumentProxy.documentContextBeforeInput ?? "") {
+            return .capitalized
+        }
+        return casing
+    }
+
+    /// Live preview while swiping: the bar shows the words the swipe would give if released
+    /// now, nothing tappable until it's finished. A cancelled swipe puts the bar back.
+    func keyboardView(_ view: KeyboardView, previewSwipe candidates: [String]?) {
+        guard !isPanelSearching else { return }
+        if let candidates {
+            if let preview = SwipeSuggestions(candidates: candidates, casing: swipeCasing(view)) {
+                suggestionBar.show(preview)
+            }
+        } else if let suggestions {
+            suggestionBar.show(suggestions)
+        } else {
+            updatePredictions()
+        }
+    }
+
     func keyboardView(_ view: KeyboardView, didSwipe _: SwipePath, candidates: [String]) {
         // While searching the panel's list, a swiped word is the search.
         if isPanelSearching {
@@ -672,15 +706,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         isConfirmingForget = false
         lastCorrection = nil
         updateSpikeLabel(word: candidates.first)
-        var casing: SwipeSuggestions.Casing = switch view.shiftState {
-        case .off: .asIs
-        case .once: .capitalized
-        case .locked: .upper
-        }
-        if casing == .asIs, swipeStartsSentence(after: textDocumentProxy.documentContextBeforeInput ?? "") {
-            casing = .capitalized
-        }
-        guard let swiped = SwipeSuggestions(candidates: candidates, casing: casing), !swiped.current.isEmpty else {
+        guard let swiped = SwipeSuggestions(candidates: candidates, casing: swipeCasing(view)), !swiped.current.isEmpty else {
             clearSuggestions()
             return
         }

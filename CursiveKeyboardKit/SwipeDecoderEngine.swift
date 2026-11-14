@@ -141,6 +141,16 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     }
 
     public func decode(_ path: SwipePath, keys: [SwipeKey], context: [String]) -> [String] {
+        run(path, keys: keys, context: context, recording: true)
+    }
+
+    public func preview(_ path: SwipePath, keys: [SwipeKey], context: [String]) -> [String] {
+        run(path, keys: keys, context: context, recording: false)
+    }
+
+    /// `recording`: keep the swipe's sample and timing (a finished swipe, not a preview).
+    private func run(_ path: SwipePath, keys: [SwipeKey], context: [String], recording: Bool) -> [String] {
+        let recordsSamples = recording && recordsSamples
         let signpost = SwipeSignposts.begin()
         var timing = Timing(preprocess: 0, inference: 0, search: 0, context: 0)
         guard let emissions = encode(path, keys: keys, timing: &timing) else {
@@ -193,10 +203,14 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
             }
         }
         timing.context = (ProcessInfo.processInfo.systemUptime - contextStart) * 1000
-        lastTiming = timing
+        if recording {
+            lastTiming = timing
+        }
         SwipeSignposts.end(signpost, timing: timing, encoder: "cursive", context: useContext ? "ngram" : "none")
-        lastSample = recordsSamples
-            ? sample(sampleCandidates, usedContext: useContext, emissions: emissions, letters: sampleEmissions) : nil
+        if recording {
+            lastSample = recordsSamples
+                ? sample(sampleCandidates, usedContext: useContext, emissions: emissions, letters: sampleEmissions) : nil
+        }
 
         var seen = Set<String>()
         return Array(candidates.map(\.spelling).filter { seen.insert($0).inserted }.prefix(Self.resultLimit))

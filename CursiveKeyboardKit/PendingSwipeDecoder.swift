@@ -31,4 +31,12 @@ public final nonisolated class PendingSwipeDecoder: SwipeDecoder, @unchecked Sen
         condition.unlock()
         return engine?.decode(path, keys: keys, context: context) ?? []
     }
+
+    /// Nothing until the models have loaded (a preview never waits).
+    public func preview(_ path: SwipePath, keys: [SwipeKey], context: [String]) -> [String] {
+        condition.lock()
+        let engine = engine
+        condition.unlock()
+        return engine?.preview(path, keys: keys, context: context) ?? []
+    }
 }

@@ -58,6 +58,15 @@ public nonisolated struct SwipeKey: Equatable, Sendable {
 /// the cursor in the current sentence (see `SwipeContext`), oldest first.
 public protocol SwipeDecoder: Sendable {
     func decode(_ path: SwipePath, keys: [SwipeKey], context: [String]) -> [String]
+    /// The words a swipe still under way would give if released now. Records nothing (no
+    /// sample, no timing) and never waits for models still loading.
+    func preview(_ path: SwipePath, keys: [SwipeKey], context: [String]) -> [String]
+}
+
+public extension SwipeDecoder {
+    func preview(_ path: SwipePath, keys: [SwipeKey], context: [String]) -> [String] {
+        decode(path, keys: keys, context: context)
+    }
 }
 
 /// The words a decoder may use as context: those of the current sentence before the cursor.

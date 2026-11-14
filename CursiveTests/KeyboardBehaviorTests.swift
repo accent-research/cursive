@@ -439,4 +439,35 @@ extension KeyboardBehaviorTests {
         #expect(keyboard.controller.panel.isHidden)
         #expect(keyboard.environment.keyboardHidden)
     }
+
+    // MARK: - Spacing at the end of a line
+
+    @Test func returnDropsTheSpaceAddedAfterPunctuation() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.type("hello.")
+        #expect(keyboard.text == "hello. ", "a space goes in after the period")
+        keyboard.tap(.returnKey)
+        #expect(keyboard.text == "hello.\n")
+    }
+
+    @Test func returnKeepsASpaceTypedByHand() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.type("hello ")
+        keyboard.tap(.returnKey)
+        #expect(keyboard.text == "hello \n")
+    }
+
+    // MARK: - Live swipe preview
+
+    @Test func aSwipePreviewChangesNoText() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.type("hello ")
+        let view = keyboard.controller.keyboardView
+        keyboard.controller.keyboardView(view, previewSwipe: ["world", "word"])
+        #expect(keyboard.text == "hello ")
+        keyboard.controller.keyboardView(view, previewSwipe: nil)
+        #expect(keyboard.text == "hello ")
+        keyboard.swipe("world", "word")
+        #expect(keyboard.text == "hello world")
+    }
 }

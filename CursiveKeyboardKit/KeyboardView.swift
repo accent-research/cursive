@@ -18,6 +18,13 @@ public protocol KeyboardViewDelegate: AnyObject {
     /// The words before the cursor in the current sentence (see `SwipeContext`), for the
     /// decoder's context model.
     func keyboardViewSwipeContext(_ view: KeyboardView) -> [String]
+    /// While swiping (`KeyboardSettings.liveSwipePreview`): the words the swipe would give if
+    /// released now, best first; nil when the swipe ends without a word (cancelled).
+    func keyboardView(_ view: KeyboardView, previewSwipe candidates: [String]?)
+}
+
+public extension KeyboardViewDelegate {
+    func keyboardView(_: KeyboardView, previewSwipe _: [String]?) {}
 }
 
 /// Lays out the keys and does its own touch handling (instead of one UIButton per key).
@@ -487,6 +494,9 @@ public final class KeyboardView: UIView {
         stopRepeat()
         cancelHold()
         dismissPopup()
+        if swipeTracking?.previewed == true {
+            delegate?.keyboardView(self, previewSwipe: nil)
+        }
         swipeTracking = nil
         trailView.clear()
         if spaceDrag?.isMovingCursor == true {

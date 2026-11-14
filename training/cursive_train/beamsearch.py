@@ -287,8 +287,8 @@ def _init(lexicon: Path, extra_words: list[str], ngram: Path | None):
 
 
 def _rank(job) -> int:
-    index, lp, target, letter_class, context, alpha = job
-    p = ENCODER_ONLY
+    index, lp, target, letter_class, context, alpha = job[:6]
+    p = job[6] if len(job) > 6 else ENCODER_ONLY
     cands = search(_W["main"], lp, letter_class, p)
     if _W["extra"] is not None:
         cands += search(_W["extra"], lp, letter_class, p)
@@ -313,7 +313,7 @@ def _rank(job) -> int:
 
 
 def score_set(name: str, model: str, limit: int | None, workers: int, ngram: Path | None, alpha: float,
-              lexicon: Path = LEXICON) -> np.ndarray:
+              lexicon: Path = LEXICON, params: dict | None = None) -> np.ndarray:
     folder = EVAL_DIR / name
     meta = json.loads((folder / "meta.json").read_text())
     count = min(meta["count"], limit or meta["count"])
@@ -331,7 +331,8 @@ def score_set(name: str, model: str, limit: int | None, workers: int, ngram: Pat
     if ngram:
         lines = (folder / "context.txt").read_text().split("\n")[:count]
         contexts = [context_words(line) for line in lines]
-    jobs = ((i, emissions[i], key(words[i]), letter_class, contexts[i] if contexts else None, alpha) for i in range(count))
+    jobs = ((i, emissions[i], key(words[i]), letter_class, contexts[i] if contexts else None, alpha,
+             params or ENCODER_ONLY) for i in range(count))
     with mp.Pool(workers, initializer=_init, initargs=(lexicon, missing, ngram)) as pool:
         ranks = np.array(pool.map(_rank, jobs, chunksize=64), dtype=np.uint8)
     return ranks

@@ -16,7 +16,16 @@ extension KeyboardView {
         let startTime: TimeInterval
         var samples: [(CGPoint, TimeInterval)]
         var isSwiping = false
+        /// When the last preview was decoded (`liveSwipePreview`), and whether one was shown.
+        var lastPreview: TimeInterval = 0
+        var previewed = false
+        /// The context words, read once per swipe for previews.
+        var context: [String]?
     }
+
+    /// Time between previews while swiping. A decode takes ~8 ms on the iPhone 14 Pro Max and
+    /// runs on the main thread (the decoder isn't thread-safe), so about every sixth frame.
+    static let previewInterval: TimeInterval = 0.1
 
     func beginSwipeTracking(_ touch: UITouch, on key: KeyCapView) {
         let point = touch.location(in: self)
@@ -45,6 +54,18 @@ extension KeyboardView {
             cancelHold()
             activeTouches[tracking.touch]?.isPressed = false
             trailView.add(tracking.samples, newStroke: true)
+        }
+        if tracking.isSwiping, settings.liveSwipePreview,
+           touch.timestamp - tracking.lastPreview >= Self.previewInterval
+        {
+            tracking.lastPreview = touch.timestamp
+            let context = tracking.context ?? delegate?.keyboardViewSwipeContext(self) ?? []
+            tracking.context = context
+            let path = normalizedPath(tracking.samples, startTime: tracking.startTime)
+            let candidates = swipeDecoder.preview(path, keys: swipeKeys(), context: context)
+            tracking.previewed = true
+            swipeTracking = tracking
+            delegate?.keyboardView(self, previewSwipe: candidates)
         }
         swipeTracking = tracking
         return tracking.isSwiping

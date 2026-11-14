@@ -207,6 +207,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         public static let doubleSpacePeriodEnabled = "doubleSpacePeriodEnabled"
         public static let smartPunctuationEnabled = "smartPunctuationEnabled"
         public static let trailPointsShown = "trailPointsShown"
+        public static let liveSwipePreview = "liveSwipePreview"
         public static let symbolHintsShown = "symbolHintsShown"
         public static let keyHapticsEnabled = "keyHapticsEnabled"
         public static let neuralEngineEnabled = "neuralEngineEnabled"
@@ -315,6 +316,9 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
     /// Dots on the swipe trail at each touch sample iOS reported (how finely a swipe is
     /// tracked). Off by default.
     public var trailPointsShown = false
+    /// While swiping, the bar shows what the swipe would give if released now (user,
+    /// 2026-11-14). Off by default while it's tried out.
+    public var liveSwipePreview = false
 
     public var trailFadeDuration: TimeInterval = KeyboardSettings.trailFadeDurationSpec.defaultValue {
         didSet { trailFadeDuration = Self.trailFadeDurationSpec.normalize(trailFadeDuration) }
@@ -409,6 +413,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         settings.spaceCursorSpeed = number(spaceCursorSpeedSpec)
         settings.typoUsesPerDay = number(typoUsesPerDaySpec)
         settings.trailPointsShown = flag(BoolKey.trailPointsShown, false)
+        settings.liveSwipePreview = flag(BoolKey.liveSwipePreview, false)
         settings.symbolHintsShown = flag(BoolKey.symbolHintsShown, true)
         settings.neuralEngineEnabled = flag(BoolKey.neuralEngineEnabled, false)
         settings.trailFadeDuration = number(trailFadeDurationSpec)
@@ -471,6 +476,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         store.set(spaceCursorSpeed, forKey: Self.spaceCursorSpeedSpec.key)
         store.set(typoUsesPerDay, forKey: Self.typoUsesPerDaySpec.key)
         store.set(trailPointsShown, forKey: BoolKey.trailPointsShown)
+        store.set(liveSwipePreview, forKey: BoolKey.liveSwipePreview)
         store.set(symbolHintsShown, forKey: BoolKey.symbolHintsShown)
         store.set(neuralEngineEnabled, forKey: BoolKey.neuralEngineEnabled)
         store.set(trailFadeDuration, forKey: Self.trailFadeDurationSpec.key)
@@ -526,7 +532,7 @@ public extension KeyboardSettings {
             BoolKey.swipeTuningEnabled,
             BoolKey.predictionsEnabled, BoolKey.typingSuggestionsEnabled, BoolKey.autocorrectEnabled,
             CorrectionStrength.key, BoolKey.doubleSpacePeriodEnabled, BoolKey.smartPunctuationEnabled,
-            BoolKey.trailPointsShown,
+            BoolKey.trailPointsShown, BoolKey.liveSwipePreview,
             BoolKey.symbolHintsShown, BoolKey.neuralEngineEnabled, Hand.key, LetterLayout.key,
             PadKeyWidth.key, BoolKey.keyHapticsEnabled, learnedDataWipeRequestKey, themesKey,
         ]

@@ -270,6 +270,13 @@ struct SwipingSettingsView: View {
     var body: some View {
         Form {
             Section {
+                Toggle("Live preview", isOn: $settings.liveSwipePreview)
+                    .accessibilityIdentifier("liveSwipePreviewToggle")
+            } footer: {
+                Text("While you swipe, the suggestions bar shows the word you'd get if you let go now.")
+            }
+
+            Section {
                 SettingSlider(
                     title: "Fade time", value: $settings.trailFadeDuration,
                     spec: KeyboardSettings.trailFadeDurationSpec, step: 0.05, unit: .seconds
