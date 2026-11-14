@@ -117,7 +117,7 @@ struct ReportedCornerCaseTests {
         #expect(keyboard.text == "so i went and I ", "one keep doesn't stick")
         keyboard.pick("i")
         keyboard.type("left ")
-        #expect(keyboard.uses("i") >= LearnedWords.newWordThreshold)
+        #expect(keyboard.learned.keptCasings["i"] == 2)
         keyboard.type("so i ")
         #expect(keyboard.text == "so i went and i left so i ")
     }
@@ -198,5 +198,21 @@ struct ReportedCornerCaseTests {
         #expect(Autocorrection.correction(for: "Thats", lexicons: [lexicon], atSentenceStart: true) == "That's")
         #expect(Autocorrection.correction(for: "cant", lexicons: [lexicon], isUserWord: { $0 == "cant" },
                                           atSentenceStart: false) == nil)
+    }
+
+    /// 2026-11-14: "I" stopped being capitalised mid-sentence. A lowercase "i" typed where the
+    /// fix doesn't apply (a field with capitalisation and correction off) was learned like any
+    /// word, and two such uses made the keyboard treat "i" as the user's own casing everywhere.
+    /// Only putting the capital back down on purpose counts.
+    @Test func aLowercaseITypedWhereTheFixIsOffDoesntStopIt() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.field.autocapitalizationType = .none
+        keyboard.field.autocorrectionType = .no
+        keyboard.type("so i went and i saw what i did ")
+        keyboard.send()
+        keyboard.field.autocapitalizationType = .sentences
+        keyboard.field.autocorrectionType = .default
+        keyboard.type("so i ")
+        #expect(keyboard.text == "so I ")
     }
 }

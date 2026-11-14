@@ -154,11 +154,12 @@ extension KeyboardViewController {
             || proxy.autocorrectionType != UITextAutocorrectionType.no
     }
 
-    /// The user keeps this spelling as typed: it's been learned in this casing ("i" kept
-    /// lowercase on purpose more than once), so the keyboard stops capitalising it. No rule
-    /// overrides what the user does (user, 2026-11-14); one keep alone isn't enough.
+    /// The user keeps this spelling as typed: they put its capital back down on purpose more
+    /// than once ("I" → "i"), so the keyboard stops capitalising it. No rule overrides what the
+    /// user does (user, 2026-11-14); one keep alone isn't enough, and ordinary uses of the
+    /// lowercase word (typed where the fix is off) don't count.
     func keepsOwnCasing(_ typed: String) -> Bool {
-        learnedWords.count(of: typed) >= LearnedWords.newWordThreshold
+        isLearningActive && learnedWords.keptCasings[typed, default: 0] >= LearnedWords.newWordThreshold
     }
 
     /// With "Correct typos automatically" on: "THe" → "The", and lowercase days and months
@@ -201,6 +202,9 @@ extension KeyboardViewController {
         // lowercase again and again makes it stick (`keepsOwnCasing`; user, 2026-11-14).
         if correction.original.lowercased() == correction.replacement.lowercased() {
             keptLowercaseAt = restored
+            if isLearningActive {
+                learnedWords.noteKeptCasing(correction.original)
+            }
         } else {
             keptOriginals.insert(correction.original.lowercased())
             rejectWord(dictionarySpelling(of: correction.replacement))

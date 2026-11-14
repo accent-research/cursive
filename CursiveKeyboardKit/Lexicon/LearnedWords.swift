@@ -40,6 +40,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         var added: [String]?
         var demoted: [String]?
         var rejections: [String: Rejection]?
+        var keptCasings: [String: Int]?
     }
 
     public let fileURL: URL
@@ -53,6 +54,11 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     public internal(set) var demoted: Set<String> = []
     /// Words turned down for another (decaying; see `LearnedWords+Rejections.swift`).
     public internal(set) var rejections: [String: Rejection] = [:]
+    /// How many times the user put a capital back down on purpose ("I" → "i"), per spelling.
+    /// Only these, not ordinary uses, make the keyboard leave that casing alone (user report,
+    /// 2026-11-14: a lowercase "i" typed where "I" isn't fixed was learned, and "I" stopped
+    /// being capitalised everywhere).
+    public private(set) var keptCasings: [String: Int] = [:]
     /// Uses within the window a typo-like word needs (the app's setting).
     public var requiredTrialUses = LearnedWords.nearMissUses
     /// The personal dictionary's words (see `PersonalDictionary`): known words, like the
@@ -91,6 +97,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
             added = Set((snapshot.added ?? []).filter { Self.isLearnable($0) && snapshot.counts[$0] != nil })
             demoted = Set((snapshot.demoted ?? []).filter(Self.isLearnable))
             rejections = (snapshot.rejections ?? [:]).filter { Self.isLearnable($0.key) && $0.value.score > 0 }
+            keptCasings = (snapshot.keptCasings ?? [:]).filter { Self.isLearnable($0.key) && $0.value > 0 }
             expireTrials(now: now)
             expireRejections(now: now)
         }
@@ -306,12 +313,20 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         isDirty = true
     }
 
+    /// The user put the capital of `word` back down on purpose.
+    public func noteKeptCasing(_ word: String) {
+        guard Self.isLearnable(word) else { return }
+        keptCasings[word, default: 0] += 1
+        isDirty = true
+    }
+
     public func forget(_ word: String) {
         added.remove(word)
         let removedCount = counts.removeValue(forKey: word) != nil
         let removedTrial = trials.removeValue(forKey: word) != nil
         let removedRejection = rejections.removeValue(forKey: word) != nil
-        guard removedCount || removedTrial || removedRejection else { return }
+        let removedCasing = keptCasings.removeValue(forKey: word) != nil
+        guard removedCount || removedTrial || removedRejection || removedCasing else { return }
         isDirty = true
         save()
     }
@@ -323,6 +338,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         added = []
         demoted = []
         rejections = [:]
+        keptCasings = [:]
         isDirty = false
         try? FileManager.default.removeItem(at: fileURL.deletingLastPathComponent())
     }
@@ -339,7 +355,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
             applyBackupSetting()
             let data = try JSONEncoder().encode(Snapshot(
                 counts: counts, trials: trials, added: added.sorted(), demoted: demoted.sorted(),
-                rejections: rejections
+                rejections: rejections, keptCasings: keptCasings.isEmpty ? nil : keptCasings
             ))
             try data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             isDirty = false
