@@ -1,0 +1,56 @@
+#!/bin/sh
+# Archives a Release build of Cursive for TestFlight and exports it for App Store Connect.
+#   scripts/testflight.sh            archive and export (an .ipa in build/testflight/), no upload
+#   scripts/testflight.sh --upload   archive and upload to App Store Connect
+# Signs with the Xcode account (automatic signing, team in the project). The build number is
+# the commit count, so every commit uploads with a higher one; the version is the project's
+# MARKETING_VERSION. Build from a clean, pushed commit so a build maps to one commit.
+# Needs the bundled data the build uses (gitignored, made by the fetch/build scripts):
+# the dictionary, the n-gram table and the swipe encoder.
+set -eu
+cd "$(dirname "$0")/.."
+upload=no
+[ "${1:-}" = "--upload" ] && upload=yes
+
+for file in CursiveKeyboard/Lexicon/en-US.lexicon CursiveKeyboard/Lexicon/en-US.ngram \
+    CursiveKeyboard/SwipeModels/CursiveEncoder.mlpackage; do
+    [ -e "$file" ] || { echo "Missing $file (see CLAUDE.md: fetch/build scripts)"; exit 1; }
+done
+if [ -n "$(git status --porcelain)" ]; then
+    echo "Uncommitted changes: commit first so the build matches a commit." >&2
+    [ "$upload" = yes ] && exit 1
+fi
+
+build=$(git rev-list --count HEAD)
+commit=$(git rev-parse --short HEAD)
+out=build/testflight
+archive="$out/Cursive-$build.xcarchive"
+mkdir -p "$out"
+echo "Archiving build $build ($commit)..."
+xcodebuild archive -scheme Cursive -configuration Release -destination 'generic/platform=iOS' \
+    -archivePath "$archive" -allowProvisioningUpdates CURRENT_PROJECT_VERSION="$build" -quiet
+
+options="$out/ExportOptions.plist"
+destination=export
+[ "$upload" = yes ] && destination=upload
+cat > "$options" <<PLIST
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+    <key>method</key><string>app-store-connect</string>
+    <key>destination</key><string>$destination</string>
+    <key>signingStyle</key><string>automatic</string>
+    <key>teamID</key><string>NA7YBHWA2V</string>
+    <key>manageAppVersionAndBuildNumber</key><false/>
+    <key>uploadSymbols</key><true/>
+</dict>
+</plist>
+PLIST
+xcodebuild -exportArchive -archivePath "$archive" -exportOptionsPlist "$options" \
+    -exportPath "$out/export-$build" -allowProvisioningUpdates
+if [ "$upload" = yes ]; then
+    echo "Uploaded build $build ($commit). It shows in App Store Connect → TestFlight after processing."
+else
+    echo "Exported: $out/export-$build (not uploaded; run with --upload to send it)."
+fi
