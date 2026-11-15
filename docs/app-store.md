@@ -40,8 +40,39 @@ Builds expire 90 days after upload.
 - **Category:** Utilities (set in the build as `LSApplicationCategoryType`); secondary: Productivity.
 - **Age rating:** 4+ (no objectionable content; the keyboard types whatever the user writes).
 - **Keywords (100 characters):** swipe,keyboard,privacy,offline,glide,typing,dvorak,colemak,ipad,split,one-handed
-- **Description:** start from the listing text in `privacy.md`, then the features in `requirements.md`.
+- **Description** (set 2026-11-15, the user's edits; App Store Connect holds the live copy):
+  > Cursive is a swipe keyboard that never sends telemetry.
+  >
+  > Draw a word across the letters and Cursive types it. Tap-typing works too, with optional suggestions, next-word predictions, and autocorrect.
+  >
+  > PRIVATE BY DESIGN
+  > • Works with Full Access turned off, so iOS itself keeps the keyboard off the network.
+  > • No analytics, ads or tracking. Nothing is ever sent anywhere.
+  > • Learning is optional and stays on your device. Private mode turns it off, and it's never used in password and other sensitive fields.
+  >
+  > SWIPING
+  > • Cursive's on-device swipe model runs on Core ML, with a 170,000-word dictionary and n-gram word prediction.
+  > • A live preview while you swipe.
+  > • Keyboard layouts: QWERTY, Dvorak, Colemak and more, including KASROZ and ClearFlow, layouts designed for swiping.
+  >
+  > CUSTOMIZATION
+  > • Add words with one tap, or import a word list from Files.
+  > • See every built-in word, and suggest any of them less or turn them off.
+  > • Themes for Light and Dark Mode, and your own color palettes.
+  > • Adjustable key repeat, a one-handed keyboard on iPhone, and more.
+  >
+  > iPad
+  > • Full-width, compact and split keyboards. On the split keyboard, both thumbs can swipe one word.
+- **Promotional text** (changeable without review): Swipe typing that never leaves your device. No Full Access, no network, no tracking.
 - **Support URL:** required for the App Store (not TestFlight): a page or the public repo once it's public.
+
+## Screenshots and preview (made again for every release)
+
+`scripts/app-store-media.sh` makes them on dedicated simulators ("Cursive Media iPhone 6.9", "Cursive Media iPad 13", current iOS): Cursive typing "Cursive is your keyboard" in the app's Try it field with real swipes (`AppStoreMediaUITests`, touch paths through XCTest's event synthesis), then the Light Mode themes, the Built-in dictionary searched for "swipe", and About's privacy section; on the iPad the keys are split. Status bar 9:41, light appearance. Output in `build/app-store/<iphone|ipad>/`: five PNGs (1320 × 2868, 2064 × 2752) and `preview.mp4`, the app preview (886 × 1920 or 1200 × 1600, 30 fps, 15–30 s) of "Cursive swipe is your keyboard" being swiped.
+
+Upload, after looking at them: `scripts/asc.py media build/app-store/iphone iphone` and `… ipad ipad` (replaces that size's screenshots and preview on the App Store version being prepared).
+
+Apple's rules that apply (App Review Guidelines 2.3): screenshots show the app in use, not just title art; captions are fine; metadata is accurate, with no other platforms', competitors' or prices' mentions and no keyword stuffing. Keyboards (4.4.1) must work without Full Access and the network, and offer the next keyboard: Cursive does.
 
 ## Open
 

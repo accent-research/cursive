@@ -184,6 +184,12 @@ enum UITestHook {
         isActive ? UserDefaults.standard.string(forKey: "CursiveUITestText") : nil
     }
 
+    /// A search to start the Built-in dictionary with (`-CursiveUITestSearch "…"`, for the App
+    /// Store shots).
+    static var initialSearch: String {
+        isActive ? UserDefaults.standard.string(forKey: "CursiveUITestSearch") ?? "" : ""
+    }
+
     /// Applies settings from the launch arguments (unset keys get defaults) and saves them
     /// to the App Group so the keyboard sees them.
     static func applySettings() {

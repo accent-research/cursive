@@ -6,7 +6,11 @@ Commands:
     builds                       the app's builds, newest first, with processing state
     what-to-test <build> <text>  set a build's "What to Test" (en-US)
     groups                       beta groups (internal and external) and their testers
+    media <dir> <kind>           replace the App Store version's screenshots and preview for one
+                                 device size (kind: iphone or ipad) with <dir>/*.png and preview.mp4,
+                                 made by scripts/app-store-media.sh
 """
+import hashlib
 import json
 import os
 import re
@@ -89,8 +93,62 @@ def main():
             testers = call("GET", f"/betaGroups/{g['id']}/betaTesters")["data"]
             kind = "internal" if a["isInternalGroup"] else "external"
             print(f"{a['name']} ({kind}): {len(testers)} testers")
+    elif cmd == "media":
+        upload_media(Path(args[0]), args[1])
     else:
         sys.exit(__doc__)
+
+
+# Display types for the sizes App Store Connect requires; smaller devices are scaled from these.
+SCREENSHOT_TYPES = {"iphone": "APP_IPHONE_67", "ipad": "APP_IPAD_PRO_3GEN_129"}
+PREVIEW_TYPES = {"iphone": "IPHONE_67", "ipad": "IPAD_PRO_3GEN_129"}
+
+
+def upload_file(kind: str, parent_rel: str, parent_type: str, parent_id: str, path: Path) -> None:
+    """Reserve, upload in the parts App Store Connect asks for, then commit with the checksum."""
+    data = path.read_bytes()
+    res = call("POST", f"/{kind}", {"data": {"type": kind, "attributes": {
+        "fileName": path.name, "fileSize": len(data)},
+        "relationships": {parent_rel: {"data": {"type": parent_type, "id": parent_id}}}}})["data"]
+    for op in res["attributes"]["uploadOperations"]:
+        part = data[op["offset"]:op["offset"] + op["length"]]
+        req = urllib.request.Request(op["url"], data=part, method=op["method"],
+                                     headers={h["name"]: h["value"] for h in op["requestHeaders"]})
+        urllib.request.urlopen(req).read()
+    call("PATCH", f"/{kind}/{res['id']}", {"data": {"type": kind, "id": res["id"], "attributes": {
+        "uploaded": True, "sourceFileChecksum": hashlib.md5(data).hexdigest()}}})
+    print(f"uploaded {path.name}")
+
+
+def upload_media(folder: Path, device: str) -> None:
+    version = call("GET", f"/apps/{app_id()}/appStoreVersions")["data"][0]
+    loc = next(l for l in call("GET", f"/appStoreVersions/{version['id']}/appStoreVersionLocalizations")["data"]
+               if l["attributes"]["locale"] == "en-US")
+    # Screenshots: the set for this size, emptied, then the PNGs in name order.
+    shot_type = SCREENSHOT_TYPES[device]
+    sets = call("GET", f"/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets")["data"]
+    shot_set = next((s for s in sets if s["attributes"]["screenshotDisplayType"] == shot_type), None)
+    if shot_set is None:
+        shot_set = call("POST", "/appScreenshotSets", {"data": {"type": "appScreenshotSets",
+            "attributes": {"screenshotDisplayType": shot_type},
+            "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"]}}}}})["data"]
+    for old in call("GET", f"/appScreenshotSets/{shot_set['id']}/appScreenshots")["data"]:
+        call("DELETE", f"/appScreenshots/{old['id']}")
+    for png in sorted(folder.glob("*.png")):
+        upload_file("appScreenshots", "appScreenshotSet", "appScreenshotSets", shot_set["id"], png)
+    # The preview video.
+    video = folder / "preview.mp4"
+    if video.exists():
+        preview_type = PREVIEW_TYPES[device]
+        sets = call("GET", f"/appStoreVersionLocalizations/{loc['id']}/appPreviewSets")["data"]
+        preview_set = next((s for s in sets if s["attributes"]["previewType"] == preview_type), None)
+        if preview_set is None:
+            preview_set = call("POST", "/appPreviewSets", {"data": {"type": "appPreviewSets",
+                "attributes": {"previewType": preview_type},
+                "relationships": {"appStoreVersionLocalization": {"data": {"type": "appStoreVersionLocalizations", "id": loc["id"]}}}}})["data"]
+        for old in call("GET", f"/appPreviewSets/{preview_set['id']}/appPreviews")["data"]:
+            call("DELETE", f"/appPreviews/{old['id']}")
+        upload_file("appPreviews", "appPreviewSet", "appPreviewSets", preview_set["id"], video)
 
 
 if __name__ == "__main__":

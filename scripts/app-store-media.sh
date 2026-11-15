@@ -1,0 +1,91 @@
+#!/bin/sh
+# App Store screenshots and preview videos (docs/app-store.md → Screenshots and preview).
+# Makes dedicated simulators for the sizes App Store Connect asks for (6.9" iPhone, 13" iPad),
+# installs Cursive, makes it the keyboard, then runs AppStoreMediaUITests: Cursive swiping in
+# Apple's Messages. Output: build/app-store/<device>/*.png and preview.mp4.
+#
+#   scripts/app-store-media.sh [iphone|ipad]...   (default: both)
+set -eu
+
+HERE=$(cd "$(dirname "$0")" && pwd)
+REPO=$(cd "$HERE/.." && pwd)
+OUT="$REPO/build/app-store"
+RUNTIME=${CURSIVE_MEDIA_RUNTIME:-com.apple.CoreSimulator.SimRuntime.iOS-27-2}
+
+device() { # name type → UDID, creating the simulator if needed
+	udid=$(xcrun simctl list devices | grep "    $1 (" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+	[ -n "$udid" ] || udid=$(xcrun simctl create "$1" "$2" "$RUNTIME")
+	echo "$udid"
+}
+
+run() { # kind name type preview-size
+	kind=$1 name=$2 type=$3 size=$4
+	udid=$(device "$name" "$type")
+	dir="$OUT/$kind"
+	rm -rf "$dir" && mkdir -p "$dir"
+	xcrun simctl boot "$udid" 2>/dev/null || true
+	xcrun simctl bootstatus "$udid" -b >/dev/null
+	xcrun simctl ui "$udid" appearance light
+	# Apple's marketing status bar: 9:41, full battery and signal.
+	xcrun simctl status_bar "$udid" override --time 9:41 --dataNetwork wifi --wifiMode active --wifiBars 3 \
+		--cellularMode active --cellularBars 4 --batteryState charged --batteryLevel 100
+	(cd "$REPO" && xcodebuild build -scheme Cursive -destination "id=$udid" -derivedDataPath build/dd-media -quiet)
+	xcrun simctl install "$udid" "$REPO/build/dd-media/Build/Products/Debug-iphonesimulator/Cursive.app"
+	sh "$HERE/prepare-ui-test-simulator.sh" "$udid" >/dev/null
+	test=CursiveUITests/AppStoreMediaUITests
+	# Screenshots come back as test attachments.
+	# Tried twice: the iPad run fails now and then on the first launch.
+	for try in 1 2; do
+		rm -rf "$dir/shots.xcresult"
+		if (cd "$REPO" && TEST_RUNNER_CURSIVE_MEDIA=1 xcodebuild test -scheme CursiveUITests -destination "id=$udid" \
+			-derivedDataPath build/dd-media -resultBundlePath "$dir/shots.xcresult" -only-testing:"$test/testScreenshots" -quiet); then
+			break
+		fi
+		[ "$try" = 2 ] && { echo "screenshots failed twice on $kind" >&2; exit 1; }
+	done
+	xcrun xcresulttool export attachments --path "$dir/shots.xcresult" --output-path "$dir/attachments" >/dev/null
+	python3 - "$dir" <<'PY'
+import json, os, shutil, sys
+d = sys.argv[1]
+for test in json.load(open(os.path.join(d, "attachments", "manifest.json"))):
+    for a in test["attachments"]:
+        name = a["suggestedHumanReadableName"].split("_")[0]
+        shutil.copy(os.path.join(d, "attachments", a["exportedFileName"]), os.path.join(d, name + ".png"))
+PY
+	rm -rf "$dir/attachments" "$dir/shots.xcresult"
+	# The video: the screen recorded around the test's swipes, then cut to App Preview's size.
+	# Built first, so the recording only waits for the app, not the compiler.
+	(cd "$REPO" && xcodebuild build-for-testing -scheme CursiveUITests -destination "id=$udid" \
+		-derivedDataPath build/dd-media -quiet)
+	xcrun simctl io "$udid" recordVideo --codec h264 --force "$dir/raw.mov" 2>/dev/null &
+	recorder=$!
+	sleep 2
+	began=$(python3 -c 'import time; print(time.time())')
+	(cd "$REPO" && TEST_RUNNER_CURSIVE_MEDIA=1 xcodebuild test-without-building -scheme CursiveUITests \
+		-destination "id=$udid" -derivedDataPath build/dd-media -only-testing:"$test/testVideo") >"$dir/video.log" 2>&1
+	kill -INT "$recorder"
+	wait "$recorder" || true
+	start=$(grep -o 'CURSIVE_MEDIA_START [0-9.]*' "$dir/video.log" | head -1 | cut -d' ' -f2)
+	end=$(grep -o 'CURSIVE_MEDIA_END [0-9.]*' "$dir/video.log" | head -1 | cut -d' ' -f2)
+	skip=$(python3 -c "print(max(0.0, $start - $began - 1.0))")
+	length=$(python3 -c "print(min(30.0, max(15.0, $end - $start + 4.0)))")
+	# App Preview: 15–30 s, the device's preview size, 30 fps, H.264 High 4.0, and an audio track
+	# (App Store Connect rejects a preview without one; this one is silent).
+	ffmpeg -loglevel error -y -ss "$skip" -i "$dir/raw.mov" -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=44100 \
+		-vf "scale=$size:force_original_aspect_ratio=decrease,pad=$size:(ow-iw)/2:(oh-ih)/2,fps=30" \
+		-t "$length" -c:v libx264 -pix_fmt yuv420p -profile:v high -level 4.0 -c:a aac -b:a 256k -shortest \
+		"$dir/preview.mp4"
+	rm "$dir/video.log"
+	rm "$dir/raw.mov"
+	xcrun simctl status_bar "$udid" clear
+	echo "$kind: $(ls "$dir" | tr '\n' ' ')"
+}
+
+[ $# -gt 0 ] || set -- iphone ipad
+for kind in "$@"; do
+	case $kind in
+	iphone) run iphone "Cursive Media iPhone 6.9" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max 886:1920 ;;
+	ipad) run ipad "Cursive Media iPad 13" com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB 1200:1600 ;;
+	*) echo "usage: $0 [iphone|ipad]..." >&2; exit 2 ;;
+	esac
+done

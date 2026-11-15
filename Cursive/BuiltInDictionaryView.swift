@@ -7,7 +7,7 @@ import SwiftUI
 /// keyboard's bundle, where the lexicon ships; nothing is copied.
 struct BuiltInDictionaryView: View {
     @State private var list: BuiltInWordList?
-    @State private var search = ""
+    @State private var search = UITestHook.initialSearch
     @State private var shown: [String] = []
     @State private var changes = DictionaryChanges.load()
     @State private var onlyChanged = false
