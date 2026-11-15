@@ -36,6 +36,9 @@ training/data/
 training/runs/
 training/.venv/
 training/remote.env
+
+# Machine and workspace details kept out of git but visible to every session (CLAUDE.md).
+LOCAL.md
 training/.pytest_cache/
 
 # App Store Connect API key IDs (local only; the .p8 key itself lives in ~/.appstoreconnect/private_keys/)

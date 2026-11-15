@@ -8,7 +8,8 @@ Read these before planning work:
 - `docs/decisions.md` — dated log of decisions and findings (append-only)
 - `LICENSES.md` — every third-party item and its license
 - `docs/training-plan.md` — training our own swipe models (`training/`, not part of the app build)
-- **On the Linux training machine (RX 9070)**: read `training/README.md` → "Linux, RX 9070 (ROCm): setup checklist" first. The repo folder there is shared with the Mac through the folder sync: no git writes from that machine, and keep its Python environment outside the folder.
+- **`LOCAL.md`** (gitignored, at the repo root): machine and workspace details kept out of git, such as how the folder is shared between machines and its pitfalls. Read it first if it exists; put such details there, not in the repo (user, 2026-11-14).
+- **On the Linux training machine (RX 9070)**: read `training/README.md` → "Linux, RX 9070 (ROCm): setup checklist" first. The repo folder there is shared with the Mac (a synced folder): no git writes from that machine, and keep its Python environment outside the folder.
 - `docs/privacy.md` (what's stored, the App Store label), `docs/app-store.md` (App Store Connect, TestFlight), `training/README.md` (training machines)
 
 ## Before acting (user, 2026-11-14: "there are important instructions in the documentation that must be followed")
@@ -20,7 +21,7 @@ The docs hold rules this file doesn't repeat. Read the section for an area befor
 - **Simulators the user may be using** (the one shown in the simulator panel): don't run UI tests on them or reboot them without saying so; automated runs go to dedicated "Cursive …" simulators.
 - **Tests:** a bug the user reports gets a test that reproduces it before the fix (`KeyboardBehaviorTests` and the harness for keyboard behaviour; `ReportedCornerCaseTests` for cases with no other home).
 - **Worktrees:** copy the fetched folders (`CursiveKeyboard/Lexicon`, `CursiveKeyboard/SwipeModels`, `ThirdParty/*`), never symlink them (`design-notes.md` → Tooling).
-- **The training machine:** `training/remote.sh`; host names and users only in `~/.ssh/config` and the gitignored `training/remote.env`; `training/data/` and `training/runs/` sync through the folder sync on purpose, so don't move or delete them.
+- **The training machine:** `training/remote.sh`; host names and users only in `~/.ssh/config` and the gitignored `training/remote.env`; `training/data/` and `training/runs/` sync between the machines on purpose, so don't move or delete them.
 
 ## Hard rules
 - The keyboard extension's `RequestsOpenAccess` stays `NO`. Never turn it on to make a feature work. If a feature seems to need Full Access, stop and ask.

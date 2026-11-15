@@ -1,7 +1,7 @@
 # Cursive — design notes (2026-11-09)
 
 ## Name
-**Cursive** — swiping is handwriting on glass. Repo: private self-hosted GitLab for now (the remote URL lives only in local git config, not in the repo). Local checkout: `~/the folder sync/Documents/Projects/apple-dev/cursive`.
+**Cursive** — swiping is handwriting on glass. Repo: private self-hosted GitLab for now (the remote URL lives only in local git config, not in the repo). Local checkout: see `LOCAL.md` (gitignored).
 
 ## Goal
 Personal-use iOS swipe-to-text keyboard for an iPhone 14 Pro Max. Zero telemetry. Uncensored vocabulary (Apple's keyboard filters some words/combinations; that was a motivator).

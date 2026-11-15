@@ -37,12 +37,12 @@ fi
 REMOTE_SHARED=${REMOTE_SHARED:-0}
 
 # Commands go to the remote's sh on stdin, so they work whatever the login shell is (not POSIX on
-# the Linux machine). the folder sync doesn't sync the executable bit: run scripts with sh.
+# the Linux machine). The folder sync drops the executable bit: run scripts with sh.
 remote() { printf '%s\n' "$REMOTE_ENV cd $REMOTE_TRAINING && $1" | ssh "$REMOTE_HOST" sh; }
 
 sync() {
 	if [ "$REMOTE_SHARED" = 1 ]; then
-		echo "shared folder: the folder syncs the files (check it has caught up before training)"
+		echo "shared folder: the folder sync moves the files (check it has caught up before training)"
 		return
 	fi
 	ssh "$REMOTE_HOST" "mkdir -p $REMOTE_TRAINING"

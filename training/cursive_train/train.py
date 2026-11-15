@@ -132,7 +132,7 @@ def git_state() -> dict:
     def run(*args):
         return subprocess.run(["git", *args], cwd=TRAINING_DIR, capture_output=True, text=True).stdout.strip()
 
-    # fileMode off: the folder sync doesn't sync the executable bit, so a synced copy shows mode changes
+    # fileMode off: the folder sync drops the executable bit, so a synced copy shows mode changes
     return {"commit": run("rev-parse", "HEAD"),
             "dirty": bool(run("-c", "core.fileMode=false", "status", "--porcelain", "--", "."))}
 
