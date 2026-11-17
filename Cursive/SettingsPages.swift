@@ -148,6 +148,12 @@ struct KeysSettingsView: View {
                         }
                     }
                     .accessibilityIdentifier("wideScreenKeysPicker")
+                    Picker("Wide screen in portrait", selection: $settings.wideScreenPortraitKeys) {
+                        ForEach(WideScreenKeys.allCases, id: \.self) { keys in
+                            Text(keys.title).tag(keys)
+                        }
+                    }
+                    .accessibilityIdentifier("wideScreenPortraitKeysPicker")
                 }
                 SettingSlider(
                     title: "Keyboard height", value: $settings.keyboardHeight,
@@ -167,9 +173,9 @@ struct KeysSettingsView: View {
                             + "Split puts half at each edge for your thumbs (swipe across the gap as if it weren't there)."
                             : "")
                         + (isWidePhone
-                            ? " Wide screen (the iPhone Duo unfolded, in landscape): Split puts half the keys at each "
+                            ? " Wide screen (the iPhone Duo unfolded): Split puts half the keys at each "
                             + "edge for two thumbs; a thumb on the other half carries on the word you're swiping. "
-                            + "Partly folded, it's always split, like Apple's keyboard."
+                            + "Partly folded in landscape, it's always split, like Apple's keyboard."
                             : "")
                 )
             }

@@ -31,6 +31,8 @@ struct LayoutExtremesTests {
         CGSize(width: 834, height: 1194), CGSize(width: 834, height: 1210), CGSize(width: 1024, height: 1366),
         CGSize(width: 1032, height: 1376),
     ]
+    /// The iPhone Duo's inner screen, the one iPhone screen that can be split.
+    nonisolated static let wideScreen = CGSize(width: 669, height: 951)
     /// The iPad's floating keyboard (phone-sized, laid out like the iPhone's).
     nonisolated static let floatingWidth: CGFloat = 320
     nonisolated static let portraitWidths = Array(Set(screens.map(\.width) + [floatingWidth])).sorted()
@@ -46,9 +48,14 @@ struct LayoutExtremesTests {
         var scale: Double
         var oneHanded: Bool
         var padKeyWidth: PadKeyWidth?
+        /// The iPhone Duo's inner screen with the split keyboard (landscape, and portrait since
+        /// 2026-11-16).
+        var wideSplit = false
         var isPad: Bool { padKeyWidth != nil }
+        var isSplit: Bool { padKeyWidth == .split || wideSplit }
         var testDescription: String {
-            "\(padKeyWidth.map { "iPad \($0.title) " } ?? "")\(layout.title) \(layer) \(Int(width))\(landscape ? "L" : "P") ×\(scale)"
+            (wideSplit ? "Duo Split " : "") + (padKeyWidth.map { "iPad \($0.title) " } ?? "")
+                + "\(layout.title) \(layer) \(Int(width))\(landscape ? "L" : "P") ×\(scale)"
                 + (oneHanded ? " one-handed" : "")
         }
     }
@@ -64,6 +71,13 @@ struct LayoutExtremesTests {
                     }
                     for width in landscapeWidths {
                         all.append(Case(layout: layout, layer: layer, width: width, landscape: true, scale: scale, oneHanded: false))
+                    }
+                    // The Duo's inner screen split, both orientations (one-handed is off there).
+                    for (width, landscape) in [(wideScreen.width, false), (wideScreen.height, true)] {
+                        all.append(Case(
+                            layout: layout, layer: layer, width: width, landscape: landscape, scale: scale,
+                            oneHanded: true, wideSplit: true
+                        ))
                     }
                     // The iPad: one-handed is off, whatever the setting says.
                     for screen in padScreens {
@@ -98,11 +112,12 @@ struct LayoutExtremesTests {
         settings.oneHandedWidth = KeyboardSettings.oneHandedWidthSpec.range.lowerBound
         view.settings = settings
         view.oneHandedSide = item.oneHanded ? .right : nil
-        view.padKeyWidth = item.padKeyWidth
+        view.padKeyWidth = item.wideSplit ? .split : item.padKeyWidth
+        view.isWideScreen = item.wideSplit
         view.popupHeadroom = KeyboardView.topBarHeight
         let height = KeyboardView.preferredHeight(
             isLandscape: item.landscape, layout: item.layout, scale: item.scale, isPad: item.isPad,
-            isSplit: item.padKeyWidth == .split
+            isSplit: item.isSplit
         ) - KeyboardView.topBarHeight
         view.frame = CGRect(x: 0, y: 0, width: item.width, height: height)
         view.layoutIfNeeded()
@@ -119,7 +134,7 @@ struct LayoutExtremesTests {
                 Issue.record("overlapping keys")
             }
         }
-        if item.isPad {
+        if item.isPad || item.wideSplit {
             // Centred and never one-handed; compact keys no wider than their block, full-width
             // ones (but the grid's) across the screen with every row's ends lined up.
             let left = keys.map(\.frame.minX).min() ?? 0
@@ -128,7 +143,7 @@ struct LayoutExtremesTests {
             #expect(view.effectiveOneHandedSide == nil, "one-handed on the iPad")
             if item.padKeyWidth == .compact {
                 #expect(right - left <= KeyboardView.padKeyAreaWidth, "keys spread wider than the iPad's block")
-            } else if item.padKeyWidth == .split {
+            } else if item.isSplit {
                 // The halves at the edges and nothing in the middle but the space bar.
                 #expect(left <= 4 && right >= view.bounds.width - 4, "split halves not at the edges")
                 for key in keys where key.frame.width < view.bounds.width / 4 {

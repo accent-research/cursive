@@ -123,8 +123,10 @@ final class KeyboardViewController: UIInputViewController {
     /// Where the keyboard keeps its one-handed choice (its own defaults: it can't write the
     /// App Group). Absent: full width.
     static let oneHandedKey = "oneHandedSide"
-    /// The panel's one-handed button splits the keys instead (iPad, Duo in landscape).
+    /// The panel's one-handed button splits the keys instead (iPad, Duo's inner screen).
     var isSplitSlot = false
+    /// The Duo's inner screen in landscape (false in portrait and on every other screen).
+    var isWideLandscape = false
 
     #if DEBUG
         /// Unit tests' stand-ins for the text field, settings and decoder (see
@@ -292,16 +294,18 @@ final class KeyboardViewController: UIInputViewController {
         // and lays out like the iPhone's.
         let isPad = traitCollection.userInterfaceIdiom == .pad && traitCollection.horizontalSizeClass == .regular
         // The iPhone Duo unfolded: an iPhone with a screen no iPhone otherwise has (every other
-        // one is under 450 pt on its short side). In landscape it gets the split keyboard.
+        // one is under 450 pt on its short side). It can have the split keyboard in either
+        // orientation, each set on its own.
         let screen = view.window?.windowScene?.screen.bounds.size ?? .zero
         let isWideScreen = traitCollection.userInterfaceIdiom == .phone
             && min(screen.width, screen.height) >= Self.wideScreenMinimum
-        let isWideLandscape = isWideScreen && screen.width > screen.height
+        isWideLandscape = isWideScreen && screen.width > screen.height
         keyboardView.isWideScreen = isWideScreen
-        let wideSetting = keyboardView.settings.wideScreenKeys
+        let wideSetting = wideScreenKeys(isLandscape: isWideLandscape)
         let wideSplit = Self.usesWideSplit(
-            isWideLandscape: isWideLandscape,
-            setting: splitOverride(basis: "wide:" + wideSetting.rawValue).map { $0 ? .split : .fullWidth } ?? wideSetting,
+            isWideScreen: isWideScreen,
+            isLandscape: isWideLandscape,
+            setting: splitOverride(basis: wideSplitBasis).map { $0 ? .split : .fullWidth } ?? wideSetting,
             isPartlyFolded: keyboardView.foldGap != nil
         )
         // The iPad's floating keyboard: its frame has rounded top corners and the keys' square
@@ -316,7 +320,7 @@ final class KeyboardViewController: UIInputViewController {
         }
         keyboardView.hasDismissKey = isPad
         panel.showsHideKeyboardButton = !isPad
-        isSplitSlot = isPad || isWideLandscape
+        isSplitSlot = isPad || isWideScreen
         keyboardView.padKeyWidth = isPad ? padKeyWidth(app: keyboardView.settings.padKeyWidth) : (wideSplit ? .split : nil)
         let extra = isPanelSearching ? Self.searchRoom(isLandscape: isLandscape) : 0
         let height = KeyboardView.preferredHeight(
@@ -329,7 +333,7 @@ final class KeyboardViewController: UIInputViewController {
             heightConstraint?.constant = height
         }
         // One-handed doesn't apply in landscape, on the iPad, or on the Duo's inner screen; on
-        // the iPad and the Duo in landscape the same button splits the keys instead.
+        // the iPad and the Duo's inner screen the same button splits the keys instead.
         panel.oneHandedButton.isHidden = !isSplitSlot && (isLandscape || isWideScreen)
         updateOneHandedButton()
         super.viewWillLayoutSubviews()
@@ -338,10 +342,14 @@ final class KeyboardViewController: UIInputViewController {
     /// The floating keyboard's corner radius (estimated; not published by Apple).
     static let floatingCornerRadius: CGFloat = 20
 
-    /// The Duo's inner screen in landscape: split as set in the app, and always split while
-    /// partly folded, like Apple's keyboard (user, 2026-11-14, from a video of it).
-    static func usesWideSplit(isWideLandscape: Bool, setting: WideScreenKeys, isPartlyFolded: Bool) -> Bool {
-        isWideLandscape && (setting == .split || isPartlyFolded)
+    /// The Duo's inner screen: split as set in the app for the orientation; in landscape
+    /// always split while partly folded, like Apple's keyboard (user, 2026-11-14, from a video
+    /// of it). Portrait split is the user's choice (2026-11-16: 669 pt is too wide for one
+    /// thumb); partly folded in portrait keeps its setting.
+    static func usesWideSplit(
+        isWideScreen: Bool, isLandscape: Bool, setting: WideScreenKeys, isPartlyFolded: Bool
+    ) -> Bool {
+        isWideScreen && (setting == .split || (isLandscape && isPartlyFolded))
     }
 
     /// Short side of the screen above which an iPhone counts as wide (the Duo's inner screen is
@@ -482,14 +490,21 @@ final class KeyboardViewController: UIInputViewController {
         view.setNeedsLayout()
     }
 
-    /// The panel's split button (iPad, and the Duo in landscape; user, 2026-11-14): a shortcut
-    /// for the app's setting, kept inside the keyboard (it can't change the app's settings).
-    /// It holds until the app's setting changes, which then wins.
+    /// The panel's split button (iPad, and the Duo's inner screen; user, 2026-11-14, portrait
+    /// 2026-11-16): a shortcut for the app's setting, kept inside the keyboard (it can't change
+    /// the app's settings). It holds until the app's setting changes, which then wins. The Duo
+    /// in portrait keeps its choice under its own key, so each orientation keeps its own.
     static let splitOverrideKey = "splitOverride"
+    static let portraitSplitOverrideKey = "splitOverridePortrait"
+
+    /// Where the split button's choice made against `basis` is kept.
+    static func splitOverrideKey(basis: String) -> String {
+        basis.hasPrefix("wideportrait:") ? portraitSplitOverrideKey : splitOverrideKey
+    }
 
     /// The split button's choice, if it was made against the app's current `basis` setting.
     func splitOverride(basis: String) -> Bool? {
-        guard let stored = UserDefaults.standard.dictionary(forKey: Self.splitOverrideKey),
+        guard let stored = UserDefaults.standard.dictionary(forKey: Self.splitOverrideKey(basis: basis)),
               stored["basis"] as? String == basis
         else { return nil }
         return stored["split"] as? Bool
@@ -504,9 +519,10 @@ final class KeyboardViewController: UIInputViewController {
 
     func toggleSplit() {
         let isPad = keyboardView.hasDismissKey
-        let basis = isPad ? "pad:" + keyboardView.settings.padKeyWidth.rawValue
-            : "wide:" + keyboardView.settings.wideScreenKeys.rawValue
-        UserDefaults.standard.set(["split": keyboardView.padKeyWidth != .split, "basis": basis], forKey: Self.splitOverrideKey)
+        let basis = isPad ? "pad:" + keyboardView.settings.padKeyWidth.rawValue : wideSplitBasis
+        UserDefaults.standard.set(
+            ["split": keyboardView.padKeyWidth != .split, "basis": basis], forKey: Self.splitOverrideKey(basis: basis)
+        )
         view.setNeedsLayout()
         view.layoutIfNeeded()
         updateOneHandedButton()
@@ -880,5 +896,21 @@ extension KeyboardViewController: KeyboardViewDelegate {
         beginSwipeCorrectionAfterDeletion(textBefore: String(before.dropLast(count)))
         updateAutoShift()
         noteOwnEdit()
+    }
+}
+
+// MARK: - The iPhone Duo's inner screen
+
+extension KeyboardViewController {
+    /// The app's choice for the Duo's inner screen in this orientation.
+    func wideScreenKeys(isLandscape: Bool) -> WideScreenKeys {
+        isLandscape ? keyboardView.settings.wideScreenKeys : keyboardView.settings.wideScreenPortraitKeys
+    }
+
+    /// What the split button's choice on the Duo is made against: the orientation and its
+    /// setting, so a choice made in one orientation doesn't carry to the other.
+    var wideSplitBasis: String {
+        isWideLandscape ? "wide:" + keyboardView.settings.wideScreenKeys.rawValue
+            : "wideportrait:" + keyboardView.settings.wideScreenPortraitKeys.rawValue
     }
 }

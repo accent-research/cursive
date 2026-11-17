@@ -82,15 +82,20 @@ public nonisolated enum PadKeyWidth: String, CaseIterable, Sendable {
     }
 }
 
-/// Keys on a wide iPhone screen in landscape: the iPhone Duo unfolded (user, 2026-11-14).
-/// Split puts half at each edge for two thumbs, like the iPad's Split; Full width stretches
-/// the iPhone's rows across.
+/// Keys on a wide iPhone screen: the iPhone Duo unfolded (user, 2026-11-14 for landscape,
+/// 2026-11-16 for portrait). Split puts half at each edge for two thumbs, like the iPad's
+/// Split; Full width stretches the iPhone's rows across. Each orientation has its own choice.
 public nonisolated enum WideScreenKeys: String, CaseIterable, Sendable {
     case split
     case fullWidth
 
+    /// Landscape: split by default.
     public static let key = "wideScreenKeys"
     public static let defaultValue = WideScreenKeys.split
+    /// Portrait (669 pt wide, too wide for one thumb): full width by default, like Apple's
+    /// keyboard.
+    public static let portraitKey = "wideScreenPortraitKeys"
+    public static let portraitDefaultValue = WideScreenKeys.fullWidth
 
     public var title: String {
         switch self {
@@ -311,7 +316,9 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
 
     /// On the iPad: keys across the screen, or a centred block.
     public var padKeyWidth = PadKeyWidth.defaultValue
+    /// The iPhone Duo unfolded: split or full width, in landscape and in portrait.
     public var wideScreenKeys = WideScreenKeys.defaultValue
+    public var wideScreenPortraitKeys = WideScreenKeys.portraitDefaultValue
 
     /// A tap felt when a finger lands on a key (user, 2026-11-14). Without Full Access the
     /// haptic APIs (`UIImpactFeedbackGenerator` and friends, and Core Haptics) do nothing
@@ -437,6 +444,8 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         settings.keyHapticsEnabled = flag(BoolKey.keyHapticsEnabled, false)
         settings.wideScreenKeys = (value(WideScreenKeys.key) as? String).flatMap(WideScreenKeys.init(rawValue:))
             ?? WideScreenKeys.defaultValue
+        settings.wideScreenPortraitKeys = (value(WideScreenKeys.portraitKey) as? String)
+            .flatMap(WideScreenKeys.init(rawValue:)) ?? WideScreenKeys.portraitDefaultValue
         settings.padKeyWidth = (value(PadKeyWidth.key) as? String).flatMap(PadKeyWidth.init(rawValue:))
             ?? PadKeyWidth.defaultValue
         settings.oneHandedWidth = number(oneHandedWidthSpec)
@@ -498,6 +507,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         store.set(letterLayout.rawValue, forKey: LetterLayout.key)
         store.set(padKeyWidth.rawValue, forKey: PadKeyWidth.key)
         store.set(wideScreenKeys.rawValue, forKey: WideScreenKeys.key)
+        store.set(wideScreenPortraitKeys.rawValue, forKey: WideScreenKeys.portraitKey)
         store.set(keyHapticsEnabled, forKey: BoolKey.keyHapticsEnabled)
         store.set(oneHandedWidth, forKey: Self.oneHandedWidthSpec.key)
         store.set(keyboardHeight, forKey: Self.keyboardHeightSpec.key)
@@ -546,7 +556,8 @@ public extension KeyboardSettings {
             CorrectionStrength.key, BoolKey.doubleSpacePeriodEnabled, BoolKey.smartPunctuationEnabled,
             BoolKey.liveSwipePreview,
             BoolKey.symbolHintsShown, Hand.key, LetterLayout.key,
-            PadKeyWidth.key, WideScreenKeys.key, BoolKey.keyHapticsEnabled, learnedDataWipeRequestKey, themesKey,
+            PadKeyWidth.key, WideScreenKeys.key, WideScreenKeys.portraitKey, BoolKey.keyHapticsEnabled,
+            learnedDataWipeRequestKey, themesKey,
         ]
     }
 
