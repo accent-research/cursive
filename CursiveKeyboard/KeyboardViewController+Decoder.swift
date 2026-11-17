@@ -127,7 +127,7 @@ extension KeyboardViewController {
             "kb " + keyboard,
             "type " + ((proxy.textContentType ?? nil)?.rawValue ?? "none"),
             "autocorrect " + autocorrect,
-            isPrivateModeOn ? "private" : "normal",
+            isPrivateModeOn ? "private" : isFieldBlind ? "blind" : "normal",
             "smart -\(Self.traitName(proxy.smartDashesType?.rawValue))"
                 + " \"\(Self.traitName(proxy.smartQuotesType?.rawValue))",
             "look \(Self.styleName(traitCollection.userInterfaceStyle))"

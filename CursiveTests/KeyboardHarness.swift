@@ -19,17 +19,22 @@ final class FakeTextField: NSObject, UITextDocumentProxy {
     @objc var smartDashesType: UITextSmartDashesType = .default
     @objc var smartQuotesType: UITextSmartQuotesType = .default
 
+    /// What the field reports instead of its real text, like a terminal that never shows its
+    /// screen to the keyboard ("") or one whose report is stale (nil: the real text).
+    var reportedBefore: String?
+    var reportedAfter: String?
+
     init(text: String = "") {
         self.text = text
         cursor = text.count
     }
 
     var documentContextBeforeInput: String? {
-        String(text.prefix(cursor))
+        reportedBefore ?? String(text.prefix(cursor))
     }
 
     var documentContextAfterInput: String? {
-        String(text.dropFirst(cursor))
+        reportedAfter ?? String(text.dropFirst(cursor))
     }
 
     var selectedText: String? {
@@ -176,6 +181,21 @@ final class KeyboardHarness {
         controller.textDidChange(nil)
     }
 
+    /// The app changes the text by itself (a terminal echoing a control key from its own
+    /// toolbar, say) and tells the keyboard.
+    func appSetsText(_ new: String) {
+        field.text = new
+        field.cursor = new.count
+        controller.textDidChange(nil)
+    }
+
+    /// The field stops showing its text to the keyboard: it reports `before` (and nothing
+    /// after the cursor) whatever is typed, like a terminal view.
+    func hideText(reporting before: String = "") {
+        field.reportedBefore = before
+        field.reportedAfter = ""
+    }
+
     /// The keyboard goes away.
     func close() {
         controller.viewWillDisappear(false)
@@ -195,6 +215,11 @@ final class KeyboardHarness {
 
     func uses(_ word: String) -> Int {
         learned.count(of: word)
+    }
+
+    /// The bar offers to add a word to the dictionary.
+    var offersAdd: Bool {
+        controller.suggestionBar.shownTitles.contains { $0?.hasPrefix("Add") == true }
     }
 
     func isTurnedDown(_ word: String) -> Bool {

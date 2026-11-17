@@ -109,6 +109,123 @@ struct KeyboardBehaviorTests {
         #expect(!keyboard.isTurnedDown("abbott"))
     }
 
+    // MARK: - Fields that don't show their text (user report, 2026-11-16: Termius)
+
+    // A terminal view takes what the keyboard types but never reports the screen's text back
+    // (`documentContextBeforeInput` stays empty or stale), and its own toolbar's control keys
+    // never reach the keyboard. Swiped words ran together into one long word, which the
+    // keyboard then offered to add. While a field is blind, each swipe is its own word and
+    // nothing is learned or offered.
+
+    @Test func swipesInAFieldThatShowsNothingStaySeparateWords() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.hideText()
+        keyboard.swipe("hello")
+        keyboard.swipe("world")
+        keyboard.swipe("great")
+        #expect(keyboard.text == "hello world great")
+        keyboard.type("zqx")
+        keyboard.swipe("cat")
+        #expect(keyboard.text == "hello world greatzqx cat")
+        keyboard.type(" ")
+        #expect(!keyboard.offersAdd)
+        keyboard.close()
+        #expect(keyboard.learned.counts.isEmpty)
+    }
+
+    @Test func typingInAFieldThatShowsNothingLearnsAndOffersNothing() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.hideText()
+        keyboard.type("hello world zqxw ")
+        #expect(keyboard.text == "hello world zqxw ")
+        #expect(!keyboard.offersAdd)
+        keyboard.type("we said ")
+        keyboard.close()
+        #expect(keyboard.learned.counts.isEmpty)
+    }
+
+    @Test func aFieldWithAStaleReportLearnsAndOffersNothing() throws {
+        let keyboard = try KeyboardHarness()
+        // The field keeps reporting the same unrelated text, whatever is typed.
+        keyboard.hideText(reporting: "zqxw ")
+        keyboard.swipe("hello")
+        keyboard.swipe("world")
+        #expect(keyboard.text == "hello world")
+        keyboard.type(" we ")
+        #expect(!keyboard.offersAdd, "the stale text's word isn't offered")
+        keyboard.close()
+        #expect(keyboard.learned.counts.isEmpty)
+    }
+
+    @Test func aFieldThatShowsItsTextAgainIsTrustedAgain() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.hideText()
+        keyboard.swipe("hello")
+        // The field reports its text again (the app changed it).
+        keyboard.field.reportedBefore = nil
+        keyboard.field.reportedAfter = nil
+        keyboard.appSetsText("hi ")
+        keyboard.type("hello world we ")
+        #expect(keyboard.uses("hello") == 1)
+        #expect(keyboard.uses("world") == 1)
+    }
+
+    @Test func aNewFieldIsTrustedAgain() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.hideText()
+        keyboard.swipe("hello")
+        keyboard.close()
+        keyboard.field.reportedBefore = nil
+        keyboard.field.reportedAfter = nil
+        keyboard.send()
+        keyboard.controller.viewWillAppear(false)
+        keyboard.type("hello world we ")
+        #expect(keyboard.uses("world") == 1)
+    }
+
+    @Test func textTheAppAddsToAWordIsntLearnedOrOffered() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.swipe("hello")
+        // The app echoes something onto the word by itself (a control key from its toolbar).
+        keyboard.appSetsText("hellozqxw")
+        keyboard.swipe("world")
+        keyboard.swipe("great")
+        keyboard.swipe("cat")
+        #expect(keyboard.text == "hellozqxw world great cat")
+        keyboard.close()
+        #expect(keyboard.uses("hellozqxw") == 0)
+        #expect(keyboard.uses("world") == 1, "words typed after it are learned as usual")
+    }
+
+    @Test func textTheAppAddsToATypedWordIsntOffered() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.type("hel")
+        keyboard.appSetsText("helzqxw")
+        keyboard.type(" ")
+        #expect(!keyboard.offersAdd)
+        keyboard.type("world we ")
+        keyboard.close()
+        #expect(keyboard.uses("helzqxw") == 0)
+    }
+
+    // MARK: - Fields that turn autocorrection off (terminals, code)
+
+    @Test func nothingIsLearnedOrOfferedWhereAutocorrectionIsOff() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.field.autocorrectionType = .no
+        keyboard.type("hello world we ")
+        keyboard.swipe("abbott", "about")
+        #expect(keyboard.bar == ["abbott", "about"], "swiping still works")
+        keyboard.pick("about")
+        keyboard.type(" zqxw ")
+        #expect(!keyboard.offersAdd)
+        keyboard.type("wo")
+        #expect(keyboard.typedWord == "wo", "typing suggestions still work")
+        keyboard.close()
+        #expect(keyboard.learned.counts.isEmpty)
+        #expect(!keyboard.isTurnedDown("abbott"))
+    }
+
     // MARK: - Swiped words
 
     @Test func aKeptSwipedWordIsLearnedLikeATypedOne() throws {

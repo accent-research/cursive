@@ -16,7 +16,7 @@ extension KeyboardViewController {
 
     /// Records that the user turned `word` down for another, and updates the decoder.
     func rejectWord(_ word: String, weight: Double = 1) {
-        guard isLearningActive else { return }
+        guard learnsInThisField else { return }
         learnedWords.reject(word, weight: weight)
         updatePersonalization()
     }

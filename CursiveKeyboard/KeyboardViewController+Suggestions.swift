@@ -182,7 +182,7 @@ extension KeyboardViewController {
         // The word itself tapped while it's shown in quotes (not a known word): keep it as a
         // word, wherever it is (user report, 2026-11-14: tapping "USB-C" after going back to it
         // did nothing; only a word just finished got Add).
-        let adds = word == typed && isLearningActive && typed.count >= 2
+        let adds = word == typed && learnsInThisField && typed.count >= 2 && !isForeign(typed)
             && !learnedWords.isSwipeable(typed, lexicon: lexicon)
             && !learnedWords.isSwipeable(typed.lowercased(), lexicon: lexicon)
         if word != typed {
@@ -223,9 +223,11 @@ extension KeyboardViewController {
     /// yet and learning is on. A capital from the start of a sentence is dropped, as in
     /// learning.
     func addableWord(before text: String) -> String? {
-        guard isLearningActive, let last = text.last, !(last.isLetter || last.isNumber) else { return nil }
+        guard learnsInThisField, let last = text.last, !(last.isLetter || last.isNumber) else { return nil }
         let trimmed = String(text.reversed().drop { !($0.isLetter || $0.isNumber) }.reversed())
-        guard let finished = FinishedWord(textBeforeCursor: trimmed), finished.word.count >= 2 else { return nil }
+        guard let finished = FinishedWord(textBeforeCursor: trimmed), finished.word.count >= 2,
+              !isForeign(finished.word)
+        else { return nil }
         let word = learnedWords.spellingToLearn(
             finished.word, capitalizedByShift: finished.atSentenceStart, lexicon: lexicon
         )
@@ -236,7 +238,7 @@ extension KeyboardViewController {
     }
 
     func addWord(_ word: String) {
-        guard isLearningActive else { return }
+        guard learnsInThisField else { return }
         learnedWords.addDeliberately(word)
         decoderEngine?.refreshLearnedWords()
         suggestionBar.showActions([nil, .init(title: "Added “\(word)”", style: .done) {}, nil])

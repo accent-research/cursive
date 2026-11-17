@@ -18,7 +18,7 @@ extension KeyboardViewController {
 
     /// On in the app, the field allows it, and nothing private is going on.
     var isAutocorrectActive: Bool {
-        keyboardView.settings.autocorrectEnabled && !isPrivateModeOn
+        keyboardView.settings.autocorrectEnabled && !isPrivateModeOn && !isFieldBlind
             && textDocumentProxy.autocorrectionType != .no
     }
 
@@ -202,7 +202,7 @@ extension KeyboardViewController {
         // lowercase again and again makes it stick (`keepsOwnCasing`; user, 2026-11-14).
         if correction.original.lowercased() == correction.replacement.lowercased() {
             keptLowercaseAt = restored
-            if isLearningActive {
+            if learnsInThisField {
                 learnedWords.noteKeptCasing(correction.original)
             }
         } else {
@@ -210,7 +210,7 @@ extension KeyboardViewController {
             rejectWord(dictionarySpelling(of: correction.replacement))
         }
         // Kept with its separator, the original is a finished word waiting to be learned.
-        if keepSeparator, isLearningActive, let finished = FinishedWord(textBeforeCursor: restored) {
+        if keepSeparator, learnsInThisField, let finished = FinishedWord(textBeforeCursor: restored) {
             pendingWord = (finished.word, finished.atSentenceStart)
         }
         // Picked in the bar, the space after it counts as the keyboard's own, like after any

@@ -16,6 +16,14 @@ extension KeyboardViewController {
         keyboardView.settings.learningEnabled && !isPrivateModeOn
     }
 
+    /// New words may be learned, rejected or offered here: learning is active and the field
+    /// is one where what's typed is the user's words. Not in a field that doesn't show its
+    /// text (a terminal), nor where the field turns autocorrection off (terminals, code,
+    /// usernames), user report 2026-11-16. Learned words are still used there.
+    var learnsInThisField: Bool {
+        isLearningActive && !isFieldBlind && textDocumentProxy.autocorrectionType != .no
+    }
+
     private static let handledWipeKey = "handledLearnedDataWipe"
     private static let recordsPerSave = 20
 
@@ -65,7 +73,7 @@ extension KeyboardViewController {
 
     /// The decoder uses learned words only while learning is active.
     func updatePersonalization() {
-        if !isLearningActive {
+        if !learnsInThisField {
             pendingWord = nil
         }
         let words = isLearningActive ? learnedWords : nil
@@ -94,7 +102,13 @@ extension KeyboardViewController {
     func learnFinishedWord() {
         let text = textDocumentProxy.documentContextBeforeInput ?? ""
         // No word right before the cursor (e.g. a comma after a space): nothing new finished.
-        guard isLearningActive, let finished = FinishedWord(textBeforeCursor: text) else { return }
+        guard learnsInThisField, let finished = FinishedWord(textBeforeCursor: text) else { return }
+        // A word the app added to by itself isn't the user's word (see `+BlindField.swift`).
+        guard !isForeign(finished.word) else {
+            pendingWord = nil
+            return
+        }
+        foreignWord = nil
         if let pending = pendingWord, FinishedWord.lastWords(in: text, count: 2) == [pending.word, finished.word] {
             learn(pending.word, capitalizedByShift: pending.capitalizedByShift, weight: 1)
             learnPair(endingWith: pending)
@@ -109,7 +123,7 @@ extension KeyboardViewController {
     /// Learn word pairs: on in the app, with learning active (not in private mode or
     /// sensitive fields).
     var isPhraseLearningActive: Bool {
-        isLearningActive && keyboardView.settings.learnPhrases
+        learnsInThisField && keyboardView.settings.learnPhrases
     }
 
     /// Counts the pending word after the word before it, once the word itself is learned.
@@ -125,7 +139,7 @@ extension KeyboardViewController {
 
     /// Learns the pending word if it's still the last word in `text` (the keyboard is closing).
     func commitPendingWord(ifLastWordIn text: String) {
-        if let pending = pendingWord, isLearningActive, FinishedWord.lastWords(in: text, count: 1) == [pending.word] {
+        if let pending = pendingWord, learnsInThisField, FinishedWord.lastWords(in: text, count: 1) == [pending.word] {
             learn(pending.word, capitalizedByShift: pending.capitalizedByShift, weight: 1)
             learnPair(endingWith: pending)
         }
@@ -137,7 +151,7 @@ extension KeyboardViewController {
     func noteTextChangedForLearning(before: String) {
         guard let pending = pendingWord, before.isEmpty, textDocumentProxy.documentContextAfterInput?.isEmpty != false
         else { return }
-        if isLearningActive {
+        if learnsInThisField {
             learn(pending.word, capitalizedByShift: pending.capitalizedByShift, weight: 1)
             learnPair(endingWith: pending)
         }
@@ -146,11 +160,12 @@ extension KeyboardViewController {
 
     /// Picking a suggestion is a strong signal.
     func learnPickedSuggestion(_ word: String, casing: SwipeSuggestions.Casing) {
-        guard isLearningActive else { return }
+        guard learnsInThisField else { return }
         learn(word, capitalizedByShift: casing != .asIs, weight: 2)
     }
 
     private func learn(_ word: String, capitalizedByShift: Bool, weight: Int) {
+        guard learnsInThisField else { return }
         let spelling = learnedWords.spellingToLearn(
             word, capitalizedByShift: capitalizedByShift, lexicon: lexicon
         )

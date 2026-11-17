@@ -58,7 +58,7 @@ extension KeyboardViewController {
     /// what it got since it went in, its counted use and any pick or correction that put it
     /// there. Without a record (shouldn't happen), a recalled word is assumed counted.
     func takeBackSwipedWord(_ old: String, at position: String, assumeCounted: Bool) {
-        guard isLearningActive else { return }
+        guard learnsInThisField else { return }
         let spelling = learnedWords.knows(old) ? old : old.lowercased()
         guard let record = swipedWords.last(where: { $0.position == position && $0.swipe.current == old }) else {
             if assumeCounted {

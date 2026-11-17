@@ -100,6 +100,11 @@ final class KeyboardViewController: UIInputViewController {
     /// A new word is being typed right in front of the next one (no space between): only
     /// the text before the cursor is the word (see `+Insertion.swift`).
     var typingBeforeNextWord = false
+    /// The field doesn't show the keyboard what's typed into it, like a terminal (see
+    /// `+BlindField.swift`).
+    var blindField: BlindField?
+    /// A word the app itself added to while it was being typed (see `+BlindField.swift`).
+    var foreignWord: String?
     lazy var panel = KeyboardPanelView(theme: theme)
     /// The swipe decoder (see `SwipeDecoderEngine`) and a debug readout of its cost, shown in
     /// place of the suggestions bar when turned on (long-press the settings button).
@@ -214,6 +219,7 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        forgetBlindField()
         reloadSettings()
         updatePredictions()
         showFieldReadout()
@@ -285,6 +291,7 @@ final class KeyboardViewController: UIInputViewController {
         lastCorrection = nil
         clearSuggestions()
         recordsSinceSave = 0
+        forgetBlindField()
     }
 
     override func viewWillLayoutSubviews() {
@@ -382,6 +389,7 @@ final class KeyboardViewController: UIInputViewController {
         // exactly where we last typed still counts as a move (2026-11-12: it didn't, and going
         // back to a corrected word brought no alternatives).
         let userMoved = ownEditContext.map { $0.before != before || $0.after != after } ?? true
+        noteFieldChange(before: before, after: after)
         if userMoved {
             typingBeforeNextWord = false
             ownEditContext = nil
@@ -598,8 +606,9 @@ final class KeyboardViewController: UIInputViewController {
     /// completions, no next-word predictions, no recalled swipes. In sensitive fields and in
     /// private mode switched on in the panel (user, 2026-11-12: words typed in manual private
     /// mode, e.g. a password in a remote-desktop app, were echoed in the bar).
+    /// Also while the field doesn't show its text (what it reports isn't what was typed).
     var hidesTypedText: Bool {
-        isPrivateModeOn
+        isPrivateModeOn || isFieldBlind
     }
 
     /// Fields where nothing may be learned or logged (private mode in `docs/requirements.md`).
@@ -723,6 +732,9 @@ extension KeyboardViewController: KeyboardViewDelegate {
             let spaced = insertTappedCharacter(
                 char, in: view, followsSwipe: followsSwipe, afterAutomaticSpace: afterAutomaticSpace
             )
+            if char.count == 1, let first = char.first, first.isLetter || first.isNumber, !spaced {
+                checkFieldShows(inserted: char)
+            }
             // A correction's separator includes that space, so a backspace still undoes it.
             if spaced {
                 newCorrection?.separator += " "
@@ -772,6 +784,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
             return
         }
         lastCorrection = newCorrection
+        noteBlindFieldTyping(action, backspaceCount: backspaceCount)
         updateAutoShift()
         // After a space this offers next words; after a letter it clears them.
         updatePredictions()
@@ -836,13 +849,17 @@ extension KeyboardViewController: KeyboardViewDelegate {
         // Swiped words are separated automatically, like other swipe keyboards.
         // After a word, or punctuation that ends one ("word," or a closing quote), but not
         // after an opening quote or bracket.
-        if PunctuationSpacing.needsSpaceBeforeWord(after: proxy.documentContextBeforeInput ?? "") {
+        // A field that doesn't show its text: going by what the keyboard typed there, so
+        // swiped words don't run together.
+        let spaced = PunctuationSpacing.needsSpaceBeforeWord(after: textBeforeForSpacing)
+        if spaced {
             // "i" then a swiped word: capitalise it as the space does.
             _ = capitalizePronoun(before: " ")
             learnFinishedWord()
             proxy.insertText(" ")
         }
         proxy.insertText(word)
+        checkFieldShows(inserted: (spaced ? " " : "") + word)
         noteSwipedWord(new)
         showSuggestions(new)
         updatePredictions()
@@ -858,6 +875,8 @@ extension KeyboardViewController: KeyboardViewDelegate {
         // the swipe uses them (checked only after decoding, a switch flipped in the app took
         // effect a swipe late, 2026-11-13).
         refreshSettingsIfChanged()
+        // Not from a field whose report isn't what was typed into it.
+        guard !isFieldBlind else { return [] }
         return SwipeContext.words(before: textDocumentProxy.documentContextBeforeInput ?? "")
     }
 
