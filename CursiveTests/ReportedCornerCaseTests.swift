@@ -193,6 +193,25 @@ struct ReportedCornerCaseTests {
         #expect(typed.text == "what’s up ") // smart punctuation curls a typed apostrophe
     }
 
+    /// 2026-11-17, on the phone: still "uo" with "UI" in the personal dictionary.
+    @Test func aPersonalWordNearATypoDoesntBlockItsCorrection() throws {
+        let base = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "CursiveKeyboard/Lexicon")
+        guard let lexicon = Lexicon(contentsOf: base.appending(path: "en-US.lexicon")),
+              let model = NGramModel(contentsOf: base.appending(path: "en-US.ngram"), lexicon: lexicon)
+        else { return }
+        var settings = KeyboardHarness.testSettings
+        settings.autocorrectEnabled = true
+        settings.correctionStrength = .balanced
+        let keyboard = try KeyboardHarness(settings: settings, lexicon: lexicon)
+        let engine = try #require(TestModels.engine(lexicon: lexicon, contextModel: model))
+        engine.setPersonalWords(["UI"])
+        keyboard.controller.decoderEngine = engine
+        keyboard.swipe("what's")
+        keyboard.type("uo ")
+        #expect(keyboard.text == "what's up ")
+    }
+
     /// Hunted down 2026-11-14 (the user remembered issues with corrections, manual fixes and
     /// punctuation but not the details): the last word of a line wasn't corrected, nor "i"
     /// capitalised, before return.
