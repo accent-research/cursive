@@ -30,6 +30,34 @@ extension KeyboardViewController {
         return textDocumentProxy.documentContextBeforeInput == context
     }
 
+    /// A backspace tap right after a double-space period puts the two spaces back, like
+    /// undoing a correction (user, 2026-11-17: two spaces are wanted at times, e.g. to make
+    /// room for a word mid-sentence). Returns true if it did (the tap is used up). Any other
+    /// key, or a moved cursor, ends the chance; shift and layer keys leave it be.
+    func undoDoubleSpacePeriod(for action: KeyAction) -> Bool {
+        switch action {
+        case .shift, .capsLock, .dismissKeyboard, .switchLayer, .nextKeyboard:
+            return false
+        default:
+            break
+        }
+        let context = doubleSpacePeriodContext
+        doubleSpacePeriodContext = nil
+        let proxy = textDocumentProxy
+        guard case .backspace = action, let context, context.hasSuffix(". "),
+              proxy.documentContextBeforeInput == context
+        else { return false }
+        proxy.deleteBackward()
+        proxy.deleteBackward()
+        proxy.insertText("  ")
+        automaticSpaceContext = nil
+        clearSuggestions()
+        updateAutoShift()
+        updatePredictions()
+        noteOwnEdit()
+        return true
+    }
+
     /// The space key.
     func insertSpace() {
         let proxy = textDocumentProxy
@@ -46,6 +74,7 @@ extension KeyboardViewController {
             if previous.isLetter || previous.isNumber || closes {
                 proxy.deleteBackward()
                 proxy.insertText(". ")
+                doubleSpacePeriodContext = proxy.documentContextBeforeInput
                 return
             }
         }

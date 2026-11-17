@@ -25,8 +25,6 @@ extension KeyboardView {
         /// The other fingers' recent samples (the last `takeoverWindow`), to tell a move from
         /// a wobble.
         var otherSamples: [ObjectIdentifier: [(CGPoint, TimeInterval)]] = [:]
-        /// When a thumb last took the lead by moving (a landing is deliberate: no lock-out).
-        var lastSwitch: TimeInterval = -.infinity
         /// Indices in `samples` where a thumb's stretch starts after a jump from the other one.
         var hops: [Int] = []
         /// A second thumb has joined this word.
@@ -133,9 +131,6 @@ extension KeyboardView {
     static let takeoverWindow: TimeInterval = 0.25
     /// Wobble: the path in the window is more than this many times the ground it covered.
     static let takeoverPathRatio: CGFloat = 2.5
-    /// After a thumb takes the lead by moving, how long before the lead can change again by
-    /// moving (flip-flops). A thumb landing on a letter isn't held back.
-    static let handoffLockout: TimeInterval = 0.15
 
     /// Which half of the split keyboard a point is on.
     private func isLeftHalf(_ point: CGPoint) -> Bool {
@@ -197,7 +192,7 @@ extension KeyboardView {
         guard var tracking = swipeTracking, let anchor = tracking.others[id] else { return }
         var recent = (tracking.otherSamples[id] ?? []).filter { time - $0.1 <= Self.takeoverWindow }
         recent.append((point, time))
-        guard Self.takesOver(recent, from: anchor, at: time, lastSwitch: tracking.lastSwitch) else {
+        guard Self.takesOver(recent, from: anchor) else {
             tracking.otherSamples[id] = recent
             swipeTracking = tracking
             return
@@ -208,7 +203,6 @@ extension KeyboardView {
         }
         tracking.others.removeValue(forKey: id)
         tracking.otherSamples[id] = nil
-        tracking.lastSwitch = time
         tracking.touch = id
         tracking.isTouchDown = true
         tracking.leaderStart = point
@@ -225,12 +219,11 @@ extension KeyboardView {
 
     /// Whether a resting thumb takes the lead: it's at least `takeoverDistance` from where it
     /// rested, its recent movement isn't a wobble (path no more than `takeoverPathRatio` times
-    /// the ground covered, or half the distance from rest for a thumb that has arrived), and
-    /// the lead hasn't just changed by moving (`handoffLockout`). `recent` ends with the current point.
-    static func takesOver(
-        _ recent: [(CGPoint, TimeInterval)], from anchor: CGPoint, at time: TimeInterval, lastSwitch: TimeInterval
-    ) -> Bool {
-        guard let point = recent.last?.0, time - lastSwitch >= handoffLockout else { return false }
+    /// the ground covered, or half the distance from rest for a thumb that has arrived).
+    /// `recent` ends with the current point. No lock-out after a switch (2026-11-17: one held
+    /// back fast words like "they" and "pens", and these two checks already stop flip-flops).
+    static func takesOver(_ recent: [(CGPoint, TimeInterval)], from anchor: CGPoint) -> Bool {
+        guard let point = recent.last?.0 else { return false }
         let away = distance(point, anchor)
         guard away >= takeoverDistance else { return false }
         let start = recent.count > 1 ? recent[0].0 : anchor
@@ -269,20 +262,6 @@ extension KeyboardView {
         let isLeader = tracking.touch == id && tracking.isTouchDown
         if isLeader {
             tracking.isTouchDown = false
-        } else if tracking.isSwiping, let anchor = tracking.others[id],
-                  Self.takesOver(
-                      (tracking.otherSamples[id] ?? []) + [(point, time)],
-                      from: anchor, at: time, lastSwitch: -.infinity
-                  )
-        {
-            // A resting thumb that moved to its letter and lifted before the lock-out ended:
-            // its letter still goes in (the lock-out only stops flip-flops).
-            tracking.others.removeValue(forKey: id)
-            tracking.otherSamples[id] = nil
-            tracking.hops.append(tracking.samples.count)
-            let after = max(time, tracking.samples.last?.1 ?? time)
-            tracking.samples.append((point, after))
-            trailView.add([(point, time)], newStroke: true)
         } else {
             tracking.others.removeValue(forKey: id)
             tracking.otherSamples[id] = nil

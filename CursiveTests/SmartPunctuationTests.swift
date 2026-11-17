@@ -60,6 +60,38 @@ extension KeyboardBehaviorTests {
         #expect(keyboard.text == "she said “hi.”  ")
     }
 
+    /// A backspace right after puts the two spaces back, like undoing a correction (user,
+    /// 2026-11-17: two spaces are wanted at times, e.g. to insert a word mid-sentence).
+    @Test func aBackspaceRightAfterADoubleSpacePeriodPutsTheSpacesBack() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.type("the cat  ")
+        #expect(keyboard.text == "the cat. ")
+        keyboard.backspace()
+        #expect(keyboard.text == "the cat  ")
+        // Once: the next backspace deletes as usual.
+        keyboard.backspace()
+        #expect(keyboard.text == "the cat ")
+    }
+
+    @Test func aDoubleSpacePeriodUndoneMidSentence() throws {
+        let keyboard = try KeyboardHarness(text: "the cat sat")
+        try keyboard.moveCursor(after: "cat")
+        keyboard.type("  ")
+        #expect(keyboard.text == "the cat.  sat")
+        keyboard.backspace()
+        #expect(keyboard.text == "the cat   sat")
+        #expect(keyboard.field.cursor == "the cat  ".count)
+    }
+
+    @Test func onlyRightAfterTheDoubleSpacePeriod() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.type("the cat  a")
+        keyboard.backspace()
+        #expect(keyboard.text == "the cat. ")
+        keyboard.backspace()
+        #expect(keyboard.text == "the cat.")
+    }
+
     @Test func aSentenceEndingInAQuoteOrBracketCapitalisesTheNextWord() throws {
         for text in ["she said \"hi.\" ", "(see this.) ", "done. "] {
             let keyboard = try KeyboardHarness()

@@ -81,6 +81,9 @@ final class KeyboardViewController: UIInputViewController {
     /// The text before the cursor right after the keyboard added a trailing space itself
     /// (see `KeyboardViewController+Spacing.swift`).
     var automaticSpaceContext: String?
+    /// The text before the cursor right after a double space put in a period, so a backspace
+    /// tap right after can put the two spaces back (`undoDoubleSpacePeriod`).
+    var doubleSpacePeriodContext: String?
     /// Words (lowercased) whose correction the user undid. Memory only, cleared when the
     /// keyboard closes: they aren't corrected again, and are learned as words, not typos.
     var keptOriginals: Set<String> = []
@@ -671,7 +674,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         // A backspace tap right after a correction undoes it; a space or punctuation may
         // correct the tapped word before it.
         var (undid, newCorrection) = handleCorrection(for: action)
-        guard !undid else { return }
+        guard !undid, !undoDoubleSpacePeriod(for: action) else { return }
         // A backspace tap right after a swipe deletes the whole swiped word (before it's
         // learned, so a wrong swipe isn't learned either); a letter starts a new word.
         let followsSwipe = !isRecalled
