@@ -175,7 +175,7 @@ struct KeysSettingsView: View {
                         + (isWidePhone
                             ? " Wide screen (the iPhone Duo unfolded): Split puts half the keys at each "
                             + "edge for two thumbs; a thumb on the other half carries on the word you're swiping. "
-                            + "Partly folded in landscape, it's always split, like Apple's keyboard."
+                            + "Half open, use the keyboard's split button: keyboards can't tell the iPhone is folded."
                             : "")
                 )
             }
