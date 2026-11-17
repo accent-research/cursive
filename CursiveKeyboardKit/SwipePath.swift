@@ -120,3 +120,74 @@ public nonisolated struct KeySequenceDecoder: SwipeDecoder {
         return dx * dx + dy * dy
     }
 }
+
+/// A thumb hunting for a letter scribbles in place (user report, 2026-11-15, split keyboard),
+/// and the loops read as extra letters. Each hunt becomes a short pause where the finger
+/// leaves it. Works on the screen's path; `KeyboardView.modelSamples` uses it on split
+/// keyboards only.
+enum SwipeHunts {
+    /// Hunt collapse on (tests compare with it off).
+    @MainActor static var isOn = true
+    /// A hunt stays within about one key (a box this size each way)…
+    static let extent: CGFloat = 48
+    /// …for at least this long…
+    static let minDuration: TimeInterval = 0.25
+    /// …and its path is more than this many times the ground covered, and at least `extent`.
+    static let pathRatio: CGFloat = 3
+    /// What's left of a hunt: a pause this long where the finger leaves it.
+    static let dwell: TimeInterval = 0.05
+
+    /// Replaces each hunt (`huntEnd`) with a `dwell` pause at its last point, moving later
+    /// samples earlier by the time saved. Each thumb's stretch (between `hops`) is looked at on
+    /// its own: a hunt never spans a jump between thumbs.
+    static func collapsing(_ samples: [(CGPoint, TimeInterval)], hops: [Int]) -> [(CGPoint, TimeInterval)] {
+        var lengths = [CGFloat](repeating: 0, count: samples.count)
+        for index in samples.indices.dropFirst() {
+            lengths[index] = lengths[index - 1] + distance(samples[index - 1].0, samples[index].0)
+        }
+        let bounds = [0] + hops.filter { $0 > 0 && $0 < samples.count } + [samples.count]
+        var result: [(CGPoint, TimeInterval)] = []
+        result.reserveCapacity(samples.count)
+        var saved: TimeInterval = 0
+        for (start, end) in zip(bounds, bounds.dropFirst()) where start < end {
+            var index = start
+            while index < end {
+                guard let last = huntEnd(samples, lengths, from: index, before: end) else {
+                    result.append((samples[index].0, samples[index].1 - saved))
+                    index += 1
+                    continue
+                }
+                let exit = samples[last].0
+                result.append((exit, samples[index].1 - saved))
+                saved += samples[last].1 - samples[index].1 - dwell
+                result.append((exit, samples[last].1 - saved))
+                index = last + 1
+            }
+        }
+        return result
+    }
+
+    /// The last sample of a hunt starting at `first`: the samples from there that stay within
+    /// an `extent`-sized box, if they last `minDuration` and wander (`pathRatio`).
+    private static func huntEnd(
+        _ samples: [(CGPoint, TimeInterval)], _ lengths: [CGFloat], from first: Int, before end: Int
+    ) -> Int? {
+        var box = CGRect(origin: samples[first].0, size: .zero)
+        var last = first
+        while last + 1 < end {
+            let grown = box.union(CGRect(origin: samples[last + 1].0, size: .zero))
+            guard grown.width <= extent, grown.height <= extent else { break }
+            box = grown
+            last += 1
+        }
+        let path = lengths[last] - lengths[first]
+        guard samples[last].1 - samples[first].1 >= minDuration, path >= extent,
+              path > pathRatio * distance(samples[first].0, samples[last].0)
+        else { return nil }
+        return last
+    }
+
+    private static func distance(_ first: CGPoint, _ second: CGPoint) -> CGFloat {
+        hypot(first.x - second.x, first.y - second.y)
+    }
+}

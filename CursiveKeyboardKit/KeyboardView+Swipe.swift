@@ -20,8 +20,15 @@ extension KeyboardView {
         var isSwiping = false
         /// Split keyboard, two thumbs (user, 2026-11-14): other fingers in the same word, each
         /// with where it was when it landed or last gave up the path. One takes the path over
-        /// once it moves `handoffSlop` from there.
+        /// once it really moves away from there (`takesOver`).
         var others: [ObjectIdentifier: CGPoint] = [:]
+        /// The other fingers' recent samples (the last `takeoverWindow`), to tell a move from
+        /// a wobble.
+        var otherSamples: [ObjectIdentifier: [(CGPoint, TimeInterval)]] = [:]
+        /// When a thumb last took the lead by moving (a landing is deliberate: no lock-out).
+        var lastSwitch: TimeInterval = -.infinity
+        /// Indices in `samples` where a thumb's stretch starts after a jump from the other one.
+        var hops: [Int] = []
         /// A second thumb has joined this word.
         var isTwoThumbs = false
         /// The finger in `touch` is still down.
@@ -81,7 +88,8 @@ extension KeyboardView {
         tracking.context = context
         tracking.previewed = true
         swipeTracking = tracking
-        let path = normalizedPath(tracking.samples, startTime: tracking.startTime)
+        let samples = modelSamples(tracking.samples, hops: tracking.hops)
+        let path = normalizedPath(samples, startTime: tracking.startTime)
         let candidates = swipeDecoder.preview(path, keys: swipeKeys(), context: context)
         delegate?.keyboardView(self, previewSwipe: candidates)
     }
@@ -105,7 +113,7 @@ extension KeyboardView {
                 samples.append((end, lastTouch.timestamp))
             }
         }
-        let path = normalizedPath(samples, startTime: tracking.startTime)
+        let path = normalizedPath(modelSamples(samples, hops: tracking.hops), startTime: tracking.startTime)
         let context = delegate?.keyboardViewSwipeContext(self) ?? []
         let candidates = swipeDecoder.decode(path, keys: swipeKeys(), context: context)
         delegate?.keyboardView(self, didSwipe: path, candidates: candidates)
@@ -113,8 +121,21 @@ extension KeyboardView {
 
     // MARK: - Two thumbs on the split keyboard
 
-    /// How far a resting thumb moves before it takes the path over.
+    /// How far the leading thumb moves before a two-thumb word becomes a swipe.
     static let handoffSlop: CGFloat = 8
+
+    /// How far a resting thumb must be from where it rested before it takes the path over
+    /// (user report, 2026-11-15: wobble past the old 8 pt while hunting for a letter flipped
+    /// the lead back and forth, and each flip added a jump across the middle). About half a
+    /// key: farther than a resting thumb wobbles, nearer than the next key.
+    static let takeoverDistance: CGFloat = 24
+    /// The stretch of a resting thumb's movement checked for wobble.
+    static let takeoverWindow: TimeInterval = 0.25
+    /// Wobble: the path in the window is more than this many times the ground it covered.
+    static let takeoverPathRatio: CGFloat = 2.5
+    /// After a thumb takes the lead by moving, how long before the lead can change again by
+    /// moving (flip-flops). A thumb landing on a letter isn't held back.
+    static let handoffLockout: TimeInterval = 0.15
 
     /// Which half of the split keyboard a point is on.
     private func isLeftHalf(_ point: CGPoint) -> Bool {
@@ -143,11 +164,13 @@ extension KeyboardView {
         cancelHold()
         if tracking.isTouchDown {
             tracking.others[tracking.touch] = last
+            tracking.otherSamples[tracking.touch] = nil
         }
         tracking.touch = id
         tracking.isTouchDown = true
         tracking.isTwoThumbs = true
         tracking.leaderStart = point
+        tracking.hops.append(tracking.samples.count)
         tracking.samples.append((point, time))
         if tracking.isSwiping {
             trailView.add([(point, time)], newStroke: true)
@@ -164,22 +187,32 @@ extension KeyboardView {
         return true
     }
 
-    /// A resting thumb in a two-thumb word moved: once it's gone `handoffSlop`, it leads, and
-    /// the path goes on from where it is (not back through the key it rested on).
+    /// A resting thumb in a two-thumb word moved: once it has really moved away (`takesOver`),
+    /// it leads, and the path goes on from where it is (not back through the key it rested on).
     func trackOtherThumb(_ touch: UITouch, with _: UIEvent?) {
         trackOtherThumb(id: ObjectIdentifier(touch), at: touch.location(in: self), time: touch.timestamp)
     }
 
     func trackOtherThumb(id: ObjectIdentifier, at point: CGPoint, time: TimeInterval) {
         guard var tracking = swipeTracking, let anchor = tracking.others[id] else { return }
-        guard distanceSquared(point, anchor) > Self.handoffSlop * Self.handoffSlop else { return }
+        var recent = (tracking.otherSamples[id] ?? []).filter { time - $0.1 <= Self.takeoverWindow }
+        recent.append((point, time))
+        guard Self.takesOver(recent, from: anchor, at: time, lastSwitch: tracking.lastSwitch) else {
+            tracking.otherSamples[id] = recent
+            swipeTracking = tracking
+            return
+        }
         if tracking.isTouchDown, let last = tracking.samples.last?.0 {
             tracking.others[tracking.touch] = last
+            tracking.otherSamples[tracking.touch] = nil
         }
         tracking.others.removeValue(forKey: id)
+        tracking.otherSamples[id] = nil
+        tracking.lastSwitch = time
         tracking.touch = id
         tracking.isTouchDown = true
         tracking.leaderStart = point
+        tracking.hops.append(tracking.samples.count)
         tracking.samples.append((point, time))
         if !tracking.isSwiping {
             becomeSwipe(&tracking)
@@ -188,6 +221,28 @@ extension KeyboardView {
         }
         swipeTracking = tracking
         previewIfDue(at: time)
+    }
+
+    /// Whether a resting thumb takes the lead: it's at least `takeoverDistance` from where it
+    /// rested, its recent movement isn't a wobble (path no more than `takeoverPathRatio` times
+    /// the ground covered, or half the distance from rest for a thumb that has arrived), and
+    /// the lead hasn't just changed by moving (`handoffLockout`). `recent` ends with the current point.
+    static func takesOver(
+        _ recent: [(CGPoint, TimeInterval)], from anchor: CGPoint, at time: TimeInterval, lastSwitch: TimeInterval
+    ) -> Bool {
+        guard let point = recent.last?.0, time - lastSwitch >= handoffLockout else { return false }
+        let away = distance(point, anchor)
+        guard away >= takeoverDistance else { return false }
+        let start = recent.count > 1 ? recent[0].0 : anchor
+        var path: CGFloat = recent.count > 1 ? 0 : away
+        for (previous, next) in zip(recent, recent.dropFirst()) {
+            path += distance(previous.0, next.0)
+        }
+        return path <= takeoverPathRatio * max(distance(point, start), away / 2)
+    }
+
+    private static func distance(_ first: CGPoint, _ second: CGPoint) -> CGFloat {
+        hypot(first.x - second.x, first.y - second.y)
     }
 
     /// The word turns into a swipe: keys let go, the trail starts.
@@ -214,8 +269,23 @@ extension KeyboardView {
         let isLeader = tracking.touch == id && tracking.isTouchDown
         if isLeader {
             tracking.isTouchDown = false
+        } else if tracking.isSwiping, let anchor = tracking.others[id],
+                  Self.takesOver(
+                      (tracking.otherSamples[id] ?? []) + [(point, time)],
+                      from: anchor, at: time, lastSwitch: -.infinity
+                  )
+        {
+            // A resting thumb that moved to its letter and lifted before the lock-out ended:
+            // its letter still goes in (the lock-out only stops flip-flops).
+            tracking.others.removeValue(forKey: id)
+            tracking.otherSamples[id] = nil
+            tracking.hops.append(tracking.samples.count)
+            let after = max(time, tracking.samples.last?.1 ?? time)
+            tracking.samples.append((point, after))
+            trailView.add([(point, time)], newStroke: true)
         } else {
             tracking.others.removeValue(forKey: id)
+            tracking.otherSamples[id] = nil
         }
         guard tracking.isSwiping else {
             // Rolling taps: this one types; the other thumb goes on as a fresh finger.
@@ -224,6 +294,7 @@ extension KeyboardView {
                 tracking.isTouchDown = true
                 tracking.others.removeValue(forKey: other)
                 tracking.samples = [(anchor, time)]
+                tracking.hops = []
             }
             swipeTracking = tracking.isTouchDown || !tracking.others.isEmpty ? tracking : nil
             return false
@@ -239,6 +310,17 @@ extension KeyboardView {
             finishSwipe(tracking, lastTouch: nil)
         }
         return true
+    }
+
+    // MARK: - Hunting for a letter on the split keyboard
+
+    /// The samples the model reads. On split keyboards (user report, 2026-11-15), a thumb
+    /// hunting for a letter scribbles in place, and the loops read as extra letters: each hunt
+    /// becomes a short pause where the finger leaves it (`SwipeHunts`). On the screen's
+    /// path, before `SplitShift.unsplit`, so a hunt by the gap isn't stretched.
+    func modelSamples(_ samples: [(CGPoint, TimeInterval)], hops: [Int]) -> [(CGPoint, TimeInterval)] {
+        guard SwipeHunts.isOn, splitShift != nil || foldGap != nil else { return samples }
+        return SwipeHunts.collapsing(samples, hops: hops)
     }
 
     func normalizedPath(_ samples: [(CGPoint, TimeInterval)], startTime: TimeInterval) -> SwipePath {
