@@ -38,7 +38,7 @@ Builds expire 90 days after upload.
 - **Name:** Cursive Swipe (the app record, 2026-11-14; "Cursive" was taken). The name under the icon is still "Cursive".
 - **Subtitle (30 characters):** Private swipe keyboard
 - **Category:** Utilities (set in the build as `LSApplicationCategoryType`); secondary: Productivity.
-- **Age rating:** 4+ (no objectionable content; the keyboard types whatever the user writes).
+- **Age rating:** 9+ (profanity "Infrequent/Mild": the dictionary keeps vulgar words at their real frequencies, unfiltered; everything else "None"). `decisions.md`, 2026-11-15.
 - **Keywords (100 characters):** swipe,keyboard,privacy,offline,glide,typing,dvorak,colemak,ipad,split,one-handed
 - **Description** (set 2026-11-15, the user's edits; App Store Connect holds the live copy):
   > Cursive is a swipe keyboard that never sends telemetry.
