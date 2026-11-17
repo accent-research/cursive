@@ -144,6 +144,32 @@ struct ReportedCornerCaseTests {
         }
     }
 
+    /// 2026-11-17: "inly" (a rare real word) wasn't corrected to "only". A rare word with a
+    /// far likelier word one slip away is corrected when the sentence model agrees, from
+    /// Balanced; rare words that fit stay.
+    @Test func aRareWordOneSlipFromACommonOneIsCorrected() throws {
+        let base = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "CursiveKeyboard/Lexicon")
+        guard let lexicon = Lexicon(contentsOf: base.appending(path: "en-US.lexicon")),
+              let model = NGramModel(contentsOf: base.appending(path: "en-US.ngram"), lexicon: lexicon)
+        else { return }
+        func correct(_ typed: String, after context: [String], _ strength: CorrectionStrength = .balanced) -> String? {
+            Autocorrection.correction(
+                for: context.isEmpty ? typed.capitalized : typed, lexicons: [lexicon], strength: strength,
+                atSentenceStart: context.isEmpty,
+                contextLogProbabilities: { model.contextualLogProbabilities(of: $0, after: context) },
+                pairLogProbability: { model.contextualLogProbabilities(of: [$1], after: context + [$0])?.first }
+            )
+        }
+        #expect(correct("inly", after: ["the"]) == "only")
+        #expect(correct("inly", after: ["not"]) == "only")
+        #expect(correct("inly", after: ["is", "the"]) == "only")
+        #expect(correct("inly", after: ["the"], .cautious) == nil, "Cautious keeps real words")
+        #expect(correct("inky", after: ["the"]) == nil, "nothing far likelier one slip away")
+        #expect(correct("quokka", after: ["a"]) == nil)
+        #expect(correct("inly", after: ["the"]) == "only")
+    }
+
     /// 2026-11-17 (Claude app, Balanced): "uo", "mispellings", "mispellibgs" and
     /// "autocorrectjbg" weren't corrected, though nothing else comes near them. The best
     /// correction was found but rejected for being rare ("misspellings", "autocorrecting") or

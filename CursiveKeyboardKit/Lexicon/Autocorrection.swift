@@ -130,6 +130,13 @@ public nonisolated enum Autocorrection {
         ) {
             return contraction
         }
+        if isKnown(lower, in: lexicons) {
+            guard strength.givesCredit else { return nil }
+            return realWordCorrection(
+                typed, lexicons: lexicons, strength: strength, isUserWord: isUserWord, isDemoted: isDemoted,
+                atSentenceStart: atSentenceStart, contextLogProbabilities: contextLogProbabilities
+            )
+        }
         let raw = assess(
             typed, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
             atSentenceStart: atSentenceStart, contextLogProbabilities: contextLogProbabilities
@@ -170,6 +177,59 @@ public nonisolated enum Autocorrection {
         // No model to weigh the two words against the one: the one only if sure enough on the
         // plain thresholds ("seemless" is left as typed).
         return strength.accepts(near, allowingCredit: false) ? TypingSuggestions.cased(near.spelling, like: typed) : nil
+    }
+
+    /// Dictionary words rarer than this may be corrected as typos (`realWordCorrection`).
+    static let realWordMaximumFrequency = 120
+    /// How far a correction of a real word must lead it (frequency less the slip, plus
+    /// `contextWeight` per nat of context).
+    static let realWordLead: Float = 60
+
+    /// A rare dictionary word typed where a far likelier word is one slip away (user,
+    /// 2026-11-17: "inly" for "only"). Only lowercase (or a sentence-start capital) words of
+    /// 3+ letters in the main dictionary, not the user's own; the correction must be one
+    /// neighbouring-key slip or a swap, lead the typed word by `realWordLead` with the
+    /// sentence model's say, and lead the other such corrections by the step's margin.
+    /// Needs the context model: without the sentence, a real word is left alone.
+    static func realWordCorrection(
+        _ typed: String,
+        lexicons: [Lexicon],
+        strength: CorrectionStrength,
+        isUserWord: (String) -> Bool,
+        isDemoted: (String) -> Bool,
+        atSentenceStart: Bool,
+        contextLogProbabilities: (([String]) -> [Float]?)?
+    ) -> String? {
+        let lower = typed.lowercased()
+        guard typed.count >= 3, typed.allSatisfy(\.isLetter),
+              isCorrectableCasing(typed, atSentenceStart: atSentenceStart),
+              !isUserWord(typed), !isUserWord(lower), let main = lexicons.first,
+              !lexicons.dropFirst().contains(where: { isKnown(lower, in: [$0]) }),
+              let typedFrequency = main.lookup(lower).filter({ $0.spelling == lower }).map({ Int($0.frequency) }).max(),
+              typedFrequency < realWordMaximumFrequency,
+              let key = LexiconFormat.key(for: lower), let contextLogProbabilities
+        else { return nil }
+        let candidates = TypingSuggestions.correctionScores(for: key, lexicons: [main], slipsOnly: true)
+            .filter { spelling, score in
+                spelling != lower && spelling == spelling.lowercased() && !isDemoted(spelling)
+                    && score > typedFrequency
+            }
+            .sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
+            .prefix(rerankCount)
+        guard !candidates.isEmpty,
+              let logProbs = contextLogProbabilities([lower] + candidates.map(\.key)),
+              logProbs.count == candidates.count + 1
+        else { return nil }
+        let typedScore = Float(typedFrequency) + contextWeight * logProbs[0]
+        let scored = zip(candidates, logProbs.dropFirst())
+            .map { (spelling: $0.key, score: Float($0.value) + contextWeight * $1) }
+            .sorted { $0.score > $1.score }
+        let best = scored[0]
+        let runnerUp = scored.count > 1 ? scored[1].score : -.infinity
+        guard best.score - typedScore >= realWordLead, best.score - runnerUp >= strength.minimumMargin else {
+            return nil
+        }
+        return TypingSuggestions.cased(best.spelling, like: typed)
     }
 
     /// How far (frequency points, plus `contextWeight` per nat of context) a contraction must
