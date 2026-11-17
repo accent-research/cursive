@@ -57,6 +57,10 @@ extension KeyboardViewController {
         personalDictionaryStamp = .some(stamp)
         let words = PersonalDictionary.load().words
         learnedWords.personalWords = Set(words)
+        // Words deleted in the app are forgotten here too, with their pairs.
+        for word in learnedWords.notePersonalWords(words) {
+            learnedPhrases.forget(word)
+        }
         decoderEngine?.setPersonalWords(words)
         decoderEngine?.refreshLearnedWords()
     }

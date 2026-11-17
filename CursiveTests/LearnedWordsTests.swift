@@ -34,6 +34,28 @@ struct LearnedWordsTests {
         #expect(store.wordsByUse.map(\.word) == ["hello", "world"])
     }
 
+    /// User, 2026-11-17: "uo" stayed under "Not swipeable yet" after adding it to the personal
+    /// dictionary in the app and deleting it there. Deleting a word in the app now forgets it
+    /// in the keyboard too (the keyboard notices on its next read of the list).
+    @Test func aWordDeletedFromThePersonalDictionaryIsForgotten() throws {
+        let (store, directory) = makeStore()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let lexicon = try lexicon(["up", "the", "hello"])
+        store.record("uo", lexicon: lexicon) // a typo-like word: on trial
+        store.record("zqxw")
+        store.addDeliberately("blorp")
+        #expect(store.notePersonalWords(["uo", "blorp", "quokka"]).isEmpty, "the first read only notes the list")
+        // Reopened (a new keyboard process): the list it saw is kept.
+        let reopened = LearnedWords(directory: directory)
+        #expect(reopened.notePersonalWords(["quokka"]) == ["blorp", "uo"])
+        #expect(!reopened.knows("uo"))
+        #expect(!reopened.knows("blorp"))
+        #expect(!reopened.added.contains("blorp"))
+        #expect(reopened.knows("zqxw"), "words never in the list stay")
+        #expect(reopened.wordsByStatus(lexicon: lexicon).notYetSwipeable.allSatisfy { $0.word != "uo" })
+        #expect(reopened.notePersonalWords(["quokka"]).isEmpty, "nothing more removed")
+    }
+
     @Test func ignoresWhatCantBeSwiped() {
         let (store, directory) = makeStore()
         defer { try? FileManager.default.removeItem(at: directory) }

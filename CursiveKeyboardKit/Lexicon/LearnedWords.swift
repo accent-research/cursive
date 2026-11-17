@@ -41,6 +41,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         var demoted: [String]?
         var rejections: [String: Rejection]?
         var keptCasings: [String: Int]?
+        var personalWordsSeen: [String]?
     }
 
     public let fileURL: URL
@@ -65,6 +66,9 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     /// main lexicon's, so they're never on trial or offered for adding, and the learned
     /// lexicon doesn't repeat them.
     public var personalWords: Set<String> = []
+    /// The personal dictionary as the keyboard last read it, to notice words the user
+    /// deleted in the app (`notePersonalWords`); nil until the first read.
+    public private(set) var personalWordsSeen: Set<String>?
     private var isDirty = false
 
     /// For changes made in extensions (`LearnedWords+Preferences.swift`).
@@ -98,6 +102,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
             demoted = Set((snapshot.demoted ?? []).filter(Self.isLearnable))
             rejections = (snapshot.rejections ?? [:]).filter { Self.isLearnable($0.key) && $0.value.score > 0 }
             keptCasings = (snapshot.keptCasings ?? [:]).filter { Self.isLearnable($0.key) && $0.value > 0 }
+            personalWordsSeen = snapshot.personalWordsSeen.map(Set.init)
             expireTrials(now: now)
             expireRejections(now: now)
         }
@@ -331,6 +336,24 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         save()
     }
 
+    /// The app's personal dictionary was read: words that were in it last time and aren't now
+    /// were deleted by the user, and are forgotten here too, from every list (user,
+    /// 2026-11-17: "uo" stayed under "Not swipeable yet" after deleting it in the app).
+    /// Returns them (the caller forgets their pairs). The first read only notes the list.
+    @discardableResult
+    public func notePersonalWords(_ words: [String]) -> [String] {
+        let now = Set(words)
+        guard now != personalWordsSeen else { return [] }
+        let removed = personalWordsSeen.map { $0.subtracting(now).sorted() } ?? []
+        personalWordsSeen = now
+        for word in removed {
+            forget(word)
+        }
+        isDirty = true
+        save()
+        return removed
+    }
+
     /// Deletes everything learned, in memory and on disk.
     public func wipe() {
         counts = [:]
@@ -339,6 +362,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         demoted = []
         rejections = [:]
         keptCasings = [:]
+        personalWordsSeen = nil
         isDirty = false
         try? FileManager.default.removeItem(at: fileURL.deletingLastPathComponent())
     }
@@ -355,7 +379,8 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
             applyBackupSetting()
             let data = try JSONEncoder().encode(Snapshot(
                 counts: counts, trials: trials, added: added.sorted(), demoted: demoted.sorted(),
-                rejections: rejections, keptCasings: keptCasings.isEmpty ? nil : keptCasings
+                rejections: rejections, keptCasings: keptCasings.isEmpty ? nil : keptCasings,
+                personalWordsSeen: personalWordsSeen?.sorted()
             ))
             try data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
             isDirty = false
