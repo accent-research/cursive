@@ -96,13 +96,14 @@ final class KeyboardHarness {
     private let directory: URL
     private let defaultsName: String
 
-    init(text: String = "", settings: KeyboardSettings = KeyboardHarness.testSettings) throws {
+    /// `lexicon`: the dictionary to use instead of `dictionary` (the real one, for reports).
+    init(text: String = "", settings: KeyboardSettings = KeyboardHarness.testSettings, lexicon real: Lexicon? = nil) throws {
         directory = FileManager.default.temporaryDirectory.appending(path: "harness-\(UUID().uuidString)")
         defaultsName = "CursiveTests.harness.\(UUID().uuidString)"
         learned = LearnedWords(directory: directory.appending(path: "learned"))
         KeyboardViewController.resetSharedState(learnedWords: learned)
         let data = try LexiconBuilder.build(Self.dictionary.map { .init(spelling: $0, count: 1000) })
-        let lexicon = try #require(Lexicon(data: data))
+        let lexicon = try real ?? #require(Lexicon(data: data))
         field = FakeTextField(text: text)
         environment = KeyboardTestEnvironment(field: field, settings: settings, lexicon: lexicon)
         controller = KeyboardViewController()
