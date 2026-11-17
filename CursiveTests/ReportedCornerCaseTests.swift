@@ -238,6 +238,29 @@ struct ReportedCornerCaseTests {
         #expect(keyboard.text == "what's up ")
     }
 
+    /// 2026-11-17, on the phone: "what's uo" stayed, with "ui" learned (6 uses) one slip
+    /// away, against "up" with 66. The user's own word counted as common as "up" and left
+    /// "uo" looking ambiguous; how often each is used settles it.
+    @Test func aRarelyUsedOwnWordNearATypoDoesntBlockAMuchUsedOne() throws {
+        let base = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "CursiveKeyboard/Lexicon")
+        guard let lexicon = Lexicon(contentsOf: base.appending(path: "en-US.lexicon")),
+              let model = NGramModel(contentsOf: base.appending(path: "en-US.ngram"), lexicon: lexicon)
+        else { return }
+        var settings = KeyboardHarness.testSettings
+        settings.autocorrectEnabled = true
+        settings.correctionStrength = .balanced
+        let keyboard = try KeyboardHarness(settings: settings, lexicon: lexicon)
+        keyboard.controller.decoderEngine = TestModels.engine(lexicon: lexicon, contextModel: model)
+        keyboard.learned.record("ui", weight: 6, lexicon: lexicon)
+        keyboard.learned.record("up", weight: 66, lexicon: lexicon)
+        keyboard.controller.updatePersonalization()
+        keyboard.controller.decoderEngine?.refreshLearnedWords()
+        keyboard.swipe("what's")
+        keyboard.type("uo ")
+        #expect(keyboard.text == "what's up ")
+    }
+
     /// Hunted down 2026-11-14 (the user remembered issues with corrections, manual fixes and
     /// punctuation but not the details): the last word of a line wasn't corrected, nor "i"
     /// capitalised, before return.

@@ -82,6 +82,7 @@ extension KeyboardViewController {
         let typed = finished.word
         let context = SwipeContext.words(before: String(before.dropLast(typed.count)))
         let learned = learnedWords
+        let isLearningActive = isLearningActive
         let suggestedLess = suggestedLessWords
         let phrases = decoder.phraseTable
         let scores: (([String]) -> [Float]?)? = decoder.contextModel.map { model in
@@ -95,6 +96,7 @@ extension KeyboardViewController {
             // its word was added used to be protected for good (user report 2026-11-14).
             isUserWord: { learned.count(of: $0) >= LearnedWords.newWordThreshold },
             isDemoted: { suggestedLess.contains($0) },
+            learnedUses: { isLearningActive ? learned.count(of: $0) : 0 },
             atSentenceStart: finished.atSentenceStart,
             contextLogProbabilities: scores,
             pairLogProbability: decoder.contextModel.map { model in

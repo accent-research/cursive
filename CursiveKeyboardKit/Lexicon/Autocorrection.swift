@@ -21,6 +21,16 @@ public nonisolated enum Autocorrection {
     /// 2026-11-13: "lkngpeess" wasn't corrected to the added word "longpress").
     static let userWordFrequency = 200
 
+    /// Score points per nat of a candidate's learned uses, ln(1 + uses), up to `maximumUseBonus`:
+    /// how often the user writes a word is the best evidence of what they meant (user report
+    /// 2026-11-17: "uo" stayed, "ui" with 6 uses counting the same as "up" with 66).
+    static let useWeight: Float = 10
+    static let maximumUseBonus: Float = 50
+
+    static func useBonus(_ uses: Int) -> Float {
+        uses > 0 ? min(useWeight * log(1 + Float(uses)), maximumUseBonus) : 0
+    }
+
     /// Score points per nat of the context model's log-probability, when it has context.
     static let contextWeight: Float = 4
     /// How many of the best corrections the context model reranks.
@@ -107,6 +117,7 @@ public nonisolated enum Autocorrection {
     ///   - strength: how sure a correction must be (`CorrectionStrength`).
     ///   - isUserWord: words the user has typed and kept, or added (never corrected).
     ///   - isDemoted: words the user asked to see less of (never a correction).
+    ///   - learnedUses: how often the user has used a word (`useBonus`).
     ///   - atSentenceStart: a leading capital came from the sentence start, not a name.
     ///   - contextLogProbabilities: log P(word | sentence so far) for candidate words, or nil
     ///     without usable context.
@@ -116,6 +127,7 @@ public nonisolated enum Autocorrection {
         strength: CorrectionStrength = .defaultValue,
         isUserWord: (String) -> Bool = { _ in false },
         isDemoted: (String) -> Bool = { _ in false },
+        learnedUses: (String) -> Int = { _ in 0 },
         atSentenceStart: Bool,
         contextLogProbabilities: (([String]) -> [Float]?)? = nil,
         pairLogProbability: ((String, String) -> Float?)? = nil
@@ -138,7 +150,7 @@ public nonisolated enum Autocorrection {
             )
         }
         let raw = assess(
-            typed, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
+            typed, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted, learnedUses: learnedUses,
             atSentenceStart: atSentenceStart, contextLogProbabilities: contextLogProbabilities
         )
         let accepted = raw.flatMap { strength.accepts($0) ? $0 : nil }
@@ -359,6 +371,7 @@ public nonisolated enum Autocorrection {
         lexicons: [Lexicon],
         isUserWord: (String) -> Bool = { _ in false },
         isDemoted: (String) -> Bool = { _ in false },
+        learnedUses: (String) -> Int = { _ in 0 },
         atSentenceStart: Bool,
         contextLogProbabilities: (([String]) -> [Float]?)? = nil
     ) -> Assessment? {
@@ -388,7 +401,7 @@ public nonisolated enum Autocorrection {
             .filter { spelling, _ in
                 spelling != normalised && !isDemoted(spelling)
                     && (spelling == spelling.lowercased() || LexiconFormat.key(for: spelling) == key)
-            }.map { (spelling: $0.key, score: Float($0.value)) }
+            }.map { (spelling: $0.key, score: Float($0.value) + useBonus(learnedUses($0.key))) }
         scored.sort { $0.score != $1.score ? $0.score > $1.score : $0.spelling < $1.spelling }
         guard !scored.isEmpty else { return nil }
 
@@ -406,7 +419,8 @@ public nonisolated enum Autocorrection {
         guard let bestRaw = raw[best.spelling] else { return nil }
         let margin = scored.count > 1 ? best.score - scored[1].score : .infinity
         let slips = TypingSuggestions.slipScores(for: key, lexicons: lexicons)
-        let isSlip = slips[best.spelling].map { Float($0 + (userBoost[best.spelling] ?? 0)) >= bestRaw } ?? false
+        let bonus = useBonus(learnedUses(best.spelling))
+        let isSlip = slips[best.spelling].map { Float($0 + (userBoost[best.spelling] ?? 0)) + bonus >= bestRaw } ?? false
         return Assessment(
             spelling: best.spelling, score: bestRaw, margin: margin, isShort: isShort, isSlip: isSlip,
             length: typed.count
