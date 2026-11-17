@@ -144,6 +144,32 @@ struct ReportedCornerCaseTests {
         }
     }
 
+    /// 2026-11-17 (Claude app, Balanced): "uo", "mispellings", "mispellibgs" and
+    /// "autocorrectjbg" weren't corrected, though nothing else comes near them. The best
+    /// correction was found but rejected for being rare ("misspellings", "autocorrecting") or
+    /// just under the two-letter bar ("up"), or not found at all (a missing letter plus a slip).
+    @Test func typosWithNothingElseNearAreCorrected() throws {
+        let base = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "CursiveKeyboard/Lexicon")
+        guard let lexicon = Lexicon(contentsOf: base.appending(path: "en-US.lexicon")),
+              let model = NGramModel(contentsOf: base.appending(path: "en-US.ngram"), lexicon: lexicon)
+        else { return }
+        for (typed, context, expected) in [
+            ("uo", ["pick"], "up"), ("uo", ["it"], "up"),
+            ("mispellings", ["the"], "misspellings"), ("mispellings", ["no"], "misspellings"),
+            ("mispellibgs", ["the"], "misspellings"), ("mispellibgs", [], "Misspellings"),
+            ("autocorrectjbg", ["is"], "autocorrecting"), ("autocorrectjbg", [], "Autocorrecting"),
+        ] as [(String, [String], String)] {
+            let out = Autocorrection.correction(
+                for: context.isEmpty ? typed.capitalized : typed, lexicons: [lexicon], strength: .balanced,
+                atSentenceStart: context.isEmpty,
+                contextLogProbabilities: { model.contextualLogProbabilities(of: $0, after: context) },
+                pairLogProbability: { model.contextualLogProbabilities(of: [$1], after: context + [$0])?.first }
+            )
+            #expect(out == expected, "\(typed) after \(context): \(out ?? "nil")")
+        }
+    }
+
     /// Hunted down 2026-11-14 (the user remembered issues with corrections, manual fixes and
     /// punctuation but not the details): the last word of a line wasn't corrected, nor "i"
     /// capitalised, before return.

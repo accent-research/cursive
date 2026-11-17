@@ -219,11 +219,24 @@ struct KeyboardBehaviorTests {
         keyboard.pick("about")
         keyboard.type(" zqxw ")
         #expect(!keyboard.offersAdd)
-        keyboard.type("wo")
-        #expect(keyboard.typedWord == "wo", "typing suggestions still work")
         keyboard.close()
         #expect(keyboard.learned.counts.isEmpty)
         #expect(!keyboard.isTurnedDown("abbott"))
+    }
+
+    /// User, 2026-11-17: in Termius, Ctrl then "w" showed "w" in the bar. Like the system
+    /// keyboard, the bar shows nothing from the text where autocorrection is off: no echo of
+    /// the word being typed, no completions, no predictions. A swipe's alternatives stay.
+    @Test func theBarShowsNothingTypedWhereAutocorrectionIsOff() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.field.autocorrectionType = .no
+        keyboard.type("w")
+        #expect(keyboard.typedWord == nil)
+        #expect(keyboard.controller.typingSuggestions.isEmpty)
+        keyboard.type("orld ")
+        #expect(keyboard.controller.predictions.isEmpty)
+        keyboard.swipe("abbott", "about")
+        #expect(keyboard.bar == ["abbott", "about"], "a swipe's alternatives stay")
     }
 
     // MARK: - Swiped words

@@ -77,6 +77,28 @@ public nonisolated enum Autocorrection {
         /// Reached only by slips onto neighbouring keys or swapped letters (no added or
         /// dropped letters), which is how thumbs mistype.
         var isSlip = false
+        /// Letters typed, for `lengthCredit`.
+        var length = 0
+    }
+
+    /// How much a correction's lead over the runner-up beyond the step's minimum lowers the
+    /// score it needs, point for point, up to this (user, 2026-11-17: "uo" wasn't "up", and
+    /// rare words with nothing else near weren't corrected). A correction nothing else comes
+    /// near (margin infinite) gets all of it.
+    static let maximumLeadCredit: Float = 40
+    /// Score points per letter typed beyond `lengthCreditFrom`: a longer word has more letters
+    /// to slip on, and fewer words lie near it, so a match is likelier the word meant.
+    static let lengthCreditPerLetter: Float = 10
+    static let lengthCreditFrom = 6
+
+    /// The score a correction can lack for its lead (see `maximumLeadCredit`).
+    static func leadCredit(margin: Float, minimumMargin: Float) -> Float {
+        min(max(margin - minimumMargin, 0), maximumLeadCredit)
+    }
+
+    /// The score a correction can lack for the length of the typed word.
+    static func lengthCredit(_ length: Int) -> Float {
+        Float(max(length - lengthCreditFrom, 0)) * lengthCreditPerLetter
     }
 
     /// The replacement for `typed`, cased like it, or nil to leave it.
@@ -145,7 +167,9 @@ public nonisolated enum Autocorrection {
             }
             return nil
         }
-        return accepted.map { TypingSuggestions.cased($0.spelling, like: typed) }
+        // No model to weigh the two words against the one: the one only if sure enough on the
+        // plain thresholds ("seemless" is left as typed).
+        return strength.accepts(near, allowingCredit: false) ? TypingSuggestions.cased(near.spelling, like: typed) : nil
     }
 
     /// How far (frequency points, plus `contextWeight` per nat of context) a contraction must
@@ -291,7 +315,13 @@ public nonisolated enum Autocorrection {
         // was left as typed since 2026-11-11, then split into "built in").
         let isShort = typed.count <= shortLength
         let userBoost = userWordBoosts(lexicons)
-        var scored = TypingSuggestions.correctionScores(for: key, lexicons: lexicons, slipsOnly: isShort)
+        // A letter added or dropped plus a slip only when nothing is one edit away: it's
+        // thousands more lookups (about 10 ms for a long word).
+        var near = TypingSuggestions.correctionScores(for: key, lexicons: lexicons, slipsOnly: isShort)
+        if near.isEmpty, !isShort {
+            near = TypingSuggestions.correctionScores(for: key, lexicons: lexicons, addsSlipToEdit: true)
+        }
+        var scored = near
             .reduce(into: [String: Int]()) { result, item in
                 result[item.key] = item.value + (userBoost[item.key] ?? 0)
             }
@@ -317,7 +347,10 @@ public nonisolated enum Autocorrection {
         let margin = scored.count > 1 ? best.score - scored[1].score : .infinity
         let slips = TypingSuggestions.slipScores(for: key, lexicons: lexicons)
         let isSlip = slips[best.spelling].map { Float($0 + (userBoost[best.spelling] ?? 0)) >= bestRaw } ?? false
-        return Assessment(spelling: best.spelling, score: bestRaw, margin: margin, isShort: isShort, isSlip: isSlip)
+        return Assessment(
+            spelling: best.spelling, score: bestRaw, margin: margin, isShort: isShort, isSlip: isSlip,
+            length: typed.count
+        )
     }
 
     /// For words only in the user's lexicons (every lexicon after the first), how much to add
@@ -405,14 +438,37 @@ public extension CorrectionStrength {
         }
     }
 
-    internal func accepts(_ assessment: Autocorrection.Assessment) -> Bool {
+    /// Whether a lead and a long word lower the score needed (`accepts`): from Balanced up;
+    /// Cautious keeps the calibration of 2026-11-12.
+    var givesCredit: Bool {
+        self != .cautious
+    }
+
+    /// A correction must lead the runner-up by the step's margin and reach its score. From
+    /// Balanced (`givesCredit`), a lead beyond that margin and a long typed word lower the
+    /// score needed (`leadCredit`, `lengthCredit`; user, 2026-11-17: rare words with nothing
+    /// else near weren't corrected), but it must stay above zero (likelier than its edits
+    /// cost). For two-letter words only a slip's lead counts ("uo" → "up", but "tv" stays).
+    /// `allowingCredit: false` asks for the plain thresholds.
+    internal func accepts(_ assessment: Autocorrection.Assessment, allowingCredit: Bool = true) -> Bool {
+        let score = assessment.score
+        let margin = assessment.margin
+        let credits = allowingCredit && givesCredit
+        guard score > 0 else { return false }
         if assessment.isShort {
-            return assessment.score >= Autocorrection.shortMinimumScore
-                && assessment.margin >= Autocorrection.shortMinimumMargin
+            let minimumMargin = Autocorrection.shortMinimumMargin
+            let lead = credits && assessment.isSlip
+                ? Autocorrection.leadCredit(margin: margin, minimumMargin: minimumMargin) : 0
+            return margin >= minimumMargin && score + lead >= Autocorrection.shortMinimumScore
         }
-        if assessment.score >= minimumScore, assessment.margin >= minimumMargin {
+        let credit = credits
+            ? Autocorrection.leadCredit(margin: margin, minimumMargin: minimumMargin)
+            + Autocorrection.lengthCredit(assessment.length)
+            : 0
+        if margin >= minimumMargin, score + credit >= minimumScore {
             return true
         }
-        return assessment.isSlip && assessment.score >= slipMinimumScore && assessment.margin >= slipMinimumMargin
+        // Thumb slips already need less: no credit on top.
+        return assessment.isSlip && score >= slipMinimumScore && margin >= slipMinimumMargin
     }
 }

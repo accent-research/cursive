@@ -52,11 +52,16 @@ public nonisolated enum TypingSuggestions {
     /// by its frequency less the correction's penalty (best score per spelling, over all
     /// `lexicons`). Includes spellings with `key`'s own letters, e.g. "don't" for "dont".
     /// With `slipsOnly`, just same-length corrections: one neighbouring-key slip or a swap.
-    static func correctionScores(for key: [UInt8], lexicons: [Lexicon], slipsOnly: Bool = false) -> [String: Int] {
+    /// With `addsSlipToEdit`, also a letter added or dropped plus a slip (`slipAfterEdit`).
+    static func correctionScores(
+        for key: [UInt8], lexicons: [Lexicon], slipsOnly: Bool = false, addsSlipToEdit: Bool = false
+    ) -> [String: Int] {
         guard key.count <= maxCorrectedLength else { return [:] }
         var candidates = corrections(of: key)
         if slipsOnly {
             candidates = candidates.filter { $0.0.count == key.count && $0.1 <= neighbourSlipPenalty }
+        } else if addsSlipToEdit, key.count >= slipAfterEditMinimumLength {
+            candidates += slipAfterEdit(of: key)
         }
         var scores: [String: Int] = [:]
         for lexicon in lexicons {
@@ -118,6 +123,41 @@ public nonisolated enum TypingSuggestions {
         }
         visit(start, depth: 0)
         return best
+    }
+
+    /// Words this long get `slipAfterEdit` corrections when finished.
+    static let slipAfterEditMinimumLength = 6
+
+    /// Keys a letter added or dropped from `key` and then one neighbouring-key slip away
+    /// ("mispellibgs" for "misspellings"; user, 2026-11-17), at the cost of both. Only for a
+    /// finished word (there are thousands), never while typing.
+    static func slipAfterEdit(of key: [UInt8]) -> [([UInt8], Int)] {
+        let neighbours = LearnedWords.neighbours
+        var edited: Set<[UInt8]> = []
+        for index in 0 ... key.count {
+            if index < key.count {
+                var deleted = key
+                deleted.remove(at: index)
+                edited.insert(deleted)
+            }
+            for letter in UInt8(0) ..< 26 {
+                var inserted = key
+                inserted.insert(letter, at: index)
+                edited.insert(inserted)
+            }
+        }
+        var result: [[UInt8]: Int] = [:]
+        let penalty = editPenalty + neighbourSlipPenalty
+        for base in edited {
+            for index in base.indices {
+                for letter in neighbours[Int(base[index])] {
+                    var slipped = base
+                    slipped[index] = letter
+                    result[slipped] = penalty
+                }
+            }
+        }
+        return result.map { ($0.key, $0.value) }
     }
 
     /// Keys one edit from `key`, and two neighbouring-key substitutions from it, each with

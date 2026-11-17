@@ -606,9 +606,11 @@ final class KeyboardViewController: UIInputViewController {
     /// completions, no next-word predictions, no recalled swipes. In sensitive fields and in
     /// private mode switched on in the panel (user, 2026-11-12: words typed in manual private
     /// mode, e.g. a password in a remote-desktop app, were echoed in the bar).
-    /// Also while the field doesn't show its text (what it reports isn't what was typed).
+    /// Also while the field doesn't show its text (what it reports isn't what was typed), and
+    /// where the field turns autocorrection off, as the system keyboard does (user,
+    /// 2026-11-17: in Termius, Ctrl then "w" showed "w" in the bar). A swipe's alternatives stay.
     var hidesTypedText: Bool {
-        isPrivateModeOn || isFieldBlind
+        isPrivateModeOn || isFieldBlind || textDocumentProxy.autocorrectionType == .no
     }
 
     /// Fields where nothing may be learned or logged (private mode in `docs/requirements.md`).
