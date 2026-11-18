@@ -5,7 +5,20 @@ import UIKit
 /// Points older than the fade time drop off; after the finger lifts the rest fades out.
 /// Fade time, width and opacity are settings in the app (`KeyboardSettings.trail*`), and the
 /// touch samples themselves can be shown as dots.
+///
+/// Drawn as one filled `CAShapeLayer` path (item 19, 2026-11-18): each frame builds the outline
+/// (`outline`) and Core Animation fills it outside the keyboard's process. Before, `draw(_:)`
+/// repainted a keyboard-sized bitmap on the main thread every frame, with a transparency layer.
 final class SwipeTrailView: UIView {
+    override static var layerClass: AnyClass {
+        CAShapeLayer.self
+    }
+
+    private var shapeLayer: CAShapeLayer {
+        // swiftlint:disable:next force_cast
+        layer as! CAShapeLayer
+    }
+
     private struct Sample {
         let point: CGPoint
         let time: TimeInterval
@@ -19,8 +32,13 @@ final class SwipeTrailView: UIView {
     /// Width at the finger, in points; it tapers to nothing.
     var maxWidth: CGFloat = KeyboardSettings.trailWidthSpec.defaultValue
     /// The trail's opacity (it narrows to nothing as it fades).
-    var opacity: CGFloat = KeyboardSettings.trailOpacitySpec.defaultValue
-    var color: UIColor
+    var opacity: CGFloat = KeyboardSettings.trailOpacitySpec.defaultValue {
+        didSet { shapeLayer.opacity = Float(opacity) }
+    }
+
+    var color: UIColor {
+        didSet { updateColor() }
+    }
 
     func apply(_ settings: KeyboardSettings) {
         fadeDuration = settings.trailFadeDuration
@@ -37,7 +55,19 @@ final class SwipeTrailView: UIView {
         isUserInteractionEnabled = false
         isOpaque = false
         backgroundColor = .clear
-        contentMode = .redraw
+        // One solid shape made translucent as a whole: overlapping pieces don't add up into
+        // darker beads (nonzero winding; `outline` keeps every piece wound the same way).
+        shapeLayer.fillRule = .nonZero
+        shapeLayer.lineWidth = 0
+        shapeLayer.opacity = Float(opacity)
+        updateColor()
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (view: Self, _) in
+            view.updateColor()
+        }
+    }
+
+    private func updateColor() {
+        shapeLayer.fillColor = color.resolvedColor(with: traitCollection).cgColor
     }
 
     @available(*, unavailable)
@@ -57,7 +87,7 @@ final class SwipeTrailView: UIView {
     func clear() {
         samples.removeAll()
         stopAnimating()
-        setNeedsDisplay()
+        redraw()
     }
 
     private func startAnimating() {
@@ -81,7 +111,66 @@ final class SwipeTrailView: UIView {
             samples.removeAll()
             stopAnimating()
         }
-        setNeedsDisplay()
+        redraw()
+    }
+
+    private func redraw() {
+        let path = samples.count > 1
+            ? Self.outline(segments(at: ProcessInfo.processInfo.systemUptime), maxWidth: maxWidth) : nil
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        shapeLayer.path = path
+        CATransaction.commit()
+    }
+
+    /// The trail's outline: each segment as a round-capped piece `maxWidth · life` wide (a
+    /// rectangle and a disc at its newer end, plus one at each stroke's start), all wound the
+    /// same way so a nonzero fill covers overlaps once.
+    static func outline(_ segments: [Segment], maxWidth: CGFloat) -> CGPath {
+        let path = CGMutablePath()
+        var previousEnd: CGPoint?
+        for segment in segments {
+            let half = maxWidth * segment.life / 2
+            guard half > 0.05 else {
+                previousEnd = segment.end
+                continue
+            }
+            if previousEnd != segment.start {
+                addDisc(to: path, at: segment.start, radius: half)
+            }
+            let dx = segment.end.x - segment.start.x
+            let dy = segment.end.y - segment.start.y
+            let length = hypot(dx, dy)
+            if length > 0.01 {
+                let nx = -dy / length * half
+                let ny = dx / length * half
+                var corners = [
+                    CGPoint(x: segment.start.x + nx, y: segment.start.y + ny),
+                    CGPoint(x: segment.end.x + nx, y: segment.end.y + ny),
+                    CGPoint(x: segment.end.x - nx, y: segment.end.y - ny),
+                    CGPoint(x: segment.start.x - nx, y: segment.start.y - ny),
+                ]
+                if signedArea(corners) < 0 {
+                    corners.reverse()
+                }
+                path.addLines(between: corners)
+                path.closeSubpath()
+            }
+            addDisc(to: path, at: segment.end, radius: half)
+            previousEnd = segment.end
+        }
+        return path
+    }
+
+    /// A circle wound like the rectangles (positive signed area in the path's coordinates).
+    private static func addDisc(to path: CGMutablePath, at centre: CGPoint, radius: CGFloat) {
+        path.move(to: CGPoint(x: centre.x + radius, y: centre.y))
+        path.addArc(center: centre, radius: radius, startAngle: 0, endAngle: 2 * .pi, clockwise: false)
+        path.closeSubpath()
+    }
+
+    private static func signedArea(_ points: [CGPoint]) -> CGFloat {
+        zip(points, points.dropFirst() + points.prefix(1)).reduce(0) { $0 + $1.0.x * $1.1.y - $1.1.x * $1.0.y } / 2
     }
 
     /// A line segment to draw, and how much of its life is left (1 new … 0 gone).
@@ -175,25 +264,6 @@ final class SwipeTrailView: UIView {
     }
 
     // swiftlint:enable identifier_name
-
-    override func draw(_: CGRect) {
-        guard samples.count > 1, let context = UIGraphicsGetCurrentContext() else { return }
-        let now = ProcessInfo.processInfo.systemUptime
-        // One solid shape, made translucent once: overlapping pieces don't add up into
-        // darker beads. The trail fades by narrowing to nothing behind the finger.
-        context.setAlpha(opacity)
-        context.beginTransparencyLayer(auxiliaryInfo: nil)
-        context.setLineCap(.round)
-        context.setStrokeColor(color.cgColor)
-        for segment in segments(at: now) {
-            context.setLineWidth(maxWidth * segment.life)
-            context.move(to: segment.start)
-            context.addLine(to: segment.end)
-            context.strokePath()
-        }
-        context.endTransparencyLayer()
-        context.setAlpha(1)
-    }
 
     override func removeFromSuperview() {
         stopAnimating()

@@ -3,7 +3,7 @@ import CoreGraphics
 import Testing
 import UIKit
 
-/// The swipe trail's shape (`SwipeTrailView.segments(at:)`, `smoothed`).
+/// The swipe trail's shape (`SwipeTrailView.segments(at:)`, `smoothed`, `outline`).
 @MainActor
 struct SwipeTrailTests {
     private func trail(fade: Double = 1) -> SwipeTrailView {
@@ -66,5 +66,31 @@ struct SwipeTrailTests {
         }
         // Centripetal: no loop, and a bulge of under 8% of the leg past a right-angle corner.
         #expect(curve.allSatisfy { $0.0.x <= 108 && $0.0.y >= -8 && $0.0.x >= -1 && $0.0.y <= 101 })
+    }
+
+    /// The outline Core Animation fills (item 19): overlaps are covered once and never cancel
+    /// out into holes, whichever way the finger goes, and it narrows as it fades.
+    @Test func theOutlineCoversOverlapsWithoutHoles() {
+        // A loop: right, down, left, then up across the first leg.
+        let corners = [CGPoint(x: 0, y: 50), CGPoint(x: 100, y: 50), CGPoint(x: 100, y: 100),
+                       CGPoint(x: 50, y: 100), CGPoint(x: 50, y: 0)]
+        let segments = zip(corners, corners.dropFirst()).map {
+            SwipeTrailView.Segment(start: $0.0, end: $0.1, life: 1)
+        }
+        let path = SwipeTrailView.outline(segments, maxWidth: 10)
+        for point in [
+            CGPoint(x: 25, y: 50), CGPoint(x: 100, y: 75), CGPoint(x: 75, y: 100), // each leg
+            CGPoint(x: 50, y: 50), CGPoint(x: 52, y: 52), // where the legs cross
+            CGPoint(x: 99, y: 51), CGPoint(x: 103, y: 47), // a corner and its rounded cap
+            CGPoint(x: 0, y: 50), CGPoint(x: -4, y: 50), // the round start
+        ] {
+            #expect(path.contains(point, using: .winding), "\(point) is on the trail")
+        }
+        for point in [CGPoint(x: 25, y: 60), CGPoint(x: 75, y: 75), CGPoint(x: 107, y: 50)] {
+            #expect(!path.contains(point, using: .winding), "\(point) is off the trail")
+        }
+        let faded = SwipeTrailView.outline([.init(start: .zero, end: CGPoint(x: 100, y: 0), life: 0.2)], maxWidth: 10)
+        #expect(faded.contains(CGPoint(x: 50, y: 0.9), using: .winding))
+        #expect(!faded.contains(CGPoint(x: 50, y: 1.1), using: .winding), "a fading piece is narrower")
     }
 }
