@@ -93,7 +93,7 @@ extension KeyboardView {
             var context: [String]
         }
 
-        static let queue = DispatchQueue(label: "net.willis936.cursive.swipe-preview", qos: .userInitiated)
+        static let queue = DispatchQueue(label: "net.willis936.cursive.swipe-preview", qos: .userInteractive)
         var isRunning = false
         var waiting: Job?
         /// Bumped when a swipe ends or is cancelled, so its late previews are dropped.

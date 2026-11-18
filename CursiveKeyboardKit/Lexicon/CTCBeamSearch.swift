@@ -86,8 +86,11 @@ nonisolated struct CTCBeamSearch {
     ///   - letterClass: the class index for each letter a–z (nil if the layout lacks it).
     ///   - blankClass: the CTC blank's class index.
     ///   - limit: how many candidates to return, best first.
+    /// `isCancelled`: checked at each time step; true stops the search with no candidates (a
+    /// live preview giving way to the finished swipe, `SwipeDecoderEngine`).
     func search(
-        logProbs: [Float], steps: Int, classes: Int, letterClass: [Int?], blankClass: Int, limit: Int
+        logProbs: [Float], steps: Int, classes: Int, letterClass: [Int?], blankClass: Int, limit: Int,
+        isCancelled: (() -> Bool)? = nil
     ) -> [Candidate] {
         guard steps > 0, logProbs.count >= steps * classes, letterClass.count == LexiconFormat.alphabetSize else {
             return []
@@ -99,6 +102,9 @@ nonisolated struct CTCBeamSearch {
         next.reserveCapacity(parameters.beamWidth * 8)
 
         for step in 0 ..< steps {
+            if let isCancelled, isCancelled() {
+                return []
+            }
             let row = step * classes
             let blankLogProb = logProbs[row + blankClass]
             slots.removeAll(keepingCapacity: true)

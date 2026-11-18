@@ -1,4 +1,5 @@
 import CoreML
+import os
 import Foundation
 
 /// The swipe decoder: Cursive's encoder (`CoreMLSwipeEncoder`, trained in `training/` from
@@ -54,6 +55,10 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     let encoderLock = NSLock()
     /// Serialises decoding with changes to the state it reads (see the type's comment).
     let queue = DispatchQueue(label: "net.willis936.cursive.swipe-decoder", qos: .userInteractive)
+    /// Bumped by each `decode` before it queues: a preview running then stops at its next check
+    /// instead of making the finished swipe wait (item 19: lift to text went 11 → 18 ms when
+    /// the final decode waited for whole previews, 2026-11-18).
+    private let decodeCount = OSAllocatedUnfairLock(initialState: 0)
 
     public let lexicon: Lexicon
     /// Ranks candidates by the words before them (sentence starts included), and makes the
@@ -157,20 +162,33 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     }
 
     public func decode(_ path: SwipePath, keys: [SwipeKey], context: [String]) -> [String] {
-        queue.sync { run(path, keys: keys, context: context, recording: true) }
+        decodeCount.withLock { $0 += 1 }
+        return queue.sync { run(path, keys: keys, context: context, recording: true) }
     }
 
+    /// Gives way to a `decode` that arrives while it runs (returns nothing then).
     public func preview(_ path: SwipePath, keys: [SwipeKey], context: [String]) -> [String] {
-        queue.sync { run(path, keys: keys, context: context, recording: false) }
+        let start = decodeCount.withLock { $0 }
+        let counter = decodeCount
+        return queue.sync {
+            run(path, keys: keys, context: context, recording: false) { counter.withLock { $0 } != start }
+        }
     }
 
     /// `recording`: keep the swipe's timing (a finished swipe, not a preview).
-    private func run(_ path: SwipePath, keys: [SwipeKey], context: [String], recording: Bool) -> [String] {
+    private func run(
+        _ path: SwipePath, keys: [SwipeKey], context: [String], recording: Bool,
+        isCancelled: (() -> Bool)? = nil
+    ) -> [String] {
         let signpost = SwipeSignposts.begin()
         var timing = Timing(preprocess: 0, inference: 0, search: 0, context: 0)
         if recording {
             lastDetail = nil
             lastSwipeScores = [:]
+        }
+        if isCancelled?() == true {
+            SwipeSignposts.end(signpost, timing: timing, encoder: "cancelled", context: "none")
+            return []
         }
         guard let emissions = encode(path, keys: keys, timing: &timing) else {
             SwipeSignposts.end(signpost, timing: timing, encoder: "failed", context: "none")
@@ -186,8 +204,13 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         let searchStart = ProcessInfo.processInfo.systemUptime
         var candidates = search.search(
             logProbs: emissions.logProbs, steps: emissions.steps, classes: emissions.classes,
-            letterClass: emissions.letterClass, blankClass: emissions.blankClass, limit: Self.searchLimit
+            letterClass: emissions.letterClass, blankClass: emissions.blankClass, limit: Self.searchLimit,
+            isCancelled: isCancelled
         )
+        if isCancelled?() == true {
+            SwipeSignposts.end(signpost, timing: timing, encoder: "cancelled", context: "none")
+            return []
+        }
         for extra in extraLexicons {
             let extraSearch = CTCBeamSearch(lexicon: extra, parameters: search.parameters)
             candidates += extraSearch.search(

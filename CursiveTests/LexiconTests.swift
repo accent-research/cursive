@@ -152,6 +152,27 @@ struct LexiconTests {
         #expect(search("c_a_r_t", in: lexicon).first == "cart")
     }
 
+    /// A live preview gives way to the finished swipe (item 19): a cancelled search stops at
+    /// the next time step with nothing.
+    @Test func aCancelledSearchStopsWithNothing() throws {
+        let lexicon = try makeLexicon([("cat", 100), ("car", 100)])
+        let search = CTCBeamSearch(lexicon: lexicon, parameters: .encoderOnly)
+        var checks = 0
+        let found = search.search(
+            logProbs: emissions("cca_aat"), steps: 7, classes: 27, letterClass: Array(0 ..< 26), blankClass: 26,
+            limit: 5, isCancelled: {
+                checks += 1
+                return checks > 3
+            }
+        )
+        #expect(found.isEmpty)
+        #expect(checks == 4, "stopped at the fourth step")
+        #expect(search.search(
+            logProbs: emissions("cca_aat"), steps: 7, classes: 27, letterClass: Array(0 ..< 26), blankClass: 26,
+            limit: 5, isCancelled: { false }
+        ).first?.spelling == "cat")
+    }
+
     @Test func strictCTCNeedsABlankBetweenDoubleLetters() throws {
         let lexicon = try makeLexicon([("hello", 100), ("helo", 100)])
         #expect(search("hel_lo", in: lexicon, strict: true).first == "hello")

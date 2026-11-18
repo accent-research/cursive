@@ -92,4 +92,51 @@ struct SwipePreviewTests {
         try await settle(0.5)
         #expect(recorder.previews == [["preview"]])
     }
+
+    /// The real engine with previews running on another thread while swipes finish: every
+    /// finished swipe reads the same as with no previews at all (they share the search's state,
+    /// so this checks they never overlap), and previews give way (nothing) or read right.
+    @Test func previewsOnAnotherThreadDoNotDisturbDecoding() async throws {
+        let harness = try KeyboardHarness(text: "")
+        let lexicon = try #require(harness.controller.lexicon)
+        let engine = try #require(TestModels.engine(lexicon: lexicon))
+        let keyboard = KeyboardView(theme: .amber)
+        keyboard.frame = CGRect(x: 0, y: 0, width: 430, height: 230)
+        keyboard.layoutIfNeeded()
+        let keys = keyboard.swipeKeys()
+        func path(_ word: String) -> SwipePath {
+            let centres = word.map { char in keys.first { $0.label == String(char) }!.center }
+            var points: [SwipePoint] = []
+            for (index, (start, end)) in zip(centres, centres.dropFirst()).enumerated() {
+                for step in 0 ..< 10 {
+                    let frac = Double(step) / 10
+                    points.append(SwipePoint(
+                        x: start.x + (end.x - start.x) * frac, y: start.y + (end.y - start.y) * frac,
+                        time: Double(index * 10 + step) * 0.01
+                    ))
+                }
+            }
+            return SwipePath(points: points, width: 430, height: 230)
+        }
+        let words = ["hello", "world", "keyboard", "swipe"]
+        let expected = words.map { engine.decode(path($0), keys: keys, context: []) }
+        let previewPath = path("keyboard")
+        let previewExpected = engine.preview(previewPath, keys: keys, context: [])
+        let previewer = Task.detached {
+            var results: [[String]] = []
+            for _ in 0 ..< 40 {
+                results.append(engine.preview(previewPath, keys: keys, context: []))
+            }
+            return results
+        }
+        for _ in 0 ..< 5 {
+            for (word, want) in zip(words, expected) {
+                #expect(engine.decode(path(word), keys: keys, context: []) == want)
+            }
+            try await Task.sleep(for: .milliseconds(5))
+        }
+        for result in await previewer.value {
+            #expect(result.isEmpty || result == previewExpected)
+        }
+    }
 }
