@@ -1,0 +1,17 @@
+{
+ "description": "Hard negatives (look-alike work, 2026-11-18): the shipped multilayout encoder fine-tuned 12 epochs on its own training data with the same settings as hardneg but the look-alike loss off (weight 0): separates the loss from the extra epochs.",
+ "init": "runs/multilayout/20261112T231649Z/best.pt",
+ "hard_negatives": {"table": "data/negatives/table.json", "k": 8, "weight": 0.0},
+ "train": [
+  {"source": "swipe1-train"},
+  {"source": "swipe2", "max_distance": 136},
+  {"source": "swipe3", "max_distance": 136},
+  {"source": "swipe4", "max_distance": 136},
+  {"source": "swipe5", "layouts": ["qwerty"], "max_distance": 136},
+  {"source": "swipe5", "exclude_layouts": ["qwerty", "kasroz", "clearflow"], "max_distance": 136, "repeat": 10}
+ ],
+ "dev": [{"source": "swipe1-dev", "fraction": 0.2}],
+ "epochs": 12,
+ "lr": 2e-4,
+ "min_lr": 1e-5
+}
