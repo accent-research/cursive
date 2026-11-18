@@ -110,6 +110,21 @@ struct KeysSettingsView: View {
         return min(size.width, size.height) >= 600
     }
 
+    /// The iPhone Duo folded, where two-thumb swiping is on unless turned off.
+    private var isDuoOuterScreen: Bool {
+        KeyboardSettings.isDuoOuterScreen(
+            isPhone: UIDevice.current.userInterfaceIdiom == .phone, screen: UIScreen.main.bounds.size
+        )
+    }
+
+    /// The switch shows what applies on this screen until the user sets it.
+    private var twoThumbSwiping: Binding<Bool> {
+        Binding(
+            get: { settings.usesTwoThumbs(isDuoOuterScreen: isDuoOuterScreen) },
+            set: { settings.twoThumbSwiping = $0 }
+        )
+    }
+
     var body: some View {
         Form {
             Section {
@@ -177,6 +192,20 @@ struct KeysSettingsView: View {
                             + "edge for two thumbs; a thumb on the other half carries on the word you're swiping. "
                             + "Half open, use the keyboard's split button: keyboards can't tell the iPhone is folded."
                             : "")
+                )
+            }
+
+            Section {
+                Toggle("Two-thumb swiping", isOn: twoThumbSwiping)
+                    .accessibilityIdentifier("twoThumbSwipingToggle")
+            } header: {
+                Text("Two thumbs")
+            } footer: {
+                Text(
+                    "While you swipe a word, a thumb landing on a letter carries the word on: swipe with "
+                        + "both thumbs, each taking its side of the keyboard. A finger brushing a key while "
+                        + "the other thumb is moving is ignored. Taps aren't affected. On by default on the iPhone "
+                        + "Duo folded, off elsewhere; split keys always take both thumbs."
                 )
             }
 

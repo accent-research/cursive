@@ -308,6 +308,9 @@ final class KeyboardViewController: UIInputViewController {
             && min(screen.width, screen.height) >= Self.wideScreenMinimum
         isWideLandscape = isWideScreen && screen.width > screen.height
         keyboardView.isWideScreen = isWideScreen
+        keyboardView.isDuoOuterScreen = KeyboardSettings.isDuoOuterScreen(
+            isPhone: traitCollection.userInterfaceIdiom == .phone, screen: screen
+        )
         let wideSetting = wideScreenKeys(isLandscape: isWideLandscape)
         let wideSplit = Self.usesWideSplit(
             isWideScreen: isWideScreen,

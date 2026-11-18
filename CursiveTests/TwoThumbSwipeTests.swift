@@ -9,7 +9,10 @@ struct TwoThumbSwipeTests {
     final class Recorder: KeyboardViewDelegate {
         var swipes: [SwipePath] = []
         var candidates: [[String]] = []
-        func keyboardView(_: KeyboardView, didTrigger _: KeyAction) {}
+        var taps: [KeyAction] = []
+        func keyboardView(_: KeyboardView, didTrigger action: KeyAction) {
+            taps.append(action)
+        }
         func keyboardViewNextKeyboard(_: KeyboardView, from _: UIView, with _: UIEvent) {}
         func keyboardViewDeleteWord(_: KeyboardView) {}
         func keyboardView(_: KeyboardView, moveCursorBy _: Int) {}
@@ -89,6 +92,247 @@ struct TwoThumbSwipeTests {
         view.layoutIfNeeded()
         view.beginSwipeTracking(id: left, at: key("t").center, time: 0, on: key("t"))
         #expect(!view.joinSwipe(id: right, at: key("h").center, time: 0.1))
+    }
+
+    // MARK: - Two thumbs on full-width layouts (user, 2026-11-16: the iPhone Duo's outer screen)
+
+    /// The iPhone keyboard at full width (no split), two-thumb swiping on or off.
+    private func setUpFullWidth(width: CGFloat = 440, twoThumbs: Bool = true) -> (
+        KeyboardView, Recorder, (String) -> KeyCapView
+    ) {
+        let view = KeyboardView(theme: .light)
+        view.showGlobe = false
+        view.frame = CGRect(x: 0, y: 0, width: width, height: 230)
+        view.layoutIfNeeded()
+        let recorder = Recorder()
+        view.delegate = recorder
+        var settings = KeyboardSettings.defaults
+        settings.liveSwipePreview = false
+        settings.twoThumbSwiping = twoThumbs
+        view.settings = settings
+        let key = { (letter: String) in view.keyViews.joined().first { $0.spec.action == .character(letter) }! }
+        return (view, recorder, key)
+    }
+
+    /// A finger lifting as `touchesEnded` handles it: a two-thumb lift, else the swipe's end.
+    private func lift(_ view: KeyboardView, _ finger: ObjectIdentifier, at point: CGPoint, time: TimeInterval) {
+        if view.liftThumb(id: finger, at: point, time: time) {
+            return
+        }
+        if let tracking = view.swipeTracking, tracking.touch == finger {
+            view.swipeTracking = nil
+            if tracking.isSwiping {
+                view.finishSwipe(tracking, lastTouch: nil)
+            }
+        }
+    }
+
+    /// Samples from one point to another at 120 Hz, `speed` pt/s, starting after `time`.
+    private func stroke(
+        from start: CGPoint, to end: CGPoint, after time: TimeInterval, speed: CGFloat = 400
+    ) -> [(CGPoint, TimeInterval)] {
+        let steps = max(2, Int((hypot(end.x - start.x, end.y - start.y) / speed * 120).rounded(.up)))
+        return (1 ... steps).map { step in
+            let fraction = CGFloat(step) / CGFloat(steps)
+            return (
+                CGPoint(x: start.x + (end.x - start.x) * fraction, y: start.y + (end.y - start.y) * fraction),
+                time + Double(step) / 120
+            )
+        }
+    }
+
+    /// Before, a second thumb never joined a word on the full-width keyboard.
+    @Test func aSecondThumbJoinsOnTheFullWidthKeyboard() throws {
+        let (view, recorder, key) = setUpFullWidth()
+        // "the": left thumb rests on t, right thumb lands on h, left slides from t to e.
+        view.beginSwipeTracking(id: left, at: key("t").center, time: 0, on: key("t"))
+        #expect(view.joinSwipe(id: right, at: key("h").center, time: 0.1))
+        #expect(view.swipeTracking?.touch == right)
+        #expect(view.swipeTracking?.isSwiping == false)
+        for (point, time) in stroke(from: key("t").center, to: key("e").center, after: 0.2) {
+            view.trackOtherThumb(id: left, at: point, time: time)
+            if view.swipeTracking?.touch == left {
+                _ = view.trackSwipe([(point, time)])
+            }
+        }
+        #expect(view.swipeTracking?.isSwiping == true)
+        lift(view, left, at: key("e").center, time: 0.5)
+        #expect(recorder.swipes.isEmpty, "the right thumb is still down")
+        lift(view, right, at: key("h").center, time: 0.55)
+        let path = try #require(recorder.swipes.first)
+        let xs = path.points.map { $0.x * view.bounds.width }
+        // As on screen (no un-splitting): t, then h, then back left to e.
+        #expect(abs(xs[0] - key("t").center.x) < 1)
+        #expect(abs(xs[1] - key("h").center.x) < 1)
+        #expect(abs(xs.last! - key("e").center.x) < 1)
+        #expect(recorder.taps.isEmpty)
+    }
+
+    /// Off, nothing changes. Unset, it's on only on the Duo's outer screen.
+    @Test func notOnTheFullWidthKeyboardWithTheSettingOff() throws {
+        let (view, _, key) = setUpFullWidth(twoThumbs: false)
+        view.isDuoOuterScreen = true
+        view.beginSwipeTracking(id: left, at: key("t").center, time: 0, on: key("t"))
+        #expect(!view.joinSwipe(id: right, at: key("h").center, time: 0.1))
+        view.settings.twoThumbSwiping = nil
+        #expect(view.twoThumbsUnsplit)
+        view.isDuoOuterScreen = false
+        #expect(!view.twoThumbsUnsplit)
+    }
+
+    /// The default: on only on the Duo folded (466 × 678 pt, either way up, on an iPhone).
+    @Test func onByDefaultOnlyOnTheDuosOuterScreen() {
+        let defaults = KeyboardSettings.defaults
+        #expect(defaults.twoThumbSwiping == nil)
+        let duo = KeyboardSettings.isDuoOuterScreen
+        #expect(duo(true, CGSize(width: 466, height: 678)))
+        #expect(duo(true, CGSize(width: 678, height: 466)))
+        #expect(!duo(false, CGSize(width: 466, height: 678)), "not on an iPad")
+        #expect(!duo(true, CGSize(width: 440, height: 956)), "iPhone 14 Pro Max")
+        #expect(!duo(true, CGSize(width: 669, height: 951)), "the Duo unfolded")
+        #expect(!duo(true, CGSize(width: 466, height: 1000)), "not by width alone")
+        #expect(defaults.usesTwoThumbs(isDuoOuterScreen: true))
+        #expect(!defaults.usesTwoThumbs(isDuoOuterScreen: false))
+        var off = defaults
+        off.twoThumbSwiping = false
+        #expect(!off.usesTwoThumbs(isDuoOuterScreen: true))
+        var on = defaults
+        on.twoThumbSwiping = true
+        #expect(on.usesTwoThumbs(isDuoOuterScreen: false))
+    }
+
+    /// Stored only once chosen; reset to defaults forgets the choice.
+    @Test func theChoiceIsStoredOnlyOnceMade() throws {
+        let store = try #require(UserDefaults(suiteName: "TwoThumbSwipeTests.\(UUID())"))
+        var settings = KeyboardSettings.defaults
+        settings.save(to: store)
+        #expect(store.object(forKey: KeyboardSettings.BoolKey.twoThumbSwiping) == nil)
+        #expect(KeyboardSettings.load(from: store).twoThumbSwiping == nil)
+        settings.twoThumbSwiping = false
+        settings.save(to: store)
+        #expect(KeyboardSettings.load(from: store).twoThumbSwiping == false)
+        KeyboardSettings.defaults.save(to: store)
+        #expect(KeyboardSettings.load(from: store).twoThumbSwiping == nil)
+    }
+
+    /// Two-thumb taps that overlap, and a tap that drifts a little, stay taps.
+    @Test func overlappingTapsStayTapsOnTheFullWidthKeyboard() throws {
+        let (view, recorder, key) = setUpFullWidth()
+        view.beginSwipeTracking(id: left, at: key("t").center, time: 0, on: key("t"))
+        #expect(view.joinSwipe(id: right, at: key("h").center, time: 0.05))
+        // The right thumb drifts 20 pt while both are down: still not a swipe.
+        let drifted = key("h").center.applying(.init(translationX: 14, y: 14))
+        view.trackOtherThumb(id: right, at: drifted, time: 0.07)
+        if view.swipeTracking?.touch == right {
+            #expect(!view.trackSwipe([(drifted, 0.07)]))
+        }
+        #expect(view.swipeTracking?.isSwiping == false)
+        #expect(!view.liftThumb(id: left, at: key("t").center, time: 0.08))
+        #expect(!view.liftThumb(id: right, at: drifted, time: 0.12))
+        #expect(recorder.swipes.isEmpty)
+    }
+
+    /// A second finger brushing a key while a one-thumb swipe is under way adds nothing: no
+    /// letter in the path and none typed.
+    @Test func aBrushMidSwipeAddsNoLetters() throws {
+        let (view, recorder, key) = setUpFullWidth()
+        view.beginSwipeTracking(id: left, at: key("q").center, time: 0, on: key("q"))
+        var time: TimeInterval = 0
+        for (point, sampleTime) in stroke(from: key("q").center, to: key("r").center, after: time) {
+            _ = view.trackSwipe([(point, sampleTime)])
+            time = sampleTime
+        }
+        #expect(view.swipeTracking?.isSwiping == true)
+        // Still moving on towards "t" when another finger brushes "m".
+        let onward = stroke(from: key("r").center, to: key("t").center, after: time)
+        _ = view.trackSwipe(Array(onward.prefix(3)))
+        time = onward[2].1
+        // Handled here, or the touch handlers would press "m" and type it on lift.
+        #expect(view.joinSwipe(id: right, at: key("m").center, time: time))
+        #expect(view.swipeTracking?.isTwoThumbs == false, "not joined yet")
+        _ = view.trackSwipe(Array(onward.dropFirst(3).prefix(3)))
+        #expect(view.liftThumb(id: right, at: key("m").center, time: onward[5].1))
+        _ = view.trackSwipe(Array(onward.dropFirst(6)))
+        lift(view, left, at: key("t").center, time: onward.last!.1 + 0.01)
+        let path = try #require(recorder.swipes.first)
+        #expect(recorder.swipes.count == 1)
+        let mx = key("m").center.x / view.bounds.width
+        #expect(path.points.allSatisfy { abs($0.x - mx) > 0.05 }, "no jump to m")
+        #expect(recorder.taps.isEmpty, "m wasn't typed")
+    }
+
+    /// A second thumb landing mid-swipe joins once it moves on.
+    @Test func aThumbLandingMidSwipeJoinsWhenItMoves() throws {
+        let (view, recorder, key) = setUpFullWidth()
+        view.beginSwipeTracking(id: left, at: key("q").center, time: 0, on: key("q"))
+        let first = stroke(from: key("q").center, to: key("r").center, after: 0)
+        _ = view.trackSwipe(first)
+        let time = first.last!.1
+        #expect(view.joinSwipe(id: right, at: key("o").center, time: time))
+        #expect(view.swipeTracking?.isTwoThumbs == false)
+        _ = view.trackSwipe([(key("r").center.applying(.init(translationX: 5, y: 0)), time + 0.01)])
+        for (point, sampleTime) in stroke(from: key("o").center, to: key("l").center, after: time + 0.01) {
+            view.trackOtherThumb(id: right, at: point, time: sampleTime)
+            if view.swipeTracking?.touch == right {
+                _ = view.trackSwipe([(point, sampleTime)])
+            }
+        }
+        #expect(view.swipeTracking?.isTwoThumbs == true)
+        #expect(view.swipeTracking?.touch == right)
+        lift(view, right, at: key("l").center, time: time + 0.3)
+        lift(view, left, at: key("r").center, time: time + 0.31)
+        let path = try #require(recorder.swipes.first)
+        let ox = key("o").center.x / view.bounds.width
+        #expect(path.points.contains { abs($0.x - ox) < 0.01 }, "o is in the path")
+        #expect(recorder.taps.isEmpty)
+    }
+
+    /// A second thumb landing mid-swipe joins when the first thumb lifts (handing over).
+    @Test func aThumbLandingMidSwipeJoinsWhenTheOtherLifts() throws {
+        let (view, recorder, key) = setUpFullWidth()
+        view.beginSwipeTracking(id: left, at: key("q").center, time: 0, on: key("q"))
+        let first = stroke(from: key("q").center, to: key("r").center, after: 0)
+        _ = view.trackSwipe(first)
+        let time = first.last!.1
+        #expect(view.joinSwipe(id: right, at: key("o").center, time: time))
+        lift(view, left, at: key("r").center, time: time + 0.02)
+        #expect(recorder.swipes.isEmpty, "the word goes on with the right thumb")
+        _ = view.trackSwipe(stroke(from: key("o").center, to: key("l").center, after: time + 0.02))
+        lift(view, right, at: key("l").center, time: time + 0.3)
+        let path = try #require(recorder.swipes.first)
+        let ox = key("o").center.x / view.bounds.width
+        #expect(path.points.contains { abs($0.x - ox) < 0.01 }, "o is in the path")
+    }
+
+    /// A finger landing next to the swiping one, or off a key's face, doesn't join.
+    @Test func aTouchBesideTheSwipingThumbDoesntJoin() throws {
+        let (view, _, key) = setUpFullWidth()
+        view.beginSwipeTracking(id: left, at: key("t").center, time: 0, on: key("t"))
+        #expect(!view.joinSwipe(id: right, at: key("y").center, time: 0.1), "next key over")
+        let gap = CGPoint(x: (key("o").frame.maxX + key("p").frame.minX) / 2, y: key("o").center.y)
+        #expect(!view.joinSwipe(id: right, at: gap, time: 0.1), "between keys")
+    }
+
+    /// Two-thumb words through the real model on the full-width iPhone keyboard (440 pt, the
+    /// iPhone 14 Pro Max) and the Duo's outer screen (466 pt): keys and path as on screen.
+    @Test(.enabled(if: TestModels.encoderURL != nil), arguments: [440, 466] as [CGFloat])
+    func twoThumbWordsReadOnTheFullWidthKeyboard(width: CGFloat) throws {
+        let (view, recorder, _) = setUpFullWidth(width: width)
+        view.swipeDecoder = try #require(realDecoder())
+        var misses: [String] = []
+        let words = ["keyboard", "this", "they", "what", "right", "people", "think", "about"]
+        for (index, word) in words.enumerated() {
+            recorder.candidates = []
+            var driver = TwoThumbDriver(view: view, fingers: (left, right), seed: UInt64(index + 1))
+            driver.jitter = 3
+            driver.swipe(word)
+            let read = recorder.candidates.first ?? []
+            if !read.prefix(3).contains(word) {
+                misses.append("\(word)→\(read.prefix(3))")
+            }
+        }
+        #expect(misses.isEmpty, "\(misses)")
+        #expect(recorder.taps.isEmpty)
     }
 
     // MARK: - Scribbling while hunting for a letter (user report, 2026-11-15)
@@ -193,9 +437,11 @@ struct TwoThumbSwipeTests {
     /// The synthetic two-thumb experiment (decisions.md, 2026-11-14): the most frequent words
     /// that need both thumbs, swiped with both, through the real model. Prints the counts;
     /// fails only well below the measured rate.
-    @Test(.enabled(if: TestModels.encoderURL != nil))
-    func syntheticTwoThumbExperiment() throws {
-        let (view, recorder, key) = try setUp()
+    /// Also on the full-width iPhone keyboard (440 pt) and the Duo's outer screen (466 pt),
+    /// two-thumb swiping on (2026-11-16); floors apply to the split keyboard only.
+    @Test(.enabled(if: TestModels.encoderURL != nil), arguments: [nil, 440, 466] as [CGFloat?])
+    func syntheticTwoThumbExperiment(fullWidth: CGFloat?) throws {
+        let (view, recorder, key) = try fullWidth.map { setUpFullWidth(width: $0) } ?? setUp()
         let appex = try #require(TestModels.appex)
         let lexicon = try #require(Lexicon(contentsOf: appex.appending(path: "en-US.lexicon")))
         view.swipeDecoder = try #require(TestModels.engine(lexicon: lexicon))
@@ -248,7 +494,8 @@ struct TwoThumbSwipeTests {
                 }
             }
             let counts = "top-1 \(top1)/\(words.count), top-3 \(top3)/\(words.count)"
-            print("TWO-THUMB \(name): \(counts); \(misses.joined(separator: " "))")
+            let layout = fullWidth.map { "full width \(Int($0)) pt" } ?? "split"
+            print("TWO-THUMB \(layout) \(name): \(counts); \(misses.joined(separator: " "))")
             // Floors a little under the rates measured on 2026-11-17 (209 clean, 218 with
             // wobble and hunts; 204 and 184 before the takeover hysteresis).
             if name == "clean" || name == "wobble 10 pt + hunt" {
@@ -312,7 +559,7 @@ struct TwoThumbDriver {
     /// The touch handlers' dispatch for a moved finger (`KeyboardView.touchesMoved`).
     private func move(_ isLeft: Bool, to point: CGPoint) {
         let finger = id(isLeft)
-        if view.swipeTracking?.others[finger] != nil {
+        if view.swipeTracking?.others[finger] != nil || view.swipeTracking?.pendingJoin?.id == finger {
             view.trackOtherThumb(id: finger, at: point, time: time)
             if view.swipeTracking?.isSwiping == true {
                 return
@@ -409,15 +656,23 @@ struct TwoThumbDriver {
         }
         // Lift: the last letter's thumb, then the other.
         time += Self.tick
-        if !view.liftThumb(id: id(leader), at: position(leader), time: time),
-           let tracking = view.swipeTracking, tracking.isSwiping
-        {
-            view.swipeTracking = nil
-            view.finishSwipe(tracking, lastTouch: nil)
-        }
+        lift(leader)
         if rest[!leader] != nil {
             time += Self.tick
-            _ = view.liftThumb(id: id(!leader), at: position(!leader), time: time)
+            lift(!leader)
+        }
+    }
+
+    /// A thumb lifting as `KeyboardView.touchesEnded` handles it: a two-thumb lift, else the
+    /// end of the swipe it leads.
+    private func lift(_ side: Bool) {
+        let finger = id(side)
+        if view.liftThumb(id: finger, at: position(side), time: time) {
+            return
+        }
+        if let tracking = view.swipeTracking, tracking.touch == finger, tracking.isSwiping {
+            view.swipeTracking = nil
+            view.finishSwipe(tracking, lastTouch: nil)
         }
     }
 }

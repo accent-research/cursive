@@ -193,6 +193,16 @@ public final class KeyboardView: UIView {
         }
     }
 
+    /// The iPhone Duo's outer screen (folded), set by the keyboard controller: two-thumb words
+    /// are on there by default.
+    public var isDuoOuterScreen = false
+
+    /// Two-thumb words on unsplit layouts (Keys → Two-thumb swiping; user, 2026-11-16). Split
+    /// layouts always have them.
+    var twoThumbsUnsplit: Bool {
+        settings.usesTwoThumbs(isDuoOuterScreen: isDuoOuterScreen)
+    }
+
     /// The iPad's full-size keyboard and how wide its keys spread (`PadKeyWidth`); nil on the
     /// iPhone and on the iPad's phone-sized floating keyboard. Full width has the iPad's own
     /// rows (`KeyboardLayout.padRows`); compact keeps the iPhone's rows in a centred block
@@ -499,7 +509,8 @@ public final class KeyboardView: UIView {
         // Long presses only count for a finger that lands on an otherwise untouched keyboard,
         // so a pop-up never opens mid-typing or mid-swipe. Any new finger cancels a pending one.
         let keyboardWasIdle = activeTouches.isEmpty && touches.count == 1
-        // Split keyboard: a thumb on the other half may continue the word under way.
+        // Split keyboard: a thumb on the other half may continue the word under way (unsplit
+        // ones too, with Keys → Two-thumb swiping).
         if touches.count == 1, let touch = touches.first, joinSwipe(touch) {
             return
         }
@@ -565,7 +576,7 @@ public final class KeyboardView: UIView {
                 updateSpaceDrag(to: point)
                 continue
             }
-            if swipeTracking?.others[id] != nil {
+            if swipeTracking?.others[id] != nil || swipeTracking?.pendingJoin?.id == id {
                 trackOtherThumb(touch, with: event)
                 if swipeTracking?.isSwiping == true {
                     continue

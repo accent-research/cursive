@@ -236,6 +236,8 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         public static let liveSwipePreview = "liveSwipePreview"
         public static let symbolHintsShown = "symbolHintsShown"
         public static let keyHapticsEnabled = "keyHapticsEnabled"
+        /// Absent: the screen's default (`usesTwoThumbs`).
+        public static let twoThumbSwiping = "twoThumbSwiping"
     }
 
     /// When the app last asked the keyboard to delete its learned data (seconds since 1970).
@@ -319,6 +321,28 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
     /// The iPhone Duo unfolded: split or full width, in landscape and in portrait.
     public var wideScreenKeys = WideScreenKeys.defaultValue
     public var wideScreenPortraitKeys = WideScreenKeys.portraitDefaultValue
+
+    /// Two-thumb words on unsplit layouts (Keys → Two-thumb swiping; user, 2026-11-16): a
+    /// thumb landing on a letter while a word is under way joins it. Nil until the user sets
+    /// it: then on only on the iPhone Duo's outer screen (`isDuoOuterScreen`), a little wider
+    /// than other iPhones, where people may type with both hands. Split layouts always have
+    /// two thumbs.
+    public var twoThumbSwiping: Bool?
+
+    /// Whether unsplit layouts take two-thumb words on this screen.
+    public func usesTwoThumbs(isDuoOuterScreen: Bool) -> Bool {
+        twoThumbSwiping ?? isDuoOuterScreen
+    }
+
+    /// The iPhone Duo folded: its outer screen, 466 × 678 pt in either orientation. Like the
+    /// inner screen (`KeyboardViewController.wideScreenMinimum`), it's told by a screen size
+    /// no other iPhone has (the others are 360 × 780 to 440 × 956), on an iPhone.
+    public static let duoOuterScreen = CGSize(width: 466, height: 678)
+
+    public static func isDuoOuterScreen(isPhone: Bool, screen: CGSize) -> Bool {
+        isPhone && abs(min(screen.width, screen.height) - duoOuterScreen.width) < 1
+            && abs(max(screen.width, screen.height) - duoOuterScreen.height) < 1
+    }
 
     /// A tap felt when a finger lands on a key (user, 2026-11-14). Without Full Access the
     /// haptic APIs (`UIImpactFeedbackGenerator` and friends, and Core Haptics) do nothing
@@ -442,6 +466,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         settings.letterLayout = (value(LetterLayout.key) as? String).flatMap(LetterLayout.init(rawValue:))
             ?? LetterLayout.defaultValue
         settings.keyHapticsEnabled = flag(BoolKey.keyHapticsEnabled, false)
+        settings.twoThumbSwiping = boolValue(value(BoolKey.twoThumbSwiping))
         settings.wideScreenKeys = (value(WideScreenKeys.key) as? String).flatMap(WideScreenKeys.init(rawValue:))
             ?? WideScreenKeys.defaultValue
         settings.wideScreenPortraitKeys = (value(WideScreenKeys.portraitKey) as? String)
@@ -509,6 +534,12 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         store.set(wideScreenKeys.rawValue, forKey: WideScreenKeys.key)
         store.set(wideScreenPortraitKeys.rawValue, forKey: WideScreenKeys.portraitKey)
         store.set(keyHapticsEnabled, forKey: BoolKey.keyHapticsEnabled)
+        // Unset until the user chooses: the screen decides (`usesTwoThumbs`).
+        if let twoThumbSwiping {
+            store.set(twoThumbSwiping, forKey: BoolKey.twoThumbSwiping)
+        } else {
+            store.removeObject(forKey: BoolKey.twoThumbSwiping)
+        }
         store.set(oneHandedWidth, forKey: Self.oneHandedWidthSpec.key)
         store.set(keyboardHeight, forKey: Self.keyboardHeightSpec.key)
     }
@@ -557,7 +588,7 @@ public extension KeyboardSettings {
             BoolKey.liveSwipePreview,
             BoolKey.symbolHintsShown, Hand.key, LetterLayout.key,
             PadKeyWidth.key, WideScreenKeys.key, WideScreenKeys.portraitKey, BoolKey.keyHapticsEnabled,
-            learnedDataWipeRequestKey, themesKey,
+            BoolKey.twoThumbSwiping, learnedDataWipeRequestKey, themesKey,
         ]
     }
 

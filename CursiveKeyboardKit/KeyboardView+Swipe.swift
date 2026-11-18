@@ -38,6 +38,20 @@ extension KeyboardView {
         var previewed = false
         /// The context words, read once per swipe for previews.
         var context: [String]?
+        /// Unsplit layouts: a finger that landed mid-swipe while the leading thumb was moving,
+        /// not yet part of the word (`PendingJoin`).
+        var pendingJoin: PendingJoin?
+    }
+
+    /// A finger that landed on a letter while a swipe was under way on an unsplit layout and
+    /// the leading thumb was moving: a thumb joining, or a brush. It joins once it moves on
+    /// (`takesOver`, from where it landed) or the leading thumb lifts while it's down; if it
+    /// lifts first it was a brush and adds nothing (no letter in the path, none typed).
+    struct PendingJoin {
+        let id: ObjectIdentifier
+        let point: CGPoint
+        let time: TimeInterval
+        var samples: [(CGPoint, TimeInterval)]
     }
 
     /// Time between previews while swiping. A decode takes ~8 ms on the iPhone 14 Pro Max and
@@ -94,8 +108,16 @@ extension KeyboardView {
 
     private func isSwipe(_ tracking: SwipeTracking, at point: CGPoint) -> Bool {
         if tracking.isTwoThumbs {
-            // Two thumbs on a split keyboard: any real movement makes it a swipe.
             let start = tracking.leaderStart ?? tracking.origin
+            guard isSplit else {
+                // Unsplit: as for one thumb (a key's width, onto another key), measured from
+                // where the leading thumb landed or rested, so taps that overlap stay taps.
+                guard let startKey = key(at: start) else { return false }
+                let threshold = startKey.bounds.width
+                guard distanceSquared(point, start) > threshold * threshold else { return false }
+                return key(at: point).map { $0 !== startKey } ?? false
+            }
+            // Two thumbs on a split keyboard: any real movement makes it a swipe.
             return distanceSquared(point, start) > Self.handoffSlop * Self.handoffSlop
         }
         let threshold = tracking.originKey.bounds.width
@@ -132,6 +154,21 @@ extension KeyboardView {
     /// Wobble: the path in the window is more than this many times the ground it covered.
     static let takeoverPathRatio: CGFloat = 2.5
 
+    /// The keys are split (the iPad's or the Duo's Split, or the Duo's fold).
+    var isSplit: Bool {
+        splitShift != nil || foldGap != nil
+    }
+
+    /// Unsplit layouts: how still the leading thumb must be when another lands for that one to
+    /// join at once (displacement over `restWindow`, or no movement reported for `restGap`;
+    /// iOS reports a moving finger every 8 ms or so); a moving one makes it a `PendingJoin`.
+    static let restDistance: CGFloat = 8
+    static let restWindow: TimeInterval = 0.05
+    static let restGap: TimeInterval = 0.03
+    /// Unsplit layouts: how far (in key widths) a joining finger must land from the leading
+    /// thumb. Two thumbs aren't side by side; a finger of the same hand might be.
+    static let joinSpacing: CGFloat = 1.5
+
     /// Which half of the split keyboard a point is on.
     private func isLeftHalf(_ point: CGPoint) -> Bool {
         if let fold = foldGap {
@@ -149,13 +186,47 @@ extension KeyboardView {
     }
 
     func joinSwipe(id: ObjectIdentifier, at point: CGPoint, time: TimeInterval) -> Bool {
-        // Split keyboards, and the iPhone Duo partly folded (the fold splits the keys).
-        guard splitShift != nil || foldGap != nil, currentLayer == .letters, var tracking = swipeTracking,
+        // Split keyboards, and the iPhone Duo partly folded (the fold splits the keys); unsplit
+        // ones with Keys → Two-thumb swiping on.
+        guard isSplit || twoThumbsUnsplit, currentLayer == .letters, let tracking = swipeTracking,
               tracking.isTouchDown || !tracking.others.isEmpty
         else { return false }
         guard let key = key(at: point), case .character = key.spec.action,
-              let last = tracking.samples.last?.0, isLeftHalf(point) != isLeftHalf(last)
+              let last = tracking.samples.last?.0
         else { return false }
+        if isSplit {
+            guard isLeftHalf(point) != isLeftHalf(last) else { return false }
+        } else {
+            // Unsplit (user, 2026-11-16): only a touch clearly on a key's face, well away from
+            // the leading thumb, and only one waiting at a time.
+            guard tracking.pendingJoin == nil, key.frame.contains(point),
+                  distance(point, last) >= Self.joinSpacing * key.bounds.width
+            else { return false }
+            if tracking.isSwiping, tracking.isTouchDown, !isResting(tracking, at: time) {
+                // Mid-swipe with the leading thumb moving: a thumb joining or a brush; wait.
+                var waiting = tracking
+                waiting.pendingJoin = PendingJoin(id: id, point: point, time: time, samples: [(point, time)])
+                swipeTracking = waiting
+                return true
+            }
+        }
+        join(id: id, at: point, time: time, key: key)
+        return true
+    }
+
+    /// Whether the leading thumb is still: nothing reported for `restGap`, or within
+    /// `restDistance` over the last `restWindow` (only its stretch since it took the lead).
+    private func isResting(_ tracking: SwipeTracking, at time: TimeInterval) -> Bool {
+        let stretch = tracking.samples[(tracking.hops.last ?? 0)...]
+        guard let (current, latest) = stretch.last, time - latest < Self.restGap else { return true }
+        return stretch.allSatisfy { time - $0.1 > Self.restWindow || distance($0.0, current) <= Self.restDistance }
+    }
+
+    /// A finger joins the word under way: its key goes into the path and it leads.
+    private func join(id: ObjectIdentifier, at point: CGPoint, time: TimeInterval, key: KeyCapView) {
+        guard var tracking = swipeTracking else { return }
+        tracking.pendingJoin = nil
+        let last = tracking.samples.last?.0 ?? point
         cancelHold()
         if tracking.isTouchDown {
             tracking.others[tracking.touch] = last
@@ -179,7 +250,20 @@ extension KeyboardView {
         if settings.keyHapticsEnabled {
             AudioServicesPlaySystemSound(KeyboardSettings.keyTapSoundID)
         }
-        return true
+    }
+
+    /// A waiting finger (`PendingJoin`) joins: its key goes in where the path is now (the
+    /// leading thumb's stroke since it landed stays before it), then where it has moved to.
+    private func commitPendingJoin(at time: TimeInterval) {
+        guard let pending = swipeTracking?.pendingJoin, let key = key(at: pending.point) else {
+            swipeTracking?.pendingJoin = nil
+            return
+        }
+        let start = max(time, swipeTracking?.samples.last?.1 ?? time)
+        join(id: pending.id, at: pending.point, time: start, key: key)
+        if let current = pending.samples.last, current.0 != pending.point {
+            _ = trackSwipe([(current.0, max(current.1, start))])
+        }
     }
 
     /// A resting thumb in a two-thumb word moved: once it has really moved away (`takesOver`),
@@ -189,6 +273,16 @@ extension KeyboardView {
     }
 
     func trackOtherThumb(id: ObjectIdentifier, at point: CGPoint, time: TimeInterval) {
+        if var pending = swipeTracking?.pendingJoin, pending.id == id {
+            // A waiting finger joins once it moves on like a thumb (not a wobble or a slide of
+            // a brush shorter than `takeoverDistance`).
+            pending.samples = pending.samples.filter { time - $0.1 <= Self.takeoverWindow } + [(point, time)]
+            swipeTracking?.pendingJoin = pending
+            if Self.takesOver(pending.samples, from: pending.point) {
+                commitPendingJoin(at: time)
+            }
+            return
+        }
         guard var tracking = swipeTracking, let anchor = tracking.others[id] else { return }
         var recent = (tracking.otherSamples[id] ?? []).filter { time - $0.1 <= Self.takeoverWindow }
         recent.append((point, time))
@@ -205,11 +299,14 @@ extension KeyboardView {
         tracking.otherSamples[id] = nil
         tracking.touch = id
         tracking.isTouchDown = true
-        tracking.leaderStart = point
+        // Unsplit, whether it's a swipe is measured from where the thumb rested.
+        tracking.leaderStart = isSplit ? point : anchor
         tracking.hops.append(tracking.samples.count)
         tracking.samples.append((point, time))
         if !tracking.isSwiping {
-            becomeSwipe(&tracking)
+            if isSplit || isSwipe(tracking, at: point) {
+                becomeSwipe(&tracking)
+            }
         } else {
             trailView.add([(point, time)], newStroke: true)
         }
@@ -234,6 +331,10 @@ extension KeyboardView {
         return path <= takeoverPathRatio * max(distance(point, start), away / 2)
     }
 
+    private func distance(_ first: CGPoint, _ second: CGPoint) -> CGFloat {
+        Self.distance(first, second)
+    }
+
     private static func distance(_ first: CGPoint, _ second: CGPoint) -> CGFloat {
         hypot(first.x - second.x, first.y - second.y)
     }
@@ -256,6 +357,20 @@ extension KeyboardView {
     }
 
     func liftThumb(id: ObjectIdentifier, at point: CGPoint, time: TimeInterval) -> Bool {
+        if let pending = swipeTracking?.pendingJoin {
+            if pending.id == id {
+                // It lifted before joining: a brush. Nothing typed, nothing in the path.
+                swipeTracking?.pendingJoin = nil
+                return true
+            }
+            if swipeTracking?.touch == id, swipeTracking?.isTouchDown == true {
+                // The leading thumb lifts while it's down: it takes the word over.
+                if swipeTracking?.samples.last?.0 != point {
+                    swipeTracking?.samples.append((point, time))
+                }
+                commitPendingJoin(at: time)
+            }
+        }
         guard var tracking = swipeTracking, tracking.isTwoThumbs,
               tracking.touch == id || tracking.others[id] != nil
         else { return false }
@@ -274,6 +389,9 @@ extension KeyboardView {
                 tracking.others.removeValue(forKey: other)
                 tracking.samples = [(anchor, time)]
                 tracking.hops = []
+                if !isSplit {
+                    tracking.leaderStart = anchor
+                }
             }
             swipeTracking = tracking.isTouchDown || !tracking.others.isEmpty ? tracking : nil
             return false
@@ -298,7 +416,9 @@ extension KeyboardView {
     /// becomes a short pause where the finger leaves it (`SwipeHunts`). On the screen's
     /// path, before `SplitShift.unsplit`, so a hunt by the gap isn't stretched.
     func modelSamples(_ samples: [(CGPoint, TimeInterval)], hops: [Int]) -> [(CGPoint, TimeInterval)] {
-        guard SwipeHunts.isOn, splitShift != nil || foldGap != nil else { return samples }
+        // Unsplit layouts too once a second thumb has joined (`hops`); one thumb's swipes are
+        // left as they are.
+        guard SwipeHunts.isOn, isSplit || !hops.isEmpty else { return samples }
         return SwipeHunts.collapsing(samples, hops: hops)
     }
 
