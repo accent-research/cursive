@@ -78,9 +78,27 @@ extension KeyboardView {
         var samples: [(CGPoint, TimeInterval)]
     }
 
-    /// Time between previews while swiping. A decode takes ~8 ms on the iPhone 14 Pro Max and
-    /// runs on the main thread (the decoder isn't thread-safe), so about every sixth frame.
+    /// Time between previews while swiping (a preview took 7 ms at the median and up to ~50 ms
+    /// on the iPhone 14 Pro Max, 2026-11-18; it runs off the main thread, `requestPreview`).
     static let previewInterval: TimeInterval = 0.1
+
+    /// Previews run on a background queue so they never hold up touches and the trail (item
+    /// 19: on the main thread they left a gap over 25 ms between touch deliveries in 37 % of
+    /// swipes, 2026-11-18). One runs at a time; a newer request replaces one still waiting,
+    /// and a result arriving after its swipe ended (or for an older swipe) is dropped.
+    struct PreviewQueue {
+        struct Job: Sendable {
+            var path: SwipePath
+            var keys: [SwipeKey]
+            var context: [String]
+        }
+
+        static let queue = DispatchQueue(label: "net.willis936.cursive.swipe-preview", qos: .userInitiated)
+        var isRunning = false
+        var waiting: Job?
+        /// Bumped when a swipe ends or is cancelled, so its late previews are dropped.
+        var generation = 0
+    }
 
     func beginSwipeTracking(_ touch: UITouch, on key: KeyCapView) {
         beginSwipeTracking(id: ObjectIdentifier(touch), at: touch.location(in: self), time: touch.timestamp, on: key)
@@ -144,8 +162,41 @@ extension KeyboardView {
         let samples = modelSamples(tracking.samples, hops: tracking.hops)
         var path = normalizedPath(samples, startTime: tracking.startTime)
         path.isTwoThumbs = tracking.isTwoThumbs || !tracking.hops.isEmpty
-        let candidates = swipeDecoder.preview(path, keys: swipeKeys(), context: context)
-        delegate?.keyboardView(self, previewSwipe: candidates)
+        requestPreview(.init(path: path, keys: swipeKeys(), context: context))
+    }
+
+    func requestPreview(_ job: PreviewQueue.Job) {
+        guard !previews.isRunning else {
+            previews.waiting = job
+            return
+        }
+        previews.isRunning = true
+        let decoder = swipeDecoder
+        let generation = previews.generation
+        PreviewQueue.queue.async { [weak self] in
+            let candidates = decoder.preview(job.path, keys: job.keys, context: job.context)
+            DispatchQueue.main.async { [weak self] in
+                self?.previewFinished(candidates, generation: generation)
+            }
+        }
+    }
+
+    private func previewFinished(_ candidates: [String], generation: Int) {
+        previews.isRunning = false
+        if generation == previews.generation, swipeTracking?.isSwiping == true {
+            delegate?.keyboardView(self, previewSwipe: candidates)
+        }
+        // A newer request (this swipe's, or the next swipe's) waited for this one.
+        if let next = previews.waiting {
+            previews.waiting = nil
+            requestPreview(next)
+        }
+    }
+
+    /// The swipe ended or was cancelled: previews still waiting or running are dropped.
+    func endPreviews() {
+        previews.generation += 1
+        previews.waiting = nil
     }
 
     private func isSwipe(_ tracking: SwipeTracking, at point: CGPoint) -> Bool {
@@ -185,6 +236,8 @@ extension KeyboardView {
             maxDeliveryGap: tracking.maxDeliveryGap * 1000, longDeliveryGaps: tracking.longDeliveryGaps,
             keys: keys, width: bounds.width, height: bounds.height, liftTime: liftTime
         )
+        endPreviews()
+        // Waits for a preview still running in the engine (its queue), then decodes.
         let candidates = swipeDecoder.decode(path, keys: keys, context: context)
         delegate?.keyboardView(self, didSwipe: path, candidates: candidates)
     }

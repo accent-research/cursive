@@ -87,6 +87,8 @@ public final class KeyboardView: UIView {
     /// TEMPORARY (swipe collection): how the last finished swipe was captured.
     public internal(set) var lastSwipeCapture: SwipeCapture?
     lazy var trailView = makeTrailView()
+    /// Live previews under way off the main thread (`requestPreview`).
+    var previews = PreviewQueue()
 
     /// Turns finished swipes into word candidates. The keyboard installs `SwipeDecoderEngine`
     /// when its model and lexicon load; the stub is the fallback.
@@ -658,6 +660,7 @@ public final class KeyboardView: UIView {
         stopRepeat()
         cancelHold()
         dismissPopup()
+        endPreviews()
         if swipeTracking?.previewed == true {
             delegate?.keyboardView(self, previewSwipe: nil)
         }

@@ -7,8 +7,12 @@ import Foundation
 /// (`NGramModel`) reranks those by the words before the cursor. See `docs/design-notes.md`
 /// and `docs/training-plan.md`.
 ///
-/// Not thread-safe: call `decode` from one thread only, which today is the main thread via
-/// `KeyboardView`. The encoder itself is used behind `encoderLock`.
+/// Threads (item 19, 2026-11-18): decodes, previews and every change to the state they read
+/// (learned and personal words, demotions, word pairs) run one at a time on `queue`, so live
+/// previews can run off the main thread (`KeyboardView.requestPreview`) while the keyboard
+/// keeps changing that state from the main thread. Reads from the main thread need no hop:
+/// only the main thread starts changes, and it waits for them. Never call `decode`,
+/// `preview` or a setter from `queue` itself. The encoder is used behind `encoderLock`.
 public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Sendable {
     /// Timings of the most recent `decode`, in milliseconds.
     public struct Timing: Sendable {
@@ -48,6 +52,8 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     let encoder: CoreMLSwipeEncoder
 
     let encoderLock = NSLock()
+    /// Serialises decoding with changes to the state it reads (see the type's comment).
+    let queue = DispatchQueue(label: "net.willis936.cursive.swipe-decoder", qos: .userInteractive)
 
     public let lexicon: Lexicon
     /// Ranks candidates by the words before them (sentence starts included), and makes the
@@ -55,8 +61,11 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     public let contextModel: NGramModel?
     /// What the user has taught the keyboard (nil: no personalisation, e.g. learning off).
     public var learnedWords: LearnedWords? {
-        didSet { refreshLearnedWords() }
+        get { storedLearnedWords }
+        set { queue.sync { storedLearnedWords = newValue; rebuildLearnedLexicon() } }
     }
+
+    private var storedLearnedWords: LearnedWords?
 
     /// Learned words the main lexicon lacks, searched alongside it.
     private(set) var learnedLexicon: Lexicon?
@@ -68,10 +77,20 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     /// manually demoted words (`LearnedWords.demoted`, applied in private mode too, a
     /// deliberate choice) and a graded penalty for rejected ones
     /// (`LearnedWords.rejectionPenalties`, only while learning is in use). Kept swipeable.
-    public var demotionPenalties: [String: Double] = [:]
+    public var demotionPenalties: [String: Double] {
+        get { storedDemotionPenalties }
+        set { queue.sync { storedDemotionPenalties = newValue } }
+    }
+
+    private var storedDemotionPenalties: [String: Double] = [:]
     /// The user's word pairs in use (empty unless Learn word pairs is on and learning is
     /// active), mixed into the context model's scores.
-    public var phraseTable = PhraseTable.empty
+    public var phraseTable: PhraseTable {
+        get { storedPhraseTable }
+        set { queue.sync { storedPhraseTable = newValue } }
+    }
+
+    private var storedPhraseTable = PhraseTable.empty
     /// About a factor of 20 in likelihood: a demoted word still wins when the swipe clearly
     /// spells it, but loses close calls.
     public static let demotedPenalty = 3.0
@@ -138,11 +157,11 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     }
 
     public func decode(_ path: SwipePath, keys: [SwipeKey], context: [String]) -> [String] {
-        run(path, keys: keys, context: context, recording: true)
+        queue.sync { run(path, keys: keys, context: context, recording: true) }
     }
 
     public func preview(_ path: SwipePath, keys: [SwipeKey], context: [String]) -> [String] {
-        run(path, keys: keys, context: context, recording: false)
+        queue.sync { run(path, keys: keys, context: context, recording: false) }
     }
 
     /// `recording`: keep the swipe's timing (a finished swipe, not a preview).
@@ -245,6 +264,10 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     /// Replaces the personal dictionary's words and rebuilds its lexicon (a few thousand
     /// words at most: milliseconds). Call when the app has changed the list.
     public func setPersonalWords(_ words: [String]) {
+        queue.sync { rebuildPersonalLexicon(words) }
+    }
+
+    private func rebuildPersonalLexicon(_ words: [String]) {
         personalWords = Set(words)
         // Words the main lexicon already has are boosted there (`boostUses`); searching them
         // twice filled candidate slots with duplicates (device data, 2026-11-11).
@@ -259,7 +282,11 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     /// Rebuilds the small lexicon of learned new words. Call after learning changes which
     /// words pass `LearnedWords.newWordThreshold` (cheap: a few hundred words at most).
     public func refreshLearnedWords() {
-        guard let learnedWords else {
+        queue.sync { rebuildLearnedLexicon() }
+    }
+
+    private func rebuildLearnedLexicon() {
+        guard let learnedWords = storedLearnedWords else {
             learnedLexicon = nil
             return
         }
