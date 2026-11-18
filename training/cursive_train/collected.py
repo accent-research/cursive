@@ -114,8 +114,20 @@ def main():
     parser.add_argument("file", type=Path)
     parser.add_argument("--margin", type=float, default=1.0)
     parser.add_argument("--ngram", type=Path, default=NGRAM)
+    parser.add_argument("--after", type=float, help="only swipes collected after this many seconds (`t`), e.g. "
+                        "since a new build was installed; `--split` prints where each build's swipes start")
+    parser.add_argument("--split", action="store_true", help="print the time range of each run of swipes, then stop")
     args = parser.parse_args()
     swipes, outcomes = load(args.file)
+    if args.split:
+        times = sorted(s["t"] for s in swipes.values())
+        gaps = [(b - a, a, b) for a, b in zip(times, times[1:])]
+        print(f"{len(times):,} swipes from t {times[0]:.0f} to {times[-1]:.0f} s; longest pauses (s, from, to):")
+        for gap in sorted(gaps, reverse=True)[:5]:
+            print("  %.0f  %.0f → %.0f" % gap)
+        return
+    if args.after is not None:
+        swipes = {k: v for k, v in swipes.items() if v["t"] > args.after}
     n = len(swipes)
     print(f"{n:,} swipes, {sum(map(len, outcomes.values())):,} outcomes; builds: "
           + ", ".join(f"{b} ({c})" for b, c in Counter(s["build"] for s in swipes.values()).most_common()))
