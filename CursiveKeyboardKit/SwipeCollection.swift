@@ -213,13 +213,17 @@ public extension SwipeCollection {
         public var keyLength: Int
         public var ctc: Double
         public var base: Double
+        /// The template term, included in `base` (nil: a letter without a key).
+        public var template: Double?
         /// `ContextScore.swipeScore` of the context model's log probability (nil: no context model).
         public var lm: Double?
         public var score: Double
 
         public init(
-            word: String, frequency: Int, keyLength: Int, ctc: Double, base: Double, lm: Double?, score: Double
+            word: String, frequency: Int, keyLength: Int, ctc: Double, base: Double, template: Double? = nil,
+            lm: Double?, score: Double
         ) {
+            self.template = template.map { $0.rounded(toPlaces: 4) }
             self.word = word
             self.frequency = frequency
             self.keyLength = keyLength
@@ -302,6 +306,10 @@ public extension SwipeCollection {
             case correct
             /// Kept: the next word was finished with this one unchanged (`word`).
             case kept
+            /// Changed by the next swipe (pair decoding) to `word`.
+            case revised
+            /// That change was undone (backspace right after).
+            case unrevised
         }
 
         public var type = "outcome"

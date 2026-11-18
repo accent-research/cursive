@@ -42,6 +42,9 @@ public nonisolated struct SwipeSuggestions: Equatable, Sendable {
     public let casing: Casing
     /// TEMPORARY (swipe collection): the swipe's id in `SwipeCollection`, if it was stored.
     public var sampleID: Int?
+    /// Each candidate's swipe score without the context term (`SwipeDecoderEngine.lastSwipeScores`),
+    /// for pair decoding; empty if unknown.
+    public var swipeScores: [String: Double] = [:]
 
     public init?(candidates: [String], casing: Casing) {
         guard let first = candidates.first else { return nil }
@@ -59,6 +62,7 @@ public nonisolated struct SwipeSuggestions: Equatable, Sendable {
             candidates: [runnerUp, candidates[0]] + rest.dropFirst(), casing: casing
         )
         passed?.sampleID = sampleID
+        passed?.swipeScores = swipeScores
         return passed
     }
 

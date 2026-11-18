@@ -27,6 +27,13 @@ public nonisolated struct SwipePath: Equatable, Codable, Sendable {
     public var points: [SwipePoint]
     public var width: Double
     public var height: Double
+    /// Drawn by two thumbs taking turns (the path jumps between them): not compared with a
+    /// word's one-finger template (`SwipeTemplate`). Not stored.
+    public var isTwoThumbs = false
+
+    private enum CodingKeys: String, CodingKey {
+        case points, width, height
+    }
 
     public init(points: [SwipePoint], width: Double, height: Double) {
         self.points = points

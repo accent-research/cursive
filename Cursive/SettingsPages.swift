@@ -75,7 +75,9 @@ struct TypingSettingsView: View {
                         + "likeliest (Cautious), also on close calls (Balanced), or for nearly any likely fix "
                         + "(Eager). The original stays in the bar, and backspace right after puts it back. "
                         + "It also fixes \"THe\" and capitalises days and months. Words you've added or kept "
-                        + "are never changed."
+                        + "are never changed. Two swiped words in a row are also read together: the second can "
+                        + "change the first (\"in sorry\" → \"I'm sorry\") when the pair is clearly likelier, "
+                        + "more readily the stronger the setting; backspace right after puts both back."
                 )
             }
 

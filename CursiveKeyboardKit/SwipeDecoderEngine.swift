@@ -32,6 +32,8 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         var blankClass: Int
         /// The encoder's input path: 64 x, then 64 y, in its letter frame.
         var features: [Float]
+        /// Each letter's key centre a–z in the same frame (nil: no such key).
+        var letterCentres: [SwipeTemplate.Point?] = []
     }
 
     static let pointCount = 64
@@ -101,6 +103,11 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     /// See `CTCBeamSearch.Parameters.capitalizedPenalty`.
     var capitalizedPenalty = CTCBeamSearch.Parameters.encoderOnly.capitalizedPenalty
     public private(set) var lastTiming: Timing?
+    /// The last finished swipe's candidates and their scores without the context term (search,
+    /// learned boosts and demotions, template), for pair decoding (`revisePair`).
+    public internal(set) var lastSwipeScores: [String: Double] = [:]
+    /// Rank with the template term (item 23). Off only to compare in tests.
+    var usesTemplate = true
 
     /// TEMPORARY (swipe collection, `SwipeCollection`): keep `lastDetail` for each finished
     /// swipe. Off unless the collection is on.
@@ -144,6 +151,7 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         var timing = Timing(preprocess: 0, inference: 0, search: 0, context: 0)
         if recording {
             lastDetail = nil
+            lastSwipeScores = [:]
         }
         guard let emissions = encode(path, keys: keys, timing: &timing) else {
             SwipeSignposts.end(signpost, timing: timing, encoder: "failed", context: "none")
@@ -171,6 +179,16 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         applyPersonalAdjustments(to: &candidates)
         candidates.sort { $0.score > $1.score }
         candidates = Array(candidates.prefix(Self.searchLimit))
+        // The template term (item 23): how well the path follows each word's keys.
+        var templates: [Double?] = Array(repeating: nil, count: candidates.count)
+        if usesTemplate, !path.isTwoThumbs, let geometry = SwipeTemplate.Geometry(features: emissions.features, centres: emissions.letterCentres) {
+            for index in candidates.indices {
+                if let term = geometry.term(for: candidates[index].spelling) {
+                    templates[index] = term
+                    candidates[index].score += term
+                }
+            }
+        }
         let contextStart = ProcessInfo.processInfo.systemUptime
         timing.search = (contextStart - searchStart) * 1000
 
@@ -189,18 +207,24 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         }
         // Sorted with their score parts (a stable order for ties, as before).
         let order = candidates.indices.sorted { candidates[$0].score > candidates[$1].score }
-        let parts = order.map { (base[$0], lm[$0]) }
+        let parts = order.map { (base[$0], lm[$0], templates[$0]) }
         candidates = order.map { candidates[$0] }
         timing.context = (ProcessInfo.processInfo.systemUptime - contextStart) * 1000
         if recording {
             lastTiming = timing
+            // Everything but the context term, per spelling: what pair decoding rescores.
+            var swipeScores: [String: Double] = [:]
+            for (candidate, part) in zip(candidates, parts) where swipeScores[candidate.spelling] == nil {
+                swipeScores[candidate.spelling] = part.0
+            }
+            lastSwipeScores = swipeScores
             if recordsDetail {
                 lastDetail = Detail(
                     candidates: zip(candidates, parts).map { candidate, part in
                         SwipeCollection.Candidate(
                             word: candidate.spelling, frequency: Int(candidate.frequency),
                             keyLength: candidate.keyLength, ctc: candidate.ctcLogProb, base: part.0,
-                            lm: part.1, score: candidate.score
+                            template: part.2, lm: part.1, score: candidate.score
                         )
                     },
                     alpha: useContext ? search.parameters.alpha : 0, timing: timing, previews: previewStats
@@ -273,6 +297,7 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         var keyCentres = [Float](repeating: 0, count: Self.maxKeys * 2)
         var mask = [Bool](repeating: false, count: Self.maxKeys)
         var letterClass = [Int?](repeating: nil, count: LexiconFormat.alphabetSize)
+        var letterCentres = [SwipeTemplate.Point?](repeating: nil, count: LexiconFormat.alphabetSize)
         for (index, key) in letters.enumerated() {
             let centre = frame.map(x: key.center.x, y: key.center.y, time: 0)
             keyCentres[index * 2] = Float(centre.x)
@@ -282,6 +307,7 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
                ("a" ... "z").contains(scalar)
             {
                 letterClass[Int(scalar.value - 97)] = index
+                letterCentres[Int(scalar.value - 97)] = SwipeTemplate.Point(x: centre.x, y: centre.y)
             }
         }
         let inputs = KeyInputs(centres: keyCentres, mask: mask, letterClass: letterClass)
@@ -293,7 +319,8 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         guard let output else { return nil }
         return Emissions(
             logProbs: output.logProbs, steps: output.steps, classes: output.classes,
-            letterClass: letterClass, blankClass: output.classes - 1, features: features
+            letterClass: letterClass, blankClass: output.classes - 1, features: features,
+            letterCentres: letterCentres
         )
     }
 

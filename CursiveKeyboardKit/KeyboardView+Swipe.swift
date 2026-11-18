@@ -142,7 +142,8 @@ extension KeyboardView {
         tracking.previewed = true
         swipeTracking = tracking
         let samples = modelSamples(tracking.samples, hops: tracking.hops)
-        let path = normalizedPath(samples, startTime: tracking.startTime)
+        var path = normalizedPath(samples, startTime: tracking.startTime)
+        path.isTwoThumbs = tracking.isTwoThumbs || !tracking.hops.isEmpty
         let candidates = swipeDecoder.preview(path, keys: swipeKeys(), context: context)
         delegate?.keyboardView(self, previewSwipe: candidates)
     }
@@ -175,7 +176,8 @@ extension KeyboardView {
             }
         }
         let liftTime = ProcessInfo.processInfo.systemUptime
-        let path = normalizedPath(modelSamples(samples, hops: tracking.hops), startTime: tracking.startTime)
+        var path = normalizedPath(modelSamples(samples, hops: tracking.hops), startTime: tracking.startTime)
+        path.isTwoThumbs = tracking.isTwoThumbs || !tracking.hops.isEmpty
         let context = delegate?.keyboardViewSwipeContext(self) ?? []
         let keys = swipeKeys()
         lastSwipeCapture = SwipeCapture(

@@ -87,7 +87,7 @@ extension KeyboardViewController {
         rememberSwipe(swipe)
     }
 
-    private func learnedUses(of word: String) -> Int {
+    func learnedUses(of word: String) -> Int {
         learnedWords.count(of: learnedWords.knows(word) ? word : word.lowercased())
     }
 

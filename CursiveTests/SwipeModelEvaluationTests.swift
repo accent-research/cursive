@@ -51,6 +51,10 @@ struct SwipeModelEvaluationTests {
     nonisolated static let sets = ProcessInfo.processInfo.environment["CURSIVE_EVAL_SETS"]
         .map { Set($0.split(separator: ",").map(String.init)) }
     nonisolated static let scoresContext = ProcessInfo.processInfo.environment["CURSIVE_EVAL_CONTEXT"] != "off"
+    /// `off`: rank in context without the template term (item 23), as before 2026-11-18.
+    nonisolated static let usesTemplate = ProcessInfo.processInfo.environment["CURSIVE_EVAL_TEMPLATE"] != "off"
+    /// Pair decoding margins reported in context (item 23; `pairs.py` measures the same in Python).
+    nonisolated static let pairMargins = [0.5, 1.0, 2.0]
     nonisolated static let models = ProcessInfo.processInfo.environment["CURSIVE_EVAL_MODELS"]
         .map { Set($0.split(separator: ",").map(String.init)) }
 
@@ -94,10 +98,13 @@ struct SwipeModelEvaluationTests {
             print("EVAL lexicon: \(words.count) words from \(path)")
             return try #require(Lexicon(data: LexiconBuilder.build(words)))
         } ?? #require(Lexicon(contentsOf: appex.appending(path: "en-US.lexicon")))
-        // The keyboard's own encoder (bundled Core ML model), scored as model "keyboard".
-        let bundled = try #require(TestModels.engine(lexicon: lexicon))
         let ngramURL = Self.ngramFile.map { URL(fileURLWithPath: $0) }
             ?? appex.appending(path: "en-US.ngram")
+        // The keyboard's own encoder (bundled Core ML model), scored as model "keyboard"; with
+        // the context model, it also decodes pairs.
+        let bundled = try #require(TestModels.engine(
+            lexicon: lexicon, contextModel: Self.scoresContext ? NGramModel(contentsOf: ngramURL, lexicon: lexicon) : nil
+        ))
         let contextModel: (any ContextScorer)? = try Self.scoresContext ? {
             let model = try #require(NGramModel(contentsOf: ngramURL, lexicon: lexicon))
             print("EVAL context model: n-grams from \(ngramURL.lastPathComponent), \(model.vocabularySize) words")
@@ -165,10 +172,30 @@ struct SwipeModelEvaluationTests {
             context = (contextModel, contexts)
         }
 
+        // The template term needs each swipe's path and the keys in the encoder's frame.
+        let pointData = try Data(contentsOf: folder.appending(path: "points.f32"), options: .alwaysMapped)
+        let keyFloats = try Data(contentsOf: folder.appending(path: "keys.f32")).withUnsafeBytes {
+            Array($0.bindMemory(to: Float.self))
+        }
+        var letterCentres = [SwipeTemplate.Point?](repeating: nil, count: LexiconFormat.alphabetSize)
+        for (letter, slot) in letterClass.enumerated() {
+            if let slot, 2 * slot + 1 < keyFloats.count {
+                letterCentres[letter] = .init(x: Double(keyFloats[2 * slot]), y: Double(keyFloats[2 * slot + 1]))
+            }
+        }
+        let pointFloats = 2 * SwipeDecoderEngine.pointCount
+        let geometries = (0 ..< count).map { index in
+            SwipeTemplate.Geometry(features: pointData.withUnsafeBytes { raw in
+                Array(raw.bindMemory(to: Float.self)[(index * pointFloats) ..< ((index + 1) * pointFloats)])
+            }, centres: letterCentres)
+        }
+        let setInfo = SetInfo(words: words, geometries: geometries)
+
         var scores: [Score] = []
         if Self.models?.contains("keyboard") ?? true {
             scores += try bundledScores(folder: folder, name: name, count: count, letterClass: letterClass,
-                                        bundled: bundled, searcher: searcher, added: added, context: context)
+                                        bundled: bundled, searcher: searcher, added: added, context: context,
+                                        info: setInfo)
         }
         let emissionFiles = try FileManager.default.contentsOfDirectory(atPath: folder.path)
             .filter { $0.hasPrefix("emissions-") && $0.hasSuffix(".f32") }.sorted()
@@ -179,7 +206,7 @@ struct SwipeModelEvaluationTests {
             let size = Self.steps * Self.classes
             #expect(data.count >= count * size * 4, "\(file) is shorter than the set")
             scores += modeScores(set: name, model: model, count: count, searcher: searcher, added: added,
-                                 context: context, encode: nil) { index in
+                                 context: context, encode: nil, info: setInfo, pairs: bundled) { index in
                 data.withUnsafeBytes { raw in
                     Array(raw.bindMemory(to: Float.self)[(index * size) ..< ((index + 1) * size)])
                 }
@@ -190,7 +217,7 @@ struct SwipeModelEvaluationTests {
 
     private func bundledScores(
         folder: URL, name: String, count: Int, letterClass: [Int?], bundled: SwipeDecoderEngine, searcher: Searcher,
-        added: [Bool], context: (any ContextScorer, [[String]])?
+        added: [Bool], context: (any ContextScorer, [[String]])?, info: SetInfo
     ) throws -> [Score] {
         let points = try Data(contentsOf: folder.appending(path: "points.f32"), options: .alwaysMapped)
         let keyData = try Data(contentsOf: folder.appending(path: "keys.f32"))
@@ -217,13 +244,13 @@ struct SwipeModelEvaluationTests {
         let encodeSeconds = ProcessInfo.processInfo.systemUptime - encodeStart
         let encoded = emissions
         return modeScores(set: name, model: "keyboard", count: count, searcher: searcher, added: added,
-                          context: context, encode: encodeSeconds) { encoded[$0] }
+                          context: context, encode: encodeSeconds, info: info, pairs: bundled) { encoded[$0] }
     }
 
     /// Isolated, then (with a context model) in context, from the same emissions.
     private func modeScores(
         set: String, model: String, count: Int, searcher: Searcher, added: [Bool],
-        context: (any ContextScorer, [[String]])?, encode: Double?,
+        context: (any ContextScorer, [[String]])?, encode: Double?, info: SetInfo, pairs: SwipeDecoderEngine,
         emissions: @escaping @Sendable (Int) -> [Float]
     ) -> [Score] {
         var start = ProcessInfo.processInfo.systemUptime
@@ -250,6 +277,16 @@ struct SwipeModelEvaluationTests {
         let usesContext = contexts.map { contextModel.canUse($0) }
         var found = searcher.candidates(count: count, usesContext: usesContext, emissions: emissions)
         let alpha = Self.alpha ?? CTCBeamSearch.Parameters.withContextModel.alpha
+        if Self.usesTemplate {
+            for index in found.indices {
+                guard let geometry = info.geometries[index] else { continue }
+                for slot in found[index].indices {
+                    found[index][slot].score += geometry.term(for: found[index][slot].spelling) ?? 0
+                }
+            }
+        }
+        // Swipe scores without the context term, for pair decoding.
+        let swipeOnly = found
         for index in found.indices where usesContext[index] && !found[index].isEmpty {
             guard let logProbs = contextModel.scores(
                 of: found[index].map(\.spelling), after: contexts[index]
@@ -261,7 +298,66 @@ struct SwipeModelEvaluationTests {
         let contextRanks = found.indices.map { searcher.rank(found[$0], target: searcher.targets[$0]) }
         scores.append(score(set: set, model: model, mode: "context", ranks: contextRanks, added: added, encode: nil,
                             search: ProcessInfo.processInfo.systemUptime - start, lengths: searcher.targets.map(\.count)))
+        if pairs.contextModel != nil, alpha == CTCBeamSearch.Parameters.withContextModel.alpha {
+            pairScores(set: set, model: model, found: found, swipeOnly: swipeOnly, contexts: contexts,
+                       targets: searcher.targets, engine: pairs)
+        }
         return scores
+    }
+
+    /// Pair decoding as the keyboard does it (`SwipeDecoderEngine.revisePair`) on consecutive
+    /// swipes of one sentence: the first word's top-1 before and after, per margin.
+    private func pairScores(
+        set: String, model: String, found: [[CTCBeamSearch.Candidate]], swipeOnly: [[CTCBeamSearch.Candidate]],
+        contexts: [[String]], targets: [[UInt8]], engine: SwipeDecoderEngine
+    ) {
+        func scores(_ candidates: [CTCBeamSearch.Candidate]) -> [String: Double] {
+            var out: [String: Double] = [:]
+            for candidate in candidates where out[candidate.spelling].map({ candidate.score > $0 }) ?? true {
+                out[candidate.spelling] = candidate.score
+            }
+            return out
+        }
+        var pairs: [Int] = []
+        for index in 0 ..< max(found.count - 1, 0) {
+            let lhs = contexts[index]
+            let rhs = contexts[index + 1]
+            guard let last = rhs.last, LexiconFormat.key(for: last) == targets[index] else { continue }
+            if rhs.count == lhs.count + 1, Array(rhs.dropLast()) == lhs {
+                pairs.append(index)
+            } else if lhs.count == SwipeContext.maxWords, rhs.count == lhs.count, Array(rhs.dropLast()) == Array(lhs.dropFirst()) {
+                pairs.append(index)
+            }
+        }
+        var today = 0
+        var results = Self.pairMargins.map { _ in (right: 0, revised: 0, fixed: 0, broken: 0) }
+        for index in pairs {
+            guard let firstWord = found[index].max(by: { $0.score < $1.score })?.spelling,
+                  !found[index + 1].isEmpty else { continue }
+            let isRight = { (word: String) in LexiconFormat.key(for: word) == targets[index] }
+            today += isRight(firstWord) ? 1 : 0
+            let revision = engine.revisePair(
+                first: scores(swipeOnly[index]), firstWord: firstWord, second: scores(swipeOnly[index + 1]),
+                before: contexts[index], margin: 0
+            )
+            for (slot, margin) in Self.pairMargins.enumerated() {
+                let revised = revision.flatMap { $0.gain > margin ? $0.first : nil }
+                let word = revised ?? firstWord
+                results[slot].right += isRight(word) ? 1 : 0
+                if let revised {
+                    results[slot].revised += 1
+                    results[slot].fixed += isRight(revised) && !isRight(firstWord) ? 1 : 0
+                    results[slot].broken += isRight(firstWord) && !isRight(revised) ? 1 : 0
+                }
+            }
+        }
+        let total = Double(max(pairs.count, 1))
+        let lines = zip(Self.pairMargins, results).map { margin, result in
+            String(format: "%.1f: %.2f %% (%d revised, %d fixed, %d broken)", margin, Double(result.right) / total * 100,
+                   result.revised, result.fixed, result.broken)
+        }
+        print(String(format: "EVAL %@ %@ pairs (%d): first word today %.2f %%; ", set, model, pairs.count,
+                     Double(today) / total * 100) + lines.joined(separator: "  "))
     }
 
     private func score(
@@ -315,6 +411,12 @@ struct SwipeModelEvaluationTests {
         ))
         return score
     }
+}
+
+/// What the template term and pair decoding need from a set.
+private nonisolated struct SetInfo {
+    var words: [String]
+    var geometries: [SwipeTemplate.Geometry?]
 }
 
 /// Runs the keyboard's beam search over many swipes in parallel; `rank` reports where each

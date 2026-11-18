@@ -58,7 +58,7 @@ extension KeyboardViewController {
     /// Stores a swipe just inserted. `previous`: the bar's state before it (the word before,
     /// if the cursor was right after it); `context`: the sentence's words before the swipe.
     func collectSwipe(
-        _ swiped: SwipeSuggestions, original: SwipeSuggestions, path: SwipePath, shown: [String],
+        _ swiped: SwipeSuggestions, passedOver: Bool, path: SwipePath, shown: [String],
         context: [String], previous: SwipeSuggestions?
     ) {
         guard let id = swiped.sampleID, let detail = decoderEngine?.lastDetail,
@@ -82,7 +82,7 @@ extension KeyboardViewController {
             points: path.points.map { [$0.x, $0.y, $0.time].map { ($0 * 100_000).rounded() / 100_000 } },
             context: Array(context.suffix(SwipeCollection.contextWords)), sentenceStart: context.isEmpty,
             previous: previous?.sampleID, casing: casing, candidates: detail.candidates, alpha: detail.alpha,
-            shown: shown, inserted: swiped.current, passedOver: swiped.candidates != original.candidates,
+            shown: shown, inserted: swiped.current, passedOver: passedOver,
             timing: SwipeCollection.Timing(
                 preprocess: timing.preprocess, inference: timing.inference, search: timing.search,
                 context: timing.context,

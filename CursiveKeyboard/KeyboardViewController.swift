@@ -97,6 +97,10 @@ final class KeyboardViewController: UIInputViewController {
     var swipeCorrection: SwipeCorrection?
     /// Recently swiped words and where they are, for corrections (memory only).
     var swipedWords: [SwipedWord] = []
+    /// The last pair revision (see `+Pairs.swift`), for the backspace that undoes it.
+    var lastPairRevision: PairRevisionRecord?
+    /// First words whose pair revision was undone: not revised again while the keyboard is open.
+    var keptPairOriginals: Set<String> = []
     /// A new word is being typed right in front of the next one (no space between): only
     /// the text before the cursor is the word (see `+Insertion.swift`).
     var typingBeforeNextWord = false
@@ -281,6 +285,8 @@ final class KeyboardViewController: UIInputViewController {
         endPanelSearch()
         finishSwipeCorrection()
         swipedWords = []
+        lastPairRevision = nil
+        keptPairOriginals = []
         typingBeforeNextWord = false
         commitPendingWord(ifLastWordIn: textDocumentProxy.documentContextBeforeInput ?? "")
         learnedWords.save()
@@ -696,6 +702,12 @@ extension KeyboardViewController: KeyboardViewDelegate {
         }
         refreshSettingsIfChanged()
         noteTypingPosition(for: action)
+        if case .backspace = action, undoPairRevision() {
+            updateAutoShift()
+            noteOwnEdit()
+            return
+        }
+        lastPairRevision = nil
         noteActionForSwipeCorrection(action)
         wordDeleteContext = nil
         isConfirmingForget = false
@@ -855,6 +867,9 @@ extension KeyboardViewController: KeyboardViewDelegate {
         }
         var new = noteReswipe(swiped)
         new.sampleID = collectedSwipeID()
+        new.swipeScores = decoderEngine?.lastSwipeScores ?? [:]
+        let passedOver = new.candidates != swiped.candidates
+        revisePreviousSwipe(previousSwipe, new: &new, textBefore: textBefore)
         let word = new.current
         let proxy = textDocumentProxy
         // Swiped words are separated automatically, like other swipe keyboards.
@@ -876,7 +891,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         updatePredictions()
         if new.sampleID != nil {
             collectSwipe(
-                new, original: swiped, path: path, shown: candidates,
+                new, passedOver: passedOver, path: path, shown: candidates,
                 context: SwipeContext.words(before: textBefore), previous: previousSwipe
             )
         }
