@@ -4,7 +4,7 @@
 
 This page is written for users and kept accurate for every release. Developers: if a change touches what is stored, where, or for how long, update this page in the same commit (see `CLAUDE.md`).
 
-Last reviewed: 2026-11-11.
+Last reviewed: 2026-11-18.
 
 ## What iOS guarantees
 
@@ -32,6 +32,7 @@ To rank swipe candidates ("its" or "it's"?) and to suggest the next word, the ke
 | **Learned word pairs** | Inside the keyboard only, next to the learned words | Only while **Learn word pairs** is on in the app (off by default) and learning is active: never in private mode or sensitive fields | Pairs of words you used one right after the other in a sentence ("see you"), and how many times; no longer runs, no dates | Only if you turn on **Include in device backups**, like learned words | Forget a word in the keyboard's settings (its pairs go too), **Delete learned data** in the app, **Delete all learned data** in the keyboard, or delete the app |
 | **Decoder readout switch** (debugging) | Inside the keyboard only | When you long-press the keyboard's settings button | On/off only | Yes | Long-press again, or delete the app |
 | **One-handed and split keyboard buttons** | Inside the keyboard only | When you switch one-handed with the button in the keyboard's settings or the buttons beside the narrowed keys, or split with the same button (iPad, and the iPhone Duo unfolded: one choice for landscape, one for portrait) | Off, left or right; split on or off, and the app setting it was chosen against | Yes | Switch it off, change the app's setting, or delete the app |
+| **Collected swipes** (development builds only, temporary) | Inside the keyboard only | Only in a development build installed from Xcode, while **Collect swipes** is on in the keyboard's settings (off by default); never in private mode, sensitive fields, or fields that hide their text or turn autocorrection off | Each swipe's path and the keys' positions, the two words before it, the words the keyboard offered with their scores, what you did with the word (kept, picked another, deleted, typed over), and timing, memory and heat readings; times are seconds since collection started, not dates | **No** | **Delete collected swipes** in the keyboard's settings, or delete the app |
 | **Word-list order** (A–Z or by use) | Inside the keyboard only | When you change it in the keyboard's settings | That choice only | Yes | Change it back, or delete the app |
 
 The keyboard's settings open from the sliders button at the right of the bar above the keys. The button turns into a crossed-out eye in private mode, whether you turned it on or it turned on by itself in a sensitive field.
@@ -53,6 +54,8 @@ The keyboard's settings open from the sliders button at the right of the bar abo
 ### Swipes aren't stored
 
 The shape of a swipe is read at that moment and then dropped; only the word it became can be learned, like a typed one. If you delete a swiped word, even a few words later, and type or swipe another in its place that was among the words offered for it, the deleted word counts as turned down (see **Suggested less automatically**) and its learned use is taken back. Replacing it with something the keyboard didn't offer counts as rewriting, not correcting.
+
+**Development builds only:** builds installed straight from Xcode for testing (never TestFlight or App Store builds) can collect swipes for the developer to study, while **Collect swipes** is on in the keyboard's settings (see the table above). The file stays inside the keyboard until it's copied off over a cable with Apple's developer tools. This is temporary, for the 0.3 test builds; later versions delete it.
 
 Older versions could keep swipes to tune themselves (**Adapt to my swiping**, removed 2026-11-14 because it never improved recognition), and before that had a **swipe log** (testing aid). Whatever either stored is deleted automatically the next time the keyboard opens.
 

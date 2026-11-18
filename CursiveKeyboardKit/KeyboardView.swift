@@ -84,6 +84,8 @@ public final class KeyboardView: UIView {
     var spaceDrag: SpaceDrag?
 
     var swipeTracking: SwipeTracking?
+    /// TEMPORARY (swipe collection): how the last finished swipe was captured.
+    public internal(set) var lastSwipeCapture: SwipeCapture?
     lazy var trailView = makeTrailView()
 
     /// Turns finished swipes into word candidates. The keyboard installs `SwipeDecoderEngine`

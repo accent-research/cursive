@@ -1,0 +1,116 @@
+import CursiveKeyboardKit
+import UIKit
+
+/// TEMPORARY: swipe collection for the 0.3 test builds (user, 2026-11-18; remove in 0.3.1, and
+/// add `SwipeCollection.folderName` and its defaults to `removeSwipeLearningData`). Debug
+/// builds only, off until switched on in the keyboard's panel. Stores each swipe (path, keys,
+/// the two words before it, candidates with score parts, timing, memory, heat) and what
+/// happened to its word, for pair decoding, the template term and performance work. Never in
+/// private mode, sensitive fields, fields that hide their text or turn autocorrection off.
+/// See `SwipeCollection` and `docs/privacy.md`.
+extension KeyboardViewController {
+    /// Replaced by tests with one in a temporary folder.
+    static var swipeCollection = SwipeCollection()
+    /// Collected swipes already marked kept (a word is confirmed once).
+    static var collectedKept: Set<Int> = []
+
+    /// Offered at all: development builds only.
+    static var offersSwipeCollection: Bool {
+        #if DEBUG
+            true
+        #else
+            false
+        #endif
+    }
+
+    var isSwipeCollectionOn: Bool {
+        Self.offersSwipeCollection && Self.swipeCollection.isEnabled
+    }
+
+    /// Swipes are collected in this field now.
+    var collectsSwipesHere: Bool {
+        isSwipeCollectionOn && !isPrivateModeOn && !isSensitiveField && !isFieldBlind
+            && textDocumentProxy.autocorrectionType != .no && !Self.swipeCollection.isFull
+    }
+
+    /// The panel's collection rows (nil: not offered).
+    var swipeCollectionPanelState: KeyboardPanelView.SwipeCollectionState? {
+        guard Self.offersSwipeCollection else { return nil }
+        return .init(
+            isOn: isSwipeCollectionOn, count: Self.swipeCollection.swipeCount, isFull: Self.swipeCollection.isFull
+        )
+    }
+
+    func setSwipeCollection(_ isOn: Bool) {
+        Self.swipeCollection.isEnabled = isOn
+    }
+
+    func deleteCollectedSwipes() {
+        Self.swipeCollection.delete()
+        Self.collectedKept = []
+    }
+
+    /// A new swipe's id, if it will be stored (set it on the suggestions before they're used).
+    func collectedSwipeID() -> Int? {
+        collectsSwipesHere && decoderEngine?.lastDetail != nil ? Self.swipeCollection.nextID() : nil
+    }
+
+    /// Stores a swipe just inserted. `previous`: the bar's state before it (the word before,
+    /// if the cursor was right after it); `context`: the sentence's words before the swipe.
+    func collectSwipe(
+        _ swiped: SwipeSuggestions, original: SwipeSuggestions, path: SwipePath, shown: [String],
+        context: [String], previous: SwipeSuggestions?
+    ) {
+        guard let id = swiped.sampleID, let detail = decoderEngine?.lastDetail,
+              let capture = keyboardView.lastSwipeCapture
+        else { return }
+        let collection = Self.swipeCollection
+        let info = Bundle.main.infoDictionary
+        let build = "\(info?["CFBundleShortVersionString"] as? String ?? "?") (\(info?["CFBundleVersion"] as? String ?? "?"))"
+        let casing = switch swiped.casing {
+        case .asIs: "asIs"
+        case .capitalized: "capitalized"
+        case .upper: "upper"
+        }
+        let timing = detail.timing
+        let record = SwipeCollection.Swipe(
+            id: id, t: collection.elapsed(), build: build,
+            layout: keyboardView.letterLayout.rawValue, split: capture.split, twoThumbs: capture.twoThumbs,
+            width: capture.width, height: capture.height,
+            keys: capture.keys.filter { $0.label.count == 1 && ("a" ... "z").contains($0.label) }
+                .map(SwipeCollection.Key.init),
+            points: path.points.map { [$0.x, $0.y, $0.time].map { ($0 * 100_000).rounded() / 100_000 } },
+            context: Array(context.suffix(SwipeCollection.contextWords)), sentenceStart: context.isEmpty,
+            previous: previous?.sampleID, casing: casing, candidates: detail.candidates, alpha: detail.alpha,
+            shown: shown, inserted: swiped.current, passedOver: swiped.candidates != original.candidates,
+            timing: SwipeCollection.Timing(
+                preprocess: timing.preprocess, inference: timing.inference, search: timing.search,
+                context: timing.context,
+                liftToText: (ProcessInfo.processInfo.systemUptime - capture.liftTime) * 1000,
+                previews: detail.previews.count, previewTotal: detail.previews.totalMs,
+                previewMax: detail.previews.maxMs, touchSamples: capture.touchSamples,
+                deliveryMaxGap: capture.maxDeliveryGap, deliveryLongGaps: capture.longDeliveryGaps
+            ),
+            device: .now()
+        )
+        collection.append(record)
+    }
+
+    /// What happened to a collected swipe's word.
+    func collectOutcome(
+        _ kind: SwipeCollection.Outcome.Kind, of swipe: SwipeSuggestions?, word: String? = nil, offered: Bool? = nil
+    ) {
+        guard let id = swipe?.sampleID, isSwipeCollectionOn else { return }
+        let collection = Self.swipeCollection
+        collection.append(.init(id: id, t: collection.elapsed(), kind: kind, word: word, offered: offered))
+    }
+
+    /// The pending word was just confirmed (learned): if it's a collected swipe's word, it was kept.
+    func collectKept(_ word: String) {
+        guard isSwipeCollectionOn,
+              let record = swipedWords.last(where: { $0.swipe.current == word && $0.swipe.sampleID != nil }),
+              let id = record.swipe.sampleID, Self.collectedKept.insert(id).inserted
+        else { return }
+        collectOutcome(.kept, of: record.swipe, word: word)
+    }
+}

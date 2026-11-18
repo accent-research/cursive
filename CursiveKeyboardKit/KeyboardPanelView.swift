@@ -15,6 +15,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case search // above each long list
         case sort // A–Z or by use, above the lists of learned words
         case typeAdded, addedWords // my added words: the type-out button, then the list
+        case swipeCollection // TEMPORARY, development builds: switch and delete
     }
 
     private enum Page {
@@ -50,7 +51,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     private var page = Page.main
     private var sections: [Section] {
         switch page {
-        case .main: [.learning, .wordsLink]
+        case .main: state.swipeCollection == nil ? [.learning, .wordsLink] : [.learning, .wordsLink, .swipeCollection]
         // The swipeable words are this page's own list (user, 2026-11-13), last: long lists
         // go at the bottom of a page, with every row and button above them.
         case .words: isSearching ? [.search, .words] : [.wordLists, .deleteAll, .sort, .search, .words]
@@ -321,6 +322,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case .notYetSwipeable: max(waitingShown.count, 1)
         case .deleteAll: state.hasLearnedData ? 1 : 0
         case .typeAdded: 1
+        case .swipeCollection: (state.swipeCollection?.count ?? 0) > 0 ? 2 : 1
         case .addedWords: max(addedShown.count, 1)
         case .demoted: max(demotedShown.count, 1)
         // Status, delete this layout's; and every layout's when another layout has some too.
@@ -391,6 +393,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     public func tableView(_: UITableView, titleForHeaderInSection section: Int) -> String? {
         switch self.section(section) {
         case .learning: "Privacy"
+        case .swipeCollection: "Development build"
         case .words: isSearching ? "Matches (\(learnedShown.count))" : "Swipeable (\(state.learnedWords.count))"
         case .wordsLink, .wordLists, .notYetSwipeable, .demoted, .deleteAll, .typeAdded, .addedWords, .search, .sort,
              nil: nil
@@ -430,6 +433,10 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
                 + "Personal dictionary → Add words to keep them there. Tap a word to leave it out; swipe "
                 + "left to forget it."
         case .addedWords: nil
+        case .swipeCollection:
+            "Stores each swipe's path, the two words before it, what the keyboard offered, what you did with "
+                + "the word, and timing, inside the keyboard, for testing. Not in private mode or sensitive fields. "
+                + (state.swipeCollection?.isFull == true ? "Full: delete to collect more." : "")
         case .deleteAll, nil: nil
         }
     }
@@ -569,6 +576,17 @@ private extension KeyboardPanelView {
             configurePlain(cell, text: demotedShown[indexPath.row])
         case .deleteAll:
             configureDestructive(cell, at: indexPath, title: "Delete all learned data", identifier: "deleteLearned")
+        case .swipeCollection where indexPath.row == 0:
+            let collection = state.swipeCollection
+            configureSwitch(cell, title: "Collect swipes", isOn: collection?.isOn ?? false, enabled: true) {
+                [weak self] isOn in self?.onAction?(.setSwipeCollection(isOn))
+            }
+            .accessibilityIdentifier = "swipeCollectionSwitch"
+            cell.textLabel?.text = "Collect swipes (\(collection?.count ?? 0))"
+        case .swipeCollection:
+            configureDestructive(
+                cell, at: indexPath, title: "Delete collected swipes", identifier: "deleteCollectedSwipes"
+            )
         case .notYetSwipeable where indexPath.row < waitingShown.count:
             let entry = waitingShown[indexPath.row]
             configurePlain(cell, text: entry.word, detail: "\(entry.count)")
@@ -666,6 +684,8 @@ private extension KeyboardPanelView {
         switch section(indexPath.section) {
         case .deleteAll where state.hasLearnedData:
             .deleteAllLearned
+        case .swipeCollection where indexPath.row == 1:
+            .deleteCollectedSwipes
         default:
             nil
         }

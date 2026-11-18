@@ -40,6 +40,8 @@ public nonisolated struct SwipeSuggestions: Equatable, Sendable {
     /// The decoder's candidates, best first, without casing.
     public let candidates: [String]
     public let casing: Casing
+    /// TEMPORARY (swipe collection): the swipe's id in `SwipeCollection`, if it was stored.
+    public var sampleID: Int?
 
     public init?(candidates: [String], casing: Casing) {
         guard let first = candidates.first else { return nil }
@@ -53,9 +55,11 @@ public nonisolated struct SwipeSuggestions: Equatable, Sendable {
     public func passingOverFirst() -> SwipeSuggestions? {
         let rest = candidates.dropFirst().filter { $0.lowercased() != candidates[0].lowercased() }
         guard let runnerUp = rest.first else { return nil }
-        return SwipeSuggestions(
+        var passed = SwipeSuggestions(
             candidates: [runnerUp, candidates[0]] + rest.dropFirst(), casing: casing
         )
+        passed?.sampleID = sampleID
+        return passed
     }
 
     /// Alternatives (cased, distinct, not the current word), best first.

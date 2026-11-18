@@ -41,7 +41,31 @@ extension KeyboardView {
         /// Unsplit layouts: a finger that landed mid-swipe while the leading thumb was moving,
         /// not yet part of the word (`PendingJoin`).
         var pendingJoin: PendingJoin?
+        /// When touches last reached the keyboard (uptime), the longest gap between two
+        /// deliveries and how many exceeded `longDeliveryGap` (swipe collection).
+        var lastDelivery: TimeInterval?
+        var maxDeliveryGap: TimeInterval = 0
+        var longDeliveryGaps = 0
     }
+
+    /// TEMPORARY (swipe collection): how a finished swipe was captured.
+    public struct SwipeCapture: Sendable {
+        public var split: Bool
+        public var twoThumbs: Bool
+        public var touchSamples: Int
+        /// Milliseconds.
+        public var maxDeliveryGap: Double
+        public var longDeliveryGaps: Int
+        /// The keys the swipe was decoded with, and the key area's size in points.
+        public var keys: [SwipeKey]
+        public var width: Double
+        public var height: Double
+        /// When decoding started (uptime): the finger had just lifted.
+        public var liftTime: TimeInterval
+    }
+
+    /// Three frames at 120 Hz.
+    static let longDeliveryGap: TimeInterval = 0.025
 
     /// A finger that landed on a letter while a swipe was under way on an unsplit layout and
     /// the leading thumb was moving: a thumb joining, or a brush. It joins once it moves on
@@ -73,7 +97,24 @@ extension KeyboardView {
         let new = (event?.coalescedTouches(for: touch) ?? [touch]).map {
             ($0.location(in: self), $0.timestamp)
         }
+        noteDelivery()
         return trackSwipe(new)
+    }
+
+    /// Touches reached the keyboard now: a long gap since the last time means the main thread
+    /// was busy (or the system held them back) and the trail stuttered.
+    private func noteDelivery() {
+        guard var tracking = swipeTracking else { return }
+        let now = ProcessInfo.processInfo.systemUptime
+        if let last = tracking.lastDelivery, tracking.isSwiping {
+            let gap = now - last
+            tracking.maxDeliveryGap = max(tracking.maxDeliveryGap, gap)
+            if gap > Self.longDeliveryGap {
+                tracking.longDeliveryGaps += 1
+            }
+        }
+        tracking.lastDelivery = now
+        swipeTracking = tracking
     }
 
     /// `trackSwipe` with the samples already read (tests drive this).
@@ -133,9 +174,16 @@ extension KeyboardView {
                 samples.append((end, lastTouch.timestamp))
             }
         }
+        let liftTime = ProcessInfo.processInfo.systemUptime
         let path = normalizedPath(modelSamples(samples, hops: tracking.hops), startTime: tracking.startTime)
         let context = delegate?.keyboardViewSwipeContext(self) ?? []
-        let candidates = swipeDecoder.decode(path, keys: swipeKeys(), context: context)
+        let keys = swipeKeys()
+        lastSwipeCapture = SwipeCapture(
+            split: isSplit, twoThumbs: tracking.isTwoThumbs, touchSamples: samples.count,
+            maxDeliveryGap: tracking.maxDeliveryGap * 1000, longDeliveryGaps: tracking.longDeliveryGaps,
+            keys: keys, width: bounds.width, height: bounds.height, liftTime: liftTime
+        )
+        let candidates = swipeDecoder.decode(path, keys: keys, context: context)
         delegate?.keyboardView(self, didSwipe: path, candidates: candidates)
     }
 

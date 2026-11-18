@@ -357,6 +357,7 @@ extension KeyboardViewController {
         }
         proxy.insertText(change.insert)
         learnPickedSuggestion(change.insert, casing: current.casing)
+        collectOutcome(.pick, of: current, word: change.insert)
         current.didReplace(with: change.insert)
         noteSwipedWordReplaced(current, at: position)
         let wasRecalled = isRecalled

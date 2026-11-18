@@ -712,6 +712,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         var backspaceCount = 1
         if case .backspace = action, followsSwipe, let swiped = suggestions?.current {
             backspaceCount = swiped.count
+            collectOutcome(.delete, of: suggestions)
         }
         let afterAutomaticSpace = isAfterAutomaticSpace
         if !action.keepsTextUnchanged {
@@ -827,7 +828,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         }
     }
 
-    func keyboardView(_ view: KeyboardView, didSwipe _: SwipePath, candidates: [String]) {
+    func keyboardView(_ view: KeyboardView, didSwipe path: SwipePath, candidates: [String]) {
         // While searching the panel's list, a swiped word is the search.
         if isPanelSearching {
             if let word = candidates.first {
@@ -836,6 +837,10 @@ extension KeyboardViewController: KeyboardViewDelegate {
             return
         }
         refreshSettingsIfChanged()
+        // Swipe collection (temporary): the swipe before, if this one follows its word.
+        let textBefore = textDocumentProxy.documentContextBeforeInput ?? ""
+        let previousSwipe = isRecalled || suggestions?.isStillCurrent(textBeforeCursor: textBefore) != true
+            ? nil : suggestions
         finishSwipeCorrection()
         wordDeleteContext = nil
         isConfirmingForget = false
@@ -848,7 +853,8 @@ extension KeyboardViewController: KeyboardViewDelegate {
             clearSuggestions()
             return
         }
-        let new = noteReswipe(swiped)
+        var new = noteReswipe(swiped)
+        new.sampleID = collectedSwipeID()
         let word = new.current
         let proxy = textDocumentProxy
         // Swiped words are separated automatically, like other swipe keyboards.
@@ -868,6 +874,12 @@ extension KeyboardViewController: KeyboardViewDelegate {
         noteSwipedWord(new)
         showSuggestions(new)
         updatePredictions()
+        if new.sampleID != nil {
+            collectSwipe(
+                new, original: swiped, path: path, shown: candidates,
+                context: SwipeContext.words(before: textBefore), previous: previousSwipe
+            )
+        }
         if view.shiftState == .once {
             view.shiftState = .off
         }
@@ -880,6 +892,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         // the swipe uses them (checked only after decoding, a switch flipped in the app took
         // effect a swipe late, 2026-11-13).
         refreshSettingsIfChanged()
+        decoderEngine?.recordsDetail = collectsSwipesHere
         // Not from a field whose report isn't what was typed into it.
         guard !isFieldBlind else { return [] }
         return SwipeContext.words(before: textDocumentProxy.documentContextBeforeInput ?? "")

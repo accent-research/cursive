@@ -17,6 +17,8 @@ public extension KeyboardPanelView {
         public var addedNotInPersonalDictionary: [String] = []
         /// Words ranked lower: asked for, or turned down lately.
         public var demotedWords: [String] = []
+        /// TEMPORARY (development builds): the swipe collection's rows; nil hides them.
+        public var swipeCollection: SwipeCollectionState?
 
         public var hasLearnedData: Bool {
             !learnedWords.isEmpty || !notYetSwipeable.isEmpty || !demotedWords.isEmpty
@@ -35,6 +37,19 @@ public extension KeyboardPanelView {
             self.learningEnabled = learningEnabled
             self.learnedWords = learnedWords
             self.notYetSwipeable = notYetSwipeable
+        }
+    }
+
+    /// TEMPORARY (swipe collection, development builds only).
+    struct SwipeCollectionState: Equatable {
+        public var isOn: Bool
+        public var count: Int
+        public var isFull: Bool
+
+        public init(isOn: Bool, count: Int, isFull: Bool) {
+            self.isOn = isOn
+            self.count = count
+            self.isFull = isFull
         }
     }
 
@@ -70,5 +85,8 @@ public extension KeyboardPanelView {
         case endSearch
         /// The learned-word lists by use (true) or alphabetically; for the keyboard to keep.
         case setSortByUse(Bool)
+        /// TEMPORARY (development builds): swipe collection on or off, and delete what it stored.
+        case setSwipeCollection(Bool)
+        case deleteCollectedSwipes
     }
 }

@@ -102,6 +102,27 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     var capitalizedPenalty = CTCBeamSearch.Parameters.encoderOnly.capitalizedPenalty
     public private(set) var lastTiming: Timing?
 
+    /// TEMPORARY (swipe collection, `SwipeCollection`): keep `lastDetail` for each finished
+    /// swipe. Off unless the collection is on.
+    public var recordsDetail = false
+    /// The last finished swipe's candidates with their score parts, timing and the live
+    /// previews before it (nil unless `recordsDetail`).
+    public private(set) var lastDetail: Detail?
+    private var previewStats = PreviewStats()
+
+    public struct PreviewStats: Sendable {
+        public var count = 0
+        public var totalMs = 0.0
+        public var maxMs = 0.0
+    }
+
+    public struct Detail: Sendable {
+        public var candidates: [SwipeCollection.Candidate]
+        public var alpha: Double
+        public var timing: Timing
+        public var previews: PreviewStats
+    }
+
     public init(encoder: CoreMLSwipeEncoder, lexicon: Lexicon, contextModel: NGramModel?) {
         self.encoder = encoder
         self.lexicon = lexicon
@@ -121,6 +142,9 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     private func run(_ path: SwipePath, keys: [SwipeKey], context: [String], recording: Bool) -> [String] {
         let signpost = SwipeSignposts.begin()
         var timing = Timing(preprocess: 0, inference: 0, search: 0, context: 0)
+        if recording {
+            lastDetail = nil
+        }
         guard let emissions = encode(path, keys: keys, timing: &timing) else {
             SwipeSignposts.end(signpost, timing: timing, encoder: "failed", context: "none")
             return []
@@ -150,19 +174,43 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         let contextStart = ProcessInfo.processInfo.systemUptime
         timing.search = (contextStart - searchStart) * 1000
 
+        let base = candidates.map(\.score)
+        var lm: [Double?] = Array(repeating: nil, count: candidates.count)
         if useContext, let contextModel, !candidates.isEmpty {
             let spellings = candidates.map(\.spelling)
             let scores = phraseTable.blend(
                 contextModel.logProbabilities(of: spellings, after: context), of: spellings, after: context
             )
             for index in candidates.indices {
-                candidates[index].score += search.parameters.alpha * ContextScore.swipeScore(Double(scores[index]))
+                let term = ContextScore.swipeScore(Double(scores[index]))
+                lm[index] = term
+                candidates[index].score += search.parameters.alpha * term
             }
-            candidates.sort { $0.score > $1.score }
         }
+        // Sorted with their score parts (a stable order for ties, as before).
+        let order = candidates.indices.sorted { candidates[$0].score > candidates[$1].score }
+        let parts = order.map { (base[$0], lm[$0]) }
+        candidates = order.map { candidates[$0] }
         timing.context = (ProcessInfo.processInfo.systemUptime - contextStart) * 1000
         if recording {
             lastTiming = timing
+            if recordsDetail {
+                lastDetail = Detail(
+                    candidates: zip(candidates, parts).map { candidate, part in
+                        SwipeCollection.Candidate(
+                            word: candidate.spelling, frequency: Int(candidate.frequency),
+                            keyLength: candidate.keyLength, ctc: candidate.ctcLogProb, base: part.0,
+                            lm: part.1, score: candidate.score
+                        )
+                    },
+                    alpha: useContext ? search.parameters.alpha : 0, timing: timing, previews: previewStats
+                )
+            }
+            previewStats = PreviewStats()
+        } else {
+            previewStats.count += 1
+            previewStats.totalMs += timing.total
+            previewStats.maxMs = max(previewStats.maxMs, timing.total)
         }
         SwipeSignposts.end(signpost, timing: timing, encoder: "cursive", context: useContext ? "ngram" : "none")
 
