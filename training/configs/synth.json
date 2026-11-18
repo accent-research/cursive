@@ -1,0 +1,56 @@
+{
+ "description": "Synthetic swipes for confusable pairs (look-alike work, data source 2, 2026-11-18): hardneg-control (the shipped multilayout encoder fine-tuned 12 epochs) plus data/cache/synth-confusable.npz from cursive_train.synth (both words of the 20,000 QWERTY pairs the search confuses most on the swipe alone, 4 swipes per word, repeated twice: ~148k, ~13 % of the epoch). Compare with hardneg-control.",
+ "init": "runs/multilayout/20261112T231649Z/best.pt",
+ "hard_negatives": {
+  "table": "data/negatives/table.json",
+  "k": 8,
+  "weight": 0.0
+ },
+ "train": [
+  {
+   "source": "swipe1-train"
+  },
+  {
+   "source": "swipe2",
+   "max_distance": 136
+  },
+  {
+   "source": "swipe3",
+   "max_distance": 136
+  },
+  {
+   "source": "swipe4",
+   "max_distance": 136
+  },
+  {
+   "source": "swipe5",
+   "layouts": [
+    "qwerty"
+   ],
+   "max_distance": 136
+  },
+  {
+   "source": "swipe5",
+   "exclude_layouts": [
+    "qwerty",
+    "kasroz",
+    "clearflow"
+   ],
+   "max_distance": 136,
+   "repeat": 10
+  },
+  {
+   "source": "synth-confusable",
+   "repeat": 2
+  }
+ ],
+ "dev": [
+  {
+   "source": "swipe1-dev",
+   "fraction": 0.2
+  }
+ ],
+ "epochs": 12,
+ "lr": 0.0002,
+ "min_lr": 1e-05
+}
