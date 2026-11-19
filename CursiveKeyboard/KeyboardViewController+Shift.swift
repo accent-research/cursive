@@ -5,6 +5,8 @@ extension KeyboardViewController {
     // MARK: - Text logic
 
     func updateAutoShift() {
+        // The readout (when shown) says what this decision saw (user report, 2026-11-19).
+        defer { showFieldReadout() }
         guard keyboardView.shiftState != .locked else { return }
         keyboardView.shiftState = shouldAutoCapitalize() ? .once : .off
     }

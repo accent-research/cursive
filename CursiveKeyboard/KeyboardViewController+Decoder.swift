@@ -128,7 +128,21 @@ extension KeyboardViewController {
         case .yes: "yes"
         default: "default"
         }
+        // What auto-capitalisation goes by (user report, 2026-11-19: no capital after a period in
+        // Slack): the field's setting, and the last characters the keyboard sees before the
+        // cursor (on screen only; spaces as ␣, a line break as ⏎, nothing reported as ∅).
+        let caps = switch proxy.autocapitalizationType ?? .sentences {
+        case .none: "none"
+        case .words: "words"
+        case .sentences: "sentences"
+        case .allCharacters: "all"
+        @unknown default: "?"
+        }
+        let tail = proxy.documentContextBeforeInput.map {
+            String($0.suffix(4)).replacingOccurrences(of: " ", with: "␣").replacingOccurrences(of: "\n", with: "⏎")
+        } ?? "∅"
         spikeLabel.text = [
+            "caps " + caps + " sees \"" + tail + "\"",
             "id " + (currentDocumentIdentifier == nil ? "NONE" : "yes"),
             "kb " + keyboard,
             "type " + ((proxy.textContentType ?? nil)?.rawValue ?? "none"),
