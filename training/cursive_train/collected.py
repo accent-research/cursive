@@ -116,6 +116,7 @@ def main():
     parser.add_argument("--ngram", type=Path, default=NGRAM)
     parser.add_argument("--after", type=float, help="only swipes collected after this many seconds (`t`), e.g. "
                         "since a new build was installed; `--split` prints where each build's swipes start")
+    parser.add_argument("--before", type=float, help="only swipes collected before this many seconds (`t`)")
     parser.add_argument("--split", action="store_true", help="print the time range of each run of swipes, then stop")
     args = parser.parse_args()
     swipes, outcomes = load(args.file)
@@ -128,6 +129,8 @@ def main():
         return
     if args.after is not None:
         swipes = {k: v for k, v in swipes.items() if v["t"] > args.after}
+    if args.before is not None:
+        swipes = {k: v for k, v in swipes.items() if v["t"] < args.before}
     n = len(swipes)
     print(f"{n:,} swipes, {sum(map(len, outcomes.values())):,} outcomes; builds: "
           + ", ".join(f"{b} ({c})" for b, c in Counter(s["build"] for s in swipes.values()).most_common()))
