@@ -140,6 +140,9 @@ final class KeyboardViewController: UIInputViewController {
     /// When the last swiped word went into the text (uptime), for the swipe collection's
     /// lift-to-text breakdown (item 19, 2026-11-19).
     var swipeTextInTime: TimeInterval = 0
+    /// Checkpoints between a swipe's result arriving and its word going in (uptime), for the
+    /// insert stage's breakdown (item 19, 2026-11-19; `liftStages`).
+    var swipeMarks: [(name: String, time: TimeInterval)] = []
     /// The emoji picker and its search (see `+Emoji.swift`), made each time they open and
     /// let go when they close.
     var emojiPicker: EmojiPickerView?

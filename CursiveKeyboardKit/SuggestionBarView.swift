@@ -65,6 +65,7 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
         scroll.alwaysBounceHorizontal = false
         scroll.delaysContentTouches = false
         scroll.decelerationRate = .fast
+        Self.hideEdgeEffects(scroll)
         scroll.delegate = self
         scroll.accessibilityIdentifier = "suggestionScroll"
         addSubview(scroll)
@@ -268,5 +269,17 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
               let index = buttons.firstIndex(of: button), let word = words[index]
         else { return }
         onLongPress?(word)
+    }
+
+    /// iOS 26 softens a scroll view's edges ("scroll edge effects"); in a 40-pt bar that's all
+    /// edge, and the words came out frosted (user's screenshot, 2026-11-19). The keyboard's
+    /// scroll views turn them off.
+    public static func hideEdgeEffects(_ scrollView: UIScrollView) {
+        for effect in [
+            scrollView.topEdgeEffect, scrollView.bottomEdgeEffect, scrollView.leftEdgeEffect,
+            scrollView.rightEdgeEffect,
+        ] {
+            effect.isHidden = true
+        }
     }
 }

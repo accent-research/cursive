@@ -171,7 +171,9 @@ extension KeyboardViewController: KeyboardViewDelegate {
             }
             return
         }
+        swipeMarks = []
         refreshSettingsIfChanged()
+        markSwipe("settings")
         // Swipe collection (temporary): the swipe before, if this one follows its word.
         let textBefore = textDocumentProxy.documentContextBeforeInput ?? ""
         let previousSwipe = isRecalled || suggestions?.isStillCurrent(textBeforeCursor: textBefore) != true
@@ -190,11 +192,14 @@ extension KeyboardViewController: KeyboardViewDelegate {
             clearSuggestions()
             return
         }
+        markSwipe("prepare")
         var new = noteReswipe(swiped)
         new.sampleID = collectedSwipeID()
         new.swipeScores = decoderEngine?.lastSwipeScores ?? [:]
         let passedOver = new.candidates != swiped.candidates
+        markSwipe("reswipe")
         revisePreviousSwipe(previousSwipe, new: &new, textBefore: textBefore)
+        markSwipe("pairs")
         let word = new.current
         let proxy = textDocumentProxy
         // Swiped words are separated automatically, like other swipe keyboards.
@@ -209,8 +214,10 @@ extension KeyboardViewController: KeyboardViewDelegate {
             learnFinishedWord()
             proxy.insertText(" ")
         }
+        markSwipe("space")
         proxy.insertText(word)
         swipeTextInTime = ProcessInfo.processInfo.systemUptime
+        markSwipe("insertText")
         checkFieldShows(inserted: (spaced ? " " : "") + word)
         noteSwipedWord(new)
         showSuggestions(new)

@@ -89,7 +89,7 @@ extension KeyboardViewController {
                 previews: detail.previews.count, previewTotal: detail.previews.totalMs,
                 previewMax: detail.previews.maxMs, touchSamples: capture.touchSamples,
                 deliveryMaxGap: capture.maxDeliveryGap, deliveryLongGaps: capture.longDeliveryGaps,
-                stages: Self.liftStages(capture, textIn: swipeTextInTime)
+                stages: Self.liftStages(capture, textIn: swipeTextInTime, marks: swipeMarks)
             ),
             device: .now()
         )
@@ -101,17 +101,33 @@ extension KeyboardViewController {
     /// decode itself, `toMain` its result reaching the main thread, `insert` the keyboard's work
     /// up to the word going in, `after` the bar and predictions once it's in. Nil when the
     /// swipe was decoded on the main thread.
-    static func liftStages(_ capture: KeyboardView.SwipeCapture, textIn: TimeInterval) -> [String: Double]? {
+    /// `marks` split `insert` further (`insert.settings`, `.prepare`, `.reswipe`, `.pairs`,
+    /// `.space`, `.insertText`: each from the checkpoint before it).
+    static func liftStages(
+        _ capture: KeyboardView.SwipeCapture, textIn: TimeInterval, marks: [(name: String, time: TimeInterval)] = []
+    ) -> [String: Double]? {
         guard capture.decodeStart > 0, capture.onMain > 0, textIn >= capture.onMain else { return nil }
         let now = ProcessInfo.processInfo.systemUptime
         let ms = { (seconds: TimeInterval) in (seconds * 1_000_000).rounded() / 1000 }
-        return [
+        var stages = [
             "wait": ms(capture.decodeStart - capture.liftTime),
             "decode": ms(capture.decodeEnd - capture.decodeStart),
             "toMain": ms(capture.onMain - capture.decodeEnd),
             "insert": ms(textIn - capture.onMain),
             "after": ms(now - textIn),
         ]
+        var last = capture.onMain
+        for mark in marks where mark.time >= last {
+            stages["insert." + mark.name] = ms(mark.time - last)
+            last = mark.time
+        }
+        return stages
+    }
+
+    /// A checkpoint in a swipe's way to the text (development builds' swipe log only).
+    func markSwipe(_ name: String) {
+        guard Self.offersSwipeCollection else { return }
+        swipeMarks.append((name, ProcessInfo.processInfo.systemUptime))
     }
 
     /// What happened to a collected swipe's word.

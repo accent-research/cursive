@@ -117,4 +117,17 @@ struct SwipeSuggestionsTests {
         keyboard.pick("pie")
         #expect(keyboard.text == "apple pie")
     }
+
+    /// User's screenshot, 2026-11-19: the scrolling bar's words came out frosted (iOS 26's
+    /// scroll edge effects). The keyboard's scroll views have them off.
+    @Test @MainActor func theKeyboardsScrollViewsHaveNoEdgeEffects() {
+        let bar = SuggestionBarView(theme: .light)
+        let picker = EmojiPickerView(theme: .light, catalog: EmojiCatalog(tsv: ""), history: EmojiHistory(
+            directory: FileManager.default.temporaryDirectory.appending(path: "edge-\(UUID().uuidString)")
+        ))
+        for scroll in [bar.scroll, picker.grid] as [UIScrollView] {
+            #expect(scroll.topEdgeEffect.isHidden && scroll.bottomEdgeEffect.isHidden)
+            #expect(scroll.leftEdgeEffect.isHidden && scroll.rightEdgeEffect.isHidden)
+        }
+    }
 }

@@ -66,6 +66,7 @@ public final class EmojiSearchView: UIView {
         addSubview(emptyLabel)
         row.backgroundColor = .clear
         row.showsHorizontalScrollIndicator = false
+        SuggestionBarView.hideEdgeEffects(row)
         row.dataSource = self
         row.delegate = self
         row.register(EmojiCell.self, forCellWithReuseIdentifier: EmojiCell.id)

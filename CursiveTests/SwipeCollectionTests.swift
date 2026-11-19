@@ -188,11 +188,15 @@ struct SwipeCollectionTests {
         capture.decodeStart = now - 0.028
         capture.decodeEnd = now - 0.020
         capture.onMain = now - 0.018
-        let stages = try #require(KeyboardViewController.liftStages(capture, textIn: now - 0.010))
-        #expect(Set(stages.keys) == ["wait", "decode", "toMain", "insert", "after"])
+        let marks: [(name: String, time: TimeInterval)] = [("settings", now - 0.016), ("insertText", now - 0.010)]
+        let stages = try #require(KeyboardViewController.liftStages(capture, textIn: now - 0.010, marks: marks))
+        #expect(abs((stages["insert.settings"] ?? 0) - 2) < 0.5 && abs((stages["insert.insertText"] ?? 0) - 6) < 0.5)
+        #expect(Set(stages.keys) == [
+            "wait", "decode", "toMain", "insert", "after", "insert.settings", "insert.insertText",
+        ])
         #expect(abs((stages["wait"] ?? 0) - 2) < 0.5 && abs((stages["decode"] ?? 0) - 8) < 0.5)
         #expect(abs((stages["toMain"] ?? 0) - 2) < 0.5 && abs((stages["insert"] ?? 0) - 8) < 0.5)
-        #expect(stages.values.reduce(0, +) >= 29)
+        #expect(["wait", "decode", "toMain", "insert", "after"].compactMap { stages[$0] }.reduce(0, +) >= 29)
         capture.decodeStart = 0
         #expect(KeyboardViewController.liftStages(capture, textIn: now) == nil, "decoded on the main thread")
     }

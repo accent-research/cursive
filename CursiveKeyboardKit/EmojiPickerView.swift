@@ -89,6 +89,7 @@ public final class EmojiPickerView: UIView {
 
         grid.backgroundColor = .clear
         grid.showsHorizontalScrollIndicator = false
+        SuggestionBarView.hideEdgeEffects(grid)
         grid.dataSource = self
         grid.delegate = self
         grid.register(EmojiCell.self, forCellWithReuseIdentifier: EmojiCell.id)
