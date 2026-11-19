@@ -211,13 +211,15 @@ public nonisolated struct KeyboardTheme: Codable, Hashable, Identifiable, Sendab
         transparentBackground ? .clear : background
     }
 
-    /// iOS 26's keyboard panel shows as #E8E9ED (light) and #2D2D2F (dark) around the keys.
+    /// iOS 26's keyboard panel is glass and takes on what's behind it: dark, #292929 over
+    /// Messages' black (the phone, 2026-11-19; #2D2D2F over the Cursive app in the simulator);
+    /// light, #E8E9ED. Dark is matched to black backgrounds, the usual dark-mode app.
     /// The keyboard's own pixels come out brighter than painted (dark: about ×1.17 + 5; light:
     /// about ×0.81 + 48, per channel; simulator, 2026-11-19), so these are the colours that come
     /// out matching the panel.
     public static let appleKeyboardBackground = UIColor { traits in
         traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0x22 / 255, green: 0x22 / 255, blue: 0x24 / 255, alpha: 1)
+            ? UIColor(red: 0x1F / 255, green: 0x1F / 255, blue: 0x1F / 255, alpha: 1)
             : UIColor(red: 0xE3 / 255, green: 0xE4 / 255, blue: 0xE9 / 255, alpha: 1)
     }
 
