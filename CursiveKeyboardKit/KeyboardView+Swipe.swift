@@ -62,6 +62,12 @@ extension KeyboardView {
         public var height: Double
         /// When decoding started (uptime): the finger had just lifted.
         public var liftTime: TimeInterval
+        /// When the decode started and ended on its queue, and when its result reached the
+        /// main thread (uptime; 0 when decoded on the main thread). For the lift-to-text
+        /// breakdown (item 19, 2026-11-19).
+        public var decodeStart: TimeInterval = 0
+        public var decodeEnd: TimeInterval = 0
+        public var onMain: TimeInterval = 0
     }
 
     /// Three frames at 120 Hz.
@@ -301,9 +307,14 @@ extension KeyboardView {
                 outbox.isDecoding = true
                 let decoder = swipeDecoder
                 outbox.decodeQueue.async { [weak self] in
+                    var job = job
+                    job.capture.decodeStart = ProcessInfo.processInfo.systemUptime
                     let candidates = decoder.decode(job.path, keys: job.keys, context: context)
-                    DispatchQueue.main.async { [weak self] in
+                    job.capture.decodeEnd = ProcessInfo.processInfo.systemUptime
+                    DispatchQueue.main.async { [weak self, job] in
                         guard let self else { return }
+                        var job = job
+                        job.capture.onMain = ProcessInfo.processInfo.systemUptime
                         outbox.isDecoding = false
                         finishDecode(job, candidates: candidates)
                         drainOutbox()

@@ -102,11 +102,13 @@ public final nonisolated class SwipeCollection: @unchecked Sendable {
         queue.sync {}
     }
 
-    private func write(_ record: some Encodable) {
-        guard var line = try? encoder.encode(record) else { return }
-        line.append(0x0A)
+    /// Encoded on the write queue, not the caller's (the main thread): a swipe's JSON took the
+    /// keyboard's time in development builds (2026-11-19).
+    private func write(_ record: some Encodable & Sendable) {
         let url = fileURL
-        queue.async {
+        queue.async { [self] in
+            guard var line = try? encoder.encode(record) else { return }
+            line.append(0x0A)
             let manager = FileManager.default
             if !manager.fileExists(atPath: url.path) {
                 var folder = url.deletingLastPathComponent()
@@ -257,12 +259,16 @@ public extension SwipeCollection {
         public var touchSamples: Int
         public var deliveryMaxGap: Double
         public var deliveryLongGaps: Int
+        /// Where `liftToText` went, in ms: wait, decode, toMain, insert, after (see
+        /// `KeyboardViewController.liftStages`). `liftToText` is their sum.
+        public var stages: [String: Double]?
 
         public init(
             preprocess: Double, inference: Double, search: Double, context: Double, liftToText: Double,
             previews: Int, previewTotal: Double, previewMax: Double,
-            touchSamples: Int, deliveryMaxGap: Double, deliveryLongGaps: Int
+            touchSamples: Int, deliveryMaxGap: Double, deliveryLongGaps: Int, stages: [String: Double]? = nil
         ) {
+            self.stages = stages
             self.preprocess = preprocess.rounded(toPlaces: 3)
             self.inference = inference.rounded(toPlaces: 3)
             self.search = search.rounded(toPlaces: 3)

@@ -88,11 +88,30 @@ extension KeyboardViewController {
                 liftToText: (ProcessInfo.processInfo.systemUptime - capture.liftTime) * 1000,
                 previews: detail.previews.count, previewTotal: detail.previews.totalMs,
                 previewMax: detail.previews.maxMs, touchSamples: capture.touchSamples,
-                deliveryMaxGap: capture.maxDeliveryGap, deliveryLongGaps: capture.longDeliveryGaps
+                deliveryMaxGap: capture.maxDeliveryGap, deliveryLongGaps: capture.longDeliveryGaps,
+                stages: Self.liftStages(capture, textIn: swipeTextInTime)
             ),
             device: .now()
         )
         collection.append(record)
+    }
+
+    /// Where the time from lift to text goes, in ms (item 19, 2026-11-19): `wait` the path
+    /// prepared and the decode queued (and any running preview giving way), `decode` the
+    /// decode itself, `toMain` its result reaching the main thread, `insert` the keyboard's work
+    /// up to the word going in, `after` the bar and predictions once it's in. Nil when the
+    /// swipe was decoded on the main thread.
+    static func liftStages(_ capture: KeyboardView.SwipeCapture, textIn: TimeInterval) -> [String: Double]? {
+        guard capture.decodeStart > 0, capture.onMain > 0, textIn >= capture.onMain else { return nil }
+        let now = ProcessInfo.processInfo.systemUptime
+        let ms = { (seconds: TimeInterval) in (seconds * 1_000_000).rounded() / 1000 }
+        return [
+            "wait": ms(capture.decodeStart - capture.liftTime),
+            "decode": ms(capture.decodeEnd - capture.decodeStart),
+            "toMain": ms(capture.onMain - capture.decodeEnd),
+            "insert": ms(textIn - capture.onMain),
+            "after": ms(now - textIn),
+        ]
     }
 
     /// What happened to a collected swipe's word.

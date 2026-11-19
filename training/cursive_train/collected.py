@@ -167,6 +167,11 @@ def main():
     t = [s["timing"] for s in swipes.values()]
     for key in ("inference", "search", "context", "liftToText"):
         print(f"{key:>11} ms: {pct([x[key] for x in t])}")
+    staged = [x["stages"] for x in t if x.get("stages")]
+    if staged:
+        print(f"  lift to text by stage ({len(staged)} swipes):")
+        for key in ("wait", "decode", "toMain", "insert", "after"):
+            print(f"{key:>11} ms: {pct([x[key] for x in staged])}")
     previews = [x["previews"] for x in t]
     with_previews = [x for x in t if x["previews"]]
     print(f"   previews: {np.mean(previews):.1f} per swipe; each {pct([x['previewTotal'] / x['previews'] for x in with_previews])} ms; "

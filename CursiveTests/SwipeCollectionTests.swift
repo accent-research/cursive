@@ -177,4 +177,23 @@ struct SwipeCollectionTests {
             Issue.record("not reported")
         }
     }
+
+    /// Where lift-to-text goes (item 19, 2026-11-19): five stages that add up to the whole.
+    @Test func liftToTextIsBrokenDownByStage() throws {
+        let now = ProcessInfo.processInfo.systemUptime
+        var capture = KeyboardView.SwipeCapture(
+            split: false, twoThumbs: false, touchSamples: 10, maxDeliveryGap: 0, longDeliveryGaps: 0,
+            keys: [], width: 430, height: 230, liftTime: now - 0.030
+        )
+        capture.decodeStart = now - 0.028
+        capture.decodeEnd = now - 0.020
+        capture.onMain = now - 0.018
+        let stages = try #require(KeyboardViewController.liftStages(capture, textIn: now - 0.010))
+        #expect(Set(stages.keys) == ["wait", "decode", "toMain", "insert", "after"])
+        #expect(abs((stages["wait"] ?? 0) - 2) < 0.5 && abs((stages["decode"] ?? 0) - 8) < 0.5)
+        #expect(abs((stages["toMain"] ?? 0) - 2) < 0.5 && abs((stages["insert"] ?? 0) - 8) < 0.5)
+        #expect(stages.values.reduce(0, +) >= 29)
+        capture.decodeStart = 0
+        #expect(KeyboardViewController.liftStages(capture, textIn: now) == nil, "decoded on the main thread")
+    }
 }

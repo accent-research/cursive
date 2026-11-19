@@ -210,6 +210,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
             proxy.insertText(" ")
         }
         proxy.insertText(word)
+        swipeTextInTime = ProcessInfo.processInfo.systemUptime
         checkFieldShows(inserted: (spaced ? " " : "") + word)
         noteSwipedWord(new)
         showSuggestions(new)
