@@ -130,4 +130,12 @@ struct SwipeSuggestionsTests {
             #expect(scroll.leftEdgeEffect.isHidden && scroll.rightEdgeEffect.isHidden)
         }
     }
+
+    /// User report, 2026-11-19: the bar didn't scroll. Every slot is a button, which a scroll
+    /// view won't take a touch from by default; a drag starting on one must scroll.
+    @Test @MainActor func aDragOnASlotScrollsTheBar() {
+        let bar = SuggestionBarView(theme: .light)
+        #expect(bar.scroll.canCancelContentTouches && !bar.scroll.delaysContentTouches)
+        #expect(bar.scroll.touchesShouldCancel(in: UIButton(type: .custom)))
+    }
 }

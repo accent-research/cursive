@@ -52,7 +52,7 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
     private var actions: [Action?] = Array(repeating: nil, count: SuggestionBarView.maxSlots)
     /// The slots in use: three, or more after a swipe with more alternatives.
     private(set) var slotsInUse = SwipeSuggestions.slotCount
-    let scroll = UIScrollView()
+    let scroll = BarScrollView()
     private let fade = CAGradientLayer()
 
     /// Three slots and as many more as a swipe can bring (`SwipeDecoderEngine.resultLimit`).
@@ -64,6 +64,7 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
         scroll.showsHorizontalScrollIndicator = false
         scroll.alwaysBounceHorizontal = false
         scroll.delaysContentTouches = false
+        scroll.canCancelContentTouches = true
         scroll.decelerationRate = .fast
         Self.hideEdgeEffects(scroll)
         scroll.delegate = self
@@ -281,5 +282,14 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
         ] {
             effect.isHidden = true
         }
+    }
+}
+
+/// The bar's scroll view. Every slot is a button, and a scroll view doesn't take a touch away
+/// from a button by default, so a drag never scrolled (user report, 2026-11-19): here a drag
+/// that starts on a slot scrolls, and a tap still picks the word.
+final class BarScrollView: UIScrollView {
+    override func touchesShouldCancel(in view: UIView) -> Bool {
+        view is UIControl ? true : super.touchesShouldCancel(in: view)
     }
 }
