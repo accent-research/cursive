@@ -196,7 +196,8 @@ extension KeyboardViewController: KeyboardViewDelegate {
             return
         }
         markSwipe("prepare")
-        var new = noteReswipe(swiped)
+        var new = noteReswipe(swiped, textBefore: textBefore)
+        markSwipe("noteReswipe")
         new.sampleID = collectedSwipeID()
         new.swipeScores = decoderEngine?.lastSwipeScores ?? [:]
         let passedOver = new.candidates != swiped.candidates

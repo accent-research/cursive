@@ -47,10 +47,12 @@ extension KeyboardViewController {
     /// that word is turned down and the runner-up goes in instead (user, 2026-11-11: "about"
     /// kept coming back as "Abbott"); the bar still offers the deleted word. Returns the
     /// suggestions to use.
-    func noteReswipe(_ new: SwipeSuggestions) -> SwipeSuggestions {
+    /// `textBefore`: the text before the cursor, already read for this swipe (reading it again
+    /// is a round trip to the app; item 19, 2026-11-19).
+    func noteReswipe(_ new: SwipeSuggestions, textBefore: String) -> SwipeSuggestions {
         defer { deletedSwipe = nil }
         guard let deleted = deletedSwipe, let word = new.candidates.first,
-              textDocumentProxy.documentContextBeforeInput ?? "" == deleted.textBefore,
+              textBefore == deleted.textBefore,
               word.lowercased().first == deleted.spelling.lowercased().first
         else { return new }
         guard word.lowercased() == deleted.spelling.lowercased() else {

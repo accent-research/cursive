@@ -68,12 +68,17 @@ public final nonisolated class SwipeCollection: @unchecked Sendable {
         return (now.timeIntervalSince1970 - start).rounded(toPlaces: 3)
     }
 
-    /// A new swipe's id.
+    /// A new swipe's id. Counted in memory and written to the defaults on the write queue:
+    /// the write on every swipe sometimes held the main thread (item 19, 2026-11-19).
     public func nextID() -> Int {
-        let id = defaults.integer(forKey: Self.nextIDKey) + 1
-        defaults.set(id, forKey: Self.nextIDKey)
+        let id = (lastID ?? defaults.integer(forKey: Self.nextIDKey)) + 1
+        lastID = id
+        let defaults = defaults
+        queue.async { defaults.set(id, forKey: Self.nextIDKey) }
         return id
     }
+
+    private var lastID: Int?
 
     public func append(_ swipe: Swipe) {
         defaults.set(swipeCount + 1, forKey: Self.countKey)
@@ -90,6 +95,8 @@ public final nonisolated class SwipeCollection: @unchecked Sendable {
 
     /// Deletes everything collected, and the counters.
     public func delete() {
+        lastID = nil
+        queue.sync {}
         for key in [Self.countKey, Self.nextIDKey, Self.startKey] {
             defaults.removeObject(forKey: key)
         }

@@ -172,7 +172,7 @@ def main():
         print(f"  lift to text by stage ({len(staged)} swipes):")
         for key in ("wait", "decode", "toMain", "insert", "after"):
             print(f"{key:>11} ms: {pct([x[key] for x in staged])}")
-        subs = [k for k in ("insert.settings", "insert.prepare", "insert.reswipe", "insert.pairs", "insert.space",
+        subs = [k for k in ("insert.settings", "insert.prepare", "insert.noteReswipe", "insert.reswipe", "insert.pairs", "insert.space",
                             "insert.insertText") if any(k in x for x in staged)]
         for key in subs:
             print(f"{key[7:]:>13} ms: {pct([x.get(key, 0) for x in staged])}")
