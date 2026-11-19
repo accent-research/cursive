@@ -140,7 +140,7 @@ final class AppStoreMediaUITests: XCTestCase {
     // MARK: - Swipes
 
     /// Swipes `word` through its letters' key centres on a smooth curve at a thumb's pace.
-    /// With `whileSwiping`, that runs when the thumb is `shotAt` of the way through (for a shot
+    /// With `whileSwiping`, that runs when the word is `shotAt` of the way through (for a shot
     /// with the trail and preview showing).
     private func swipe(_ word: String, shotAt: Double = 0, whileSwiping: (() -> Void)? = nil) {
         var points = word.map { centre("key-\($0)") }
@@ -155,10 +155,17 @@ final class AppStoreMediaUITests: XCTestCase {
         points = expanded
         let samples = Self.curve(through: points, spacing: 10)
         let speed: CGFloat = 450 // points per second, a thumb at an easy pace
+        let gap = splitGap()
         var path = PointerPath(touchAt: samples[0], offset: 0)
         var time: TimeInterval = 0.06
         for (previous, point) in zip(samples, samples.dropFirst()) {
-            time += Double(hypot(point.x - previous.x, point.y - previous.y) / speed)
+            // One finger crosses the split iPad's gap in no time, as if the other thumb went
+            // on: the keyboard reads every point in the gap as the keys' middle, and a finger
+            // crawling across it read "cursive" as "cottage" (2026-11-19). Two simulated thumbs
+            // didn't work: XCTest lands every finger of a gesture at its start, so the second
+            // thumb's landing can't wait for its letter (stray letters typed).
+            let inGap = gap.map { $0.contains(previous.x) && $0.contains(point.x) } ?? false
+            time += inGap ? 0.001 : Double(hypot(point.x - previous.x, point.y - previous.y) / speed)
             // A thumb slows down at each letter: a short dwell there ("swipe" read as "swore").
             if points.contains(where: { hypot($0.x - point.x, $0.y - point.y) < 6 }) {
                 time += 0.05
@@ -171,16 +178,25 @@ final class AppStoreMediaUITests: XCTestCase {
             let done = DispatchSemaphore(value: 0)
             nonisolated(unsafe) let held = path
             Thread.detachNewThread {
-                held.synthesize(name: "swipe \(word)")
+                PointerPath.synthesize([held], name: "swipe \(word)")
                 done.signal()
             }
             Thread.sleep(forTimeInterval: time * shotAt)
             whileSwiping()
             done.wait()
         } else {
-            path.synthesize(name: "swipe \(word)")
+            PointerPath.synthesize([path], name: "swipe \(word)")
         }
         Thread.sleep(forTimeInterval: 0.3)
+    }
+
+    /// The split keyboard's gap between its halves (screen x), or nil when the keys aren't split.
+    private func splitGap() -> ClosedRange<CGFloat>? {
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return nil }
+        let frame = { (key: String) in self.app.descendants(matching: .any)["key-\(key)"].firstMatch.frame }
+        let leftEnd = ["t", "g", "v"].map { frame($0).maxX }.max() ?? 0
+        let rightStart = ["y", "h", "b"].map { frame($0).minX }.min() ?? 0
+        return rightStart > leftEnd + 20 ? leftEnd ... rightStart : nil
     }
 
     /// Straight lines between the points, sampled about every `spacing` points, with the
@@ -241,7 +257,8 @@ private struct PointerPath: @unchecked Sendable {
         unsafeBitCast(path.method(for: sel), to: Lift.self)(path, sel, offset)
     }
 
-    func synthesize(name: String) {
+    /// Plays the paths together, as one gesture (several fingers).
+    static func synthesize(_ paths: [PointerPath], name: String) {
         let initSel = NSSelectorFromString("initWithName:interfaceOrientation:")
         guard let cls = NSClassFromString("XCSynthesizedEventRecord") as? NSObject.Type,
               let allocated = cls.perform(NSSelectorFromString("alloc"))?.takeUnretainedValue(),
@@ -251,7 +268,9 @@ private struct PointerPath: @unchecked Sendable {
         let record = unsafeBitCast(imp, to: Init.self)(
             allocated, initSel, name as NSString, UIInterfaceOrientation.portrait.rawValue
         )
-        record.perform(NSSelectorFromString("addPointerEventPath:"), with: path)
+        for path in paths {
+            record.perform(NSSelectorFromString("addPointerEventPath:"), with: path.path)
+        }
         let synth = NSSelectorFromString("synthesizeWithError:")
         typealias Synthesize = @convention(c) (AnyObject, Selector, UnsafeMutablePointer<NSError?>?) -> Bool
         var error: NSError?
