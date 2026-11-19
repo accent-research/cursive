@@ -299,7 +299,6 @@ public extension SwipeCollection {
 
     /// What happened to a swiped word.
     struct Outcome: Codable, Equatable, Sendable {
-
         public var type = "outcome"
         public var id: Int
         public var t: Double

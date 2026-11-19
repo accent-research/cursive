@@ -11,7 +11,6 @@ public final class SuggestionBarView: UIView {
 
     /// A button shown in place of words (e.g. "Add “teh”", or Forget / Cancel).
     public struct Action {
-
         public var title: String
         public var style: ActionStyle
         public var handler: () -> Void

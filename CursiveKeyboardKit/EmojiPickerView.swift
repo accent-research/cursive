@@ -7,7 +7,9 @@ import UIKit
 public final class EmojiPickerView: UIView {
     /// An emoji tapped: what to type, and the emoji it's a tone of (or itself).
     public var onSelect: ((_ typed: String, _ base: String) -> Void)?
-    public var onBackspace: (() -> Void)?
+    /// The backspace pressed and let go (the keyboard runs its repeat in between).
+    public var onBackspaceDown: (() -> Void)?
+    public var onBackspaceUp: (() -> Void)?
     /// ABC: back to the letters.
     public var onLetters: (() -> Void)?
     /// The search field was tapped.
@@ -30,7 +32,6 @@ public final class EmojiPickerView: UIView {
     let lettersButton = UIButton(type: .custom)
     let backspaceButton = UIButton(type: .custom)
     private(set) var categoryButtons: [EmojiCatalog.Category: UIButton] = [:]
-    private var repeatTimer: Timer?
     /// The skin-tone choice open over the grid, if any.
     private(set) var tonePopup: EmojiTonePopup?
     /// The page the grid is on (its first visible column).
@@ -84,9 +85,9 @@ public final class EmojiPickerView: UIView {
         backspaceButton.setImage(UIImage(systemName: "delete.left"), for: .normal)
         backspaceButton.accessibilityLabel = "Delete"
         backspaceButton.accessibilityIdentifier = "emojiBackspace"
-        backspaceButton.addAction(UIAction { [weak self] _ in self?.startBackspace() }, for: .touchDown)
+        backspaceButton.addAction(UIAction { [weak self] _ in self?.onBackspaceDown?() }, for: .touchDown)
         for event: UIControl.Event in [.touchUpInside, .touchUpOutside, .touchCancel] {
-            backspaceButton.addAction(UIAction { [weak self] _ in self?.stopBackspace() }, for: event)
+            backspaceButton.addAction(UIAction { [weak self] _ in self?.onBackspaceUp?() }, for: event)
         }
         bar.axis = .horizontal
         bar.distribution = .fillEqually
@@ -143,9 +144,10 @@ public final class EmojiPickerView: UIView {
         setCurrent(category)
     }
 
-    /// Rows of emoji: five like Apple's in portrait, fewer when short.
+    /// Rows of emoji: four in portrait (user, 2026-11-19: five, like Apple's, were too
+    /// small), three when short.
     var rowCount: Int {
-        grid.bounds.height < 150 ? 3 : 5
+        grid.bounds.height < 150 ? 3 : 4
     }
 
     override public func layoutSubviews() {
@@ -262,25 +264,6 @@ public final class EmojiPickerView: UIView {
             return self
         }
         return super.hitTest(point, with: event)
-    }
-
-    // MARK: Backspace
-
-    private func startBackspace() {
-        onBackspace?()
-        repeatTimer?.invalidate()
-        repeatTimer = Timer.scheduledTimer(withTimeInterval: 0.45, repeats: false) { [weak self] _ in
-            MainActor.assumeIsolated {
-                self?.repeatTimer = Timer.scheduledTimer(withTimeInterval: 0.1, repeats: true) { _ in
-                    MainActor.assumeIsolated { self?.onBackspace?() }
-                }
-            }
-        }
-    }
-
-    private func stopBackspace() {
-        repeatTimer?.invalidate()
-        repeatTimer = nil
     }
 }
 

@@ -122,7 +122,7 @@ struct EmojiTests {
         let (empty, _) = try picker()
         #expect(empty.sections.map(\.category) == Array(EmojiCatalog.Category.allCases.dropFirst()))
         #expect(empty.categoryButtons[.recents]?.isEnabled == false)
-        #expect(empty.rowCount == 5)
+        #expect(empty.rowCount == 4, "four rows, larger (user, 2026-11-19)")
         let (view, _) = try picker(recents: ["🍕", "😀"])
         #expect(view.sections.first?.category == .recents)
         #expect(view.sections.first?.emoji == ["🍕", "😀"])
@@ -180,11 +180,34 @@ struct EmojiTests {
         picker.onSelect?("👍🏽", "👍")
         #expect(keyboard.text == "hi 😀👍🏽")
         #expect(keyboard.controller.emojiHistory.recents == ["👍🏽", "😀"])
-        picker.onBackspace?()
+        picker.backspaceButton.sendActions(for: .touchDown)
+        picker.backspaceButton.sendActions(for: .touchUpInside)
         #expect(keyboard.text == "hi 😀", "backspace takes the whole emoji")
         picker.onLetters?()
         #expect(picker.isHidden)
         #expect(keyboard.controller.keyboardView.currentLayer == .letters)
+    }
+
+    /// User report, 2026-11-19: holding the picker's backspace didn't follow the key-repeat
+    /// settings. It's the keyboard's own backspace repeat: the first delete at once, then
+    /// characters and words at the settings' delay and rates, stopping on release.
+    @Test func holdingThePickersBackspaceFollowsTheRepeatSettings() throws {
+        var settings = KeyboardHarness.testSettings
+        settings.keyRepeatDelay = 0.6
+        let keyboard = try KeyboardHarness(text: "hello there", settings: settings)
+        keyboard.tap(.emoji)
+        let picker = try #require(keyboard.controller.emojiPicker)
+        let view = keyboard.controller.keyboardView
+        picker.backspaceButton.sendActions(for: .touchDown)
+        #expect(keyboard.text == "hello ther", "the first delete comes at once")
+        let timer = try #require(view.repeatTimer, "the keyboard's repeat runs")
+        let wait = timer.fireDate.timeIntervalSinceNow
+        #expect(abs(wait - BackspaceRepeat(settings: view.settings).firstTick) < 0.05, "after the set delay")
+        picker.backspaceButton.sendActions(for: .touchUpInside)
+        #expect(view.repeatTimer == nil, "letting go stops it")
+        picker.backspaceButton.sendActions(for: .touchDown)
+        picker.onLetters?()
+        #expect(view.repeatTimer == nil, "leaving the picker stops it")
     }
 
     /// An emoji after a word finishes the word like punctuation, and leaves it as typed.

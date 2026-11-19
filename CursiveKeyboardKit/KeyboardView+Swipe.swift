@@ -87,7 +87,6 @@ extension KeyboardView {
     /// swipes, 2026-11-18). One runs at a time; a newer request replaces one still waiting,
     /// and a result arriving after its swipe ended (or for an older swipe) is dropped.
     struct PreviewQueue {
-
         /// Each keyboard view has its own (a shared one let one view's slow work hold up
         /// another's: in tests, many views at once; 2026-11-18).
         let queue = DispatchQueue(label: "net.willis936.cursive.swipe-preview", qos: .userInteractive)
@@ -258,7 +257,6 @@ extension KeyboardView {
     /// in after its word, in the order they were tapped. The swipe's context is read when its
     /// turn comes, so it includes anything that went in before it.
     struct Outbox {
-
         /// One per keyboard view, like `PreviewQueue.queue`.
         let decodeQueue = DispatchQueue(label: "net.willis936.cursive.swipe-decode", qos: .userInteractive)
         var steps: [OutboxStep] = []

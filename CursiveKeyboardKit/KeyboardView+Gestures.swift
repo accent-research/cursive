@@ -233,4 +233,20 @@ extension KeyboardView {
         repeatTimer?.invalidate()
         repeatTimer = nil
     }
+
+    /// A backspace outside the keys (the emoji picker's) held down: the same as the key, one
+    /// delete at once, then the repeat the app's settings set (user report, 2026-11-19).
+    public func holdBackspace() {
+        UIDevice.current.playInputClick()
+        if settings.keyHapticsEnabled {
+            AudioServicesPlaySystemSound(KeyboardSettings.keyTapSoundID)
+        }
+        trigger(.backspace)
+        startRepeat()
+    }
+
+    /// That backspace let go.
+    public func releaseBackspace() {
+        stopRepeat()
+    }
 }

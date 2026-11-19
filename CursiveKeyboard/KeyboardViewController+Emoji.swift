@@ -33,10 +33,8 @@ extension KeyboardViewController {
             let picker = EmojiPickerView(theme: theme, catalog: catalog, history: emojiHistory)
             picker.translatesAutoresizingMaskIntoConstraints = false
             picker.onSelect = { [weak self] typed, base in self?.typeEmoji(typed, base: base) }
-            picker.onBackspace = { [weak self] in
-                guard let self else { return }
-                keyboardView(keyboardView, didTrigger: .backspace)
-            }
+            picker.onBackspaceDown = { [weak self] in self?.keyboardView.holdBackspace() }
+            picker.onBackspaceUp = { [weak self] in self?.keyboardView.releaseBackspace() }
             picker.onLetters = { [weak self] in self?.hideEmojiPicker() }
             picker.onSearch = { [weak self] in self?.beginEmojiSearch() }
             inputView.insertSubview(picker, belowSubview: panel)
@@ -57,6 +55,7 @@ extension KeyboardViewController {
     func hideEmojiPicker() {
         endEmojiSearch(backToPicker: false)
         guard isEmojiPickerShown else { return }
+        keyboardView.releaseBackspace()
         emojiPicker?.dismissTones()
         emojiPicker?.isHidden = true
         keyboardView.setLayer(.letters)
