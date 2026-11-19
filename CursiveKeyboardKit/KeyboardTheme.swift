@@ -202,8 +202,16 @@ public nonisolated struct KeyboardTheme: Codable, Hashable, Identifiable, Sendab
     /// started in a gap did nothing), and a nearly clear layer over the live glass panel made
     /// swipes stutter twice as often (55 % of swipes with a gap over 25 ms, against ~20 %).
     public var rootBackground: UIColor {
-        transparentBackground ? Self.appleKeyboardBackground : background
+        guard transparentBackground else { return background }
+        return Self.seeThroughTrial ? background.withAlphaComponent(0.02) : Self.appleKeyboardBackground
     }
+
+    /// EXPERIMENT (user, 2026-11-19: "Sure let's try it"): Apple's background see-through at 2 %
+    /// (touches still delivered: no fully clear pixels) instead of a solid colour, to measure
+    /// whether it costs smoothness now that the bar and insert stage are lighter. The glass
+    /// panel's colour changes with the app behind it, so only see-through matches everywhere.
+    /// Decide from the swipe log against the solid build (33 % of swipes with a gap > 25 ms).
+    static let seeThroughTrial = true
 
     /// What the keyboard's other surfaces (keys area, panel, emoji picker) are painted: clear
     /// over the root's solid colour with Apple's background, otherwise the theme's background.

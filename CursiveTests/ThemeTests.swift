@@ -158,7 +158,7 @@ struct ThemeTests {
             #expect(theme.transparentBackground == !own.contains(theme.id), "\(theme.id)")
             // The root is always solid: iOS drops touches on clear pixels, and see-through
             // stutters (2026-11-19).
-            #expect(theme.rootBackground.cgColor.alpha == 1)
+            #expect(theme.rootBackground.cgColor.alpha > 0, "never fully clear: iOS drops touches there")
             #expect((theme.surface == .clear) == theme.transparentBackground)
         }
     }
