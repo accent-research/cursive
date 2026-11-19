@@ -3,6 +3,9 @@ import UIKit
 
 /// The suggestions bar and the swipe decoder (split from `KeyboardViewController.swift`).
 extension KeyboardViewController {
+    /// The keyboard's own defaults: the suggestion bar's scroll hint has been shown.
+    static let scrollHintShownKey = "suggestionScrollHintShown"
+
     // MARK: - Suggestions bar
 
     func setUpSuggestionBar() {
@@ -22,6 +25,9 @@ extension KeyboardViewController {
             }
         }
         suggestionBar.onLongPress = { [weak self] word in self?.offerWordActions(word) }
+        // The bar's nudge, once per install (user, 2026-11-19: not every time).
+        suggestionBar.wantsScrollHint = !UserDefaults.standard.bool(forKey: Self.scrollHintShownKey)
+        suggestionBar.onScrollHintShown = { UserDefaults.standard.set(true, forKey: Self.scrollHintShownKey) }
         topBar.addSubview(suggestionBar)
         NSLayoutConstraint.activate([
             suggestionBar.topAnchor.constraint(equalTo: topBar.topAnchor),

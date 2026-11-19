@@ -190,7 +190,8 @@ struct PairDecodingTests {
             }
             let first = scores(), second = scores()
             let kept = try #require(first.max { $0.value < $1.value }?.key)
-            let before: [String] = [["we", "are"], ["thank", "you"], [], ["I", "am"]].randomElement(using: &random) ?? []
+            let before: [String] = [["we", "are"], ["thank", "you"], [], ["I", "am"]]
+                .randomElement(using: &random) ?? []
             let margin: Double = [0.5, 1.0, 2.0].randomElement(using: &random) ?? 1
             let pruned = engine.revisePair(
                 first: first,

@@ -87,8 +87,9 @@ struct SwipeSuggestionsTests {
         bar.layoutIfNeeded()
         #expect(bar.shownTitles == ["pour", "poor", "pure"], "at rest, as before")
         #expect(bar.allTitles.compactMap(\.self) == ["pour", "poor", "pure", "pore", "pie", "pre", "port", "Poe"])
-        #expect(abs(bar.scroll.contentSize.width - 390 / 3 * 8) < 0.5)
-        #expect(bar.hasMoreToTheRight && bar.layer.mask != nil, "fades at the edge")
+        #expect(bar.slotWidth < 390 / 3, "the next word peeks in at the edge")
+        #expect(abs(bar.scroll.contentSize.width - bar.slotWidth * 8) < 0.5)
+        #expect(bar.hasMoreToTheRight && bar.layer.mask == nil, "no mask: no extra rendering pass")
         var picked: [String] = []
         bar.onSelect = { picked.append($0) }
         let pie = try #require(bar.scroll.subviews.compactMap { $0 as? UIButton }.first {
@@ -98,10 +99,11 @@ struct SwipeSuggestionsTests {
         #expect(picked == ["pie"])
         bar.scroll.contentOffset.x = bar.scroll.contentSize.width - bar.scroll.bounds.width
         bar.layoutIfNeeded()
-        #expect(!bar.hasMoreToTheRight && bar.layer.mask == nil, "no fade at the end")
+        #expect(!bar.hasMoreToTheRight)
         // Previews, predictions and actions keep three slots.
         bar.showPreview(swipe)
         #expect(bar.allTitles.count == 3)
+        #expect(abs(bar.slotWidth - 390 / 3) < 0.5, "three slots exactly, without more")
         bar.showPredictions(["a", "b", "c", "d"])
         #expect(bar.allTitles.count == 3 && bar.scroll.contentOffset == .zero)
         bar.show(nil)
@@ -137,5 +139,33 @@ struct SwipeSuggestionsTests {
         let bar = SuggestionBarView(theme: .light)
         #expect(bar.scroll.canCancelContentTouches && !bar.scroll.delaysContentTouches)
         #expect(bar.scroll.touchesShouldCancel(in: UIButton(type: .custom)))
+    }
+
+    /// User, 2026-11-19: the bar nudges left and back to show it scrolls, once per install,
+    /// the first time a swipe has more words than slots.
+    @Test @MainActor func theBarNudgesOnceToShowItScrolls() throws {
+        let bar = SuggestionBarView(theme: .light)
+        bar.frame = CGRect(x: 0, y: 0, width: 390, height: 40)
+        var shown = 0
+        bar.wantsScrollHint = true
+        bar.onScrollHintShown = { shown += 1 }
+        bar.show(SwipeSuggestions(candidates: ["hello", "help"], casing: .asIs))
+        #expect(shown == 0, "not without more words")
+        let more = try #require(SwipeSuggestions(candidates: ["poor", "pour", "pure", "pie"], casing: .asIs))
+        bar.show(more)
+        bar.show(more)
+        #expect(shown == 1 && !bar.wantsScrollHint)
+    }
+
+    /// The keyboard remembers the hint was shown, in its own defaults.
+    @Test @MainActor func theKeyboardShowsTheHintOnlyOnce() throws {
+        UserDefaults.standard.removeObject(forKey: KeyboardViewController.scrollHintShownKey)
+        defer { UserDefaults.standard.removeObject(forKey: KeyboardViewController.scrollHintShownKey) }
+        let first = try KeyboardHarness(text: "")
+        #expect(first.controller.suggestionBar.wantsScrollHint)
+        first.swipe("poor", "pour", "pure", "pie")
+        #expect(UserDefaults.standard.bool(forKey: KeyboardViewController.scrollHintShownKey))
+        let later = try KeyboardHarness(text: "")
+        #expect(!later.controller.suggestionBar.wantsScrollHint)
     }
 }
