@@ -156,9 +156,11 @@ struct ThemeTests {
         let own: Set = ["solarizedLight", "solarizedDark", "highContrast", "amberLight"]
         for theme in KeyboardTheme.presets {
             #expect(theme.transparentBackground == !own.contains(theme.id), "\(theme.id)")
-            // The root is always solid: iOS drops touches on clear pixels, and see-through
-            // stutters (2026-11-19).
-            #expect(theme.rootBackground.cgColor.alpha > 0, "never fully clear: iOS drops touches there")
+            // See-through at 2 % with Apple's background, never fully clear: iOS drops touches
+            // on clear pixels (2026-11-19).
+            let alpha = theme.rootBackground.cgColor.alpha
+            #expect(alpha > 0, "never fully clear: iOS drops touches there")
+            #expect(theme.transparentBackground ? alpha < 0.05 : alpha == 1)
             #expect((theme.surface == .clear) == theme.transparentBackground)
         }
     }

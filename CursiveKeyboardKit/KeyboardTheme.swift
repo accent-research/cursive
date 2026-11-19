@@ -196,39 +196,19 @@ public nonisolated struct KeyboardTheme: Codable, Hashable, Identifiable, Sendab
         "amber", "light", "dark", "gruvboxDark", "gruvboxLight", "nord", "dracula",
     ]
 
-    /// The keyboard's root: with Apple's background, the colour of iOS 26's keyboard panel
-    /// for the system appearance, painted solid; otherwise the theme's background. Solid, not
-    /// see-through (user, 2026-11-19): iOS doesn't deliver touches on fully clear pixels (swipes
-    /// started in a gap did nothing), and a nearly clear layer over the live glass panel made
-    /// swipes stutter twice as often (55 % of swipes with a gap over 25 ms, against ~20 %).
+    /// The keyboard's root: with Apple's background, the theme's colour at 2 %, so iOS 26's
+    /// glass panel shows through and matches whatever app is behind it (user, 2026-11-19, after
+    /// a trial: same stutter rate as a solid colour, 33 % of swipes with a gap over 25 ms).
+    /// Never fully clear: iOS doesn't deliver touches that land on fully clear pixels.
+    /// Otherwise the theme's background.
     public var rootBackground: UIColor {
-        guard transparentBackground else { return background }
-        return Self.seeThroughTrial ? background.withAlphaComponent(0.02) : Self.appleKeyboardBackground
+        transparentBackground ? background.withAlphaComponent(0.02) : background
     }
-
-    /// EXPERIMENT (user, 2026-11-19: "Sure let's try it"): Apple's background see-through at 2 %
-    /// (touches still delivered: no fully clear pixels) instead of a solid colour, to measure
-    /// whether it costs smoothness now that the bar and insert stage are lighter. The glass
-    /// panel's colour changes with the app behind it, so only see-through matches everywhere.
-    /// Decide from the swipe log against the solid build (33 % of swipes with a gap > 25 ms).
-    static let seeThroughTrial = true
 
     /// What the keyboard's other surfaces (keys area, panel, emoji picker) are painted: clear
-    /// over the root's solid colour with Apple's background, otherwise the theme's background.
+    /// over the root's see-through colour with Apple's background, otherwise the theme's background.
     public var surface: UIColor {
         transparentBackground ? .clear : background
-    }
-
-    /// iOS 26's keyboard panel is glass and takes on what's behind it: dark, #292929 over
-    /// Messages' black (the phone, 2026-11-19; #2D2D2F over the Cursive app in the simulator);
-    /// light, #E8E9ED. Dark is matched to black backgrounds, the usual dark-mode app.
-    /// The keyboard's own pixels come out brighter than painted (dark: about ×1.17 + 5; light:
-    /// about ×0.81 + 48, per channel; simulator, 2026-11-19), so these are the colours that come
-    /// out matching the panel.
-    public static let appleKeyboardBackground = UIColor { traits in
-        traits.userInterfaceStyle == .dark
-            ? UIColor(red: 0x1F / 255, green: 0x1F / 255, blue: 0x1F / 255, alpha: 1)
-            : UIColor(red: 0xE3 / 255, green: 0xE4 / 255, blue: 0xE9 / 255, alpha: 1)
     }
 
     public var keyFill: UIColor {
