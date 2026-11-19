@@ -93,12 +93,14 @@ extension KeyboardViewController {
             search.translatesAutoresizingMaskIntoConstraints = false
             search.onSelect = { [weak self] typed, base in self?.typeEmoji(typed, base: base) }
             search.onCancel = { [weak self] in self?.endEmojiSearch(backToPicker: true) }
+            search.settingsButton.addAction(UIAction { [weak self] _ in self?.showPanel() }, for: .touchUpInside)
             inputView.addSubview(search)
             NSLayoutConstraint.activate([
                 search.topAnchor.constraint(equalTo: inputView.topAnchor),
                 search.leadingAnchor.constraint(equalTo: inputView.leadingAnchor),
                 search.trailingAnchor.constraint(equalTo: inputView.trailingAnchor),
-                search.bottomAnchor.constraint(equalTo: topBar.topAnchor),
+                // Over the bar's row: its settings button moves into the results row.
+                search.bottomAnchor.constraint(equalTo: topBar.bottomAnchor),
             ])
             emojiSearchView = search
         }
@@ -107,10 +109,12 @@ extension KeyboardViewController {
         emojiSearchView?.usesHistory = isLearningActive
         emojiSearchView?.setQuery("")
         emojiSearchView?.isHidden = false
+        updateSettingsButton()
         emojiPicker?.isHidden = true
         keyboardView.setLayer(.letters)
         keyboardView.shiftState = .off
         showNothingInBar()
+        updateCoveredViews()
         view.setNeedsLayout()
     }
 
@@ -120,6 +124,7 @@ extension KeyboardViewController {
         guard isEmojiSearching else { return }
         isEmojiSearching = false
         emojiSearchView?.isHidden = true
+        updateCoveredViews()
         view.setNeedsLayout()
         if backToPicker {
             emojiPicker?.reload()

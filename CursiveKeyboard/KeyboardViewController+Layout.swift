@@ -3,6 +3,7 @@ import UIKit
 
 extension KeyboardViewController {
     override func viewWillLayoutSubviews() {
+        allowTouchesAtScreenEdges()
         keyboardView.showGlobe = needsInputModeSwitchKey
         let isLandscape = traitCollection.verticalSizeClass == .compact
         // The iPad's full-width keyboard; its floating keyboard is phone-sized (compact width)
@@ -31,7 +32,7 @@ extension KeyboardViewController {
         // them (iPad Air, 2026-11-14; iPhone, 2026-11-19). So with a background of our own, the
         // top two corners are rounded; the system's row (globe, dictation) sits below the keys.
         // With the system background there's nothing of ours to show past them.
-        let roundsCorners = !theme.usesSystemBackground
+        let roundsCorners = !theme.transparentBackground
         if let inputView, inputView.layer.masksToBounds != roundsCorners {
             inputView.layer.cornerRadius = roundsCorners ? Self.cornerRadius : 0
             inputView.layer.cornerCurve = .continuous
@@ -44,7 +45,7 @@ extension KeyboardViewController {
         keyboardView
             .padKeyWidth = isPad ? padKeyWidth(app: keyboardView.settings.padKeyWidth) : (wideSplit ? .split : nil)
         let extra = isPanelSearching ? Self.searchRoom(isLandscape: isLandscape)
-            : isEmojiSearching ? EmojiSearchView.height : 0
+            : isEmojiSearching ? EmojiSearchView.height - KeyboardView.topBarHeight : 0
         let height = KeyboardView.preferredHeight(
             isLandscape: isLandscape, layout: keyboardView.letterLayout,
             scale: keyboardView.settings.keyboardHeight, isPad: isPad,

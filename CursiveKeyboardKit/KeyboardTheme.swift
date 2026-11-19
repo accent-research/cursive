@@ -143,11 +143,28 @@ public nonisolated struct KeyboardTheme: Codable, Hashable, Identifiable, Sendab
     public var name: String
     /// Missing roles (a file from an older version) fall back to the default theme's colors.
     public var colors: [Role: ThemeColor]
+    /// Leave the background to iOS (the rounded glass panel iOS 26 draws behind every
+    /// keyboard), painting nothing behind the keys (user, 2026-11-19). A choice per theme,
+    /// kept by `ThemeLibrary` (not in the theme's own data); on by default for most presets.
+    public var transparentBackground: Bool
+
+    enum CodingKeys: String, CodingKey {
+        case id, name, colors
+    }
 
     public init(id: String, name: String, colors: [Role: ThemeColor]) {
         self.id = id
         self.name = name
         self.colors = colors
+        transparentBackground = Self.transparentByDefault.contains(id)
+    }
+
+    public init(from decoder: Decoder) throws {
+        let container = try decoder.container(keyedBy: CodingKeys.self)
+        try self.init(
+            id: container.decode(String.self, forKey: .id), name: container.decode(String.self, forKey: .name),
+            colors: container.decode([Role: ThemeColor].self, forKey: .colors)
+        )
     }
 
     public subscript(role: Role) -> ThemeColor {
@@ -172,29 +189,17 @@ public nonisolated struct KeyboardTheme: Codable, Hashable, Identifiable, Sendab
         self[.background].uiColor
     }
 
-    /// Presets that show Apple's own keyboard background (user, 2026-11-19: "match the first
-    /// party UI"): every preset but Solarized Light and Dark, High Contrast and Amber Light,
-    /// which keep their own. Your own themes keep the background you chose.
-    static let systemBackgroundIDs: Set<String> = [
-        "amber",
-        "light",
-        "dark",
-        "gruvboxDark",
-        "gruvboxLight",
-        "nord",
-        "dracula",
+    /// Presets with a transparent background unless the user turns it off (user, 2026-11-19:
+    /// "match the first party UI"): every preset but Solarized Light and Dark, High Contrast
+    /// and Amber Light. The user's own themes start as the theme they were copied from.
+    public static let transparentByDefault: Set<String> = [
+        "amber", "light", "dark", "gruvboxDark", "gruvboxLight", "nord", "dracula",
     ]
 
-    /// Whether the keyboard leaves its background to iOS (the rounded glass panel iOS 26
-    /// draws behind every keyboard), painting nothing behind its keys.
-    public var usesSystemBackground: Bool {
-        Self.systemBackgroundIDs.contains(id)
-    }
-
-    /// What the keyboard's surfaces are painted: nothing with the system background, so the
-    /// panel shows through, otherwise the theme's background.
+    /// What the keyboard's surfaces are painted: nothing with a transparent background, so
+    /// the panel shows through, otherwise the theme's background.
     public var surface: UIColor {
-        usesSystemBackground ? .clear : background
+        transparentBackground ? .clear : background
     }
 
     public var keyFill: UIColor {
@@ -229,7 +234,8 @@ public nonisolated struct KeyboardTheme: Codable, Hashable, Identifiable, Sendab
     public static let amber = KeyboardTheme(id: "amber", name: "Amber", colors: [
         .background: ThemeColor(hex: 0x121212),
         .keyFill: ThemeColor(hex: 0x2E2E2E),
-        .specialKeyFill: ThemeColor(hex: 0x1F1F1F),
+        // Lighter than the letter keys, so they show on Apple's dark panel (#2D2D2D; 2026-11-19).
+        .specialKeyFill: ThemeColor(hex: 0x444444),
         .pressedFill: ThemeColor(hex: 0x525252),
         .keyText: ThemeColor(hex: 0xFFD600),
         .barText: ThemeColor(hex: 0xFFD600, alpha: 0.7),
@@ -252,7 +258,7 @@ public nonisolated struct KeyboardTheme: Codable, Hashable, Identifiable, Sendab
     public static let dark = KeyboardTheme(id: "dark", name: "Dark", colors: [
         .background: ThemeColor(hex: 0x1C1C1E),
         .keyFill: ThemeColor(hex: 0x5A5A5E),
-        .specialKeyFill: ThemeColor(hex: 0x3A3A3C),
+        .specialKeyFill: ThemeColor(hex: 0x48484A), // shows on Apple's dark panel (2026-11-19)
         .pressedFill: ThemeColor(hex: 0x7C7C80),
         .keyText: ThemeColor(hex: 0xFFFFFF),
         .barText: ThemeColor(hex: 0xEBEBF5, alpha: 0.7),
@@ -317,7 +323,7 @@ public nonisolated struct KeyboardTheme: Codable, Hashable, Identifiable, Sendab
     public static let gruvboxDark = KeyboardTheme(id: "gruvboxDark", name: "Gruvbox Dark", colors: [
         .background: ThemeColor(hex: 0x1D2021), // bg0_h
         .keyFill: ThemeColor(hex: 0x3C3836), // bg1
-        .specialKeyFill: ThemeColor(hex: 0x282828), // bg0
+        .specialKeyFill: ThemeColor(hex: 0x504945), // bg2: shows on Apple's dark panel (2026-11-19)
         .pressedFill: ThemeColor(hex: 0x665C54), // bg3
         .keyText: ThemeColor(hex: 0xEBDBB2), // fg
         .barText: ThemeColor(hex: 0xA89984), // fg4
@@ -338,7 +344,7 @@ public nonisolated struct KeyboardTheme: Codable, Hashable, Identifiable, Sendab
     public static let nord = KeyboardTheme(id: "nord", name: "Nord", colors: [
         .background: ThemeColor(hex: 0x2E3440), // nord0
         .keyFill: ThemeColor(hex: 0x434C5E), // nord2
-        .specialKeyFill: ThemeColor(hex: 0x3B4252), // nord1
+        .specialKeyFill: ThemeColor(hex: 0x56607A), // derived, lighter than nord2 (Apple's dark panel)
         .pressedFill: ThemeColor(hex: 0x4C566A), // nord3
         .keyText: ThemeColor(hex: 0xECEFF4), // nord6
         .barText: ThemeColor(hex: 0xD8DEE9, alpha: 0.75), // nord4, softened
@@ -349,7 +355,7 @@ public nonisolated struct KeyboardTheme: Codable, Hashable, Identifiable, Sendab
     public static let dracula = KeyboardTheme(id: "dracula", name: "Dracula", colors: [
         .background: ThemeColor(hex: 0x282A36), // background
         .keyFill: ThemeColor(hex: 0x44475A), // current line
-        .specialKeyFill: ThemeColor(hex: 0x343746), // derived, between the two
+        .specialKeyFill: ThemeColor(hex: 0x525569), // derived, lighter than current line (Apple's dark panel)
         .pressedFill: ThemeColor(hex: 0x6272A4), // comment
         .keyText: ThemeColor(hex: 0xF8F8F2), // foreground
         .barText: ThemeColor(hex: 0xBD93F9), // purple

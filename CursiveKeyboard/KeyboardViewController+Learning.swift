@@ -229,6 +229,10 @@ extension KeyboardViewController {
     static let sortByUseKey = "panelSortsByUse"
 
     func showPanel() {
+        // The panel has its own search and covers the keys: close the emoji picker and its
+        // search first, back to the letters (user report, 2026-11-19: opening and closing
+        // the panel from emoji search left things in a muddle).
+        hideEmojiPicker()
         panel.sortsByUse = UserDefaults.standard.bool(forKey: Self.sortByUseKey)
         clearSuggestions()
         panel.showMainPage()

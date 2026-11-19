@@ -205,11 +205,32 @@ struct EmojiTests {
         keyboard.tap(.emoji)
         #expect(controller.keyboardView.isHidden && controller.topBar.isHidden)
         controller.emojiPicker?.onSearch?()
-        #expect(!controller.keyboardView.isHidden && !controller.topBar.isHidden, "searching types on the keys")
+        #expect(!controller.keyboardView.isHidden, "searching types on the keys")
+        #expect(controller.topBar.isHidden, "the search takes the bar's row")
         controller.emojiSearchView?.onCancel?()
         #expect(controller.keyboardView.isHidden)
         controller.emojiPicker?.onLetters?()
         #expect(!controller.keyboardView.isHidden && !controller.topBar.isHidden)
+    }
+
+    /// User report, 2026-11-19: opening the keyboard's settings from emoji search and closing
+    /// them again left things in a muddle. The search row has the settings button (in line
+    /// with the emoji); opening the panel ends the search and the picker first.
+    @Test func settingsFromEmojiSearchCloseTheSearchFirst() throws {
+        let keyboard = try KeyboardHarness(text: "")
+        let controller = keyboard.controller
+        keyboard.tap(.emoji)
+        controller.emojiPicker?.onSearch?()
+        let search = try #require(controller.emojiSearchView)
+        search.settingsButton.sendActions(for: .touchUpInside)
+        #expect(!controller.panel.isHidden)
+        #expect(!controller.isEmojiSearching && controller.emojiPicker == nil)
+        controller.panel.onAction?(.close)
+        #expect(controller.panel.isHidden)
+        #expect(!controller.keyboardView.isHidden && !controller.topBar.isHidden)
+        #expect(controller.keyboardView.currentLayer == .letters)
+        keyboard.type("hi")
+        #expect(keyboard.text == "hi", "typing goes to the app again")
     }
 
     // MARK: In the keyboard

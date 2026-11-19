@@ -155,11 +155,31 @@ struct ThemeTests {
     @Test func presetsMatchTheSystemBackgroundButFour() {
         let own: Set = ["solarizedLight", "solarizedDark", "highContrast", "amberLight"]
         for theme in KeyboardTheme.presets {
-            #expect(theme.usesSystemBackground == !own.contains(theme.id), "\(theme.id)")
-            #expect((theme.surface == .clear) == theme.usesSystemBackground)
+            #expect(theme.transparentBackground == !own.contains(theme.id), "\(theme.id)")
+            #expect((theme.surface == .clear) == theme.transparentBackground)
         }
-        var mine = KeyboardTheme.light
-        mine.id = "custom-1"
-        #expect(!mine.usesSystemBackground)
+    }
+
+    /// A transparent background per theme (user, 2026-11-19): on by default for most presets,
+    /// switchable for any theme, kept in the library, copied with a theme, and an older
+    /// library without the choices still loads.
+    @Test func transparencyIsAChoicePerTheme() throws {
+        var library = ThemeLibrary()
+        #expect(library.theme(id: "amber")?.transparentBackground == true)
+        #expect(library.theme(id: "solarizedDark")?.transparentBackground == false)
+        library.setTransparent(false, themeID: "amber")
+        library.setTransparent(true, themeID: "solarizedDark")
+        let copy = try library.addCopy(of: #require(library.theme(id: "solarizedDark")))
+        let saved = try JSONDecoder().decode(ThemeLibrary.self, from: JSONEncoder().encode(library))
+        #expect(saved.theme(id: "amber")?.transparentBackground == false)
+        #expect(saved.theme(id: "solarizedDark")?.transparentBackground == true)
+        #expect(saved.theme(id: copy.id)?.transparentBackground == true, "a copy starts as its original")
+        library.remove(id: copy.id)
+        #expect(library.transparency[copy.id] == nil)
+        let old = try JSONDecoder().decode(
+            ThemeLibrary.self, from: Data(#"{"custom":[],"lightThemeID":"light","darkThemeID":"nord"}"#.utf8)
+        )
+        #expect(old.lightThemeID == "light" && old.darkThemeID == "nord")
+        #expect(old.theme(isDark: true).transparentBackground)
     }
 }

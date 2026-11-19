@@ -12,6 +12,17 @@ struct ThemePickerView: View {
 
     var body: some View {
         List {
+            // Above the lists (UI rule: long lists at the bottom of the page).
+            Section {
+                Toggle("Transparent background", isOn: transparent)
+                    .accessibilityIdentifier("transparentBackground")
+            } footer: {
+                Text(
+                    "\(library.theme(isDark: isDark).name): show Apple's keyboard background behind the keys, "
+                        + "as on Apple's keyboard, instead of the theme's own color. On by default for most "
+                        + "built-in themes."
+                )
+            }
             Section {
                 ForEach(KeyboardTheme.presets) { row($0) }
             } header: {
@@ -48,6 +59,14 @@ struct ThemePickerView: View {
         .navigationDestination(item: $editingID) { id in
             ThemeEditorView(library: $library, themeID: id)
         }
+    }
+
+    /// The selected theme's transparent background (user, 2026-11-19).
+    private var transparent: Binding<Bool> {
+        Binding(
+            get: { library.theme(isDark: isDark).transparentBackground },
+            set: { library.setTransparent($0, themeID: library.themeID(isDark: isDark)) }
+        )
     }
 
     private func row(_ theme: KeyboardTheme) -> some View {

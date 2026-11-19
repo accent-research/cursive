@@ -55,9 +55,13 @@ extension KeyboardViewController {
     func updateSettingsButton() {
         let config = UIImage.SymbolConfiguration(pointSize: 16, weight: .regular)
         let name = isPrivateModeOn ? "eye.slash" : "slider.horizontal.3"
-        settingsButton.setImage(UIImage(systemName: name, withConfiguration: config), for: .normal)
-        settingsButton.tintColor = theme.barText
-        settingsButton.accessibilityValue = isPrivateModeOn ? "Private mode on" : nil
+        // The emoji search's copy, at the end of its results row (it takes the bar's place).
+        for button in [settingsButton, emojiSearchView?.settingsButton].compactMap(\.self) {
+            button.setImage(UIImage(systemName: name, withConfiguration: config), for: .normal)
+            button.tintColor = theme.barText
+            button.accessibilityLabel = "Keyboard settings"
+            button.accessibilityValue = isPrivateModeOn ? "Private mode on" : nil
+        }
     }
 
     /// The bar shows nothing worked out from the text: no echo of the word being typed or its

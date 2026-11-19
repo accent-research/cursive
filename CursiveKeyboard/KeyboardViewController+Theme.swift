@@ -37,6 +37,7 @@ extension KeyboardViewController {
     func updateCoveredViews() {
         let panelShown = !panel.isHidden
         keyboardView.isHidden = (panelShown && !isPanelSearching) || isEmojiPickerShown
-        topBar.isHidden = panelShown || isEmojiPickerShown
+        // Emoji search takes the bar's row (its settings button moves into the results row).
+        topBar.isHidden = panelShown || isEmojiPickerShown || isEmojiSearching
     }
 }

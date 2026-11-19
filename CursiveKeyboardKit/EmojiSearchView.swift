@@ -7,6 +7,9 @@ public final class EmojiSearchView: UIView {
     public var onSelect: ((_ typed: String, _ base: String) -> Void)?
     /// The field's clear button: back to the picker.
     public var onCancel: (() -> Void)?
+    /// The keyboard's settings button, which sits at the end of the results row while
+    /// searching (user, 2026-11-19: in line with the emoji, so the bar's row isn't needed).
+    public let settingsButton = UIButton(type: .system)
 
     public var theme: KeyboardTheme {
         didSet { applyTheme() }
@@ -29,8 +32,10 @@ public final class EmojiSearchView: UIView {
     let row: UICollectionView
     private let layout = UICollectionViewFlowLayout()
 
-    /// How tall it is (the keyboard grows by this much while searching).
-    public static let height: CGFloat = 92
+    /// How tall it is. It takes the suggestions bar's place, so the keyboard grows by this
+    /// less the bar's height while searching (a little more room at the top than at first,
+    /// user, 2026-11-19: "a little cramped").
+    public static let height: CGFloat = 104
 
     public init(theme: KeyboardTheme, catalog: EmojiCatalog, history: EmojiHistory) {
         self.theme = theme
@@ -66,6 +71,8 @@ public final class EmojiSearchView: UIView {
         row.register(EmojiCell.self, forCellWithReuseIdentifier: EmojiCell.id)
         row.accessibilityIdentifier = "emojiSearchResults"
         addSubview(row)
+        settingsButton.accessibilityIdentifier = "emojiSearchSettings"
+        addSubview(settingsButton)
         applyTheme()
         setQuery("")
     }
@@ -100,12 +107,14 @@ public final class EmojiSearchView: UIView {
 
     override public func layoutSubviews() {
         super.layoutSubviews()
-        field.frame = CGRect(x: 8, y: 6, width: bounds.width - 16, height: 34)
+        field.frame = CGRect(x: 8, y: 12, width: bounds.width - 16, height: 36)
         icon.frame = CGRect(x: 4, y: 0, width: 28, height: field.bounds.height)
         cancelButton.frame = CGRect(x: field.bounds.width - 34, y: 0, width: 34, height: field.bounds.height)
         queryLabel.frame = CGRect(x: 34, y: 0, width: field.bounds.width - 70, height: field.bounds.height)
-        let rowTop = field.frame.maxY + 2
-        row.frame = CGRect(x: 0, y: rowTop, width: bounds.width, height: bounds.height - rowTop)
+        let rowTop = field.frame.maxY + 4
+        let buttonWidth: CGFloat = 48
+        row.frame = CGRect(x: 0, y: rowTop, width: bounds.width - buttonWidth, height: bounds.height - rowTop)
+        settingsButton.frame = CGRect(x: row.frame.maxX, y: rowTop, width: buttonWidth, height: row.frame.height)
         emptyLabel.frame = row.frame
     }
 

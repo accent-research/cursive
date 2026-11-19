@@ -163,11 +163,10 @@ final class KeyboardViewController: UIInputViewController {
 
     override func loadView() {
         // A custom root view so the system key click can play (see `KeyboardInputView`).
-        // `.default`, not `.keyboard`: the keyboard style adds the system keyboard's background
-        // material, which the theme covers anyway, and UIKit keeps every session's root view
-        // (below), material and all: the likely cause of the phone's memory growing a few MB
-        // per session (2026-11-19).
-        inputView = KeyboardInputView(frame: .zero, inputViewStyle: .default)
+        // `.keyboard`, as before: `.default` (08:58 build, 2026-11-19) didn't stop memory growing
+        // across sessions on the phone, and swipes then sometimes did nothing until the finger
+        // lifted (user report).
+        inputView = KeyboardInputView(frame: .zero, inputViewStyle: .keyboard)
     }
 
     /// UIKit never frees a `UIInputView` (even a bare one, outside any controller), so each
@@ -237,13 +236,22 @@ final class KeyboardViewController: UIInputViewController {
     /// gestures wait to see whether they're edge swipes), so a hold on q, p or the other edge
     /// keys often started late or not at all (user, 2026-11-13). Let those touches through at
     /// once. The simulator's synthesized touches skip this delay, so only the device shows it.
-    private func allowTouchesAtScreenEdges() {
+    /// Run at every layout too, not only on appearing: recognizers iOS adds later (as the
+    /// keyboard resizes or its window changes) would otherwise hold back a swipe's touches
+    /// until the finger lifts (user report, 2026-11-19).
+    func allowTouchesAtScreenEdges() {
         var view: UIView? = inputView
         while let current = view {
-            current.gestureRecognizers?.forEach { $0.delaysTouchesBegan = false }
+            current.gestureRecognizers?.forEach {
+                $0.delaysTouchesBegan = false
+                $0.delaysTouchesEnded = false
+            }
             view = current.superview
         }
-        inputView?.window?.gestureRecognizers?.forEach { $0.delaysTouchesBegan = false }
+        inputView?.window?.gestureRecognizers?.forEach {
+            $0.delaysTouchesBegan = false
+            $0.delaysTouchesEnded = false
+        }
     }
 
     override func viewWillAppear(_ animated: Bool) {
