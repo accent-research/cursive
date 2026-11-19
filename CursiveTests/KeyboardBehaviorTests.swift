@@ -276,6 +276,33 @@ struct KeyboardBehaviorTests {
         #expect(keyboard.uses("about") == 2)
     }
 
+    /// User report, 2026-11-18: holding backspace into whole-word deletes left a part of the
+    /// last word in the bar ("di" from "did"): the bar was rebuilt from the app's report of
+    /// the text, which lags behind the deletes. While deleting words the bar shows nothing.
+    @Test func holdingBackspaceIntoWordDeletesLeavesNothingInTheBar() throws {
+        let keyboard = try KeyboardHarness(text: "")
+        keyboard.type("We did")
+        keyboard.backspace() // the held key's first, single-letter deletes
+        #expect(keyboard.text == "We di")
+        #expect(keyboard.typedWord == "di")
+        // Word deletes: the app still reports the text from before them.
+        keyboard.hideText(reporting: "We di")
+        keyboard.controller.keyboardViewDeleteWord(keyboard.controller.keyboardView)
+        keyboard.controller.textDidChange(nil)
+        #expect(keyboard.text == "We ")
+        #expect(keyboard.typedWord == nil)
+        #expect(keyboard.controller.suggestionBar.shownTitles.allSatisfy { $0 == nil })
+        keyboard.controller.keyboardViewDeleteWord(keyboard.controller.keyboardView)
+        keyboard.controller.textDidChange(nil)
+        #expect(keyboard.text == "")
+        #expect(keyboard.controller.suggestionBar.shownTitles.allSatisfy { $0 == nil })
+        // The next key brings the bar back.
+        keyboard.field.reportedBefore = nil
+        keyboard.field.reportedAfter = nil
+        keyboard.type("I")
+        #expect(keyboard.typedWord == "I")
+    }
+
     @Test func backspaceRightAfterASwipeDeletesTheWholeWord() throws {
         let keyboard = try KeyboardHarness()
         keyboard.swipe("the")

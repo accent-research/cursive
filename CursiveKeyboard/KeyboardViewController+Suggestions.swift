@@ -88,6 +88,10 @@ extension KeyboardViewController {
     /// (the model has no sentence-start predictions).
     func updatePredictions() {
         guard !isConfirmingForget else { return }
+        guard !isDeletingWords else {
+            showNothingInBar()
+            return
+        }
         if suggestions == nil, let correction = currentCorrection {
             showCorrectionBar(correction)
             return
@@ -320,6 +324,15 @@ extension KeyboardViewController {
         updateAutoShift()
         updatePredictions()
         noteOwnEdit()
+    }
+
+    /// An empty bar (while a held backspace deletes words).
+    func showNothingInBar() {
+        predictions = []
+        typingSuggestions = []
+        typedWord = nil
+        typedWordTail = 0
+        suggestionBar.show(nil)
     }
 
     func clearSuggestions() {

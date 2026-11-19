@@ -117,6 +117,10 @@ final class KeyboardViewController: UIInputViewController {
     private var lastShiftTap: Date?
     /// What the proxy reported, and what we expect after our deletes, during word delete.
     private var wordDeleteContext: BackspaceRepeat.WordDeleteRecord?
+    /// A held backspace is deleting whole words: the bar shows nothing until the next key or a
+    /// cursor move (user report, 2026-11-18: rebuilt from the app's lagging report of the
+    /// text, it showed part of the word just deleted).
+    var isDeletingWords = false
     private var heightConstraint: NSLayoutConstraint?
     /// The top bar's distance from the top: 0, or while searching the panel's list the room
     /// the panel takes above the keys (see `KeyboardViewController+Search.swift`).
@@ -378,6 +382,7 @@ final class KeyboardViewController: UIInputViewController {
 
     /// The user moving the cursor arrives here (not in `textDidChange`).
     override func selectionDidChange(_: UITextInput?) {
+        isDeletingWords = false
         contextDidChange()
     }
 
@@ -415,7 +420,7 @@ final class KeyboardViewController: UIInputViewController {
         }
         // The user put the cursor somewhere (not our own edit): a swiped word there gets its
         // alternatives back.
-        if suggestions == nil, userMoved {
+        if suggestions == nil, userMoved, !isDeletingWords {
             recallSwipe(before: before, after: after)
         }
         if suggestions == nil {
@@ -710,6 +715,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         lastPairRevision = nil
         noteActionForSwipeCorrection(action)
         wordDeleteContext = nil
+        isDeletingWords = false
         isConfirmingForget = false
         let swipeBeingDeleted = deletedSwipeCandidate(for: action)
         deletedSwipe = nil
@@ -841,6 +847,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
     }
 
     func keyboardView(_ view: KeyboardView, didSwipe path: SwipePath, candidates: [String]) {
+        isDeletingWords = false
         // While searching the panel's list, a swiped word is the search.
         if isPanelSearching {
             if let word = candidates.first {
@@ -929,6 +936,8 @@ extension KeyboardViewController: KeyboardViewDelegate {
             return
         }
         clearSuggestions()
+        isDeletingWords = true
+        showNothingInBar()
         let proxy = textDocumentProxy
         let reported = proxy.documentContextBeforeInput ?? ""
         // The proxy can lag behind our own deletes or briefly report nothing; see
