@@ -35,6 +35,7 @@ extension KeyboardViewController {
         if let shared = Self.sharedDecoder {
             decoderEngine = shared.decoder
             keyboardView.swipeDecoder = shared.decoder
+            keyboardView.decodesInBackground = true
             spikeLabel.text = shared.readout + " · reused"
             return
         }
@@ -46,6 +47,7 @@ extension KeyboardViewController {
             MainActor.assumeIsolated { self?.adoptSharedDecoder() }
         }
         keyboardView.swipeDecoder = Self.pendingDecoder
+        keyboardView.decodesInBackground = true
         spikeLabel.text = "loading models…"
         guard !Self.isLoadingDecoder else { return }
         Self.isLoadingDecoder = true
@@ -96,6 +98,7 @@ extension KeyboardViewController {
         if let shared = Self.sharedDecoder {
             decoderEngine = shared.decoder
             keyboardView.swipeDecoder = shared.decoder
+            keyboardView.decodesInBackground = true
             applyLearningSettings()
             reloadPersonalDictionaryIfChanged()
         }

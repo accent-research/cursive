@@ -89,6 +89,11 @@ public final class KeyboardView: UIView {
     lazy var trailView = makeTrailView()
     /// Live previews under way off the main thread (`requestPreview`).
     var previews = PreviewQueue()
+    /// Key actions and finished swipes on their way to the delegate (`send`, `drainOutbox`).
+    var outbox = Outbox()
+    /// Decode finished swipes off the main thread (the keyboard turns it on; tests that drive
+    /// the view directly get their swipes at once).
+    public var decodesInBackground = false
 
     /// Turns finished swipes into word candidates. The keyboard installs `SwipeDecoderEngine`
     /// when its model and lexicon load; the stub is the fallback.
@@ -278,8 +283,14 @@ public final class KeyboardView: UIView {
     /// Tests stand in for the fold (the simulator's poses are set in Xcode's Device Hub).
     var testFoldGap: CGRect?
 
+    /// Set after every key (`updateAutoShift`): only a change redraws, and only the keys that
+    /// show it (item 19: reconfiguring every key each time showed in the trace, 2026-11-18).
     public var shiftState: ShiftState = .once {
-        didSet { refreshLabels() }
+        didSet {
+            if shiftState != oldValue {
+                refreshShiftLabels()
+            }
+        }
     }
 
     /// Height of the bar above the keys (suggestions; pop-ups may cover it).
@@ -360,6 +371,19 @@ public final class KeyboardView: UIView {
         bringSubviewToFront(trailView)
         refreshLabels()
         setNeedsLayout()
+    }
+
+    /// The letter keys and the shift key, the only keys whose look depends on shift.
+    private func refreshShiftLabels() {
+        let effectiveShift = currentLayer == .letters ? shiftState : .off
+        for key in keyViews.joined() {
+            switch key.spec.action {
+            case .character, .shift:
+                key.configure(shift: effectiveShift)
+            default:
+                break
+            }
+        }
     }
 
     private func refreshLabels() {
@@ -537,7 +561,7 @@ public final class KeyboardView: UIView {
             }
             switch key.spec.action {
             case .backspace:
-                delegate?.keyboardView(self, didTrigger: .backspace)
+                trigger(.backspace)
                 startRepeat()
             case .nextKeyboard:
                 if let event {
@@ -628,7 +652,7 @@ public final class KeyboardView: UIView {
                 let choice = releaseHeld(at: touch.location(in: self))
                 dismissPopup()
                 if let choice {
-                    delegate?.keyboardView(self, didTrigger: .character(choice))
+                    trigger(.character(choice))
                 }
                 continue
             }
@@ -648,7 +672,7 @@ public final class KeyboardView: UIView {
                     delegate?.keyboardViewNextKeyboard(self, from: self, with: event)
                 }
             default:
-                delegate?.keyboardView(self, didTrigger: key.spec.action)
+                trigger(key.spec.action)
             }
         }
     }

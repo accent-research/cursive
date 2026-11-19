@@ -68,12 +68,16 @@ public protocol SwipeDecoder: Sendable {
     /// The words a swipe still under way would give if released now. Records nothing (no
     /// sample, no timing) and never waits for models still loading.
     func preview(_ path: SwipePath, keys: [SwipeKey], context: [String]) -> [String]
+    /// A finished swipe is coming: a preview still running may stop early.
+    func cancelPreviews()
 }
 
 public extension SwipeDecoder {
     func preview(_ path: SwipePath, keys: [SwipeKey], context: [String]) -> [String] {
         decode(path, keys: keys, context: context)
     }
+
+    func cancelPreviews() {}
 }
 
 /// The words a decoder may use as context: those of the current sentence before the cursor.

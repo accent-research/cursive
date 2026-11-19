@@ -158,7 +158,10 @@ extension KeyboardView {
         let step = CGFloat(settings.spaceCursorStep)
         let columns = Int((point.x - drag.anchor.x) / step)
         if columns != 0 {
-            delegate?.keyboardView(self, moveCursorBy: columns)
+            send { [weak self] in
+                guard let self else { return }
+                delegate?.keyboardView(self, moveCursorBy: columns)
+            }
             drag.anchor.x += CGFloat(columns) * step
         }
     }
@@ -193,9 +196,12 @@ extension KeyboardView {
                 let tick = self.backspaceRepeat.tick(held: self.repeatNextTick - self.repeatStart)
                 switch tick.unit {
                 case .character:
-                    self.delegate?.keyboardView(self, didTrigger: .backspace)
+                    self.trigger(.backspace)
                 case .word:
-                    self.delegate?.keyboardViewDeleteWord(self)
+                    self.send { [weak self] in
+                        guard let self else { return }
+                        self.delegate?.keyboardViewDeleteWord(self)
+                    }
                     self.playWordDeleteTap()
                 }
                 self.repeatNextTick += tick.next

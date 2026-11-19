@@ -166,6 +166,10 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         return queue.sync { run(path, keys: keys, context: context, recording: true) }
     }
 
+    public func cancelPreviews() {
+        decodeCount.withLock { $0 += 1 }
+    }
+
     /// Gives way to a `decode` that arrives while it runs (returns nothing then).
     public func preview(_ path: SwipePath, keys: [SwipeKey], context: [String]) -> [String] {
         let start = decodeCount.withLock { $0 }

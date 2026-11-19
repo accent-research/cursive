@@ -93,7 +93,9 @@ extension KeyboardView {
             var context: [String]
         }
 
-        static let queue = DispatchQueue(label: "net.willis936.cursive.swipe-preview", qos: .userInteractive)
+        /// Each keyboard view has its own (a shared one let one view's slow work hold up
+        /// another's: in tests, many views at once; 2026-11-18).
+        let queue = DispatchQueue(label: "net.willis936.cursive.swipe-preview", qos: .userInteractive)
         var isRunning = false
         var waiting: Job?
         /// Bumped when a swipe ends or is cancelled, so its late previews are dropped.
@@ -173,7 +175,7 @@ extension KeyboardView {
         previews.isRunning = true
         let decoder = swipeDecoder
         let generation = previews.generation
-        PreviewQueue.queue.async { [weak self] in
+        previews.queue.async { [weak self] in
             let candidates = decoder.preview(job.path, keys: job.keys, context: job.context)
             DispatchQueue.main.async { [weak self] in
                 self?.previewFinished(candidates, generation: generation)
@@ -229,17 +231,85 @@ extension KeyboardView {
         let liftTime = ProcessInfo.processInfo.systemUptime
         var path = normalizedPath(modelSamples(samples, hops: tracking.hops), startTime: tracking.startTime)
         path.isTwoThumbs = tracking.isTwoThumbs || !tracking.hops.isEmpty
-        let context = delegate?.keyboardViewSwipeContext(self) ?? []
         let keys = swipeKeys()
-        lastSwipeCapture = SwipeCapture(
+        let capture = SwipeCapture(
             split: isSplit, twoThumbs: tracking.isTwoThumbs, touchSamples: samples.count,
             maxDeliveryGap: tracking.maxDeliveryGap * 1000, longDeliveryGaps: tracking.longDeliveryGaps,
             keys: keys, width: bounds.width, height: bounds.height, liftTime: liftTime
         )
         endPreviews()
-        // Waits for a preview still running in the engine (its queue), then decodes.
-        let candidates = swipeDecoder.decode(path, keys: keys, context: context)
-        delegate?.keyboardView(self, didSwipe: path, candidates: candidates)
+        swipeDecoder.cancelPreviews()
+        outbox.steps.append(.decode(.init(path: path, keys: keys, capture: capture)))
+        drainOutbox()
+    }
+
+    // MARK: - Finished swipes off the main thread
+
+    /// What goes to the delegate, in order (item 19, 2026-11-18: the final decode at lift was
+    /// the main cause of the keyboard's remaining hitches). With `decodesInBackground`, a
+    /// finished swipe is decoded on `decodeQueue`, and keys tapped meanwhile wait here and go
+    /// in after its word, in the order they were tapped. The swipe's context is read when its
+    /// turn comes, so it includes anything that went in before it.
+    struct Outbox {
+        struct Decode {
+            var path: SwipePath
+            var keys: [SwipeKey]
+            var capture: SwipeCapture
+        }
+
+        enum Step {
+            case send(() -> Void)
+            case decode(Decode)
+        }
+
+        /// One per keyboard view, like `PreviewQueue.queue`.
+        let decodeQueue = DispatchQueue(label: "net.willis936.cursive.swipe-decode", qos: .userInteractive)
+        var steps: [Step] = []
+        var isDecoding = false
+    }
+
+    /// Sends a key's action to the delegate, after any swipe still being decoded.
+    func send(_ action: @escaping () -> Void) {
+        outbox.steps.append(.send(action))
+        drainOutbox()
+    }
+
+    func trigger(_ action: KeyAction) {
+        send { [weak self] in
+            guard let self else { return }
+            delegate?.keyboardView(self, didTrigger: action)
+        }
+    }
+
+    func drainOutbox() {
+        while !outbox.isDecoding, !outbox.steps.isEmpty {
+            switch outbox.steps.removeFirst() {
+            case let .send(action):
+                action()
+            case let .decode(job):
+                let context = delegate?.keyboardViewSwipeContext(self) ?? []
+                guard decodesInBackground else {
+                    finishDecode(job, candidates: swipeDecoder.decode(job.path, keys: job.keys, context: context))
+                    continue
+                }
+                outbox.isDecoding = true
+                let decoder = swipeDecoder
+                outbox.decodeQueue.async { [weak self] in
+                    let candidates = decoder.decode(job.path, keys: job.keys, context: context)
+                    DispatchQueue.main.async { [weak self] in
+                        guard let self else { return }
+                        outbox.isDecoding = false
+                        finishDecode(job, candidates: candidates)
+                        drainOutbox()
+                    }
+                }
+            }
+        }
+    }
+
+    private func finishDecode(_ job: Outbox.Decode, candidates: [String]) {
+        lastSwipeCapture = job.capture
+        delegate?.keyboardView(self, didSwipe: job.path, candidates: candidates)
     }
 
     // MARK: - Two thumbs on the split keyboard

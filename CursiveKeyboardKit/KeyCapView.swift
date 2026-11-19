@@ -4,6 +4,14 @@ import UIKit
 final class KeyCapView: UIView {
     let spec: KeySpec
     private let label = UILabel()
+    /// What the key shows (tests).
+    var labelText: String? {
+        label.text
+    }
+
+    /// How many times the key was drawn for a shift state (tests: shift changes redraw only
+    /// the keys that show them).
+    private(set) var shiftConfigurations = 0
     private let imageView = UIImageView()
     /// The symbol a long press offers, small in the top corner (letters only).
     private let hintLabel = UILabel()
@@ -119,6 +127,7 @@ final class KeyCapView: UIView {
     private var lastShift = ShiftState.off
 
     func configure(shift: ShiftState) {
+        shiftConfigurations += 1
         lastShift = shift
         let symbolConfig = UIImage.SymbolConfiguration(pointSize: 18, weight: .regular)
         label.text = nil
