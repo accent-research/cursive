@@ -11,19 +11,20 @@ public final class SuggestionBarView: UIView {
 
     /// A button shown in place of words (e.g. "Add “teh”", or Forget / Cancel).
     public struct Action {
-        public enum Style {
-            case normal, destructive, done
-        }
 
         public var title: String
-        public var style: Style
+        public var style: ActionStyle
         public var handler: () -> Void
 
-        public init(title: String, style: Style = .normal, handler: @escaping () -> Void) {
+        public init(title: String, style: ActionStyle = .normal, handler: @escaping () -> Void) {
             self.title = title
             self.style = style
             self.handler = handler
         }
+    }
+
+    public enum ActionStyle {
+        case normal, destructive, done
     }
 
     public var theme: KeyboardTheme {

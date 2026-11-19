@@ -67,7 +67,7 @@ struct SwipePreviewTests {
 
     private func setUp(
         delay: TimeInterval, decodeDelay: TimeInterval = 0, inBackground: Bool = false
-    ) -> (KeyboardView, Recorder, (String) -> KeyCapView) {
+    ) -> (KeyboardView, Recorder) {
         let view = KeyboardView(theme: .light)
         view.decodesInBackground = inBackground
         view.frame = CGRect(x: 0, y: 0, width: 430, height: 230)
@@ -80,8 +80,7 @@ struct SwipePreviewTests {
         var settings = KeyboardSettings.defaults
         settings.liveSwipePreview = true
         view.settings = settings
-        let key = { (letter: String) in view.letterKey(letter) }
-        return (view, recorder, key)
+        return (view, recorder)
     }
 
     /// Lets the main queue deliver what the background queues sent back, until `done`. Counts
@@ -95,7 +94,8 @@ struct SwipePreviewTests {
     }
 
     @Test func aSlowPreviewDoesNotHoldUpTheSwipe() async throws {
-        let (view, recorder, key) = setUp(delay: 0.3)
+        let (view, recorder) = setUp(delay: 0.3)
+        let key = view.letterKey
         view.beginSwipeTracking(id: ObjectIdentifier(view), at: key("q").center, time: 0, on: key("q"))
         let start = ProcessInfo.processInfo.systemUptime
         #expect(view.trackSwipe([(key("p").center, 0.2)]))
@@ -108,7 +108,8 @@ struct SwipePreviewTests {
 
     /// A preview finishing after its swipe ended doesn't reach the bar over the swiped word.
     @Test func aLatePreviewIsDropped() async throws {
-        let (view, recorder, key) = setUp(delay: 0.2)
+        let (view, recorder) = setUp(delay: 0.2)
+        let key = view.letterKey
         view.beginSwipeTracking(id: ObjectIdentifier(view), at: key("q").center, time: 0, on: key("q"))
         #expect(view.trackSwipe([(key("p").center, 0.2)]))
         let tracking = try #require(view.swipeTracking)
@@ -184,7 +185,8 @@ struct SwipePreviewTests {
     /// The finished swipe is decoded off the main thread (item 19): lifting doesn't wait for
     /// it, and keys tapped meanwhile go in after its word, in order.
     @Test func keysTappedWhileASwipeIsReadGoInAfterItsWord() async throws {
-        let (view, recorder, key) = setUp(delay: 0, decodeDelay: 0.5, inBackground: true)
+        let (view, recorder) = setUp(delay: 0, decodeDelay: 0.5, inBackground: true)
+        let key = view.letterKey
         var settings = view.settings
         settings.liveSwipePreview = false
         view.settings = settings
@@ -200,7 +202,8 @@ struct SwipePreviewTests {
 
     /// A second swipe is read with the text as it is once everything before it has gone in.
     @Test func aSecondSwipeIsReadAfterTheFirstWordIsIn() async throws {
-        let (view, recorder, key) = setUp(delay: 0, decodeDelay: 0.1, inBackground: true)
+        let (view, recorder) = setUp(delay: 0, decodeDelay: 0.1, inBackground: true)
+        let key = view.letterKey
         var settings = view.settings
         settings.liveSwipePreview = false
         view.settings = settings
@@ -213,7 +216,8 @@ struct SwipePreviewTests {
 
     /// Shift changes redraw only the keys that show them, and only when shift changes.
     @Test func shiftRedrawsOnlyLetterAndShiftKeys() {
-        let (view, _, key) = setUp(delay: 0)
+        let (view, _) = setUp(delay: 0)
+        let key = view.letterKey
         view.shiftState = .off
         let keys = Array(view.keyViews.joined())
         let before = keys.map(\.shiftConfigurations)

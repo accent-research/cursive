@@ -38,7 +38,19 @@ struct WordListArchiveTests {
         return out
     }
 
-    private func zip(_ members: [(String, Data, deflated: Bool)]) throws -> Data {
+    /// A file to put in a test zip, stored or deflated.
+    struct Member {
+        let name: String
+        let data: Data
+        let deflated: Bool
+        init(_ name: String, _ data: Data, _ deflated: Bool) {
+            self.name = name
+            self.data = data
+            self.deflated = deflated
+        }
+    }
+
+    private func zip(_ members: [Member]) throws -> Data {
         func le16(_ value: Int) -> Data {
             Data([UInt8(value & 0xFF), UInt8(value >> 8 & 0xFF)])
         }
@@ -47,7 +59,8 @@ struct WordListArchiveTests {
         }
         var body = Data()
         var central = Data()
-        for (name, data, deflated) in members {
+        for member in members {
+            let (name, data, deflated) = (member.name, member.data, member.deflated)
             let stored = deflated ? try deflate(data) : data
             let method = deflated ? 8 : 0
             let offset = body.count
@@ -89,14 +102,14 @@ struct WordListArchiveTests {
 
     @Test func zipWithDeflatedAndStoredMembers() throws {
         let archive = try zip([
-            ("__MACOSX/._dictionary.txt", Data([0, 1, 2]), false),
-            ("readme.md", Data("hello".utf8), false),
-            ("dictionary.txt", words, true),
+            Member("__MACOSX/._dictionary.txt", Data([0, 1, 2]), false),
+            Member("readme.md", Data("hello".utf8), false),
+            Member("dictionary.txt", words, true),
         ])
         let result = try WordListArchive.extract(archive)
         #expect(result.name == "dictionary.txt")
         #expect(result.data == words)
-        let stored = try WordListArchive.extract(zip([("list.txt", words, false)]))
+        let stored = try WordListArchive.extract(zip([Member("list.txt", words, false)]))
         #expect(stored.data == words)
     }
 
@@ -105,7 +118,7 @@ struct WordListArchiveTests {
         png.append(Data((0 ..< 2000).map { UInt8($0 % 256) }))
         #expect(throws: WordListArchive.Failure.notText) { try WordListArchive.extract(png) }
         #expect(throws: WordListArchive.Failure.noWordList) {
-            try WordListArchive.extract(zip([("photo.jpg", Data([1, 2, 3]), false)]))
+            try WordListArchive.extract(zip([Member("photo.jpg", Data([1, 2, 3]), false)]))
         }
         #expect(throws: WordListArchive.Failure.unreadable) {
             try WordListArchive.extract(Data([0x1F, 0x8B, 0x08, 0] + [UInt8](repeating: 7, count: 40)))

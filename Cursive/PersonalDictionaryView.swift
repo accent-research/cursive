@@ -191,7 +191,9 @@ struct PersonalDictionaryView: View {
             + "Words the keyboard picks up from your typing are kept separately, inside the keyboard: see "
             + "them in its settings (the sliders button above the keys) → Learned words."
     }
+}
 
+extension PersonalDictionaryView {
     /// Reads and parses the file off the main thread, then asks before adding.
     private func read(_ url: URL) {
         isReading = true

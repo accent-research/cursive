@@ -1,0 +1,52 @@
+import CursiveKeyboardKit
+import UIKit
+
+extension KeyboardViewController {
+    // MARK: - Text logic
+
+    func updateAutoShift() {
+        guard keyboardView.shiftState != .locked else { return }
+        keyboardView.shiftState = shouldAutoCapitalize() ? .once : .off
+    }
+
+    func shouldAutoCapitalize() -> Bool {
+        let proxy = textDocumentProxy
+        switch proxy.autocapitalizationType ?? .sentences {
+        case .none:
+            return false
+        case .allCharacters:
+            return true
+        case .words:
+            guard let before = proxy.documentContextBeforeInput, let last = before.last else { return true }
+            return last.isWhitespace
+        case .sentences:
+            guard let before = proxy.documentContextBeforeInput else { return true }
+            let trimmed = before.trimmingCharacters(in: .whitespaces)
+            if trimmed.isEmpty {
+                return true
+            }
+            if before.last == "\n" {
+                return true
+            }
+            // ". ", and also '." ' or '.) ' (closing quotes and brackets after the period).
+            guard before.last?.isWhitespace == true else { return false }
+            return PunctuationSpacing.endsSentence(trimmed)
+        @unknown default:
+            return false
+        }
+    }
+
+    func handleShiftTap() {
+        let now = Date()
+        let isDoubleTap = lastShiftTap.map { now.timeIntervalSince($0) < 0.3 } ?? false
+        lastShiftTap = now
+        switch keyboardView.shiftState {
+        case .off:
+            keyboardView.shiftState = .once
+        case .once:
+            keyboardView.shiftState = isDoubleTap ? .locked : .off
+        case .locked:
+            keyboardView.shiftState = .off
+        }
+    }
+}

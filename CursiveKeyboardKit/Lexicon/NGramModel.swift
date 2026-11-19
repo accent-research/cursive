@@ -9,29 +9,29 @@ public final nonisolated class NGramModel: @unchecked Sendable {
     /// log 0.4 per backoff step (stupid backoff).
     static let backoff = Float(log(0.4))
 
-    private let data: Data
+    let data: Data
     let vocabularySize: Int
-    private let step: Float
-    private let wordOffsets: Int
-    private let wordBlob: Int
-    private let unigrams: Int
-    private let bigramStart: Int
-    private let bigramWord: Int
-    private let bigramScore: Int
-    private let trigramContexts: Int
-    private let trigramContextCount: Int
-    private let trigramStart: Int
-    private let trigramWord: Int
-    private let trigramScore: Int
+    let step: Float
+    let wordOffsets: Int
+    let wordBlob: Int
+    let unigrams: Int
+    let bigramStart: Int
+    let bigramWord: Int
+    let bigramScore: Int
+    let trigramContexts: Int
+    let trigramContextCount: Int
+    let trigramStart: Int
+    let trigramWord: Int
+    let trigramScore: Int
     /// Format 2 (compact): 3-byte entries (18-bit word id, 6-bit score code), score codebooks,
     /// trigram contexts grouped by first word.
-    private let compact: Bool
-    private let bigramBook: [Float]
-    private let trigramBook: [Float]
-    private let contextStart: Int
-    private let contextWord: Int
+    let compact: Bool
+    let bigramBook: [Float]
+    let trigramBook: [Float]
+    let contextStart: Int
+    let contextWord: Int
     /// Format 3: word ids are this lexicon's entry indices (no word list in the file).
-    private let lexicon: Lexicon?
+    let lexicon: Lexicon?
     /// Ids of `<s>` and `<unk>`, ordinary entries of the sorted vocabulary.
     private(set) var startID = 0
     private(set) var unknownID = 0
@@ -146,49 +146,19 @@ public final nonisolated class NGramModel: @unchecked Sendable {
         unknownID = unknown
     }
 
-    private func u32(_ offset: Int) -> Int {
+    func u32(_ offset: Int) -> Int {
         Int(data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset, as: UInt32.self) })
     }
 
-    private func u64(_ offset: Int) -> UInt64 {
+    func u64(_ offset: Int) -> UInt64 {
         data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset, as: UInt64.self) }
     }
 
-    private func byte(_ offset: Int) -> Float {
+    func byte(_ offset: Int) -> Float {
         Float(data[data.startIndex + offset])
     }
 
-    /// The word's id: lowercased, curly apostrophes made straight.
-    func id(for word: String) -> Int? {
-        if let lexicon {
-            return lexicon.entryIndex(ofLowercased: word)
-        }
-        return id(exactly: word.lowercased().replacingOccurrences(of: "’", with: "'"))
-    }
-
-    private func id(exactly word: String) -> Int? {
-        let key = Array(word.utf8)
-        return data.withUnsafeBytes { raw -> Int? in
-            var low = 0, high = vocabularySize
-            while low < high {
-                let mid = (low + high) / 2
-                let start = Int(raw.loadUnaligned(fromByteOffset: wordOffsets + 4 * mid, as: UInt32.self))
-                let end = Int(raw.loadUnaligned(fromByteOffset: wordOffsets + 4 * mid + 4, as: UInt32.self))
-                let order = compare(raw, from: wordBlob + start, count: end - start, with: key)
-                if order == 0 {
-                    return mid
-                }
-                if order < 0 {
-                    low = mid + 1
-                } else {
-                    high = mid
-                }
-            }
-            return nil
-        }
-    }
-
-    private func compare(_ raw: UnsafeRawBufferPointer, from offset: Int, count: Int, with key: [UInt8]) -> Int {
+    func compare(_ raw: UnsafeRawBufferPointer, from offset: Int, count: Int, with key: [UInt8]) -> Int {
         for index in 0 ..< min(count, key.count) {
             let byte = raw[offset + index]
             if byte != key[index] {
@@ -199,7 +169,7 @@ public final nonisolated class NGramModel: @unchecked Sendable {
     }
 
     /// Index of `word` in the sorted u32 run [from, to), or nil.
-    private func find(_ word: Int, in base: Int, from: Int, to: Int) -> Int? {
+    func find(_ word: Int, in base: Int, from: Int, to: Int) -> Int? {
         var low = from, high = to
         while low < high {
             let mid = (low + high) / 2
@@ -216,7 +186,7 @@ public final nonisolated class NGramModel: @unchecked Sendable {
         return nil
     }
 
-    private func trigramContext(_ first: Int, _ second: Int) -> Int? {
+    func trigramContext(_ first: Int, _ second: Int) -> Int? {
         let key = UInt64(first) << 32 | UInt64(second)
         var low = 0, high = trigramContextCount
         while low < high {
@@ -235,14 +205,14 @@ public final nonisolated class NGramModel: @unchecked Sendable {
     }
 
     /// A 3-byte entry: (word id, score code).
-    private func entry(_ base: Int, _ index: Int) -> (word: Int, code: Int) {
+    func entry(_ base: Int, _ index: Int) -> (word: Int, code: Int) {
         let offset = data.startIndex + base + 3 * index
         let value = Int(data[offset]) | Int(data[offset + 1]) << 8 | Int(data[offset + 2]) << 16
         return (value & 0x3FFFF, value >> 18)
     }
 
     /// Index of `word` in the sorted 3-byte entries [from, to), with its code.
-    private func findEntry(_ word: Int, in base: Int, from: Int, to: Int) -> (index: Int, code: Int)? {
+    func findEntry(_ word: Int, in base: Int, from: Int, to: Int) -> (index: Int, code: Int)? {
         var low = from, high = to
         while low < high {
             let mid = (low + high) / 2
@@ -259,7 +229,7 @@ public final nonisolated class NGramModel: @unchecked Sendable {
         return nil
     }
 
-    private func compactLogScore(_ word: Int, first: Int?, second: Int) -> Float {
+    func compactLogScore(_ word: Int, first: Int?, second: Int) -> Float {
         if let first {
             let from = u32(contextStart + 4 * first), to = u32(contextStart + 4 * first + 4)
             if let context = findEntry(second, in: contextWord, from: from, to: to) {
@@ -292,63 +262,5 @@ public final nonisolated class NGramModel: @unchecked Sendable {
             return Self.backoff - byte(bigramScore + index) * step
         }
         return 2 * Self.backoff - byte(unigrams + word) * step
-    }
-
-    /// The context's last two words as ids, `<s>` first (a sentence start is context too).
-    func contextIDs(_ context: [String]) -> (first: Int?, second: Int) {
-        let ids = [startID] + context.suffix(2).map { id(for: $0) ?? unknownID }
-        let words = Array(ids.suffix(2))
-        return words.count == 2 ? (words[0], words[1]) : (nil, words[0])
-    }
-
-    /// Like `logProbabilities(of:after:)`, nil only for parity with callers that expect a model
-    /// that can't use some contexts (this one uses every context, sentence starts included).
-    public func contextualLogProbabilities(of candidates: [String], after context: [String]) -> [Float]? {
-        logProbabilities(of: candidates, after: context)
-    }
-
-    /// The likeliest next words after the context, best first (`<s>` and `<unk>` never). Only
-    /// for tables that share the dictionary's vocabulary (format 3), which can spell their ids.
-    /// Candidates come from the context's trigrams, then its last word's bigrams; each is scored
-    /// with the full back-off (`logScore`).
-    public func predictions(after context: [String], limit: Int) -> [String] {
-        // None at a sentence start, as before (the bar would offer "The", "I" everywhere).
-        guard compact, let lexicon, limit > 0, !context.isEmpty else { return [] }
-        let (first, second) = contextIDs(context)
-        var candidates = Set<Int>()
-        if let first {
-            let from = u32(contextStart + 4 * first), to = u32(contextStart + 4 * first + 4)
-            if let ctx = findEntry(second, in: contextWord, from: from, to: to) {
-                let start = u32(trigramStart + 4 * ctx.index), end = u32(trigramStart + 4 * ctx.index + 4)
-                for index in start ..< end {
-                    candidates.insert(entry(trigramWord, index).word)
-                }
-            }
-        }
-        let from = u32(bigramStart + 4 * second), to = u32(bigramStart + 4 * second + 4)
-        for index in from ..< to {
-            candidates.insert(entry(bigramWord, index).word)
-        }
-        candidates.remove(startID)
-        candidates.remove(unknownID)
-        let ranked = candidates.map { ($0, logScore($0, first: first, second: second)) }
-            .sorted { $0.1 > $1.1 }
-        var seen = Set<String>()
-        var result: [String] = []
-        for (id, _) in ranked {
-            guard let word = lexicon.spelling(atEntry: id), seen.insert(word.lowercased()).inserted else { continue }
-            result.append(word)
-            if result.count == limit {
-                break
-            }
-        }
-        return result
-    }
-
-    /// Log score of each candidate after the context (the words before it in the sentence; empty
-    /// at a sentence start). Candidates outside the vocabulary score as `<unk>`.
-    public func logProbabilities(of candidates: [String], after context: [String]) -> [Float] {
-        let (first, second) = contextIDs(context)
-        return candidates.map { logScore(id(for: $0) ?? unknownID, first: first, second: second) }
     }
 }

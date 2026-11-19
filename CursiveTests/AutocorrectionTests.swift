@@ -5,7 +5,7 @@ import Testing
 struct AutocorrectionTests {
     /// Counts from 1 to 10⁶, so frequency ≈ 1 + 42·log10(count): 10⁶ → 255, 10⁵ → 213,
     /// 10⁴ → 170, 10 → 43.
-    private func lexicon() throws -> Lexicon {
+    func lexicon() throws -> Lexicon {
         let data = try LexiconBuilder.build([
             .init(spelling: "the", count: 1_000_000), .init(spelling: "because", count: 100_000),
             .init(spelling: "don't", count: 100_000), .init(spelling: "fizz", count: 100_000),
@@ -17,7 +17,7 @@ struct AutocorrectionTests {
         return try #require(Lexicon(data: data))
     }
 
-    private func correct(
+    func correct(
         _ typed: String, _ lexicons: [Lexicon], strength: CorrectionStrength = .cautious,
         userWords: Set<String> = [], atSentenceStart: Bool = false, context: [String: Float]? = nil
     ) -> String? {
@@ -213,119 +213,16 @@ struct AutocorrectionTests {
             #expect(Autocorrection.capitalizedName(word) == nil, "\(word)")
         }
     }
+}
 
-    // MARK: - A letter tapped for the space bar (user, 2026-11-13)
-
-    private func spaceLexicon() throws -> Lexicon {
-        let data = try LexiconBuilder.build([
-            .init(spelling: "hello", count: 100_000), .init(spelling: "world", count: 100_000),
-            .init(spelling: "of", count: 1_000_000), .init(spelling: "the", count: 1_000_000),
-            .init(spelling: "a", count: 1_000_000), .init(spelling: "dog", count: 30000),
-            .init(spelling: "i", count: 1_000_000), .init(spelling: "think", count: 100_000),
-            .init(spelling: "quokka", count: 10), .init(spelling: "ran", count: 30000),
-            .init(spelling: "rang", count: 30000),
-            .init(spelling: "never", count: 100_000), .init(spelling: "mind", count: 100_000),
-            .init(spelling: "ind", count: 100_000),
-        ])
-        return try #require(Lexicon(data: data))
-    }
-
-    @Test func splitsALetterTappedForTheSpaceBar() throws {
-        let lexicon = try spaceLexicon()
-        #expect(correct("hellonworld", [lexicon]) == "hello world")
-        #expect(correct("ofcthe", [lexicon]) == "of the")
-        #expect(correct("ibthink", [lexicon]) == "I think")
-        #expect(correct("Hellonworld", [lexicon], atSentenceStart: true) == "Hello world")
-    }
-
-    @Test func splitsOnlyAtKeysAboveTheSpaceBarIntoCommonWords() throws {
-        let lexicon = try spaceLexicon()
-        #expect(correct("hellopworld", [lexicon]) == nil) // p is nowhere near the space bar
-        #expect(correct("ofcquokka", [lexicon]) == nil) // "quokka" is too rare to force
-        #expect(correct("ofcquokka", [lexicon], userWords: ["quokka"]) == "of quokka")
-        #expect(correct("rang", [lexicon]) == nil) // a word as typed is never split
-        #expect(correct("ranng", [lexicon]) != "ran g") // never a lone letter but "a" or "I"
-        #expect(correct("nevermind", [lexicon]) == "never mind") // a join, not "never ind"
-    }
-
-    /// Two words typed joined are split; a compound in the dictionary is left alone, since it's
-    /// a known word (user, 2026-11-14: "nevermind is in the dictionary but ofwhat is not").
-    @Test func splitsJoinedWordsButNotKnownCompounds() throws {
-        let lexicon = try spaceLexicon()
-        #expect(correct("ofthe", [lexicon]) == "of the")
-        #expect(correct("thedog", [lexicon]) == "the dog")
-        let compound = try #require(Lexicon(data: LexiconBuilder.build(
-            [.init(spelling: "nevermind", count: 100_000)], fixedFrequency: 150
-        )))
-        #expect(correct("nevermind", [lexicon, compound]) == nil)
-    }
-
-    /// A typo of the user's own word is fixed like a typo of a common word (user, 2026-11-13:
-    /// "lkngpeess" wasn't corrected to the added word "longpress").
-    @Test func correctsTyposOfTheUsersOwnWords() throws {
-        let dictionary = try lexicon()
-        let user = try #require(Lexicon(data: LexiconBuilder.build(
-            [.init(spelling: "longpress", count: 1)], fixedFrequency: 120
-        )))
-        #expect(correct("lkngpeess", [dictionary, user]) == "longpress")
-        #expect(correct("lkngpeess", [dictionary]) == nil)
-    }
-
-    /// User report 2026-11-14: "spacebar" in My added words, yet "spaxebar" wasn't corrected
-    /// or suggested. The real dictionary plus the added word as the keyboard builds it.
-    @Test(arguments: CorrectionStrength.allCases)
-    func correctsTowardsAnAddedWordOnTheRealDictionary(_ strength: CorrectionStrength) throws {
-        let url = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appending(path: "CursiveKeyboard/Lexicon/en-US.lexicon")
-        guard let dictionary = Lexicon(contentsOf: url) else { return }
-        let added = try #require(Lexicon(data: LexiconBuilder.build(
-            [.init(spelling: "spacebar", count: 1)], fixedFrequency: SwipeDecoderEngine.personalWordFrequency
-        )))
-        for typed in ["spaxebar", "spacebsr", "soacebar"] {
-            #expect(correct(typed, [dictionary, added], strength: strength) == "spacebar", "\(typed)")
-            let suggested = TypingSuggestions.suggestions(for: typed, lexicons: [dictionary, added], limit: 4)
-            #expect(suggested.contains("spacebar"), "\(typed): \(suggested)")
-        }
-    }
-
-    /// A word that is both a join and close to one word: the sentence decides (2026-11-14).
-    @Test func theContextDecidesBetweenTwoWordsAndOne() {
-        let url = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appending(path: "CursiveKeyboard/Lexicon/en-US.lexicon")
-        guard let lexicon = Lexicon(contentsOf: url) else { return }
-        // Stand-in context model: log P(word | sentence) and log P(second | first).
-        let single: [String: Float] = ["seamless": -8, "seem": -7, "forth": -11, "for": -4]
-        let pairs: [String: Float] = ["seem less": -9, "for the": -1.5]
-        func correct(_ typed: String) -> String? {
-            Autocorrection.correction(
-                for: typed, lexicons: [lexicon], strength: .balanced, atSentenceStart: false,
-                contextLogProbabilities: { words in words.map { single[$0] ?? -14 } },
-                pairLogProbability: { pairs["\($0) \($1)"] ?? -14 }
-            )
-        }
-        #expect(correct("seemless") == "seamless")
-        #expect(correct("forthe") == "for the")
-    }
-
-    /// The same with the real context model (skipped if the table isn't built): the sentence
-    /// picks two words or one (2026-11-14).
-    @Test func theRealContextModelDecidesJoins() {
-        let base = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appending(path: "CursiveKeyboard/Lexicon")
-        guard let lexicon = Lexicon(contentsOf: base.appending(path: "en-US.lexicon")),
-              let model = NGramModel(contentsOf: base.appending(path: "en-US.ngram"), lexicon: lexicon)
-        else { return }
-        for (typed, context, expected) in [
-            ("seemless", ["it", "felt"], "seamless"), ("forthe", ["thanks"], "for the"),
-            ("alot", ["thanks"], "a lot"), ("upto", ["what", "are", "you"], "up to"),
-            ("infact", [], "in fact"), ("ofwhat", ["think"], "of what"),
-        ] as [(String, [String], String)] {
-            let out = Autocorrection.correction(
-                for: typed, lexicons: [lexicon], strength: .balanced, atSentenceStart: context.isEmpty,
-                contextLogProbabilities: { model.contextualLogProbabilities(of: $0, after: context) },
-                pairLogProbability: { model.contextualLogProbabilities(of: [$1], after: context + [$0])?.first }
-            )
-            #expect(out?.lowercased() == expected, "\(typed) after \(context)")
-        }
+/// A table-test row: what's typed, the words before it, and what it should become.
+struct CorrectionCase {
+    let typed: String
+    let context: [String]
+    let expected: String
+    init(_ typed: String, _ context: [String], _ expected: String) {
+        self.typed = typed
+        self.context = context
+        self.expected = expected
     }
 }

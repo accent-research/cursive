@@ -299,35 +299,36 @@ public extension SwipeCollection {
 
     /// What happened to a swiped word.
     struct Outcome: Codable, Equatable, Sendable {
-        public enum Kind: String, Codable, Sendable {
-            /// Replaced by an alternative from the bar (`word`).
-            case pick
-            /// Deleted with one backspace right after the swipe.
-            case delete
-            /// Typed over (`word`: what replaced it; `offered`: the swipe had offered it).
-            case correct
-            /// Kept: the next word was finished with this one unchanged (`word`).
-            case kept
-            /// Changed by the next swipe (pair decoding) to `word`.
-            case revised
-            /// That change was undone (backspace right after).
-            case unrevised
-        }
 
         public var type = "outcome"
         public var id: Int
         public var t: Double
-        public var kind: Kind
+        public var kind: OutcomeKind
         public var word: String?
         public var offered: Bool?
 
-        public init(id: Int, t: Double, kind: Kind, word: String? = nil, offered: Bool? = nil) {
+        public init(id: Int, t: Double, kind: OutcomeKind, word: String? = nil, offered: Bool? = nil) {
             self.id = id
             self.t = t
             self.kind = kind
             self.word = word
             self.offered = offered
         }
+    }
+
+    enum OutcomeKind: String, Codable, Sendable {
+        /// Replaced by an alternative from the bar (`word`).
+        case pick
+        /// Deleted with one backspace right after the swipe.
+        case delete
+        /// Typed over (`word`: what replaced it; `offered`: the swipe had offered it).
+        case correct
+        /// Kept: the next word was finished with this one unchanged (`word`).
+        case kept
+        /// Changed by the next swipe (pair decoding) to `word`.
+        case revised
+        /// That change was undone (backspace right after).
+        case unrevised
     }
 }
 

@@ -45,7 +45,7 @@ public final nonisolated class CoreMLSwipeEncoder: @unchecked Sendable {
     }
 
     /// One swipe: `features` 64 x then 64 y, `centres` 64 × (x, y), `used` per key slot.
-    func run(features: [Float], centres: [Float], used: [Bool]) -> (logProbs: [Float], steps: Int, classes: Int)? {
+    func run(features: [Float], centres: [Float], used: [Bool]) -> EncoderOutput? {
         guard features.count == 128, centres.count == 128, used.count == 64 else { return nil }
         fill(path, features)
         fill(keys, centres)
@@ -63,7 +63,7 @@ public final nonisolated class CoreMLSwipeEncoder: @unchecked Sendable {
     /// The model's [1, steps, classes] output as packed rows, read by the array's strides: on
     /// the Neural Engine Core ML can return rows padded for alignment (the simulator's CPU path
     /// is packed, so a flat read passed there and gave garbage on the phone, 2026-11-13).
-    static func read(_ logProbs: MLMultiArray) -> (logProbs: [Float], steps: Int, classes: Int) {
+    static func read(_ logProbs: MLMultiArray) -> EncoderOutput {
         let steps = logProbs.shape[1].intValue, classes = logProbs.shape[2].intValue
         let stepStride = logProbs.strides[1].intValue, classStride = logProbs.strides[2].intValue
         var values = [Float](repeating: 0, count: steps * classes)
@@ -91,7 +91,7 @@ public final nonisolated class CoreMLSwipeEncoder: @unchecked Sendable {
                 }
             }
         }
-        return (values, steps, classes)
+        return EncoderOutput(logProbs: values, steps: steps, classes: classes)
     }
 
     private func fill(_ array: MLMultiArray, _ values: [Float]) {
@@ -101,4 +101,11 @@ public final nonisolated class CoreMLSwipeEncoder: @unchecked Sendable {
             }
         }
     }
+}
+
+/// The encoder's output for one swipe: steps × classes log probabilities, row-major.
+struct EncoderOutput {
+    var logProbs: [Float]
+    var steps: Int
+    var classes: Int
 }

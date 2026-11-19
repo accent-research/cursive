@@ -57,10 +57,8 @@ extension KeyboardViewController {
 
     /// Stores a swipe just inserted. `previous`: the bar's state before it (the word before,
     /// if the cursor was right after it); `context`: the sentence's words before the swipe.
-    func collectSwipe(
-        _ swiped: SwipeSuggestions, passedOver: Bool, path: SwipePath, shown: [String],
-        context: [String], previous: SwipeSuggestions?
-    ) {
+    func collectSwipe(_ swiped: SwipeSuggestions, passedOver: Bool, read: SwipeRead, previous: SwipeSuggestions?) {
+        let path = read.path, shown = read.shown, context = read.context
         guard let id = swiped.sampleID, let detail = decoderEngine?.lastDetail,
               let capture = keyboardView.lastSwipeCapture
         else { return }
@@ -99,7 +97,7 @@ extension KeyboardViewController {
 
     /// What happened to a collected swipe's word.
     func collectOutcome(
-        _ kind: SwipeCollection.Outcome.Kind, of swipe: SwipeSuggestions?, word: String? = nil, offered: Bool? = nil
+        _ kind: SwipeCollection.OutcomeKind, of swipe: SwipeSuggestions?, word: String? = nil, offered: Bool? = nil
     ) {
         guard let id = swipe?.sampleID, isSwipeCollectionOn else { return }
         let collection = Self.swipeCollection
@@ -114,4 +112,12 @@ extension KeyboardViewController {
         else { return }
         collectOutcome(.kept, of: record.swipe, word: word)
     }
+}
+
+/// A finished swipe as the keyboard read it, for the swipe collection: its path, the words it
+/// offered, and the sentence's words before it.
+struct SwipeRead {
+    let path: SwipePath
+    let shown: [String]
+    let context: [String]
 }

@@ -29,15 +29,49 @@ extension SwipeDecoderEngine {
         var letterClass: [Int?]
     }
 
-    struct EncoderOutput {
-        var logProbs: [Float]
-        var steps: Int
-        var classes: Int
-    }
+    typealias EncoderOutput = CursiveKeyboardKit.EncoderOutput
 
     /// The model itself. Call with `encoderLock` held.
     func runEncoder(_ features: [Float], _ inputs: KeyInputs) -> EncoderOutput? {
         encoder.run(features: features, centres: inputs.centres, used: inputs.mask)
-            .map { EncoderOutput(logProbs: $0.logProbs, steps: $0.steps, classes: $0.classes) }
+    }
+}
+
+extension SwipeDecoderEngine {
+    /// Replaces the personal dictionary's words and rebuilds its lexicon (a few thousand
+    /// words at most: milliseconds). Call when the app has changed the list.
+    public func setPersonalWords(_ words: [String]) {
+        queue.sync { rebuildPersonalLexicon(words) }
+    }
+
+    func rebuildPersonalLexicon(_ words: [String]) {
+        personalWords = Set(words)
+        // Words the main lexicon already has are boosted there (`boostUses`); searching them
+        // twice filled candidate slots with duplicates (device data, 2026-11-11).
+        let missing = words.filter { !LearnedWords.isKnown($0, in: lexicon) }
+        personalLexicon = missing.isEmpty ? nil : (try? LexiconBuilder.build(
+            missing.map { LexiconBuilder.Word(spelling: $0, count: 1) },
+            fixedFrequency: Self.personalWordFrequency
+        ))
+        .flatMap { Lexicon(data: $0) }
+    }
+
+    /// Rebuilds the small lexicon of learned new words. Call after learning changes which
+    /// words pass `LearnedWords.newWordThreshold` (cheap: a few hundred words at most).
+    public func refreshLearnedWords() {
+        queue.sync { rebuildLearnedLexicon() }
+    }
+
+    func rebuildLearnedLexicon() {
+        guard let learnedWords = storedLearnedWords else {
+            learnedLexicon = nil
+            return
+        }
+        let words = learnedWords.newWords(notIn: lexicon).map { LexiconBuilder.Word(spelling: $0, count: 1) }
+        learnedLexicon = words.isEmpty ? nil : (try? LexiconBuilder.build(
+            words,
+            fixedFrequency: Self.learnedWordFrequency
+        ))
+        .flatMap { Lexicon(data: $0) }
     }
 }

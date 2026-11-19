@@ -141,7 +141,7 @@ struct LexiconTests {
         }
         let search = CTCBeamSearch(lexicon: lexicon, parameters: parameters)
         return search.search(
-            logProbs: emissions(labels), steps: labels.count, classes: 27,
+            EncoderOutput(logProbs: emissions(labels), steps: labels.count, classes: 27),
             letterClass: Array(0 ..< 26), blankClass: 26, limit: 5
         ).map(\.spelling)
     }
@@ -159,7 +159,8 @@ struct LexiconTests {
         let search = CTCBeamSearch(lexicon: lexicon, parameters: .encoderOnly)
         var checks = 0
         let found = search.search(
-            logProbs: emissions("cca_aat"), steps: 7, classes: 27, letterClass: Array(0 ..< 26), blankClass: 26,
+            EncoderOutput(logProbs: emissions("cca_aat"), steps: 7, classes: 27), letterClass: Array(0 ..< 26),
+            blankClass: 26,
             limit: 5, isCancelled: {
                 checks += 1
                 return checks > 3
@@ -168,7 +169,8 @@ struct LexiconTests {
         #expect(found.isEmpty)
         #expect(checks == 4, "stopped at the fourth step")
         #expect(search.search(
-            logProbs: emissions("cca_aat"), steps: 7, classes: 27, letterClass: Array(0 ..< 26), blankClass: 26,
+            EncoderOutput(logProbs: emissions("cca_aat"), steps: 7, classes: 27), letterClass: Array(0 ..< 26),
+            blankClass: 26,
             limit: 5, isCancelled: { false }
         ).first?.spelling == "cat")
     }
@@ -212,7 +214,7 @@ struct LexiconTests {
         let lexicon = try makeLexicon([("a", 1)])
         let search = CTCBeamSearch(lexicon: lexicon, parameters: .encoderOnly)
         let candidates = search.search(
-            logProbs: [], steps: 0, classes: 27, letterClass: Array(0 ..< 26), blankClass: 26, limit: 5
+            EncoderOutput(logProbs: [], steps: 0, classes: 27), letterClass: Array(0 ..< 26), blankClass: 26, limit: 5
         )
         #expect(candidates.isEmpty)
     }
