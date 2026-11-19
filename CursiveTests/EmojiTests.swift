@@ -184,7 +184,8 @@ struct EmojiTests {
         picker.backspaceButton.sendActions(for: .touchUpInside)
         #expect(keyboard.text == "hi 😀", "backspace takes the whole emoji")
         picker.onLetters?()
-        #expect(picker.isHidden)
+        #expect(keyboard.controller.emojiPicker == nil, "let go, with its bitmaps")
+        #expect(picker.superview == nil)
         #expect(keyboard.controller.keyboardView.currentLayer == .letters)
     }
 
@@ -272,7 +273,7 @@ struct EmojiTests {
         keyboard.controller.emojiPicker?.onSearch?()
         keyboard.close()
         #expect(!keyboard.controller.isEmojiSearching)
-        #expect(keyboard.controller.emojiPicker?.isHidden == true)
+        #expect(keyboard.controller.emojiPicker == nil && keyboard.controller.emojiSearchView == nil)
     }
 
     /// Deleting all learned data deletes the recents and tones too.
@@ -286,7 +287,7 @@ struct EmojiTests {
         #expect(keyboard.controller.emojiHistory.tones.isEmpty)
     }
 
-    /// The picker is loaded only when first opened, and stays light (keyboard memory limit).
+    /// The picker is made only when opened (keyboard memory limit).
     @Test func thePickerLoadsOnFirstUse() throws {
         let keyboard = try KeyboardHarness(text: "")
         #expect(keyboard.controller.emojiPicker == nil)

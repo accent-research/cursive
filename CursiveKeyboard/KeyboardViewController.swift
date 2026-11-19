@@ -131,7 +131,10 @@ final class KeyboardViewController: UIInputViewController {
     var panelBottomSearch: NSLayoutConstraint?
     /// The panel's list is being searched with the keyboard's keys.
     var isPanelSearching = false
-    /// The emoji picker and its search (see `+Emoji.swift`), made the first time they open.
+    /// The first keyboard's wait for the shared decoder (see `+Decoder.swift`).
+    var decoderObserver: NSObjectProtocol?
+    /// The emoji picker and its search (see `+Emoji.swift`), made each time they open and
+    /// let go when they close.
     var emojiPicker: EmojiPickerView?
     var emojiSearchView: EmojiSearchView?
     /// Emoji are being searched with the keyboard's keys.
@@ -160,7 +163,11 @@ final class KeyboardViewController: UIInputViewController {
 
     override func loadView() {
         // A custom root view so the system key click can play (see `KeyboardInputView`).
-        inputView = KeyboardInputView(frame: .zero, inputViewStyle: .keyboard)
+        // `.default`, not `.keyboard`: the keyboard style adds the system keyboard's background
+        // material, which the theme covers anyway, and UIKit keeps every session's root view
+        // (below), material and all: the likely cause of the phone's memory growing a few MB
+        // per session (2026-11-19).
+        inputView = KeyboardInputView(frame: .zero, inputViewStyle: .default)
     }
 
     /// UIKit never frees a `UIInputView` (even a bare one, outside any controller), so each
@@ -170,6 +177,13 @@ final class KeyboardViewController: UIInputViewController {
     /// Empty the root as the controller goes, so what's left behind is a bare shell.
     isolated deinit {
         inputView?.subviews.forEach { $0.removeFromSuperview() }
+        // What's left is drawn by nothing: no colour, no contents, hidden.
+        inputView?.backgroundColor = nil
+        inputView?.layer.contents = nil
+        inputView?.isHidden = true
+        if let decoderObserver {
+            NotificationCenter.default.removeObserver(decoderObserver)
+        }
     }
 
     override func viewDidLoad() {

@@ -54,10 +54,14 @@ extension KeyboardViewController {
     /// ABC, or the keyboard closing: back to the letters.
     func hideEmojiPicker() {
         endEmojiSearch(backToPicker: false)
-        guard isEmojiPickerShown else { return }
+        guard emojiPicker != nil else { return }
         keyboardView.releaseBackspace()
-        emojiPicker?.dismissTones()
-        emojiPicker?.isHidden = true
+        // Let the picker go: every emoji it drew is a full-size bitmap in memory, ~30 MB once
+        // a few pages have been seen (phone, 2026-11-19). It's quick to make again.
+        emojiPicker?.removeFromSuperview()
+        emojiPicker = nil
+        emojiSearchView?.removeFromSuperview()
+        emojiSearchView = nil
         keyboardView.setLayer(.letters)
         updateAutoShift()
         updatePredictions()
@@ -115,8 +119,6 @@ extension KeyboardViewController {
         if backToPicker {
             emojiPicker?.reload()
             emojiPicker?.isHidden = false
-        } else {
-            emojiPicker?.isHidden = true
         }
     }
 

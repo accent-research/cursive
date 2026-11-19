@@ -39,6 +39,24 @@ struct KeyboardMemoryTests {
         #expect(view != nil)
     }
 
+    /// What UIKit keeps of each session is an empty, plain root view: no system keyboard
+    /// material (a GPU surface the size of the keyboard on the phone), no colour, hidden
+    /// (2026-11-19: the phone's memory grew a few MB per session; the simulator doesn't show it).
+    @Test func theRootViewLeftBehindDrawsNothing() throws {
+        weak var root: UIInputView?
+        try autoreleasepool {
+            let keyboard = try KeyboardHarness()
+            root = keyboard.controller.inputView
+            #expect(root?.inputViewStyle == .default, "no system keyboard background")
+            keyboard.close()
+            keyboard.controller.viewDidDisappear(false)
+        }
+        RunLoop.main.run(until: Date().addingTimeInterval(0.2))
+        let left = try #require(root, "UIKit keeps it (uiKitKeepsInputViews)")
+        #expect(left.subviews.allSatisfy { !($0 is KeyboardView) })
+        #expect(left.isHidden && left.backgroundColor == nil)
+    }
+
     @Test func anOpenedAndClosedKeyboardIsFreed() throws {
         let box = try session { _ in }
         #expect(box.isFreed, "still alive: \(box.survivors)")

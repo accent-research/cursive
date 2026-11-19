@@ -41,7 +41,7 @@ extension KeyboardViewController {
         }
         // First keyboard in this process: load in the background (Core ML compiles the encoder
         // after a reboot, ~800 ms), with `PendingSwipeDecoder` holding any swipe meanwhile.
-        NotificationCenter.default.addObserver(
+        decoderObserver = NotificationCenter.default.addObserver(
             forName: Self.decoderReadyNotification, object: nil, queue: .main
         ) { [weak self] _ in
             MainActor.assumeIsolated { self?.adoptSharedDecoder() }
