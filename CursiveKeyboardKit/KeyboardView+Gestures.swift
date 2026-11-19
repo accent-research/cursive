@@ -5,7 +5,14 @@ extension KeyboardView {
     struct HoldCandidate {
         let touch: ObjectIdentifier
         let origin: CGPoint
+        /// When the finger landed (`systemUptime`).
+        var start = ProcessInfo.processInfo.systemUptime
+        /// A late timer already waited once for queued touches.
+        var waited = false
     }
+
+    /// How late the long-press timer may fire before it waits for queued touches first.
+    static let lateHoldTolerance: TimeInterval = 0.03
 
     /// A key held long enough for its alternatives (see `showPopup`).
     struct HeldKey {
@@ -46,6 +53,22 @@ extension KeyboardView {
 
     func holdFired() {
         guard let hold = holdCandidate, let key = activeTouches[hold.touch] else { return }
+        // A timer that fires late ran after the main thread was busy (a word just went in,
+        // the bar updating), possibly ahead of touch moves queued behind it: the finger may
+        // already be swiping. Wait a moment for those moves; one cancels the hold (user report,
+        // 2026-11-19: swipes stalled at random until the finger lifted).
+        let late = ProcessInfo.processInfo.systemUptime - hold.start - settings.longPressDelay
+        if late > Self.lateHoldTolerance, !hold.waited {
+            holdCandidate?.waited = true
+            holdTimer?.invalidate()
+            holdTimer = Timer
+                .scheduledTimer(withTimeInterval: Self.lateHoldTolerance, repeats: false) { [weak self] _ in
+                    MainActor.assumeIsolated {
+                        self?.holdFired()
+                    }
+                }
+            return
+        }
         cancelHold()
         switch key.spec.action {
         case .space:

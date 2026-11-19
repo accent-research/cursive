@@ -214,4 +214,48 @@ extension KeyboardLayoutTests {
             #expect(view.holdOpensPopup(for: letter), "\(letter)")
         }
     }
+
+    /// User report, 2026-11-19: swipes stalled at random until the finger lifted. A long
+    /// press timer due while the main thread was busy (a word just went in) fired before the
+    /// touch moves queued behind it, so the symbol pop-up took the swipe. A late timer now
+    /// waits for those moves; a hold that really stayed put still opens the pop-up.
+    @Test func aLateHoldTimerWaitsForTheMovesItWasQueuedBehind() async throws {
+        let view = makeKeyboard(.maxPortrait, layer: .letters)
+        let key = try #require(view.keyViews.joined().first { $0.spec.action == .character("s") })
+        let id = ObjectIdentifier(key)
+        view.activeTouches[id] = key
+        let delay = view.settings.longPressDelay
+        // The timer runs half a second late.
+        view.holdCandidate = .init(
+            touch: id,
+            origin: key.center,
+            start: ProcessInfo.processInfo.systemUptime - delay - 0.5
+        )
+        view.holdFired()
+        #expect(view.popup == nil, "not yet: moves may be waiting")
+        #expect(view.holdCandidate != nil)
+        // The queued move arrives: the finger had left the key, so it's a swipe after all.
+        view.cancelHold()
+        try await Task.sleep(for: .milliseconds(100))
+        #expect(view.popup == nil)
+        // A late timer for a finger that did stay put opens the pop-up once the wait is over.
+        view.activeTouches[id] = key
+        view.holdCandidate = .init(
+            touch: id,
+            origin: key.center,
+            start: ProcessInfo.processInfo.systemUptime - delay - 0.5
+        )
+        view.holdFired()
+        for _ in 0 ..< 50 where view.popup == nil {
+            try await Task.sleep(for: .milliseconds(10))
+        }
+        #expect(view.popup != nil)
+        view.dismissPopup()
+        // On time, it opens at once, as before.
+        view.activeTouches[id] = key
+        view.holdCandidate = .init(touch: id, origin: key.center, start: ProcessInfo.processInfo.systemUptime - delay)
+        view.holdFired()
+        #expect(view.popup != nil)
+        view.dismissPopup()
+    }
 }

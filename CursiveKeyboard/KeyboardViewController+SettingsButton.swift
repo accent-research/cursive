@@ -56,7 +56,9 @@ extension KeyboardViewController {
         let config = UIImage.SymbolConfiguration(pointSize: 16, weight: .regular)
         let name = isPrivateModeOn ? "eye.slash" : "slider.horizontal.3"
         // The emoji search's copy, at the end of its results row (it takes the bar's place).
-        for button in [settingsButton, emojiSearchView?.settingsButton].compactMap(\.self) {
+        for button in [settingsButton, emojiSearchView?.settingsButton, emojiPicker?.settingsButton]
+            .compactMap(\.self)
+        {
             button.setImage(UIImage(systemName: name, withConfiguration: config), for: .normal)
             button.tintColor = theme.barText
             button.accessibilityLabel = "Keyboard settings"

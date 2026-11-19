@@ -40,6 +40,9 @@ public final class EmojiPickerView: UIView {
     private(set) var sections: [(category: EmojiCatalog.Category, emoji: [String])] = []
 
     let searchButton = UIButton(type: .custom)
+    /// The keyboard's settings button, at the end of the search row: the picker covers the
+    /// bar it normally sits in (user, 2026-11-19).
+    public let settingsButton = UIButton(type: .system)
     let titleLabel = UILabel()
     let grid: UICollectionView
     private let layout = UICollectionViewFlowLayout()
@@ -78,6 +81,8 @@ public final class EmojiPickerView: UIView {
         searchButton.accessibilityIdentifier = "emojiSearch"
         searchButton.addAction(UIAction { [weak self] _ in self?.onSearch?() }, for: .touchUpInside)
         addSubview(searchButton)
+        settingsButton.accessibilityIdentifier = "emojiSettings"
+        addSubview(settingsButton)
 
         titleLabel.font = .systemFont(ofSize: 12, weight: .semibold)
         addSubview(titleLabel)
@@ -169,7 +174,13 @@ public final class EmojiPickerView: UIView {
     override public func layoutSubviews() {
         super.layoutSubviews()
         let inset: CGFloat = 8
-        searchButton.frame = CGRect(x: inset, y: 4, width: bounds.width - 2 * inset, height: Self.searchHeight - 4)
+        let settingsWidth: CGFloat = 44
+        searchButton.frame = CGRect(
+            x: inset, y: 4, width: bounds.width - 2 * inset - settingsWidth, height: Self.searchHeight - 4
+        )
+        settingsButton.frame = CGRect(
+            x: searchButton.frame.maxX, y: 4, width: settingsWidth + inset, height: Self.searchHeight - 4
+        )
         titleLabel.frame = CGRect(x: inset + 4, y: Self.searchHeight + 2, width: bounds.width - 2 * inset, height: 16)
         let barTop = bounds.height - Self.barHeight
         let gridTop = titleLabel.frame.maxY + 2

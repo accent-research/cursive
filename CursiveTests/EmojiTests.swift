@@ -233,6 +233,21 @@ struct EmojiTests {
         #expect(keyboard.text == "hi", "typing goes to the app again")
     }
 
+    /// User, 2026-11-19: the picker covers the bar, so it has the settings button too, at the
+    /// end of the search row.
+    @Test func thePickerHasTheSettingsButton() throws {
+        let keyboard = try KeyboardHarness(text: "")
+        keyboard.tap(.emoji)
+        let picker = try #require(keyboard.controller.emojiPicker)
+        picker.frame = CGRect(x: 0, y: 0, width: 430, height: 270)
+        picker.layoutIfNeeded()
+        #expect(picker.settingsButton.image(for: .normal) != nil)
+        #expect(picker.settingsButton.frame.minY == picker.searchButton.frame.minY)
+        #expect(picker.settingsButton.frame.minX >= picker.searchButton.frame.maxX)
+        picker.settingsButton.sendActions(for: .touchUpInside)
+        #expect(!keyboard.controller.panel.isHidden && keyboard.controller.emojiPicker == nil)
+    }
+
     // MARK: In the keyboard
 
     @Test func theEmojiKeyOpensThePickerAndEmojiGoIntoTheText() throws {

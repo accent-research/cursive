@@ -38,6 +38,7 @@ extension KeyboardViewController {
             picker.onLetters = { [weak self] in self?.hideEmojiPicker() }
             picker.onSearch = { [weak self] in self?.beginEmojiSearch() }
             picker.onVisibilityChange = { [weak self] in self?.updateCoveredViews() }
+            picker.settingsButton.addAction(UIAction { [weak self] _ in self?.showPanel() }, for: .touchUpInside)
             inputView.insertSubview(picker, belowSubview: panel)
             NSLayoutConstraint.activate([
                 picker.topAnchor.constraint(equalTo: topBar.topAnchor),
@@ -51,6 +52,7 @@ extension KeyboardViewController {
         emojiPicker?.usesHistory = isLearningActive
         emojiPicker?.reload()
         emojiPicker?.isHidden = false
+        updateSettingsButton()
         updateCoveredViews()
     }
 
