@@ -93,7 +93,10 @@ struct SwipeModelEvaluationTests {
         let lexicon = try Self.lexiconFile.map { path in
             let words = try String(contentsOfFile: path, encoding: .utf8).split(separator: "\n").compactMap { line in
                 let fields = line.split(separator: "\t")
-                return fields.count >= 2 ? Double(fields[1]).map { LexiconBuilder.Word(spelling: String(fields[0]), count: $0) } : nil
+                return fields.count >= 2 ? Double(fields[1]).map { LexiconBuilder.Word(
+                    spelling: String(fields[0]),
+                    count: $0
+                ) } : nil
             }
             print("EVAL lexicon: \(words.count) words from \(path)")
             return try #require(Lexicon(data: LexiconBuilder.build(words)))
@@ -103,7 +106,8 @@ struct SwipeModelEvaluationTests {
         // The keyboard's own encoder (bundled Core ML model), scored as model "keyboard"; with
         // the context model, it also decodes pairs.
         let bundled = try #require(TestModels.engine(
-            lexicon: lexicon, contextModel: Self.scoresContext ? NGramModel(contentsOf: ngramURL, lexicon: lexicon) : nil
+            lexicon: lexicon,
+            contextModel: Self.scoresContext ? NGramModel(contentsOf: ngramURL, lexicon: lexicon) : nil
         ))
         let contextModel: (any ContextScorer)? = try Self.scoresContext ? {
             let model = try #require(NGramModel(contentsOf: ngramURL, lexicon: lexicon))
@@ -118,7 +122,8 @@ struct SwipeModelEvaluationTests {
         #expect(!sets.isEmpty, "no evaluation sets: run `python -m cursive_train.evalset export`")
         for name in sets {
             scores += try evaluate(
-                set: root.appending(path: name), name: name, lexicon: lexicon, bundled: bundled, contextModel: contextModel
+                set: root.appending(path: name), name: name, lexicon: lexicon, bundled: bundled,
+                contextModel: contextModel
             )
         }
         let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "")
@@ -148,7 +153,9 @@ struct SwipeModelEvaluationTests {
         let extra = missing.isEmpty ? nil : try Lexicon(data: LexiconBuilder.build(
             missing.map { LexiconBuilder.Word(spelling: $0, count: 1) }, fixedFrequency: 0
         ))
-        print("EVAL \(name): \(count) swipes, \(Set(words).count) distinct words, \(missing.count) added to the lexicon")
+        print(
+            "EVAL \(name): \(count) swipes, \(Set(words).count) distinct words, \(missing.count) added to the lexicon"
+        )
 
         // Key slot k is letters[k]; the beam search needs each a–z letter's slot.
         var letterClass = [Int?](repeating: nil, count: LexiconFormat.alphabetSize)
@@ -193,9 +200,17 @@ struct SwipeModelEvaluationTests {
 
         var scores: [Score] = []
         if Self.models?.contains("keyboard") ?? true {
-            scores += try bundledScores(folder: folder, name: name, count: count, letterClass: letterClass,
-                                        bundled: bundled, searcher: searcher, added: added, context: context,
-                                        info: setInfo)
+            scores += try bundledScores(
+                folder: folder,
+                name: name,
+                count: count,
+                letterClass: letterClass,
+                bundled: bundled,
+                searcher: searcher,
+                added: added,
+                context: context,
+                info: setInfo
+            )
         }
         let emissionFiles = try FileManager.default.contentsOfDirectory(atPath: folder.path)
             .filter { $0.hasPrefix("emissions-") && $0.hasSuffix(".f32") }.sorted()
@@ -205,8 +220,17 @@ struct SwipeModelEvaluationTests {
             let data = try Data(contentsOf: folder.appending(path: file), options: .alwaysMapped)
             let size = Self.steps * Self.classes
             #expect(data.count >= count * size * 4, "\(file) is shorter than the set")
-            scores += modeScores(set: name, model: model, count: count, searcher: searcher, added: added,
-                                 context: context, encode: nil, info: setInfo, pairs: bundled) { index in
+            scores += modeScores(
+                set: name,
+                model: model,
+                count: count,
+                searcher: searcher,
+                added: added,
+                context: context,
+                encode: nil,
+                info: setInfo,
+                pairs: bundled
+            ) { index in
                 data.withUnsafeBytes { raw in
                     Array(raw.bindMemory(to: Float.self)[(index * size) ..< ((index + 1) * size)])
                 }
@@ -243,8 +267,17 @@ struct SwipeModelEvaluationTests {
         }
         let encodeSeconds = ProcessInfo.processInfo.systemUptime - encodeStart
         let encoded = emissions
-        return modeScores(set: name, model: "keyboard", count: count, searcher: searcher, added: added,
-                          context: context, encode: encodeSeconds, info: info, pairs: bundled) { encoded[$0] }
+        return modeScores(
+            set: name,
+            model: "keyboard",
+            count: count,
+            searcher: searcher,
+            added: added,
+            context: context,
+            encode: encodeSeconds,
+            info: info,
+            pairs: bundled
+        ) { encoded[$0] }
     }
 
     /// Isolated, then (with a context model) in context, from the same emissions.
@@ -262,12 +295,25 @@ struct SwipeModelEvaluationTests {
             guard shownCount[target, default: 0] < 3 else { continue }
             shownCount[target, default: 0] += 1
             let top = isolated[index].sorted { $0.score > $1.score }.prefix(5)
-                .map { String(format: "%@ %.2f (ctc %.2f, f %d)", $0.spelling, $0.score, $0.ctcLogProb, Int($0.frequency)) }
+                .map { String(
+                    format: "%@ %.2f (ctc %.2f, f %d)",
+                    $0.spelling,
+                    $0.score,
+                    $0.ctcLogProb,
+                    Int($0.frequency)
+                ) }
             print("EVAL show \(set) \(model) #\(index) rank \(ranks[index]): \(top.joined(separator: ", "))")
         }
-        var scores = [score(set: set, model: model, mode: "isolated", ranks: ranks, added: added, encode: encode,
-                            search: ProcessInfo.processInfo.systemUptime - start,
-                            lengths: searcher.targets.map(\.count))]
+        var scores = [score(
+            set: set,
+            model: model,
+            mode: "isolated",
+            ranks: ranks,
+            added: added,
+            encode: encode,
+            search: ProcessInfo.processInfo.systemUptime - start,
+            lengths: searcher.targets.map(\.count)
+        )]
         guard let (contextModel, contexts) = context else { return scores }
 
         // As `SwipeDecoderEngine.decode`: context settings only where the model can use the
@@ -296,11 +342,26 @@ struct SwipeModelEvaluationTests {
             }
         }
         let contextRanks = found.indices.map { searcher.rank(found[$0], target: searcher.targets[$0]) }
-        scores.append(score(set: set, model: model, mode: "context", ranks: contextRanks, added: added, encode: nil,
-                            search: ProcessInfo.processInfo.systemUptime - start, lengths: searcher.targets.map(\.count)))
+        scores.append(score(
+            set: set,
+            model: model,
+            mode: "context",
+            ranks: contextRanks,
+            added: added,
+            encode: nil,
+            search: ProcessInfo.processInfo.systemUptime - start,
+            lengths: searcher.targets.map(\.count)
+        ))
         if pairs.contextModel != nil, alpha == CTCBeamSearch.Parameters.withContextModel.alpha {
-            pairScores(set: set, model: model, found: found, swipeOnly: swipeOnly, contexts: contexts,
-                       targets: searcher.targets, engine: pairs)
+            pairScores(
+                set: set,
+                model: model,
+                found: found,
+                swipeOnly: swipeOnly,
+                contexts: contexts,
+                targets: searcher.targets,
+                engine: pairs
+            )
         }
         return scores
     }
@@ -325,7 +386,9 @@ struct SwipeModelEvaluationTests {
             guard let last = rhs.last, LexiconFormat.key(for: last) == targets[index] else { continue }
             if rhs.count == lhs.count + 1, Array(rhs.dropLast()) == lhs {
                 pairs.append(index)
-            } else if lhs.count == SwipeContext.maxWords, rhs.count == lhs.count, Array(rhs.dropLast()) == Array(lhs.dropFirst()) {
+            } else if lhs.count == SwipeContext.maxWords, rhs.count == lhs.count,
+                      Array(rhs.dropLast()) == Array(lhs.dropFirst())
+            {
                 pairs.append(index)
             }
         }
@@ -353,11 +416,22 @@ struct SwipeModelEvaluationTests {
         }
         let total = Double(max(pairs.count, 1))
         let lines = zip(Self.pairMargins, results).map { margin, result in
-            String(format: "%.1f: %.2f %% (%d revised, %d fixed, %d broken)", margin, Double(result.right) / total * 100,
-                   result.revised, result.fixed, result.broken)
+            String(
+                format: "%.1f: %.2f %% (%d revised, %d fixed, %d broken)",
+                margin,
+                Double(result.right) / total * 100,
+                result.revised,
+                result.fixed,
+                result.broken
+            )
         }
-        print(String(format: "EVAL %@ %@ pairs (%d): first word today %.2f %%; ", set, model, pairs.count,
-                     Double(today) / total * 100) + lines.joined(separator: "  "))
+        print(String(
+            format: "EVAL %@ %@ pairs (%d): first word today %.2f %%; ",
+            set,
+            model,
+            pairs.count,
+            Double(today) / total * 100
+        ) + lines.joined(separator: "  "))
     }
 
     private func score(
@@ -393,14 +467,18 @@ struct SwipeModelEvaluationTests {
             set: set, model: model, mode: mode, swipes: ranks.count, top1: top(1), top3: top(3), top10: top(10),
             top1KnownWords: top1(added: false), top1AddedWords: top1(added: true), addedWordSwipes: added.count { $0 },
             rankCounts: rankCounts, top1ByLength: top1ByLength, swipesByLength: Array(byLength[1...]),
-            encodeMillisecondsPerSwipe: encode.map { $0 * 1000 / count }, searchMillisecondsPerSwipe: search * 1000 / count
+            encodeMillisecondsPerSwipe: encode.map { $0 * 1000 / count },
+            searchMillisecondsPerSwipe: search * 1000 / count
         )
         print(String(
-            format: "EVAL %@ %@ %@: %d swipes, top-1 %.2f %%, top-3 %.2f %%, top-10 %.2f %%; top-1 known words %.2f %%, "
+            format: "EVAL %@ %@ %@: %d swipes, top-1 %.2f %%, top-3 %.2f %%, top-10 %.2f %%; top-1 known "
+                + "words %.2f %%, "
                 + "added words %.2f %% (%d swipes)%@, search %.2f ms/swipe (wall, parallel)",
-            set, model, mode, ranks.count, score.top1, score.top3, score.top10, score.top1KnownWords, score.top1AddedWords,
+            set, model, mode, ranks.count, score.top1, score.top3, score.top10, score.top1KnownWords,
+            score.top1AddedWords,
             score.addedWordSwipes,
-            encode.map { String(format: ", encoder %.2f ms/swipe", $0 * 1000 / count) } ?? "", score.searchMillisecondsPerSwipe
+            encode.map { String(format: ", encoder %.2f ms/swipe", $0 * 1000 / count) } ?? "",
+            score.searchMillisecondsPerSwipe
         ))
         let misses = Double(max(ranks.count - rankCounts[0], 1))
         print(String(

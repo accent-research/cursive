@@ -30,7 +30,7 @@ struct KeyboardViewOneHandedTests {
         #expect(allFrames(view).allSatisfy { $0.minX >= 0 && $0.maxX <= width })
     }
 
-    @Test func buttonsFlipSidesAndWiden() throws {
+    @Test func buttonsFlipSidesAndWiden() {
         let view = makeView()
         var reported: [Hand?] = []
         view.onOneHandedChange = { reported.append($0) }
@@ -52,21 +52,21 @@ struct KeyboardViewOneHandedTests {
         #expect(view.oneHandedButtons.isHidden)
     }
 
-    @Test func leftHandPutsReturnFirstOnTheBottomRow() {
+    @Test func leftHandPutsReturnFirstOnTheBottomRow() throws {
         let view = makeView()
         view.isMirrored = true
         view.layoutIfNeeded()
-        let bottom = view.keyViews.last!.sorted { $0.frame.minX < $1.frame.minX }
+        let bottom = try #require(view.keyViews.last?.sorted { $0.frame.minX < $1.frame.minX })
         #expect(bottom.first?.spec.action == .returnKey)
         #expect(view.keyViews[2].first?.spec.action == .shift) // letter rows unchanged
     }
 
-    @Test func swipeKeysFollowTheNarrowedKeys() {
+    @Test func swipeKeysFollowTheNarrowedKeys() throws {
         let view = makeView()
         view.oneHandedSide = .right
         view.layoutIfNeeded()
-        let q = view.swipeKeys().first { $0.label == "q" }!
-        #expect(q.frame.minX >= 1 - KeyboardSettings.defaults.oneHandedWidth - 0.01)
+        let qKey = try #require(view.swipeKeys().first { $0.label == "q" })
+        #expect(qKey.frame.minX >= 1 - KeyboardSettings.defaults.oneHandedWidth - 0.01)
     }
 }
 

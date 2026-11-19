@@ -34,6 +34,8 @@ struct AcknowledgementsTests {
            this list of conditions and the following disclaimer.
         2. Short item.
         """
+        // The expected text is one long line per paragraph.
+        // swiftlint:disable line_length
         #expect(LicenseTextView.reflow(text) == """
         Copyright (c) Some Company and its affiliates, and a few other holders.
         Copyright 2019 Another Company
@@ -43,5 +45,6 @@ struct AcknowledgementsTests {
         1. Redistributions of source code must retain the above copyright notice, this list of conditions and the following disclaimer.
         2. Short item.
         """)
+        // swiftlint:enable line_length
     }
 }

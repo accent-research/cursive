@@ -54,8 +54,8 @@ struct TypingSettingsView: View {
                 Text(
                     "While you tap out a word, the bar offers completions and fixes for typos; tap one "
                         + "to use it. Next-word predictions are worked out from the words before the cursor, "
-                        + "on this \(UIDevice.current.model), so someone looking at the screen could guess at what you wrote. "
-                        + "Swipe alternatives are always shown."
+                        + "on this \(UIDevice.current.model), so someone looking at the screen could guess "
+                        + "at what you wrote. Swipe alternatives are always shown."
                 )
             }
 
@@ -136,9 +136,9 @@ struct KeysSettingsView: View {
                 Text("Feedback")
             } footer: {
                 Text(
-                    "A tap when a finger lands on a key (once per swipe) and for each word a held delete removes. Third-party keyboards "
-                        + "can't follow the iPhone's own Keyboard Feedback → Haptic setting, so it's "
-                        + "set here. The key click follows Settings → Sounds & Haptics → Keyboard "
+                    "A tap when a finger lands on a key (once per swipe) and for each word a held delete "
+                        + "removes. Third-party keyboards can't follow the iPhone's own Keyboard Feedback → "
+                        + "Haptic setting, so it's set here. The key click follows Settings → Sounds & Haptics → Keyboard "
                         + "Feedback → Sound."
                 )
             }
@@ -186,8 +186,9 @@ struct KeysSettingsView: View {
                         + "in its place (the top row is 1–0). Keyboard height scales the keys. Credits are in About."
                         + (isPad
                             ? " iPad keys: Full width spreads them across the screen, with tab, caps lock and a "
-                            + "hide-keyboard key; Compact keeps them to a block in the middle, shorter to swipe across; "
-                            + "Split puts half at each edge for your thumbs (swipe across the gap as if it weren't there)."
+                            + "hide-keyboard key; Compact keeps them to a block in the middle, shorter to "
+                            + "swipe across; Split puts half at each edge for your thumbs (swipe across the "
+                            + "gap as if it weren't there)."
                             : "")
                         + (isWidePhone
                             ? " Wide screen (the iPhone Duo unfolded): Split puts half the keys at each "
@@ -297,8 +298,9 @@ struct KeysSettingsView: View {
                     Text(
                         "Left moves the keyboard's settings button, its panel's buttons and return to the "
                             + "left. One-handed narrows the keys toward this hand: turn it on and off in the "
-                            + "keyboard's settings (the sliders button above the keys), next to its hide button. Beside the narrowed keys, one "
-                            + "button moves them across and the other widens them again. Portrait only."
+                            + "keyboard's settings (the sliders button above the keys), next to its hide "
+                            + "button. Beside the narrowed keys, one button moves them across and the other "
+                            + "widens them again. Portrait only."
                     )
                 }
             }
@@ -313,7 +315,6 @@ struct KeysSettingsView: View {
             } footer: {
                 Text("Dragging the space bar, or holding it, moves the cursor left and right.")
             }
-
         }
         .navigationTitle("Keys")
         .navigationBarTitleDisplayMode(.inline)
@@ -357,7 +358,6 @@ struct SwipingSettingsView: View {
                         + "the finger; the line narrows to nothing behind it over the fade time."
                 )
             }
-
         }
         .navigationTitle("Swiping")
         .navigationBarTitleDisplayMode(.inline)
@@ -379,8 +379,9 @@ struct LearningSettingsView: View {
             } footer: {
                 Text(
                     "The keyboard learns which words you use, and nothing else, to rank suggestions and "
-                        + "to offer new words. It stays on this \(UIDevice.current.model); see and edit it in the keyboard's "
-                        + "settings (the sliders button above the keys), where private mode pauses it."
+                        + "to offer new words. It stays on this \(UIDevice.current.model); see and edit it "
+                        + "in the keyboard's settings (the sliders button above the keys), where private "
+                        + "mode pauses it."
                 )
             }
 
@@ -417,8 +418,8 @@ struct LearningSettingsView: View {
                     Toggle("Include in device backups", isOn: $settings.learnedDataInBackups)
                 } footer: {
                     Text(
-                        "Off keeps learned words out of \(UIDevice.current.model) backups; on lets an encrypted backup carry "
-                            + "them to a new phone."
+                        "Off keeps learned words out of \(UIDevice.current.model) backups; on lets an "
+                            + "encrypted backup carry them to a new phone."
                     )
                 }
             }
@@ -458,7 +459,8 @@ struct LearningSettingsView: View {
                 Text(
                     deleteRequested
                         ? "Deletion requested: the keyboard deletes its learned data the next time it opens."
-                        : "Removes learned words and the words you asked to see less of. Your personal dictionary stays."
+                        : "Removes learned words and the words you asked to see less of. Your personal "
+                        + "dictionary stays."
                 )
             }
         }

@@ -86,7 +86,11 @@ extension KeyboardViewController {
         let suggestedLess = suggestedLessWords
         let phrases = decoder.phraseTable
         let scores: (([String]) -> [Float]?)? = decoder.contextModel.map { model in
-            { words in model.contextualLogProbabilities(of: words, after: context).map { phrases.blend($0, of: words, after: context) } }
+            { words in model.contextualLogProbabilities(of: words, after: context).map { phrases.blend(
+                $0,
+                of: words,
+                after: context
+            ) } }
         }
         guard let replacement = Autocorrection.correction(
             for: typed,

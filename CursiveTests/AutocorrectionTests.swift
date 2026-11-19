@@ -289,7 +289,7 @@ struct AutocorrectionTests {
     }
 
     /// A word that is both a join and close to one word: the sentence decides (2026-11-14).
-    @Test func theContextDecidesBetweenTwoWordsAndOne() throws {
+    @Test func theContextDecidesBetweenTwoWordsAndOne() {
         let url = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "CursiveKeyboard/Lexicon/en-US.lexicon")
         guard let lexicon = Lexicon(contentsOf: url) else { return }
@@ -309,7 +309,7 @@ struct AutocorrectionTests {
 
     /// The same with the real context model (skipped if the table isn't built): the sentence
     /// picks two words or one (2026-11-14).
-    @Test func theRealContextModelDecidesJoins() throws {
+    @Test func theRealContextModelDecidesJoins() {
         let base = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "CursiveKeyboard/Lexicon")
         guard let lexicon = Lexicon(contentsOf: base.appending(path: "en-US.lexicon")),

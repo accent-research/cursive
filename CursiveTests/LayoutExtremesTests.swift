@@ -37,8 +37,11 @@ struct LayoutExtremesTests {
     nonisolated static let floatingWidth: CGFloat = 320
     nonisolated static let portraitWidths = Array(Set(screens.map(\.width) + [floatingWidth])).sorted()
     nonisolated static let landscapeWidths = Array(Set(screens.map(\.height))).sorted()
-    nonisolated static let scales = [KeyboardSettings.keyboardHeightSpec.range.lowerBound, 1.0,
-                         KeyboardSettings.keyboardHeightSpec.range.upperBound]
+    nonisolated static let scales = [
+        KeyboardSettings.keyboardHeightSpec.range.lowerBound,
+        1.0,
+        KeyboardSettings.keyboardHeightSpec.range.upperBound,
+    ]
 
     struct Case: CustomTestStringConvertible, Sendable {
         var layout: LetterLayout
@@ -51,8 +54,14 @@ struct LayoutExtremesTests {
         /// The iPhone Duo's inner screen with the split keyboard (landscape, and portrait since
         /// 2026-11-16).
         var wideSplit = false
-        var isPad: Bool { padKeyWidth != nil }
-        var isSplit: Bool { padKeyWidth == .split || wideSplit }
+        var isPad: Bool {
+            padKeyWidth != nil
+        }
+
+        var isSplit: Bool {
+            padKeyWidth == .split || wideSplit
+        }
+
         var testDescription: String {
             (wideSplit ? "Duo Split " : "") + (padKeyWidth.map { "iPad \($0.title) " } ?? "")
                 + "\(layout.title) \(layer) \(Int(width))\(landscape ? "L" : "P") ×\(scale)"
@@ -63,14 +72,37 @@ struct LayoutExtremesTests {
     nonisolated static let cases: [Case] = {
         var all: [Case] = []
         for layout in LetterLayout.allCases {
-            for layer in [KeyboardLayer.letters, .numbers, .symbols, .math] where layer == .letters || layout == .qwerty || layout == .kasroz {
+            for layer in [KeyboardLayer.letters, .numbers, .symbols, .math]
+                where layer == .letters || layout == .qwerty || layout == .kasroz
+            {
                 for scale in scales {
                     for width in portraitWidths {
-                        all.append(Case(layout: layout, layer: layer, width: width, landscape: false, scale: scale, oneHanded: false))
-                        all.append(Case(layout: layout, layer: layer, width: width, landscape: false, scale: scale, oneHanded: true))
+                        all.append(Case(
+                            layout: layout,
+                            layer: layer,
+                            width: width,
+                            landscape: false,
+                            scale: scale,
+                            oneHanded: false
+                        ))
+                        all.append(Case(
+                            layout: layout,
+                            layer: layer,
+                            width: width,
+                            landscape: false,
+                            scale: scale,
+                            oneHanded: true
+                        ))
                     }
                     for width in landscapeWidths {
-                        all.append(Case(layout: layout, layer: layer, width: width, landscape: true, scale: scale, oneHanded: false))
+                        all.append(Case(
+                            layout: layout,
+                            layer: layer,
+                            width: width,
+                            landscape: true,
+                            scale: scale,
+                            oneHanded: false
+                        ))
                     }
                     // The Duo's inner screen split, both orientations (one-handed is off there).
                     for (width, landscape) in [(wideScreen.width, false), (wideScreen.height, true)] {
@@ -103,7 +135,7 @@ struct LayoutExtremesTests {
     static let minimumKeyHeight: CGFloat = KeyboardView.minimumKeyHeight - 0.5
 
     @Test(arguments: cases)
-    func keysFitAndCanBeHit(_ item: Case) throws {
+    func keysFitAndCanBeHit(_ item: Case) {
         let view = KeyboardView(theme: .light)
         view.showGlobe = false
         view.letterLayout = item.layout
@@ -139,7 +171,10 @@ struct LayoutExtremesTests {
             // ones (but the grid's) across the screen with every row's ends lined up.
             let left = keys.map(\.frame.minX).min() ?? 0
             let right = keys.map(\.frame.maxX).max() ?? 0
-            #expect(abs(left - (view.bounds.width - right)) <= 1.5, "keys not centred") // the block sits on whole points
+            #expect(
+                abs(left - (view.bounds.width - right)) <= 1.5,
+                "keys not centred"
+            ) // the block sits on whole points
             #expect(view.effectiveOneHandedSide == nil, "one-handed on the iPad")
             if item.padKeyWidth == .compact {
                 #expect(right - left <= KeyboardView.padKeyAreaWidth, "keys spread wider than the iPad's block")
@@ -147,11 +182,15 @@ struct LayoutExtremesTests {
                 // The halves at the edges and nothing in the middle but the space bar.
                 #expect(left <= 4 && right >= view.bounds.width - 4, "split halves not at the edges")
                 for key in keys where key.frame.width < view.bounds.width / 4 {
-                    #expect(!key.frame.insetBy(dx: 1, dy: 0).contains(CGPoint(x: view.bounds.midX, y: key.frame.midY)),
-                            "\(key.spec.action) in the split's gap")
+                    #expect(
+                        !key.frame.insetBy(dx: 1, dy: 0).contains(CGPoint(x: view.bounds.midX, y: key.frame.midY)),
+                        "\(key.spec.action) in the split's gap"
+                    )
                 }
-                #expect(view.key(at: CGPoint(x: view.bounds.midX, y: view.bounds.height * 0.3)) == nil,
-                        "a tap in the gap hits a key")
+                #expect(
+                    view.key(at: CGPoint(x: view.bounds.midX, y: view.bounds.height * 0.3)) == nil,
+                    "a tap in the gap hits a key"
+                )
             } else if !(item.layer == .letters && item.layout.isGrid) {
                 #expect(right - left >= view.bounds.width - 8, "full-width keys don't span the screen")
                 for row in view.keyViews {

@@ -25,11 +25,20 @@ struct LetterLayoutTests {
         let view = keyboard(layout, landscape: landscape)
         let keys = view.keyViews.joined()
         let letters = keys.compactMap { key -> String? in
-            if case let .character(char) = key.spec.action, char.count == 1, ("a" ... "z").contains(char) { char } else { nil }
+            if case let .character(char) = key.spec.action, char.count == 1,
+               ("a" ... "z").contains(char)
+            {
+                char
+            } else {
+                nil
+            }
         }
         #expect(letters.sorted() == "abcdefghijklmnopqrstuvwxyz".map(String.init))
         for key in keys {
-            #expect(view.bounds.insetBy(dx: -0.5, dy: -0.5).contains(key.frame), "\(layout) \(key.spec.action) out of bounds")
+            #expect(
+                view.bounds.insetBy(dx: -0.5, dy: -0.5).contains(key.frame),
+                "\(layout) \(key.spec.action) out of bounds"
+            )
         }
         let frames = keys.map { $0.frame.insetBy(dx: 0.5, dy: 0.5) }
         for (i, a) in frames.enumerated() {
@@ -57,17 +66,18 @@ struct LetterLayoutTests {
     @Test func qwertyMapsAsBefore() throws {
         let keys = keyboard(.qwerty).swipeKeys()
         let frame = try #require(LetterFrame(keys: keys))
-        let q = try #require(keys.first { $0.label == "q" })
-        let m = try #require(keys.first { $0.label == "m" })
-        let mq = frame.map(x: q.center.x, y: q.center.y, time: 0)
-        let mm = frame.map(x: m.center.x, y: m.center.y, time: 0)
-        #expect(abs(mq.x - 0.05) < 1e-6 && abs(mq.y - 1.0 / 6.0) < 1e-6)
-        #expect(abs(mm.y - 5.0 / 6.0) < 1e-6)
+        let qKey = try #require(keys.first { $0.label == "q" })
+        let mKey = try #require(keys.first { $0.label == "m" })
+        let mappedQ = frame.map(x: qKey.center.x, y: qKey.center.y, time: 0)
+        let mappedM = frame.map(x: mKey.center.x, y: mKey.center.y, time: 0)
+        #expect(abs(mappedQ.x - 0.05) < 1e-6 && abs(mappedQ.y - 1.0 / 6.0) < 1e-6)
+        #expect(abs(mappedM.y - 5.0 / 6.0) < 1e-6)
     }
 
     @Test func qwertyNeighboursAreUnchanged() {
         func near(_ layout: LetterLayout, _ letter: Character) -> String {
-            String(layout.neighbourTable[Int(letter.asciiValue! - 97)].map { Character(UnicodeScalar($0 + 97)) }.sorted())
+            String(layout.neighbourTable[Int(letter.asciiValue ?? 97) - 97].map { Character(UnicodeScalar($0 + 97)) }
+                .sorted())
         }
         #expect(near(.qwerty, "x") == "cdsz")
         #expect(near(.qwerty, "e") == "drsw")
@@ -115,7 +125,10 @@ struct LetterLayoutTests {
                 misses.append("\(word)→\(top ?? "-")")
             }
         }
-        print("LAYOUT \(layout.title): \(right)/\(words.count) ideal swipes right; misses: \(misses.joined(separator: ", "))")
+        print(
+            "LAYOUT \(layout.title): \(right)/\(words.count) ideal swipes right; misses: "
+                + "\(misses.joined(separator: ", "))"
+        )
         #expect(right >= words.count * 3 / 4, "\(layout): \(right)/\(words.count)")
     }
 
@@ -125,7 +138,10 @@ struct LetterLayoutTests {
         #expect(KeyboardLayout.secondary(for: "'", layer: .letters, letters: .dvorak) == "1")
         #expect(KeyboardLayout.secondary(for: "p", layer: .letters, letters: .dvorak) == "4")
         #expect(KeyboardLayout.secondary(for: "f", layer: .letters, letters: .colemak) == "3")
-        #expect(KeyboardLayout.secondary(for: "o", layer: .letters, letters: .colemak) == nil, "QWERTY has no key there")
+        #expect(
+            KeyboardLayout.secondary(for: "o", layer: .letters, letters: .colemak) == nil,
+            "QWERTY has no key there"
+        )
         #expect(KeyboardLayout.secondary(for: "q", layer: .letters, letters: .kasroz) == "1")
         #expect(KeyboardLayout.secondary(for: "q", layer: .letters, letters: .qwerty) == "1")
     }
@@ -138,7 +154,13 @@ struct LetterLayoutTests {
 
     @Test func gridKeysStayInABlockInLandscape() {
         let view = keyboard(.kasroz, landscape: true)
-        let letters = view.keyViews.joined().filter { if case .character = $0.spec.action { true } else { false } }
+        let letters = view.keyViews.joined().filter {
+            if case .character = $0.spec.action {
+                true
+            } else {
+                false
+            }
+        }
         let span = (letters.map(\.frame.maxX).max() ?? 0) - (letters.map(\.frame.minX).min() ?? 0)
         #expect(span <= KeyboardView.landscapeGridMaxWidth)
     }

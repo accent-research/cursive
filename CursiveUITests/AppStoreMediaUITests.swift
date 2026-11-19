@@ -31,16 +31,25 @@ final class AppStoreMediaUITests: XCTestCase {
         shot("2-sentence")
         // The app's own pages.
         page("3-themes", through: ["themeLink", "Light Mode"])
-        page("4-dictionary", through: ["learningLink", "personalDictionaryLink", "builtInDictionaryLink"], settle: 3,
-             arguments: ["-CursiveUITestSearch", "swipe"])
+        page(
+            "4-dictionary",
+            through: ["learningLink", "personalDictionaryLink", "builtInDictionaryLink"],
+            settle: 3,
+            arguments: ["-CursiveUITestSearch", "swipe"]
+        )
         page("5-privacy", through: ["aboutLink"], scroll: 260)
     }
 
     /// Relaunches the app, taps through the links, and takes a shot of the page reached.
     /// `links` are identifiers, or the visible text of a row; `scroll` drags the last page up
     /// that many points.
-    private func page(_ name: String, through links: [String], settle: TimeInterval = 1.5,
-                      arguments: [String] = [], scroll: Int = 0) {
+    private func page(
+        _ name: String,
+        through links: [String],
+        settle: TimeInterval = 1.5,
+        arguments: [String] = [],
+        scroll: Int = 0
+    ) {
         launch(extra: arguments)
         for link in links {
             let byIdentifier = app.descendants(matching: .any)[link].firstMatch
@@ -54,8 +63,12 @@ final class AppStoreMediaUITests: XCTestCase {
         if scroll > 0 {
             // A measured drag (a swipe flings too far): the page moves up `scroll` points.
             let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
-            start.press(forDuration: 0.1, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -CGFloat(scroll))),
-                        withVelocity: 300, thenHoldForDuration: 0.5)
+            start.press(
+                forDuration: 0.1,
+                thenDragTo: start.withOffset(CGVector(dx: 0, dy: -CGFloat(scroll))),
+                withVelocity: 300,
+                thenHoldForDuration: 0.5
+            )
         }
         Thread.sleep(forTimeInterval: settle)
         shot(name)
@@ -187,10 +200,14 @@ final class AppStoreMediaUITests: XCTestCase {
         guard result.count > 2 else { return result }
         var smoothed = result
         for index in 1 ..< result.count - 1 {
-            let mid = CGPoint(x: (result[index - 1].x + result[index + 1].x) / 2,
-                              y: (result[index - 1].y + result[index + 1].y) / 2)
-            smoothed[index] = CGPoint(x: result[index].x + (mid.x - result[index].x) / 3,
-                                      y: result[index].y + (mid.y - result[index].y) / 3)
+            let mid = CGPoint(
+                x: (result[index - 1].x + result[index + 1].x) / 2,
+                y: (result[index - 1].y + result[index + 1].y) / 2
+            )
+            smoothed[index] = CGPoint(
+                x: result[index].x + (mid.x - result[index].x) / 3,
+                y: result[index].y + (mid.y - result[index].y) / 3
+            )
         }
         return smoothed
     }
@@ -203,11 +220,12 @@ private struct PointerPath: @unchecked Sendable {
     private let path: NSObject
 
     init(touchAt point: CGPoint, offset: TimeInterval) {
-        let cls: AnyClass = NSClassFromString("XCPointerEventPath")!
-        let allocated = (cls as! NSObject.Type).perform(NSSelectorFromString("alloc"))!.takeUnretainedValue()
         let sel = NSSelectorFromString("initForTouchAtPoint:offset:")
+        guard let cls = NSClassFromString("XCPointerEventPath") as? NSObject.Type,
+              let allocated = cls.perform(NSSelectorFromString("alloc"))?.takeUnretainedValue(),
+              let imp = class_getMethodImplementation(cls, sel)
+        else { preconditionFailure("XCTest's XCPointerEventPath is missing") }
         typealias Init = @convention(c) (AnyObject, Selector, CGPoint, Double) -> NSObject
-        let imp = class_getMethodImplementation(cls, sel)!
         path = unsafeBitCast(imp, to: Init.self)(allocated, sel, point, offset)
     }
 
@@ -224,11 +242,13 @@ private struct PointerPath: @unchecked Sendable {
     }
 
     func synthesize(name: String) {
-        let cls: AnyClass = NSClassFromString("XCSynthesizedEventRecord")!
-        let allocated = (cls as! NSObject.Type).perform(NSSelectorFromString("alloc"))!.takeUnretainedValue()
         let initSel = NSSelectorFromString("initWithName:interfaceOrientation:")
+        guard let cls = NSClassFromString("XCSynthesizedEventRecord") as? NSObject.Type,
+              let allocated = cls.perform(NSSelectorFromString("alloc"))?.takeUnretainedValue(),
+              let imp = class_getMethodImplementation(cls, initSel)
+        else { preconditionFailure("XCTest's XCSynthesizedEventRecord is missing") }
         typealias Init = @convention(c) (AnyObject, Selector, NSString, Int) -> NSObject
-        let record = unsafeBitCast(class_getMethodImplementation(cls, initSel)!, to: Init.self)(
+        let record = unsafeBitCast(imp, to: Init.self)(
             allocated, initSel, name as NSString, UIInterfaceOrientation.portrait.rawValue
         )
         record.perform(NSSelectorFromString("addPointerEventPath:"), with: path)

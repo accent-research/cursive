@@ -26,9 +26,9 @@ extension LetterLayout {
         guard self != .qwerty, !isGrid, let char = character.first, character.count == 1 else { return character }
         let rows = rowStrings.map(Array.init)
         let qwerty = LetterLayout.qwerty.rowStrings.map(Array.init)
-        for (r, row) in rows.enumerated() {
+        for (rowIndex, row) in rows.enumerated() {
             if let index = row.firstIndex(of: char) {
-                return qwerty[r].indices.contains(index) ? String(qwerty[r][index]) : nil
+                return qwerty[rowIndex].indices.contains(index) ? String(qwerty[rowIndex][index]) : nil
             }
         }
         return character
@@ -55,7 +55,8 @@ extension LetterLayout {
     var neighbourTable: [[UInt8]] {
         let rows = rowStrings.map { Array($0) }
         func letter(_ char: Character) -> UInt8? {
-            char.isASCII && char.isLetter ? UInt8(char.asciiValue! - 97) : nil
+            guard char.isLetter, let ascii = char.asciiValue else { return nil }
+            return ascii - 97
         }
         var table = [[UInt8]](repeating: [], count: 26)
         if isGrid {
@@ -63,42 +64,42 @@ extension LetterLayout {
             func column(_ row: Int, _ index: Int) -> Int {
                 index + (rows[row].count == 4 ? 1 : 0)
             }
-            for (r, row) in rows.enumerated() {
+            for (rowIndex, row) in rows.enumerated() {
                 for (i, char) in row.enumerated() {
-                    guard let me = letter(char) else { continue }
+                    guard let here = letter(char) else { continue }
                     var near: [UInt8] = []
-                    for (r2, row2) in rows.enumerated() where abs(r2 - r) <= 1 {
-                        for (i2, other) in row2.enumerated() where other != char {
-                            if abs(column(r2, i2) - column(r, i)) <= 1, let them = letter(other) {
+                    for (otherRow, row2) in rows.enumerated() where abs(otherRow - rowIndex) <= 1 {
+                        for (otherIndex, other) in row2.enumerated() where other != char {
+                            if abs(column(otherRow, otherIndex) - column(rowIndex, i)) <= 1, let them = letter(other) {
                                 near.append(them)
                             }
                         }
                     }
-                    table[Int(me)] = near.sorted()
+                    table[Int(here)] = near.sorted()
                 }
             }
             return table
         }
-        for (r, row) in rows.enumerated() {
+        for (rowIndex, row) in rows.enumerated() {
             for (i, char) in row.enumerated() {
-                guard let me = letter(char) else { continue }
+                guard let here = letter(char) else { continue }
                 var near: [UInt8] = []
                 func add(_ row: Int, _ index: Int) {
                     if rows[row].indices.contains(index), let them = letter(rows[row][index]) {
                         near.append(them)
                     }
                 }
-                add(r, i - 1)
-                add(r, i + 1)
-                if r > 0 {
-                    add(r - 1, i)
-                    add(r - 1, i + 1)
+                add(rowIndex, i - 1)
+                add(rowIndex, i + 1)
+                if rowIndex > 0 {
+                    add(rowIndex - 1, i)
+                    add(rowIndex - 1, i + 1)
                 }
-                if r < rows.count - 1 {
-                    add(r + 1, i - 1)
-                    add(r + 1, i)
+                if rowIndex < rows.count - 1 {
+                    add(rowIndex + 1, i - 1)
+                    add(rowIndex + 1, i)
                 }
-                table[Int(me)] = near
+                table[Int(here)] = near
             }
         }
         return table

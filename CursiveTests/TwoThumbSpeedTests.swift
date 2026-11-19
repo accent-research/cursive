@@ -19,7 +19,10 @@ struct TwoThumbSpeedTests {
             swipes.append(path)
             self.candidates.append(candidates)
         }
-        func keyboardViewSwipeContext(_: KeyboardView) -> [String] { [] }
+
+        func keyboardViewSwipeContext(_: KeyboardView) -> [String] {
+            []
+        }
     }
 
     private let leftFinger = NSObject()

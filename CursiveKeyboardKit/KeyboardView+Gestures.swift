@@ -204,8 +204,9 @@ extension KeyboardView {
                     self.trigger(.backspace)
                 case .word:
                     self.send { [weak self] in
-                        guard let self else { return }
-                        self.delegate?.keyboardViewDeleteWord(self)
+                        // Named, so SwiftFormat leaves the receiver alone (Swift needs it here).
+                        guard let view = self else { return }
+                        view.delegate?.keyboardViewDeleteWord(view)
                     }
                     self.playWordDeleteTap()
                 }

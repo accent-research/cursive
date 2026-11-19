@@ -321,14 +321,21 @@ struct KeyboardLayoutTests {
     }
 
     @Test func numberKeysHoldTheSymbolsLayer() throws {
-        /// User, 2026-11-12: the #+= symbols as alternates on the 123 keys, by position (kept
-        /// alongside the #+= layer since 2026-11-19).
+        // User, 2026-11-12: the #+= symbols as alternates on the 123 keys, by position (kept
+        // alongside the #+= layer since 2026-11-19).
         let formerSymbols = Array("[]{}#%^*+=_\\|~<>€£¥•").map(String.init)
         let numberKeys = KeyboardLayout.rows(for: .numbers, showGlobe: true).joined().compactMap { spec in
-            if case let .character(char) = spec.action { char } else { nil }
+            if case let .character(char) = spec.action {
+                char
+            } else {
+                nil
+            }
         }
         let offered = Set(numberKeys.flatMap { KeyboardLayout.popupCharacters(for: $0, layer: .numbers) ?? [] })
-        #expect(formerSymbols.allSatisfy(offered.contains), "missing: \(formerSymbols.filter { !offered.contains($0) })")
+        #expect(
+            formerSymbols.allSatisfy(offered.contains),
+            "missing: \(formerSymbols.filter { !offered.contains($0) })"
+        )
         let related = ["⟨", "⟩", "«", "»", "№", "‰", "°", "×", "±", "≠", "÷", "≈", "≤", "≥", "·"]
         #expect(related.allSatisfy(offered.contains), "missing: \(related.filter { !offered.contains($0) })")
         let view = makeKeyboard(.maxPortrait, layer: .numbers)
@@ -358,10 +365,10 @@ struct KeyboardLayoutTests {
         #expect(popup.isRightToLeft)
         #expect(abs(popup.frame.maxX - (key.frame.maxX + 4)) <= 4, "should end over the key")
         // Up from the key: the first cell (the symbol), then one cell left the next.
-        let up = popup.frame.midY
-        view.updateHeld(at: CGPoint(x: key.frame.midX, y: up))
+        let above = popup.frame.midY
+        view.updateHeld(at: CGPoint(x: key.frame.midX, y: above))
         #expect(popup.selectedVariant == popup.variants[0])
-        view.updateHeld(at: CGPoint(x: key.frame.midX - key.bounds.width, y: up))
+        view.updateHeld(at: CGPoint(x: key.frame.midX - key.bounds.width, y: above))
         #expect(popup.selectedVariant == popup.variants[1])
         view.dismissPopup()
         // A key on the left still runs left to right.

@@ -144,7 +144,8 @@ public nonisolated struct PhraseTable: Equatable, Sendable {
     /// `context` (the sentence so far): P = (1 − w) · P_model + w · P_user, where P_user is
     /// each word's share of the pairs after the last word of the context.
     public func blend(_ logProbabilities: [Float], of candidates: [String], after context: [String]) -> [Float] {
-        guard let previous = context.last?.lowercased(), let next = counts[previous], logProbabilities.count == candidates.count
+        guard let previous = context.last?.lowercased(), let next = counts[previous],
+              logProbabilities.count == candidates.count
         else { return logProbabilities }
         var byWord: [String: Int] = [:]
         for (word, uses) in next {

@@ -13,6 +13,7 @@ struct TwoThumbSwipeTests {
         func keyboardView(_: KeyboardView, didTrigger action: KeyAction) {
             taps.append(action)
         }
+
         func keyboardViewNextKeyboard(_: KeyboardView, from _: UIView, with _: UIEvent) {}
         func keyboardViewDeleteWord(_: KeyboardView) {}
         func keyboardView(_: KeyboardView, moveCursorBy _: Int) {}
@@ -20,14 +21,22 @@ struct TwoThumbSwipeTests {
             swipes.append(path)
             self.candidates.append(candidates)
         }
-        func keyboardViewSwipeContext(_: KeyboardView) -> [String] { [] }
+
+        func keyboardViewSwipeContext(_: KeyboardView) -> [String] {
+            []
+        }
     }
 
     /// Stand-ins for two fingers, kept alive so their identifiers differ.
     private let leftFinger = NSObject()
     private let rightFinger = NSObject()
-    private var left: ObjectIdentifier { ObjectIdentifier(leftFinger) }
-    private var right: ObjectIdentifier { ObjectIdentifier(rightFinger) }
+    private var left: ObjectIdentifier {
+        ObjectIdentifier(leftFinger)
+    }
+
+    private var right: ObjectIdentifier {
+        ObjectIdentifier(rightFinger)
+    }
 
     private func setUp() throws -> (KeyboardView, Recorder, (String) -> KeyCapView) {
         let view = KeyboardView(theme: .light)
@@ -40,7 +49,7 @@ struct TwoThumbSwipeTests {
         var settings = KeyboardSettings.defaults
         settings.liveSwipePreview = false
         view.settings = settings
-        let key = { (letter: String) in view.keyViews.joined().first { $0.spec.action == .character(letter) }! }
+        let key = { (letter: String) in view.letterKey(letter) }
         return (view, recorder, key)
     }
 
@@ -62,11 +71,11 @@ struct TwoThumbSwipeTests {
         #expect(view.liftThumb(id: right, at: key("h").center, time: 0.5))
         let path = try #require(recorder.swipes.first)
         // Unsplit, the path goes t → h → (back left) → e, all within the keys' block.
-        let xs = path.points.map { $0.x * 1080 }
+        let xPositions = path.points.map { $0.x * 1080 }
         let block = KeyboardView.splitBlockWidth
-        #expect(xs.allSatisfy { $0 >= (1080 - block) / 2 - 1 && $0 <= (1080 + block) / 2 + 1 })
-        #expect(xs[1] > xs[0], "h is right of t")
-        #expect(xs.last! < xs[1], "then back left to e")
+        #expect(xPositions.allSatisfy { $0 >= (1080 - block) / 2 - 1 && $0 <= (1080 + block) / 2 + 1 })
+        #expect(xPositions[1] > xPositions[0], "h is right of t")
+        #expect(try #require(xPositions.last) < xPositions[1], "then back left to e")
     }
 
     @Test func overlappingTapsStayTaps() throws {
@@ -110,7 +119,7 @@ struct TwoThumbSwipeTests {
         settings.liveSwipePreview = false
         settings.twoThumbSwiping = twoThumbs
         view.settings = settings
-        let key = { (letter: String) in view.keyViews.joined().first { $0.spec.action == .character(letter) }! }
+        let key = { (letter: String) in view.letterKey(letter) }
         return (view, recorder, key)
     }
 
@@ -160,16 +169,16 @@ struct TwoThumbSwipeTests {
         #expect(recorder.swipes.isEmpty, "the right thumb is still down")
         lift(view, right, at: key("h").center, time: 0.55)
         let path = try #require(recorder.swipes.first)
-        let xs = path.points.map { $0.x * view.bounds.width }
+        let xPositions = path.points.map { $0.x * view.bounds.width }
         // As on screen (no un-splitting): t, then h, then back left to e.
-        #expect(abs(xs[0] - key("t").center.x) < 1)
-        #expect(abs(xs[1] - key("h").center.x) < 1)
-        #expect(abs(xs.last! - key("e").center.x) < 1)
+        #expect(abs(xPositions[0] - key("t").center.x) < 1)
+        #expect(abs(xPositions[1] - key("h").center.x) < 1)
+        #expect(try abs(#require(xPositions.last) - key("e").center.x) < 1)
         #expect(recorder.taps.isEmpty)
     }
 
     /// Off, nothing changes. Unset, it's on only on the Duo's outer screen.
-    @Test func notOnTheFullWidthKeyboardWithTheSettingOff() throws {
+    @Test func notOnTheFullWidthKeyboardWithTheSettingOff() {
         let (view, _, key) = setUpFullWidth(twoThumbs: false)
         view.isDuoOuterScreen = true
         view.beginSwipeTracking(id: left, at: key("t").center, time: 0, on: key("t"))
@@ -196,9 +205,9 @@ struct TwoThumbSwipeTests {
         var off = defaults
         off.twoThumbSwiping = false
         #expect(!off.usesTwoThumbs(isDuoOuterScreen: true))
-        var on = defaults
-        on.twoThumbSwiping = true
-        #expect(on.usesTwoThumbs(isDuoOuterScreen: false))
+        var enabled = defaults
+        enabled.twoThumbSwiping = true
+        #expect(enabled.usesTwoThumbs(isDuoOuterScreen: false))
     }
 
     /// Stored only once chosen; reset to defaults forgets the choice.
@@ -216,7 +225,7 @@ struct TwoThumbSwipeTests {
     }
 
     /// Two-thumb taps that overlap, and a tap that drifts a little, stay taps.
-    @Test func overlappingTapsStayTapsOnTheFullWidthKeyboard() throws {
+    @Test func overlappingTapsStayTapsOnTheFullWidthKeyboard() {
         let (view, recorder, key) = setUpFullWidth()
         view.beginSwipeTracking(id: left, at: key("t").center, time: 0, on: key("t"))
         #expect(view.joinSwipe(id: right, at: key("h").center, time: 0.05))
@@ -253,11 +262,11 @@ struct TwoThumbSwipeTests {
         _ = view.trackSwipe(Array(onward.dropFirst(3).prefix(3)))
         #expect(view.liftThumb(id: right, at: key("m").center, time: onward[5].1))
         _ = view.trackSwipe(Array(onward.dropFirst(6)))
-        lift(view, left, at: key("t").center, time: onward.last!.1 + 0.01)
+        try lift(view, left, at: key("t").center, time: #require(onward.last?.1) + 0.01)
         let path = try #require(recorder.swipes.first)
         #expect(recorder.swipes.count == 1)
-        let mx = key("m").center.x / view.bounds.width
-        #expect(path.points.allSatisfy { abs($0.x - mx) > 0.05 }, "no jump to m")
+        let mFraction = key("m").center.x / view.bounds.width
+        #expect(path.points.allSatisfy { abs($0.x - mFraction) > 0.05 }, "no jump to m")
         #expect(recorder.taps.isEmpty, "m wasn't typed")
     }
 
@@ -267,7 +276,7 @@ struct TwoThumbSwipeTests {
         view.beginSwipeTracking(id: left, at: key("q").center, time: 0, on: key("q"))
         let first = stroke(from: key("q").center, to: key("r").center, after: 0)
         _ = view.trackSwipe(first)
-        let time = first.last!.1
+        let time = try #require(first.last?.1)
         #expect(view.joinSwipe(id: right, at: key("o").center, time: time))
         #expect(view.swipeTracking?.isTwoThumbs == false)
         _ = view.trackSwipe([(key("r").center.applying(.init(translationX: 5, y: 0)), time + 0.01)])
@@ -282,8 +291,8 @@ struct TwoThumbSwipeTests {
         lift(view, right, at: key("l").center, time: time + 0.3)
         lift(view, left, at: key("r").center, time: time + 0.31)
         let path = try #require(recorder.swipes.first)
-        let ox = key("o").center.x / view.bounds.width
-        #expect(path.points.contains { abs($0.x - ox) < 0.01 }, "o is in the path")
+        let oFraction = key("o").center.x / view.bounds.width
+        #expect(path.points.contains { abs($0.x - oFraction) < 0.01 }, "o is in the path")
         #expect(recorder.taps.isEmpty)
     }
 
@@ -293,19 +302,19 @@ struct TwoThumbSwipeTests {
         view.beginSwipeTracking(id: left, at: key("q").center, time: 0, on: key("q"))
         let first = stroke(from: key("q").center, to: key("r").center, after: 0)
         _ = view.trackSwipe(first)
-        let time = first.last!.1
+        let time = try #require(first.last?.1)
         #expect(view.joinSwipe(id: right, at: key("o").center, time: time))
         lift(view, left, at: key("r").center, time: time + 0.02)
         #expect(recorder.swipes.isEmpty, "the word goes on with the right thumb")
         _ = view.trackSwipe(stroke(from: key("o").center, to: key("l").center, after: time + 0.02))
         lift(view, right, at: key("l").center, time: time + 0.3)
         let path = try #require(recorder.swipes.first)
-        let ox = key("o").center.x / view.bounds.width
-        #expect(path.points.contains { abs($0.x - ox) < 0.01 }, "o is in the path")
+        let oFraction = key("o").center.x / view.bounds.width
+        #expect(path.points.contains { abs($0.x - oFraction) < 0.01 }, "o is in the path")
     }
 
     /// A finger landing next to the swiping one, or off a key's face, doesn't join.
-    @Test func aTouchBesideTheSwipingThumbDoesntJoin() throws {
+    @Test func aTouchBesideTheSwipingThumbDoesntJoin() {
         let (view, _, key) = setUpFullWidth()
         view.beginSwipeTracking(id: left, at: key("t").center, time: 0, on: key("t"))
         #expect(!view.joinSwipe(id: right, at: key("y").center, time: 0.1), "next key over")
@@ -539,7 +548,9 @@ struct TwoThumbDriver {
         rng = SplitMix(state: seed)
     }
 
-    private func id(_ isLeft: Bool) -> ObjectIdentifier { isLeft ? fingers.left : fingers.right }
+    private func id(_ isLeft: Bool) -> ObjectIdentifier {
+        isLeft ? fingers.left : fingers.right
+    }
 
     private static func key(_ letter: Character, in view: KeyboardView) -> KeyCapView? {
         view.keyViews.joined().first { $0.spec.action == .character(String(letter)) }

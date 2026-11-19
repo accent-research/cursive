@@ -97,7 +97,11 @@ final class KeyboardHarness {
     private let defaultsName: String
 
     /// `lexicon`: the dictionary to use instead of `dictionary` (the real one, for reports).
-    init(text: String = "", settings: KeyboardSettings = KeyboardHarness.testSettings, lexicon real: Lexicon? = nil) throws {
+    init(
+        text: String = "",
+        settings: KeyboardSettings = KeyboardHarness.testSettings,
+        lexicon real: Lexicon? = nil
+    ) throws {
         directory = FileManager.default.temporaryDirectory.appending(path: "harness-\(UUID().uuidString)")
         defaultsName = "CursiveTests.harness.\(UUID().uuidString)"
         learned = LearnedWords(directory: directory.appending(path: "learned"))
@@ -225,5 +229,16 @@ final class KeyboardHarness {
 
     func isTurnedDown(_ word: String) -> Bool {
         learned.rejections[word] != nil
+    }
+}
+
+extension KeyboardView {
+    /// The key that types `letter`; a test fails (and gets a stand-in key) if there's none.
+    func letterKey(_ letter: String) -> KeyCapView {
+        if let key = keyViews.joined().first(where: { $0.spec.action == .character(letter) }) {
+            return key
+        }
+        Issue.record("no \(letter) key")
+        return KeyCapView(spec: KeySpec(.character(letter)), theme: .light)
     }
 }

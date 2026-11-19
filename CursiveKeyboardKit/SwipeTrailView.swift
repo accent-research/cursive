@@ -142,13 +142,13 @@ final class SwipeTrailView: UIView {
             let dy = segment.end.y - segment.start.y
             let length = hypot(dx, dy)
             if length > 0.01 {
-                let nx = -dy / length * half
-                let ny = dx / length * half
+                let normalX = -dy / length * half
+                let normalY = dx / length * half
                 var corners = [
-                    CGPoint(x: segment.start.x + nx, y: segment.start.y + ny),
-                    CGPoint(x: segment.end.x + nx, y: segment.end.y + ny),
-                    CGPoint(x: segment.end.x - nx, y: segment.end.y - ny),
-                    CGPoint(x: segment.start.x - nx, y: segment.start.y - ny),
+                    CGPoint(x: segment.start.x + normalX, y: segment.start.y + normalY),
+                    CGPoint(x: segment.end.x + normalX, y: segment.end.y + normalY),
+                    CGPoint(x: segment.end.x - normalX, y: segment.end.y - normalY),
+                    CGPoint(x: segment.start.x - normalX, y: segment.start.y - normalY),
                 ]
                 if signedArea(corners) < 0 {
                     corners.reverse()

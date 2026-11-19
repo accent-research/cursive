@@ -47,7 +47,7 @@ public extension SwipeDecoderEngine {
             let terms = context(secondWords, after: before + [word])
             var best = (secondWords[0], -Double.infinity)
             for (index, word) in secondWords.enumerated() {
-                let total = second[word]! + terms[index]
+                let total = (second[word] ?? -.infinity) + terms[index]
                 if total > best.1 || (total == best.1 && word < best.0) {
                     best = (word, total)
                 }
@@ -56,12 +56,12 @@ public extension SwipeDecoderEngine {
         }
         guard let keptIndex = firstWords.firstIndex(of: kept) else { return nil }
         let keptSecond = bestSecond(after: kept)
-        let keep = first[kept]! + firstTerms[keptIndex] + keptSecond.1
+        let keep = (first[kept] ?? -.infinity) + firstTerms[keptIndex] + keptSecond.1
         var best: PairRevision?
         var bestTotal = keep
         for (index, word) in firstWords.enumerated() where word.lowercased() != kept.lowercased() {
             let next = bestSecond(after: word)
-            let total = first[word]! + firstTerms[index] + next.1
+            let total = (first[word] ?? -.infinity) + firstTerms[index] + next.1
             if total > bestTotal {
                 bestTotal = total
                 best = PairRevision(first: word, second: next.0, gain: total - keep)

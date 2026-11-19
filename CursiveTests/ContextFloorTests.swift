@@ -10,8 +10,8 @@ struct ContextFloorTests {
     }
 
     @Test func aCleanSwipeOfAboutBeatsAbbottAfterAnOddContext() {
-        // Score parts as stored for one of the phone's swipes (with-context tuned weights:
-        // γ 0, λ 0.0225, β 2.5, α 0.675), combined as `CTCBeamSearch` does.
+        /// Score parts as stored for one of the phone's swipes (with-context tuned weights:
+        /// γ 0, λ 0.0225, β 2.5, α 0.675), combined as `CTCBeamSearch` does.
         func score(ctc: Double, keyLength: Double, frequency: Double, adjustment: Double, context: Double) -> Double {
             ctc + 2.5 * keyLength + 0.0225 * frequency + adjustment + 0.675 * ContextScore.swipeScore(context)
         }

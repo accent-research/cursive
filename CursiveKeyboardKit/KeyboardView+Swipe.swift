@@ -107,7 +107,13 @@ extension KeyboardView {
     }
 
     func beginSwipeTracking(id: ObjectIdentifier, at point: CGPoint, time: TimeInterval, on key: KeyCapView) {
-        swipeTracking = SwipeTracking(touch: id, origin: point, originKey: key, startTime: time, samples: [(point, time)])
+        swipeTracking = SwipeTracking(
+            touch: id,
+            origin: point,
+            originKey: key,
+            startTime: time,
+            samples: [(point, time)]
+        )
     }
 
     /// Records the touch's new samples. Returns true once the touch is a swipe, so the caller
@@ -362,9 +368,8 @@ extension KeyboardView {
         // Split keyboards, and the iPhone Duo partly folded (the fold splits the keys); unsplit
         // ones with Keys → Two-thumb swiping on.
         guard isSplit || twoThumbsUnsplit, currentLayer == .letters, let tracking = swipeTracking,
-              tracking.isTouchDown || !tracking.others.isEmpty
-        else { return false }
-        guard let key = key(at: point), case .character = key.spec.action,
+              tracking.isTouchDown || !tracking.others.isEmpty,
+              let key = key(at: point), case .character = key.spec.action,
               let last = tracking.samples.last?.0
         else { return false }
         if isSplit {

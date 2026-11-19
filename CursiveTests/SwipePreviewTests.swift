@@ -46,6 +46,7 @@ struct SwipePreviewTests {
                 events.append("other")
             }
         }
+
         func keyboardViewNextKeyboard(_: KeyboardView, from _: UIView, with _: UIEvent) {}
         func keyboardViewDeleteWord(_: KeyboardView) {}
         func keyboardView(_: KeyboardView, moveCursorBy _: Int) {}
@@ -79,7 +80,7 @@ struct SwipePreviewTests {
         var settings = KeyboardSettings.defaults
         settings.liveSwipePreview = true
         view.settings = settings
-        let key = { (letter: String) in view.keyViews.joined().first { $0.spec.action == .character(letter) }! }
+        let key = { (letter: String) in view.letterKey(letter) }
         return (view, recorder, key)
     }
 
@@ -137,7 +138,7 @@ struct SwipePreviewTests {
         keyboard.layoutIfNeeded()
         let keys = keyboard.swipeKeys()
         func path(_ word: String) -> SwipePath {
-            let centres = word.map { char in keys.first { $0.label == String(char) }!.center }
+            let centres = word.compactMap { char in keys.first { $0.label == String(char) }?.center }
             var points: [SwipePoint] = []
             for (index, (start, end)) in zip(centres, centres.dropFirst()).enumerated() {
                 for step in 0 ..< 10 {

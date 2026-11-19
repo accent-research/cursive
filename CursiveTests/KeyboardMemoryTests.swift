@@ -102,9 +102,13 @@ private struct WeakBox {
 
     var survivors: String {
         let root: AnyObject? = (root?.subviews.isEmpty ?? true) ? nil : root
-        return [("controller", controller as AnyObject?), ("root view's contents", root), ("keyboard view", keys),
-                ("bar", bar)]
-            .filter { $0.1 != nil }.map(\.0).joined(separator: ", ")
+        return [
+            ("controller", controller as AnyObject?),
+            ("root view's contents", root),
+            ("keyboard view", keys),
+            ("bar", bar),
+        ]
+        .filter { $0.1 != nil }.map(\.0).joined(separator: ", ")
     }
 
     init(_ controller: KeyboardViewController? = nil) {

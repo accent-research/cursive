@@ -12,7 +12,7 @@ import Foundation
 /// Copied off the phone with `devicectl device copy from` for analysis in `training/`.
 /// Records are `Swipe` (what was swiped, how it was read, what it cost) and `Outcome` (what
 /// the user did with the word afterwards), linked by `id`. Writes happen on a background queue.
-public nonisolated final class SwipeCollection: @unchecked Sendable {
+public final nonisolated class SwipeCollection: @unchecked Sendable {
     public static let enabledKey = "swipeCollectionEnabled"
     static let countKey = "swipeCollectionCount"
     static let nextIDKey = "swipeCollectionNextID"
@@ -201,7 +201,8 @@ public extension SwipeCollection {
 
         public init(_ key: SwipeKey) {
             label = key.label
-            frame = [key.frame.minX, key.frame.minY, key.frame.width, key.frame.height].map { Double($0).rounded(toPlaces: 5) }
+            frame = [key.frame.minX, key.frame.minY, key.frame.width, key.frame.height]
+                .map { Double($0).rounded(toPlaces: 5) }
         }
     }
 
@@ -216,12 +217,13 @@ public extension SwipeCollection {
         /// The template term, included in `base` (nil: a letter without a key).
         public var template: Double?
         /// `ContextScore.swipeScore` of the context model's log probability (nil: no context model).
-        public var lm: Double?
+        /// Named for its JSON key, which `cursive_train.collected` reads.
+        public var lm: Double? // swiftlint:disable:this identifier_name
         public var score: Double
 
         public init(
             word: String, frequency: Int, keyLength: Int, ctc: Double, base: Double, template: Double? = nil,
-            lm: Double?, score: Double
+            lm: Double?, score: Double // swiftlint:disable:this identifier_name
         ) {
             self.template = template.map { $0.rounded(toPlaces: 4) }
             self.word = word

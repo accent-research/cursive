@@ -78,12 +78,12 @@ nonisolated enum SwipeTemplate {
         guard total > 0 else { return Array(repeating: first, count: pointCount) }
         var segment = 0
         return (0 ..< pointCount).map { index in
-            let at = total * Double(index) / Double(pointCount - 1)
-            while segment < line.count - 2, cumulative[segment + 1] < at {
+            let distance = total * Double(index) / Double(pointCount - 1)
+            while segment < line.count - 2, cumulative[segment + 1] < distance {
                 segment += 1
             }
             let span = cumulative[segment + 1] - cumulative[segment]
-            let fraction = span > 0 ? min(max((at - cumulative[segment]) / span, 0), 1) : 0
+            let fraction = span > 0 ? min(max((distance - cumulative[segment]) / span, 0), 1) : 0
             let lhs = line[segment]
             let rhs = line[segment + 1]
             return Point(x: lhs.x + (rhs.x - lhs.x) * fraction, y: lhs.y + (rhs.y - lhs.y) * fraction)

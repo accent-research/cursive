@@ -22,7 +22,9 @@ struct EmojiTests {
         let catalog = try Self.bundledCatalog()
         #expect(catalog.emoji.count > 1800)
         let order = catalog.emoji.map(\.category).reduce(into: [EmojiCatalog.Category]()) { seen, category in
-            if seen.last != category { seen.append(category) }
+            if seen.last != category {
+                seen.append(category)
+            }
         }
         #expect(order == Array(EmojiCatalog.Category.allCases.dropFirst()), "each category once, recents excluded")
         #expect(catalog.emoji.first?.character == "😀")
@@ -110,7 +112,7 @@ struct EmojiTests {
         for emoji in recents.reversed() {
             history.record(emoji, base: emoji)
         }
-        let view = EmojiPickerView(theme: .light, catalog: try Self.bundledCatalog(), history: history)
+        let view = try EmojiPickerView(theme: .light, catalog: Self.bundledCatalog(), history: history)
         view.frame = CGRect(x: 0, y: 0, width: 430, height: 270)
         view.layoutIfNeeded()
         return (view, [])
@@ -155,7 +157,7 @@ struct EmojiTests {
     @Test func searchShowsRecentsUntilSomethingIsTyped() throws {
         let history = EmojiHistory(directory: freshFolder())
         history.record("👍🏽", base: "👍")
-        let view = EmojiSearchView(theme: .light, catalog: try Self.bundledCatalog(), history: history)
+        let view = try EmojiSearchView(theme: .light, catalog: Self.bundledCatalog(), history: history)
         view.frame = CGRect(x: 0, y: 0, width: 430, height: EmojiSearchView.height)
         view.layoutIfNeeded()
         #expect(view.results == ["👍🏽"])

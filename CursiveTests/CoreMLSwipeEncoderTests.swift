@@ -1,5 +1,5 @@
-@testable import CursiveKeyboardKit
 import CoreML
+@testable import CursiveKeyboardKit
 import Foundation
 import Testing
 import UIKit
@@ -9,7 +9,10 @@ import UIKit
 @MainActor
 struct CoreMLSwipeEncoderTests {
     nonisolated static let appex = Bundle.main.builtInPlugInsURL?.appending(path: "CursiveKeyboard.appex")
-    nonisolated static let modelURL = appex.flatMap { Bundle(url: $0)?.url(forResource: "CursiveEncoder", withExtension: "mlmodelc") }
+    nonisolated static let modelURL = appex.flatMap { Bundle(url: $0)?.url(
+        forResource: "CursiveEncoder",
+        withExtension: "mlmodelc"
+    ) }
 
     @Test(.enabled(if: modelURL != nil))
     func decoderReadsSwipesWithTheCoreMLEncoder() throws {
@@ -28,7 +31,8 @@ struct CoreMLSwipeEncoderTests {
                 for step in 0 ..< 8 {
                     let t = Double(step) / 8
                     points.append(SwipePoint(
-                        x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t, time: Double(points.count) * 0.012
+                        x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t,
+                        time: Double(points.count) * 0.012
                     ))
                 }
             }
@@ -41,7 +45,6 @@ struct CoreMLSwipeEncoderTests {
         print(String(format: "COREML encoder %.2f ms", timing.inference))
     }
 }
-
 
 /// Which compute unit Core ML plans for each operation of our encoder (`MLComputePlan`), weighted
 /// by its cost estimate. Meaningful on the device: run with `-destination id=<device>`.
@@ -73,13 +76,25 @@ struct CoreMLComputePlanTests {
             cost[name, default: 0] += plan.estimatedCost(of: operation)?.weight ?? 0
             let key = "\(name) \(operation.operatorName)"
             byType[key, default: 0] += plan.estimatedCost(of: operation)?.weight ?? 0
-            if usage.supported.contains(where: { if case .neuralEngine = $0 { true } else { false } }) {
+            if usage.supported.contains(where: {
+                if case .neuralEngine = $0 {
+                    true
+                } else {
+                    false
+                }
+            }) {
                 supportsNE += 1
             }
         }
         let total = counts.values.reduce(0, +)
         for (name, count) in counts.sorted(by: { $0.key < $1.key }) {
-            print(String(format: "COMPUTEPLAN %@: %d of %d ops, %.1f %% of estimated cost", name, count, total, 100 * (cost[name] ?? 0)))
+            print(String(
+                format: "COMPUTEPLAN %@: %d of %d ops, %.1f %% of estimated cost",
+                name,
+                count,
+                total,
+                100 * (cost[name] ?? 0)
+            ))
         }
         print("COMPUTEPLAN ops that could run on the Neural Engine: \(supportsNE) of \(total)")
         for (key, weight) in byType.sorted(by: { $0.value > $1.value }).prefix(12) {
@@ -95,7 +110,10 @@ struct CoreMLComputeUnitTimingTests {
     func timeEachComputeUnitSetting() throws {
         let source = try #require(CoreMLSwipeEncoderTests.modelURL)
         let settings: [(String, MLComputeUnits)] = [
-            ("cpuOnly", .cpuOnly), ("cpuAndNeuralEngine", .cpuAndNeuralEngine), ("all", .all), ("cpuAndGPU", .cpuAndGPU),
+            ("cpuOnly", .cpuOnly), ("cpuAndNeuralEngine", .cpuAndNeuralEngine), ("all", .all), (
+                "cpuAndGPU",
+                .cpuAndGPU
+            ),
         ]
         var features = [Float](repeating: 0, count: 128)
         for index in 0 ..< 64 {
@@ -142,7 +160,13 @@ struct CoreMLComputeUnitTimingTests {
         guard case let .program(program) = plan.modelStructure, let main = program.functions["main"] else { return }
         for operation in main.block.operations {
             guard let usage = plan.deviceUsage(for: operation) else { continue }
-            let onNE = usage.supported.contains { if case .neuralEngine = $0 { true } else { false } }
+            let onNE = usage.supported.contains {
+                if case .neuralEngine = $0 {
+                    true
+                } else {
+                    false
+                }
+            }
             if !onNE {
                 print("COREML-NOT-NE \(operation.operatorName) outputs \(operation.outputs.map(\.name))")
             }

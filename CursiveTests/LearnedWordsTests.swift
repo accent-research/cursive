@@ -176,7 +176,7 @@ struct LearnedWordsTests {
 
     @Test func neighbouringKeysFollowQwerty() {
         func near(_ letter: Character) -> String {
-            String(LearnedWords.neighbours[Int(letter.asciiValue! - 97)].map { Character(UnicodeScalar($0 + 97)) }
+            String(LearnedWords.neighbours[Int(letter.asciiValue ?? 97) - 97].map { Character(UnicodeScalar($0 + 97)) }
                 .sorted())
         }
         #expect(near("x") == "cdsz")
@@ -229,7 +229,7 @@ struct LearnedWordsTests {
         #expect(later.trials.isEmpty)
         later.save(now: start + 2 * 86400)
         let data = try Data(contentsOf: store.fileURL)
-        #expect(!String(decoding: data, as: UTF8.self).contains("spaxr"))
+        #expect(String(bytes: data, encoding: .utf8)?.contains("spaxr") == false)
     }
 
     @Test func wordsAreSplitByWhetherTheyAffectSwiping() throws {

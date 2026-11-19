@@ -45,7 +45,7 @@ public nonisolated enum TypingSuggestions {
         }
         let ranked = scores.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }.map(\.key)
         var seen: Set<String> = [typed]
-        return ranked.map { cased($0, like: typed) }.filter { seen.insert($0).inserted }.prefix(limit).map { $0 }
+        return ranked.map { cased($0, like: typed) }.filter { seen.insert($0).inserted }.prefix(limit).map(\.self)
     }
 
     /// Dictionary spellings one correction from `key` (see `corrections(of:)`), each scored

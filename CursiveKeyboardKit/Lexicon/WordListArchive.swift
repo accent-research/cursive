@@ -126,7 +126,6 @@ public nonisolated enum WordListArchive {
             throw Failure.unreadable
         }
     }
-
 }
 
 nonisolated extension WordListArchive {
@@ -226,8 +225,10 @@ nonisolated extension WordListArchive {
                 let base = header.startIndex
                 let name = String(bytes: header[base ..< base + 100].prefix { $0 != 0 }, encoding: .utf8) ?? ""
                 let prefix = String(bytes: header[base + 345 ..< base + 500].prefix { $0 != 0 }, encoding: .utf8) ?? ""
-                let sizeText = String(bytes: header[base + 124 ..< base + 136].filter { $0 >= 0x30 && $0 <= 0x37 },
-                                      encoding: .ascii) ?? ""
+                let sizeText = String(
+                    bytes: header[base + 124 ..< base + 136].filter { $0 >= 0x30 && $0 <= 0x37 },
+                    encoding: .ascii
+                ) ?? ""
                 let size = Int(sizeText, radix: 8) ?? 0
                 let type = header[base + 156]
                 currentName = prefix.isEmpty ? name : prefix + "/" + name

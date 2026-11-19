@@ -16,7 +16,7 @@ struct WordListArchiveTests {
             out.append(Data(name.utf8))
             out.append(0)
         }
-        out.append(try deflate(data))
+        try out.append(deflate(data))
         out.append(Data(count: 8)) // CRC and size: not checked
         return out
     }

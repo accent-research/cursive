@@ -13,10 +13,10 @@ extension KeyboardViewController {
     /// held on z after a typed word got no space). Not after one letter ("e.g.", "U.S."), not
     /// before text that follows the cursor, not in sensitive fields (addresses, URLs).
     func addsSpaceAfter(_ char: String, before: String) -> Bool {
-        guard Self.attachingPunctuation.contains(char), !isSensitiveField else { return false }
-        guard before.reversed().prefix(while: \.isLetter).count >= 2 else { return false }
+        guard Self.attachingPunctuation.contains(char), !isSensitiveField,
+              before.reversed().prefix(while: \.isLetter).count >= 2 else { return false }
         let after = textDocumentProxy.documentContextAfterInput ?? ""
-        return after.first.map { $0.isNewline } ?? true
+        return after.first.map(\.isNewline) ?? true
     }
 
     /// Call right after inserting a trailing space automatically.
@@ -122,7 +122,10 @@ extension KeyboardViewController {
         // keyboard added goes after the punctuation. Taken out first, so smart punctuation
         // sees what's really before ("so.." + "." → "so…").
         let movesSpace = afterAutomaticSpace
-            && (Self.attachingPunctuation.contains(char) || PunctuationSpacing.role(of: char, after: String(before.dropLast())) == .closing)
+            && (Self.attachingPunctuation.contains(char) || PunctuationSpacing.role(
+                of: char,
+                after: String(before.dropLast())
+            ) == .closing)
         if movesSpace {
             proxy.deleteBackward()
             before = proxy.documentContextBeforeInput ?? ""

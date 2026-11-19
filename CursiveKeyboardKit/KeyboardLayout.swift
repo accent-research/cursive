@@ -141,7 +141,11 @@ enum KeyboardLayout {
     /// What holding `character` offers: its secondary (typed by letting go on the key), then
     /// its accents or other variants, then on the 123 layer what goes with the secondary
     /// (its related character and variants: 6 → %, ‰). Nil if nothing.
-    static func popupCharacters(for character: String, layer: KeyboardLayer, letters: LetterLayout = .qwerty) -> [String]? {
+    static func popupCharacters(
+        for character: String,
+        layer: KeyboardLayer,
+        letters: LetterLayout = .qwerty
+    ) -> [String]? {
         var characters: [String] = []
         let secondary = secondary(for: character, layer: layer, letters: letters)
         if let secondary {
@@ -266,7 +270,7 @@ enum KeyboardLayout {
         if mirrored {
             bottom.reverse()
         }
-        /// `keys` with a key each side sharing what's left of the row (`leftShare` of it left).
+        // `keys` with a key each side sharing what's left of the row (`leftShare` of it left).
         func framed(_ left: KeyAction, _ keys: [KeySpec], _ right: KeyAction, leftShare: CGFloat = 0.5) -> [KeySpec] {
             let rest = units - keys.reduce(0) { $0 + $1.width }
             return [KeySpec(left, width: rest * leftShare)] + keys + [KeySpec(right, width: rest * (1 - leftShare))]

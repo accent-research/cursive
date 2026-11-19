@@ -195,6 +195,9 @@ struct KeyboardSettingsTests {
         let baseline = try Set(makeStore().dictionaryRepresentation().keys)
         let saved = Set(store.dictionaryRepresentation().keys).subtracting(baseline)
         #expect(!saved.isEmpty)
-        #expect(saved.isSubset(of: Set(KeyboardSettings.storedKeys)), "missing: \(saved.subtracting(KeyboardSettings.storedKeys))")
+        #expect(
+            saved.isSubset(of: Set(KeyboardSettings.storedKeys)),
+            "missing: \(saved.subtracting(KeyboardSettings.storedKeys))"
+        )
     }
 }

@@ -32,8 +32,8 @@ final class KeyboardOneHandedUITests: XCTestCase {
         switchOneHandedOn()
 
         // Right hand: the keys sit on the right, the strip on the left.
-        let q = element("key-q").frame
-        XCTAssertGreaterThan(q.minX, screenWidth * 0.08, "keys should have moved right")
+        let qFrame = element("key-q").frame
+        XCTAssertGreaterThan(qFrame.minX, screenWidth * 0.08, "keys should have moved right")
         tap("key-e")
         tap("key-x")
         XCTAssertEqual(contents(of: field), "test ex", "letters on the right-hand keyboard")
@@ -80,7 +80,10 @@ final class KeyboardOneHandedUITests: XCTestCase {
         app.launch()
         let field = app.descendants(matching: .any)["tryItField"].firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5), "Test field not found")
-        XCTAssertTrue(element("key-e").waitForExistence(timeout: 5), "Cursive's keys not found: is it the keyboard showing?")
+        XCTAssertTrue(
+            element("key-e").waitForExistence(timeout: 5),
+            "Cursive's keys not found: is it the keyboard showing?"
+        )
         Thread.sleep(forTimeInterval: 1)
         XCTAssertEqual(contents(of: field), text, "Preset text didn't arrive")
         return field

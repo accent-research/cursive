@@ -164,7 +164,12 @@ public final class KeyboardView: UIView {
                 maxWidth = min(maxWidth, Self.landscapeGridMaxWidth)
             }
             if bounds.width > maxWidth {
-                return CGRect(x: ((bounds.width - maxWidth) / 2).rounded(), y: 0, width: maxWidth, height: bounds.height)
+                return CGRect(
+                    x: ((bounds.width - maxWidth) / 2).rounded(),
+                    y: 0,
+                    width: maxWidth,
+                    height: bounds.height
+                )
             }
             return bounds
         }

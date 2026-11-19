@@ -44,7 +44,10 @@ public final nonisolated class NGramModel: @unchecked Sendable {
             Int(data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset, as: UInt32.self) })
         }
         func floats(_ offset: Int, _ count: Int) -> [Float] {
-            (0 ..< count).map { index in data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset + 4 * index, as: Float.self) } }
+            (0 ..< count).map { index in data.withUnsafeBytes { $0.loadUnaligned(
+                fromByteOffset: offset + 4 * index,
+                as: Float.self
+            ) } }
         }
         func padded(_ n: Int) -> Int {
             (n + 3) / 4 * 4

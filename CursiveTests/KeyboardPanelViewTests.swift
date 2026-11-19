@@ -10,7 +10,7 @@ struct KeyboardPanelViewTests {
         let panel = KeyboardPanelView(theme: .light)
         panel.frame = CGRect(x: 0, y: 0, width: 430, height: 400)
         panel.show(state)
-        let table = panel.subviews.compactMap { $0 as? UITableView }.first!
+        let table = panel.subviews.lazy.compactMap { $0 as? UITableView }.first ?? UITableView()
         return (panel, table)
     }
 
@@ -21,7 +21,11 @@ struct KeyboardPanelViewTests {
     }
 
     private func back(_ panel: KeyboardPanelView) {
-        let control = panel.subviews.first { $0.accessibilityIdentifier == "panelBack" } as! UIControl
+        guard let control = panel.subviews.first(where: { $0.accessibilityIdentifier == "panelBack" }) as? UIControl
+        else {
+            Issue.record("no back button")
+            return
+        }
         control.sendActions(for: .touchUpInside)
     }
 
@@ -57,16 +61,20 @@ struct KeyboardPanelViewTests {
 /// (user, 2026-11-13).
 @MainActor
 struct AddedWordsPageTests {
-    @Test func tickedWordsAreTyped() {
+    @Test func tickedWordsAreTyped() throws {
         let panel = KeyboardPanelView(theme: .light)
         panel.frame = CGRect(x: 0, y: 0, width: 430, height: 400)
         panel.show(.init(
             privateMode: false, learningEnabled: true, learnedWords: [.init(word: "cursive", count: 3)],
             addedNotInPersonalDictionary: ["teh", "spaxr"]
         ))
-        let table = panel.subviews.compactMap { $0 as? UITableView }.first!
+        let table = try #require(panel.subviews.compactMap { $0 as? UITableView }.first)
         var typed: [[String]] = []
-        panel.onAction = { if case let .typeAddedWords(words) = $0 { typed.append(words) } }
+        panel.onAction = {
+            if case let .typeAddedWords(words) = $0 {
+                typed.append(words)
+            }
+        }
         panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 1)) // Learned words
         let first = panel.tableView(table, cellForRowAt: IndexPath(row: 0, section: 0)).textLabel?.text
         #expect(first == "My added words")
@@ -77,59 +85,63 @@ struct AddedWordsPageTests {
         #expect(typed == [["spaxr"]])
     }
 
-/// Searching a list with the keyboard's own keys (user, 2026-11-13).
-@MainActor
-struct PanelSearchTests {
-    @Test func searchFiltersTheListAndHidesTheRest() {
-        let panel = KeyboardPanelView(theme: .light)
-        panel.frame = CGRect(x: 0, y: 0, width: 430, height: 400)
-        panel.show(.init(
-            privateMode: false, learningEnabled: true,
-            learnedWords: ["cursive", "swipe", "curious"].map { .init(word: $0, count: 1) },
-            notYetSwipeable: [.init(word: "blorp", count: 1)]
-        ))
-        let table = panel.subviews.compactMap { $0 as? UITableView }.first!
-        var actions: [KeyboardPanelView.Action] = []
-        panel.onAction = { actions.append($0) }
-        panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 1)) // Learned words
-        panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 3)) // Search
-        #expect(actions == [.beginSearch])
-        panel.setSearchQuery("cur")
-        #expect(panel.numberOfSections(in: table) == 2, "only the search and the list while searching")
-        let words = (0 ..< panel.tableView(table, numberOfRowsInSection: 1)).map {
-            panel.tableView(table, cellForRowAt: IndexPath(row: $0, section: 1)).textLabel?.text ?? ""
+    /// Searching a list with the keyboard's own keys (user, 2026-11-13).
+    @MainActor
+    struct PanelSearchTests {
+        @Test func searchFiltersTheListAndHidesTheRest() throws {
+            let panel = KeyboardPanelView(theme: .light)
+            panel.frame = CGRect(x: 0, y: 0, width: 430, height: 400)
+            panel.show(.init(
+                privateMode: false, learningEnabled: true,
+                learnedWords: ["cursive", "swipe", "curious"].map { .init(word: $0, count: 1) },
+                notYetSwipeable: [.init(word: "blorp", count: 1)]
+            ))
+            let table = try #require(panel.subviews.compactMap { $0 as? UITableView }.first)
+            var actions: [KeyboardPanelView.Action] = []
+            panel.onAction = { actions.append($0) }
+            panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 1)) // Learned words
+            panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 3)) // Search
+            #expect(actions == [.beginSearch])
+            panel.setSearchQuery("cur")
+            #expect(panel.numberOfSections(in: table) == 2, "only the search and the list while searching")
+            let words = (0 ..< panel.tableView(table, numberOfRowsInSection: 1)).map {
+                panel.tableView(table, cellForRowAt: IndexPath(row: $0, section: 1)).textLabel?.text ?? ""
+            }
+            #expect(words == ["curious", "cursive"], "alphabetical by default")
+            panel.setSearchQuery("zzz")
+            #expect(panel.tableView(table, cellForRowAt: IndexPath(row: 0, section: 1)).textLabel?.text == "No matches")
         }
-        #expect(words == ["curious", "cursive"], "alphabetical by default")
-        panel.setSearchQuery("zzz")
-        #expect(panel.tableView(table, cellForRowAt: IndexPath(row: 0, section: 1)).textLabel?.text == "No matches")
+
+        @Test func keysTypeIntoTheSearchNotTheApp() throws {
+            let harness = try KeyboardHarness(text: "hello ")
+            let controller = harness.controller
+            controller.showPanel()
+            controller.panel.onAction?(.beginSearch)
+            #expect(controller.isPanelSearching)
+            harness.type("cu")
+            harness.tap(.backspace)
+            harness.tap(.character("r"))
+            #expect(controller.panel.searchQuery == "cr")
+            #expect(harness.text == "hello ", "nothing typed into the app")
+            harness.tap(.returnKey)
+            #expect(!controller.isPanelSearching)
+            #expect(controller.panel.searchQuery == nil)
+            #expect(harness.text == "hello ")
+        }
     }
 
-    @Test func keysTypeIntoTheSearchNotTheApp() throws {
-        let harness = try KeyboardHarness(text: "hello ")
-        let controller = harness.controller
-        controller.showPanel()
-        controller.panel.onAction?(.beginSearch)
-        #expect(controller.isPanelSearching)
-        harness.type("cu")
-        harness.tap(.backspace)
-        harness.tap(.character("r"))
-        #expect(controller.panel.searchQuery == "cr")
-        #expect(harness.text == "hello ", "nothing typed into the app")
-        harness.tap(.returnKey)
-        #expect(!controller.isPanelSearching)
-        #expect(controller.panel.searchQuery == nil)
-        #expect(harness.text == "hello ")
-    }
-}
-
-    @Test func sortsAlphabeticallyOrByUse() {
+    @Test func sortsAlphabeticallyOrByUse() throws {
         let panel = KeyboardPanelView(theme: .light)
         panel.frame = CGRect(x: 0, y: 0, width: 430, height: 400)
         panel.show(.init(
             privateMode: false, learningEnabled: true,
-            learnedWords: [.init(word: "zebra", count: 9), .init(word: "apple", count: 1), .init(word: "Mango", count: 4)]
+            learnedWords: [
+                .init(word: "zebra", count: 9),
+                .init(word: "apple", count: 1),
+                .init(word: "Mango", count: 4),
+            ]
         ))
-        let table = panel.subviews.compactMap { $0 as? UITableView }.first!
+        let table = try #require(panel.subviews.compactMap { $0 as? UITableView }.first)
         panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 1)) // Learned words
         func words() -> [String] {
             (0 ..< panel.tableView(table, numberOfRowsInSection: 4)).map {

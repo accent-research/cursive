@@ -1,6 +1,6 @@
 import CoreML
-import os
 import Foundation
+import os
 
 /// The swipe decoder: Cursive's encoder (`CoreMLSwipeEncoder`, trained in `training/` from
 /// FUTO's public swipe data) turns the path into per-step letter probabilities,
@@ -227,7 +227,10 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         candidates = Array(candidates.prefix(Self.searchLimit))
         // The template term (item 23): how well the path follows each word's keys.
         var templates: [Double?] = Array(repeating: nil, count: candidates.count)
-        if usesTemplate, !path.isTwoThumbs, let geometry = SwipeTemplate.Geometry(features: emissions.features, centres: emissions.letterCentres) {
+        if usesTemplate, !path.isTwoThumbs, let geometry = SwipeTemplate.Geometry(
+            features: emissions.features,
+            centres: emissions.letterCentres
+        ) {
             for index in candidates.indices {
                 if let term = geometry.term(for: candidates[index].spelling) {
                     templates[index] = term
@@ -239,7 +242,7 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         timing.search = (contextStart - searchStart) * 1000
 
         let base = candidates.map(\.score)
-        var lm: [Double?] = Array(repeating: nil, count: candidates.count)
+        var contextTerms: [Double?] = Array(repeating: nil, count: candidates.count)
         if useContext, let contextModel, !candidates.isEmpty {
             let spellings = candidates.map(\.spelling)
             let scores = phraseTable.blend(
@@ -247,13 +250,13 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
             )
             for index in candidates.indices {
                 let term = ContextScore.swipeScore(Double(scores[index]))
-                lm[index] = term
+                contextTerms[index] = term
                 candidates[index].score += search.parameters.alpha * term
             }
         }
         // Sorted with their score parts (a stable order for ties, as before).
         let order = candidates.indices.sorted { candidates[$0].score > candidates[$1].score }
-        let parts = order.map { (base[$0], lm[$0], templates[$0]) }
+        let parts = order.map { (base[$0], contextTerms[$0], templates[$0]) }
         candidates = order.map { candidates[$0] }
         timing.context = (ProcessInfo.processInfo.systemUptime - contextStart) * 1000
         if recording {

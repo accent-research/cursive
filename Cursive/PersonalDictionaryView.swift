@@ -98,7 +98,11 @@ struct PersonalDictionaryView: View {
                 }
             }
         }
-        .alert("Edit word", isPresented: Binding(get: { editing != nil }, set: { if !$0 { editing = nil } })) {
+        .alert("Edit word", isPresented: Binding(get: { editing != nil }, set: {
+            if !$0 {
+                editing = nil
+            }
+        })) {
             TextField("Word", text: $editText)
                 .textInputAutocapitalization(.never)
                 .autocorrectionDisabled()
@@ -119,7 +123,11 @@ struct PersonalDictionaryView: View {
         }
         .alert(
             "Import words?",
-            isPresented: Binding(get: { pendingImport != nil }, set: { if !$0 { pendingImport = nil } }),
+            isPresented: Binding(get: { pendingImport != nil }, set: {
+                if !$0 {
+                    pendingImport = nil
+                }
+            }),
             presenting: pendingImport
         ) { plan in
             if !plan.newWords.isEmpty {
@@ -134,7 +142,11 @@ struct PersonalDictionaryView: View {
         }
         .alert(
             "Personal dictionary",
-            isPresented: Binding(get: { message != nil }, set: { if !$0 { message = nil } })
+            isPresented: Binding(get: { message != nil }, set: {
+                if !$0 {
+                    message = nil
+                }
+            })
         ) {
             Button("OK") { message = nil }
         } message: {

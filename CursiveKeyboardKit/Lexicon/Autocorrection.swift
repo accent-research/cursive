@@ -155,9 +155,15 @@ public nonisolated enum Autocorrection {
         )
         let accepted = raw.flatMap { strength.accepts($0) ? $0 : nil }
         // A letter tapped for the space bar, or two words typed joined.
-        let slip = spaceSlip(typed, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
-                             atSentenceStart: atSentenceStart, pairLogProbability: pairLogProbability)
-            .flatMap { $0.score >= strength.minimumScore ? $0 : nil }
+        let slip = spaceSlip(
+            typed,
+            lexicons: lexicons,
+            isUserWord: isUserWord,
+            isDemoted: isDemoted,
+            atSentenceStart: atSentenceStart,
+            pairLogProbability: pairLogProbability
+        )
+        .flatMap { $0.score >= strength.minimumScore ? $0 : nil }
         guard let slip else {
             return accepted.map { TypingSuggestions.cased($0.spelling, like: typed) }
         }
@@ -261,7 +267,10 @@ public nonisolated enum Autocorrection {
         contextLogProbabilities: (([String]) -> [Float]?)? = nil
     ) -> String? {
         let lower = typed.lowercased()
-        guard typed.count >= 2, typed.allSatisfy(\.isLetter), isCorrectableCasing(typed, atSentenceStart: atSentenceStart),
+        guard typed.count >= 2, typed.allSatisfy(\.isLetter), isCorrectableCasing(
+                  typed,
+                  atSentenceStart: atSentenceStart
+              ),
               !isUserWord(typed), !isUserWord(lower)
         else { return nil }
         let entries = lexicons.flatMap { $0.lookup(lower) }
@@ -344,17 +353,23 @@ public nonisolated enum Autocorrection {
         for index in 1 ..< letters.count {
             // Joined up: the two words with nothing between them.
             let left = String(letters[..<index])
-            if index <= letters.count - 2, let lf = frequency(left),
-               let rf = frequency(String(letters[index...]))
+            if index <= letters.count - 2, let leftCount = frequency(left),
+               let rightCount = frequency(String(letters[index...]))
             {
-                splits.append(Split(left: left, right: String(letters[index...]), frequency: min(lf, rf), isSlip: false))
+                splits.append(Split(
+                    left: left,
+                    right: String(letters[index...]),
+                    frequency: min(leftCount, rightCount),
+                    isSlip: false
+                ))
             }
             // A slip: the letter at `index` stood for the space.
             if index < letters.count - 1, spaceBarNeighbours.contains(letters[index]),
-               let lf = frequency(left), let rf = frequency(String(letters[(index + 1)...]))
+               let leftCount = frequency(left), let rightCount = frequency(String(letters[(index + 1)...]))
             {
                 splits.append(Split(
-                    left: left, right: String(letters[(index + 1)...]), frequency: min(lf, rf), isSlip: true
+                    left: left, right: String(letters[(index + 1)...]),
+                    frequency: min(leftCount, rightCount), isSlip: true
                 ))
             }
         }
@@ -420,7 +435,8 @@ public nonisolated enum Autocorrection {
         let margin = scored.count > 1 ? best.score - scored[1].score : .infinity
         let slips = TypingSuggestions.slipScores(for: key, lexicons: lexicons)
         let bonus = useBonus(learnedUses(best.spelling))
-        let isSlip = slips[best.spelling].map { Float($0 + (userBoost[best.spelling] ?? 0)) + bonus >= bestRaw } ?? false
+        let isSlip = slips[best.spelling]
+            .map { Float($0 + (userBoost[best.spelling] ?? 0)) + bonus >= bestRaw } ?? false
         return Assessment(
             spelling: best.spelling, score: bestRaw, margin: margin, isShort: isShort, isSlip: isSlip,
             length: typed.count
@@ -456,7 +472,8 @@ public nonisolated enum Autocorrection {
     /// "ABD"); typed lowercase, it's a typo of a word unless nothing better is near.
     static func isKnown(_ lower: String, in lexicons: [Lexicon]) -> Bool {
         lexicons.contains { lexicon in
-            lexicon.lookup(lower).contains { $0.spelling.lowercased() == lower && !isAcronym($0.spelling, typed: lower) }
+            lexicon.lookup(lower)
+                .contains { $0.spelling.lowercased() == lower && !isAcronym($0.spelling, typed: lower) }
         }
     }
 

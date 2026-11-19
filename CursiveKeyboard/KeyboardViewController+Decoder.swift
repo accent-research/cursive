@@ -58,7 +58,10 @@ extension KeyboardViewController {
             let bundle = Bundle.main
             let lexicon = bundle.url(forResource: "en-US", withExtension: "lexicon").flatMap { Lexicon(contentsOf: $0) }
             let contextModel = lexicon.flatMap { lexicon in
-                bundle.url(forResource: "en-US", withExtension: "ngram").flatMap { NGramModel(contentsOf: $0, lexicon: lexicon) }
+                bundle.url(forResource: "en-US", withExtension: "ngram").flatMap { NGramModel(
+                    contentsOf: $0,
+                    lexicon: lexicon
+                ) }
             }
             let encoder = bundle.url(forResource: "CursiveEncoder", withExtension: "mlmodelc")
                 .flatMap { CoreMLSwipeEncoder(compiledModelURL: $0) }

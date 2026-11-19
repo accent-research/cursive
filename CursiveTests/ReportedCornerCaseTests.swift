@@ -1,5 +1,5 @@
-@testable import CursiveKeyboardKit
 import CoreML
+@testable import CursiveKeyboardKit
 import Testing
 import UIKit
 
@@ -124,7 +124,7 @@ struct ReportedCornerCaseTests {
 
     /// 2026-11-14: "builtin" became "built in" and "buiktin" wasn't corrected; the dictionary
     /// has "built-in". "abd" wasn't corrected to "and" (the dictionary has the acronym "ABD").
-    @Test func compoundsKeepTheirHyphenAndAcronymsDontBlockCorrections() throws {
+    @Test func compoundsKeepTheirHyphenAndAcronymsDontBlockCorrections() {
         let base = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "CursiveKeyboard/Lexicon")
         guard let lexicon = Lexicon(contentsOf: base.appending(path: "en-US.lexicon")),
@@ -147,7 +147,7 @@ struct ReportedCornerCaseTests {
     /// 2026-11-17: "inly" (a rare real word) wasn't corrected to "only". A rare word with a
     /// far likelier word one slip away is corrected when the sentence model agrees, from
     /// Balanced; rare words that fit stay.
-    @Test func aRareWordOneSlipFromACommonOneIsCorrected() throws {
+    @Test func aRareWordOneSlipFromACommonOneIsCorrected() {
         let base = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "CursiveKeyboard/Lexicon")
         guard let lexicon = Lexicon(contentsOf: base.appending(path: "en-US.lexicon")),
@@ -174,7 +174,7 @@ struct ReportedCornerCaseTests {
     /// "autocorrectjbg" weren't corrected, though nothing else comes near them. The best
     /// correction was found but rejected for being rare ("misspellings", "autocorrecting") or
     /// just under the two-letter bar ("up"), or not found at all (a missing letter plus a slip).
-    @Test func typosWithNothingElseNearAreCorrected() throws {
+    @Test func typosWithNothingElseNearAreCorrected() {
         let base = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "CursiveKeyboard/Lexicon")
         guard let lexicon = Lexicon(contentsOf: base.appending(path: "en-US.lexicon")),
@@ -301,7 +301,7 @@ struct ReportedCornerCaseTests {
     /// Hunted down 2026-11-14: contractions typed without the apostrophe. "thats", "hes",
     /// "shes" weren't corrected (near "that", "her"); "im", "cant", "wont" are rare words
     /// too, so need the contraction to be far more likely; "its", "were", "ill" stay.
-    @Test func missingApostrophesGoIn() throws {
+    @Test func missingApostrophesGoIn() {
         let base = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "CursiveKeyboard/Lexicon")
         guard let lexicon = Lexicon(contentsOf: base.appending(path: "en-US.lexicon")) else { return }
@@ -313,8 +313,12 @@ struct ReportedCornerCaseTests {
             #expect(out == expected, "\(typed): \(out ?? "nil")")
         }
         #expect(Autocorrection.correction(for: "Thats", lexicons: [lexicon], atSentenceStart: true) == "That's")
-        #expect(Autocorrection.correction(for: "cant", lexicons: [lexicon], isUserWord: { $0 == "cant" },
-                                          atSentenceStart: false) == nil)
+        #expect(Autocorrection.correction(
+            for: "cant",
+            lexicons: [lexicon],
+            isUserWord: { $0 == "cant" },
+            atSentenceStart: false
+        ) == nil)
     }
 
     /// 2026-11-14: "I" stopped being capitalised mid-sentence. A lowercase "i" typed where the

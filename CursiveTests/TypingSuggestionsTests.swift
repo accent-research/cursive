@@ -41,7 +41,7 @@ struct TypingSuggestionsTests {
         #expect(TypingSuggestions.suggestions(for: "riz", lexicons: [main, learned]).contains("rizz"))
     }
 
-    @Test func isFastOnTheRealDictionary() throws {
+    @Test func isFastOnTheRealDictionary() {
         let url = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "CursiveKeyboard/Lexicon/en-US.lexicon")
         guard let lexicon = Lexicon(contentsOf: url) else { return } // the dictionary is fetched by a script

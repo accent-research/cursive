@@ -56,6 +56,7 @@ final class KeyboardViewController: UIInputViewController {
     var dictionaryChanges: DictionaryChanges {
         Self.sharedDictionaryChanges
     }
+
     let settingsButton = UIButton(type: .system)
     /// What the keyboard has learned (keyboard container only; see `docs/privacy.md`).
     /// Shared by every keyboard controller in the process (see `sharedDecoder`), so a new
@@ -348,7 +349,8 @@ final class KeyboardViewController: UIInputViewController {
         keyboardView.hasDismissKey = isPad
         panel.showsHideKeyboardButton = !isPad
         isSplitSlot = isPad || isWideScreen
-        keyboardView.padKeyWidth = isPad ? padKeyWidth(app: keyboardView.settings.padKeyWidth) : (wideSplit ? .split : nil)
+        keyboardView
+            .padKeyWidth = isPad ? padKeyWidth(app: keyboardView.settings.padKeyWidth) : (wideSplit ? .split : nil)
         let extra = isPanelSearching ? Self.searchRoom(isLandscape: isLandscape)
             : isEmojiSearching ? EmojiSearchView.height : 0
         let height = KeyboardView.preferredHeight(
@@ -480,7 +482,10 @@ final class KeyboardViewController: UIInputViewController {
         if isSplitSlot {
             let isSplit = keyboardView.padKeyWidth == .split
             panel.oneHandedButton.setImage(
-                UIImage(systemName: isSplit ? "rectangle.split.2x1.fill" : "rectangle.split.2x1", withConfiguration: config),
+                UIImage(
+                    systemName: isSplit ? "rectangle.split.2x1.fill" : "rectangle.split.2x1",
+                    withConfiguration: config
+                ),
                 for: .normal
             )
             panel.oneHandedButton.tintColor = isSplit ? theme.swipeTrail : theme.keyText
@@ -889,7 +894,9 @@ extension KeyboardViewController: KeyboardViewDelegate {
         // Words turned off in the app's Built-in dictionary page never come up.
         let changes = dictionaryChanges
         let candidates = changes.isEmpty ? candidates : candidates.filter { !changes.isTurnedOff($0) }
-        guard let swiped = SwipeSuggestions(candidates: candidates, casing: swipeCasing(view)), !swiped.current.isEmpty else {
+        guard let swiped = SwipeSuggestions(candidates: candidates, casing: swipeCasing(view)),
+              !swiped.current.isEmpty
+        else {
             clearSuggestions()
             return
         }

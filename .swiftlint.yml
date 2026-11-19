@@ -8,6 +8,7 @@ excluded:
   - Vendor
   - Design   # one-off design scripts
   - .claude  # Claude Code worktrees and settings (other sessions' copies of the repo)
+  - training/.venv  # the training machine's Python packages (coremltools ships Swift sources)
 
 disabled_rules:
   - trailing_comma
@@ -28,7 +29,7 @@ line_length:
   ignores_urls: true
 
 identifier_name:
-  excluded: [i, j, k, x, y, dx, dy, id, ok]
+  excluded: [i, j, k, n, t, a, b, x, y, dx, dy, id, ok, to]  # indices, time, a pair, coordinates, ranges
 
 cyclomatic_complexity:
   ignores_case_statements: true

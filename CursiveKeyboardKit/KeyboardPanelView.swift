@@ -42,9 +42,15 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     /// Rows at the top of the learned-words page opening the other lists, only those with words.
     private var wordListPages: [Page] {
         var pages: [Page] = []
-        if !state.addedNotInPersonalDictionary.isEmpty { pages.append(.added) }
-        if !state.notYetSwipeable.isEmpty { pages.append(.waiting) }
-        if !state.demotedWords.isEmpty { pages.append(.demoted) }
+        if !state.addedNotInPersonalDictionary.isEmpty {
+            pages.append(.added)
+        }
+        if !state.notYetSwipeable.isEmpty {
+            pages.append(.waiting)
+        }
+        if !state.demotedWords.isEmpty {
+            pages.append(.demoted)
+        }
         return pages
     }
 
@@ -84,6 +90,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     public var showsHideKeyboardButton = true {
         didSet { hideKeyboardButton.isHidden = !showsHideKeyboardButton }
     }
+
     /// The chevron and the page title together: the whole area goes back a level (user,
     /// 2026-11-13: less reaching than the chevron alone).
     private let backControl = UIControl()
@@ -578,8 +585,14 @@ private extension KeyboardPanelView {
             configureDestructive(cell, at: indexPath, title: "Delete all learned data", identifier: "deleteLearned")
         case .swipeCollection where indexPath.row == 0:
             let collection = state.swipeCollection
-            configureSwitch(cell, title: "Collect swipes", isOn: collection?.isOn ?? false, enabled: true) {
-                [weak self] isOn in self?.onAction?(.setSwipeCollection(isOn))
+            configureSwitch(
+                cell,
+                title: "Collect "
+                    + "swipes",
+                isOn: collection?.isOn ?? false,
+                enabled: true
+            ) { [weak self] isOn in
+                self?.onAction?(.setSwipeCollection(isOn))
             }
             .accessibilityIdentifier = "swipeCollectionSwitch"
             cell.textLabel?.text = "Collect swipes (\(collection?.count ?? 0))"

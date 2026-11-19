@@ -69,7 +69,7 @@ public nonisolated struct DictionaryChanges: Equatable, Sendable {
     /// Reads the changes; none if there's no file yet.
     public static func load(from url: URL? = sharedFileURL()) -> DictionaryChanges {
         guard let url, let data = try? Data(contentsOf: url) else { return DictionaryChanges() }
-        return DictionaryChanges(text: String(decoding: data, as: UTF8.self))
+        return DictionaryChanges(text: String(bytes: data, encoding: .utf8) ?? "")
     }
 
     /// Writes the file, or removes it when there's nothing in it.

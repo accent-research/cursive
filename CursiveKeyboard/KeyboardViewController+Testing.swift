@@ -74,7 +74,10 @@ extension KeyboardViewController {
             sharedDictionaryChangesStamp = .some(DictionaryChanges.modificationDate())
             removedSwipeData = true // tests use their own folders
             let scratch = FileManager.default.temporaryDirectory.appending(path: "collection-\(UUID().uuidString)")
-            swipeCollection = SwipeCollection(base: scratch, defaults: UserDefaults(suiteName: scratch.lastPathComponent) ?? .standard)
+            swipeCollection = SwipeCollection(
+                base: scratch,
+                defaults: UserDefaults(suiteName: scratch.lastPathComponent) ?? .standard
+            )
             collectedKept = []
         }
     }

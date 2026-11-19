@@ -7,7 +7,8 @@ import UIKit
 @MainActor
 struct LearnedPhrasesTests {
     private func store() -> LearnedPhrases {
-        LearnedPhrases(directory: FileManager.default.temporaryDirectory.appending(path: "phrases-\(UUID().uuidString)"))
+        LearnedPhrases(directory: FileManager.default.temporaryDirectory
+            .appending(path: "phrases-\(UUID().uuidString)"))
     }
 
     @Test func aPairCountsAfterThreeUsesAndIsSaved() {
@@ -44,7 +45,8 @@ struct LearnedPhrasesTests {
         phrases.forget("see")
         #expect(phrases.pairCount == 0)
         for index in 0 ... LearnedPhrases.capacity {
-            phrases.record("word", after: "w\(String(index, radix: 26).map { Character(UnicodeScalar(($0.asciiValue ?? 97) % 26 + 97)) }.map(String.init).joined())")
+            let letters = String(index, radix: 26).map { Character(UnicodeScalar(($0.asciiValue ?? 97) % 26 + 97)) }
+            phrases.record("word", after: "w" + String(letters))
         }
         #expect(phrases.pairCount <= LearnedPhrases.capacity)
     }

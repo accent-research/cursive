@@ -14,10 +14,13 @@ struct PairDecodingTests {
         var centres = [SwipeTemplate.Point?](repeating: nil, count: 26)
         for (row, letters) in rows.enumerated() {
             for (column, letter) in letters.enumerated() {
-                centres[Int(letter.asciiValue! - 97)] = .init(x: 0.05 + 0.1 * Double(column) + 0.05 * Double(row), y: 0.2 + 0.3 * Double(row))
+                centres[Int(letter.asciiValue ?? 97) - 97] = .init(
+                    x: 0.05 + 0.1 * Double(column) + 0.05 * Double(row),
+                    y: 0.2 + 0.3 * Double(row)
+                )
             }
         }
-        let stops = word.map { centres[Int($0.asciiValue! - 97)]! }
+        let stops = word.compactMap { centres[Int($0.asciiValue ?? 97) - 97] }
         let path = SwipeTemplate.resample(stops) + []
         var features = [Float](repeating: 0, count: 2 * path.count)
         for (index, point) in path.enumerated() {
@@ -44,7 +47,10 @@ struct PairDecodingTests {
         .appending(path: "CursiveKeyboard/Lexicon")
 
     /// The real dictionary and context model; nil if the table isn't built.
-    private func keyboard(autocorrect: Bool = true, strength: CorrectionStrength = .balanced) throws -> KeyboardHarness? {
+    private func keyboard(
+        autocorrect: Bool = true,
+        strength: CorrectionStrength = .balanced
+    ) throws -> KeyboardHarness? {
         guard let lexicon = Lexicon(contentsOf: Self.lexiconFolder.appending(path: "en-US.lexicon")),
               let model = NGramModel(contentsOf: Self.lexiconFolder.appending(path: "en-US.ngram"), lexicon: lexicon)
         else { return nil }
@@ -58,7 +64,10 @@ struct PairDecodingTests {
 
     /// A swipe read as `scores` (spelling: swipe score without context), best first by score.
     private func swipe(_ keyboard: KeyboardHarness, _ scores: [String: Double]) {
-        let engine = keyboard.controller.decoderEngine!
+        guard let engine = keyboard.controller.decoderEngine else {
+            Issue.record("no decoder")
+            return
+        }
         engine.lastSwipeScores = scores
         keyboard.controller.keyboardView(
             keyboard.controller.keyboardView, didSwipe: SwipePath(points: [], width: 1, height: 1),

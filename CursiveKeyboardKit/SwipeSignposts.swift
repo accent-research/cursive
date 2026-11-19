@@ -33,6 +33,8 @@ public nonisolated enum SwipeSignposts {
 
     /// Ends the swipe's interval with its stage times (ms) and setup.
     @inline(__always)
+    // Log messages must be single literals, so these lines run long.
+    // swiftlint:disable line_length
     static func end(_ interval: Interval, timing: SwipeDecoderEngine.Timing, encoder: String, context: String) {
         #if DEBUG
             logger.notice(
@@ -49,8 +51,14 @@ public nonisolated enum SwipeSignposts {
     @inline(__always)
     public static func event(_ name: StaticString, milliseconds: Double) {
         #if DEBUG
-            logger.notice("load \(name, privacy: .public) ms=\(milliseconds, format: .fixed(precision: 2)) footprintMB=\(MemoryFootprint.megabytes(), format: .fixed(precision: 1))")
-            signposter.emitEvent(name, "ms=\(milliseconds, format: .fixed(precision: 2)) footprintMB=\(MemoryFootprint.megabytes(), format: .fixed(precision: 1))")
+            logger
+                .notice(
+                    "load \(name, privacy: .public) ms=\(milliseconds, format: .fixed(precision: 2)) footprintMB=\(MemoryFootprint.megabytes(), format: .fixed(precision: 1))"
+                )
+            signposter.emitEvent(
+                name,
+                "ms=\(milliseconds, format: .fixed(precision: 2)) footprintMB=\(MemoryFootprint.megabytes(), format: .fixed(precision: 1))"
+            )
         #endif
-    }
+    } // swiftlint:enable line_length
 }

@@ -66,7 +66,8 @@ extension KeyboardViewController {
         else { return }
         let collection = Self.swipeCollection
         let info = Bundle.main.infoDictionary
-        let build = "\(info?["CFBundleShortVersionString"] as? String ?? "?") (\(info?["CFBundleVersion"] as? String ?? "?"))"
+        let version = info?["CFBundleShortVersionString"] as? String ?? "?"
+        let build = "\(version) (\(info?["CFBundleVersion"] as? String ?? "?"))"
         let casing = switch swiped.casing {
         case .asIs: "asIs"
         case .capitalized: "capitalized"

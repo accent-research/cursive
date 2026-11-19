@@ -7,12 +7,14 @@ import UIKit
 /// the keyboard. Skipped when the table hasn't been built.
 @MainActor
 struct NGramModelTests {
-    nonisolated static let keyboard = Bundle.main.builtInPlugInsURL.flatMap { Bundle(url: $0.appending(path: "CursiveKeyboard.appex")) }
+    nonisolated static let keyboard = Bundle.main.builtInPlugInsURL
+        .flatMap { Bundle(url: $0.appending(path: "CursiveKeyboard.appex")) }
     nonisolated static let tableURL = keyboard?.url(forResource: "en-US", withExtension: "ngram")
 
     @Test(.enabled(if: tableURL != nil))
     func bundledTableMatchesTheDictionaryAndRanksByContext() throws {
-        let lexicon = try #require(Self.keyboard?.url(forResource: "en-US", withExtension: "lexicon").flatMap { Lexicon(contentsOf: $0) })
+        let lexicon = try #require(Self.keyboard?.url(forResource: "en-US", withExtension: "lexicon")
+            .flatMap { Lexicon(contentsOf: $0) })
         let url = try #require(Self.tableURL)
         let model = try #require(NGramModel(contentsOf: url, lexicon: lexicon))
         #expect(model.vocabularySize == lexicon.entryCount + 2)
@@ -21,7 +23,7 @@ struct NGramModelTests {
         #expect(model.id(for: "qzxqzx") == nil)
         func best(_ candidates: [String], after context: [String]) -> String {
             let scores = model.logProbabilities(of: candidates, after: context)
-            return candidates[scores.indices.max { scores[$0] < scores[$1] }!]
+            return scores.indices.max { scores[$0] < scores[$1] }.map { candidates[$0] } ?? ""
         }
         #expect(best(["much", "mush", "mich"], after: ["thank", "you", "very"]) == "much")
         #expect(best(["of", "if", "on"], after: ["one"]) == "of")
@@ -49,7 +51,8 @@ struct NGramModelTests {
                 for step in 0 ..< 8 {
                     let t = Double(step) / 8
                     points.append(SwipePoint(
-                        x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t, time: Double(points.count) * 0.012
+                        x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t,
+                        time: Double(points.count) * 0.012
                     ))
                 }
             }
@@ -62,7 +65,8 @@ struct NGramModelTests {
 
     @Test(.enabled(if: tableURL != nil))
     func predictsNextWords() throws {
-        let lexicon = try #require(Self.keyboard?.url(forResource: "en-US", withExtension: "lexicon").flatMap { Lexicon(contentsOf: $0) })
+        let lexicon = try #require(Self.keyboard?.url(forResource: "en-US", withExtension: "lexicon")
+            .flatMap { Lexicon(contentsOf: $0) })
         let url = try #require(Self.tableURL)
         let model = try #require(NGramModel(contentsOf: url, lexicon: lexicon))
         #expect(model.predictions(after: ["thank", "you", "very"], limit: 3).first == "much")
@@ -70,7 +74,7 @@ struct NGramModelTests {
         #expect(model.predictions(after: [], limit: 3).isEmpty) // none at a sentence start
     }
 
-    @Test func formatThreeNeedsItsDictionary() throws {
+    @Test func formatThreeNeedsItsDictionary() {
         // A CNG3 table without the lexicon it was built against doesn't load.
         guard let url = Self.tableURL else { return }
         #expect(NGramModel(contentsOf: url) == nil)

@@ -72,8 +72,13 @@ struct SwipeTrailTests {
     /// out into holes, whichever way the finger goes, and it narrows as it fades.
     @Test func theOutlineCoversOverlapsWithoutHoles() {
         // A loop: right, down, left, then up across the first leg.
-        let corners = [CGPoint(x: 0, y: 50), CGPoint(x: 100, y: 50), CGPoint(x: 100, y: 100),
-                       CGPoint(x: 50, y: 100), CGPoint(x: 50, y: 0)]
+        let corners = [
+            CGPoint(x: 0, y: 50),
+            CGPoint(x: 100, y: 50),
+            CGPoint(x: 100, y: 100),
+            CGPoint(x: 50, y: 100),
+            CGPoint(x: 50, y: 0),
+        ]
         let segments = zip(corners, corners.dropFirst()).map {
             SwipeTrailView.Segment(start: $0.0, end: $0.1, life: 1)
         }

@@ -126,12 +126,23 @@ nonisolated struct CTCBeamSearch {
             for beam in beams {
                 let total = beam.total
                 // Blank: the prefix stays, now ending in blank.
-                add(beam.node, depth: beam.depth, doubles: beam.doubles, blank: total + blankLogProb, letter: -.infinity)
+                add(
+                    beam.node,
+                    depth: beam.depth,
+                    doubles: beam.doubles,
+                    blank: total + blankLogProb,
+                    letter: -.infinity
+                )
                 // Staying on the last letter extends it without adding a new one.
                 let lastLetter = beam.node == Lexicon.root ? nil : lexicon.letter(of: beam.node)
                 if let lastLetter, let cls = letterClass[Int(lastLetter)] {
-                    add(beam.node, depth: beam.depth, doubles: beam.doubles, blank: -.infinity,
-                        letter: beam.letter + logProbs[row + cls])
+                    add(
+                        beam.node,
+                        depth: beam.depth,
+                        doubles: beam.doubles,
+                        blank: -.infinity,
+                        letter: beam.letter + logProbs[row + cls]
+                    )
                 }
                 // A new letter.
                 for child in lexicon.children(of: beam.node) {
@@ -147,8 +158,13 @@ nonisolated struct CTCBeamSearch {
                     if letter != lastLetter, let penalty = parameters.doubleLetterPenalty,
                        let double = lexicon.child(of: child, letter: letter)
                     {
-                        add(double, depth: beam.depth + 2, doubles: beam.doubles + 1, blank: -.infinity,
-                            letter: probability + penalty)
+                        add(
+                            double,
+                            depth: beam.depth + 2,
+                            doubles: beam.doubles + 1,
+                            blank: -.infinity,
+                            letter: probability + penalty
+                        )
                     }
                 }
             }

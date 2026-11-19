@@ -149,8 +149,8 @@ public final class SuggestionBarView: UIView {
             button.setAttributedTitle(slot.map {
                 NSAttributedString(string: $0.isQuoted ? "“\($0.word)”" : $0.word, attributes: [
                     .font: UIFont.systemFont(ofSize: 17, weight: weight),
-                    .foregroundColor: (preview ? theme.barText.withAlphaComponent(0.5)
-                        : $0.isCurrent ? theme.keyText : theme.barText),
+                    .foregroundColor: preview ? theme.barText.withAlphaComponent(0.5)
+                        : $0.isCurrent ? theme.keyText : theme.barText,
                 ])
             }, for: .normal)
             button.isEnabled = slot != nil && !preview

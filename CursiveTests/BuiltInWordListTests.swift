@@ -1,6 +1,6 @@
+@testable import CursiveKeyboardKit
 import Foundation
 import Testing
-@testable import CursiveKeyboardKit
 
 /// The app's searchable list of the built-in dictionary (user, 2026-11-14).
 struct BuiltInWordListTests {

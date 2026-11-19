@@ -51,7 +51,7 @@ struct SwipeCollectionTests {
         keyboard.frame = CGRect(x: 0, y: 0, width: 430, height: 230)
         keyboard.layoutIfNeeded()
         let keys = keyboard.swipeKeys()
-        let centers = "hello".map { char in keys.first { $0.label == String(char) }!.center }
+        let centers = "hello".compactMap { char in keys.first { $0.label == String(char) }?.center }
         var points: [SwipePoint] = []
         for (index, (start, end)) in zip(centers, centers.dropFirst()).enumerated() {
             for step in 0 ..< 10 {
@@ -88,9 +88,9 @@ struct SwipeCollectionTests {
         #expect(parts.first?["word"] as? String == inserted)
         for part in parts {
             let base = try #require(part["base"] as? Double)
-            let lm = part["lm"] as? Double ?? 0
+            let context = part["lm"] as? Double ?? 0
             let score = try #require(part["score"] as? Double)
-            #expect(abs(base + alpha * lm - score) < 0.001)
+            #expect(abs(base + alpha * context - score) < 0.001)
         }
         let timing = try #require(swipe["timing"] as? [String: Any])
         #expect((timing["inference"] as? Double ?? 0) > 0)

@@ -136,7 +136,11 @@ extension KeyboardViewController {
     /// Counts the pending word after the word before it, once the word itself is learned.
     private func learnPair(endingWith pending: (word: String, capitalizedByShift: Bool)) {
         guard isPhraseLearningActive, let pair = pendingPrevious, pair.word == pending.word else { return }
-        let spelling = learnedWords.spellingToLearn(pending.word, capitalizedByShift: pending.capitalizedByShift, lexicon: lexicon)
+        let spelling = learnedWords.spellingToLearn(
+            pending.word,
+            capitalizedByShift: pending.capitalizedByShift,
+            lexicon: lexicon
+        )
         let before = learnedPhrases.count(of: spelling, after: pair.previous)
         learnedPhrases.record(spelling, after: pair.previous)
         if before < LearnedPhrases.minimumUses, before + 1 >= LearnedPhrases.minimumUses {
