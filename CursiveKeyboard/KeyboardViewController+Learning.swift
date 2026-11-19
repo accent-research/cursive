@@ -212,6 +212,7 @@ extension KeyboardViewController {
         panel.translatesAutoresizingMaskIntoConstraints = false
         panel.isHidden = true
         panel.onAction = { [weak self] action in self?.handlePanel(action) }
+        panel.onVisibilityChange = { [weak self] in self?.updateCoveredViews() }
         container.addSubview(panel)
         NSLayoutConstraint.activate([
             panel.topAnchor.constraint(equalTo: container.topAnchor),

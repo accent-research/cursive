@@ -149,4 +149,17 @@ struct ThemeTests {
         store.set(Data("not json".utf8), forKey: KeyboardSettings.themesKey)
         #expect(ThemeLibrary.load(from: store) == ThemeLibrary())
     }
+
+    /// User, 2026-11-19: every preset but four shows Apple's keyboard background; those four,
+    /// and the user's own themes, paint their own.
+    @Test func presetsMatchTheSystemBackgroundButFour() {
+        let own: Set = ["solarizedLight", "solarizedDark", "highContrast", "amberLight"]
+        for theme in KeyboardTheme.presets {
+            #expect(theme.usesSystemBackground == !own.contains(theme.id), "\(theme.id)")
+            #expect((theme.surface == .clear) == theme.usesSystemBackground)
+        }
+        var mine = KeyboardTheme.light
+        mine.id = "custom-1"
+        #expect(!mine.usesSystemBackground)
+    }
 }

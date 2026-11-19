@@ -41,7 +41,7 @@ public final class KeyboardView: UIView {
     public var theme: KeyboardTheme {
         didSet {
             guard theme != oldValue else { return }
-            backgroundColor = theme.background
+            backgroundColor = theme.surface
             trailView.color = theme.swipeTrail
             updateOneHandedButtons()
             keyViews.flatMap(\.self).forEach { $0.theme = theme }
@@ -301,7 +301,7 @@ public final class KeyboardView: UIView {
     public init(theme: KeyboardTheme) {
         self.theme = theme
         super.init(frame: .zero)
-        backgroundColor = theme.background
+        backgroundColor = theme.surface
         isMultipleTouchEnabled = true
         addSubview(trailView)
         rebuild()

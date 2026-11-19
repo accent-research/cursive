@@ -15,12 +15,27 @@ public final class EmojiPickerView: UIView {
     /// The search field was tapped.
     public var onSearch: (() -> Void)?
 
+    /// Shown or hidden: the keyboard hides what it covers, since with the system background
+    /// it has nothing opaque to cover it with.
+    public var onVisibilityChange: (() -> Void)?
+
+    override public var isHidden: Bool {
+        didSet {
+            if isHidden != oldValue {
+                onVisibilityChange?()
+            }
+        }
+    }
+
     public var theme: KeyboardTheme {
         didSet { applyTheme() }
     }
 
     let catalog: EmojiCatalog
     let history: EmojiHistory
+    /// Recents and remembered skin tones are shown only while learning is on (they're what
+    /// learning keeps); otherwise the plain list.
+    public var usesHistory = true
     /// The pages shown: recents (if any), then every category.
     private(set) var sections: [(category: EmojiCatalog.Category, emoji: [String])] = []
 
@@ -117,15 +132,16 @@ public final class EmojiPickerView: UIView {
     public func reload() {
         dismissTones()
         var pages: [(EmojiCatalog.Category, [String])] = []
-        if !history.recents.isEmpty {
-            pages.append((.recents, history.recents))
+        let recents = usesHistory ? history.recents : []
+        if !recents.isEmpty {
+            pages.append((.recents, recents))
         }
         for category in EmojiCatalog.Category.allCases where category != .recents {
             let emoji = catalog.byCategory[category] ?? []
-            pages.append((category, emoji.map { history.shown($0.character) }))
+            pages.append((category, emoji.map { usesHistory ? history.shown($0.character) : $0.character }))
         }
         sections = pages
-        categoryButtons[.recents]?.isEnabled = !history.recents.isEmpty
+        categoryButtons[.recents]?.isEnabled = !recents.isEmpty
         grid.reloadData()
         grid.contentOffset = .zero
         setCurrent(sections.first?.category)
@@ -171,7 +187,7 @@ public final class EmojiPickerView: UIView {
     }
 
     private func applyTheme() {
-        backgroundColor = theme.background
+        backgroundColor = theme.surface
         searchButton.backgroundColor = theme.keyFill
         searchButton.configuration?.baseForegroundColor = theme.barText
         titleLabel.textColor = theme.barText

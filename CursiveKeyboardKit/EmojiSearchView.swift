@@ -16,6 +16,10 @@ public final class EmojiSearchView: UIView {
     private(set) var results: [String] = []
     let catalog: EmojiCatalog
     let history: EmojiHistory
+    /// Recents and remembered skin tones only while learning is on (see `EmojiPickerView`).
+    public var usesHistory = true
+    /// How many emoji the row starts with before anything is typed.
+    static let startCount = 60
 
     private let field = UIView()
     private let icon = UIImageView(image: UIImage(systemName: "magnifyingglass"))
@@ -71,13 +75,22 @@ public final class EmojiSearchView: UIView {
         fatalError("init(coder:) has not been implemented")
     }
 
-    /// Shows what matches `query` (recents when it's empty), each with its remembered tone.
+    /// Shows what matches `query`, each with its remembered tone. With nothing typed: the
+    /// recent emoji while learning is on, otherwise (or before any) the start of the list
+    /// (user, 2026-11-19).
     public func setQuery(_ query: String) {
         self.query = query
         let trimmed = query.trimmingCharacters(in: .whitespaces)
-        results = trimmed.isEmpty
-            ? history.recents
-            : catalog.search(trimmed).map { history.shown($0.character) }
+        let shown = { (emoji: EmojiCatalog.Emoji) in
+            self.usesHistory ? self.history.shown(emoji.character) : emoji.character
+        }
+        if !trimmed.isEmpty {
+            results = catalog.search(trimmed).map(shown)
+        } else if usesHistory, !history.recents.isEmpty {
+            results = history.recents
+        } else {
+            results = catalog.emoji.prefix(Self.startCount).map(shown)
+        }
         queryLabel.text = query.isEmpty ? "Search Emoji" : query
         queryLabel.alpha = query.isEmpty ? 0.5 : 1
         emptyLabel.isHidden = !(results.isEmpty && !trimmed.isEmpty)
@@ -97,7 +110,7 @@ public final class EmojiSearchView: UIView {
     }
 
     private func applyTheme() {
-        backgroundColor = theme.background
+        backgroundColor = theme.surface
         field.backgroundColor = theme.keyFill
         icon.tintColor = theme.barText
         queryLabel.textColor = theme.keyText

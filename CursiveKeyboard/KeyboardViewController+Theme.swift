@@ -12,7 +12,8 @@ extension KeyboardViewController {
 
     func applyTheme() {
         guard isViewLoaded else { return }
-        inputView?.backgroundColor = theme.background
+        inputView?.backgroundColor = theme.surface
+        view.setNeedsLayout() // the corners follow the background (`+Layout.swift`)
         keyboardView.theme = theme
         suggestionBar.theme = theme
         panel.theme = theme
@@ -28,5 +29,14 @@ extension KeyboardViewController {
         for view in [topBar, keyboardView, panel] as [UIView] {
             view.overrideUserInterfaceStyle = style
         }
+    }
+
+    /// Hides what the settings panel or the emoji picker covers: with the system background
+    /// they have no opaque fill, so the keys would show through. The panel covers the bar
+    /// (and the keys, unless its list is being searched); the picker covers both.
+    func updateCoveredViews() {
+        let panelShown = !panel.isHidden
+        keyboardView.isHidden = (panelShown && !isPanelSearching) || isEmojiPickerShown
+        topBar.isHidden = panelShown || isEmojiPickerShown
     }
 }

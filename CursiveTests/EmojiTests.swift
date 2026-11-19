@@ -168,6 +168,50 @@ struct EmojiTests {
         #expect(!view.emptyLabel.isHidden)
     }
 
+    /// User, 2026-11-19: with nothing typed, search starts with the recent emoji while learning
+    /// is on, and with the start of the list otherwise (or before there are any).
+    @Test func searchStartsWithRecentsOnlyWhileLearning() throws {
+        let history = EmojiHistory(directory: freshFolder())
+        let view = try EmojiSearchView(theme: .light, catalog: Self.bundledCatalog(), history: history)
+        view.setQuery("")
+        #expect(view.results.first == "😀" && view.results.count == EmojiSearchView.startCount, "no recents yet")
+        history.record("👍🏽", base: "👍")
+        view.setQuery("")
+        #expect(view.results == ["👍🏽"])
+        view.usesHistory = false
+        view.setQuery("")
+        #expect(view.results.first == "😀", "learning off: the list, not the recents")
+        view.setQuery("thumbs")
+        #expect(view.results.first == "👍", "nor the remembered tone")
+    }
+
+    @Test func thePickerShowsNoRecentsWithLearningOff() throws {
+        var settings = KeyboardHarness.testSettings
+        settings.learningEnabled = false
+        let keyboard = try KeyboardHarness(text: "", settings: settings)
+        keyboard.controller.emojiHistory.record("🍕", base: "🍕")
+        keyboard.tap(.emoji)
+        let picker = try #require(keyboard.controller.emojiPicker)
+        #expect(picker.sections.first?.category == .people)
+        picker.onSearch?()
+        #expect(keyboard.controller.emojiSearchView?.results.first == "😀")
+    }
+
+    /// With the system background the keyboard paints nothing, so what the picker covers is
+    /// hidden instead (user, 2026-11-19).
+    @Test func thePickerHidesTheKeysItCovers() throws {
+        let keyboard = try KeyboardHarness(text: "")
+        let controller = keyboard.controller
+        keyboard.tap(.emoji)
+        #expect(controller.keyboardView.isHidden && controller.topBar.isHidden)
+        controller.emojiPicker?.onSearch?()
+        #expect(!controller.keyboardView.isHidden && !controller.topBar.isHidden, "searching types on the keys")
+        controller.emojiSearchView?.onCancel?()
+        #expect(controller.keyboardView.isHidden)
+        controller.emojiPicker?.onLetters?()
+        #expect(!controller.keyboardView.isHidden && !controller.topBar.isHidden)
+    }
+
     // MARK: In the keyboard
 
     @Test func theEmojiKeyOpensThePickerAndEmojiGoIntoTheText() throws {

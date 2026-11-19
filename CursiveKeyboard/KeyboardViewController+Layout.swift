@@ -26,15 +26,17 @@ extension KeyboardViewController {
             setting: splitOverride(basis: wideSplitBasis).map { $0 ? .split : .fullWidth } ?? wideSetting,
             isPartlyFolded: keyboardView.foldGap != nil
         )
-        // The iPad's floating keyboard: its frame has rounded top corners and the keys' square
-        // ones showed past them (user's screenshots, iPad Air, 2026-11-14). The system's own
-        // row (globe, dictation) sits below the keys, so only the top two are rounded.
-        let isFloating = traitCollection.userInterfaceIdiom == .pad && traitCollection.horizontalSizeClass == .compact
-        if let inputView, inputView.layer.masksToBounds != isFloating {
-            inputView.layer.cornerRadius = isFloating ? Self.floatingCornerRadius : 0
+        // iOS 26 draws every keyboard on a rounded glass panel, and the iPad's floating keyboard
+        // has rounded top corners too: a background of our own showed its square corners past
+        // them (iPad Air, 2026-11-14; iPhone, 2026-11-19). So with a background of our own, the
+        // top two corners are rounded; the system's row (globe, dictation) sits below the keys.
+        // With the system background there's nothing of ours to show past them.
+        let roundsCorners = !theme.usesSystemBackground
+        if let inputView, inputView.layer.masksToBounds != roundsCorners {
+            inputView.layer.cornerRadius = roundsCorners ? Self.cornerRadius : 0
             inputView.layer.cornerCurve = .continuous
             inputView.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
-            inputView.layer.masksToBounds = isFloating
+            inputView.layer.masksToBounds = roundsCorners
         }
         keyboardView.hasDismissKey = isPad
         panel.showsHideKeyboardButton = !isPad
@@ -60,7 +62,7 @@ extension KeyboardViewController {
     }
 
     /// The floating keyboard's corner radius (estimated; not published by Apple).
-    static let floatingCornerRadius: CGFloat = 20
+    static let cornerRadius: CGFloat = 20
 
     /// The Duo's inner screen: split as set in the app for the orientation; in landscape
     /// always split while partly folded, like Apple's keyboard (user, 2026-11-14, from a video

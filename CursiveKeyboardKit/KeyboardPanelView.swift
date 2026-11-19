@@ -71,6 +71,18 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         sections.indices.contains(index) ? sections[index] : nil
     }
 
+    /// Shown or hidden: the keyboard hides what it covers, since with the system background
+    /// it has nothing opaque to cover it with.
+    public var onVisibilityChange: (() -> Void)?
+
+    override public var isHidden: Bool {
+        didSet {
+            if isHidden != oldValue {
+                onVisibilityChange?()
+            }
+        }
+    }
+
     public var theme: KeyboardTheme {
         didSet {
             guard theme != oldValue else { return }
@@ -232,12 +244,12 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     }
 
     func applyTheme() {
-        backgroundColor = theme.background
+        backgroundColor = theme.surface
         titleLabel.textColor = theme.keyText
         backChevron.tintColor = theme.keyText
         doneButton.tintColor = theme.keyText
         hideKeyboardButton.tintColor = theme.keyText
-        table.backgroundColor = theme.background
+        table.backgroundColor = theme.surface
         table.separatorColor = theme.barText.withAlphaComponent(0.2)
     }
 

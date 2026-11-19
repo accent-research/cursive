@@ -19,6 +19,7 @@ extension KeyboardViewController {
         panelBottomSearch?.isActive = true
         keyboardView.setLayer(.letters)
         keyboardView.shiftState = .off
+        updateCoveredViews()
         view.setNeedsLayout()
     }
 
@@ -29,6 +30,7 @@ extension KeyboardViewController {
         panelBottomSearch?.isActive = false
         panelBottomFull?.isActive = true
         updateAutoShift()
+        updateCoveredViews()
         view.setNeedsLayout()
     }
 

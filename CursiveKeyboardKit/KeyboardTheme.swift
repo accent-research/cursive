@@ -172,6 +172,31 @@ public nonisolated struct KeyboardTheme: Codable, Hashable, Identifiable, Sendab
         self[.background].uiColor
     }
 
+    /// Presets that show Apple's own keyboard background (user, 2026-11-19: "match the first
+    /// party UI"): every preset but Solarized Light and Dark, High Contrast and Amber Light,
+    /// which keep their own. Your own themes keep the background you chose.
+    static let systemBackgroundIDs: Set<String> = [
+        "amber",
+        "light",
+        "dark",
+        "gruvboxDark",
+        "gruvboxLight",
+        "nord",
+        "dracula",
+    ]
+
+    /// Whether the keyboard leaves its background to iOS (the rounded glass panel iOS 26
+    /// draws behind every keyboard), painting nothing behind its keys.
+    public var usesSystemBackground: Bool {
+        Self.systemBackgroundIDs.contains(id)
+    }
+
+    /// What the keyboard's surfaces are painted: nothing with the system background, so the
+    /// panel shows through, otherwise the theme's background.
+    public var surface: UIColor {
+        usesSystemBackground ? .clear : background
+    }
+
     public var keyFill: UIColor {
         self[.keyFill].uiColor
     }

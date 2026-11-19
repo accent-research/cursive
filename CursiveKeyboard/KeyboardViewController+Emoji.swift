@@ -37,6 +37,7 @@ extension KeyboardViewController {
             picker.onBackspaceUp = { [weak self] in self?.keyboardView.releaseBackspace() }
             picker.onLetters = { [weak self] in self?.hideEmojiPicker() }
             picker.onSearch = { [weak self] in self?.beginEmojiSearch() }
+            picker.onVisibilityChange = { [weak self] in self?.updateCoveredViews() }
             inputView.insertSubview(picker, belowSubview: panel)
             NSLayoutConstraint.activate([
                 picker.topAnchor.constraint(equalTo: topBar.topAnchor),
@@ -47,8 +48,10 @@ extension KeyboardViewController {
             emojiPicker = picker
         }
         emojiPicker?.theme = theme
+        emojiPicker?.usesHistory = isLearningActive
         emojiPicker?.reload()
         emojiPicker?.isHidden = false
+        updateCoveredViews()
     }
 
     /// ABC, or the keyboard closing: back to the letters.
@@ -60,6 +63,7 @@ extension KeyboardViewController {
         // a few pages have been seen (phone, 2026-11-19). It's quick to make again.
         emojiPicker?.removeFromSuperview()
         emojiPicker = nil
+        updateCoveredViews()
         emojiSearchView?.removeFromSuperview()
         emojiSearchView = nil
         keyboardView.setLayer(.letters)
@@ -100,6 +104,7 @@ extension KeyboardViewController {
         }
         isEmojiSearching = true
         emojiSearchView?.theme = theme
+        emojiSearchView?.usesHistory = isLearningActive
         emojiSearchView?.setQuery("")
         emojiSearchView?.isHidden = false
         emojiPicker?.isHidden = true
