@@ -14,13 +14,12 @@ struct ThemePickerView: View {
         List {
             // Above the lists (UI rule: long lists at the bottom of the page).
             Section {
-                Toggle("Transparent background", isOn: transparent)
+                Toggle("Apple's keyboard background", isOn: transparent)
                     .accessibilityIdentifier("transparentBackground")
             } footer: {
                 Text(
-                    "\(library.theme(isDark: isDark).name): show Apple's keyboard background behind the keys, "
-                        + "as on Apple's keyboard, instead of the theme's own color. On by default for most "
-                        + "built-in themes."
+                    "\(library.theme(isDark: isDark).name): Apple's keyboard color behind the keys, light or dark "
+                        + "with the iPhone, instead of the theme's own. On by default for most built-in themes."
                 )
             }
             Section {

@@ -12,7 +12,9 @@ extension KeyboardViewController {
 
     func applyTheme() {
         guard isViewLoaded else { return }
-        inputView?.backgroundColor = theme.surface
+        // Apple's colour follows the iPhone's appearance, not the theme's (the root's traits).
+        backgroundView.backgroundColor = theme.rootBackground.resolvedColor(with: traitCollection)
+        inputView?.backgroundColor = nil
         view.setNeedsLayout() // the corners follow the background (`+Layout.swift`)
         keyboardView.theme = theme
         suggestionBar.theme = theme

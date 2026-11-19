@@ -27,16 +27,15 @@ extension KeyboardViewController {
             isPartlyFolded: keyboardView.foldGap != nil
         )
         // iOS 26 draws every keyboard on a rounded glass panel, and the iPad's floating keyboard
-        // has rounded top corners too: a background of our own showed its square corners past
-        // them (iPad Air, 2026-11-14; iPhone, 2026-11-19). So with a background of our own, the
-        // top two corners are rounded; the system's row (globe, dictation) sits below the keys.
-        // With the system background there's nothing of ours to show past them.
-        let roundsCorners = !theme.transparentBackground
-        if let inputView, inputView.layer.masksToBounds != roundsCorners {
-            inputView.layer.cornerRadius = roundsCorners ? Self.cornerRadius : 0
+        // has rounded top corners too: the keyboard's solid background (Apple's colour or the
+        // theme's) showed its square corners past them (iPad Air, 2026-11-14; iPhone,
+        // 2026-11-19). So the top two corners are rounded; the system's row (globe,
+        // dictation) sits below the keys.
+        if let inputView, !inputView.layer.masksToBounds {
+            inputView.layer.cornerRadius = Self.cornerRadius
             inputView.layer.cornerCurve = .continuous
             inputView.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
-            inputView.layer.masksToBounds = roundsCorners
+            inputView.layer.masksToBounds = true
         }
         keyboardView.hasDismissKey = isPad
         panel.showsHideKeyboardButton = !isPad

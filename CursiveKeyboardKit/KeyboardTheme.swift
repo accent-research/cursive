@@ -196,17 +196,30 @@ public nonisolated struct KeyboardTheme: Codable, Hashable, Identifiable, Sendab
         "amber", "light", "dark", "gruvboxDark", "gruvboxLight", "nord", "dracula",
     ]
 
-    /// What the keyboard's surfaces are painted: with a transparent background, the theme's
-    /// colour at 2 %, so the panel shows through, otherwise the theme's background. Not fully
-    /// clear: iOS doesn't deliver a keyboard the touches that land on its fully transparent
-    /// pixels (the gaps between keys), so swipes started there did nothing at all (user report,
-    /// 2026-11-19: no click, no trail, nothing on lift; none reached the keyboard).
-    public var surface: UIColor {
-        transparentBackground ? background.withAlphaComponent(Self.transparentAlpha) : background
+    /// The keyboard's root: with Apple's background, the colour of iOS 26's keyboard panel
+    /// for the system appearance, painted solid; otherwise the theme's background. Solid, not
+    /// see-through (user, 2026-11-19): iOS doesn't deliver touches on fully clear pixels (swipes
+    /// started in a gap did nothing), and a nearly clear layer over the live glass panel made
+    /// swipes stutter twice as often (55 % of swipes with a gap over 25 ms, against ~20 %).
+    public var rootBackground: UIColor {
+        transparentBackground ? Self.appleKeyboardBackground : background
     }
 
-    /// Enough for iOS to count the pixels as the keyboard's, too little to see.
-    public static let transparentAlpha: CGFloat = 0.02
+    /// What the keyboard's other surfaces (keys area, panel, emoji picker) are painted: clear
+    /// over the root's solid colour with Apple's background, otherwise the theme's background.
+    public var surface: UIColor {
+        transparentBackground ? .clear : background
+    }
+
+    /// iOS 26's keyboard panel shows as #E8E9ED (light) and #2D2D2F (dark) around the keys.
+    /// The keyboard's own pixels come out brighter than painted (dark: about ×1.17 + 5; light:
+    /// about ×0.81 + 48, per channel; simulator, 2026-11-19), so these are the colours that come
+    /// out matching the panel.
+    public static let appleKeyboardBackground = UIColor { traits in
+        traits.userInterfaceStyle == .dark
+            ? UIColor(red: 0x22 / 255, green: 0x22 / 255, blue: 0x24 / 255, alpha: 1)
+            : UIColor(red: 0xE3 / 255, green: 0xE4 / 255, blue: 0xE9 / 255, alpha: 1)
+    }
 
     public var keyFill: UIColor {
         self[.keyFill].uiColor
@@ -239,10 +252,11 @@ public nonisolated struct KeyboardTheme: Codable, Hashable, Identifiable, Sendab
     /// amber, like the app icon's C.
     public static let amber = KeyboardTheme(id: "amber", name: "Amber", colors: [
         .background: ThemeColor(hex: 0x121212),
-        .keyFill: ThemeColor(hex: 0x2E2E2E),
-        // Lighter than the letter keys, so they show on Apple's dark panel (#2D2D2D; 2026-11-19).
-        .specialKeyFill: ThemeColor(hex: 0x444444),
-        .pressedFill: ThemeColor(hex: 0x525252),
+        // Letter keys a step above Apple's dark keyboard colour (#2D2D2F), special keys a step
+        // above them, pressed above both (2026-11-19).
+        .keyFill: ThemeColor(hex: 0x3C3C3E),
+        .specialKeyFill: ThemeColor(hex: 0x525254),
+        .pressedFill: ThemeColor(hex: 0x6A6A6C),
         .keyText: ThemeColor(hex: 0xFFD600),
         .barText: ThemeColor(hex: 0xFFD600, alpha: 0.7),
         .accent: ThemeColor(hex: 0xFFB333),

@@ -16,6 +16,10 @@ final class KeyboardViewController: UIInputViewController {
     lazy var keyboardView = KeyboardView(theme: theme)
     /// Top bar: the suggestions bar, plus the button for the keyboard's settings panel.
     let topBar = UIView()
+    /// The keyboard's solid background, under everything else: painted here rather than as the
+    /// root's background colour, which the root's `.keyboard` style tints (#2D2D2F showed as
+    /// #3B3B3E, 2026-11-19).
+    let backgroundView = UIView()
     lazy var suggestionBar = SuggestionBarView(theme: theme)
     /// The bar's state after a swipe; nil once the user moves on.
     var suggestions: SwipeSuggestions?
@@ -199,6 +203,10 @@ final class KeyboardViewController: UIInputViewController {
         keyboardView.popupHeadroom = KeyboardView.topBarHeight
         keyboardView.translatesAutoresizingMaskIntoConstraints = false
 
+        backgroundView.frame = inputView.bounds
+        backgroundView.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        backgroundView.isUserInteractionEnabled = false
+        inputView.addSubview(backgroundView)
         inputView.addSubview(topBar)
         inputView.addSubview(keyboardView)
         setUpPanel(in: inputView)
