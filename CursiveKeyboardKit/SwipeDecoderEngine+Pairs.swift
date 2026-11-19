@@ -28,8 +28,15 @@ public extension SwipeDecoderEngine {
     /// `first` and `second` are `lastSwipeScores` of the two swipes; `before` the sentence's
     /// words before the first. Scored as the single-word ranking does (learned pairs blended in,
     /// the context floor), so the user's own use counts.
+    ///
+    /// Exact pruning (item 19, 2026-11-19: 3.3 ms a swipe on the phone, scoring 16 × 16 pairs
+    /// with the context model): a first word is paired with every second word only if it could
+    /// still win, its swipe and context scores plus the best second word's swipe score (context
+    /// only lowers a score: its terms are at most 0) beating both the best so far and keeping
+    /// the word by the margin. The result is the same as scoring every pair (`pruning: false`).
     func revisePair(
-        first: [String: Double], firstWord: String, second: [String: Double], before: [String], margin: Double
+        first: [String: Double], firstWord: String, second: [String: Double], before: [String], margin: Double,
+        pruning: Bool = true
     ) -> PairRevision? {
         guard let contextModel, !first.isEmpty, !second.isEmpty else { return nil }
         let alpha = CTCBeamSearch.Parameters.withContextModel.alpha
@@ -59,7 +66,12 @@ public extension SwipeDecoderEngine {
         let keep = (first[kept] ?? -.infinity) + firstTerms[keptIndex] + keptSecond.1
         var best: PairRevision?
         var bestTotal = keep
+        let bestSecondSwipe = second.values.max() ?? -.infinity
         for (index, word) in firstWords.enumerated() where word.lowercased() != kept.lowercased() {
+            let head = (first[word] ?? -.infinity) + firstTerms[index]
+            if pruning, head + bestSecondSwipe <= max(bestTotal, keep + margin) {
+                continue
+            }
             let next = bestSecond(after: word)
             let total = (first[word] ?? -.infinity) + firstTerms[index] + next.1
             if total > bestTotal {

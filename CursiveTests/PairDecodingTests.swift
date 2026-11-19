@@ -136,4 +136,75 @@ struct PairDecodingTests {
         #expect(SwipeDecoderEngine.pairMargin(for: .cautious) > SwipeDecoderEngine.pairMargin(for: .balanced))
         #expect(SwipeDecoderEngine.pairMargin(for: .balanced) > SwipeDecoderEngine.pairMargin(for: .eager))
     }
+
+    /// Item 19, 2026-11-19: the pair check prunes first words that can't win. Same answer as
+    /// scoring every pair, over many random cases with the real models.
+    @Test(.enabled(if: TestModels.appex != nil)) func pruningPairsGivesTheSameAnswer() throws {
+        let appex = try #require(TestModels.appex)
+        let lexicon = try #require(Lexicon(contentsOf: appex.appending(path: "en-US.lexicon")))
+        let ngram = NGramModel(contentsOf: appex.appending(path: "en-US.ngram"), lexicon: lexicon)
+        let engine = try #require(TestModels.engine(lexicon: lexicon, contextModel: ngram))
+        let words = [
+            "in",
+            "I'm",
+            "on",
+            "is",
+            "it",
+            "sorry",
+            "sorts",
+            "short",
+            "story",
+            "going",
+            "doing",
+            "home",
+            "hone",
+            "the",
+            "then",
+            "them",
+            "a",
+            "an",
+            "and",
+            "are",
+            "we",
+            "were",
+            "to",
+            "too",
+            "two",
+            "for",
+            "four",
+            "of",
+            "off",
+            "or",
+            "out",
+            "our",
+            "your",
+            "you",
+        ]
+        var random = SystemRandomNumberGenerator()
+        var revised = 0
+        for _ in 0 ..< 400 {
+            func scores() -> [String: Double] {
+                Dictionary(uniqueKeysWithValues: words.shuffled(using: &random).prefix(16).map {
+                    ($0, Double.random(in: -12 ... 0, using: &random))
+                })
+            }
+            let first = scores(), second = scores()
+            let kept = try #require(first.max { $0.value < $1.value }?.key)
+            let before: [String] = [["we", "are"], ["thank", "you"], [], ["I", "am"]].randomElement(using: &random) ?? []
+            let margin: Double = [0.5, 1.0, 2.0].randomElement(using: &random) ?? 1
+            let pruned = engine.revisePair(
+                first: first,
+                firstWord: kept,
+                second: second,
+                before: before,
+                margin: margin
+            )
+            let full = engine.revisePair(
+                first: first, firstWord: kept, second: second, before: before, margin: margin, pruning: false
+            )
+            #expect(pruned == full)
+            revised += full == nil ? 0 : 1
+        }
+        #expect(revised > 0, "some cases revise, so the comparison means something")
+    }
 }

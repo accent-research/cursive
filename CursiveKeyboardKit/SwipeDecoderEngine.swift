@@ -67,15 +67,30 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     /// bar's next-word predictions. Nil: no context (the table wasn't built).
     public let contextModel: NGramModel?
     /// What the user has taught the keyboard (nil: no personalisation, e.g. learning off).
+    /// Main thread only: the decoder reads its own copies (`queueLearnedCounts`, the learned
+    /// lexicon), handed over in order on `queue` without the main thread waiting (item 19,
+    /// 2026-11-19: waiting for a preview there made rare 15 ms stalls before a word went in,
+    /// and the decoder read the live object while the main thread changed it).
     public var learnedWords: LearnedWords? {
         get { storedLearnedWords }
-        set { queue.sync { storedLearnedWords = newValue; rebuildLearnedLexicon() } }
+        set {
+            storedLearnedWords = newValue
+            refreshLearnedWords()
+        }
     }
 
     var storedLearnedWords: LearnedWords?
+    /// The learned counts the decoder boosts by (read on `queue` only).
+    var queueLearnedCounts: [String: Int] = [:]
 
-    /// Learned words the main lexicon lacks, searched alongside it.
-    internal(set) var learnedLexicon: Lexicon?
+    /// Learned words the main lexicon lacks, searched alongside it (built on `queue`; read on
+    /// either thread, so behind a lock).
+    var learnedLexicon: Lexicon? {
+        get { learnedLexiconLock.withLock { $0 } }
+        set { learnedLexiconLock.withLock { $0 = newValue } }
+    }
+
+    private let learnedLexiconLock = OSAllocatedUnfairLock<Lexicon?>(initialState: nil)
 
     /// The personal dictionary (see `PersonalDictionary`). Used whatever the learning
     /// settings: it's part of the dictionary, not learned from typing.
@@ -84,20 +99,30 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     /// manually demoted words (`LearnedWords.demoted`, applied in private mode too, a
     /// deliberate choice) and a graded penalty for rejected ones
     /// (`LearnedWords.rejectionPenalties`, only while learning is in use). Kept swipeable.
+    /// Main thread; the decoder's copy is `queueDemotionPenalties`.
     public var demotionPenalties: [String: Double] {
         get { storedDemotionPenalties }
-        set { queue.sync { storedDemotionPenalties = newValue } }
+        set {
+            storedDemotionPenalties = newValue
+            queue.async { [self] in queueDemotionPenalties = newValue }
+        }
     }
 
     private var storedDemotionPenalties: [String: Double] = [:]
+    var queueDemotionPenalties: [String: Double] = [:]
     /// The user's word pairs in use (empty unless Learn word pairs is on and learning is
     /// active), mixed into the context model's scores.
+    /// Main thread (pair decoding reads it there); the decoder's copy is `queuePhraseTable`.
     public var phraseTable: PhraseTable {
         get { storedPhraseTable }
-        set { queue.sync { storedPhraseTable = newValue } }
+        set {
+            storedPhraseTable = newValue
+            queue.async { [self] in queuePhraseTable = newValue }
+        }
     }
 
     private var storedPhraseTable = PhraseTable.empty
+    var queuePhraseTable = PhraseTable.empty
     /// About a factor of 20 in likelihood: a demoted word still wins when the swipe clearly
     /// spells it, but loses close calls.
     public static let demotedPenalty = 3.0
@@ -247,7 +272,7 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         var contextTerms: [Double?] = Array(repeating: nil, count: candidates.count)
         if useContext, let contextModel, !candidates.isEmpty {
             let spellings = candidates.map(\.spelling)
-            let scores = phraseTable.blend(
+            let scores = queuePhraseTable.blend(
                 contextModel.logProbabilities(of: spellings, after: context), of: spellings, after: context
             )
             for index in candidates.indices {

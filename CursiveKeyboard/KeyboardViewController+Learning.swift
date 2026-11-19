@@ -85,6 +85,9 @@ extension KeyboardViewController {
         let words = isLearningActive ? learnedWords : nil
         if decoderEngine?.learnedWords !== words {
             decoderEngine?.learnedWords = words
+        } else {
+            // Counts may have changed (a word taken back, forgotten): the decoder's copy follows.
+            decoderEngine?.refreshLearnedCounts()
         }
         if let decoderEngine {
             var penalties = isLearningActive ? learnedWords.rejectionPenalties() : [:]
@@ -188,8 +191,10 @@ extension KeyboardViewController {
         // never put on trial as a typo.
         if keptOriginals.contains(spelling.lowercased()) {
             learnedWords.record(spelling, weight: max(weight, LearnedWords.newWordThreshold))
+            decoderEngine?.refreshLearnedCounts()
         } else {
             learnedWords.record(spelling, weight: weight, lexicon: lexicon)
+            decoderEngine?.refreshLearnedCounts()
         }
         let after = learnedWords.count(of: spelling)
         // A new word just became swipeable.
@@ -201,7 +206,7 @@ extension KeyboardViewController {
         }
         recordsSinceSave += 1
         if recordsSinceSave >= Self.recordsPerSave {
-            learnedWords.save()
+            learnedWords.save(inBackground: true)
             recordsSinceSave = 0
         }
     }

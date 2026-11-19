@@ -33,7 +33,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         public var uses: Int
     }
 
-    private struct Snapshot: Codable {
+    private struct Snapshot: Codable, Sendable {
         var version = 4
         var counts: [String: Int]
         var trials: [String: Trial]?
@@ -297,25 +297,44 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
 
     /// Writes changes, if any. Errors are swallowed: learning must never get in the way of
     /// typing.
-    public func save(now: Date = Date()) {
+    /// Writes the words if anything changed. `inBackground` (the saves every few words while
+    /// typing): the copy is taken here and the JSON made and written on a background queue, so
+    /// typing doesn't wait for it (item 19, 2026-11-19: a ~15 ms stall every 20 words on the
+    /// phone). Writes happen in order either way; a plain `save` waits for them.
+    public func save(now: Date = Date(), inBackground: Bool = false) {
         expireTrials(now: now)
         expireRejections(now: now)
         guard isDirty else { return }
-        let folder = fileURL.deletingLastPathComponent()
-        do {
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            applyBackupSetting()
-            let data = try JSONEncoder().encode(Snapshot(
-                counts: counts, trials: trials, added: added.sorted(), demoted: demoted.sorted(),
-                rejections: rejections, keptCasings: keptCasings.isEmpty ? nil : keptCasings,
-                personalWordsSeen: personalWordsSeen?.sorted()
-            ))
-            try data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-            isDirty = false
-        } catch {
-            return
+        let snapshot = Snapshot(
+            counts: counts, trials: trials, added: added.sorted(), demoted: demoted.sorted(),
+            rejections: rejections, keptCasings: keptCasings.isEmpty ? nil : keptCasings,
+            personalWordsSeen: personalWordsSeen?.sorted()
+        )
+        isDirty = false
+        let url = fileURL
+        let included = includedInBackups
+        let write = {
+            var folder = url.deletingLastPathComponent()
+            do {
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                var values = URLResourceValues()
+                values.isExcludedFromBackup = !included
+                try? folder.setResourceValues(values)
+                let data = try JSONEncoder().encode(snapshot)
+                try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            } catch {
+                return
+            }
+        }
+        if inBackground {
+            Self.saveQueue.async(execute: write)
+        } else {
+            Self.saveQueue.sync(execute: write)
         }
     }
+
+    /// Where learned words are written, in order.
+    private static let saveQueue = DispatchQueue(label: "net.willis936.cursive.learned-words", qos: .utility)
 
     private func applyBackupSetting() {
         var folder = fileURL.deletingLastPathComponent()

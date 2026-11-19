@@ -174,7 +174,8 @@ extension KeyboardViewController: KeyboardViewDelegate {
             return
         }
         swipeMarks = []
-        refreshSettingsIfChanged()
+        // Settings were checked just before the decode (`keyboardViewSwipeContext`): not again
+        // here (0.9 ms a swipe on the phone, item 19, 2026-11-19).
         markSwipe("settings")
         // Swipe collection (temporary): the swipe before, if this one follows its word.
         let textBefore = textDocumentProxy.documentContextBeforeInput ?? ""
