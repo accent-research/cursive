@@ -236,25 +236,13 @@ final class KeyboardViewController: UIInputViewController {
     /// gestures wait to see whether they're edge swipes), so a hold on q, p or the other edge
     /// keys often started late or not at all (user, 2026-11-13). Let those touches through at
     /// once. The simulator's synthesized touches skip this delay, so only the device shows it.
-    /// Run at every layout too, not only on appearing: recognizers iOS adds later (as the
-    /// keyboard resizes or its window changes) would otherwise hold back a swipe's touches
-    /// until the finger lifts (user report, 2026-11-19).
-    func allowTouchesAtScreenEdges() {
+    private func allowTouchesAtScreenEdges() {
         var view: UIView? = inputView
         while let current = view {
-            current.gestureRecognizers?.forEach {
-                $0.delaysTouchesBegan = false
-                $0.delaysTouchesEnded = false
-                // Nor may they take a touch away from the keys (user report, 2026-11-19).
-                $0.cancelsTouchesInView = false
-            }
+            current.gestureRecognizers?.forEach { $0.delaysTouchesBegan = false }
             view = current.superview
         }
-        inputView?.window?.gestureRecognizers?.forEach {
-            $0.delaysTouchesBegan = false
-            $0.delaysTouchesEnded = false
-            $0.cancelsTouchesInView = false
-        }
+        inputView?.window?.gestureRecognizers?.forEach { $0.delaysTouchesBegan = false }
     }
 
     override func viewWillAppear(_ animated: Bool) {

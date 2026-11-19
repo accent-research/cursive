@@ -3,7 +3,6 @@ import UIKit
 
 extension KeyboardViewController {
     override func viewWillLayoutSubviews() {
-        allowTouchesAtScreenEdges()
         keyboardView.showGlobe = needsInputModeSwitchKey
         let isLandscape = traitCollection.verticalSizeClass == .compact
         // The iPad's full-width keyboard; its floating keyboard is phone-sized (compact width)

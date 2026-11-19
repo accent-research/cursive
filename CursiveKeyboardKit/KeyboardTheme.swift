@@ -196,11 +196,17 @@ public nonisolated struct KeyboardTheme: Codable, Hashable, Identifiable, Sendab
         "amber", "light", "dark", "gruvboxDark", "gruvboxLight", "nord", "dracula",
     ]
 
-    /// What the keyboard's surfaces are painted: nothing with a transparent background, so
-    /// the panel shows through, otherwise the theme's background.
+    /// What the keyboard's surfaces are painted: with a transparent background, the theme's
+    /// colour at 2 %, so the panel shows through, otherwise the theme's background. Not fully
+    /// clear: iOS doesn't deliver a keyboard the touches that land on its fully transparent
+    /// pixels (the gaps between keys), so swipes started there did nothing at all (user report,
+    /// 2026-11-19: no click, no trail, nothing on lift; none reached the keyboard).
     public var surface: UIColor {
-        transparentBackground ? .clear : background
+        transparentBackground ? background.withAlphaComponent(Self.transparentAlpha) : background
     }
+
+    /// Enough for iOS to count the pixels as the keyboard's, too little to see.
+    public static let transparentAlpha: CGFloat = 0.02
 
     public var keyFill: UIColor {
         self[.keyFill].uiColor

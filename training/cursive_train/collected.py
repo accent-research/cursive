@@ -181,10 +181,6 @@ def main():
     report_touches(args.after, args.before)
 
 
-if __name__ == "__main__":
-    main()
-
-
 def report_touches(after=None, before=None):
     """Touches iOS cancelled and ones whose end never arrived (user report, 2026-11-19)."""
     t = [r for r in TOUCHES if (after is None or r["t"] > after) and (before is None or r["t"] < before)]
@@ -201,3 +197,6 @@ def report_touches(after=None, before=None):
               + f"{sum(1 for r in cancelled if r.get('swiping'))}")
         print("  recognizers: " + ", ".join(f"{k} ×{n}" for k, n in names.most_common(8)))
 
+
+if __name__ == "__main__":
+    main()

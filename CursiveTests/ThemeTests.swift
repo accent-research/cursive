@@ -156,7 +156,8 @@ struct ThemeTests {
         let own: Set = ["solarizedLight", "solarizedDark", "highContrast", "amberLight"]
         for theme in KeyboardTheme.presets {
             #expect(theme.transparentBackground == !own.contains(theme.id), "\(theme.id)")
-            #expect((theme.surface == .clear) == theme.transparentBackground)
+            #expect(theme.surface.cgColor.alpha == (theme.transparentBackground ? KeyboardTheme.transparentAlpha : 1))
+            #expect(theme.surface.cgColor.alpha > 0, "never fully clear: iOS wouldn't deliver touches there")
         }
     }
 
