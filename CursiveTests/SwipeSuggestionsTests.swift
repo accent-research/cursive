@@ -1,5 +1,6 @@
 @testable import CursiveKeyboardKit
 import Testing
+import UIKit
 
 struct SwipeSuggestionsTests {
     @Test func noCandidatesMeansNoSuggestions() {
@@ -70,5 +71,50 @@ struct SwipeSuggestionsTests {
     @Test func replacementCountsCharactersNotBytes() throws {
         let suggestions = try #require(SwipeSuggestions(candidates: ["café", "cafe"], casing: .asIs))
         #expect(suggestions.replacement(with: "cafe", textBeforeCursor: "un café")?.deleteCount == 4)
+    }
+
+    /// User, 2026-11-19: "pie" lost to "poor", "pour" and "pure" (the same shape along the
+    /// top row) and three slots had no room for it. After a swipe the bar scrolls sideways to
+    /// the rest of the alternatives.
+    @Test @MainActor func theBarScrollsToMoreAlternativesAfterASwipe() throws {
+        let swipe = try #require(SwipeSuggestions(
+            candidates: ["poor", "pour", "pure", "pore", "pie", "pre", "port", "Poe"], casing: .asIs
+        ))
+        #expect(swipe.moreSlots.map(\.word) == ["pore", "pie", "pre", "port", "Poe"])
+        let bar = SuggestionBarView(theme: .light)
+        bar.frame = CGRect(x: 0, y: 0, width: 390, height: 40)
+        bar.show(swipe)
+        bar.layoutIfNeeded()
+        #expect(bar.shownTitles == ["pour", "poor", "pure"], "at rest, as before")
+        #expect(bar.allTitles.compactMap(\.self) == ["pour", "poor", "pure", "pore", "pie", "pre", "port", "Poe"])
+        #expect(abs(bar.scroll.contentSize.width - 390 / 3 * 8) < 0.5)
+        #expect(bar.hasMoreToTheRight && bar.layer.mask != nil, "fades at the edge")
+        var picked: [String] = []
+        bar.onSelect = { picked.append($0) }
+        let pie = try #require(bar.scroll.subviews.compactMap { $0 as? UIButton }.first {
+            $0.attributedTitle(for: .normal)?.string == "pie"
+        })
+        pie.sendActions(for: .touchUpInside)
+        #expect(picked == ["pie"])
+        bar.scroll.contentOffset.x = bar.scroll.contentSize.width - bar.scroll.bounds.width
+        bar.layoutIfNeeded()
+        #expect(!bar.hasMoreToTheRight && bar.layer.mask == nil, "no fade at the end")
+        // Previews, predictions and actions keep three slots.
+        bar.showPreview(swipe)
+        #expect(bar.allTitles.count == 3)
+        bar.showPredictions(["a", "b", "c", "d"])
+        #expect(bar.allTitles.count == 3 && bar.scroll.contentOffset == .zero)
+        bar.show(nil)
+        #expect(bar.allTitles.allSatisfy { $0 == nil })
+    }
+
+    /// Picking a word scrolled to replaces the swiped word, like any other alternative.
+    @Test @MainActor func aWordScrolledToReplacesTheSwipedWord() throws {
+        let keyboard = try KeyboardHarness(text: "apple ")
+        keyboard.swipe("poor", "pour", "pure", "pore", "pie")
+        #expect(keyboard.text == "apple poor")
+        #expect(keyboard.controller.suggestionBar.allTitles.contains("pie"))
+        keyboard.pick("pie")
+        #expect(keyboard.text == "apple pie")
     }
 }

@@ -114,6 +114,12 @@ public nonisolated struct SwipeSuggestions: Equatable, Sendable {
         ]
     }
 
+    /// The alternatives the three slots have no room for, best first: the bar scrolls to them
+    /// after a swipe (user, 2026-11-19: "pie" lost to "poor" and "pour" on the same shape).
+    public var moreSlots: [Slot] {
+        alternatives.dropFirst(2).map { Slot(word: $0, isCurrent: false) }
+    }
+
     /// What to do to swap the current word for `word`: delete this many characters before
     /// the cursor, then insert the new word. Nil if `textBeforeCursor` no longer ends with
     /// the current word (the user moved on or edited it), or nothing would change.

@@ -2,8 +2,10 @@ import UIKit
 
 /// The suggestions bar across the top of the keyboard: three equal slots separated by thin
 /// lines. The centre slot shows the word in the text (bold); the side slots show alternatives
-/// the user can tap.
-public final class SuggestionBarView: UIView {
+/// the user can tap. After a swipe, more alternatives follow on the right: the bar scrolls
+/// sideways to them, slot by slot, with a fade at the edge while there are more (user,
+/// 2026-11-19).
+public final class SuggestionBarView: UIView, UIScrollViewDelegate {
     /// Called with the tapped slot's word.
     public var onSelect: ((String) -> Void)?
     /// Called with a long-pressed slot's word (not while actions are shown).
@@ -46,13 +48,29 @@ public final class SuggestionBarView: UIView {
     private var shown = Shown.slots([], preview: false)
     private var buttons: [UIButton] = []
     private var separators: [UIView] = []
-    private var words: [String?] = Array(repeating: nil, count: SwipeSuggestions.slotCount)
-    private var actions: [Action?] = Array(repeating: nil, count: SwipeSuggestions.slotCount)
+    private var words: [String?] = Array(repeating: nil, count: SuggestionBarView.maxSlots)
+    private var actions: [Action?] = Array(repeating: nil, count: SuggestionBarView.maxSlots)
+    /// The slots in use: three, or more after a swipe with more alternatives.
+    private(set) var slotsInUse = SwipeSuggestions.slotCount
+    let scroll = UIScrollView()
+    private let fade = CAGradientLayer()
+
+    /// Three slots and as many more as a swipe can bring (`SwipeDecoderEngine.resultLimit`).
+    static let maxSlots = 12
 
     public init(theme: KeyboardTheme) {
         self.theme = theme
         super.init(frame: .zero)
-        for index in 0 ..< SwipeSuggestions.slotCount {
+        scroll.showsHorizontalScrollIndicator = false
+        scroll.alwaysBounceHorizontal = false
+        scroll.delaysContentTouches = false
+        scroll.decelerationRate = .fast
+        scroll.delegate = self
+        scroll.accessibilityIdentifier = "suggestionScroll"
+        addSubview(scroll)
+        fade.startPoint = CGPoint(x: 0, y: 0.5)
+        fade.endPoint = CGPoint(x: 1, y: 0.5)
+        for index in 0 ..< Self.maxSlots {
             let button = UIButton(type: .custom)
             button.titleLabel?.adjustsFontSizeToFitWidth = true
             button.titleLabel?.minimumScaleFactor = 0.6
@@ -62,13 +80,13 @@ public final class SuggestionBarView: UIView {
             let press = UILongPressGestureRecognizer(target: self, action: #selector(longPressed(_:)))
             press.minimumPressDuration = 0.5
             button.addGestureRecognizer(press)
-            addSubview(button)
+            scroll.addSubview(button)
             buttons.append(button)
         }
-        for _ in 1 ..< SwipeSuggestions.slotCount {
+        for _ in 1 ..< Self.maxSlots {
             let line = UIView()
             line.backgroundColor = theme.barText.withAlphaComponent(0.25)
-            addSubview(line)
+            scroll.addSubview(line)
             separators.append(line)
         }
         show(nil)
@@ -79,14 +97,24 @@ public final class SuggestionBarView: UIView {
         fatalError("init(coder:) has not been implemented")
     }
 
-    /// What each slot shows, for tests (quotes included).
+    /// What the three slots in view at rest show, for tests (quotes included).
     var shownTitles: [String?] {
-        buttons.map { $0.attributedTitle(for: .normal)?.string }
+        buttons.prefix(SwipeSuggestions.slotCount).map { $0.attributedTitle(for: .normal)?.string }
     }
 
-    /// Shows the suggestions' slots, or clears the bar.
+    /// Every slot in use, the ones scrolled to included.
+    var allTitles: [String?] {
+        buttons.prefix(slotsInUse).map { $0.attributedTitle(for: .normal)?.string }
+    }
+
+    /// Shows the suggestions' slots and, scrolled to on the right, their other alternatives;
+    /// or clears the bar.
     public func show(_ suggestions: SwipeSuggestions?) {
-        show(slots: suggestions?.slots ?? Array(repeating: nil, count: SwipeSuggestions.slotCount))
+        guard let suggestions else {
+            show(slots: Array(repeating: nil, count: SwipeSuggestions.slotCount))
+            return
+        }
+        show(slots: suggestions.slots + suggestions.moreSlots.map(Optional.some))
     }
 
     /// Shows a swipe still under way (live preview): its words greyed out and not tappable,
@@ -106,6 +134,7 @@ public final class SuggestionBarView: UIView {
     /// Shows buttons (one per slot, nil for an empty slot) instead of words.
     public func showActions(_ newActions: [Action?]) {
         shown = .actions(newActions)
+        setSlotsInUse(SwipeSuggestions.slotCount)
         for (index, button) in buttons.enumerated() {
             let action = index < newActions.count ? newActions[index] : nil
             words[index] = nil
@@ -141,6 +170,7 @@ public final class SuggestionBarView: UIView {
 
     private func show(slots: [SwipeSuggestions.Slot?], preview: Bool = false) {
         shown = .slots(slots, preview: preview)
+        setSlotsInUse(min(max(slots.count, SwipeSuggestions.slotCount), Self.maxSlots))
         for (index, button) in buttons.enumerated() {
             let slot = index < slots.count ? slots[index] : nil
             words[index] = slot?.word
@@ -156,12 +186,26 @@ public final class SuggestionBarView: UIView {
             button.isEnabled = slot != nil && !preview
             button.accessibilityLabel = slot?.word
         }
-        separators.forEach { $0.isHidden = slots.allSatisfy { $0 == nil } }
+        let empty = slots.allSatisfy { $0 == nil }
+        for (index, line) in separators.enumerated() {
+            line.isHidden = empty || index + 1 >= slotsInUse
+        }
+    }
+
+    /// Uses `count` slots: the scrollable width, back at the start for each new set of words.
+    private func setSlotsInUse(_ count: Int) {
+        slotsInUse = count
+        for (index, button) in buttons.enumerated() {
+            button.isHidden = index >= count
+        }
+        scroll.contentOffset = .zero
+        setNeedsLayout()
     }
 
     override public func layoutSubviews() {
         super.layoutSubviews()
-        let width = bounds.width / CGFloat(buttons.count)
+        scroll.frame = bounds
+        let width = bounds.width / CGFloat(SwipeSuggestions.slotCount)
         for (index, button) in buttons.enumerated() {
             button.frame = CGRect(x: CGFloat(index) * width, y: 0, width: width, height: bounds.height)
         }
@@ -173,6 +217,42 @@ public final class SuggestionBarView: UIView {
                 width: 1 / max(scale, 1), height: lineHeight
             )
         }
+        scroll.contentSize = CGSize(width: width * CGFloat(slotsInUse), height: bounds.height)
+        updateFade()
+    }
+
+    /// Whether more slots lie to the right (the bar fades out at its edge to say so).
+    var hasMoreToTheRight: Bool {
+        scroll.contentOffset.x + scroll.bounds.width < scroll.contentSize.width - 1
+    }
+
+    private func updateFade() {
+        guard hasMoreToTheRight, bounds.width > 0 else {
+            layer.mask = nil
+            return
+        }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        fade.frame = bounds
+        let edge = NSNumber(value: Double(1 - 28 / bounds.width))
+        fade.colors = [UIColor.black.cgColor, UIColor.black.cgColor, UIColor.clear.cgColor]
+        fade.locations = [0, edge, 1]
+        layer.mask = fade
+        CATransaction.commit()
+    }
+
+    public func scrollViewDidScroll(_: UIScrollView) {
+        updateFade()
+    }
+
+    /// Lands on a slot boundary, so a word is never cut in half at rest.
+    public func scrollViewWillEndDragging(
+        _ scrollView: UIScrollView, withVelocity _: CGPoint, targetContentOffset: UnsafeMutablePointer<CGPoint>
+    ) {
+        let width = bounds.width / CGFloat(SwipeSuggestions.slotCount)
+        guard width > 0 else { return }
+        let maxX = max(0, scrollView.contentSize.width - scrollView.bounds.width)
+        targetContentOffset.pointee.x = min(maxX, (targetContentOffset.pointee.x / width).rounded() * width)
     }
 
     private func select(_ index: Int) {

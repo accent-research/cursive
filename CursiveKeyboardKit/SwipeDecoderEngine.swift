@@ -45,7 +45,9 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     static let maxKeys = 64
     /// Candidates kept from the search for reranking, and how many are returned.
     static let searchLimit = 16
-    static let resultLimit = 5
+    /// Words a finished swipe returns: room for the bar to scroll to more than three (user,
+    /// 2026-11-19). The search already finds `searchLimit`; this only keeps more of them.
+    static let resultLimit = 12
 
     /// The encoder (CPU only: faster than the Neural Engine for this small model on the
     /// iPhone 14 Pro Max, and no Neural Engine compile after a reboot; 2026-11-13). Use it with
