@@ -121,4 +121,23 @@ struct ReportedCornerCaseTests {
         keyboard.type("so i ")
         #expect(keyboard.text == "so i went and i left so i ")
     }
+
+    /// User report, 2026-11-19 (Slack): "worth a rev." got no capital after it. "rev.", "gen."
+    /// and "col." are ordinary words that end sentences (revision, generation, column) more
+    /// often than titles, so they're off the mid-sentence list; real titles still are.
+    @Test(arguments: ["It's worth a rev. ", "That's the next gen. ", "Add a col. "])
+    func aSentenceEndingInRevGenOrColCapitalisesTheNext(_ text: String) throws {
+        let keyboard = try KeyboardHarness(text: text)
+        keyboard.field.autocapitalizationType = .sentences
+        keyboard.controller.textDidChange(nil)
+        #expect(keyboard.controller.keyboardView.shiftState == .once)
+    }
+
+    @Test func titlesBeforeANameStillGetNoCapital() throws {
+        let keyboard = try KeyboardHarness(text: "Ask Dr. ")
+        keyboard.field.autocapitalizationType = .sentences
+        keyboard.controller.textDidChange(nil)
+        #expect(keyboard.controller.keyboardView.shiftState == .off)
+    }
 }
+
