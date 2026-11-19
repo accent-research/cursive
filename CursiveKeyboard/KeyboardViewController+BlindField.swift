@@ -87,7 +87,7 @@ extension KeyboardViewController {
             blind.typed += "\t"
         case .backspace:
             blind.typed = String(blind.typed.dropLast(backspaceCount))
-        case .shift, .capsLock, .dismissKeyboard, .switchLayer, .nextKeyboard:
+        case .shift, .capsLock, .dismissKeyboard, .switchLayer, .nextKeyboard, .emoji:
             return
         }
         blind.typed = String(blind.typed.suffix(Self.blindTypedLimit))

@@ -20,6 +20,17 @@ extension KeyboardViewController {
         return decoderEngine?.lexicon
     }
 
+    /// Where the emoji picker keeps its recents: nil, the keyboard's own Application Support
+    /// folder (next to the learned words), or a test's own folder.
+    var emojiDirectory: URL? {
+        #if DEBUG
+            if let testEnvironment {
+                return testEnvironment.emojiDirectory
+            }
+        #endif
+        return nil
+    }
+
     /// Running under unit tests: leave the App Group (the app's wipe requests) alone.
     var isTesting: Bool {
         #if DEBUG
@@ -39,6 +50,8 @@ extension KeyboardViewController {
         var lexicon: Lexicon?
         /// The keyboard asked to be put away.
         var keyboardHidden = false
+        /// The emoji picker's recents and skin tones, apart from every other test's.
+        let emojiDirectory = FileManager.default.temporaryDirectory.appending(path: "emoji-\(UUID().uuidString)")
 
         init(field: UITextDocumentProxy, settings: KeyboardSettings, lexicon: Lexicon?) {
             self.field = field

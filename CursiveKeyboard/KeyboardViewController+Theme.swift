@@ -16,6 +16,8 @@ extension KeyboardViewController {
         keyboardView.theme = theme
         suggestionBar.theme = theme
         panel.theme = theme
+        emojiPicker?.theme = theme
+        emojiSearchView?.theme = theme
         spikeLabel.textColor = theme.barText
         updateSettingsButton()
         updateOneHandedButton()

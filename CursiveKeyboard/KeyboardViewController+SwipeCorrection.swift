@@ -105,7 +105,7 @@ extension KeyboardViewController {
             beginRecalledSwipeCorrection()
         case .space, .returnKey, .tab:
             finishSwipeCorrection()
-        case .shift, .capsLock, .dismissKeyboard, .switchLayer, .nextKeyboard:
+        case .shift, .capsLock, .dismissKeyboard, .switchLayer, .nextKeyboard, .emoji:
             break
         }
     }

@@ -392,6 +392,9 @@ public final class KeyboardView: UIView {
             key.configure(shift: effectiveShift)
             if case let .character(char) = key.spec.action, settings.symbolHintsShown {
                 key.hint = KeyboardLayout.secondary(for: char, layer: currentLayer, letters: letterLayout)
+            } else if key.spec.action == .emoji, settings.symbolHintsShown {
+                // What holding it opens.
+                key.hint = currentLayer == .math ? "123" : "π∫"
             } else {
                 key.hint = nil
             }
@@ -569,6 +572,10 @@ public final class KeyboardView: UIView {
                 }
             case .space:
                 spaceDrag = SpaceDrag(touch: id, anchor: point, last: point)
+                if keyboardWasIdle {
+                    startHold(touch: id, at: point)
+                }
+            case .emoji:
                 if keyboardWasIdle {
                     startHold(touch: id, at: point)
                 }

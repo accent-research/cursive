@@ -37,7 +37,7 @@ extension KeyboardViewController {
     func handleCorrection(for action: KeyAction) -> (undid: Bool, correction: LastCorrection?) {
         let current = currentCorrection
         switch action {
-        case .shift, .capsLock, .dismissKeyboard, .switchLayer, .nextKeyboard:
+        case .shift, .capsLock, .dismissKeyboard, .switchLayer, .nextKeyboard, .emoji:
             return (false, nil)
         case .backspace:
             lastCorrection = nil

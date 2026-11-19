@@ -80,6 +80,7 @@ final class KeyCapView: UIView {
         case .tab: "key-tab"
         case .capsLock: "key-capslock"
         case .dismissKeyboard: "key-dismiss"
+        case .emoji: "key-emoji"
         }
     }
 
@@ -98,6 +99,7 @@ final class KeyCapView: UIView {
         case .tab: "Tab"
         case .capsLock: "Caps lock"
         case .dismissKeyboard: "Hide keyboard"
+        case .emoji: "Emoji"
         }
     }
 
@@ -177,6 +179,8 @@ final class KeyCapView: UIView {
             )
         case .dismissKeyboard:
             imageView.image = UIImage(systemName: "keyboard.chevron.compact.down", withConfiguration: symbolConfig)
+        case .emoji:
+            imageView.image = UIImage(systemName: "face.smiling", withConfiguration: symbolConfig)
         }
     }
 

@@ -96,5 +96,10 @@ struct Acknowledgement: Identifiable {
                 + "context model's word pairs and triples.",
             license: "ODC-By 1.0", files: ["C4-NOTICE.txt"]
         ),
+        Acknowledgement(
+            name: "Unicode emoji data and CLDR (Unicode, Inc.)",
+            about: "The emoji, their order and skin tones (Emoji 16.0), and their names and search words (CLDR 46).",
+            license: "Unicode License v3", files: ["Unicode-LICENSE.txt"]
+        ),
     ]
 }

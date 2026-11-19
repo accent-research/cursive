@@ -36,7 +36,7 @@ extension KeyboardViewController {
     /// key, or a moved cursor, ends the chance; shift and layer keys leave it be.
     func undoDoubleSpacePeriod(for action: KeyAction) -> Bool {
         switch action {
-        case .shift, .capsLock, .dismissKeyboard, .switchLayer, .nextKeyboard:
+        case .shift, .capsLock, .dismissKeyboard, .switchLayer, .nextKeyboard, .emoji:
             return false
         default:
             break
@@ -176,7 +176,7 @@ extension KeyAction {
     /// before (punctuation lives on the 123 layer).
     var keepsTextUnchanged: Bool {
         switch self {
-        case .shift, .capsLock, .dismissKeyboard, .switchLayer, .nextKeyboard: true
+        case .shift, .capsLock, .dismissKeyboard, .switchLayer, .nextKeyboard, .emoji: true
         default: false
         }
     }

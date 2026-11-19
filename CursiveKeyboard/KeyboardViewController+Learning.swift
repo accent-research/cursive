@@ -37,12 +37,14 @@ extension KeyboardViewController {
         {
             learnedWords.wipe()
             learnedPhrases.wipe()
+            emojiHistory.clear()
             // The decoder's learned-word lexicon is built from the store: rebuild it too.
             decoderEngine?.refreshLearnedWords()
             UserDefaults.standard.set(request.timeIntervalSince1970, forKey: Self.handledWipeKey)
         }
         learnedWords.includedInBackups = settings.learnedDataInBackups
         learnedPhrases.includedInBackups = settings.learnedDataInBackups
+        emojiHistory.includedInBackups = settings.learnedDataInBackups
         learnedWords.requiredTrialUses = Int(settings.typoUsesPerDay)
         updatePersonalization()
     }
@@ -248,6 +250,7 @@ extension KeyboardViewController {
             demotedWords: learnedWords.rankedLower().sorted()
         )
         var shown = state
+        shown.hasEmojiHistory = !emojiHistory.recents.isEmpty || !emojiHistory.tones.isEmpty
         shown.swipeCollection = swipeCollectionPanelState
         panel.show(shown)
     }
@@ -296,6 +299,7 @@ extension KeyboardViewController {
             pendingWord = nil
             learnedWords.wipe()
             learnedPhrases.wipe()
+            emojiHistory.clear()
             updatePersonalization()
             decoderEngine?.refreshLearnedWords()
         case let .restore(word):

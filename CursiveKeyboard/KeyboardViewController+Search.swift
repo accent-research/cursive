@@ -49,7 +49,7 @@ extension KeyboardViewController {
             view.setLayer(layer)
         case .dismissKeyboard:
             endPanelSearch()
-        case .shift, .capsLock, .tab, .nextKeyboard:
+        case .shift, .capsLock, .tab, .nextKeyboard, .emoji:
             break
         }
         if view.shiftState == .once {

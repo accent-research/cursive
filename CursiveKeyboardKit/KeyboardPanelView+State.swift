@@ -20,8 +20,11 @@ public extension KeyboardPanelView {
         /// TEMPORARY (development builds): the swipe collection's rows; nil hides them.
         public var swipeCollection: SwipeCollectionState?
 
+        /// The emoji picker remembers recent emoji or skin tones (deleted with the rest).
+        public var hasEmojiHistory = false
+
         public var hasLearnedData: Bool {
-            !learnedWords.isEmpty || !notYetSwipeable.isEmpty || !demotedWords.isEmpty
+            !learnedWords.isEmpty || !notYetSwipeable.isEmpty || !demotedWords.isEmpty || hasEmojiHistory
         }
 
         public init(

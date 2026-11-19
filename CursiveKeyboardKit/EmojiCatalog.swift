@@ -1,0 +1,223 @@
+import Foundation
+
+/// The emoji picker's list (user, 2026-11-19): every emoji Unicode recommends for keyboards
+/// (Emoji 16.0), in its order, on Apple's category pages, with CLDR's English names and
+/// keywords for search and the skin-tone variants of those that have them. Built by
+/// `scripts/fetch-emoji.sh` into the keyboard's `Emoji.tsv`.
+public struct EmojiCatalog: Sendable {
+    public enum Category: String, CaseIterable, Sendable {
+        case recents, people, nature, food, activities, travel, objects, symbols, flags
+
+        public var title: String {
+            switch self {
+            case .recents: "Frequently Used"
+            case .people: "Smileys & People"
+            case .nature: "Animals & Nature"
+            case .food: "Food & Drink"
+            case .activities: "Activity"
+            case .travel: "Travel & Places"
+            case .objects: "Objects"
+            case .symbols: "Symbols"
+            case .flags: "Flags"
+            }
+        }
+
+        /// The category bar's SF Symbol.
+        public var symbolName: String {
+            switch self {
+            case .recents: "clock"
+            case .people: "face.smiling"
+            case .nature: "pawprint"
+            case .food: "fork.knife"
+            case .activities: "soccerball"
+            case .travel: "car"
+            case .objects: "lightbulb"
+            case .symbols: "music.note"
+            case .flags: "flag"
+            }
+        }
+    }
+
+    public struct Emoji: Equatable, Sendable {
+        public let character: String
+        public let name: String
+        public let keywords: [String]
+        /// Empty; 5 variants (light to dark) for one person; or 25 for two, row by row (row:
+        /// the first person's tone, column: the second's).
+        public let tones: [String]
+        public let category: Category
+
+        public var hasTones: Bool {
+            !tones.isEmpty
+        }
+    }
+
+    public let emoji: [Emoji]
+    /// Each category's emoji (no recents: those come from `EmojiHistory`).
+    public let byCategory: [Category: [Emoji]]
+    /// Any variant (or the emoji itself) → its emoji.
+    private let base: [String: Int]
+    /// Each emoji's name words and name-and-keyword words, folded for search once.
+    private let searchWords: [(name: [String], all: [String])]
+
+    public init(tsv: String) {
+        var list: [Emoji] = []
+        for line in tsv.split(separator: "\n", omittingEmptySubsequences: true) {
+            let fields = line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
+            guard fields.count >= 5, let category = Category(rawValue: fields[0]) else { continue }
+            list.append(Emoji(
+                character: fields[1], name: fields[2],
+                keywords: fields[3].split(separator: "|").map(String.init),
+                tones: fields[4].split(separator: " ").map(String.init), category: category
+            ))
+        }
+        emoji = list
+        byCategory = Dictionary(grouping: list, by: \.category)
+        var base: [String: Int] = [:]
+        for (index, item) in list.enumerated() {
+            base[item.character] = index
+            for tone in item.tones {
+                base[tone] = index
+            }
+        }
+        self.base = base
+        searchWords = list.map { item in
+            let name = Self.words(item.name)
+            return (name, name + item.keywords.flatMap(Self.words))
+        }
+    }
+
+    /// The keyboard's bundled list, or nil if it's missing (run `scripts/fetch-emoji.sh`).
+    public init?(contentsOf url: URL) {
+        guard let text = try? String(contentsOf: url, encoding: .utf8) else { return nil }
+        self.init(tsv: text)
+        if emoji.isEmpty {
+            return nil
+        }
+    }
+
+    /// The emoji `character` is, or is a skin-tone variant of.
+    public func emoji(for character: String) -> Emoji? {
+        base[character].map { emoji[$0] }
+    }
+
+    /// Emoji whose name or keywords start with every word of `query` (case and accents
+    /// ignored), best first: the whole name, then names with every word whole, then names
+    /// with every word started, then keywords. Within each: names ending in the last word
+    /// first (English puts the thing last: "broken heart" is a heart, "heart hands" isn't),
+    /// then fewer other words, then Unicode's order.
+    public func search(_ query: String, limit: Int = 60) -> [Emoji] {
+        let words = Self.words(query)
+        guard let last = words.last else { return [] }
+        var ranked: [(key: [Int], index: Int)] = []
+        for (index, (name, all)) in searchWords.enumerated() {
+            let tier: Int
+            if name == words {
+                tier = 0
+            } else if words.allSatisfy(name.contains) {
+                tier = 1
+            } else if words.allSatisfy({ word in name.contains { $0.hasPrefix(word) } }) {
+                tier = 2
+            } else if words.allSatisfy({ word in all.contains { $0.hasPrefix(word) } }) {
+                tier = 3
+            } else {
+                continue
+            }
+            let endsWithIt = name.last?.hasPrefix(last) == true ? 0 : 1
+            ranked.append(([tier, endsWithIt, name.count - words.count], index))
+        }
+        return ranked.sorted { $0.key == $1.key ? $0.index < $1.index : $0.key.lexicographicallyPrecedes($1.key) }
+            .prefix(limit).map { emoji[$0.index] }
+    }
+
+    static func words(_ text: String) -> [String] {
+        text.folding(options: [.caseInsensitive, .diacriticInsensitive], locale: nil)
+            .split { !$0.isLetter && !$0.isNumber }
+            .map(String.init)
+    }
+}
+
+/// What the picker remembers, in the keyboard's own storage next to its learned words (never
+/// the App Group, never off the phone): the emoji used most recently, and the skin tone last
+/// picked for each emoji that has them (like Apple's keyboard). In device backups only with
+/// **Include in device backups**, like learned words. Not recorded in private mode or
+/// sensitive fields, or with learning off; deleted with the keyboard's other learned data.
+public final class EmojiHistory {
+    /// Apple's "Frequently Used" fills about four columns.
+    public static let recentLimit = 30
+
+    private struct Stored: Codable {
+        var recents: [String]
+        var tones: [String: String]
+    }
+
+    let fileURL: URL
+    public private(set) var recents: [String] = []
+    /// Emoji → the variant last picked for it.
+    public private(set) var tones: [String: String] = [:]
+
+    public var includedInBackups = false {
+        didSet { applyBackupSetting() }
+    }
+
+    /// `directory` is for tests; the keyboard uses its own Application Support folder.
+    public init(directory: URL? = nil) {
+        let base = directory
+            ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
+        fileURL = base.appending(path: "Learning/emoji.json")
+        if let data = try? Data(contentsOf: fileURL), let stored = try? JSONDecoder().decode(Stored.self, from: data) {
+            recents = stored.recents
+            tones = stored.tones
+        }
+    }
+
+    /// `used` (as typed, with its tone) goes first; a tone variant also becomes `base`'s
+    /// default, so the grid shows it with that tone from then on.
+    public func record(_ used: String, base: String?) {
+        recents.removeAll { $0 == used }
+        recents.insert(used, at: 0)
+        if recents.count > Self.recentLimit {
+            recents.removeLast(recents.count - Self.recentLimit)
+        }
+        if let base {
+            if used == base {
+                tones.removeValue(forKey: base)
+            } else {
+                tones[base] = used
+            }
+        }
+        save()
+    }
+
+    /// What the grid shows for `emoji`: the tone last picked for it, or the emoji itself.
+    public func shown(_ emoji: String) -> String {
+        tones[emoji] ?? emoji
+    }
+
+    public func clear() {
+        recents = []
+        tones = [:]
+        try? FileManager.default.removeItem(at: fileURL)
+    }
+
+    /// Errors are swallowed: remembering must never get in the way of typing.
+    private func save() {
+        do {
+            let folder = fileURL.deletingLastPathComponent()
+            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+            applyBackupSetting()
+            let data = try JSONEncoder().encode(Stored(recents: recents, tones: tones))
+            try data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+        } catch {
+            return
+        }
+    }
+
+    private func applyBackupSetting() {
+        var folder = fileURL.deletingLastPathComponent()
+        guard FileManager.default.fileExists(atPath: folder.path) else { return }
+        var values = URLResourceValues()
+        values.isExcludedFromBackup = !includedInBackups
+        try? folder.setResourceValues(values)
+    }
+}

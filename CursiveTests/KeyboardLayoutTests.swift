@@ -253,7 +253,8 @@ struct KeyboardLayoutTests {
 
     /// User, 2026-11-19: with #+= only on holds (2026-11-13), muscle memory from the system
     /// keyboard broke. 123 → #+= is back where the system keyboard has it, every #+= symbol
-    /// one tap away; math is a key in the bottom row of 123 and #+=, and goes back to 123.
+    /// one tap away. The emoji key sits where Apple's does on every layer (after 123 or ABC
+    /// and the globe); holding it opens math.
     @Test(arguments: Size.allCases)
     func symbolsAreOneTapAwayLikeTheSystemKeyboard(size: Size) throws {
         let numbers = makeKeyboard(size, layer: .numbers)
@@ -262,16 +263,61 @@ struct KeyboardLayoutTests {
         let symbols = KeyboardLayout.rows(for: .symbols, showGlobe: false)
         #expect(symbols[0].map(\.action) == KeySpec.chars("[]{}#%^*+=").map(\.action))
         #expect(symbols[1].map(\.action) == KeySpec.chars("_\\|~<>€£¥•").map(\.action))
-        #expect(symbols[2].map(\.action) == [.switchLayer(.numbers)] + KeySpec.chars(".,?!'").map(\.action) + [.backspace])
-        for layer in [KeyboardLayer.numbers, .symbols] {
-            let bottom = makeKeyboard(size, layer: layer).keyViews.last ?? []
-            #expect(bottom.map(\.spec.action).filter { $0 != .nextKeyboard }.prefix(2) == [.switchLayer(.letters), .switchLayer(.math)], "\(layer)")
+        let thirdRow: [KeyAction] = [.switchLayer(.numbers)] + KeySpec.chars(".,?!'").map(\.action) + [.backspace]
+        #expect(symbols[2].map(\.action) == thirdRow)
+        for layer in Self.layers {
+            for globe in [true, false] {
+                let bottom = makeKeyboard(size, layer: layer, globe: globe).keyViews.last?.map(\.spec.action) ?? []
+                let layerKey: KeyAction = .switchLayer(layer == .letters ? .numbers : .letters)
+                let want: [KeyAction] = [layerKey] + (globe ? [.nextKeyboard] : []) + [.emoji, .space, .returnKey]
+                #expect(bottom == want, "\(layer), globe \(globe)")
+            }
         }
-        let mathBottom = makeKeyboard(size, layer: .math).keyViews.last ?? []
-        #expect(mathBottom.map(\.spec.action).filter { $0 != .nextKeyboard }.prefix(2) == [.switchLayer(.letters), .switchLayer(.numbers)])
-        #expect(makeKeyboard(size).keyViews.last?.contains { $0.spec.action == .switchLayer(.math) } == false)
+        #expect(!Self.layers.contains { layer in
+            makeKeyboard(size, layer: layer).keyViews.joined().contains { $0.spec.action == .switchLayer(.math) }
+        }, "math has no key of its own: hold the emoji key")
         // #+= keys hold their related character, as before 2026-11-13.
         #expect(KeyboardLayout.popupCharacters(for: "%", layer: .symbols) == ["‰"])
+    }
+
+    /// The iPad's bottom row has the emoji key after the globe, like Apple's.
+    @Test func padBottomRowHasTheEmojiKey() {
+        for layer in Self.layers {
+            let bottom = KeyboardLayout.rows(for: layer, showGlobe: true, pad: true, dismissKey: true).last ?? []
+            #expect(bottom.prefix(3).map(\.action) == [
+                .switchLayer(layer == .letters ? .numbers : .letters), .nextKeyboard, .emoji,
+            ], "\(layer)")
+            #expect(abs(bottom.reduce(0) { $0 + $1.width } - KeyboardLayout.padRowUnits) < 0.01)
+        }
+    }
+
+    /// Holding the emoji key opens math (user, 2026-11-19); on math, it goes back to 123.
+    /// Its hint says so, with symbol hints on.
+    @Test func holdingTheEmojiKeyOpensMath() throws {
+        let harness = try KeyboardHarness(text: "")
+        let view = harness.controller.keyboardView
+        view.frame = CGRect(x: 0, y: 0, width: 430, height: 230)
+        view.layoutIfNeeded()
+        func hold() throws {
+            let key = try #require(view.keyViews.joined().first { $0.spec.action == .emoji })
+            let id = ObjectIdentifier(key)
+            view.activeTouches[id] = key
+            view.startHold(touch: id, at: key.center)
+            view.holdFired()
+            #expect(view.activeTouches[id] == nil, "letting go types nothing")
+        }
+        try hold()
+        #expect(view.currentLayer == .math)
+        #expect(harness.controller.emojiPicker?.isHidden != false, "the picker didn't open")
+        try hold()
+        #expect(view.currentLayer == .numbers)
+        var settings = view.settings
+        settings.symbolHintsShown = true
+        view.settings = settings
+        view.setLayer(.letters)
+        let key = try #require(view.keyViews.joined().first { $0.spec.action == .emoji })
+        #expect(key.hint == "π∫")
+        #expect(harness.text.isEmpty)
     }
 
     @Test func numberKeysHoldTheSymbolsLayer() throws {

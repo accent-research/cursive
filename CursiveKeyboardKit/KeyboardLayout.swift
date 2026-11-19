@@ -9,6 +9,9 @@ public enum KeyAction: Equatable, Sendable {
     case returnKey
     case switchLayer(KeyboardLayer)
     case nextKeyboard
+    /// The emoji picker (user, 2026-11-19), where Apple's keyboard has its emoji key; holding
+    /// it opens the math layer.
+    case emoji
     /// The iPad's full-width keyboard (`KeyboardLayout.rows(pad:)`): tab, caps lock, and a
     /// key that hides the keyboard.
     case tab
@@ -18,8 +21,8 @@ public enum KeyAction: Equatable, Sendable {
 
 /// Letters; numbers and punctuation; the system keyboard's #+= symbols; math and science
 /// (Greek letters and operators). #+= was removed on 2026-11-13 and is back since 2026-11-19
-/// (user: without it, muscle memory from the system keyboard broke); math moved from its slot
-/// to a key in the bottom row, where the system keyboard has emoji.
+/// (user: without it, muscle memory from the system keyboard broke). Math opens by holding the
+/// emoji key.
 public enum KeyboardLayer: Equatable, Sendable {
     case letters
     case numbers
@@ -173,11 +176,9 @@ enum KeyboardLayout {
         if showGlobe {
             bottom.append(KeySpec(.nextKeyboard, width: 1.25))
         }
-        // The math key, where the system keyboard has emoji (user, 2026-11-19); on the math
-        // layer the same key goes back to 123.
-        if let mathKey = mathKey(on: layer) {
-            bottom.append(KeySpec(mathKey, width: 1.25))
-        }
+        // The emoji key, where the system keyboard has it (user, 2026-11-19); holding it opens
+        // the math layer.
+        bottom.append(KeySpec(.emoji, width: 1.25))
         let others = bottom.reduce(0) { $0 + $1.width } + 2.5 + (dismissKey ? 1.25 : 0)
         bottom.append(KeySpec(.space, width: 10 - others))
         bottom.append(KeySpec(.returnKey, width: 2.5))
@@ -242,16 +243,6 @@ enum KeyboardLayout {
         }
     }
 
-    /// The bottom row's math key (π∫ on 123 and #+=, 123 on the math layer itself); none on
-    /// the letters.
-    static func mathKey(on layer: KeyboardLayer) -> KeyAction? {
-        switch layer {
-        case .letters: nil
-        case .numbers, .symbols: .switchLayer(.math)
-        case .math: .switchLayer(.numbers)
-        }
-    }
-
     /// Every iPad row is this many letter widths wide, so the rows' ends line up.
     static let padRowUnits: CGFloat = 13
 
@@ -269,9 +260,7 @@ enum KeyboardLayout {
         if showGlobe {
             bottom.append(KeySpec(.nextKeyboard, width: 1.5))
         }
-        if let mathKey = mathKey(on: layer) {
-            bottom.append(KeySpec(mathKey, width: 1.5))
-        }
+        bottom.append(KeySpec(.emoji, width: 1.5))
         bottom.append(KeySpec(.space, width: units - 3 - bottom.reduce(0) { $0 + $1.width }))
         bottom += [layerKey, KeySpec(.dismissKeyboard, width: 1.5)]
         if mirrored {

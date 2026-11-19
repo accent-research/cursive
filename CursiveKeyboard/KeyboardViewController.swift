@@ -130,6 +130,12 @@ final class KeyboardViewController: UIInputViewController {
     var panelBottomSearch: NSLayoutConstraint?
     /// The panel's list is being searched with the keyboard's keys.
     var isPanelSearching = false
+    /// The emoji picker and its search (see `+Emoji.swift`), made the first time they open.
+    var emojiPicker: EmojiPickerView?
+    var emojiSearchView: EmojiSearchView?
+    /// Emoji are being searched with the keyboard's keys.
+    var isEmojiSearching = false
+    lazy var emojiHistory = EmojiHistory(directory: emojiDirectory)
     /// The top bar's horizontal layout for each hand (settings button at that hand's side).
     private var rightHandedTopBar: [NSLayoutConstraint] = []
     private var leftHandedTopBar: [NSLayoutConstraint] = []
@@ -287,6 +293,7 @@ final class KeyboardViewController: UIInputViewController {
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         endPanelSearch()
+        hideEmojiPicker()
         finishSwipeCorrection()
         swipedWords = []
         lastPairRevision = nil
@@ -342,7 +349,8 @@ final class KeyboardViewController: UIInputViewController {
         panel.showsHideKeyboardButton = !isPad
         isSplitSlot = isPad || isWideScreen
         keyboardView.padKeyWidth = isPad ? padKeyWidth(app: keyboardView.settings.padKeyWidth) : (wideSplit ? .split : nil)
-        let extra = isPanelSearching ? Self.searchRoom(isLandscape: isLandscape) : 0
+        let extra = isPanelSearching ? Self.searchRoom(isLandscape: isLandscape)
+            : isEmojiSearching ? EmojiSearchView.height : 0
         let height = KeyboardView.preferredHeight(
             isLandscape: isLandscape, layout: keyboardView.letterLayout,
             scale: keyboardView.settings.keyboardHeight, isPad: isPad,
@@ -705,6 +713,10 @@ extension KeyboardViewController: KeyboardViewDelegate {
             typeIntoPanelSearch(action, in: view)
             return
         }
+        if isEmojiSearching {
+            typeIntoEmojiSearch(action, in: view)
+            return
+        }
         refreshSettingsIfChanged()
         noteTypingPosition(for: action)
         if case .backspace = action, undoPairRevision() {
@@ -747,7 +759,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
             clearSuggestions()
         case .backspace:
             clearSuggestions()
-        case .shift, .capsLock, .dismissKeyboard, .switchLayer, .nextKeyboard:
+        case .shift, .capsLock, .dismissKeyboard, .switchLayer, .nextKeyboard, .emoji:
             break
         }
         let proxy = textDocumentProxy
@@ -806,6 +818,9 @@ extension KeyboardViewController: KeyboardViewDelegate {
             return
         case .nextKeyboard:
             return
+        case .emoji:
+            showEmojiPicker()
+            return
         }
         lastCorrection = newCorrection
         noteBlindFieldTyping(action, backspaceCount: backspaceCount)
@@ -831,7 +846,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
     /// Live preview while swiping: the bar shows the words the swipe would give if released
     /// now, nothing tappable until it's finished. A cancelled swipe puts the bar back.
     func keyboardView(_ view: KeyboardView, previewSwipe candidates: [String]?) {
-        guard !isPanelSearching else { return }
+        guard !isPanelSearching, !isEmojiSearching else { return }
         let changes = dictionaryChanges
         if let candidates = candidates.map({ changes.isEmpty ? $0 : $0.filter { !changes.isTurnedOff($0) } }),
            !candidates.isEmpty
@@ -852,6 +867,12 @@ extension KeyboardViewController: KeyboardViewDelegate {
         if isPanelSearching {
             if let word = candidates.first {
                 panel.setSearchQuery(word)
+            }
+            return
+        }
+        if isEmojiSearching {
+            if let word = candidates.first {
+                swipeIntoEmojiSearch(word)
             }
             return
         }
@@ -925,7 +946,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
     }
 
     func keyboardView(_: KeyboardView, moveCursorBy offset: Int) {
-        guard !isPanelSearching else { return }
+        guard !isPanelSearching, !isEmojiSearching else { return }
         clearSuggestions()
         textDocumentProxy.adjustTextPosition(byCharacterOffset: offset)
     }
@@ -933,6 +954,10 @@ extension KeyboardViewController: KeyboardViewDelegate {
     func keyboardViewDeleteWord(_: KeyboardView) {
         if isPanelSearching {
             panel.setSearchQuery("")
+            return
+        }
+        if isEmojiSearching {
+            emojiSearchView?.setQuery("")
             return
         }
         clearSuggestions()

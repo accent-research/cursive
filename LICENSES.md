@@ -48,6 +48,13 @@ Not committed; the script fetches pinned sources and builds `ThirdParty/Dictiona
 | C4 (allenai/c4 on Hugging Face, `en` variant, revision `1588ec45…`, shards 00000–00003 of 1024) | Weights for words with apostrophes, and the hyphenated words with their weights (about 1,070 made only of common SCOWL words; counts scaled to Ngram units); notice as `ThirdParty/Dictionary/C4-NOTICE.txt` | ODC-By 1.0 (Allen Institute for AI); the underlying text is from Common Crawl, under its terms of use | Attribution required. Only word counts are kept; the ~1.3 GB of shards are streamed and verified against Hugging Face's SHA-256s, never stored. Also the source of the experimental context model `CursiveKeyboard/Lexicon/en-US.ngram` (built by `scripts/build-context-ngrams.sh` from the shards pinned in `training/c4-shards.txt`, contamination-filtered; only pruned word-pair and triple scores are kept), bundled in the keyboard; same notice and About row. |
 | Google Books Ngram Viewer dataset, version 20200217, English 1-grams | Word weights (counts 2000–2019), including the abbreviations with periods from Cursive's own list (`scripts/dictionary/abbreviations.txt`); notice as `ThirdParty/Dictionary/GoogleBooksNgram-NOTICE.txt` | CC BY 3.0 Unported (© Google) | Attribution required, with an indication of changes. Raw shards (~6.5 GB) are streamed and reduced, never stored. Google publishes no checksums; the script pins SHA-256s recorded on first fetch. |
 
+## Emoji data (gitignored, built by `scripts/fetch-emoji.sh`)
+Not committed; the script fetches the pinned files into `ThirdParty/Emoji/` and builds the keyboard's `CursiveKeyboard/Emoji/Emoji.tsv` (each emoji's category, name, search words and skin-tone variants). Added 2026-11-19 for the emoji picker (user). Both ship in the keyboard; the Unicode License v3 asks that its notice go with copies, so it's in the app's About screen.
+| Item | Where | License | Notes |
+|---|---|---|---|
+| Unicode `emoji-test.txt`, Emoji 16.0 (unicode.org/Public/emoji/16.0/, SHA-256 `24f0c534…`) | The emoji, their order, groups and skin-tone variants | Unicode License v3 (© Unicode, Inc.); text as `ThirdParty/Emoji/Unicode-LICENSE.txt` | Permissive (MIT-like); App Store compatible. |
+| CLDR 46 English annotations (github.com/unicode-org/cldr-json tag `46.0.0`: `annotations/en`, `annotationsDerived/en`) | Emoji names and search keywords | Unicode License v3 (cldr-json's `LICENSE`, SHA-256 `220ba0e1…`) | As above. |
+
 ## Training data (gitignored, fetched by `training/fetch-training-data.sh`; never in the app)
 
 | Item | Where | License | Notes |

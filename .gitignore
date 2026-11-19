@@ -43,3 +43,7 @@ training/.pytest_cache/
 
 # App Store Connect API key IDs (local only; the .p8 key itself lives in ~/.appstoreconnect/private_keys/)
 scripts/appstoreconnect.env
+
+# Emoji list and its sources: built by scripts/fetch-emoji.sh, never committed.
+ThirdParty/Emoji/
+CursiveKeyboard/Emoji/

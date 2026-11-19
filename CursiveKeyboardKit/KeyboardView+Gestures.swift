@@ -57,6 +57,11 @@ extension KeyboardView {
             }
         case let .character(char):
             showPopup(for: key, character: char, touch: hold.touch, fingerX: hold.origin.x)
+        case .emoji:
+            // Holding the emoji key opens math (user, 2026-11-19), or on math goes back to 123;
+            // letting go then types nothing.
+            activeTouches.removeValue(forKey: hold.touch)?.isPressed = false
+            trigger(.switchLayer(currentLayer == .math ? .numbers : .math))
         default:
             break
         }

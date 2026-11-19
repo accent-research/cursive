@@ -53,6 +53,23 @@ struct KeyboardMemoryTests {
         #expect(box.isFreed, "still alive: \(box.survivors)")
     }
 
+    /// The emoji picker and its search (user, 2026-11-19) go with the keyboard.
+    @Test func aKeyboardUsedForEmojiIsFreed() throws {
+        weak var picker: UIView?
+        weak var search: UIView?
+        let box = try session { keyboard in
+            keyboard.tap(.emoji)
+            keyboard.controller.emojiPicker?.onSelect?("👍🏽", "👍")
+            keyboard.controller.emojiPicker?.onSearch?()
+            keyboard.type("pizza")
+            keyboard.controller.emojiSearchView?.onSelect?("🍕", "🍕")
+            picker = keyboard.controller.emojiPicker
+            search = keyboard.controller.emojiSearchView
+        }
+        #expect(box.isFreed, "still alive: \(box.survivors)")
+        #expect(picker == nil && search == nil, "the emoji views outlived the keyboard")
+    }
+
     @Test func aKeyboardUsedForSwipingIsFreed() throws {
         let box = try session { keyboard in
             keyboard.swipe("hello", "help")
