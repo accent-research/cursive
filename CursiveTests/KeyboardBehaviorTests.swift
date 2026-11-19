@@ -291,4 +291,33 @@ extension KeyboardBehaviorTests {
             #expect(view.currentLayer == (layer == .math ? .math : .letters), "\(layer)")
         }
     }
+
+    // MARK: - A selected word (user report, 2026-11-19)
+
+    /// User report, 2026-11-19: with a whole word selected, the bar showed next-word
+    /// predictions. It shows that word's replacements: a swiped word's alternatives, and
+    /// tapping one replaces the selection.
+    @Test func aSelectedSwipedWordShowsItsAlternatives() throws {
+        let keyboard = try KeyboardHarness(text: "")
+        keyboard.swipe("good", "food", "wood")
+        keyboard.type(" ")
+        keyboard.swipe("dog")
+        #expect(keyboard.text == "good dog")
+        try keyboard.select("good")
+        let bar = keyboard.controller.suggestionBar
+        #expect(bar.shownTitles.contains("good"), "the selected word, not predictions")
+        #expect(bar.allTitles.contains("food"))
+        keyboard.pick("food")
+        #expect(keyboard.text == "food dog")
+    }
+
+    /// A selected word that wasn't swiped gets spelling suggestions.
+    @Test func aSelectedTypedWordShowsCorrections() throws {
+        let keyboard = try KeyboardHarness(text: "teh cat sat")
+        try keyboard.select("teh")
+        let bar = keyboard.controller.suggestionBar
+        #expect(bar.allTitles.contains("the"))
+        keyboard.pick("the")
+        #expect(keyboard.text == "the cat sat")
+    }
 }

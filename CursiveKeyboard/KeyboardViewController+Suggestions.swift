@@ -9,7 +9,9 @@ extension KeyboardViewController {
         suggestionBar.translatesAutoresizingMaskIntoConstraints = false
         suggestionBar.onSelect = { [weak self] word in
             guard let self else { return }
-            if selectInCorrectionBar(word) {
+            if selectionSuggestions != nil {
+                replaceSelection(with: word)
+            } else if selectInCorrectionBar(word) {
                 return
             } else if predictions.contains(word) {
                 insertPrediction(word)

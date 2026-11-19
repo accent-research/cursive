@@ -140,6 +140,8 @@ final class KeyboardViewController: UIInputViewController {
     /// When the last swiped word went into the text (uptime), for the swipe collection's
     /// lift-to-text breakdown (item 19, 2026-11-19).
     var swipeTextInTime: TimeInterval = 0
+    /// What the bar shows for a selected word (see `+Selection.swift`), while it's selected.
+    var selectionSuggestions: SwipeSuggestions?
     /// Checkpoints between a swipe's result arriving and its word going in (uptime), for the
     /// insert stage's breakdown (item 19, 2026-11-19; `liftStages`).
     var swipeMarks: [(name: String, time: TimeInterval)] = []
@@ -381,6 +383,11 @@ final class KeyboardViewController: UIInputViewController {
         {
             clearSuggestions()
         }
+        // A selected word: its replacements, not predictions (`+Selection.swift`).
+        if let word = selectedWord, showSelectionSuggestions(for: word) {
+            return
+        }
+        selectionSuggestions = nil
         // The user put the cursor somewhere (not our own edit): a swiped word there gets its
         // alternatives back.
         if suggestions == nil, userMoved, !isDeletingWords {

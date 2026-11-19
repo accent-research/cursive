@@ -1,0 +1,48 @@
+import CursiveKeyboardKit
+import UIKit
+
+/// A selected word (user report, 2026-11-19: with a whole word selected, the bar showed
+/// next-word predictions). iOS reports the text before and after a selection without it, so
+/// the keyboard took the cursor for one after a finished word. With one word selected, the
+/// bar shows replacements for it instead: a recently swiped word's alternatives, otherwise
+/// spelling suggestions; tapping one replaces the selection.
+extension KeyboardViewController {
+    /// The selection, if it's one word.
+    var selectedWord: String? {
+        guard !hidesTypedText, let text = textDocumentProxy.selectedText, !text.isEmpty, text.count <= 48,
+              text.allSatisfy(FinishedWord.isWordCharacter)
+        else { return nil }
+        return text
+    }
+
+    /// Shows replacements for the selected `word`; false if there are none.
+    func showSelectionSuggestions(for word: String) -> Bool {
+        let shown: SwipeSuggestions? = if let swiped = recentSwipes.last(where: { $0.current == word }) {
+            swiped
+        } else {
+            SwipeSuggestions(candidates: [word] + spellingSuggestions(for: word), casing: .asIs)
+        }
+        guard let shown, !shown.alternatives.isEmpty else { return false }
+        selectionSuggestions = shown
+        suggestionBar.show(shown)
+        return true
+    }
+
+    /// Words like `word`, as typing suggestions finds them: none the user turned off, and
+    /// ones they asked to see less of last.
+    func spellingSuggestions(for word: String) -> [String] {
+        let lexicons = decoderEngine?.lexiconsForTyping ?? [lexicon].compactMap(\.self)
+        let changes = dictionaryChanges
+        let demoted = suggestedLessWords
+        let found = TypingSuggestions.suggestions(for: word, lexicons: lexicons, limit: 8)
+            .filter { !changes.isTurnedOff($0) && $0 != word }
+        return found.filter { !demoted.contains($0) } + found.filter { demoted.contains($0) }
+    }
+
+    /// A word tapped in the bar while a word is selected: it replaces the selection.
+    func replaceSelection(with word: String) {
+        selectionSuggestions = nil
+        textDocumentProxy.insertText(word)
+        noteOwnEdit()
+    }
+}

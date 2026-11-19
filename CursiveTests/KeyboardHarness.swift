@@ -7,8 +7,11 @@ import UIKit
 /// app it always reports all of the text around the cursor.
 final class FakeTextField: NSObject, UITextDocumentProxy {
     var text: String
-    /// Characters before the cursor.
+    /// Characters before the cursor (the selection's start, with one).
     var cursor: Int
+    /// Characters selected from the cursor on (0: none). Like iOS, the text before and after
+    /// the cursor then leaves the selection out, and typing replaces it.
+    var selectionLength = 0
     let identifier = UUID()
 
     @objc var keyboardType: UIKeyboardType = .default
@@ -34,11 +37,11 @@ final class FakeTextField: NSObject, UITextDocumentProxy {
     }
 
     var documentContextAfterInput: String? {
-        reportedAfter ?? String(text.dropFirst(cursor))
+        reportedAfter ?? String(text.dropFirst(cursor + selectionLength))
     }
 
     var selectedText: String? {
-        nil
+        selectionLength > 0 ? String(text.dropFirst(cursor).prefix(selectionLength)) : nil
     }
 
     var documentInputMode: UITextInputMode? {
@@ -55,7 +58,11 @@ final class FakeTextField: NSObject, UITextDocumentProxy {
 
     func insertText(_ inserted: String) {
         let index = text.index(text.startIndex, offsetBy: cursor)
-        text.insert(contentsOf: inserted, at: index)
+        if selectionLength > 0 {
+            text.removeSubrange(index ..< text.index(index, offsetBy: selectionLength))
+            selectionLength = 0
+        }
+        text.insert(contentsOf: inserted, at: text.index(text.startIndex, offsetBy: cursor))
         cursor += inserted.count
     }
 
@@ -153,6 +160,14 @@ final class KeyboardHarness {
             controller.keyboardView, didSwipe: SwipePath(points: [], width: 1, height: 1), candidates: candidates
         )
         controller.textDidChange(nil)
+    }
+
+    /// Selects the first `word` in the text, as a double tap would.
+    func select(_ word: String) throws {
+        let range = try #require(text.range(of: word))
+        field.cursor = text.distance(from: text.startIndex, to: range.lowerBound)
+        field.selectionLength = word.count
+        controller.selectionDidChange(nil)
     }
 
     /// Taps a word in the suggestions bar.

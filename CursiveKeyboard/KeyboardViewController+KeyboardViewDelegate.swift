@@ -20,6 +20,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
             return
         }
         lastPairRevision = nil
+        selectionSuggestions = nil
         noteActionForSwipeCorrection(action)
         wordDeleteContext = nil
         isDeletingWords = false
@@ -158,6 +159,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
 
     func keyboardView(_ view: KeyboardView, didSwipe path: SwipePath, candidates: [String]) {
         isDeletingWords = false
+        selectionSuggestions = nil
         // While searching the panel's list, a swiped word is the search.
         if isPanelSearching {
             if let word = candidates.first {
