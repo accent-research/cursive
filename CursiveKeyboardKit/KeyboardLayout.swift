@@ -16,12 +16,14 @@ public enum KeyAction: Equatable, Sendable {
     case dismissKeyboard
 }
 
-/// Letters; numbers and punctuation; math and science (Greek letters and operators). The #+=
-/// layer was removed (2026-11-13, design-notes item 14): its symbols are holds on the 123
-/// keys, and its key's place on 123 opens the math layer.
+/// Letters; numbers and punctuation; the system keyboard's #+= symbols; math and science
+/// (Greek letters and operators). #+= was removed on 2026-11-13 and is back since 2026-11-19
+/// (user: without it, muscle memory from the system keyboard broke); math moved from its slot
+/// to a key in the bottom row, where the system keyboard has emoji.
 public enum KeyboardLayer: Equatable, Sendable {
     case letters
     case numbers
+    case symbols
     case math
 }
 
@@ -98,15 +100,16 @@ enum KeyboardLayout {
         "z": ".", "x": "\"", "c": ",", "v": "?", "b": "!", "n": "*", "m": "'",
     ]
 
-    /// On the 123 layer, the symbol each key's hold types (user, 2026-11-12): what used to be
-    /// its counterpart on the #+= layer, by position.
+    /// On the 123 layer, the symbol each key's hold types (user, 2026-11-12): its counterpart
+    /// on the #+= layer, by position.
     static let numberSymbols: [String: String] = [
         "1": "[", "2": "]", "3": "{", "4": "}", "5": "#", "6": "%", "7": "^", "8": "*", "9": "+", "0": "=",
         "-": "_", "/": "\\", ":": "|", ";": "~", "(": "<", ")": ">", "$": "€", "&": "£", "@": "¥", "\"": "•",
     ]
 
     /// A related character for some of those symbols (user, 2026-11-12: "% with a secondary
-    /// ‰"), offered further along the 123 key's pop-up: holding 6 offers %, then ‰.
+    /// ‰"): what holding the #+= key types, and offered further along the 123 key's pop-up
+    /// (holding 6 offers %, then ‰).
     static let symbolSecondaries: [String: String] = [
         "[": "⟨", "]": "⟩", "{": "«", "}": "»", "#": "№", "%": "‰", "^": "°", "*": "×", "+": "±", "=": "≠",
         "\\": "÷", "~": "≈", "<": "≤", ">": "≥", "•": "·",
@@ -127,6 +130,7 @@ enum KeyboardLayout {
         switch layer {
         case .letters: letters.qwertyCounterpart(of: character).flatMap { letterSymbols[$0] }
         case .numbers: numberSymbols[character]
+        case .symbols: symbolSecondaries[character]
         case .math: mathSecondaries[character]
         }
     }
@@ -163,13 +167,19 @@ enum KeyboardLayout {
         switch layer {
         case .letters:
             bottom.append(KeySpec(.switchLayer(.numbers), width: 1.25))
-        case .numbers, .math:
+        case .numbers, .symbols, .math:
             bottom.append(KeySpec(.switchLayer(.letters), width: 1.25))
         }
         if showGlobe {
             bottom.append(KeySpec(.nextKeyboard, width: 1.25))
         }
-        bottom.append(KeySpec(.space, width: (showGlobe ? 5 : 6.25) - (dismissKey ? 1.25 : 0)))
+        // The math key, where the system keyboard has emoji (user, 2026-11-19); on the math
+        // layer the same key goes back to 123.
+        if let mathKey = mathKey(on: layer) {
+            bottom.append(KeySpec(mathKey, width: 1.25))
+        }
+        let others = bottom.reduce(0) { $0 + $1.width } + 2.5 + (dismissKey ? 1.25 : 0)
+        bottom.append(KeySpec(.space, width: 10 - others))
         bottom.append(KeySpec(.returnKey, width: 2.5))
         // The iPad's Compact and Split keys put the keyboard away too, as Full width does
         // (user, 2026-11-14: the panel's hide button is then redundant on the iPad).
@@ -207,9 +217,17 @@ enum KeyboardLayout {
             return [
                 KeySpec.chars("1234567890"),
                 KeySpec.chars("-/:;()$&@\""),
-                // Like the system keyboard: the math key and backspace line up with shift and
-                // backspace on the letters layer; the five punctuation keys widen to fill.
-                [KeySpec(.switchLayer(.math), width: 1.4)] + KeySpec.chars(".,?!'", flexible: true)
+                // Like the system keyboard: #+= and backspace line up with shift and backspace
+                // on the letters layer; the five punctuation keys widen to fill.
+                [KeySpec(.switchLayer(.symbols), width: 1.4)] + KeySpec.chars(".,?!'", flexible: true)
+                    + [KeySpec(.backspace, width: 1.4)],
+                bottom,
+            ]
+        case .symbols:
+            return [
+                KeySpec.chars("[]{}#%^*+="),
+                KeySpec.chars("_\\|~<>€£¥•"),
+                [KeySpec(.switchLayer(.numbers), width: 1.4)] + KeySpec.chars(".,?!'", flexible: true)
                     + [KeySpec(.backspace, width: 1.4)],
                 bottom,
             ]
@@ -217,10 +235,20 @@ enum KeyboardLayout {
             return [
                 KeySpec.chars("αβγδεθλμπσ"),
                 KeySpec.chars("τφχψωηρκνξ"),
-                [KeySpec(.switchLayer(.numbers), width: 1.4)] + KeySpec.chars("∫∂√∑∞±≈→", flexible: true)
+                [KeySpec(.switchLayer(.symbols), width: 1.4)] + KeySpec.chars("∫∂√∑∞±≈→", flexible: true)
                     + [KeySpec(.backspace, width: 1.4)],
                 bottom,
             ]
+        }
+    }
+
+    /// The bottom row's math key (π∫ on 123 and #+=, 123 on the math layer itself); none on
+    /// the letters.
+    static func mathKey(on layer: KeyboardLayer) -> KeyAction? {
+        switch layer {
+        case .letters: nil
+        case .numbers, .symbols: .switchLayer(.math)
+        case .math: .switchLayer(.numbers)
         }
     }
 
@@ -241,7 +269,10 @@ enum KeyboardLayout {
         if showGlobe {
             bottom.append(KeySpec(.nextKeyboard, width: 1.5))
         }
-        bottom.append(KeySpec(.space, width: units - 4.5 - (showGlobe ? 1.5 : 0)))
+        if let mathKey = mathKey(on: layer) {
+            bottom.append(KeySpec(mathKey, width: 1.5))
+        }
+        bottom.append(KeySpec(.space, width: units - 3 - bottom.reduce(0) { $0 + $1.width }))
         bottom += [layerKey, KeySpec(.dismissKeyboard, width: 1.5)]
         if mirrored {
             bottom.reverse()
@@ -267,16 +298,24 @@ enum KeyboardLayout {
             return [
                 framed(.tab, KeySpec.chars("1234567890"), .backspace),
                 KeySpec.chars("-/:;()$&@\"") + [KeySpec(.returnKey, width: units - 10)],
-                [KeySpec(.switchLayer(.math), width: 2)] + KeySpec.chars(".,?!'", flexible: true)
-                    + [KeySpec(.switchLayer(.math), width: 2)],
+                [KeySpec(.switchLayer(.symbols), width: 2)] + KeySpec.chars(".,?!'", flexible: true)
+                    + [KeySpec(.switchLayer(.symbols), width: 2)],
+                bottom,
+            ]
+        case .symbols:
+            return [
+                framed(.tab, KeySpec.chars("[]{}#%^*+="), .backspace),
+                KeySpec.chars("_\\|~<>€£¥•") + [KeySpec(.returnKey, width: units - 10)],
+                [KeySpec(.switchLayer(.numbers), width: 2)] + KeySpec.chars(".,?!'", flexible: true)
+                    + [KeySpec(.switchLayer(.numbers), width: 2)],
                 bottom,
             ]
         case .math:
             return [
                 framed(.tab, KeySpec.chars("αβγδεθλμπσ"), .backspace),
                 KeySpec.chars("τφχψωηρκνξ") + [KeySpec(.returnKey, width: units - 10)],
-                [KeySpec(.switchLayer(.numbers), width: 2)] + KeySpec.chars("∫∂√∑∞±≈→", flexible: true)
-                    + [KeySpec(.switchLayer(.numbers), width: 2)],
+                [KeySpec(.switchLayer(.symbols), width: 2)] + KeySpec.chars("∫∂√∑∞±≈→", flexible: true)
+                    + [KeySpec(.switchLayer(.symbols), width: 2)],
                 bottom,
             ]
         }

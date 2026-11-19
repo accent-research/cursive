@@ -550,4 +550,15 @@ extension KeyboardBehaviorTests {
         keyboard.swipe("world", "word")
         #expect(keyboard.text == "hello world")
     }
+
+    /// Like the system keyboard, 123 and #+= go back to letters after a space; math stays.
+    @Test func aSpaceOnTheSymbolLayersGoesBackToLetters() throws {
+        let keyboard = try KeyboardHarness(text: "")
+        let view = keyboard.controller.keyboardView
+        for layer in [KeyboardLayer.numbers, .symbols, .math] {
+            keyboard.tap(.switchLayer(layer))
+            keyboard.tap(.space)
+            #expect(view.currentLayer == (layer == .math ? .math : .letters), "\(layer)")
+        }
+    }
 }

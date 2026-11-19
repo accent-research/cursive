@@ -33,7 +33,7 @@ struct KeyboardLayoutTests {
         }
     }
 
-    static let layers: [KeyboardLayer] = [.letters, .numbers, .math]
+    static let layers: [KeyboardLayer] = [.letters, .numbers, .symbols, .math]
 
     private func makeKeyboard(_ size: Size, layer: KeyboardLayer = .letters, globe: Bool = true) -> KeyboardView {
         let view = KeyboardView(theme: .amber)
@@ -83,11 +83,11 @@ struct KeyboardLayoutTests {
         }
     }
 
-    // MARK: - Third row on 123 and math
+    // MARK: - Third row on 123, #+= and math
 
-    /// The layer key (π∫ on 123, 123 on math; where #+= was until 2026-11-13) and backspace
-    /// line up with shift and backspace on the letters layer.
-    @Test(arguments: Size.allCases, [KeyboardLayer.numbers, .math])
+    /// The layer key (#+= on 123 and math, 123 on #+=) and backspace line up with shift and
+    /// backspace on the letters layer.
+    @Test(arguments: Size.allCases, [KeyboardLayer.numbers, .symbols, .math])
     func thirdRowEndsLineUpWithShiftRow(size: Size, layer: KeyboardLayer) throws {
         let letters = makeKeyboard(size)
         let shift = try #require(key(.shift, in: letters))
@@ -97,7 +97,7 @@ struct KeyboardLayoutTests {
         let row = other.keyViews[2]
         let first = try #require(row.first)
         let last = try #require(row.last)
-        #expect(first.spec.action == .switchLayer(layer == .numbers ? .math : .numbers))
+        #expect(first.spec.action == .switchLayer(layer == .symbols ? .numbers : .symbols))
         #expect(abs(first.frame.minX - shift.frame.minX) < 0.5, "\(layer) third row starts away from shift")
         #expect(abs(first.frame.width - shift.frame.width) < 0.5)
         #expect(last.spec.action == .backspace)
@@ -251,9 +251,32 @@ struct KeyboardLayoutTests {
         view.dismissPopup()
     }
 
-    @Test func numberKeysHoldTheFormerSymbolsLayer() throws {
-        /// User, 2026-11-12: the #+= symbols as alternates on the 123 keys, by position; since
-        /// 2026-11-13 the only way to them, so every one of them must be on a hold.
+    /// User, 2026-11-19: with #+= only on holds (2026-11-13), muscle memory from the system
+    /// keyboard broke. 123 → #+= is back where the system keyboard has it, every #+= symbol
+    /// one tap away; math is a key in the bottom row of 123 and #+=, and goes back to 123.
+    @Test(arguments: Size.allCases)
+    func symbolsAreOneTapAwayLikeTheSystemKeyboard(size: Size) throws {
+        let numbers = makeKeyboard(size, layer: .numbers)
+        let symbolsKey = try #require(numbers.keyViews[2].first)
+        #expect(symbolsKey.spec.action == .switchLayer(.symbols))
+        let symbols = KeyboardLayout.rows(for: .symbols, showGlobe: false)
+        #expect(symbols[0].map(\.action) == KeySpec.chars("[]{}#%^*+=").map(\.action))
+        #expect(symbols[1].map(\.action) == KeySpec.chars("_\\|~<>€£¥•").map(\.action))
+        #expect(symbols[2].map(\.action) == [.switchLayer(.numbers)] + KeySpec.chars(".,?!'").map(\.action) + [.backspace])
+        for layer in [KeyboardLayer.numbers, .symbols] {
+            let bottom = makeKeyboard(size, layer: layer).keyViews.last ?? []
+            #expect(bottom.map(\.spec.action).filter { $0 != .nextKeyboard }.prefix(2) == [.switchLayer(.letters), .switchLayer(.math)], "\(layer)")
+        }
+        let mathBottom = makeKeyboard(size, layer: .math).keyViews.last ?? []
+        #expect(mathBottom.map(\.spec.action).filter { $0 != .nextKeyboard }.prefix(2) == [.switchLayer(.letters), .switchLayer(.numbers)])
+        #expect(makeKeyboard(size).keyViews.last?.contains { $0.spec.action == .switchLayer(.math) } == false)
+        // #+= keys hold their related character, as before 2026-11-13.
+        #expect(KeyboardLayout.popupCharacters(for: "%", layer: .symbols) == ["‰"])
+    }
+
+    @Test func numberKeysHoldTheSymbolsLayer() throws {
+        /// User, 2026-11-12: the #+= symbols as alternates on the 123 keys, by position (kept
+        /// alongside the #+= layer since 2026-11-19).
         let formerSymbols = Array("[]{}#%^*+=_\\|~<>€£¥•").map(String.init)
         let numberKeys = KeyboardLayout.rows(for: .numbers, showGlobe: true).joined().compactMap { spec in
             if case let .character(char) = spec.action { char } else { nil }

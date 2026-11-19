@@ -786,9 +786,9 @@ extension KeyboardViewController: KeyboardViewDelegate {
             if !isSpaceAlreadyAdded(afterAutomaticSpace: afterAutomaticSpace) {
                 insertSpace()
             }
-            // 123 goes back to letters after a space, like the system keyboard; the math
-            // layer stays, so "α + β" can be typed without switching back each time.
-            if view.currentLayer == .numbers {
+            // 123 and #+= go back to letters after a space, like the system keyboard; the
+            // math layer stays, so "α + β" can be typed without switching back each time.
+            if view.currentLayer == .numbers || view.currentLayer == .symbols {
                 view.setLayer(.letters)
             }
         case .returnKey:

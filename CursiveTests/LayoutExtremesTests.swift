@@ -63,7 +63,7 @@ struct LayoutExtremesTests {
     nonisolated static let cases: [Case] = {
         var all: [Case] = []
         for layout in LetterLayout.allCases {
-            for layer in [KeyboardLayer.letters, .numbers, .math] where layer == .letters || layout == .qwerty || layout == .kasroz {
+            for layer in [KeyboardLayer.letters, .numbers, .symbols, .math] where layer == .letters || layout == .qwerty || layout == .kasroz {
                 for scale in scales {
                     for width in portraitWidths {
                         all.append(Case(layout: layout, layer: layer, width: width, landscape: false, scale: scale, oneHanded: false))
