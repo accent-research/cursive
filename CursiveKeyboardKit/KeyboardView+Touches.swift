@@ -26,6 +26,12 @@ public extension KeyboardView {
     }
 
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
+        purgeEndedTouches()
+        for touch in touches {
+            touchRecords[ObjectIdentifier(touch)] = TouchRecord(
+                touch: touch, origin: touch.location(in: self), start: touch.timestamp
+            )
+        }
         // Long presses only count for a finger that lands on an otherwise untouched keyboard,
         // so a pop-up never opens mid-typing or mid-swipe. Any new finger cancels a pending one.
         let keyboardWasIdle = activeTouches.isEmpty && touches.count == 1
@@ -128,6 +134,7 @@ public extension KeyboardView {
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {
         for touch in touches {
             let id = ObjectIdentifier(touch)
+            touchRecords.removeValue(forKey: id)
             if holdCandidate?.touch == id {
                 cancelHold()
             }
@@ -175,6 +182,18 @@ public extension KeyboardView {
 
     override func touchesCancelled(_ touches: Set<UITouch>, with _: UIEvent?) {
         for touch in touches {
+            let id = ObjectIdentifier(touch)
+            if let record = touchRecords.removeValue(forKey: id) {
+                let point = touch.location(in: self)
+                delegate?.keyboardView(self, diagnostic: .cancelled(
+                    duration: (touch.timestamp - record.start).rounded(toPlaces: 3),
+                    distance: Double(distance(point, record.origin)).rounded(toPlaces: 1),
+                    swiping: swipeTracking?.touch == id && swipeTracking?.isSwiping == true,
+                    recognizers: (touch.gestureRecognizers ?? []).map { "\(type(of: $0)):\($0.state.rawValue)" }
+                ))
+            }
+        }
+        for touch in touches {
             activeTouches.removeValue(forKey: ObjectIdentifier(touch))?.isPressed = false
         }
         stopRepeat()
@@ -190,5 +209,28 @@ public extension KeyboardView {
             setCursorMode(false)
         }
         spaceDrag = nil
+    }
+
+    /// A touch iOS has ended or cancelled without telling us would count as a finger still
+    /// down, so every later touch would look like a second finger and never start a swipe.
+    /// Clear any such touch before a new one starts.
+    func purgeEndedTouches() {
+        for (id, record) in touchRecords {
+            let phase = record.touch?.phase
+            guard phase == nil || phase == .ended || phase == .cancelled else { continue }
+            touchRecords.removeValue(forKey: id)
+            guard activeTouches[id] != nil || swipeTracking?.touch == id else { continue }
+            activeTouches.removeValue(forKey: id)?.isPressed = false
+            if swipeTracking?.touch == id {
+                swipeTracking = nil
+                trailView.clear()
+            }
+            if holdCandidate?.touch == id {
+                cancelHold()
+            }
+            stopRepeat()
+            let age = ProcessInfo.processInfo.systemUptime - record.start
+            delegate?.keyboardView(self, diagnostic: .stale(age: age.rounded(toPlaces: 3)))
+        }
     }
 }

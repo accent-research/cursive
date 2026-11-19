@@ -108,4 +108,73 @@ struct SwipeCollectionTests {
         harness.controller.setPrivateMode(true)
         #expect(!harness.controller.collectsSwipesHere)
     }
+
+    /// User report, 2026-11-19: swipes that left no trail and did nothing. Touches iOS
+    /// cancelled are logged with their gesture recognizers' names (no positions or words), and
+    /// so are touches whose end never arrived, which the keyboard now clears.
+    @Test func oddTouchesAreLoggedWithoutContent() throws {
+        let (collection, base) = try scratch()
+        defer { try? FileManager.default.removeItem(at: base) }
+        collection.isEnabled = true
+        let keyboard = try KeyboardHarness(text: "")
+        let saved = KeyboardViewController.swipeCollection
+        KeyboardViewController.swipeCollection = collection
+        defer { KeyboardViewController.swipeCollection = saved }
+        let controller = keyboard.controller
+        controller.keyboardView(controller.keyboardView, diagnostic: .cancelled(
+            duration: 0.12, distance: 40, swiping: false, recognizers: ["UIPanGestureRecognizer:3"]
+        ))
+        controller.keyboardView(controller.keyboardView, diagnostic: .stale(age: 4))
+        let rows = try lines(collection)
+        #expect(rows.map { $0["kind"] as? String } == ["cancelled", "stale"])
+        #expect(rows.allSatisfy { $0["type"] as? String == "touch" })
+        #expect(rows[0]["recognizers"] as? [String] == ["UIPanGestureRecognizer:3"])
+        #expect(Set(rows[0].keys) == ["type", "t", "kind", "duration", "distance", "swiping", "recognizers"])
+        // Private mode: nothing.
+        controller.setPrivateMode(true)
+        controller.keyboardView(controller.keyboardView, diagnostic: .stale(age: 1))
+        #expect(try lines(collection).count == 2)
+    }
+
+    /// A finger whose end never reached the keyboard no longer blocks the next swipe.
+    @Test func aTouchThatNeverEndedIsClearedWhenTheNextLands() {
+        let view = KeyboardView(theme: .light)
+        view.frame = CGRect(x: 0, y: 0, width: 430, height: 230)
+        view.layoutIfNeeded()
+        final class Spy: KeyboardViewDelegate {
+            var diagnostics: [TouchDiagnostic] = []
+            func keyboardView(_: KeyboardView, didTrigger _: KeyAction) {}
+            func keyboardViewNextKeyboard(_: KeyboardView, from _: UIView, with _: UIEvent) {}
+            func keyboardViewDeleteWord(_: KeyboardView) {}
+            func keyboardView(_: KeyboardView, moveCursorBy _: Int) {}
+            func keyboardView(_: KeyboardView, didSwipe _: SwipePath, candidates _: [String]) {}
+            func keyboardViewSwipeContext(_: KeyboardView) -> [String] {
+                []
+            }
+
+            func keyboardView(_: KeyboardView, diagnostic: TouchDiagnostic) {
+                diagnostics.append(diagnostic)
+            }
+        }
+        let spy = Spy()
+        view.delegate = spy
+        let key = view.letterKey("w")
+        let id = ObjectIdentifier(key)
+        // Down, but the UITouch is gone without touchesEnded or touchesCancelled.
+        view.activeTouches[id] = key
+        key.isPressed = true
+        view.touchRecords[id] = TouchRecord(
+            touch: nil,
+            origin: key.center,
+            start: ProcessInfo.processInfo.systemUptime - 4
+        )
+        view.purgeEndedTouches()
+        #expect(view.activeTouches.isEmpty && !key.isPressed, "the next finger starts a swipe again")
+        #expect(view.touchRecords.isEmpty)
+        if case let .stale(age)? = spy.diagnostics.first {
+            #expect(age >= 4)
+        } else {
+            Issue.record("not reported")
+        }
+    }
 }

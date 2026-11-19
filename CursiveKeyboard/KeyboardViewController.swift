@@ -245,12 +245,15 @@ final class KeyboardViewController: UIInputViewController {
             current.gestureRecognizers?.forEach {
                 $0.delaysTouchesBegan = false
                 $0.delaysTouchesEnded = false
+                // Nor may they take a touch away from the keys (user report, 2026-11-19).
+                $0.cancelsTouchesInView = false
             }
             view = current.superview
         }
         inputView?.window?.gestureRecognizers?.forEach {
             $0.delaysTouchesBegan = false
             $0.delaysTouchesEnded = false
+            $0.cancelsTouchesInView = false
         }
     }
 

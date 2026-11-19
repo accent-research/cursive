@@ -27,6 +27,9 @@ from . import beamsearch as bs
 from .pairs import FLOOR, NGRAM
 
 
+TOUCHES: list[dict] = []  # odd touches (cancelled, stale); see `report_touches`
+
+
 def load(path: Path):
     swipes, outcomes = {}, {}
     with path.open(encoding="utf-8") as f:
@@ -36,6 +39,8 @@ def load(path: Path):
                 swipes[r["id"]] = r
             elif r.get("type") == "outcome":
                 outcomes.setdefault(r["id"], []).append(r)
+            elif r.get("type") == "touch":
+                TOUCHES.append(r)
     return swipes, outcomes
 
 
@@ -173,7 +178,26 @@ def main():
     print("thermal: " + ", ".join(f"{['nominal', 'fair', 'serious', 'critical'][k]} {v}"
                                   for k, v in sorted(Counter(x["thermal"] for x in d).items()))
           + f"; low power {100 * np.mean([x['lowPower'] for x in d]):.0f} %")
+    report_touches(args.after, args.before)
 
 
 if __name__ == "__main__":
     main()
+
+
+def report_touches(after=None, before=None):
+    """Touches iOS cancelled and ones whose end never arrived (user report, 2026-11-19)."""
+    t = [r for r in TOUCHES if (after is None or r["t"] > after) and (before is None or r["t"] < before)]
+    if not t:
+        print("touches: none cancelled or stale")
+        return
+    kinds = Counter(r["kind"] for r in t)
+    print("touches: " + ", ".join(f"{k} {n}" for k, n in kinds.most_common()))
+    cancelled = [r for r in t if r["kind"] == "cancelled"]
+    if cancelled:
+        names = Counter(name.split(":")[0] for r in cancelled for name in r.get("recognizers") or [])
+        print("  cancelled: duration " + pct([r["duration"] * 1000 for r in cancelled]) + " ms; moved "
+              + pct([r.get("distance") or 0 for r in cancelled]) + " pt; were swipes "
+              + f"{sum(1 for r in cancelled if r.get('swiping'))}")
+        print("  recognizers: " + ", ".join(f"{k} ×{n}" for k, n in names.most_common(8)))
+

@@ -84,6 +84,10 @@ public final nonisolated class SwipeCollection: @unchecked Sendable {
         write(outcome)
     }
 
+    public func append(_ event: TouchEvent) {
+        write(event)
+    }
+
     /// Deletes everything collected, and the counters.
     public func delete() {
         for key in [Self.countKey, Self.nextIDKey, Self.startKey] {
@@ -294,6 +298,32 @@ public extension SwipeCollection {
                 thermal: ProcessInfo.processInfo.thermalState.rawValue,
                 lowPower: ProcessInfo.processInfo.isLowPowerModeEnabled
             )
+        }
+    }
+
+    /// A touch iOS cancelled, or one whose end never reached the keyboard (user report,
+    /// 2026-11-19: swipes that did nothing). No positions or words: how long, how far, and
+    /// the class names of the gesture recognizers involved.
+    struct TouchEvent: Codable, Equatable, Sendable {
+        public var type = "touch"
+        public var t: Double
+        /// "cancelled" or "stale".
+        public var kind: String
+        public var duration: Double
+        public var distance: Double?
+        public var swiping: Bool?
+        public var recognizers: [String]?
+
+        public init(
+            t: Double, kind: String, duration: Double, distance: Double? = nil, swiping: Bool? = nil,
+            recognizers: [String]? = nil
+        ) {
+            self.t = t
+            self.kind = kind
+            self.duration = duration
+            self.distance = distance
+            self.swiping = swiping
+            self.recognizers = recognizers
         }
     }
 

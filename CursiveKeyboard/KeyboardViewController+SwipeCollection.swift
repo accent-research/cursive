@@ -114,6 +114,25 @@ extension KeyboardViewController {
     }
 }
 
+extension KeyboardViewController {
+    /// Odd touches go in the collection too, under the same rules as swipes (never in
+    /// private mode or sensitive fields): timings, distances and gesture names only.
+    func keyboardView(_: KeyboardView, diagnostic: TouchDiagnostic) {
+        guard collectsSwipesHere else { return }
+        let collection = Self.swipeCollection
+        let t = collection.elapsed()
+        switch diagnostic {
+        case let .cancelled(duration, distance, swiping, recognizers):
+            collection.append(SwipeCollection.TouchEvent(
+                t: t, kind: "cancelled", duration: duration, distance: distance, swiping: swiping,
+                recognizers: recognizers
+            ))
+        case let .stale(age):
+            collection.append(SwipeCollection.TouchEvent(t: t, kind: "stale", duration: age))
+        }
+    }
+}
+
 /// A finished swipe as the keyboard read it, for the swipe collection: its path, the words it
 /// offered, and the sentence's words before it.
 struct SwipeRead {

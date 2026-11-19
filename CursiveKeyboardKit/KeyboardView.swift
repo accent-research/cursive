@@ -21,10 +21,31 @@ public protocol KeyboardViewDelegate: AnyObject {
     /// While swiping: the words the swipe would give if
     /// released now, best first; nil when the swipe ends without a word (cancelled).
     func keyboardView(_ view: KeyboardView, previewSwipe candidates: [String]?)
+    /// Something odd about a touch (`TouchDiagnostic`).
+    func keyboardView(_ view: KeyboardView, diagnostic: TouchDiagnostic)
+}
+
+/// A finger down (see `KeyboardView.touchRecords`).
+struct TouchRecord {
+    weak var touch: UITouch?
+    let origin: CGPoint
+    let start: TimeInterval
+}
+
+/// Something odd about a touch, for the swipe collection (user report, 2026-11-19: swipes
+/// that left no trail and did nothing, as if the touch never registered).
+public enum TouchDiagnostic: Sendable {
+    /// iOS cancelled a touch: how long it lasted (s), how far it moved (pt), whether it had
+    /// become a swipe, and the gesture recognizers it was going to (class names and states).
+    case cancelled(duration: Double, distance: Double, swiping: Bool, recognizers: [String])
+    /// A touch iOS had ended without telling us was still counted as down; cleared when the
+    /// next finger landed (`age`: s since it began).
+    case stale(age: Double)
 }
 
 public extension KeyboardViewDelegate {
     func keyboardView(_: KeyboardView, previewSwipe _: [String]?) {}
+    func keyboardView(_: KeyboardView, diagnostic _: TouchDiagnostic) {}
 }
 
 /// Lays out the keys and does its own touch handling (instead of one UIButton per key).
@@ -50,6 +71,8 @@ public final class KeyboardView: UIView {
 
     var keyViews: [[KeyCapView]] = []
     var activeTouches: [ObjectIdentifier: KeyCapView] = [:]
+    /// Every finger down, to spot one whose end never reached us (`purgeEndedTouches`).
+    var touchRecords: [ObjectIdentifier: TouchRecord] = [:]
     /// When the last word-delete tap played (`playWordDeleteTap`).
     var lastRepeatTap: TimeInterval = 0
     var repeatTimer: Timer?
