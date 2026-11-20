@@ -297,6 +297,10 @@ public extension SwipeCollection {
         /// `ProcessInfo.ThermalState.rawValue`: 0 nominal … 3 critical.
         public var thermal: Int
         public var lowPower: Bool
+        #if DEBUG
+            /// The footprint's parts, at most once a minute (`MemoryParts`; never in Release).
+            public var memory: MemoryParts?
+        #endif
 
         public init(footprintMB: Double, availableMB: Double, thermal: Int, lowPower: Bool) {
             self.footprintMB = footprintMB.rounded(toPlaces: 1)
@@ -306,11 +310,15 @@ public extension SwipeCollection {
         }
 
         public static func now() -> Device {
-            Device(
+            var device = Device(
                 footprintMB: MemoryFootprint.megabytes(), availableMB: MemoryFootprint.availableMegabytes(),
                 thermal: ProcessInfo.processInfo.thermalState.rawValue,
                 lowPower: ProcessInfo.processInfo.isLowPowerModeEnabled
             )
+            #if DEBUG
+                device.memory = MemoryParts.sampleIfDue()
+            #endif
+            return device
         }
     }
 

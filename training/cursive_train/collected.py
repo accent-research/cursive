@@ -184,6 +184,16 @@ def main():
           f"swipes with a gap over 25 ms {100 * np.mean([x['deliveryLongGaps'] > 0 for x in t]):.1f} %")
     d = [s["device"] for s in swipes.values()]
     print(f"memory: footprint {pct([x['footprintMB'] for x in d])} MB; available min {min(x['availableMB'] for x in d):.0f} MB")
+    parts = [x["memory"] for x in d if x.get("memory")]
+    if parts:  # the footprint's parts, at most once a minute (debug builds, 2026-11-20)
+        print(f"  footprint's parts ({len(parts)} samples, MB):")
+        for key in ("footprintMB", "peakMB", "internalMB", "compressedMB", "externalMB", "reusableMB", "purgeableMB",
+                    "graphicsMB", "mediaMB", "neuralMB", "dirtyMB", "walkMs"):
+            print(f"{key[:-2] if key.endswith('MB') else key:>13}: {pct([x[key] for x in parts])}")
+        tags = sorted({k for x in parts for k in x["dirtyByTag"]},
+                      key=lambda k: -max(x["dirtyByTag"].get(k, 0) for x in parts))
+        for tag in tags:
+            print(f"{'dirty ' + tag:>13}: {pct([x['dirtyByTag'].get(tag, 0) for x in parts])}")
     print("thermal: " + ", ".join(f"{['nominal', 'fair', 'serious', 'critical'][k]} {v}"
                                   for k, v in sorted(Counter(x["thermal"] for x in d).items()))
           + f"; low power {100 * np.mean([x['lowPower'] for x in d]):.0f} %")
