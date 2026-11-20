@@ -47,21 +47,7 @@ struct SwipeCollectionTests {
         let collection = KeyboardViewController.swipeCollection
         collection.isEnabled = true
 
-        let keyboard = KeyboardView(theme: .amber)
-        keyboard.frame = CGRect(x: 0, y: 0, width: 430, height: 230)
-        keyboard.layoutIfNeeded()
-        let keys = keyboard.swipeKeys()
-        let centers = "hello".compactMap { char in keys.first { $0.label == String(char) }?.center }
-        var points: [SwipePoint] = []
-        for (index, (start, end)) in zip(centers, centers.dropFirst()).enumerated() {
-            for step in 0 ..< 10 {
-                let frac = Double(step) / 10
-                points.append(SwipePoint(
-                    x: start.x + (end.x - start.x) * frac, y: start.y + (end.y - start.y) * frac,
-                    time: Double(index * 10 + step) * 0.01
-                ))
-            }
-        }
+        let (keys, points) = Self.helloSwipe()
         let path = SwipePath(points: points, width: 430, height: 230)
 
         let context = controller.keyboardViewSwipeContext(controller.keyboardView)
@@ -96,6 +82,26 @@ struct SwipeCollectionTests {
         #expect((timing["inference"] as? Double ?? 0) > 0)
         #expect(records.contains { $0["kind"] as? String == "kept" && $0["word"] as? String == inserted })
         #expect(collection.swipeCount == 1)
+    }
+
+    /// "hello" swiped through the key centres of a 430 × 230 keyboard, 10 samples a key.
+    private static func helloSwipe() -> ([SwipeKey], [SwipePoint]) {
+        let keyboard = KeyboardView(theme: .amber)
+        keyboard.frame = CGRect(x: 0, y: 0, width: 430, height: 230)
+        keyboard.layoutIfNeeded()
+        let keys = keyboard.swipeKeys()
+        let centers = "hello".compactMap { char in keys.first { $0.label == String(char) }?.center }
+        var points: [SwipePoint] = []
+        for (index, (start, end)) in zip(centers, centers.dropFirst()).enumerated() {
+            for step in 0 ..< 10 {
+                let frac = Double(step) / 10
+                points.append(SwipePoint(
+                    x: start.x + (end.x - start.x) * frac, y: start.y + (end.y - start.y) * frac,
+                    time: Double(index * 10 + step) * 0.01
+                ))
+            }
+        }
+        return (keys, points)
     }
 
     @Test func nothingIsStoredInPrivateModeOrWhenOff() throws {

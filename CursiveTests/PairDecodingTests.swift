@@ -137,6 +137,44 @@ struct PairDecodingTests {
         #expect(SwipeDecoderEngine.pairMargin(for: .balanced) > SwipeDecoderEngine.pairMargin(for: .eager))
     }
 
+    /// Words for the random pruning cases: some that pair up, some that don't.
+    private static let pruningWords = [
+        "in",
+        "I'm",
+        "on",
+        "is",
+        "it",
+        "sorry",
+        "sorts",
+        "short",
+        "story",
+        "going",
+        "doing",
+        "home",
+        "hone",
+        "the",
+        "then",
+        "them",
+        "a",
+        "an",
+        "and",
+        "are",
+        "we",
+        "were",
+        "to",
+        "too",
+        "two",
+        "for",
+        "four",
+        "of",
+        "off",
+        "or",
+        "out",
+        "our",
+        "your",
+        "you",
+    ]
+
     /// Item 19, 2026-11-19: the pair check prunes first words that can't win. Same answer as
     /// scoring every pair, over many random cases with the real models.
     @Test(.enabled(if: TestModels.appex != nil)) func pruningPairsGivesTheSameAnswer() throws {
@@ -144,42 +182,7 @@ struct PairDecodingTests {
         let lexicon = try #require(Lexicon(contentsOf: appex.appending(path: "en-US.lexicon")))
         let ngram = NGramModel(contentsOf: appex.appending(path: "en-US.ngram"), lexicon: lexicon)
         let engine = try #require(TestModels.engine(lexicon: lexicon, contextModel: ngram))
-        let words = [
-            "in",
-            "I'm",
-            "on",
-            "is",
-            "it",
-            "sorry",
-            "sorts",
-            "short",
-            "story",
-            "going",
-            "doing",
-            "home",
-            "hone",
-            "the",
-            "then",
-            "them",
-            "a",
-            "an",
-            "and",
-            "are",
-            "we",
-            "were",
-            "to",
-            "too",
-            "two",
-            "for",
-            "four",
-            "of",
-            "off",
-            "or",
-            "out",
-            "our",
-            "your",
-            "you",
-        ]
+        let words = Self.pruningWords
         var random = SystemRandomNumberGenerator()
         var revised = 0
         for _ in 0 ..< 400 {

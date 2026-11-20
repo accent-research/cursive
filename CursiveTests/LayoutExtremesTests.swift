@@ -136,6 +136,39 @@ struct LayoutExtremesTests {
 
     @Test(arguments: cases)
     func keysFitAndCanBeHit(_ item: Case) {
+        let view = Self.keyboard(for: item)
+        let keys = Array(view.keyViews.joined())
+        for key in keys {
+            #expect(view.bounds.insetBy(dx: -0.5, dy: -0.5).contains(key.frame), "out of bounds: \(key.spec.action)")
+            #expect(key.frame.width >= Self.minimumKeyWidth, "too narrow: \(key.spec.action) \(key.frame.width)")
+            #expect(key.frame.height >= Self.minimumKeyHeight, "too short: \(key.spec.action) \(key.frame.height)")
+        }
+        let frames = keys.map { $0.frame.insetBy(dx: 0.5, dy: 0.5) }
+        for (i, a) in frames.enumerated() {
+            for b in frames[(i + 1)...] where a.intersects(b) {
+                Issue.record("overlapping keys")
+            }
+        }
+        if item.isPad || item.wideSplit {
+            checkPadPlacement(view, keys: keys, item: item)
+        }
+        // Every key's centre hits that key.
+        for key in keys {
+            #expect(view.key(at: key.center) === key, "centre of \(key.spec.action) hits another key")
+        }
+        // Pop-ups stay on screen and under the suggestions bar's top.
+        for key in keys {
+            guard case let .character(char) = key.spec.action, view.holdOpensPopup(for: char) else { continue }
+            view.showPopup(for: key, character: char, touch: ObjectIdentifier(view), fingerX: key.frame.midX)
+            if let popup = view.popup {
+                #expect(popup.frame.minX >= 0 && popup.frame.maxX <= view.bounds.maxX, "\(char) pop-up off screen")
+                #expect(popup.frame.minY >= -view.popupHeadroom, "\(char) pop-up above the bar")
+            }
+            view.dismissPopup()
+        }
+    }
+
+    private static func keyboard(for item: Case) -> KeyboardView {
         let view = KeyboardView(theme: .light)
         view.showGlobe = false
         view.letterLayout = item.layout
@@ -154,65 +187,41 @@ struct LayoutExtremesTests {
         view.frame = CGRect(x: 0, y: 0, width: item.width, height: height)
         view.layoutIfNeeded()
 
-        let keys = Array(view.keyViews.joined())
-        for key in keys {
-            #expect(view.bounds.insetBy(dx: -0.5, dy: -0.5).contains(key.frame), "out of bounds: \(key.spec.action)")
-            #expect(key.frame.width >= Self.minimumKeyWidth, "too narrow: \(key.spec.action) \(key.frame.width)")
-            #expect(key.frame.height >= Self.minimumKeyHeight, "too short: \(key.spec.action) \(key.frame.height)")
-        }
-        let frames = keys.map { $0.frame.insetBy(dx: 0.5, dy: 0.5) }
-        for (i, a) in frames.enumerated() {
-            for b in frames[(i + 1)...] where a.intersects(b) {
-                Issue.record("overlapping keys")
-            }
-        }
-        if item.isPad || item.wideSplit {
-            // Centred and never one-handed; compact keys no wider than their block, full-width
-            // ones (but the grid's) across the screen with every row's ends lined up.
-            let left = keys.map(\.frame.minX).min() ?? 0
-            let right = keys.map(\.frame.maxX).max() ?? 0
-            #expect(
-                abs(left - (view.bounds.width - right)) <= 1.5,
-                "keys not centred"
-            ) // the block sits on whole points
-            #expect(view.effectiveOneHandedSide == nil, "one-handed on the iPad")
-            if item.padKeyWidth == .compact {
-                #expect(right - left <= KeyboardView.padKeyAreaWidth, "keys spread wider than the iPad's block")
-            } else if item.isSplit {
-                // The halves at the edges and nothing in the middle but the space bar.
-                #expect(left <= 4 && right >= view.bounds.width - 4, "split halves not at the edges")
-                for key in keys where key.frame.width < view.bounds.width / 4 {
-                    #expect(
-                        !key.frame.insetBy(dx: 1, dy: 0).contains(CGPoint(x: view.bounds.midX, y: key.frame.midY)),
-                        "\(key.spec.action) in the split's gap"
-                    )
-                }
+        return view
+    }
+
+    /// Centred and never one-handed; compact keys no wider than their block, full-width ones
+    /// (but the grid's) across the screen with every row's ends lined up.
+    private func checkPadPlacement(_ view: KeyboardView, keys: [KeyCapView], item: Case) {
+        let left = keys.map(\.frame.minX).min() ?? 0
+        let right = keys.map(\.frame.maxX).max() ?? 0
+        #expect(
+            abs(left - (view.bounds.width - right)) <= 1.5,
+            "keys not centred"
+        ) // the block sits on whole points
+        #expect(view.effectiveOneHandedSide == nil, "one-handed on the iPad")
+        if item.padKeyWidth == .compact {
+            #expect(right - left <= KeyboardView.padKeyAreaWidth, "keys spread wider than the iPad's block")
+        } else if item.isSplit {
+            // The halves at the edges and nothing in the middle but the space bar.
+            #expect(left <= 4 && right >= view.bounds.width - 4, "split halves not at the edges")
+            for key in keys where key.frame.width < view.bounds.width / 4 {
                 #expect(
-                    view.key(at: CGPoint(x: view.bounds.midX, y: view.bounds.height * 0.3)) == nil,
-                    "a tap in the gap hits a key"
+                    !key.frame.insetBy(dx: 1, dy: 0).contains(CGPoint(x: view.bounds.midX, y: key.frame.midY)),
+                    "\(key.spec.action) in the split's gap"
                 )
-            } else if !(item.layer == .letters && item.layout.isGrid) {
-                #expect(right - left >= view.bounds.width - 8, "full-width keys don't span the screen")
-                for row in view.keyViews {
-                    let rowLeft = row.map(\.frame.minX).min() ?? 0
-                    let rowRight = row.map(\.frame.maxX).max() ?? 0
-                    #expect(abs(rowLeft - left) <= 1 && abs(rowRight - right) <= 1, "row ends don't line up")
-                }
             }
-        }
-        // Every key's centre hits that key.
-        for key in keys {
-            #expect(view.key(at: key.center) === key, "centre of \(key.spec.action) hits another key")
-        }
-        // Pop-ups stay on screen and under the suggestions bar's top.
-        for key in keys {
-            guard case let .character(char) = key.spec.action, view.holdOpensPopup(for: char) else { continue }
-            view.showPopup(for: key, character: char, touch: ObjectIdentifier(view), fingerX: key.frame.midX)
-            if let popup = view.popup {
-                #expect(popup.frame.minX >= 0 && popup.frame.maxX <= view.bounds.maxX, "\(char) pop-up off screen")
-                #expect(popup.frame.minY >= -view.popupHeadroom, "\(char) pop-up above the bar")
+            #expect(
+                view.key(at: CGPoint(x: view.bounds.midX, y: view.bounds.height * 0.3)) == nil,
+                "a tap in the gap hits a key"
+            )
+        } else if !(item.layer == .letters && item.layout.isGrid) {
+            #expect(right - left >= view.bounds.width - 8, "full-width keys don't span the screen")
+            for row in view.keyViews {
+                let rowLeft = row.map(\.frame.minX).min() ?? 0
+                let rowRight = row.map(\.frame.maxX).max() ?? 0
+                #expect(abs(rowLeft - left) <= 1 && abs(rowRight - right) <= 1, "row ends don't line up")
             }
-            view.dismissPopup()
         }
     }
 }

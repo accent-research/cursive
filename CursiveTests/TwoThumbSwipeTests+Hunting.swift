@@ -110,58 +110,23 @@ extension TwoThumbSwipeTests {
     @Test(.enabled(if: TestModels.encoderURL != nil), arguments: [nil, 440, 466] as [CGFloat?])
     func syntheticTwoThumbExperiment(fullWidth: CGFloat?) throws {
         let (view, recorder) = try fullWidth.map { setUpFullWidth(width: $0) } ?? setUp()
-        let key = view.letterKey
         let appex = try #require(TestModels.appex)
         let lexicon = try #require(Lexicon(contentsOf: appex.appending(path: "en-US.lexicon")))
         view.swipeDecoder = try #require(TestModels.engine(lexicon: lexicon))
-        let isLeft = { (letter: Character) in key(String(letter)).center.x < view.bounds.midX }
-        var seen = Set<String>()
-        // Words that need both thumbs and where one of them moves (otherwise they're taps).
-        let moves = { (word: String) in
-            [true, false].contains { side in
-                let letters = word.filter { isLeft($0) == side }
-                return zip(letters, letters.dropFirst()).contains { $0 != $1 }
-            }
-        }
-        let words = lexicon.allEntries().sorted { $0.frequency > $1.frequency }.map(\.spelling).filter { word in
-            word.count >= 2 && word.allSatisfy { ("a" ... "z").contains($0) } && seen.insert(word).inserted
-                && Set(word.map(isLeft)).count == 2 && moves(word)
-        }.prefix(226)
+        let words = Self.twoThumbWords(lexicon, view: view)
         defer { SwipeHunts.isOn = true }
-        struct Variant {
-            var name: String
-            var jitter: CGFloat
-            var hunt = false
-            var collapse = true
-        }
         let variants = [
-            Variant(name: "clean", jitter: 0), Variant(name: "wobble 6 pt", jitter: 6),
-            Variant(name: "wobble 10 pt", jitter: 10), Variant(name: "hunt", jitter: 3, hunt: true),
-            Variant(name: "hunt, not collapsed", jitter: 3, hunt: true, collapse: false),
-            Variant(name: "wobble 10 pt + hunt", jitter: 10, hunt: true),
-            Variant(name: "wobble 10 pt + hunt, not collapsed", jitter: 10, hunt: true, collapse: false),
+            ThumbVariant(name: "clean", jitter: 0), ThumbVariant(name: "wobble 6 pt", jitter: 6),
+            ThumbVariant(name: "wobble 10 pt", jitter: 10), ThumbVariant(name: "hunt", jitter: 3, hunt: true),
+            ThumbVariant(name: "hunt, not collapsed", jitter: 3, hunt: true, collapse: false),
+            ThumbVariant(name: "wobble 10 pt + hunt", jitter: 10, hunt: true),
+            ThumbVariant(name: "wobble 10 pt + hunt, not collapsed", jitter: 10, hunt: true, collapse: false),
         ]
         for variant in variants {
             let name = variant.name
             SwipeHunts.isOn = variant.collapse
-            var top1 = 0
-            var top3 = 0
-            var misses: [String] = []
-            for (index, word) in words.enumerated() {
-                recorder.candidates = []
-                var driver = TwoThumbDriver(view: view, fingers: (left, right), seed: UInt64(index + 1))
-                driver.jitter = variant.jitter
-                if variant.hunt {
-                    driver.scribble = .init(letterIndex: word.count / 2, radius: 10, duration: 0.5)
-                }
-                driver.swipe(word)
-                let read = recorder.candidates.first ?? []
-                top1 += read.first == word ? 1 : 0
-                top3 += read.prefix(3).contains(word) ? 1 : 0
-                if read.first != word, misses.count < 30 {
-                    misses.append("\(word)→\(read.first ?? "-")")
-                }
-            }
+            let result = run(variant, words: words, view: view, recorder: recorder)
+            let (top1, top3, misses) = (result.top1, result.top3, result.misses)
             let counts = "top-1 \(top1)/\(words.count), top-3 \(top3)/\(words.count)"
             let layout = fullWidth.map { "full width \(Int($0)) pt" } ?? "split"
             print("TWO-THUMB \(layout) \(name): \(counts); \(misses.joined(separator: " "))")
@@ -171,5 +136,63 @@ extension TwoThumbSwipeTests {
                 #expect(top1 >= words.count * 88 / 100, "\(name)")
             }
         }
+    }
+
+    /// One way of swiping in the synthetic two-thumb experiment.
+    struct ThumbVariant {
+        var name: String
+        var jitter: CGFloat
+        var hunt = false
+        var collapse = true
+    }
+
+    /// How one way of swiping did.
+    struct ThumbResult {
+        var top1: Int
+        var top3: Int
+        var misses: [String]
+    }
+
+    /// The most frequent words that need both thumbs, where one of them moves (otherwise
+    /// they're taps).
+    static func twoThumbWords(_ lexicon: Lexicon, view: KeyboardView) -> ArraySlice<String> {
+        let key = view.letterKey
+        let isLeft = { (letter: Character) in key(String(letter)).center.x < view.bounds.midX }
+        var seen = Set<String>()
+        let moves = { (word: String) in
+            [true, false].contains { side in
+                let letters = word.filter { isLeft($0) == side }
+                return zip(letters, letters.dropFirst()).contains { $0 != $1 }
+            }
+        }
+        return lexicon.allEntries().sorted { $0.frequency > $1.frequency }.map(\.spelling).filter { word in
+            word.count >= 2 && word.allSatisfy { ("a" ... "z").contains($0) } && seen.insert(word).inserted
+                && Set(word.map(isLeft)).count == 2 && moves(word)
+        }.prefix(226)
+    }
+
+    /// Swipes every word one way; how many came out first and in the top three, and some misses.
+    func run(
+        _ variant: ThumbVariant, words: ArraySlice<String>, view: KeyboardView, recorder: Recorder
+    ) -> ThumbResult {
+        var top1 = 0
+        var top3 = 0
+        var misses: [String] = []
+        for (index, word) in words.enumerated() {
+            recorder.candidates = []
+            var driver = TwoThumbDriver(view: view, fingers: (left, right), seed: UInt64(index + 1))
+            driver.jitter = variant.jitter
+            if variant.hunt {
+                driver.scribble = .init(letterIndex: word.count / 2, radius: 10, duration: 0.5)
+            }
+            driver.swipe(word)
+            let read = recorder.candidates.first ?? []
+            top1 += read.first == word ? 1 : 0
+            top3 += read.prefix(3).contains(word) ? 1 : 0
+            if read.first != word, misses.count < 30 {
+                misses.append("\(word)→\(read.first ?? "-")")
+            }
+        }
+        return ThumbResult(top1: top1, top3: top3, misses: misses)
     }
 }
