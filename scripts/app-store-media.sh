@@ -106,6 +106,8 @@ PY
 	rm "$dir/video.log"
 	rm "$dir/raw.mov"
 	xcrun simctl status_bar "$udid" clear
+	# Left booted, the media simulators starved the test simulators (2026-11-20).
+	xcrun simctl shutdown "$udid" 2>/dev/null || true
 	echo "$kind: $(ls "$dir" | tr '\n' ' ')"
 }
 
