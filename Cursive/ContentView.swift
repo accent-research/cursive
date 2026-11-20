@@ -7,6 +7,9 @@ struct ContentView: View {
     @State private var settings = KeyboardSettings.load()
     @State private var testText = UITestHook.initialText ?? ""
     @FocusState private var isTestFieldFocused: Bool
+    /// Where Try it ends on screen, to scroll it out from behind the keyboard.
+    @State private var tryItBottom: CGFloat = 0
+    private static let tryItRow = "tryIt"
     @State private var deleteRequested = false
     @State private var isConfirmingReset = false
     @State private var dictionary = PersonalDictionary.load()
@@ -14,88 +17,104 @@ struct ContentView: View {
 
     var body: some View {
         NavigationStack {
-            Form {
-                Section("Turn on the keyboard") {
-                    Text("Settings → General → Keyboard → Keyboards → Add New Keyboard… → Cursive")
-                    Text("Cursive never asks for Full Access and can't use the network.")
-                        .foregroundStyle(.secondary)
-                }
+            ScrollViewReader { scroller in
+                Form {
+                    Section("Turn on the keyboard") {
+                        Text("Settings → General → Keyboard → Keyboards → Add New Keyboard… → Cursive")
+                        Text("Cursive never asks for Full Access and can't use the network.")
+                            .foregroundStyle(.secondary)
+                    }
 
-                Section("Try it") {
-                    TextField("Type here", text: $testText, axis: .vertical)
-                        .lineLimit(3 ... 6)
-                        .accessibilityIdentifier("tryItField")
-                        .focused($isTestFieldFocused)
-                }
+                    Section("Try it") {
+                        TextField("Type here", text: $testText, axis: .vertical)
+                            .lineLimit(3 ... 6)
+                            .accessibilityIdentifier("tryItField")
+                            .focused($isTestFieldFocused)
+                            .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: {
+                                tryItBottom = $0
+                            }
+                            .id(Self.tryItRow)
+                    }
 
-                Section {
-                    NavigationLink {
-                        ThemeSettingsView(themes: $themes)
-                    } label: {
-                        Label("Theme", systemImage: "paintpalette")
-                    }
-                    .accessibilityIdentifier("themeLink")
-                    NavigationLink {
-                        TypingSettingsView(settings: $settings)
-                    } label: {
-                        Label("Typing", systemImage: "text.cursor")
-                    }
-                    NavigationLink {
-                        KeysSettingsView(settings: $settings)
-                    } label: {
-                        Label("Keys", systemImage: "keyboard")
-                    }
-                    NavigationLink {
-                        SwipingSettingsView(settings: $settings)
-                    } label: {
-                        Label("Swiping", systemImage: "scribble")
-                    }
-                    NavigationLink {
-                        LearningSettingsView(
-                            settings: $settings, dictionary: $dictionary, deleteRequested: $deleteRequested
-                        )
-                    } label: {
-                        LabeledContent {
-                            Text(settings.learningEnabled ? "On" : "Off")
+                    Section {
+                        NavigationLink {
+                            ThemeSettingsView(themes: $themes)
                         } label: {
-                            Label("Learning", systemImage: "brain")
+                            Label("Theme", systemImage: "paintpalette")
+                        }
+                        .accessibilityIdentifier("themeLink")
+                        NavigationLink {
+                            TypingSettingsView(settings: $settings)
+                        } label: {
+                            Label("Typing", systemImage: "text.cursor")
+                        }
+                        NavigationLink {
+                            KeysSettingsView(settings: $settings)
+                        } label: {
+                            Label("Keys", systemImage: "keyboard")
+                        }
+                        NavigationLink {
+                            SwipingSettingsView(settings: $settings)
+                        } label: {
+                            Label("Swiping", systemImage: "scribble")
+                        }
+                        NavigationLink {
+                            LearningSettingsView(
+                                settings: $settings, dictionary: $dictionary, deleteRequested: $deleteRequested
+                            )
+                        } label: {
+                            LabeledContent {
+                                Text(settings.learningEnabled ? "On" : "Off")
+                            } label: {
+                                Label("Learning", systemImage: "brain")
+                            }
+                        }
+                        .accessibilityIdentifier("learningLink")
+                    } header: {
+                        Text("Settings")
+                    } footer: {
+                        Text("Changes apply the next time the keyboard opens.")
+                    }
+
+                    // Under the settings it resets, in its own section so it isn't tapped by mistake.
+                    Section {
+                        Button("Reset settings to defaults", role: .destructive) {
+                            isConfirmingReset = true
+                        }
+                        .disabled(settings == .defaults)
+                        .confirmationDialog(
+                            "Reset all settings to their defaults?", isPresented: $isConfirmingReset,
+                            titleVisibility: .visible
+                        ) {
+                            Button("Reset settings", role: .destructive) {
+                                settings = .defaults
+                            }
+                        } message: {
+                            Text("Themes, your dictionary and learned data stay as they are.")
                         }
                     }
-                    .accessibilityIdentifier("learningLink")
-                } header: {
-                    Text("Settings")
-                } footer: {
-                    Text("Changes apply the next time the keyboard opens.")
-                }
 
-                // Under the settings it resets, in its own section so it isn't tapped by mistake.
-                Section {
-                    Button("Reset settings to defaults", role: .destructive) {
-                        isConfirmingReset = true
-                    }
-                    .disabled(settings == .defaults)
-                    .confirmationDialog(
-                        "Reset all settings to their defaults?", isPresented: $isConfirmingReset,
-                        titleVisibility: .visible
-                    ) {
-                        Button("Reset settings", role: .destructive) {
-                            settings = .defaults
+                    Section {
+                        NavigationLink {
+                            AboutView()
+                        } label: {
+                            LabeledContent("About", value: BuildInfo.version)
                         }
-                    } message: {
-                        Text("Themes, your dictionary and learned data stay as they are.")
+                        .accessibilityIdentifier("aboutLink")
                     }
                 }
-
-                Section {
-                    NavigationLink {
-                        AboutView()
-                    } label: {
-                        LabeledContent("About", value: BuildInfo.version)
-                    }
-                    .accessibilityIdentifier("aboutLink")
+                .navigationTitle("Cursive")
+                // Try it stays in view (2026-11-19: on the iPhone Duo's outer screen the keyboard
+                // covered it). SwiftUI scrolls a focused field only until its top shows; when the
+                // keyboard still covers its bottom, it goes to the top of the page.
+                .onReceive(NotificationCenter.default.publisher(for: UIResponder.keyboardDidShowNotification)) { note in
+                    guard isTestFieldFocused,
+                          let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
+                          tryItBottom > frame.minY
+                    else { return }
+                    withAnimation { scroller.scrollTo(Self.tryItRow, anchor: .top) }
                 }
             }
-            .navigationTitle("Cursive")
         }
         .onAppear {
             // Settings saved before the shared file existed reach the keyboard too.
