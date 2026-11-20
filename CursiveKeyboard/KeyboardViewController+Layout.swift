@@ -42,8 +42,10 @@ extension KeyboardViewController {
         isSplitSlot = isPad || isWideScreen
         keyboardView
             .padKeyWidth = isPad ? padKeyWidth(app: keyboardView.settings.padKeyWidth) : (wideSplit ? .split : nil)
+        emojiSearchView?.showsWords = Self.showsEmojiSearchWords(isLandscape: isLandscape)
+        let emojiSearchHeight = emojiSearchView?.preferredHeight ?? EmojiSearchView.height
         let extra = isPanelSearching ? Self.searchRoom(isLandscape: isLandscape)
-            : isEmojiSearching ? EmojiSearchView.height - KeyboardView.topBarHeight : 0
+            : isEmojiSearching ? emojiSearchHeight - KeyboardView.topBarHeight : 0
         let height = KeyboardView.preferredHeight(
             isLandscape: isLandscape, layout: keyboardView.letterLayout,
             scale: keyboardView.settings.keyboardHeight, isPad: isPad,

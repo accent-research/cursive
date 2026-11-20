@@ -175,9 +175,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
             return true
         }
         if isEmojiSearching {
-            if let word = candidates.first {
-                swipeIntoEmojiSearch(word)
-            }
+            emojiSearchView?.swiped(candidates)
             return true
         }
         return false

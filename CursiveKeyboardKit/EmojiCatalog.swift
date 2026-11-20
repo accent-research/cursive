@@ -59,6 +59,8 @@ public struct EmojiCatalog: Sendable {
     private let base: [String: Int]
     /// Each emoji's name words and name-and-keyword words, folded for search once.
     private let searchWords: [(name: [String], all: [String])]
+    /// Every name and keyword word, most emoji first (then shorter, then A–Z), for completions.
+    private let completionWords: [String]
 
     public init(tsv: String) {
         var list: [Emoji] = []
@@ -85,6 +87,15 @@ public struct EmojiCatalog: Sendable {
             let name = Self.words(item.name)
             return (name, name + item.keywords.flatMap(Self.words))
         }
+        var counts: [String: Int] = [:]
+        for (_, all) in searchWords {
+            for word in Set(all) {
+                counts[word, default: 0] += 1
+            }
+        }
+        completionWords = counts.sorted {
+            ($1.value, $0.key.count, $0.key) < ($0.value, $1.key.count, $1.key)
+        }.map(\.key)
     }
 
     /// The keyboard's bundled list, or nil if it's missing (run `scripts/fetch-emoji.sh`).
@@ -128,6 +139,22 @@ public struct EmojiCatalog: Sendable {
         }
         return ranked.sorted { $0.key == $1.key ? $0.index < $1.index : $0.key.lexicographicallyPrecedes($1.key) }
             .prefix(limit).map { emoji[$0.index] }
+    }
+
+    /// Words from the names and keywords that finish `prefix` (the word being typed), in the
+    /// most emoji first; with `earlier` words in the search, only words that still find emoji.
+    public func completions(of prefix: String, after earlier: [String] = [], limit: Int = 3) -> [String] {
+        guard let typed = Self.words(prefix).last else { return [] }
+        var found: [String] = []
+        for word in completionWords where word.count > typed.count && word.hasPrefix(typed) {
+            if earlier.isEmpty || !search((earlier + [word]).joined(separator: " "), limit: 1).isEmpty {
+                found.append(word)
+                if found.count == limit {
+                    break
+                }
+            }
+        }
+        return found
     }
 
     static func words(_ text: String) -> [String] {

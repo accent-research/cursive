@@ -162,11 +162,9 @@ extension KeyboardViewController {
         }
     }
 
-    /// A swiped word while searching: the next word of the search.
-    func swipeIntoEmojiSearch(_ word: String) {
-        guard let search = emojiSearchView else { return }
-        let query = search.query
-        let separator = query.isEmpty || query.hasSuffix(" ") ? "" : " "
-        search.setQuery(query + separator + word.lowercased())
+    /// The word row under emoji search (a swipe's other readings, completions) in portrait
+    /// only: in landscape the keyboard has no room for it (user, 2026-11-20).
+    static func showsEmojiSearchWords(isLandscape: Bool) -> Bool {
+        !isLandscape
     }
 }
