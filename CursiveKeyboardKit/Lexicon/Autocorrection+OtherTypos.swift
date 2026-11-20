@@ -147,38 +147,8 @@ extension Autocorrection {
             // Two-letter words only if very common ("is", "to", "my"), not "nb" in "airbnb".
             return word.count == 2 && best < shortMinimumScore ? nil : best
         }
-        let letters = Array(lower)
-        struct Split {
-            var left: String
-            var right: String
-            var frequency: Float
-            var isSlip: Bool
-        }
-        var splits: [Split] = []
-        for index in 1 ..< letters.count {
-            // Joined up: the two words with nothing between them.
-            let left = String(letters[..<index])
-            if index <= letters.count - 2, let leftCount = frequency(left),
-               let rightCount = frequency(String(letters[index...]))
-            {
-                splits.append(Split(
-                    left: left,
-                    right: String(letters[index...]),
-                    frequency: min(leftCount, rightCount),
-                    isSlip: false
-                ))
-            }
-            // A slip: the letter at `index` stood for the space.
-            if index < letters.count - 1, spaceBarNeighbours.contains(letters[index]),
-               let leftCount = frequency(left), let rightCount = frequency(String(letters[(index + 1)...]))
-            {
-                splits.append(Split(
-                    left: left, right: String(letters[(index + 1)...]),
-                    frequency: min(leftCount, rightCount), isSlip: true
-                ))
-            }
-        }
-        func weight(_ split: Split) -> Float {
+        let splits = Self.splits(of: Array(lower), frequency: frequency)
+        func weight(_ split: SlipSplit) -> Float {
             pairLogProbability?(split.left, split.right) ?? split.frequency
         }
         guard let best = splits.max(by: { weight($0) < weight($1) }) else { return nil }
@@ -193,6 +163,44 @@ extension Autocorrection {
 extension Autocorrection {
     /// Two words typed as one: joined up, or with a letter by the space bar in place of the
     /// space (`isSlip`), and how sure (`score`).
+    /// One way to read a word as two.
+    struct SlipSplit {
+        var left: String
+        var right: String
+        var frequency: Float
+        var isSlip: Bool
+    }
+
+    /// Every way to read `letters` as two words: joined up, or with a letter by the space bar
+    /// standing for the space. `frequency` is nil for a word that can't be one of the two.
+    private static func splits(of letters: [Character], frequency: (String) -> Float?) -> [SlipSplit] {
+        var splits: [SlipSplit] = []
+        for index in 1 ..< letters.count {
+            // Joined up: the two words with nothing between them.
+            let left = String(letters[..<index])
+            if index <= letters.count - 2, let leftCount = frequency(left),
+               let rightCount = frequency(String(letters[index...]))
+            {
+                splits.append(SlipSplit(
+                    left: left,
+                    right: String(letters[index...]),
+                    frequency: min(leftCount, rightCount),
+                    isSlip: false
+                ))
+            }
+            // A slip: the letter at `index` stood for the space.
+            if index < letters.count - 1, spaceBarNeighbours.contains(letters[index]),
+               let leftCount = frequency(left), let rightCount = frequency(String(letters[(index + 1)...]))
+            {
+                splits.append(SlipSplit(
+                    left: left, right: String(letters[(index + 1)...]),
+                    frequency: min(leftCount, rightCount), isSlip: true
+                ))
+            }
+        }
+        return splits
+    }
+
     struct SpaceSlip {
         let text: String
         let score: Float

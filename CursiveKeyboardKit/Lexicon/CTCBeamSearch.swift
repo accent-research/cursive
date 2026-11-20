@@ -96,87 +96,109 @@ nonisolated struct CTCBeamSearch {
             return []
         }
         var beams = [Beam(node: Lexicon.root, depth: 0, blank: 0, letter: -.infinity)]
-        var slots: [Lexicon.NodeID: Int] = [:]
-        var next: [Beam] = []
-        slots.reserveCapacity(parameters.beamWidth * 8)
-        next.reserveCapacity(parameters.beamWidth * 8)
-
+        var next = NextBeams(capacity: parameters.beamWidth * 8)
+        let emissions = Emissions(logProbs: logProbs, letterClass: letterClass, blankClass: blankClass)
         for step in 0 ..< steps {
             if let isCancelled, isCancelled() {
                 return []
             }
             let row = step * classes
-            let blankLogProb = logProbs[row + blankClass]
-            slots.removeAll(keepingCapacity: true)
-            next.removeAll(keepingCapacity: true)
-
-            func add(_ node: Lexicon.NodeID, depth: Int, doubles: Int, blank: Float, letter: Float) {
-                if let slot = slots[node] {
-                    if next[slot].doubles != doubles, logAdd(blank, letter) > next[slot].total {
-                        next[slot].doubles = doubles
-                    }
-                    next[slot].blank = logAdd(next[slot].blank, blank)
-                    next[slot].letter = logAdd(next[slot].letter, letter)
-                } else {
-                    slots[node] = next.count
-                    next.append(Beam(node: node, depth: depth, doubles: doubles, blank: blank, letter: letter))
-                }
-            }
-
+            next.reset()
             for beam in beams {
-                let total = beam.total
-                // Blank: the prefix stays, now ending in blank.
-                add(
-                    beam.node,
-                    depth: beam.depth,
-                    doubles: beam.doubles,
-                    blank: total + blankLogProb,
-                    letter: -.infinity
-                )
-                // Staying on the last letter extends it without adding a new one.
-                let lastLetter = beam.node == Lexicon.root ? nil : lexicon.letter(of: beam.node)
-                if let lastLetter, let cls = letterClass[Int(lastLetter)] {
-                    add(
-                        beam.node,
-                        depth: beam.depth,
-                        doubles: beam.doubles,
-                        blank: -.infinity,
-                        letter: beam.letter + logProbs[row + cls]
-                    )
-                }
-                // A new letter.
-                for child in lexicon.children(of: beam.node) {
-                    let letter = lexicon.letter(of: child)
-                    guard let cls = letterClass[Int(letter)] else { continue }
-                    let emission = logProbs[row + cls]
-                    guard emission > parameters.minLetterLogProb else { continue }
-                    // Strict CTC: the same letter twice needs a blank in between.
-                    let from = letter == lastLetter ? beam.blank : total
-                    let probability = from + emission
-                    add(child, depth: beam.depth + 1, doubles: beam.doubles, blank: -.infinity, letter: probability)
-                    // One emission may also stand for a double letter ("l" → "ll"), at a cost.
-                    if letter != lastLetter, let penalty = parameters.doubleLetterPenalty,
-                       let double = lexicon.child(of: child, letter: letter)
-                    {
-                        add(
-                            double,
-                            depth: beam.depth + 2,
-                            doubles: beam.doubles + 1,
-                            blank: -.infinity,
-                            letter: probability + penalty
-                        )
-                    }
-                }
+                extend(beam, row: row, emissions, into: &next)
             }
-
-            if next.count > parameters.beamWidth {
-                let ranked = next.map { ($0, pruneScore($0)) }.sorted { $0.1 > $1.1 }
+            if next.beams.count > parameters.beamWidth {
+                let ranked = next.beams.map { ($0, pruneScore($0)) }.sorted { $0.1 > $1.1 }
                 beams = ranked.prefix(parameters.beamWidth).map(\.0)
             } else {
-                beams = next
+                beams = next.beams
             }
         }
+        return rankedCandidates(beams, limit: limit)
+    }
 
+    /// The encoder's output as the search reads it.
+    private struct Emissions {
+        let logProbs: [Float]
+        let letterClass: [Int?]
+        let blankClass: Int
+    }
+
+    /// The beams after a time step, one per trie node, merging paths that reach the same node.
+    private struct NextBeams {
+        var slots: [Lexicon.NodeID: Int] = [:]
+        var beams: [Beam] = []
+
+        init(capacity: Int) {
+            slots.reserveCapacity(capacity)
+            beams.reserveCapacity(capacity)
+        }
+
+        mutating func reset() {
+            slots.removeAll(keepingCapacity: true)
+            beams.removeAll(keepingCapacity: true)
+        }
+
+        @inline(__always)
+        mutating func add(_ node: Lexicon.NodeID, depth: Int, doubles: Int, blank: Float, letter: Float) {
+            if let slot = slots[node] {
+                if beams[slot].doubles != doubles, logAdd(blank, letter) > beams[slot].total {
+                    beams[slot].doubles = doubles
+                }
+                beams[slot].blank = logAdd(beams[slot].blank, blank)
+                beams[slot].letter = logAdd(beams[slot].letter, letter)
+            } else {
+                slots[node] = beams.count
+                beams.append(Beam(node: node, depth: depth, doubles: doubles, blank: blank, letter: letter))
+            }
+        }
+    }
+
+    /// One beam through one time step: a blank, staying on its last letter, or a new letter
+    /// (and maybe a double letter from one emission).
+    @inline(__always)
+    private func extend(
+        _ beam: Beam, row: Int, _ emissions: Emissions, into next: inout NextBeams
+    ) {
+        let logProbs = emissions.logProbs, letterClass = emissions.letterClass
+        let total = beam.total
+        // Blank: the prefix stays, now ending in blank.
+        next.add(
+            beam.node, depth: beam.depth, doubles: beam.doubles, blank: total + logProbs[row + emissions.blankClass],
+            letter: -.infinity
+        )
+        // Staying on the last letter extends it without adding a new one.
+        let lastLetter = beam.node == Lexicon.root ? nil : lexicon.letter(of: beam.node)
+        if let lastLetter, let cls = letterClass[Int(lastLetter)] {
+            next.add(
+                beam.node, depth: beam.depth, doubles: beam.doubles, blank: -.infinity,
+                letter: beam.letter + logProbs[row + cls]
+            )
+        }
+        // A new letter.
+        for child in lexicon.children(of: beam.node) {
+            let letter = lexicon.letter(of: child)
+            guard let cls = letterClass[Int(letter)] else { continue }
+            let emission = logProbs[row + cls]
+            guard emission > parameters.minLetterLogProb else { continue }
+            // Strict CTC: the same letter twice needs a blank in between.
+            let from = letter == lastLetter ? beam.blank : total
+            let probability = from + emission
+            next.add(child, depth: beam.depth + 1, doubles: beam.doubles, blank: -.infinity, letter: probability)
+            // One emission may also stand for a double letter ("l" → "ll"), at a cost.
+            if letter != lastLetter, let penalty = parameters.doubleLetterPenalty,
+               let double = lexicon.child(of: child, letter: letter)
+            {
+                next.add(
+                    double, depth: beam.depth + 2, doubles: beam.doubles + 1, blank: -.infinity,
+                    letter: probability + penalty
+                )
+            }
+        }
+    }
+
+    /// The words at the final beams' nodes, scored (CTC, length, frequency), best first.
+    private func rankedCandidates(_ beams: [Beam], limit: Int) -> [Candidate] {
         var candidates: [Candidate] = []
         for beam in beams where lexicon.entryCount(of: beam.node) > 0 {
             let ctc = Double(beam.total)

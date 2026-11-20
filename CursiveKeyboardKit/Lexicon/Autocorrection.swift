@@ -168,6 +168,18 @@ public nonisolated enum Autocorrection {
             return accepted.map { TypingSuggestions.cased($0.spelling, like: typed) }
         }
         guard let near = raw else { return slip.text }
+        return oneWordOrTwo(
+            typed, readings: (near, slip), strength: strength,
+            contextLogProbabilities: contextLogProbabilities, pairLogProbability: pairLogProbability
+        )
+    }
+
+    /// A typo that reads both as one word mistyped and as two words run together: which one.
+    private static func oneWordOrTwo(
+        _ typed: String, readings: (near: Assessment, slip: SpaceSlip), strength: CorrectionStrength,
+        contextLogProbabilities: (([String]) -> [Float]?)?, pairLogProbability: ((String, String) -> Float?)?
+    ) -> String? {
+        let (near, slip) = readings
         // The same letters as typed, only punctuation added ("builtin" → "built-in"): that's the
         // word, not two.
         if LexiconFormat.key(for: near.spelling) == LexiconFormat.key(for: typed) {

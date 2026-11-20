@@ -15,12 +15,13 @@ extension LearnedWords {
                 $0.frequency >= commonFrequency && $0.spelling == $0.spelling.lowercased() && $0.spelling != word
             }
         }
-        if isCommon(key) {
-            return true
-        }
-        // Two slips onto neighbouring keys.
+        return isCommon(key) || twoNeighbourSlips(of: key, reach: isCommon) || oneEdit(of: key, reaches: isCommon)
+    }
+
+    /// Two letters each replaced by a neighbouring key reach a word `reach` accepts.
+    private static func twoNeighbourSlips(of key: [UInt8], reach isCommon: ([UInt8]) -> Bool) -> Bool {
         for first in key.indices {
-            for firstLetter in Self.neighbours[Int(key[first])] {
+            for firstLetter in neighbours[Int(key[first])] {
                 var once = key
                 once[first] = firstLetter
                 for second in key.indices where second > first {
@@ -34,6 +35,12 @@ extension LearnedWords {
                 }
             }
         }
+        return false
+    }
+
+    /// One letter deleted, swapped with the next, changed or inserted reaches a word `reaches`
+    /// accepts.
+    private static func oneEdit(of key: [UInt8], reaches isCommon: ([UInt8]) -> Bool) -> Bool {
         for index in 0 ... key.count {
             if index < key.count {
                 var deleted = key

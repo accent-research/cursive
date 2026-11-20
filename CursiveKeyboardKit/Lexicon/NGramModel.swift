@@ -39,108 +39,35 @@ public final nonisolated class NGramModel: @unchecked Sendable {
     /// `lexicon`: the dictionary a format-3 table shares its word ids with (must be the one it
     /// was built against: checked by entry count). Ignored for formats 1 and 2.
     public init?(contentsOf url: URL, lexicon: Lexicon? = nil) {
-        guard let data = try? Data(contentsOf: url, options: .alwaysMapped), data.count >= 36 else { return nil }
-        func u32(_ offset: Int) -> Int {
-            Int(data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset, as: UInt32.self) })
-        }
-        func floats(_ offset: Int, _ count: Int) -> [Float] {
-            (0 ..< count).map { index in data.withUnsafeBytes { $0.loadUnaligned(
-                fromByteOffset: offset + 4 * index,
-                as: Float.self
-            ) } }
-        }
-        func padded(_ n: Int) -> Int {
-            (n + 3) / 4 * 4
-        }
-        let shared = data.prefix(4) == Data("CNG3".utf8) && u32(4) == 3
-        if shared || (data.prefix(4) == Data("CNG2".utf8) && u32(4) == 2) {
-            let words = u32(8), bigrams = u32(12), contexts = u32(16), trigrams = u32(20), levels = u32(24)
-            step = data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 28, as: Float.self) }
-            var offset: Int
-            if shared {
-                guard let lexicon, lexicon.entryCount == u32(32), words == lexicon.entryCount + 2 else { return nil }
-                self.lexicon = lexicon
-                offset = 40
-                wordOffsets = 0
-                wordBlob = 0
-            } else {
-                self.lexicon = nil
-                let blobBytes = u32(32)
-                offset = 36
-                wordOffsets = offset
-                offset += 4 * (words + 1)
-                wordBlob = offset
-                offset += padded(blobBytes)
-            }
-            unigrams = offset
-            offset += padded(words)
-            bigramBook = floats(offset, levels)
-            trigramBook = floats(offset + 4 * levels, levels)
-            offset += 8 * levels
-            bigramStart = offset
-            offset += 4 * (words + 1)
-            bigramWord = offset
-            offset += padded(3 * bigrams)
-            contextStart = offset
-            offset += 4 * (words + 1)
-            contextWord = offset
-            offset += padded(3 * contexts)
-            trigramStart = offset
-            offset += 4 * (contexts + 1)
-            trigramWord = offset
-            offset += padded(3 * trigrams)
-            guard offset <= data.count else { return nil }
-            compact = true
-            bigramScore = 0
-            trigramContexts = 0
-            trigramScore = 0
-            self.data = data
-            vocabularySize = words
-            trigramContextCount = contexts
-            if shared {
-                startID = words - 2
-                unknownID = words - 1
-                return
-            }
-            guard let start = id(exactly: "<s>"), let unknown = id(exactly: "<unk>") else { return nil }
-            startID = start
-            unknownID = unknown
+        guard let data = try? Data(contentsOf: url, options: .alwaysMapped), data.count >= 36,
+              let layout = Self.compactLayout(of: data, lexicon: lexicon) ?? Self.plainLayout(of: data)
+        else { return nil }
+        self.data = data
+        vocabularySize = layout.words
+        step = layout.step
+        wordOffsets = layout.wordOffsets
+        wordBlob = layout.wordBlob
+        unigrams = layout.unigrams
+        bigramStart = layout.bigramStart
+        bigramWord = layout.bigramWord
+        bigramScore = layout.bigramScore
+        trigramContexts = layout.trigramContexts
+        trigramContextCount = layout.contexts
+        trigramStart = layout.trigramStart
+        trigramWord = layout.trigramWord
+        trigramScore = layout.trigramScore
+        compact = layout.compact
+        bigramBook = layout.bigramBook
+        trigramBook = layout.trigramBook
+        contextStart = layout.contextStart
+        contextWord = layout.contextWord
+        self.lexicon = layout.lexicon
+        if layout.lexicon != nil {
+            // Format 3: `<s>` and `<unk>` come after the dictionary's entries.
+            startID = layout.words - 2
+            unknownID = layout.words - 1
             return
         }
-        self.lexicon = nil
-        guard data.prefix(4) == Data("CNG1".utf8), u32(4) == 1 else { return nil }
-        compact = false
-        bigramBook = []
-        trigramBook = []
-        contextStart = 0
-        contextWord = 0
-        let words = u32(8), bigrams = u32(12), contexts = u32(16), trigrams = u32(20), blobBytes = u32(28)
-        step = data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 24, as: Float.self) }
-        var offset = 32
-        wordOffsets = offset
-        offset += 4 * (words + 1)
-        wordBlob = offset
-        offset += padded(blobBytes)
-        unigrams = offset
-        offset += padded(words)
-        bigramStart = offset
-        offset += 4 * (words + 1)
-        bigramWord = offset
-        offset += 4 * bigrams
-        bigramScore = offset
-        offset += padded(bigrams)
-        trigramContexts = offset
-        offset += 8 * contexts
-        trigramStart = offset
-        offset += 4 * (contexts + 1)
-        trigramWord = offset
-        offset += 4 * trigrams
-        trigramScore = offset
-        offset += padded(trigrams)
-        guard offset <= data.count else { return nil }
-        self.data = data
-        vocabularySize = words
-        trigramContextCount = contexts
         guard let start = id(exactly: "<s>"), let unknown = id(exactly: "<unk>") else { return nil }
         startID = start
         unknownID = unknown
@@ -262,5 +189,113 @@ public final nonisolated class NGramModel: @unchecked Sendable {
             return Self.backoff - byte(bigramScore + index) * step
         }
         return 2 * Self.backoff - byte(unigrams + word) * step
+    }
+}
+
+/// Reading the file's layout, by format.
+private extension NGramModel {
+    /// Where each part of the file starts (byte offsets), and the counts the lookups need.
+    struct Layout {
+        var words = 0, contexts = 0
+        var step: Float = 0
+        var wordOffsets = 0, wordBlob = 0, unigrams = 0
+        var bigramStart = 0, bigramWord = 0, bigramScore = 0
+        var trigramContexts = 0, trigramStart = 0, trigramWord = 0, trigramScore = 0
+        var compact = false
+        var bigramBook: [Float] = [], trigramBook: [Float] = []
+        var contextStart = 0, contextWord = 0
+        var lexicon: Lexicon?
+    }
+
+    static func u32(_ data: Data, _ offset: Int) -> Int {
+        Int(data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset, as: UInt32.self) })
+    }
+
+    static func padded(_ count: Int) -> Int {
+        (count + 3) / 4 * 4
+    }
+
+    /// Formats 2 and 3 (compact; format 3 shares word ids with `lexicon`). Nil for another
+    /// format or a file that doesn't fit.
+    static func compactLayout(of data: Data, lexicon: Lexicon?) -> Layout? {
+        let shared = data.prefix(4) == Data("CNG3".utf8) && u32(data, 4) == 3
+        guard shared || (data.prefix(4) == Data("CNG2".utf8) && u32(data, 4) == 2) else { return nil }
+        func floats(_ offset: Int, _ count: Int) -> [Float] {
+            (0 ..< count).map { index in data.withUnsafeBytes { $0.loadUnaligned(
+                fromByteOffset: offset + 4 * index,
+                as: Float.self
+            ) } }
+        }
+        var layout = Layout()
+        let words = u32(data, 8), bigrams = u32(data, 12), contexts = u32(data, 16), trigrams = u32(data, 20)
+        let levels = u32(data, 24)
+        layout.words = words
+        layout.contexts = contexts
+        layout.compact = true
+        layout.step = data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 28, as: Float.self) }
+        var offset: Int
+        if shared {
+            guard let lexicon, lexicon.entryCount == u32(data, 32), words == lexicon.entryCount + 2 else { return nil }
+            layout.lexicon = lexicon
+            offset = 40
+        } else {
+            let blobBytes = u32(data, 32)
+            offset = 36
+            layout.wordOffsets = offset
+            offset += 4 * (words + 1)
+            layout.wordBlob = offset
+            offset += padded(blobBytes)
+        }
+        layout.unigrams = offset
+        offset += padded(words)
+        layout.bigramBook = floats(offset, levels)
+        layout.trigramBook = floats(offset + 4 * levels, levels)
+        offset += 8 * levels
+        layout.bigramStart = offset
+        offset += 4 * (words + 1)
+        layout.bigramWord = offset
+        offset += padded(3 * bigrams)
+        layout.contextStart = offset
+        offset += 4 * (words + 1)
+        layout.contextWord = offset
+        offset += padded(3 * contexts)
+        layout.trigramStart = offset
+        offset += 4 * (contexts + 1)
+        layout.trigramWord = offset
+        offset += padded(3 * trigrams)
+        return offset <= data.count ? layout : nil
+    }
+
+    /// Format 1: plain 4-byte entries with a word list.
+    static func plainLayout(of data: Data) -> Layout? {
+        guard data.prefix(4) == Data("CNG1".utf8), u32(data, 4) == 1 else { return nil }
+        var layout = Layout()
+        let words = u32(data, 8), bigrams = u32(data, 12), contexts = u32(data, 16), trigrams = u32(data, 20)
+        let blobBytes = u32(data, 28)
+        layout.words = words
+        layout.contexts = contexts
+        layout.step = data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: 24, as: Float.self) }
+        var offset = 32
+        layout.wordOffsets = offset
+        offset += 4 * (words + 1)
+        layout.wordBlob = offset
+        offset += padded(blobBytes)
+        layout.unigrams = offset
+        offset += padded(words)
+        layout.bigramStart = offset
+        offset += 4 * (words + 1)
+        layout.bigramWord = offset
+        offset += 4 * bigrams
+        layout.bigramScore = offset
+        offset += padded(bigrams)
+        layout.trigramContexts = offset
+        offset += 8 * contexts
+        layout.trigramStart = offset
+        offset += 4 * (contexts + 1)
+        layout.trigramWord = offset
+        offset += 4 * trigrams
+        layout.trigramScore = offset
+        offset += padded(trigrams)
+        return offset <= data.count ? layout : nil
     }
 }

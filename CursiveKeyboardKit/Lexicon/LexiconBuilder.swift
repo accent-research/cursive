@@ -32,6 +32,12 @@ nonisolated enum LexiconBuilder {
         let frequencies = fixedFrequency.map { fixed in spellings.map { _ in fixed } }
             ?? LexiconFormat.frequencies(for: spellings.map { bestCount[$0] ?? 1 })
 
+        let order = breadthFirst(trie(spellings, frequencies))
+        return try encode(order)
+    }
+
+    /// The words in a trie by their swipe keys, each node with the best frequency below it.
+    private static func trie(_ spellings: [String], _ frequencies: [UInt8]) -> Node {
         let root = Node()
         for (spelling, frequency) in zip(spellings, frequencies) {
             guard let key = LexiconFormat.key(for: spelling) else { continue }
@@ -45,8 +51,11 @@ nonisolated enum LexiconBuilder {
             }
             node.entries.append((spelling, frequency))
         }
+        return root
+    }
 
-        // Breadth-first numbering keeps each node's children contiguous.
+    /// The nodes in breadth-first order, which keeps each node's children contiguous.
+    private static func breadthFirst(_ root: Node) -> [(node: Node, letter: UInt8)] {
         var order: [(node: Node, letter: UInt8)] = [(root, LexiconFormat.rootLetter)]
         var cursor = 0
         while cursor < order.count {
@@ -58,7 +67,11 @@ nonisolated enum LexiconBuilder {
             }
             cursor += 1
         }
+        return order
+    }
 
+    /// The file: a header, then the nodes, the entries and the spellings' bytes.
+    private static func encode(_ order: [(node: Node, letter: UInt8)]) throws -> Data {
         var nodes = Data(capacity: order.count * LexiconFormat.nodeSize)
         var entries = Data()
         var pool = Data()
