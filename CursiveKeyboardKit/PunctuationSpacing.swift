@@ -66,20 +66,38 @@ public nonisolated enum PunctuationSpacing {
 
     /// Abbreviations that hardly ever end a sentence (user, 2026-11-12): titles before a name,
     /// and Latin and other abbreviations used mid-sentence, and A.M./P.M. (user's choice,
-    /// though they often end a sentence). No capital follows them. Ones that often do end a
-    /// sentence ("etc.", "Jr.", "Inc.") aren't here, nor titles that are also everyday words
-    /// ending sentences: "rev." (revision), "gen." (generation), "col." (column) (user,
-    /// 2026-11-19). Lowercase.
-    public static let midSentenceAbbreviations: Set<String> = [
+    /// though they often end a sentence). Ones that often do end a sentence ("etc.", "Jr.",
+    /// "Inc.") aren't here, nor titles that are also everyday words ending sentences: "rev."
+    /// (revision), "gen." (generation), "col." (column) (user, 2026-11-19). Lowercase.
+    public static let midSentenceAbbreviations = titles.union([
+        "e.g.", "i.e.", "vs.", "cf.", "viz.", "ca.", "approx.", "esp.", "incl.", "a.m.", "p.m.",
+    ])
+
+    /// Titles: a name follows, so the next word gets a capital, though the sentence goes on
+    /// (user, 2026-11-20). After the others in `midSentenceAbbreviations`, no capital.
+    public static let titles: Set<String> = [
         "mr.", "mrs.", "ms.", "dr.", "prof.", "st.", "mt.", "hon.", "gov.", "sen.", "rep.",
         "capt.", "lt.", "sgt.", "cpl.", "pvt.", "adm.", "cmdr.", "supt.", "messrs.",
-        "e.g.", "i.e.", "vs.", "cf.", "viz.", "ca.", "approx.", "esp.", "incl.", "a.m.", "p.m.",
     ]
+
+    /// The next word takes a capital (with automatic capitals by sentence): after a sentence
+    /// ends, or after a title.
+    public static func capitalizesNextWord(after text: String) -> Bool {
+        endsSentence(text) || endsWithTitle(Substring(text))
+    }
+
+    static func endsWithTitle(_ text: Substring) -> Bool {
+        titles.contains(trailingAbbreviation(text))
+    }
 
     /// The text ends in one of `midSentenceAbbreviations` (its trailing letters and periods).
     static func endsWithMidSentenceAbbreviation(_ text: Substring) -> Bool {
-        let word = String(text.reversed().prefix { $0.isLetter || $0 == "." }.reversed())
-        return midSentenceAbbreviations.contains(word.lowercased())
+        midSentenceAbbreviations.contains(trailingAbbreviation(text))
+    }
+
+    /// The text's last word with its periods, lowercased ("talk to Mr." → "mr.").
+    private static func trailingAbbreviation(_ text: Substring) -> String {
+        String(text.reversed().prefix { $0.isLetter || $0 == "." }.reversed()).lowercased()
     }
 
     /// Where the current sentence starts in `text`: after the last line break or sentence

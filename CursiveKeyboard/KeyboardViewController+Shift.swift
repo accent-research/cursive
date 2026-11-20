@@ -32,7 +32,7 @@ extension KeyboardViewController {
             }
             // ". ", and also '." ' or '.) ' (closing quotes and brackets after the period).
             guard before.last?.isWhitespace == true else { return false }
-            return PunctuationSpacing.endsSentence(trimmed)
+            return PunctuationSpacing.capitalizesNextWord(after: trimmed)
         @unknown default:
             return false
         }

@@ -133,11 +133,14 @@ struct ReportedCornerCaseTests {
         #expect(keyboard.controller.keyboardView.shiftState == .once)
     }
 
-    @Test func titlesBeforeANameStillGetNoCapital() throws {
-        let keyboard = try KeyboardHarness(text: "Ask Dr. ")
-        keyboard.field.autocapitalizationType = .sentences
-        keyboard.controller.textDidChange(nil)
-        #expect(keyboard.controller.keyboardView.shiftState == .off)
+    /// Titles take a capital after them, a name follows (user, 2026-11-20); "e.g." still doesn't.
+    @Test func titlesCapitaliseTheNameAfterThem() throws {
+        for (text, shift) in [("Ask Dr. ", ShiftState.once), ("fruit, e.g. ", .off)] {
+            let keyboard = try KeyboardHarness(text: text)
+            keyboard.field.autocapitalizationType = .sentences
+            keyboard.controller.textDidChange(nil)
+            #expect(keyboard.controller.keyboardView.shiftState == shift, "\(text)")
+        }
     }
 }
 

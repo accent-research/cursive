@@ -98,7 +98,7 @@ extension KeyboardViewController {
         guard PunctuationSpacing.needsSpaceBeforeWord(after: text) else { return false }
         switch textDocumentProxy.autocapitalizationType ?? .sentences {
         case .words: return true
-        case .sentences: return PunctuationSpacing.endsSentence(text)
+        case .sentences: return PunctuationSpacing.capitalizesNextWord(after: text)
         default: return false
         }
     }

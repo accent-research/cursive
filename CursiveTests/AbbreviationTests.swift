@@ -46,10 +46,11 @@ struct AbbreviationTests {
 
 extension KeyboardBehaviorTests {
     @Test func noAutomaticCapitalAfterAMidSentenceAbbreviation() throws {
-        for (text, shifted) in [("fruit, e.g. ", false), ("ask Dr. ", false), ("apples etc. ", true), (
-            "done. ",
-            true
-        )] {
+        // A title takes a capital after it: a name follows (user, 2026-11-20).
+        for (text, shifted) in [
+            ("fruit, e.g. ", false), ("red vs. ", false), ("by 9 a.m. ", false), ("ask Dr. ", true),
+            ("talk to mrs. ", true), ("apples etc. ", true), ("done. ", true),
+        ] {
             let keyboard = try KeyboardHarness()
             keyboard.field.autocapitalizationType = .sentences
             keyboard.controller.textDidChange(nil)
@@ -65,5 +66,18 @@ extension KeyboardBehaviorTests {
         keyboard.swipe("e.g.", "eg")
         keyboard.swipe("apples")
         #expect(keyboard.text == "fruit, e.g. apples")
+    }
+
+    /// User, 2026-11-20: "Shouldn't all of the mr. Mrs. etc have capitalization after auto
+    /// space since they usually have a proper noun follow?" A name the dictionary doesn't know
+    /// comes out capitalised after a title, and the title still doesn't end the sentence.
+    @Test func aWordSwipedAfterATitleIsCapitalised() throws {
+        let keyboard = try KeyboardHarness(text: "We met ")
+        keyboard.field.autocapitalizationType = .sentences
+        keyboard.controller.textDidChange(nil)
+        keyboard.swipe("Mr.", "Mr")
+        keyboard.swipe("zorbly")
+        #expect(keyboard.text == "We met Mr. Zorbly")
+        #expect(SwipeContext.words(before: "We met Mr. Zorbly ") == ["We", "met", "Mr", "Zorbly"])
     }
 }
