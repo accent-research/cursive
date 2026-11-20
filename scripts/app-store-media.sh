@@ -33,6 +33,10 @@ run() { # kind name type preview-size
 	xcrun simctl install "$udid" "$REPO/build/dd-media/Build/Products/Debug-iphonesimulator/Cursive.app"
 	sh "$HERE/prepare-ui-test-simulator.sh" "$udid" >/dev/null
 	test=CursiveUITests/AppStoreMediaUITests
+	# The iPad: full-screen apps, not windows (a no-op on iPhones).
+	(cd "$REPO" && TEST_RUNNER_CURSIVE_MEDIA=1 xcodebuild test -scheme CursiveUITests -destination "id=$udid" \
+		-derivedDataPath build/dd-media -only-testing:"$test/testFullScreenApps" -quiet) >/dev/null 2>&1 ||
+		echo "couldn't set full-screen apps on $kind" >&2
 	# Screenshots come back as test attachments.
 	# Tried twice: the iPad run fails now and then on the first launch.
 	for try in 1 2; do
@@ -52,6 +56,15 @@ for test in json.load(open(os.path.join(d, "attachments", "manifest.json"))):
         name = a["suggestedHumanReadableName"].split("_")[0]
         shutil.copy(os.path.join(d, "attachments", a["exportedFileName"]), os.path.join(d, name + ".png"))
 PY
+	# Landscape shots come out with sideways pixels and a rotation tag, which not every viewer
+	# honours: the pixels are turned upright here (ffmpeg ignores the tag and drops it).
+	for png in "$dir"/*landscape*.png; do
+		[ -e "$png" ] || continue
+		dims=$(ffprobe -v error -select_streams v -show_entries stream=width,height -of csv=p=0 "$png")
+		if [ "${dims%,*}" -lt "${dims#*,}" ]; then
+			ffmpeg -loglevel error -y -i "$png" -vf transpose=1 "$dir/upright.png" && mv "$dir/upright.png" "$png"
+		fi
+	done
 	rm -rf "$dir/attachments" "$dir/shots.xcresult"
 	# No preview size: screenshots only (the Duo: App Preview's size for it isn't known yet).
 	if [ -z "$size" ]; then
@@ -63,14 +76,21 @@ PY
 	# Built first, so the recording only waits for the app, not the compiler.
 	(cd "$REPO" && xcodebuild build-for-testing -scheme CursiveUITests -destination "id=$udid" \
 		-derivedDataPath build/dd-media -quiet)
-	xcrun simctl io "$udid" recordVideo --codec h264 --force "$dir/raw.mov" 2>/dev/null &
-	recorder=$!
-	sleep 2
-	began=$(python3 -c 'import time; print(time.time())')
-	(cd "$REPO" && TEST_RUNNER_CURSIVE_MEDIA=1 xcodebuild test-without-building -scheme CursiveUITests \
-		-destination "id=$udid" -derivedDataPath build/dd-media -only-testing:"$test/testVideo") >"$dir/video.log" 2>&1
-	kill -INT "$recorder"
-	wait "$recorder" || true
+	# Recorded again (up to three times) when the test fails: it checks the typed text.
+	for try in 1 2 3; do
+		xcrun simctl io "$udid" recordVideo --codec h264 --force "$dir/raw.mov" 2>/dev/null &
+		recorder=$!
+		sleep 2
+		began=$(python3 -c 'import time; print(time.time())')
+		ok=1
+		(cd "$REPO" && TEST_RUNNER_CURSIVE_MEDIA=1 xcodebuild test-without-building -scheme CursiveUITests \
+			-destination "id=$udid" -derivedDataPath build/dd-media -only-testing:"$test/testVideo") \
+			>"$dir/video.log" 2>&1 || ok=0
+		kill -INT "$recorder"
+		wait "$recorder" || true
+		[ "$ok" = 1 ] && break
+		[ "$try" = 3 ] && { echo "the preview's text came out wrong three times on $kind" >&2; exit 1; }
+	done
 	start=$(grep -o 'CURSIVE_MEDIA_START [0-9.]*' "$dir/video.log" | head -1 | cut -d' ' -f2)
 	end=$(grep -o 'CURSIVE_MEDIA_END [0-9.]*' "$dir/video.log" | head -1 | cut -d' ' -f2)
 	skip=$(python3 -c "print(max(0.0, $start - $began - 1.0))")

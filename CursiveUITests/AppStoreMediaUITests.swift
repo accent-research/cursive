@@ -18,6 +18,28 @@ final class AppStoreMediaUITests: XCTestCase {
         }
     }
 
+    /// iPad only, before the shots: Settings → Multitasking & Gestures → Full Screen Apps. A new
+    /// iPad simulator has windowed apps, and a window turned to landscape slid off behind the
+    /// keyboard (2026-11-19).
+    func testFullScreenApps() throws {
+        guard UIDevice.current.userInterfaceIdiom == .pad else { return }
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        settings.launch()
+        let row = settings.staticTexts["Multitasking & Gestures"].firstMatch
+        if !row.waitForExistence(timeout: 5) {
+            let search = settings.searchFields.firstMatch
+            search.tap()
+            search.typeText("Multitasking")
+        }
+        XCTAssertTrue(row.waitForExistence(timeout: 5), "no Multitasking & Gestures in Settings")
+        row.tap()
+        let fullScreen = settings.descendants(matching: .any)["Full Screen Apps"].firstMatch
+        XCTAssertTrue(fullScreen.waitForExistence(timeout: 5), "no Full Screen Apps choice")
+        fullScreen.tap()
+        Thread.sleep(forTimeInterval: 1)
+        settings.terminate()
+    }
+
     /// The still shots: a swipe under way (trail and live preview), the bar after it, the
     /// sentence typed.
     func testScreenshots() throws {
@@ -42,11 +64,33 @@ final class AppStoreMediaUITests: XCTestCase {
         // in the set): the same swipe with the iPhone dark, second in the list.
         XCUIDevice.shared.appearance = .dark
         defer { XCUIDevice.shared.appearance = .light }
+        try swipeSentence(shot: "2-dark")
+        // Landscape too on the wide screens, the iPad and the iPhone Duo open (user, 2026-11-19),
+        // after the portrait shots: light and dark.
+        guard app.windows.firstMatch.frame.width >= 600 else { return }
+        defer { XCUIDevice.shared.orientation = .portrait }
+        try swipeSentence(shot: "8-landscape-dark", landscape: true)
+        XCUIDevice.shared.appearance = .light
+        try swipeSentence(shot: "7-landscape", landscape: true)
+    }
+
+    /// "Cursive is your keyboard" from a fresh launch, with the shot taken during the last swipe.
+    /// Landscape turns the device after launching: launched in landscape, iPadOS opened the app
+    /// as a window over the wallpaper. The script turns the landscape shots upright.
+    private func swipeSentence(shot name: String, landscape: Bool = false) throws {
+        XCUIDevice.shared.orientation = .portrait
+        landscapeHeight = nil
         try openTryIt()
+        if landscape {
+            XCUIDevice.shared.orientation = .landscapeLeft
+            Thread.sleep(forTimeInterval: 1.5)
+            centres = [:]
+            landscapeHeight = app.windows.firstMatch.frame.height
+        }
         swipe("cursive")
         swipe("is")
         swipe("your")
-        swipe("keyboard", shotAt: 0.85) { self.shot("2-dark") }
+        swipe("keyboard", shotAt: 0.85) { self.shot(name) }
     }
 
     /// Relaunches the app, taps through the links, and takes a shot of the page reached.
@@ -104,14 +148,15 @@ final class AppStoreMediaUITests: XCTestCase {
         print("CURSIVE_MEDIA_START \(Date().timeIntervalSince1970)")
         Thread.sleep(forTimeInterval: 1.0)
         // Brisker than the still shots' swipes (user, 2026-11-19: "speed up the swipe speed and
-        // word cadence"): about a quick thumb's pace, and little wait between words.
+        // word cadence"; then 800 pt/s was a little fast: halfway back, and less wait between
+        // words).
         // The text (user, 2026-11-19): "Cursive swipe is your keyboard. No telemetry. No
         // censorship." Each period by a double space, as a person types it; the capitals come
         // from the keyboard's own automatic capitals.
         let sentences = [["cursive", "swipe", "is", "your", "keyboard"], ["no", "telemetry"], ["no", "censorship"]]
         for words in sentences {
             for word in words {
-                swipe(word, speed: 800, dwell: 0.03, after: 0.25)
+                swipe(word, speed: 625, dwell: 0.04, after: 0.15)
             }
             quickTap("key-space")
             quickTap("key-space")
@@ -119,6 +164,13 @@ final class AppStoreMediaUITests: XCTestCase {
         }
         print("CURSIVE_MEDIA_END \(Date().timeIntervalSince1970)")
         Thread.sleep(forTimeInterval: 2.0)
+        // A misread word fails the run, and the script records it again (the iPad once typed
+        // "No treasury"; 2026-11-19).
+        let typed = app.descendants(matching: .any)["tryItField"].firstMatch.value as? String ?? ""
+        XCTAssertEqual(
+            typed.trimmingCharacters(in: .whitespaces),
+            "Cursive swipe is your keyboard. No telemetry. No censorship."
+        )
     }
 
     // MARK: - Messages
@@ -131,8 +183,11 @@ final class AppStoreMediaUITests: XCTestCase {
             onboarding.tap()
         }
         let key = app.descendants(matching: .any)["key-q"].firstMatch
-        guard key.waitForExistence(timeout: 10) else {
-            throw XCTSkip("Cursive isn't the keyboard on this simulator (run prepare-ui-test-simulator.sh)")
+        // A failure, not a skip: a skipped run counts as passed, so the script kept no shots
+        // and didn't retry (a slow first launch after the simulator restarts; 2026-11-19).
+        guard key.waitForExistence(timeout: 30) else {
+            XCTFail("Cursive's keyboard didn't come up (is it the keyboard? prepare-ui-test-simulator.sh)")
+            throw XCTSkip("no keyboard")
         }
         Thread.sleep(forTimeInterval: 1.0)
     }
@@ -151,9 +206,19 @@ final class AppStoreMediaUITests: XCTestCase {
         return point
     }
 
+    /// Set while the device is turned left: the screen's height then, for `toPortrait`.
+    private var landscapeHeight: CGFloat?
+
+    /// Synthesized touches take portrait screen points; element frames in landscape are in
+    /// landscape points (2026-11-19: touches in any other orientation never arrived).
+    private func toPortrait(_ point: CGPoint) -> CGPoint {
+        guard let landscapeHeight else { return point }
+        return CGPoint(x: landscapeHeight - point.y, y: point.x)
+    }
+
     /// A tap as a synthesized touch, without XCTest's slow element tap.
     private func quickTap(_ identifier: String) {
-        let path = PointerPath(touchAt: centre(identifier), offset: 0)
+        let path = PointerPath(touchAt: toPortrait(centre(identifier)), offset: 0)
         path.liftUp(at: 0.06)
         PointerPath.synthesize([path], name: "tap \(identifier)")
         Thread.sleep(forTimeInterval: 0.1)
@@ -197,13 +262,13 @@ final class AppStoreMediaUITests: XCTestCase {
             expanded.append(point)
         }
         points = expanded
-        let samples = Self.curve(through: points, spacing: 10)
+        let samples = Self.curve(through: points, spacing: 10).map(toPortrait)
         var path = PointerPath(touchAt: samples[0], offset: 0)
         var time: TimeInterval = 0.06
         for (previous, point) in zip(samples, samples.dropFirst()) {
             time += Double(hypot(point.x - previous.x, point.y - previous.y) / speed)
             // A thumb slows down at each letter: a short dwell there ("swipe" read as "swore").
-            if points.contains(where: { hypot($0.x - point.x, $0.y - point.y) < 6 }) {
+            if points.map(toPortrait).contains(where: { hypot($0.x - point.x, $0.y - point.y) < 6 }) {
                 time += dwell
             }
             path.move(to: point, at: time)
