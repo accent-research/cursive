@@ -61,38 +61,43 @@ public nonisolated enum PunctuationSpacing {
             rest = rest.dropLast()
         }
         guard let last = rest.last, ".!?".contains(last) else { return false }
-        return last != "." || !endsWithMidSentenceAbbreviation(rest)
+        return last != "." || abbreviation(endingWith: rest) == nil
     }
 
-    /// Abbreviations that hardly ever end a sentence (user, 2026-11-12): titles before a name,
-    /// and Latin and other abbreviations used mid-sentence, and A.M./P.M. (user's choice,
-    /// though they often end a sentence). Ones that often do end a sentence ("etc.", "Jr.",
-    /// "Inc.") aren't here, nor titles that are also everyday words ending sentences: "rev."
-    /// (revision), "gen." (generation), "col." (column) (user, 2026-11-19). Lowercase.
-    public static let midSentenceAbbreviations = titles.union([
-        "e.g.", "i.e.", "vs.", "cf.", "viz.", "ca.", "approx.", "esp.", "incl.", "a.m.", "p.m.",
-    ])
+    /// What a period after an abbreviation means. One table, three groups (user, 2026-11-20:
+    /// one rule, no overlapping exceptions):
+    /// - `title` (2026-11-12, capital since 2026-11-20): a name follows. The next word gets a
+    ///   capital, but the sentence goes on (the decoder's context, the learner).
+    /// - `midSentence` (2026-11-12): Latin and other abbreviations used inside a sentence, and
+    ///   A.M./P.M. (the user's choice, though they often end one). No capital; the sentence
+    ///   goes on.
+    /// - Not in the table: the period ends the sentence, as after any word. That's "etc.",
+    ///   "Jr." and "Inc.", which often end one, and "rev.", "gen." and "col.", everyday words
+    ///   (revision, generation, column) more than titles (2026-11-19).
+    public enum Abbreviation: Sendable {
+        case title, midSentence
+    }
 
-    /// Titles: a name follows, so the next word gets a capital, though the sentence goes on
-    /// (user, 2026-11-20). After the others in `midSentenceAbbreviations`, no capital.
-    public static let titles: Set<String> = [
-        "mr.", "mrs.", "ms.", "dr.", "prof.", "st.", "mt.", "hon.", "gov.", "sen.", "rep.",
-        "capt.", "lt.", "sgt.", "cpl.", "pvt.", "adm.", "cmdr.", "supt.", "messrs.",
-    ]
+    /// The abbreviations with a group, lowercase, with their periods.
+    public static let abbreviations: [String: Abbreviation] = {
+        let titles = [
+            "mr.", "mrs.", "ms.", "dr.", "prof.", "st.", "mt.", "hon.", "gov.", "sen.", "rep.",
+            "capt.", "lt.", "sgt.", "cpl.", "pvt.", "adm.", "cmdr.", "supt.", "messrs.",
+        ]
+        let midSentence = ["e.g.", "i.e.", "vs.", "cf.", "viz.", "ca.", "approx.", "esp.", "incl.", "a.m.", "p.m."]
+        return Dictionary(uniqueKeysWithValues: titles.map { ($0, Abbreviation.title) }
+            + midSentence.map { ($0, Abbreviation.midSentence) })
+    }()
 
     /// The next word takes a capital (with automatic capitals by sentence): after a sentence
     /// ends, or after a title.
     public static func capitalizesNextWord(after text: String) -> Bool {
-        endsSentence(text) || endsWithTitle(Substring(text))
+        endsSentence(text) || abbreviation(endingWith: Substring(text)) == .title
     }
 
-    static func endsWithTitle(_ text: Substring) -> Bool {
-        titles.contains(trailingAbbreviation(text))
-    }
-
-    /// The text ends in one of `midSentenceAbbreviations` (its trailing letters and periods).
-    static func endsWithMidSentenceAbbreviation(_ text: Substring) -> Bool {
-        midSentenceAbbreviations.contains(trailingAbbreviation(text))
+    /// The group of the abbreviation the text ends with, if it's in the table.
+    static func abbreviation(endingWith text: Substring) -> Abbreviation? {
+        abbreviations[trailingAbbreviation(text)]
     }
 
     /// The text's last word with its periods, lowercased ("talk to Mr." → "mr.").
@@ -101,7 +106,7 @@ public nonisolated enum PunctuationSpacing {
     }
 
     /// Where the current sentence starts in `text`: after the last line break or sentence
-    /// end. A period inside a word ("e.g.") or after a mid-sentence abbreviation isn't one.
+    /// end. A period inside a word ("e.g.") or after a title or mid-sentence abbreviation isn't one.
     public static func sentenceStart(in text: String) -> String.Index {
         var index = text.endIndex
         while index > text.startIndex {

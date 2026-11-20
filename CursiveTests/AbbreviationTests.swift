@@ -3,8 +3,21 @@ import Foundation
 import Testing
 import UIKit
 
-/// No capital after abbreviations that hardly ever end a sentence (user, 2026-11-12).
+/// Abbreviations in three groups (user, 2026-11-20): titles (capital next, the sentence goes
+/// on), mid-sentence ones (no capital, the sentence goes on), and the rest (end a sentence).
 struct AbbreviationTests {
+    @Test func everyAbbreviationIsInOneGroup() {
+        let table = PunctuationSpacing.abbreviations
+        #expect(table["mr."] == .title && table["dr."] == .title)
+        #expect(table["e.g."] == .midSentence && table["a.m."] == .midSentence)
+        // Everyday words more than titles, and ones that often end a sentence: not in the table.
+        for word in ["rev.", "gen.", "col.", "etc.", "jr.", "inc."] {
+            #expect(table[word] == nil, "\(word)")
+            #expect(PunctuationSpacing.endsSentence("it's worth a \(word)"), "\(word)")
+        }
+        #expect(table.keys.allSatisfy { $0 == $0.lowercased() && $0.hasSuffix(".") })
+    }
+
     @Test func midSentenceAbbreviationsDontEndASentence() {
         for text in [
             "such as e.g.",
