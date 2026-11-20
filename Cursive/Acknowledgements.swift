@@ -101,5 +101,13 @@ struct Acknowledgement: Identifiable {
             about: "The emoji, their order and skin tones (Emoji 16.0), and their names and search words (CLDR 46).",
             license: "Unicode License v3", files: ["Unicode-LICENSE.txt"]
         ),
+        Acknowledgement(
+            name: "List of Dirty, Naughty, Obscene, and Otherwise Bad Words (Shutterstock, Inc.)",
+            about: "The words Learning → Offensive words suggests less. © 2012–2020 Shutterstock, Inc.; "
+                + "github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words. Changed: only "
+                + "single words the dictionary has, sorted into slurs and profanity, everyday words left out, "
+                + "and a few slurs the list lacks added.",
+            license: "CC BY 4.0", files: ["LDNOOBW-LICENSE.txt"]
+        ),
     ]
 }

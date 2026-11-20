@@ -39,6 +39,26 @@ public nonisolated enum CorrectionStrength: String, CaseIterable, Sendable {
     }
 }
 
+/// Learning → Offensive words (user, 2026-11-20): suggest slurs, or slurs and profanity, less.
+/// Never removed: still swiped when meant clearly, and a word the user uses is suggested as
+/// usual again. Off by default (no censorship).
+public nonisolated enum OffensiveWordSetting: String, CaseIterable, Sendable {
+    case asUsual
+    case slurs
+    case slursAndProfanity
+
+    public static let key = "offensiveWords"
+    public static let defaultValue = OffensiveWordSetting.asUsual
+
+    public var title: String {
+        switch self {
+        case .asUsual: "As usual"
+        case .slurs: "Slurs less"
+        case .slursAndProfanity: "Slurs and profanity less"
+        }
+    }
+}
+
 /// Which hand the keyboard favours: which side its controls go and where the one-handed
 /// keyboard sits (user, 2026-11-13).
 public nonisolated enum Hand: String, CaseIterable, Sendable {
@@ -189,6 +209,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
 
     /// How sure a correction must be before it's made automatically.
     public var correctionStrength = CorrectionStrength.defaultValue
+    public var offensiveWords = OffensiveWordSetting.defaultValue
 
     /// Two spaces after a word become ". " (the system keyboard's "." shortcut).
     public var doubleSpacePeriodEnabled = true

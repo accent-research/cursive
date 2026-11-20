@@ -39,6 +39,8 @@ public extension KeyboardSettings {
         settings.autocorrectEnabled = flag(BoolKey.autocorrectEnabled, false)
         settings.correctionStrength = (value(CorrectionStrength.key) as? String)
             .flatMap(CorrectionStrength.init(rawValue:)) ?? CorrectionStrength.defaultValue
+        settings.offensiveWords = (value(OffensiveWordSetting.key) as? String)
+            .flatMap(OffensiveWordSetting.init(rawValue:)) ?? OffensiveWordSetting.defaultValue
         settings.doubleSpacePeriodEnabled = flag(BoolKey.doubleSpacePeriodEnabled, true)
         settings.smartPunctuationEnabled = flag(BoolKey.smartPunctuationEnabled, true)
         settings.wordDeleteDelay = number(wordDeleteDelaySpec)
@@ -105,6 +107,7 @@ public extension KeyboardSettings {
         store.set(typingSuggestionsEnabled, forKey: BoolKey.typingSuggestionsEnabled)
         store.set(autocorrectEnabled, forKey: BoolKey.autocorrectEnabled)
         store.set(correctionStrength.rawValue, forKey: CorrectionStrength.key)
+        store.set(offensiveWords.rawValue, forKey: OffensiveWordSetting.key)
         store.set(doubleSpacePeriodEnabled, forKey: BoolKey.doubleSpacePeriodEnabled)
         store.set(smartPunctuationEnabled, forKey: BoolKey.smartPunctuationEnabled)
         store.set(wordDeleteDelay, forKey: Self.wordDeleteDelaySpec.key)
@@ -175,7 +178,8 @@ public extension KeyboardSettings {
         allNumericSpecs.map(\.key) + [
             BoolKey.wordDeleteEnabled, BoolKey.learningEnabled, BoolKey.learnedDataInBackups, BoolKey.learnPhrases,
             BoolKey.predictionsEnabled, BoolKey.typingSuggestionsEnabled, BoolKey.autocorrectEnabled,
-            CorrectionStrength.key, BoolKey.doubleSpacePeriodEnabled, BoolKey.smartPunctuationEnabled,
+            CorrectionStrength.key, OffensiveWordSetting.key, BoolKey.doubleSpacePeriodEnabled,
+            BoolKey.smartPunctuationEnabled,
             BoolKey.liveSwipePreview,
             BoolKey.symbolHintsShown, Hand.key, LetterLayout.key,
             PadKeyWidth.key, WideScreenKeys.key, WideScreenKeys.portraitKey, BoolKey.keyHapticsEnabled,

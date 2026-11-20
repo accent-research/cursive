@@ -118,6 +118,7 @@
             "for f in SCOWL-Copyright.txt GoogleBooksNgram-NOTICE.txt C4-NOTICE.txt; do copy \"ThirdParty/Dictionary/$f\" \"$f\"; done",
             "for f in Solarized Gruvbox Nord Dracula; do copy \"ThirdParty/Themes/$f-LICENSE.txt\" \"$f-LICENSE.txt\"; done",
             "copy ThirdParty/Emoji/Unicode-LICENSE.txt Unicode-LICENSE.txt # scripts/fetch-emoji.sh",
+            "copy ThirdParty/OffensiveWords/LDNOOBW-LICENSE.txt LDNOOBW-LICENSE.txt # scripts/fetch-offensive-words.sh",
             "",
           ],
         },

@@ -63,6 +63,22 @@ struct LearningSettingsView: View {
             .disabled(!settings.learningEnabled)
 
             Section {
+                Picker("Offensive words", selection: $settings.offensiveWords) {
+                    ForEach(OffensiveWordSetting.allCases, id: \.self) { setting in
+                        Text(setting.title).tag(setting)
+                    }
+                }
+                .accessibilityIdentifier("offensiveWordsPicker")
+            } footer: {
+                Text(
+                    "Suggests slurs, or slurs and profanity, less: they lose close calls with ordinary "
+                        + "words and are never an automatic correction. Nothing is removed: a word swiped "
+                        + "clearly still comes up, and one you use is suggested as usual again. Word list: "
+                        + "LDNOOBW (see About)."
+                )
+            }
+
+            Section {
                 NavigationLink {
                     PersonalDictionaryView(dictionary: $dictionary)
                 } label: {

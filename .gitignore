@@ -47,3 +47,6 @@ scripts/appstoreconnect.env
 # Emoji list and its sources: built by scripts/fetch-emoji.sh, never committed.
 ThirdParty/Emoji/
 CursiveKeyboard/Emoji/
+# Offensive words list and its source: built by scripts/fetch-offensive-words.sh, never committed.
+ThirdParty/OffensiveWords/
+CursiveKeyboard/OffensiveWords/

@@ -8,9 +8,10 @@ extension KeyboardViewController {
     /// Manually demoted words, plus auto-demoted ones while learning is in use.
     /// Also the words ranked down or turned off in the app's Built-in dictionary page (turned-off
     /// ones are dropped entirely where the bar shows words; ranking them last is the fallback).
+    /// And offensive words, with Learning → Offensive words set (2026-11-20).
     var suggestedLessWords: Set<String> {
         let changes = dictionaryChanges
-        let own = learnedWords.suggestedLess(includingAutomatic: isLearningActive)
+        let own = learnedWords.suggestedLess(includingAutomatic: isLearningActive).union(offensiveWordsToSuggestLess)
         return changes.isEmpty ? own : own.union(changes.changes.keys)
     }
 

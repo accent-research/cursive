@@ -55,6 +55,12 @@ Not committed; the script fetches the pinned files into `ThirdParty/Emoji/` and 
 | Unicode `emoji-test.txt`, Emoji 16.0 (unicode.org/Public/emoji/16.0/, SHA-256 `24f0c534…`) | The emoji, their order, groups and skin-tone variants | Unicode License v3 (© Unicode, Inc.); text as `ThirdParty/Emoji/Unicode-LICENSE.txt` | Permissive (MIT-like); App Store compatible. |
 | CLDR 46 English annotations (github.com/unicode-org/cldr-json tag `46.0.0`: `annotations/en`, `annotationsDerived/en`) | Emoji names and search keywords | Unicode License v3 (cldr-json's `LICENSE`, SHA-256 `220ba0e1…`) | As above. |
 
+## Offensive words list (gitignored, built by `scripts/fetch-offensive-words.sh`)
+Not committed; the script fetches the pinned files into `ThirdParty/OffensiveWords/` and builds the keyboard's `CursiveKeyboard/OffensiveWords/OffensiveWords.tsv`, the words Learning → Offensive words suggests less. Added 2026-11-20 (user). Ships in the keyboard; CC BY 4.0 attribution (creator, copyright, the list's address, the license, and our changes) is in the app's About screen.
+| Item | Where | License | Notes |
+|---|---|---|---|
+| "List of Dirty, Naughty, Obscene, and Otherwise Bad Words", English (`en`; © 2012–2020 Shutterstock, Inc.), github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words commit `5faf2ba4…` (SHA-256 `af851ece…`) | The words for the "profanity" level, and some of the "slur" level | CC BY 4.0; text as `ThirdParty/OffensiveWords/LDNOOBW-LICENSE.txt` (upstream `LICENSE`, SHA-256 `55bfbc17…`) | Permissive with attribution; App Store compatible. Changed (as CC BY asks us to say): only single words the dictionary has, sorted into slurs and profanity, everyday and medical words left out (`scripts/offensive/everyday.txt`), and slurs the list lacks added (`scripts/offensive/slurs.sha256`, our own, Apache-2.0). |
+
 ## Training data (gitignored, fetched by `training/fetch-training-data.sh`; never in the app)
 
 | Item | Where | License | Notes |

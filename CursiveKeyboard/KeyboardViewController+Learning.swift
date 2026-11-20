@@ -91,7 +91,7 @@ extension KeyboardViewController {
         }
         if let decoderEngine {
             var penalties = isLearningActive ? learnedWords.rejectionPenalties() : [:]
-            for word in learnedWords.demoted.union(dictionaryChanges.suggestedLess) {
+            for word in learnedWords.demoted.union(dictionaryChanges.suggestedLess).union(offensiveWordsToSuggestLess) {
                 penalties[word] = SwipeDecoderEngine.demotedPenalty
             }
             if decoderEngine.demotionPenalties != penalties {
