@@ -148,6 +148,14 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     public init(theme: KeyboardTheme) {
         self.theme = theme
         super.init(frame: .zero)
+        let header = setUpHeader()
+        setUpButtons()
+        setUpTable()
+        layOut(header: header)
+    }
+
+    /// The title with the back chevron, on a control that goes up a page.
+    private func setUpHeader() -> UIStackView {
         let title = titleLabel
         title.text = "Cursive"
         title.font = .systemFont(ofSize: 17, weight: .semibold)
@@ -173,6 +181,11 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
                 showPage(page.parent)
             }, for: .touchUpInside
         )
+        return header
+    }
+
+    /// Done, Hide keyboard.
+    private func setUpButtons() {
         doneButton.setTitle("Done", for: .normal)
         doneButton.titleLabel?.font = .systemFont(ofSize: 17, weight: .semibold)
         doneButton.accessibilityIdentifier = "panelDone"
@@ -185,7 +198,9 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         hideKeyboardButton.addAction(
             UIAction { [weak self] _ in self?.onAction?(.hideKeyboard) }, for: .touchUpInside
         )
+    }
 
+    private func setUpTable() {
         table.dataSource = self
         table.delegate = self
         applyTheme()
@@ -195,7 +210,10 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         table.sectionFooterHeight = UITableView.automaticDimension
         table.estimatedSectionFooterHeight = 44
         table.sectionHeaderTopPadding = 0
+    }
 
+    /// The header row (mirrored for the left hand) above the table.
+    private func layOut(header: UIStackView) {
         oneHandedButton.accessibilityIdentifier = "oneHandedButton"
         for view in [backControl, doneButton, hideKeyboardButton, oneHandedButton, table] as [UIView] {
             view.translatesAutoresizingMaskIntoConstraints = false

@@ -17,25 +17,9 @@ extension KeyboardPanelView {
             cell.detailTextLabel?.text = "\(state.learnedWords.count)" + (waiting > 0 ? " · \(waiting) waiting" : "")
             configureLink(cell, identifier: "learnedWordsLink")
         case .wordLists:
-            let listPage = wordListPages[indexPath.row]
-            cell.textLabel?.text = listPage.title
-            cell.detailTextLabel?.text = switch listPage {
-            case .waiting: "\(state.notYetSwipeable.count)"
-            case .demoted: "\(state.demotedWords.count)"
-            case .added: "\(state.addedNotInPersonalDictionary.count)"
-            default: ""
-            }
-            configureLink(cell, identifier: "wordList-\(listPage.title)")
+            configureWordListLink(cell, page: wordListPages[indexPath.row])
         case .words:
-            let shown = learnedShown
-            if indexPath.row < shown.count {
-                let entry = shown[indexPath.row]
-                cell.textLabel?.text = entry.word
-                cell.detailTextLabel?.text = entry.added ? "added · \(entry.count)" : "\(entry.count)"
-            } else {
-                cell.textLabel?.text = isSearching ? "No matches" : "Nothing learned yet"
-                cell.textLabel?.textColor = theme.barText
-            }
+            configureLearnedWord(cell, row: indexPath.row)
         case .typeAdded:
             configureTypeAdded(cell)
         case .demoted where indexPath.row < demotedShown.count:
@@ -43,18 +27,7 @@ extension KeyboardPanelView {
         case .deleteAll:
             configureDestructive(cell, at: indexPath, title: "Delete all learned data", identifier: "deleteLearned")
         case .swipeCollection where indexPath.row == 0:
-            let collection = state.swipeCollection
-            configureSwitch(
-                cell,
-                title: "Collect "
-                    + "swipes",
-                isOn: collection?.isOn ?? false,
-                enabled: true
-            ) { [weak self] isOn in
-                self?.onAction?(.setSwipeCollection(isOn))
-            }
-            .accessibilityIdentifier = "swipeCollectionSwitch"
-            cell.textLabel?.text = "Collect swipes (\(collection?.count ?? 0))"
+            configureSwipeCollectionSwitch(cell)
         case .swipeCollection:
             configureDestructive(
                 cell, at: indexPath, title: "Delete collected swipes", identifier: "deleteCollectedSwipes"
@@ -73,6 +46,45 @@ extension KeyboardPanelView {
         case nil:
             break
         }
+    }
+
+    private func configureWordListLink(_ cell: UITableViewCell, page: Page) {
+        cell.textLabel?.text = page.title
+        cell.detailTextLabel?.text = switch page {
+        case .waiting: "\(state.notYetSwipeable.count)"
+        case .demoted: "\(state.demotedWords.count)"
+        case .added: "\(state.addedNotInPersonalDictionary.count)"
+        default: ""
+        }
+        configureLink(cell, identifier: "wordList-\(page.title)")
+    }
+
+    private func configureLearnedWord(_ cell: UITableViewCell, row: Int) {
+        let shown = learnedShown
+        if row < shown.count {
+            let entry = shown[row]
+            cell.textLabel?.text = entry.word
+            cell.detailTextLabel?.text = entry.added ? "added · \(entry.count)" : "\(entry.count)"
+        } else {
+            cell.textLabel?.text = isSearching ? "No matches" : "Nothing learned yet"
+            cell.textLabel?.textColor = theme.barText
+        }
+    }
+
+    /// TEMPORARY: the swipe collection of the 0.3 test builds.
+    private func configureSwipeCollectionSwitch(_ cell: UITableViewCell) {
+        let collection = state.swipeCollection
+        configureSwitch(
+            cell,
+            title: "Collect "
+                + "swipes",
+            isOn: collection?.isOn ?? false,
+            enabled: true
+        ) { [weak self] isOn in
+            self?.onAction?(.setSwipeCollection(isOn))
+        }
+        .accessibilityIdentifier = "swipeCollectionSwitch"
+        cell.textLabel?.text = "Collect swipes (\(collection?.count ?? 0))"
     }
 
     func configureLink(_ cell: UITableViewCell, identifier: String) {

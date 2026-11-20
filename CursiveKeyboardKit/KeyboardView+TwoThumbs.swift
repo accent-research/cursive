@@ -218,20 +218,41 @@ extension KeyboardView {
         liftThumb(id: ObjectIdentifier(touch), at: touch.location(in: self), time: touch.timestamp)
     }
 
+    /// A lift while a finger waits to join (`PendingJoin`): the waiting finger lifting was a
+    /// brush (returns true: handled); the leading thumb lifting lets it join first.
+    private func liftWithPendingJoin(id: ObjectIdentifier, at point: CGPoint, time: TimeInterval) -> Bool {
+        guard let pending = swipeTracking?.pendingJoin else { return false }
+        if pending.id == id {
+            // It lifted before joining: a brush. Nothing typed, nothing in the path.
+            swipeTracking?.pendingJoin = nil
+            return true
+        }
+        if swipeTracking?.touch == id, swipeTracking?.isTouchDown == true {
+            // The leading thumb lifts while it's down: it takes the word over.
+            if swipeTracking?.samples.last?.0 != point {
+                swipeTracking?.samples.append((point, time))
+            }
+            commitPendingJoin(at: time)
+        }
+        return false
+    }
+
+    /// Rolling taps: the other thumb, still down, goes on as a fresh finger.
+    private func handOverToOtherThumb(_ tracking: inout SwipeTracking, at time: TimeInterval) {
+        guard let (other, anchor) = tracking.others.first else { return }
+        tracking.touch = other
+        tracking.isTouchDown = true
+        tracking.others.removeValue(forKey: other)
+        tracking.samples = [(anchor, time)]
+        tracking.hops = []
+        if !isSplit {
+            tracking.leaderStart = anchor
+        }
+    }
+
     func liftThumb(id: ObjectIdentifier, at point: CGPoint, time: TimeInterval) -> Bool {
-        if let pending = swipeTracking?.pendingJoin {
-            if pending.id == id {
-                // It lifted before joining: a brush. Nothing typed, nothing in the path.
-                swipeTracking?.pendingJoin = nil
-                return true
-            }
-            if swipeTracking?.touch == id, swipeTracking?.isTouchDown == true {
-                // The leading thumb lifts while it's down: it takes the word over.
-                if swipeTracking?.samples.last?.0 != point {
-                    swipeTracking?.samples.append((point, time))
-                }
-                commitPendingJoin(at: time)
-            }
+        if liftWithPendingJoin(id: id, at: point, time: time) {
+            return true
         }
         guard var tracking = swipeTracking, tracking.isTwoThumbs,
               tracking.touch == id || tracking.others[id] != nil
@@ -245,15 +266,8 @@ extension KeyboardView {
         }
         guard tracking.isSwiping else {
             // Rolling taps: this one types; the other thumb goes on as a fresh finger.
-            if isLeader, let (other, anchor) = tracking.others.first {
-                tracking.touch = other
-                tracking.isTouchDown = true
-                tracking.others.removeValue(forKey: other)
-                tracking.samples = [(anchor, time)]
-                tracking.hops = []
-                if !isSplit {
-                    tracking.leaderStart = anchor
-                }
+            if isLeader {
+                handOverToOtherThumb(&tracking, at: time)
             }
             swipeTracking = tracking.isTouchDown || !tracking.others.isEmpty ? tracking : nil
             return false

@@ -48,42 +48,49 @@ public extension KeyboardView {
         for touch in touches {
             let point = touch.location(in: self)
             guard let key = key(at: point) else { continue }
-            let id = ObjectIdentifier(touch)
-            activeTouches[id] = key
-            key.isPressed = true
-            UIDevice.current.playInputClick()
-            // Once per finger landing, so a swipe taps once at its start, not on every key it
-            // crosses.
-            if settings.keyHapticsEnabled {
-                AudioServicesPlaySystemSound(KeyboardSettings.keyTapSoundID)
+            press(key, by: touch, at: point, with: event, keyboardWasIdle: keyboardWasIdle)
+        }
+    }
+
+    /// A finger lands on a key: it shows pressed, clicks, and starts what that key does.
+    private func press(
+        _ key: KeyCapView, by touch: UITouch, at point: CGPoint, with event: UIEvent?, keyboardWasIdle: Bool
+    ) {
+        let id = ObjectIdentifier(touch)
+        activeTouches[id] = key
+        key.isPressed = true
+        UIDevice.current.playInputClick()
+        // Once per finger landing, so a swipe taps once at its start, not on every key it
+        // crosses.
+        if settings.keyHapticsEnabled {
+            AudioServicesPlaySystemSound(KeyboardSettings.keyTapSoundID)
+        }
+        switch key.spec.action {
+        case .backspace:
+            trigger(.backspace)
+            startRepeat()
+        case .nextKeyboard:
+            if let event {
+                delegate?.keyboardViewNextKeyboard(self, from: self, with: event)
             }
-            switch key.spec.action {
-            case .backspace:
-                trigger(.backspace)
-                startRepeat()
-            case .nextKeyboard:
-                if let event {
-                    delegate?.keyboardViewNextKeyboard(self, from: self, with: event)
-                }
-            case .space:
-                spaceDrag = SpaceDrag(touch: id, anchor: point, last: point)
-                if keyboardWasIdle {
-                    startHold(touch: id, at: point)
-                }
-            case .emoji:
-                if keyboardWasIdle {
-                    startHold(touch: id, at: point)
-                }
-            case let .character(char):
-                if keyboardWasIdle, holdOpensPopup(for: char) {
-                    startHold(touch: id, at: point)
-                }
-                if keyboardWasIdle, currentLayer == .letters {
-                    beginSwipeTracking(touch, on: key)
-                }
-            default:
-                break
+        case .space:
+            spaceDrag = SpaceDrag(touch: id, anchor: point, last: point)
+            if keyboardWasIdle {
+                startHold(touch: id, at: point)
             }
+        case .emoji:
+            if keyboardWasIdle {
+                startHold(touch: id, at: point)
+            }
+        case let .character(char):
+            if keyboardWasIdle, holdOpensPopup(for: char) {
+                startHold(touch: id, at: point)
+            }
+            if keyboardWasIdle, currentLayer == .letters {
+                beginSwipeTracking(touch, on: key)
+            }
+        default:
+            break
         }
     }
 
@@ -151,32 +158,38 @@ public extension KeyboardView {
             }
             guard let key = activeTouches.removeValue(forKey: id) else { continue }
             key.isPressed = false
-            if popupTouch == id {
-                let choice = releaseHeld(at: touch.location(in: self))
-                dismissPopup()
-                if let choice {
-                    trigger(.character(choice))
-                }
-                continue
+            release(key, by: touch, with: event)
+        }
+    }
+
+    /// A finger lifts from a key it didn't swipe from: the key types, or ends what it started.
+    private func release(_ key: KeyCapView, by touch: UITouch, with event: UIEvent?) {
+        let id = ObjectIdentifier(touch)
+        if popupTouch == id {
+            let choice = releaseHeld(at: touch.location(in: self))
+            dismissPopup()
+            if let choice {
+                trigger(.character(choice))
             }
-            if let drag = spaceDrag, drag.touch == id {
-                spaceDrag = nil
-                if drag.isMovingCursor {
-                    setCursorMode(false)
-                    continue
-                }
+            return
+        }
+        if let drag = spaceDrag, drag.touch == id {
+            spaceDrag = nil
+            if drag.isMovingCursor {
+                setCursorMode(false)
+                return
             }
-            switch key.spec.action {
-            case .backspace:
-                stopRepeat()
-            case .nextKeyboard:
-                // The system input-mode list wants every touch phase (tap switches, hold shows the list).
-                if let event {
-                    delegate?.keyboardViewNextKeyboard(self, from: self, with: event)
-                }
-            default:
-                trigger(key.spec.action)
+        }
+        switch key.spec.action {
+        case .backspace:
+            stopRepeat()
+        case .nextKeyboard:
+            // The system input-mode list wants every touch phase (tap switches, hold shows the list).
+            if let event {
+                delegate?.keyboardViewNextKeyboard(self, from: self, with: event)
             }
+        default:
+            trigger(key.spec.action)
         }
     }
 

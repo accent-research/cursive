@@ -69,6 +69,15 @@ public final class EmojiPickerView: UIView {
         super.init(frame: .zero)
         accessibilityIdentifier = "emojiPicker"
 
+        setUpSearchRow()
+        setUpGrid()
+        setUpBottomRow()
+        applyTheme()
+        reload()
+    }
+
+    /// Search, settings and the category title above the grid.
+    private func setUpSearchRow() {
         var search = UIButton.Configuration.plain()
         search.image = UIImage(systemName: "magnifyingglass")
         search.imagePadding = 6
@@ -86,7 +95,9 @@ public final class EmojiPickerView: UIView {
 
         titleLabel.font = .systemFont(ofSize: 12, weight: .semibold)
         addSubview(titleLabel)
+    }
 
+    private func setUpGrid() {
         grid.backgroundColor = .clear
         grid.showsHorizontalScrollIndicator = false
         SuggestionBarView.hideEdgeEffects(grid)
@@ -98,7 +109,10 @@ public final class EmojiPickerView: UIView {
         hold.minimumPressDuration = 0.35
         grid.addGestureRecognizer(hold)
         addSubview(grid)
+    }
 
+    /// ABC, the category buttons and backspace below the grid.
+    private func setUpBottomRow() {
         lettersButton.setTitle("ABC", for: .normal)
         lettersButton.titleLabel?.font = .systemFont(ofSize: 16)
         lettersButton.accessibilityIdentifier = "emojiLetters"
@@ -125,8 +139,6 @@ public final class EmojiPickerView: UIView {
         addSubview(lettersButton)
         addSubview(bar)
         addSubview(backspaceButton)
-        applyTheme()
-        reload()
     }
 
     @available(*, unavailable)

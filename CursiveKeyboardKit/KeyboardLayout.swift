@@ -170,6 +170,14 @@ enum KeyboardLayout {
         if pad, !(layer == .letters && letters.isGrid) {
             return padRows(for: layer, showGlobe: showGlobe, mirrored: mirrored, letters: letters)
         }
+        let bottom = bottomRow(for: layer, showGlobe: showGlobe, mirrored: mirrored, dismissKey: dismissKey)
+        return upperRows(for: layer, letters: letters) + [bottom]
+    }
+
+    /// The phone's bottom row: layer switch, globe, emoji, space, return.
+    private static func bottomRow(
+        for layer: KeyboardLayer, showGlobe: Bool, mirrored: Bool, dismissKey: Bool
+    ) -> [KeySpec] {
         var bottom: [KeySpec] = []
         switch layer {
         case .letters:
@@ -194,7 +202,11 @@ enum KeyboardLayout {
         if mirrored {
             bottom.reverse()
         }
+        return bottom
+    }
 
+    /// The phone's rows above the bottom one.
+    private static func upperRows(for layer: KeyboardLayer, letters: LetterLayout) -> [[KeySpec]] {
         switch layer {
         case .letters where letters.isGrid:
             // FUTO's grid, 8 key widths wide: the 4-key rows leave two widths each side, for
@@ -206,7 +218,6 @@ enum KeyboardLayout {
                 KeySpec.chars(rows[2]),
                 KeySpec.chars(rows[3]),
                 [KeySpec(.character(","), width: 2)] + KeySpec.chars(rows[4]) + [KeySpec(.backspace, width: 2)],
-                bottom,
             ]
         case .letters:
             let rows = letters.rowStrings
@@ -216,7 +227,6 @@ enum KeyboardLayout {
                 KeySpec.chars(rows[0]),
                 KeySpec.chars(rows[1]),
                 [KeySpec(.shift, width: side)] + KeySpec.chars(rows[2]) + [KeySpec(.backspace, width: side)],
-                bottom,
             ]
         case .numbers:
             return [
@@ -226,7 +236,6 @@ enum KeyboardLayout {
                 // on the letters layer; the five punctuation keys widen to fill.
                 [KeySpec(.switchLayer(.symbols), width: 1.4)] + KeySpec.chars(".,?!'", flexible: true)
                     + [KeySpec(.backspace, width: 1.4)],
-                bottom,
             ]
         case .symbols:
             return [
@@ -234,7 +243,6 @@ enum KeyboardLayout {
                 KeySpec.chars("_\\|~<>€£¥•"),
                 [KeySpec(.switchLayer(.numbers), width: 1.4)] + KeySpec.chars(".,?!'", flexible: true)
                     + [KeySpec(.backspace, width: 1.4)],
-                bottom,
             ]
         case .math:
             return [
@@ -242,7 +250,6 @@ enum KeyboardLayout {
                 KeySpec.chars("τφχψωηρκνξ"),
                 [KeySpec(.switchLayer(.symbols), width: 1.4)] + KeySpec.chars("∫∂√∑∞±≈→", flexible: true)
                     + [KeySpec(.backspace, width: 1.4)],
-                bottom,
             ]
         }
     }
@@ -258,6 +265,14 @@ enum KeyboardLayout {
     private static func padRows(
         for layer: KeyboardLayer, showGlobe: Bool, mirrored: Bool, letters: LetterLayout
     ) -> [[KeySpec]] {
+        padUpperRows(for: layer, letters: letters) + [padBottomRow(
+            for: layer,
+            showGlobe: showGlobe,
+            mirrored: mirrored
+        )]
+    }
+
+    private static func padBottomRow(for layer: KeyboardLayer, showGlobe: Bool, mirrored: Bool) -> [KeySpec] {
         let units = padRowUnits
         let layerKey = KeySpec(.switchLayer(layer == .letters ? .numbers : .letters), width: 1.5)
         var bottom = [layerKey]
@@ -270,11 +285,19 @@ enum KeyboardLayout {
         if mirrored {
             bottom.reverse()
         }
-        // `keys` with a key each side sharing what's left of the row (`leftShare` of it left).
-        func framed(_ left: KeyAction, _ keys: [KeySpec], _ right: KeyAction, leftShare: CGFloat = 0.5) -> [KeySpec] {
-            let rest = units - keys.reduce(0) { $0 + $1.width }
-            return [KeySpec(left, width: rest * leftShare)] + keys + [KeySpec(right, width: rest * (1 - leftShare))]
-        }
+        return bottom
+    }
+
+    /// `keys` with a key each side sharing what's left of the iPad row (`leftShare` of it left).
+    private static func framed(
+        _ left: KeyAction, _ keys: [KeySpec], _ right: KeyAction, leftShare: CGFloat = 0.5
+    ) -> [KeySpec] {
+        let rest = padRowUnits - keys.reduce(0) { $0 + $1.width }
+        return [KeySpec(left, width: rest * leftShare)] + keys + [KeySpec(right, width: rest * (1 - leftShare))]
+    }
+
+    private static func padUpperRows(for layer: KeyboardLayer, letters: LetterLayout) -> [[KeySpec]] {
+        let units = padRowUnits
         switch layer {
         case .letters:
             let rows = letters.rowStrings
@@ -285,7 +308,6 @@ enum KeyboardLayout {
                 framed(.tab, KeySpec.chars(rows[0]), .backspace),
                 framed(.capsLock, KeySpec.chars(rows[1]), .returnKey, leftShare: 0.45),
                 framed(.shift, KeySpec.chars(rows[2]) + punctuation.map { KeySpec(.character($0)) }, .shift),
-                bottom,
             ]
         case .numbers:
             return [
@@ -293,7 +315,6 @@ enum KeyboardLayout {
                 KeySpec.chars("-/:;()$&@\"") + [KeySpec(.returnKey, width: units - 10)],
                 [KeySpec(.switchLayer(.symbols), width: 2)] + KeySpec.chars(".,?!'", flexible: true)
                     + [KeySpec(.switchLayer(.symbols), width: 2)],
-                bottom,
             ]
         case .symbols:
             return [
@@ -301,7 +322,6 @@ enum KeyboardLayout {
                 KeySpec.chars("_\\|~<>€£¥•") + [KeySpec(.returnKey, width: units - 10)],
                 [KeySpec(.switchLayer(.numbers), width: 2)] + KeySpec.chars(".,?!'", flexible: true)
                     + [KeySpec(.switchLayer(.numbers), width: 2)],
-                bottom,
             ]
         case .math:
             return [
@@ -309,7 +329,6 @@ enum KeyboardLayout {
                 KeySpec.chars("τφχψωηρκνξ") + [KeySpec(.returnKey, width: units - 10)],
                 [KeySpec(.switchLayer(.symbols), width: 2)] + KeySpec.chars("∫∂√∑∞±≈→", flexible: true)
                     + [KeySpec(.switchLayer(.symbols), width: 2)],
-                bottom,
             ]
         }
     }

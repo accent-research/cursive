@@ -132,22 +132,18 @@ final class KeyCapView: UIView {
     func configure(shift: ShiftState) {
         shiftConfigurations += 1
         lastShift = shift
-        let symbolConfig = UIImage.SymbolConfiguration(pointSize: 18, weight: .regular)
         label.text = nil
         imageView.image = nil
+        if let name = symbolName(shift: shift) {
+            imageView.image = UIImage(
+                systemName: name, withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .regular)
+            )
+            return
+        }
         switch spec.action {
         case let .character(char):
             label.text = heldText ?? (shift == .off ? char : char.uppercased())
             label.font = .systemFont(ofSize: 23)
-        case .shift:
-            let name = switch shift {
-            case .off: "shift"
-            case .once: "shift.fill"
-            case .locked: "capslock.fill"
-            }
-            imageView.image = UIImage(systemName: name, withConfiguration: symbolConfig)
-        case .backspace:
-            imageView.image = UIImage(systemName: "delete.left", withConfiguration: symbolConfig)
         case .space:
             label.text = "space"
             label.font = .systemFont(ofSize: 16)
@@ -168,19 +164,29 @@ final class KeyCapView: UIView {
             case .math: "π∫"
             }
             label.font = .systemFont(ofSize: 16)
-        case .nextKeyboard:
-            imageView.image = UIImage(systemName: "globe", withConfiguration: symbolConfig)
         case .tab:
             label.text = "tab"
             label.font = .systemFont(ofSize: 16)
-        case .capsLock:
-            imageView.image = UIImage(
-                systemName: shift == .locked ? "capslock.fill" : "capslock", withConfiguration: symbolConfig
-            )
-        case .dismissKeyboard:
-            imageView.image = UIImage(systemName: "keyboard.chevron.compact.down", withConfiguration: symbolConfig)
-        case .emoji:
-            imageView.image = UIImage(systemName: "face.smiling", withConfiguration: symbolConfig)
+        case .shift, .backspace, .nextKeyboard, .capsLock, .dismissKeyboard, .emoji:
+            break
+        }
+    }
+
+    /// The SF Symbol for keys shown as a symbol, nil for keys with a label.
+    private func symbolName(shift: ShiftState) -> String? {
+        switch spec.action {
+        case .shift:
+            switch shift {
+            case .off: "shift"
+            case .once: "shift.fill"
+            case .locked: "capslock.fill"
+            }
+        case .backspace: "delete.left"
+        case .nextKeyboard: "globe"
+        case .capsLock: shift == .locked ? "capslock.fill" : "capslock"
+        case .dismissKeyboard: "keyboard.chevron.compact.down"
+        case .emoji: "face.smiling"
+        case .character, .space, .returnKey, .switchLayer, .tab: nil
         }
     }
 
