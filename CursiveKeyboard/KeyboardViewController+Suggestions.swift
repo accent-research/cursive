@@ -90,6 +90,44 @@ extension KeyboardViewController {
 
     // MARK: - Next-word predictions
 
+    /// The likeliest next words after `text`: the user's own pairs first (Learn word pairs),
+    /// then the context model's, without words asked to see less of.
+    private func nextWords(after text: String) -> [String] {
+        guard keyboardView.settings.predictionsEnabled, !hidesTypedText, let model = decoderEngine?.contextModel
+        else { return [] }
+        let demoted = suggestedLessWords
+        let context = SwipeContext.words(before: text)
+        let own = decoderEngine?.phraseTable.predictions(after: context, limit: SwipeSuggestions.slotCount) ?? []
+        var seen = Set<String>()
+        return Array((own + model.predictions(after: context, limit: SwipeSuggestions.slotCount + demoted.count))
+            .filter { !demoted.contains($0) && seen.insert($0.lowercased()).inserted }
+            .prefix(SwipeSuggestions.slotCount))
+    }
+
+    /// The word being typed, with completions and corrections for it.
+    private func showTypingSuggestions(for word: String, tail: Int) {
+        typedWord = word
+        typedWordTail = tail
+        let found = decoderEngine.map {
+            TypingSuggestions.suggestions(for: word, lexicons: $0.lexiconsForTyping, limit: 4)
+        } ?? []
+        // Words the user asked to see less of go last.
+        let demoted = suggestedLessWords
+        let isDemoted = { (word: String) in demoted.contains(word) || demoted.contains(word.lowercased()) }
+        let changes = dictionaryChanges
+        let shown = found.filter { !changes.isTurnedOff($0) }
+        let ranked = shown.filter { !isDemoted($0) } + shown.filter(isDemoted)
+        typingSuggestions = Array(SwipeSuggestions.withoutAbbreviationVariants(ranked, shown: [word]).prefix(2))
+        let isKnown = decoderEngine.map { engine in
+            // "Hello" at a sentence start is the word "hello".
+            let spellings = Set([word, word.lowercased()])
+            return engine.lexiconsForTyping.contains { lexicon in
+                spellings.contains { LearnedWords.isKnown($0, in: lexicon) }
+            }
+        } ?? true
+        suggestionBar.showTyping(word, suggestions: typingSuggestions, isKnown: isKnown)
+    }
+
     /// Fills the bar with the context model's likeliest next words: after a finished word and
     /// a space, or right after a swipe the decoder had no alternatives for (nothing to swap,
     /// so the next word is more useful). Not in sensitive fields or private mode, and not at a sentence start
@@ -116,19 +154,7 @@ extension KeyboardViewController {
             // Not with a word right after the cursor (it was put at the start of one).
             canPredict = text.last == " " && !WordAtCursor.startsWord(after)
         }
-        var new: [String] = []
-        if canPredict, keyboardView.settings.predictionsEnabled, !hidesTypedText,
-           let model = decoderEngine?.contextModel
-        {
-            let demoted = suggestedLessWords
-            let context = SwipeContext.words(before: text)
-            // The user's own pairs first (Learn word pairs), then the model's.
-            let own = decoderEngine?.phraseTable.predictions(after: context, limit: SwipeSuggestions.slotCount) ?? []
-            var seen = Set<String>()
-            new = Array((own + model.predictions(after: context, limit: SwipeSuggestions.slotCount + demoted.count))
-                .filter { !demoted.contains($0) && seen.insert($0.lowercased()).inserted }
-                .prefix(SwipeSuggestions.slotCount))
-        }
+        let new = canPredict ? nextWords(after: text) : []
         predictions = new
         typingSuggestions = []
         typedWord = nil
@@ -138,28 +164,7 @@ extension KeyboardViewController {
         } else if new.isEmpty, suggestions == nil,
                   let typed = wordBeingTyped(before: text, after: textAfterCursorForWord)
         {
-            typedWord = typed.word
-            typedWordTail = typed.tail.count
-            let found = decoderEngine.map {
-                TypingSuggestions.suggestions(for: typed.word, lexicons: $0.lexiconsForTyping, limit: 4)
-            } ?? []
-            // Words the user asked to see less of go last.
-            let demoted = suggestedLessWords
-            let isDemoted = { (word: String) in demoted.contains(word) || demoted.contains(word.lowercased()) }
-            let changes = dictionaryChanges
-            let shown = found.filter { !changes.isTurnedOff($0) }
-            let ranked = shown.filter { !isDemoted($0) } + shown.filter(isDemoted)
-            typingSuggestions = Array(
-                SwipeSuggestions.withoutAbbreviationVariants(ranked, shown: [typed.word]).prefix(2)
-            )
-            let isKnown = decoderEngine.map { engine in
-                // "Hello" at a sentence start is the word "hello".
-                let spellings = Set([typed.word, typed.word.lowercased()])
-                return engine.lexiconsForTyping.contains { lexicon in
-                    spellings.contains { LearnedWords.isKnown($0, in: lexicon) }
-                }
-            } ?? true
-            suggestionBar.showTyping(typed.word, suggestions: typingSuggestions, isKnown: isKnown)
+            showTypingSuggestions(for: typed.word, tail: typed.tail.count)
         } else if new.isEmpty, suggestions == nil, !WordAtCursor.startsWord(after),
                   let word = addableWord(before: text)
         {

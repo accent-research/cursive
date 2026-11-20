@@ -43,8 +43,8 @@ final class KeyboardViewController: UIInputViewController {
     /// from our edits in `textDidChange`.
     var ownEditContext: (before: String, after: String)?
     /// The text field the settings were last read for, and the settings file's date then.
-    private var settingsDocument: UUID?
-    private var settingsStamp: Date?
+    var settingsDocument: UUID?
+    var settingsStamp: Date?
     /// The personal dictionary file's date when it was last read (`.some(nil)`: no file).
     /// Process-wide, like the decoder that holds it, so a new controller doesn't rebuild it.
     var personalDictionaryStamp: Date?? {
@@ -269,57 +269,6 @@ final class KeyboardViewController: UIInputViewController {
         showFieldReadout()
     }
 
-    /// Reads the app's settings (read-only: the keyboard can't write to the App Group with
-    /// Full Access off) from the shared file, which is never stale.
-    private func reloadSettings() {
-        #if DEBUG
-            if let testEnvironment {
-                keyboardView.settings = testEnvironment.settings
-                applyHand()
-                applyLetterLayout()
-                applyLearningSettings()
-                return
-            }
-        #endif
-        settingsDocument = currentDocumentIdentifier
-        settingsStamp = KeyboardSettings.sharedFileModificationDate()
-        keyboardView.settings = KeyboardSettings.loadShared()
-        applyHand()
-        applyLetterLayout()
-        themeLibrary = ThemeLibrary.loadShared()
-        updateTheme()
-        reloadPersonalDictionaryIfChanged()
-        applyLearningSettings()
-    }
-
-    /// The text field's identifier, or nil when the host gives none. UIKit declares
-    /// `documentIdentifier` as a non-optional `UUID`, but Safari's private windows return nil,
-    /// and reading it the Swift way then traps (device crash reports, 2026-11-11). Read it
-    /// through Objective-C, where nil is allowed.
-    var currentDocumentIdentifier: UUID? {
-        let proxy = textDocumentProxy as NSObjectProtocol
-        let selector = NSSelectorFromString("documentIdentifier")
-        guard proxy.responds(to: selector) else { return nil }
-        return proxy.perform(selector)?.takeUnretainedValue() as? UUID
-    }
-
-    /// Picks up settings changed in the app while the keyboard stayed open: when the text
-    /// field changes or the app has rewritten the settings file since we read it.
-    func refreshSettingsIfChanged() {
-        #if DEBUG
-            if testEnvironment != nil {
-                return
-            }
-        #endif
-        if currentDocumentIdentifier != settingsDocument
-            || KeyboardSettings.sharedFileModificationDate() != settingsStamp
-        {
-            reloadSettings()
-        } else {
-            reloadPersonalDictionaryIfChanged()
-        }
-    }
-
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
         endPanelSearch()
@@ -396,21 +345,5 @@ final class KeyboardViewController: UIInputViewController {
         if suggestions == nil {
             updatePredictions()
         }
-    }
-}
-
-// MARK: - The iPhone Duo's inner screen
-
-extension KeyboardViewController {
-    /// The app's choice for the Duo's inner screen in this orientation.
-    func wideScreenKeys(isLandscape: Bool) -> WideScreenKeys {
-        isLandscape ? keyboardView.settings.wideScreenKeys : keyboardView.settings.wideScreenPortraitKeys
-    }
-
-    /// What the split button's choice on the Duo is made against: the orientation and its
-    /// setting, so a choice made in one orientation doesn't carry to the other.
-    var wideSplitBasis: String {
-        isWideLandscape ? "wide:" + keyboardView.settings.wideScreenKeys.rawValue
-            : "wideportrait:" + keyboardView.settings.wideScreenPortraitKeys.rawValue
     }
 }

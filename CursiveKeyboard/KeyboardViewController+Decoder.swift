@@ -13,22 +13,7 @@ extension KeyboardViewController {
     static var sharedDecoder: (decoder: SwipeDecoderEngine, readout: String)?
 
     func setUpDecoder() {
-        spikeLabel.isHidden = !UserDefaults.standard.bool(forKey: Self.readoutKey)
-        suggestionBar.isHidden = !spikeLabel.isHidden
-        spikeLabel.translatesAutoresizingMaskIntoConstraints = false
-        spikeLabel.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
-        spikeLabel.textColor = theme.barText
-        spikeLabel.adjustsFontSizeToFitWidth = true
-        spikeLabel.minimumScaleFactor = 0.6
-        spikeLabel.accessibilityIdentifier = "futoSpikeLabel"
-        spikeLabel.numberOfLines = 2
-        spikeLabel.isUserInteractionEnabled = true
-        addReadoutGestures()
-        topBar.addSubview(spikeLabel)
-        NSLayoutConstraint.activate([
-            spikeLabel.centerYAnchor.constraint(equalTo: topBar.centerYAnchor),
-        ])
-
+        setUpReadout()
         // iOS creates a new keyboard controller at many app and field switches while the
         // process (and the models it loaded) stays alive: reuse them, so the keys appear
         // at once instead of after model loading (device, 2026-11-11).
@@ -53,31 +38,8 @@ extension KeyboardViewController {
         Self.isLoadingDecoder = true
         let pending = Self.pendingDecoder
         Task.detached(priority: .userInitiated) {
-            let before = MemoryFootprint.megabytes()
-            let start = ProcessInfo.processInfo.systemUptime
-            let bundle = Bundle.main
-            let lexicon = bundle.url(forResource: "en-US", withExtension: "lexicon").flatMap { Lexicon(contentsOf: $0) }
-            let contextModel = lexicon.flatMap { lexicon in
-                bundle.url(forResource: "en-US", withExtension: "ngram").flatMap { NGramModel(
-                    contentsOf: $0,
-                    lexicon: lexicon
-                ) }
-            }
-            let encoder = bundle.url(forResource: "CursiveEncoder", withExtension: "mlmodelc")
-                .flatMap { CoreMLSwipeEncoder(compiledModelURL: $0) }
-            let engine = lexicon.flatMap { lexicon in
-                encoder.map { SwipeDecoderEngine(encoder: $0, lexicon: lexicon, contextModel: contextModel) }
-            }
-            let loadMs = (ProcessInfo.processInfo.systemUptime - start) * 1000
-            SwipeSignposts.event("ModelsLoad", milliseconds: loadMs)
+            let (engine, readout) = Self.loadModels()
             pending.finish(with: engine)
-            let readout = engine == nil
-                ? (lexicon == nil ? "No lexicon (stub decoder)" : "Swipe model not loaded (stub decoder)")
-                : String(
-                    format: "load %.0f ms%@ · %.1f→%.1f MB · avail %.0f MB", loadMs,
-                    contextModel == nil ? " (no context model)" : "", before, MemoryFootprint.megabytes(),
-                    MemoryFootprint.availableMegabytes()
-                )
             await MainActor.run {
                 if let engine {
                     Self.sharedDecoder = (engine, readout)
@@ -87,6 +49,55 @@ extension KeyboardViewController {
                 NotificationCenter.default.post(name: Self.decoderReadyNotification, object: nil)
             }
         }
+    }
+
+    /// Loads the dictionary, the context model and the encoder from the bundle (off the main
+    /// thread), with the readout's line about it.
+    nonisolated static func loadModels() -> (SwipeDecoderEngine?, String) {
+        let before = MemoryFootprint.megabytes()
+        let start = ProcessInfo.processInfo.systemUptime
+        let bundle = Bundle.main
+        let lexicon = bundle.url(forResource: "en-US", withExtension: "lexicon").flatMap { Lexicon(contentsOf: $0) }
+        let contextModel = lexicon.flatMap { lexicon in
+            bundle.url(forResource: "en-US", withExtension: "ngram").flatMap { NGramModel(
+                contentsOf: $0,
+                lexicon: lexicon
+            ) }
+        }
+        let encoder = bundle.url(forResource: "CursiveEncoder", withExtension: "mlmodelc")
+            .flatMap { CoreMLSwipeEncoder(compiledModelURL: $0) }
+        let engine = lexicon.flatMap { lexicon in
+            encoder.map { SwipeDecoderEngine(encoder: $0, lexicon: lexicon, contextModel: contextModel) }
+        }
+        let loadMs = (ProcessInfo.processInfo.systemUptime - start) * 1000
+        SwipeSignposts.event("ModelsLoad", milliseconds: loadMs)
+        let readout = engine == nil
+            ? (lexicon == nil ? "No lexicon (stub decoder)" : "Swipe model not loaded (stub decoder)")
+            : String(
+                format: "load %.0f ms%@ · %.1f→%.1f MB · avail %.0f MB", loadMs,
+                contextModel == nil ? " (no context model)" : "", before, MemoryFootprint.megabytes(),
+                MemoryFootprint.availableMegabytes()
+            )
+        return (engine, readout)
+    }
+
+    /// The debug readout in the top bar, in place of the suggestions when it's on.
+    private func setUpReadout() {
+        spikeLabel.isHidden = !UserDefaults.standard.bool(forKey: Self.readoutKey)
+        suggestionBar.isHidden = !spikeLabel.isHidden
+        spikeLabel.translatesAutoresizingMaskIntoConstraints = false
+        spikeLabel.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
+        spikeLabel.textColor = theme.barText
+        spikeLabel.adjustsFontSizeToFitWidth = true
+        spikeLabel.minimumScaleFactor = 0.6
+        spikeLabel.accessibilityIdentifier = "futoSpikeLabel"
+        spikeLabel.numberOfLines = 2
+        spikeLabel.isUserInteractionEnabled = true
+        addReadoutGestures()
+        topBar.addSubview(spikeLabel)
+        NSLayoutConstraint.activate([
+            spikeLabel.centerYAnchor.constraint(equalTo: topBar.centerYAnchor),
+        ])
     }
 
     static let decoderReadyNotification = Notification.Name("CursiveDecoderReady")

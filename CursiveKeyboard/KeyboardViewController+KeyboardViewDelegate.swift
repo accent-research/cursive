@@ -19,12 +19,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
             noteOwnEdit()
             return
         }
-        lastPairRevision = nil
-        selectionSuggestions = nil
-        noteActionForSwipeCorrection(action)
-        wordDeleteContext = nil
-        isDeletingWords = false
-        isConfirmingForget = false
+        resetEditingState(for: action)
         let swipeBeingDeleted = deletedSwipeCandidate(for: action)
         deletedSwipe = nil
         // A backspace tap right after a correction undoes it; a space or punctuation may
@@ -44,6 +39,41 @@ extension KeyboardViewController: KeyboardViewDelegate {
         if !action.keepsTextUnchanged {
             automaticSpaceContext = nil
         }
+        finishWord(before: action)
+        let typed = KeyPress(
+            followsSwipe: followsSwipe, afterAutomaticSpace: afterAutomaticSpace,
+            backspaceCount: backspaceCount, swipeBeingDeleted: swipeBeingDeleted
+        )
+        guard perform(action, in: view, typed, correction: &newCorrection) else { return }
+        lastCorrection = newCorrection
+        noteBlindFieldTyping(action, backspaceCount: backspaceCount)
+        updateAutoShift()
+        // After a space this offers next words; after a letter it clears them.
+        updatePredictions()
+        noteOwnEdit()
+    }
+
+    /// What a key press found before it acted.
+    private struct KeyPress {
+        var followsSwipe: Bool
+        var afterAutomaticSpace: Bool
+        var backspaceCount: Int
+        var swipeBeingDeleted: String?
+    }
+
+    /// A key press ends pair revisions, selection suggestions, word deletes and the armed
+    /// forget row.
+    private func resetEditingState(for action: KeyAction) {
+        lastPairRevision = nil
+        selectionSuggestions = nil
+        noteActionForSwipeCorrection(action)
+        wordDeleteContext = nil
+        isDeletingWords = false
+        isConfirmingForget = false
+    }
+
+    /// Learns the word a separator finishes, and clears the bar for text-changing keys.
+    private func finishWord(before action: KeyAction) {
         switch action {
         case let .character(char):
             if !(char.first?.isLetter ?? false), !(char.first?.isNumber ?? false), char != "'", char != "’" {
@@ -58,72 +88,121 @@ extension KeyboardViewController: KeyboardViewDelegate {
         case .shift, .capsLock, .dismissKeyboard, .switchLayer, .nextKeyboard, .emoji:
             break
         }
-        let proxy = textDocumentProxy
+    }
+
+    /// The key's own work. Returns false for keys that change no text (the caller stops there).
+    private func perform(
+        _ action: KeyAction, in view: KeyboardView, _ typed: KeyPress, correction: inout LastCorrection?
+    ) -> Bool {
         switch action {
         case let .character(char):
             let spaced = insertTappedCharacter(
-                char, in: view, followsSwipe: followsSwipe, afterAutomaticSpace: afterAutomaticSpace
+                char, in: view, followsSwipe: typed.followsSwipe, afterAutomaticSpace: typed.afterAutomaticSpace
             )
             if char.count == 1, let first = char.first, first.isLetter || first.isNumber, !spaced {
                 checkFieldShows(inserted: char)
             }
             // A correction's separator includes that space, so a backspace still undoes it.
             if spaced {
-                newCorrection?.separator += " "
+                correction?.separator += " "
             }
         case .shift:
             handleShiftTap()
-            return
+            return false
         case .capsLock:
             keyboardView.shiftState = keyboardView.shiftState == .locked ? .off : .locked
-            return
+            return false
         case .dismissKeyboard:
             dismissKeyboard()
-            return
+            return false
         case .backspace:
-            for _ in 0 ..< backspaceCount {
-                proxy.deleteBackward()
-            }
-            if let swipeBeingDeleted {
-                deletedSwipe = (swipeBeingDeleted, proxy.documentContextBeforeInput ?? "")
-            }
-            // A swiped word reached: what's typed in its place corrects it.
-            beginSwipeCorrectionAfterDeletion(textBefore: proxy.documentContextBeforeInput ?? "")
+            deleteBackward(typed)
         case .space:
-            // Swallowed once: a second space goes in as usual.
-            if !isSpaceAlreadyAdded(afterAutomaticSpace: afterAutomaticSpace) {
-                insertSpace()
-            }
-            // 123 and #+= go back to letters after a space, like the system keyboard; the
-            // math layer stays, so "α + β" can be typed without switching back each time.
-            if view.currentLayer == .numbers || view.currentLayer == .symbols {
-                view.setLayer(.letters)
-            }
+            typeSpace(in: view, afterAutomaticSpace: typed.afterAutomaticSpace)
         case .returnKey:
             // A space the keyboard added by itself (after punctuation, or a picked suggestion)
             // doesn't stay at the end of the line (user, 2026-11-14): "word. " + return gives
             // "word.\n".
-            if afterAutomaticSpace, proxy.documentContextBeforeInput?.hasSuffix(" ") == true {
-                proxy.deleteBackward()
+            if typed.afterAutomaticSpace, textDocumentProxy.documentContextBeforeInput?.hasSuffix(" ") == true {
+                textDocumentProxy.deleteBackward()
             }
-            proxy.insertText("\n")
+            textDocumentProxy.insertText("\n")
         case .tab:
-            proxy.insertText("\t")
+            textDocumentProxy.insertText("\t")
         case let .switchLayer(layer):
             view.setLayer(layer)
-            return
+            return false
         case .nextKeyboard:
-            return
+            return false
         case .emoji:
             showEmojiPicker()
-            return
+            return false
         }
-        lastCorrection = newCorrection
-        noteBlindFieldTyping(action, backspaceCount: backspaceCount)
-        updateAutoShift()
-        // After a space this offers next words; after a letter it clears them.
-        updatePredictions()
-        noteOwnEdit()
+        return true
+    }
+
+    private func deleteBackward(_ typed: KeyPress) {
+        let proxy = textDocumentProxy
+        for _ in 0 ..< typed.backspaceCount {
+            proxy.deleteBackward()
+        }
+        if let swipeBeingDeleted = typed.swipeBeingDeleted {
+            deletedSwipe = (swipeBeingDeleted, proxy.documentContextBeforeInput ?? "")
+        }
+        // A swiped word reached: what's typed in its place corrects it.
+        beginSwipeCorrectionAfterDeletion(textBefore: proxy.documentContextBeforeInput ?? "")
+    }
+
+    private func typeSpace(in view: KeyboardView, afterAutomaticSpace: Bool) {
+        // Swallowed once: a second space goes in as usual.
+        if !isSpaceAlreadyAdded(afterAutomaticSpace: afterAutomaticSpace) {
+            insertSpace()
+        }
+        // 123 and #+= go back to letters after a space, like the system keyboard; the
+        // math layer stays, so "α + β" can be typed without switching back each time.
+        if view.currentLayer == .numbers || view.currentLayer == .symbols {
+            view.setLayer(.letters)
+        }
+    }
+
+    /// While searching the panel's list or the emoji, a swiped word is the search. Returns
+    /// whether it went there.
+    private func swipeIntoSearch(_ candidates: [String]) -> Bool {
+        if isPanelSearching {
+            if let word = candidates.first {
+                panel.setSearchQuery(word)
+            }
+            return true
+        }
+        if isEmojiSearching {
+            if let word = candidates.first {
+                swipeIntoEmojiSearch(word)
+            }
+            return true
+        }
+        return false
+    }
+
+    /// Puts a swiped word in, with a space before it where one belongs.
+    private func insertSwipedWord(_ word: String) {
+        let proxy = textDocumentProxy
+        // Swiped words are separated automatically, like other swipe keyboards.
+        // After a word, or punctuation that ends one ("word," or a closing quote), but not
+        // after an opening quote or bracket.
+        // A field that doesn't show its text: going by what the keyboard typed there, so
+        // swiped words don't run together.
+        let spaced = PunctuationSpacing.needsSpaceBeforeWord(after: textBeforeForSpacing)
+        if spaced {
+            // "i" then a swiped word: capitalise it as the space does.
+            _ = capitalizePronoun(before: " ")
+            learnFinishedWord()
+            proxy.insertText(" ")
+        }
+        markSwipe("space")
+        proxy.insertText(word)
+        swipeTextInTime = ProcessInfo.processInfo.systemUptime
+        markSwipe("insertText")
+        checkFieldShows(inserted: (spaced ? " " : "") + word)
     }
 
     /// How a swiped word is cased: by the shift key, or capitalised at a sentence start.
@@ -160,19 +239,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
     func keyboardView(_ view: KeyboardView, didSwipe path: SwipePath, candidates: [String]) {
         isDeletingWords = false
         selectionSuggestions = nil
-        // While searching the panel's list, a swiped word is the search.
-        if isPanelSearching {
-            if let word = candidates.first {
-                panel.setSearchQuery(word)
-            }
-            return
-        }
-        if isEmojiSearching {
-            if let word = candidates.first {
-                swipeIntoEmojiSearch(word)
-            }
-            return
-        }
+        guard !swipeIntoSearch(candidates) else { return }
         swipeMarks = []
         // Settings were checked just before the decode (`keyboardViewSwipeContext`): not again
         // here (0.9 ms a swipe on the phone, item 19, 2026-11-19).
@@ -204,25 +271,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         markSwipe("reswipe")
         revisePreviousSwipe(previousSwipe, new: &new, textBefore: textBefore)
         markSwipe("pairs")
-        let word = new.current
-        let proxy = textDocumentProxy
-        // Swiped words are separated automatically, like other swipe keyboards.
-        // After a word, or punctuation that ends one ("word," or a closing quote), but not
-        // after an opening quote or bracket.
-        // A field that doesn't show its text: going by what the keyboard typed there, so
-        // swiped words don't run together.
-        let spaced = PunctuationSpacing.needsSpaceBeforeWord(after: textBeforeForSpacing)
-        if spaced {
-            // "i" then a swiped word: capitalise it as the space does.
-            _ = capitalizePronoun(before: " ")
-            learnFinishedWord()
-            proxy.insertText(" ")
-        }
-        markSwipe("space")
-        proxy.insertText(word)
-        swipeTextInTime = ProcessInfo.processInfo.systemUptime
-        markSwipe("insertText")
-        checkFieldShows(inserted: (spaced ? " " : "") + word)
+        insertSwipedWord(new.current)
         noteSwipedWord(new)
         showSuggestions(new)
         updatePredictions()

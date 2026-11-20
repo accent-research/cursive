@@ -108,17 +108,17 @@ extension KeyboardViewController {
     ) -> [String: Double]? {
         guard capture.decodeStart > 0, capture.onMain > 0, textIn >= capture.onMain else { return nil }
         let now = ProcessInfo.processInfo.systemUptime
-        let ms = { (seconds: TimeInterval) in (seconds * 1_000_000).rounded() / 1000 }
+        let millis = { (seconds: TimeInterval) in (seconds * 1_000_000).rounded() / 1000 }
         var stages = [
-            "wait": ms(capture.decodeStart - capture.liftTime),
-            "decode": ms(capture.decodeEnd - capture.decodeStart),
-            "toMain": ms(capture.onMain - capture.decodeEnd),
-            "insert": ms(textIn - capture.onMain),
-            "after": ms(now - textIn),
+            "wait": millis(capture.decodeStart - capture.liftTime),
+            "decode": millis(capture.decodeEnd - capture.decodeStart),
+            "toMain": millis(capture.onMain - capture.decodeEnd),
+            "insert": millis(textIn - capture.onMain),
+            "after": millis(now - textIn),
         ]
         var last = capture.onMain
         for mark in marks where mark.time >= last {
-            stages["insert." + mark.name] = ms(mark.time - last)
+            stages["insert." + mark.name] = millis(mark.time - last)
             last = mark.time
         }
         return stages
