@@ -321,3 +321,24 @@ extension KeyboardBehaviorTests {
         #expect(keyboard.text == "the cat sat")
     }
 }
+
+extension KeyboardBehaviorTests {
+    @Test func privateModeShowsTheEyeNextToTheSettingsIcon() throws {
+        // User report 2026-11-20: the crossed-out eye replaced the settings icon, so the menu
+        // looked gone. The eye now sits beside it, on the bar's side.
+        let keyboard = try KeyboardHarness()
+        let controller = keyboard.controller
+        controller.setPrivateMode(false)
+        let plain = try #require(controller.settingsButton.image(for: .normal))
+        controller.setPrivateMode(true)
+        let both = try #require(controller.settingsButton.image(for: .normal))
+        #expect(both.size.width > plain.size.width * 1.8)
+        #expect(controller.settingsButton.accessibilityValue == "Private mode on")
+        controller.view.frame = CGRect(x: 0, y: 0, width: 430, height: 300)
+        controller.view.layoutIfNeeded()
+        #expect(controller.settingsButton.bounds.width >= both.size.width)
+        #expect(controller.suggestionBar.frame.maxX <= controller.settingsButton.frame.minX)
+        controller.setPrivateMode(false)
+        #expect(controller.settingsButton.image(for: .normal)?.size.width == plain.size.width)
+    }
+}

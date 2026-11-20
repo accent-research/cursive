@@ -76,6 +76,7 @@ extension KeyboardViewController {
         NSLayoutConstraint.deactivate(isLeft ? rightHandedTopBar : leftHandedTopBar)
         NSLayoutConstraint.activate(isLeft ? leftHandedTopBar : rightHandedTopBar)
         updateOneHandedButton()
+        updateSettingsButton() // the eye goes on the bar's side
     }
 
     /// The app's letter layout: the keys, and the neighbours typo correction uses.

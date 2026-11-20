@@ -36,7 +36,7 @@ To rank swipe candidates ("its" or "it's"?) and to suggest the next word, the ke
 | **Collected swipes** (development builds only, temporary) | Inside the keyboard only | Only in a development build installed from Xcode, while **Collect swipes** is on in the keyboard's settings (off by default); never in private mode, sensitive fields, or fields that hide their text or turn autocorrection off | Each swipe's path and the keys' positions, the two words before it, the words the keyboard offered with their scores, what you did with the word (kept, picked another, deleted, typed over), and timing, memory and heat readings; times are seconds since collection started, not dates; also touches iOS cancelled or whose end never arrived: how long they lasted, how far they moved and the names of the system gestures involved, no positions or words | **No** | **Delete collected swipes** in the keyboard's settings, or delete the app |
 | **Word-list order** (A–Z or by use) | Inside the keyboard only | When you change it in the keyboard's settings | That choice only | Yes | Change it back, or delete the app |
 
-The keyboard's settings open from the sliders button at the right of the bar above the keys. The button turns into a crossed-out eye in private mode, whether you turned it on or it turned on by itself in a sensitive field.
+The keyboard's settings open from the sliders button at the right of the bar above the keys. In private mode a crossed-out eye shows beside it, whether you turned it on or it turned on by itself in a sensitive field.
 
 ### Learning
 

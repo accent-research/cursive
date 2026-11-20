@@ -14,9 +14,12 @@ extension KeyboardViewController {
         topBar.addSubview(settingsButton)
         NSLayoutConstraint.activate([
             settingsButton.centerYAnchor.constraint(equalTo: topBar.centerYAnchor),
-            settingsButton.widthAnchor.constraint(equalToConstant: 40),
+            // Wider with private mode's eye beside the icon; the suggestions give way.
+            settingsButton.widthAnchor.constraint(greaterThanOrEqualToConstant: 40),
             settingsButton.heightAnchor.constraint(equalToConstant: 40),
         ])
+        settingsButton.setContentHuggingPriority(.required, for: .horizontal)
+        settingsButton.setContentCompressionResistancePriority(.required, for: .horizontal)
         // Long press: show or hide the decoder's debug readout instead of the suggestions.
         settingsButton.addGestureRecognizer(UILongPressGestureRecognizer(
             target: self, action: #selector(decoderReadoutLongPressed(_:))
@@ -51,19 +54,42 @@ extension KeyboardViewController {
         dismissKeyboard()
     }
 
-    /// The button's icon also shows private mode (eye crossed out).
+    /// The button's icon also shows private mode: a crossed-out eye beside the sliders, on the
+    /// bar's side (user, 2026-11-20: the eye used to replace the sliders, so the menu looked
+    /// gone).
     func updateSettingsButton() {
-        let config = UIImage.SymbolConfiguration(pointSize: 16, weight: .regular)
-        let name = isPrivateModeOn ? "eye.slash" : "slider.horizontal.3"
-        // The emoji search's copy, at the end of its results row (it takes the bar's place).
-        for button in [settingsButton, emojiSearchView?.settingsButton, emojiPicker?.settingsButton]
-            .compactMap(\.self)
-        {
-            button.setImage(UIImage(systemName: name, withConfiguration: config), for: .normal)
+        let mirrored = keyboardView.isMirrored
+        // The emoji search's copy, at the end of its results row (it takes the bar's place),
+        // and the picker's, at the end of its search row: both on the right.
+        let buttons = [(settingsButton, !mirrored), (emojiSearchView?.settingsButton, true),
+                       (emojiPicker?.settingsButton, true)]
+        for case let (button?, eyeFirst) in buttons {
+            button.setImage(Self.settingsImage(privateMode: isPrivateModeOn, eyeFirst: eyeFirst), for: .normal)
             button.tintColor = theme.barText
             button.accessibilityLabel = "Keyboard settings"
             button.accessibilityValue = isPrivateModeOn ? "Private mode on" : nil
+            button.superview?.setNeedsLayout()
         }
+    }
+
+    /// The sliders, with private mode's crossed-out eye beside them (`eyeFirst`: on the left).
+    static func settingsImage(privateMode: Bool, eyeFirst: Bool = true) -> UIImage? {
+        let config = UIImage.SymbolConfiguration(pointSize: 16, weight: .regular)
+        guard let sliders = UIImage(systemName: "slider.horizontal.3", withConfiguration: config) else { return nil }
+        guard privateMode, let eye = UIImage(systemName: "eye.slash", withConfiguration: config) else { return sliders }
+        let gap: CGFloat = 8
+        let size = CGSize(
+            width: eye.size.width + gap + sliders.size.width, height: max(eye.size.height, sliders.size.height)
+        )
+        let parts = eyeFirst ? [eye, sliders] : [sliders, eye]
+        let image = UIGraphicsImageRenderer(size: size).image { _ in
+            var x: CGFloat = 0
+            for part in parts {
+                part.draw(at: CGPoint(x: x, y: (size.height - part.size.height) / 2))
+                x += part.size.width + gap
+            }
+        }
+        return image.withRenderingMode(.alwaysTemplate)
     }
 
     /// The bar shows nothing worked out from the text: no echo of the word being typed or its

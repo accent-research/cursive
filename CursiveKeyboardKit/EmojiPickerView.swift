@@ -187,7 +187,8 @@ public final class EmojiPickerView: UIView {
     override public func layoutSubviews() {
         super.layoutSubviews()
         let inset: CGFloat = 8
-        let settingsWidth: CGFloat = 44
+        // Wider with private mode's eye beside the icon.
+        let settingsWidth = max(44, (settingsButton.image(for: .normal)?.size.width ?? 0) + 12)
         searchButton.frame = CGRect(
             x: inset, y: 4, width: bounds.width - 2 * inset - settingsWidth, height: Self.searchHeight - 4
         )

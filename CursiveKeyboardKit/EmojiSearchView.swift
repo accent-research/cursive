@@ -113,7 +113,8 @@ public final class EmojiSearchView: UIView {
         cancelButton.frame = CGRect(x: field.bounds.width - 34, y: 0, width: 34, height: field.bounds.height)
         queryLabel.frame = CGRect(x: 34, y: 0, width: field.bounds.width - 70, height: field.bounds.height)
         let rowTop = field.frame.maxY + 4
-        let buttonWidth: CGFloat = 48
+        // Wider with private mode's eye beside the icon.
+        let buttonWidth = max(48, (settingsButton.image(for: .normal)?.size.width ?? 0) + 16)
         row.frame = CGRect(x: 0, y: rowTop, width: bounds.width - buttonWidth, height: bounds.height - rowTop)
         settingsButton.frame = CGRect(x: row.frame.maxX, y: rowTop, width: buttonWidth, height: row.frame.height)
         emptyLabel.frame = row.frame
