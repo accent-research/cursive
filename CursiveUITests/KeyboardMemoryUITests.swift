@@ -47,6 +47,14 @@ final class KeyboardMemoryUITests: XCTestCase {
             )
             screen(KeyPoint.space).tap()
             Thread.sleep(forTimeInterval: 0.5)
+            // `CURSIVE_EMOJI=1`: open the emoji picker and go back to the letters each session
+            // (2026-11-20: the phone's keyboard held ~20 MB more than the simulator's).
+            if ProcessInfo.processInfo.environment["CURSIVE_EMOJI"] != nil {
+                app.descendants(matching: .any)["key-emoji"].firstMatch.tap()
+                Thread.sleep(forTimeInterval: 1.5)
+                app.descendants(matching: .any)["emojiLetters"].firstMatch.tap()
+                Thread.sleep(forTimeInterval: 0.5)
+            }
             print("Session \(index) done at \(Date().timeIntervalSince1970)")
             app.terminate()
             Thread.sleep(forTimeInterval: 0.5)
