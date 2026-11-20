@@ -56,14 +56,16 @@ for test in json.load(open(os.path.join(d, "attachments", "manifest.json"))):
         name = a["suggestedHumanReadableName"].split("_")[0]
         shutil.copy(os.path.join(d, "attachments", a["exportedFileName"]), os.path.join(d, name + ".png"))
 PY
-	# Landscape shots come out with sideways pixels and a rotation tag, which not every viewer
-	# honours: the pixels are turned upright here (ffmpeg ignores the tag and drops it).
+	# Landscape shots come out with their pixels turned a quarter clockwise and an EXIF tag
+	# (eXIf chunk) that some viewers apply and others don't: the pixels are turned upright
+	# and the tag dropped, so every viewer shows them the same (2026-11-20).
 	for png in "$dir"/*landscape*.png; do
 		[ -e "$png" ] || continue
 		dims=$(ffprobe -v error -select_streams v -show_entries stream=width,height -of csv=p=0 "$png")
 		if [ "${dims%,*}" -lt "${dims#*,}" ]; then
-			ffmpeg -loglevel error -y -i "$png" -vf transpose=1 "$dir/upright.png" && mv "$dir/upright.png" "$png"
+			ffmpeg -loglevel error -y -i "$png" -vf transpose=2 "$dir/upright.png" && mv "$dir/upright.png" "$png"
 		fi
+		python3 "$HERE/media/strip_exif.py" "$png"
 	done
 	rm -rf "$dir/attachments" "$dir/shots.xcresult"
 	# No preview size: screenshots only (the Duo: App Preview's size for it isn't known yet).
