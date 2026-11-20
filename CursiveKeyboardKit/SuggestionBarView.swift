@@ -153,6 +153,14 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
         })
     }
 
+    /// Shows words to pick (best first, the best in the middle), any beyond three scrolled to.
+    public func showWords(_ words: [String]) {
+        let slot = { (index: Int) in
+            index < words.count ? SwipeSuggestions.Slot(word: words[index], isCurrent: false) : nil
+        }
+        show(slots: [slot(1), slot(0), slot(2)] + words.dropFirst(3).map { .init(word: $0, isCurrent: false) })
+    }
+
     /// Shows buttons (one per slot, nil for an empty slot) instead of words.
     public func showActions(_ newActions: [Action?]) {
         shown = .actions(newActions)

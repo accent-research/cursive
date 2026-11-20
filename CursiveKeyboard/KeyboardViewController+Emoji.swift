@@ -145,7 +145,7 @@ extension KeyboardViewController {
         case .space:
             search.setQuery(query + " ")
         case .backspace:
-            search.setQuery(String(query.dropLast()))
+            search.deleteBackward()
         case .returnKey:
             endEmojiSearch(backToPicker: true)
         case let .switchLayer(layer):

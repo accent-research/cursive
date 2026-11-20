@@ -24,7 +24,7 @@ public final class EmojiSearchView: UIView {
     /// The word row under the results (portrait only: user, 2026-11-20).
     public var showsWords = false {
         didSet {
-            wordRow.isHidden = !showsWords
+            wordBar.isHidden = !showsWords
             setNeedsLayout()
         }
     }
@@ -46,7 +46,8 @@ public final class EmojiSearchView: UIView {
     let cancelButton = UIButton(type: .custom)
     let emptyLabel = UILabel()
     let row: UICollectionView
-    private let wordRow = UIStackView()
+    /// The word row: the keyboard's suggestions bar, so it scrolls to more words.
+    let wordBar: SuggestionBarView
     private let layout = UICollectionViewFlowLayout()
 
     /// How tall it is. It takes the suggestions bar's place, so the keyboard grows by this
@@ -63,6 +64,7 @@ public final class EmojiSearchView: UIView {
         layout.itemSize = CGSize(width: 44, height: 44)
         layout.sectionInset = UIEdgeInsets(top: 0, left: 8, bottom: 0, right: 8)
         row = UICollectionView(frame: .zero, collectionViewLayout: layout)
+        wordBar = SuggestionBarView(theme: theme)
         super.init(frame: .zero)
         accessibilityIdentifier = "emojiSearchView"
         field.layer.cornerRadius = 10
@@ -89,11 +91,10 @@ public final class EmojiSearchView: UIView {
         row.register(EmojiCell.self, forCellWithReuseIdentifier: EmojiCell.id)
         row.accessibilityIdentifier = "emojiSearchResults"
         addSubview(row)
-        wordRow.axis = .horizontal
-        wordRow.distribution = .fillEqually
-        wordRow.accessibilityIdentifier = "emojiSearchWords"
-        wordRow.isHidden = true
-        addSubview(wordRow)
+        wordBar.accessibilityIdentifier = "emojiSearchWords"
+        wordBar.isHidden = true
+        wordBar.onSelect = { [weak self] word in self?.pickWord(word) }
+        addSubview(wordBar)
         settingsButton.accessibilityIdentifier = "emojiSearchSettings"
         addSubview(settingsButton)
         applyTheme()
@@ -113,7 +114,7 @@ public final class EmojiSearchView: UIView {
         show(query)
         let typed = EmojiCatalog.words(query)
         let typing = !(query.last?.isWhitespace ?? true)
-        setWords(typing ? catalog.completions(of: query, after: Array(typed.dropLast())) : [])
+        setWords(typing ? catalog.completions(of: query, after: Array(typed.dropLast()), limit: Self.wordLimit) : [])
     }
 
     /// A swipe while searching: its word is the next word of the search, and the row offers
@@ -124,7 +125,7 @@ public final class EmojiSearchView: UIView {
         let separator = query.isEmpty || query.last?.isWhitespace == true ? "" : " "
         show(query + separator + word)
         swipeReadings = readings
-        setWords(Array(readings.dropFirst().prefix(3)))
+        showReadings(current: word)
     }
 
     /// A word in the row: it replaces the swiped word, or finishes the word being typed.
@@ -132,25 +133,35 @@ public final class EmojiSearchView: UIView {
         let kept = query.reversed().drop { !$0.isWhitespace }.reversed()
         if swipeReadings.contains(word) {
             show(String(kept) + word)
-            setWords(Array(swipeReadings.filter { $0 != word }.prefix(3)))
+            showReadings(current: word)
         } else {
             setQuery(String(kept) + word + " ")
         }
     }
 
+    /// Backspace: right after a swipe, the swiped word goes (with the space put before it);
+    /// otherwise one character.
+    public func deleteBackward() {
+        let kept = String(query.reversed().drop { !$0.isWhitespace }.reversed())
+        if swipeReadings.contains(where: { kept + $0 == query }) {
+            setQuery(kept.last?.isWhitespace == true ? String(kept.dropLast()) : kept)
+        } else {
+            setQuery(String(query.dropLast()))
+        }
+    }
+
+    /// How many completions the row offers (it scrolls).
+    static let wordLimit = 12
+
+    /// A swipe's readings in the bar, `current` (the one in the search) bold in the middle.
+    private func showReadings(current: String) {
+        words = swipeReadings.filter { $0 != current }
+        wordBar.show(SwipeSuggestions(candidates: [current] + words, casing: .asIs))
+    }
+
     private func setWords(_ new: [String]) {
         words = new
-        wordRow.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        for word in new {
-            let button = UIButton(type: .system)
-            button.setTitle(word, for: .normal)
-            button.titleLabel?.font = .systemFont(ofSize: 17)
-            button.titleLabel?.lineBreakMode = .byTruncatingTail
-            button.tintColor = theme.barText
-            button.accessibilityIdentifier = "emojiSearchWord"
-            button.addAction(UIAction { [weak self] _ in self?.pickWord(word) }, for: .touchUpInside)
-            wordRow.addArrangedSubview(button)
-        }
+        wordBar.showWords(new)
     }
 
     /// Shows what matches `query`.
@@ -182,7 +193,7 @@ public final class EmojiSearchView: UIView {
         queryLabel.frame = CGRect(x: 34, y: 0, width: field.bounds.width - 70, height: field.bounds.height)
         let rowTop = field.frame.maxY + 4
         let wordHeight = showsWords ? KeyboardView.topBarHeight : 0
-        wordRow.frame = CGRect(x: 0, y: bounds.height - wordHeight, width: bounds.width, height: wordHeight)
+        wordBar.frame = CGRect(x: 0, y: bounds.height - wordHeight, width: bounds.width, height: wordHeight)
         // Wider with private mode's eye beside the icon.
         let buttonWidth = max(48, (settingsButton.image(for: .normal)?.size.width ?? 0) + 16)
         let rowHeight = bounds.height - rowTop - wordHeight
@@ -198,7 +209,7 @@ public final class EmojiSearchView: UIView {
         queryLabel.textColor = theme.keyText
         cancelButton.tintColor = theme.barText
         emptyLabel.textColor = theme.barText
-        wordRow.arrangedSubviews.forEach { $0.tintColor = theme.barText }
+        wordBar.theme = theme
     }
 
     func select(at index: Int) {

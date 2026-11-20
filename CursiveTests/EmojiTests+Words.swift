@@ -66,3 +66,41 @@ extension EmojiTests {
         #expect(keyboard.text.isEmpty)
     }
 }
+
+extension EmojiTests {
+    /// User report 2026-11-20: the word row didn't scroll; it's the keyboard's own bar now,
+    /// with every other reading or more completions to scroll to.
+    @Test func theWordRowScrollsToMoreWords() throws {
+        let view = try EmojiSearchView(
+            theme: .light, catalog: Self.bundledCatalog(), history: EmojiHistory(directory: freshFolder())
+        )
+        view.showsWords = true
+        view.swiped(["heart", "heat", "hear", "hurt", "hart"])
+        #expect(view.words == ["heat", "hear", "hurt", "hart"])
+        #expect(view.wordBar.allTitles.compactMap(\.self).count == 5, "the swiped word and four others")
+        view.setQuery("s")
+        #expect(view.words.count > 3)
+        #expect(view.wordBar.allTitles.compactMap(\.self).count == view.words.count)
+    }
+
+    /// User report 2026-11-20: backspace after a swipe in emoji search took one letter off,
+    /// not the swiped word as in the text.
+    @Test func backspaceAfterASwipeDeletesTheSwipedWord() throws {
+        let view = try EmojiSearchView(
+            theme: .light, catalog: Self.bundledCatalog(), history: EmojiHistory(directory: freshFolder())
+        )
+        view.setQuery("red")
+        view.swiped(["heart", "heat"])
+        view.deleteBackward()
+        #expect(view.query == "red")
+        view.deleteBackward()
+        #expect(view.query == "re", "then letter by letter")
+        // In the keyboard too.
+        let keyboard = try KeyboardHarness(text: "")
+        keyboard.tap(.emoji)
+        keyboard.controller.emojiPicker?.onSearch?()
+        keyboard.swipe("heart", "heat")
+        keyboard.tap(.backspace)
+        #expect(keyboard.controller.emojiSearchView?.query == "")
+    }
+}

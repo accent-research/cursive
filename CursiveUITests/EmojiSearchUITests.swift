@@ -20,7 +20,8 @@ final class EmojiSearchUITests: XCTestCase {
         for key in ["key-h", "key-e", "key-a"] {
             element(key).tap()
         }
-        let word = app.buttons.matching(identifier: "emojiSearchWord").firstMatch
+        // The best word sits in the middle slot of the bar.
+        let word = app.descendants(matching: .any)["emojiSearchWords"].buttons["suggestion1"]
         XCTAssertTrue(word.waitForExistence(timeout: 3))
         XCTAssertEqual(word.label, "heart")
         attach("1-typed")
