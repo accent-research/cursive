@@ -100,8 +100,9 @@ def main():
 
 
 # Display types for the sizes App Store Connect requires; smaller devices are scaled from these.
-SCREENSHOT_TYPES = {"iphone": "APP_IPHONE_67", "ipad": "APP_IPAD_PRO_3GEN_129"}
-PREVIEW_TYPES = {"iphone": "IPHONE_67", "ipad": "IPAD_PRO_3GEN_129"}
+SCREENSHOT_TYPES = {"iphone": "APP_IPHONE_67", "iphone63": "APP_IPHONE_61", "duo": "APP_IPHONE_DUO",
+                    "ipad": "APP_IPAD_PRO_3GEN_129"}
+PREVIEW_TYPES = {"iphone": "IPHONE_67", "iphone63": "IPHONE_61", "duo": "IPHONE_DUO", "ipad": "IPAD_PRO_3GEN_129"}
 
 
 def upload_file(kind: str, parent_rel: str, parent_type: str, parent_id: str, path: Path) -> None:

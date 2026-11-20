@@ -28,16 +28,25 @@ final class AppStoreMediaUITests: XCTestCase {
         // Mid-swipe: the trail behind the thumb and the live preview in the bar.
         swipe("keyboard", shotAt: 0.85) { self.shot("1-swiping") }
         Thread.sleep(forTimeInterval: 0.6)
-        shot("2-sentence")
+        shot("3-sentence")
         // The app's own pages.
-        page("3-themes", through: ["themeLink", "Light Mode"])
+        page("4-themes", through: ["themeLink", "Light Mode"])
         page(
-            "4-dictionary",
+            "5-dictionary",
             through: ["learningLink", "personalDictionaryLink", "builtInDictionaryLink"],
             settle: 3,
             arguments: ["-CursiveUITestSearch", "swipe"]
         )
-        page("5-privacy", through: ["aboutLink"], scroll: 260)
+        page("6-privacy", through: ["aboutLink"], scroll: 260)
+        // Dark Mode (user, 2026-11-19: the App Store has no separate dark-mode set, so one shot
+        // in the set): the same swipe with the iPhone dark, second in the list.
+        XCUIDevice.shared.appearance = .dark
+        defer { XCUIDevice.shared.appearance = .light }
+        try openTryIt()
+        swipe("cursive")
+        swipe("is")
+        swipe("your")
+        swipe("keyboard", shotAt: 0.85) { self.shot("2-dark") }
     }
 
     /// Relaunches the app, taps through the links, and takes a shot of the page reached.
@@ -54,8 +63,11 @@ final class AppStoreMediaUITests: XCTestCase {
         for link in links {
             let byIdentifier = app.descendants(matching: .any)[link].firstMatch
             let byText = app.staticTexts[link].firstMatch
-            for _ in 0 ..< 3 where !byIdentifier.waitForExistence(timeout: 2) && !byText.exists {
-                app.swipeUp()
+            // Scrolled into view by drags high on the page, clear of the keyboard (a swipe up
+            // over the keyboard swipes a word; the 6.3" iPhone needs more than one drag).
+            for _ in 0 ..< 6 where !byIdentifier.waitForExistence(timeout: 2) && !byText.exists {
+                let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
+                start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -300)))
             }
             (byIdentifier.exists ? byIdentifier : byText).tap()
             Thread.sleep(forTimeInterval: 0.8)
@@ -74,15 +86,13 @@ final class AppStoreMediaUITests: XCTestCase {
         shot(name)
     }
 
-    /// The app, freshly launched in test mode. On the iPad the keys are split (the shots show
-    /// two-thumb typing there).
+    /// The app, freshly launched in test mode. The iPad's keys are full width, not split (user,
+    /// 2026-11-19: the split keys looked odd in the shots, and one finger can't swipe across
+    /// the gap the way two thumbs do).
     private func launch(extra: [String] = []) {
         app.terminate()
-        var arguments = ["-CursiveUITest", "YES", "-CursiveUITestText", ""] + extra
-        if UIDevice.current.userInterfaceIdiom == .pad {
-            arguments += ["-padKeyWidth", "split"]
-        }
-        app.launchArguments = arguments
+        centres = [:]
+        app.launchArguments = ["-CursiveUITest", "YES", "-CursiveUITestText", ""] + extra
         app.launch()
         _ = app.descendants(matching: .any)["tryItField"].firstMatch.waitForExistence(timeout: 5)
     }
@@ -93,9 +103,19 @@ final class AppStoreMediaUITests: XCTestCase {
         // The script cuts the recording from here.
         print("CURSIVE_MEDIA_START \(Date().timeIntervalSince1970)")
         Thread.sleep(forTimeInterval: 1.0)
-        for word in ["cursive", "swipe", "is", "your", "keyboard"] {
-            swipe(word)
-            Thread.sleep(forTimeInterval: 0.5)
+        // Brisker than the still shots' swipes (user, 2026-11-19: "speed up the swipe speed and
+        // word cadence"): about a quick thumb's pace, and little wait between words.
+        // The text (user, 2026-11-19): "Cursive swipe is your keyboard. No telemetry. No
+        // censorship." Each period by a double space, as a person types it; the capitals come
+        // from the keyboard's own automatic capitals.
+        let sentences = [["cursive", "swipe", "is", "your", "keyboard"], ["no", "telemetry"], ["no", "censorship"]]
+        for words in sentences {
+            for word in words {
+                swipe(word, speed: 800, dwell: 0.03, after: 0.25)
+            }
+            quickTap("key-space")
+            quickTap("key-space")
+            Thread.sleep(forTimeInterval: 0.3)
         }
         print("CURSIVE_MEDIA_END \(Date().timeIntervalSince1970)")
         Thread.sleep(forTimeInterval: 2.0)
@@ -117,9 +137,26 @@ final class AppStoreMediaUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 1.0)
     }
 
+    /// Key centres, looked up once per launch: each XCTest query takes a good part of a second,
+    /// which slowed the preview's words (it ran past App Preview's 30 s; 2026-11-19).
+    private var centres: [String: CGPoint] = [:]
+
     private func centre(_ identifier: String) -> CGPoint {
+        if let known = centres[identifier] {
+            return known
+        }
         let frame = app.descendants(matching: .any)[identifier].firstMatch.frame
-        return CGPoint(x: frame.midX, y: frame.midY)
+        let point = CGPoint(x: frame.midX, y: frame.midY)
+        centres[identifier] = point
+        return point
+    }
+
+    /// A tap as a synthesized touch, without XCTest's slow element tap.
+    private func quickTap(_ identifier: String) {
+        let path = PointerPath(touchAt: centre(identifier), offset: 0)
+        path.liftUp(at: 0.06)
+        PointerPath.synthesize([path], name: "tap \(identifier)")
+        Thread.sleep(forTimeInterval: 0.1)
     }
 
     private func tap(_ identifier: String) {
@@ -142,7 +179,14 @@ final class AppStoreMediaUITests: XCTestCase {
     /// Swipes `word` through its letters' key centres on a smooth curve at a thumb's pace.
     /// With `whileSwiping`, that runs when the word is `shotAt` of the way through (for a shot
     /// with the trail and preview showing).
-    private func swipe(_ word: String, shotAt: Double = 0, whileSwiping: (() -> Void)? = nil) {
+    private func swipe(
+        _ word: String,
+        speed: CGFloat = 450, // points per second, a thumb at an easy pace
+        dwell: TimeInterval = 0.05,
+        after: TimeInterval = 0.3,
+        shotAt: Double = 0,
+        whileSwiping: (() -> Void)? = nil
+    ) {
         var points = word.map { centre("key-\($0)") }
         // A doubled letter ("ll") is a small loop on the key, as a thumb does it.
         var expanded: [CGPoint] = []
@@ -154,21 +198,13 @@ final class AppStoreMediaUITests: XCTestCase {
         }
         points = expanded
         let samples = Self.curve(through: points, spacing: 10)
-        let speed: CGFloat = 450 // points per second, a thumb at an easy pace
-        let gap = splitGap()
         var path = PointerPath(touchAt: samples[0], offset: 0)
         var time: TimeInterval = 0.06
         for (previous, point) in zip(samples, samples.dropFirst()) {
-            // One finger crosses the split iPad's gap in no time, as if the other thumb went
-            // on: the keyboard reads every point in the gap as the keys' middle, and a finger
-            // crawling across it read "cursive" as "cottage" (2026-11-19). Two simulated thumbs
-            // didn't work: XCTest lands every finger of a gesture at its start, so the second
-            // thumb's landing can't wait for its letter (stray letters typed).
-            let inGap = gap.map { $0.contains(previous.x) && $0.contains(point.x) } ?? false
-            time += inGap ? 0.001 : Double(hypot(point.x - previous.x, point.y - previous.y) / speed)
+            time += Double(hypot(point.x - previous.x, point.y - previous.y) / speed)
             // A thumb slows down at each letter: a short dwell there ("swipe" read as "swore").
             if points.contains(where: { hypot($0.x - point.x, $0.y - point.y) < 6 }) {
-                time += 0.05
+                time += dwell
             }
             path.move(to: point, at: time)
         }
@@ -187,16 +223,7 @@ final class AppStoreMediaUITests: XCTestCase {
         } else {
             PointerPath.synthesize([path], name: "swipe \(word)")
         }
-        Thread.sleep(forTimeInterval: 0.3)
-    }
-
-    /// The split keyboard's gap between its halves (screen x), or nil when the keys aren't split.
-    private func splitGap() -> ClosedRange<CGFloat>? {
-        guard UIDevice.current.userInterfaceIdiom == .pad else { return nil }
-        let frame = { (key: String) in self.app.descendants(matching: .any)["key-\(key)"].firstMatch.frame }
-        let leftEnd = ["t", "g", "v"].map { frame($0).maxX }.max() ?? 0
-        let rightStart = ["y", "h", "b"].map { frame($0).minX }.min() ?? 0
-        return rightStart > leftEnd + 20 ? leftEnd ... rightStart : nil
+        Thread.sleep(forTimeInterval: after)
     }
 
     /// Straight lines between the points, sampled about every `spacing` points, with the

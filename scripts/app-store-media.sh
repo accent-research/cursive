@@ -1,10 +1,10 @@
 #!/bin/sh
 # App Store screenshots and preview videos (docs/app-store.md → Screenshots and preview).
-# Makes dedicated simulators for the sizes App Store Connect asks for (6.9" iPhone, 13" iPad),
+# Makes dedicated simulators for the sizes App Store Connect asks for (6.9" and 6.3" iPhone, iPhone Duo, 13" iPad),
 # installs Cursive, makes it the keyboard, then runs AppStoreMediaUITests: Cursive swiping in
 # Apple's Messages. Output: build/app-store/<device>/*.png and preview.mp4.
 #
-#   scripts/app-store-media.sh [iphone|ipad]...   (default: both)
+#   scripts/app-store-media.sh [iphone|iphone63|duo|ipad]...   (default: all)
 set -eu
 
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -53,6 +53,12 @@ for test in json.load(open(os.path.join(d, "attachments", "manifest.json"))):
         shutil.copy(os.path.join(d, "attachments", a["exportedFileName"]), os.path.join(d, name + ".png"))
 PY
 	rm -rf "$dir/attachments" "$dir/shots.xcresult"
+	# No preview size: screenshots only (the Duo: App Preview's size for it isn't known yet).
+	if [ -z "$size" ]; then
+		xcrun simctl status_bar "$udid" clear
+		echo "$kind: $(ls "$dir" | tr '\n' ' ')"
+		return
+	fi
 	# The video: the screen recorded around the test's swipes, then cut to App Preview's size.
 	# Built first, so the recording only waits for the app, not the compiler.
 	(cd "$REPO" && xcodebuild build-for-testing -scheme CursiveUITests -destination "id=$udid" \
@@ -81,11 +87,14 @@ PY
 	echo "$kind: $(ls "$dir" | tr '\n' ' ')"
 }
 
-[ $# -gt 0 ] || set -- iphone ipad
+[ $# -gt 0 ] || set -- iphone iphone63 duo ipad
 for kind in "$@"; do
 	case $kind in
 	iphone) run iphone "Cursive Media iPhone 6.9" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max 886:1920 ;;
+	iphone63) run iphone63 "Cursive Media iPhone 6.3" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro 886:1920 ;;
+	# The Duo runs only on its own build of iOS (the "-iPhone19-4" runtime).
+	duo) RUNTIME=${CURSIVE_DUO_RUNTIME:-$RUNTIME-iPhone19-4} run duo "Cursive Media iPhone Duo" com.apple.CoreSimulator.SimDeviceType.iPhone-Duo "" ;;
 	ipad) run ipad "Cursive Media iPad 13" com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB 1200:1600 ;;
-	*) echo "usage: $0 [iphone|ipad]..." >&2; exit 2 ;;
+	*) echo "usage: $0 [iphone|iphone63|duo|ipad]..." >&2; exit 2 ;;
 	esac
 done
