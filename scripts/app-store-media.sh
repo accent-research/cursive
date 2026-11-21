@@ -61,16 +61,20 @@ PY
 	# and the tag dropped, so every viewer shows them the same (2026-11-20).
 	for png in "$dir"/*landscape*.png; do
 		[ -e "$png" ] || continue
+		# The tag first: with it, ffprobe reports the turned size, not the stored one (2026-11-21:
+		# the stored pixels were already landscape, and turning them by the reported size put
+		# them sideways).
+		python3 "$HERE/media/strip_exif.py" "$png"
 		dims=$(ffprobe -v error -select_streams v -show_entries stream=width,height -of csv=p=0 "$png")
 		if [ "${dims%,*}" -lt "${dims#*,}" ]; then
 			ffmpeg -loglevel error -y -i "$png" -vf transpose=2 "$dir/upright.png" && mv "$dir/upright.png" "$png"
 		fi
-		python3 "$HERE/media/strip_exif.py" "$png"
 	done
 	rm -rf "$dir/attachments" "$dir/shots.xcresult"
 	# No preview size: screenshots only (the Duo: App Preview's size for it isn't known yet).
 	if [ -z "$size" ]; then
 		xcrun simctl status_bar "$udid" clear
+		xcrun simctl shutdown "$udid" 2>/dev/null || true
 		echo "$kind: $(ls "$dir" | tr '\n' ' ')"
 		return
 	fi
