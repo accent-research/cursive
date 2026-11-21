@@ -33,7 +33,8 @@ struct OffensiveWordsTests {
             let keyboard = try KeyboardHarness(settings: settings)
             let controller = keyboard.controller
             let lexicon = try #require(controller.lexicon)
-            controller.decoderEngine = try #require(TestModels.engine(lexicon: lexicon))
+            let engine = try #require(TestModels.engine(lexicon: lexicon))
+            controller.decoderEngine = engine
             controller.updatePersonalization()
             #expect(controller.offensiveWordsToSuggestLess == expected, "\(setting)")
             #expect(controller.suggestedLessWords.isSuperset(of: expected))

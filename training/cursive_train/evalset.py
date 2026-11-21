@@ -6,7 +6,7 @@ Swift beam search and lexicon for FUTO's encoder and ours (`CursiveTests/SwipeMo
 
 Writes `data/eval/<set>/` (gitignored, public FUTO data only):
 - `points.f32`: [N, 2, 64] little-endian float32, x row then y row (the encoder input, as
-  `FUTOSwipeDecoder.runEncoder` takes it), in the dataset's frame, which is the frame FUTO's
+  `SwipeDecoderEngine.runEncoder` takes it), in the dataset's frame, which is the frame FUTO's
   encoder was trained in.
 - `keys.f32`: [64, 2] key centres; `mask.u8`: [64] valid key slots.
 - `words.txt`: one target per line, the label's letters (lowercase a–z, punctuation dropped).

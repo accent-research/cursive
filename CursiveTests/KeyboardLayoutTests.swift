@@ -24,7 +24,7 @@ struct KeyboardLayoutTests {
         }
 
         /// The key area: the keyboard's height minus the top bar.
-        var keyAreaHeight: CGFloat {
+        @MainActor var keyAreaHeight: CGFloat {
             KeyboardView.preferredHeight(isLandscape: isLandscape) - KeyboardView.topBarHeight
         }
 

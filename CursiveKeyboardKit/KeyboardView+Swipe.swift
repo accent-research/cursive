@@ -41,37 +41,7 @@ extension KeyboardView {
         /// Unsplit layouts: a finger that landed mid-swipe while the leading thumb was moving,
         /// not yet part of the word (`PendingJoin`).
         var pendingJoin: PendingJoin?
-        /// When touches last reached the keyboard (uptime), the longest gap between two
-        /// deliveries and how many exceeded `longDeliveryGap` (swipe collection).
-        var lastDelivery: TimeInterval?
-        var maxDeliveryGap: TimeInterval = 0
-        var longDeliveryGaps = 0
     }
-
-    /// TEMPORARY (swipe collection): how a finished swipe was captured.
-    public struct SwipeCapture: Sendable {
-        public var split: Bool
-        public var twoThumbs: Bool
-        public var touchSamples: Int
-        /// Milliseconds.
-        public var maxDeliveryGap: Double
-        public var longDeliveryGaps: Int
-        /// The keys the swipe was decoded with, and the key area's size in points.
-        public var keys: [SwipeKey]
-        public var width: Double
-        public var height: Double
-        /// When decoding started (uptime): the finger had just lifted.
-        public var liftTime: TimeInterval
-        /// When the decode started and ended on its queue, and when its result reached the
-        /// main thread (uptime; 0 when decoded on the main thread). For the lift-to-text
-        /// breakdown (item 19, 2026-11-19).
-        public var decodeStart: TimeInterval = 0
-        public var decodeEnd: TimeInterval = 0
-        public var onMain: TimeInterval = 0
-    }
-
-    /// Three frames at 120 Hz.
-    static let longDeliveryGap: TimeInterval = 0.025
 
     /// A finger that landed on a letter while a swipe was under way on an unsplit layout and
     /// the leading thumb was moving: a thumb joining, or a brush. It joins once it moves on
@@ -129,24 +99,7 @@ extension KeyboardView {
         let new = (event?.coalescedTouches(for: touch) ?? [touch]).map {
             ($0.location(in: self), $0.timestamp)
         }
-        noteDelivery()
         return trackSwipe(new)
-    }
-
-    /// Touches reached the keyboard now: a long gap since the last time means the main thread
-    /// was busy (or the system held them back) and the trail stuttered.
-    private func noteDelivery() {
-        guard var tracking = swipeTracking else { return }
-        let now = ProcessInfo.processInfo.systemUptime
-        if let last = tracking.lastDelivery, tracking.isSwiping {
-            let gap = now - last
-            tracking.maxDeliveryGap = max(tracking.maxDeliveryGap, gap)
-            if gap > Self.longDeliveryGap {
-                tracking.longDeliveryGaps += 1
-            }
-        }
-        tracking.lastDelivery = now
-        swipeTracking = tracking
     }
 
     /// `trackSwipe` with the samples already read (tests drive this).
@@ -240,18 +193,12 @@ extension KeyboardView {
                 samples.append((end, lastTouch.timestamp))
             }
         }
-        let liftTime = ProcessInfo.processInfo.systemUptime
         var path = normalizedPath(modelSamples(samples, hops: tracking.hops), startTime: tracking.startTime)
         path.isTwoThumbs = tracking.isTwoThumbs || !tracking.hops.isEmpty
         let keys = swipeKeys()
-        let capture = SwipeCapture(
-            split: isSplit, twoThumbs: tracking.isTwoThumbs, touchSamples: samples.count,
-            maxDeliveryGap: tracking.maxDeliveryGap * 1000, longDeliveryGaps: tracking.longDeliveryGaps,
-            keys: keys, width: bounds.width, height: bounds.height, liftTime: liftTime
-        )
         endPreviews()
         swipeDecoder.cancelPreviews()
-        outbox.steps.append(.decode(.init(path: path, keys: keys, capture: capture)))
+        outbox.steps.append(.decode(.init(path: path, keys: keys)))
         drainOutbox()
     }
 
@@ -272,7 +219,6 @@ extension KeyboardView {
     struct OutboxDecode {
         var path: SwipePath
         var keys: [SwipeKey]
-        var capture: SwipeCapture
     }
 
     enum OutboxStep {
@@ -307,14 +253,9 @@ extension KeyboardView {
                 outbox.isDecoding = true
                 let decoder = swipeDecoder
                 outbox.decodeQueue.async { [weak self] in
-                    var job = job
-                    job.capture.decodeStart = ProcessInfo.processInfo.systemUptime
                     let candidates = decoder.decode(job.path, keys: job.keys, context: context)
-                    job.capture.decodeEnd = ProcessInfo.processInfo.systemUptime
-                    DispatchQueue.main.async { [weak self, job] in
+                    DispatchQueue.main.async { [weak self] in
                         guard let self else { return }
-                        var job = job
-                        job.capture.onMain = ProcessInfo.processInfo.systemUptime
                         outbox.isDecoding = false
                         finishDecode(job, candidates: candidates)
                         drainOutbox()
@@ -325,7 +266,6 @@ extension KeyboardView {
     }
 
     private func finishDecode(_ job: OutboxDecode, candidates: [String]) {
-        lastSwipeCapture = job.capture
         delegate?.keyboardView(self, didSwipe: job.path, candidates: candidates)
     }
 }

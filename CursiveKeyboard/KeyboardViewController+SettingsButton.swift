@@ -9,7 +9,9 @@ extension KeyboardViewController {
         settingsButton.translatesAutoresizingMaskIntoConstraints = false
         settingsButton.accessibilityIdentifier = "keyboardSettings"
         settingsButton.accessibilityLabel = "Keyboard settings"
-        settingsButton.accessibilityHint = "Long-press to show the decoder's timing readout."
+        #if DEBUG
+            settingsButton.accessibilityHint = "Long-press to show the decoder's timing readout."
+        #endif
         settingsButton.addAction(UIAction { [weak self] _ in self?.showPanel() }, for: .touchUpInside)
         topBar.addSubview(settingsButton)
         NSLayoutConstraint.activate([
@@ -20,10 +22,12 @@ extension KeyboardViewController {
         ])
         settingsButton.setContentHuggingPriority(.required, for: .horizontal)
         settingsButton.setContentCompressionResistancePriority(.required, for: .horizontal)
-        // Long press: show or hide the decoder's debug readout instead of the suggestions.
-        settingsButton.addGestureRecognizer(UILongPressGestureRecognizer(
-            target: self, action: #selector(decoderReadoutLongPressed(_:))
-        ))
+        #if DEBUG
+            // Long press: show or hide the decoder's debug readout instead of the suggestions.
+            settingsButton.addGestureRecognizer(UILongPressGestureRecognizer(
+                target: self, action: #selector(decoderReadoutLongPressed(_:))
+            ))
+        #endif
         updateSettingsButton()
     }
 

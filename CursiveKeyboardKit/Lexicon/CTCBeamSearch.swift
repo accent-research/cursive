@@ -50,8 +50,6 @@ nonisolated struct CTCBeamSearch {
     struct Candidate: Equatable, Sendable {
         var spelling: String
         var frequency: UInt8
-        /// The scoring length: letters, not counting double letters read from one emission.
-        var keyLength: Int
         /// log P_ctc(word): how well the swipe matches the word's letters.
         var ctcLogProb: Double
         /// Everything but the context model's term.
@@ -213,8 +211,7 @@ nonisolated struct CTCBeamSearch {
                     score -= parameters.capitalizedPenalty
                 }
                 candidates.append(Candidate(
-                    spelling: entry.spelling, frequency: entry.frequency, keyLength: beam.scoringLength,
-                    ctcLogProb: ctc, score: score
+                    spelling: entry.spelling, frequency: entry.frequency, ctcLogProb: ctc, score: score
                 ))
             }
         }

@@ -190,10 +190,11 @@ public nonisolated struct KeyboardTheme: Codable, Hashable, Identifiable, Sendab
     }
 
     /// Presets with a transparent background unless the user turns it off (user, 2026-11-19:
-    /// "match the first party UI"): every preset but Solarized Light and Dark, High Contrast
-    /// and Amber Light. The user's own themes start as the theme they were copied from.
+    /// "match the first party UI"): every preset but Solarized Light and Dark and High Contrast
+    /// (Amber Light too since 2026-11-21, user). The user's own themes start as the theme they
+    /// were copied from.
     public static let transparentByDefault: Set<String> = [
-        "amber", "light", "dark", "gruvboxDark", "gruvboxLight", "nord", "dracula",
+        "amber", "amberLight", "light", "dark", "gruvboxDark", "gruvboxLight", "nord", "dracula",
     ]
 
     /// The keyboard's root: with Apple's background, the theme's colour at 2 %, so iOS 26's

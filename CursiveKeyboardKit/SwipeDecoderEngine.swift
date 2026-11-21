@@ -126,7 +126,7 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     /// About a factor of 20 in likelihood: a demoted word still wins when the swipe clearly
     /// spells it, but loses close calls.
     public static let demotedPenalty = 3.0
-    internal(set) var personalLexicon: Lexicon?
+    var personalLexicon: Lexicon?
 
     /// The dictionaries tap-typing suggestions and corrections search: the main one, the
     /// personal dictionary, and learned words while they're in use.
@@ -159,27 +159,6 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     public internal(set) var lastSwipeScores: [String: Double] = [:]
     /// Rank with the template term (item 23). Off only to compare in tests.
     var usesTemplate = true
-
-    /// TEMPORARY (swipe collection, `SwipeCollection`): keep `lastDetail` for each finished
-    /// swipe. Off unless the collection is on.
-    public var recordsDetail = false
-    /// The last finished swipe's candidates with their score parts, timing and the live
-    /// previews before it (nil unless `recordsDetail`).
-    public private(set) var lastDetail: Detail?
-    private var previewStats = PreviewStats()
-
-    public struct PreviewStats: Sendable {
-        public var count = 0
-        public var totalMs = 0.0
-        public var maxMs = 0.0
-    }
-
-    public struct Detail: Sendable {
-        public var candidates: [SwipeCollection.Candidate]
-        public var alpha: Double
-        public var timing: Timing
-        public var previews: PreviewStats
-    }
 
     public init(encoder: CoreMLSwipeEncoder, lexicon: Lexicon, contextModel: NGramModel?) {
         self.encoder = encoder
@@ -214,7 +193,6 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         let signpost = SwipeSignposts.begin()
         var timing = Timing(preprocess: 0, inference: 0, search: 0, context: 0)
         if recording {
-            lastDetail = nil
             lastSwipeScores = [:]
         }
         if isCancelled?() == true {
@@ -238,35 +216,26 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
             return []
         }
         // The template term (item 23): how well the path follows each word's keys.
-        let templates = addTemplateTerms(to: &candidates, path: path, emissions: emissions)
+        addTemplateTerms(to: &candidates, path: path, emissions: emissions)
         let contextStart = ProcessInfo.processInfo.systemUptime
         timing.search = (contextStart - searchStart) * 1000
 
         let base = candidates.map(\.score)
-        let contextTerms = useContext ? addContextTerms(to: &candidates, context: context) : candidates.map { _ in nil }
-        // Sorted with their score parts (a stable order for ties, as before).
+        if useContext {
+            addContextTerms(to: &candidates, context: context)
+        }
+        // Sorted with their scores before the context term (a stable order for ties, as before).
         let order = candidates.indices.sorted { candidates[$0].score > candidates[$1].score }
-        let parts = order.map { ScoreParts(base: base[$0], context: contextTerms[$0], template: templates[$0]) }
+        let bases = order.map { base[$0] }
         candidates = order.map { candidates[$0] }
         timing.context = (ProcessInfo.processInfo.systemUptime - contextStart) * 1000
         if recording {
-            record(candidates, parts: parts, timing: timing, useContext: useContext)
-        } else {
-            previewStats.count += 1
-            previewStats.totalMs += timing.total
-            previewStats.maxMs = max(previewStats.maxMs, timing.total)
+            record(candidates, bases: bases, timing: timing)
         }
         SwipeSignposts.end(signpost, timing: timing, encoder: "cursive", context: useContext ? "ngram" : "none")
 
         var seen = Set<String>()
         return Array(candidates.map(\.spelling).filter { seen.insert($0).inserted }.prefix(Self.resultLimit))
-    }
-
-    /// A candidate's score before the context term, the context term, and the template term.
-    private struct ScoreParts {
-        var base: Double
-        var context: Double?
-        var template: Double?
     }
 
     /// The dictionary search, the extra word lists' searches and the user's own adjustments,
@@ -294,61 +263,38 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     /// Adds the template term to each candidate's score; returns the terms (nil where none).
     private func addTemplateTerms(
         to candidates: inout [CTCBeamSearch.Candidate], path: SwipePath, emissions: Emissions
-    ) -> [Double?] {
-        var templates: [Double?] = Array(repeating: nil, count: candidates.count)
+    ) {
         guard usesTemplate, !path.isTwoThumbs,
               let geometry = SwipeTemplate.Geometry(features: emissions.features, centres: emissions.letterCentres)
-        else { return templates }
+        else { return }
         for index in candidates.indices {
             if let term = geometry.term(for: candidates[index].spelling) {
-                templates[index] = term
                 candidates[index].score += term
             }
         }
-        return templates
     }
 
     /// Adds the context model's term (blended with the user's own pairs) to each candidate's
-    /// score; returns the terms.
-    private func addContextTerms(to candidates: inout [CTCBeamSearch.Candidate], context: [String]) -> [Double?] {
-        var contextTerms: [Double?] = Array(repeating: nil, count: candidates.count)
-        guard let contextModel, !candidates.isEmpty else { return contextTerms }
+    /// score.
+    private func addContextTerms(to candidates: inout [CTCBeamSearch.Candidate], context: [String]) {
+        guard let contextModel, !candidates.isEmpty else { return }
         let spellings = candidates.map(\.spelling)
         let scores = queuePhraseTable.blend(
             contextModel.logProbabilities(of: spellings, after: context), of: spellings, after: context
         )
         for index in candidates.indices {
-            let term = ContextScore.swipeScore(Double(scores[index]))
-            contextTerms[index] = term
-            candidates[index].score += search.parameters.alpha * term
+            candidates[index].score += search.parameters.alpha * ContextScore.swipeScore(Double(scores[index]))
         }
-        return contextTerms
     }
 
-    /// A finished swipe's timing and scores, kept for pair decoding and the swipe log.
-    private func record(
-        _ candidates: [CTCBeamSearch.Candidate], parts: [ScoreParts], timing: Timing, useContext: Bool
-    ) {
+    /// A finished swipe's timing and its scores without the context term, for pair decoding.
+    private func record(_ candidates: [CTCBeamSearch.Candidate], bases: [Double], timing: Timing) {
         lastTiming = timing
-        // Everything but the context term, per spelling: what pair decoding rescores.
         var swipeScores: [String: Double] = [:]
-        for (candidate, part) in zip(candidates, parts) where swipeScores[candidate.spelling] == nil {
-            swipeScores[candidate.spelling] = part.base
+        for (candidate, base) in zip(candidates, bases) where swipeScores[candidate.spelling] == nil {
+            swipeScores[candidate.spelling] = base
         }
         lastSwipeScores = swipeScores
-        if recordsDetail {
-            lastDetail = Detail(
-                candidates: zip(candidates, parts).map { candidate, part in
-                    SwipeCollection.Candidate(
-                        word: candidate.spelling, frequency: Int(candidate.frequency),
-                        keyLength: candidate.keyLength, ctc: candidate.ctcLogProb, base: part.base,
-                        template: part.template, lm: part.context, score: candidate.score
-                    )
-                },
-                alpha: useContext ? search.parameters.alpha : 0, timing: timing, previews: previewStats
-            )
-        }
-        previewStats = PreviewStats()
     }
 }
 

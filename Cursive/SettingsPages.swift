@@ -108,15 +108,20 @@ struct KeysSettingsView: View {
     /// An iPhone with a wide screen (the iPhone Duo unfolded); only then is its setting shown.
     private var isWidePhone: Bool {
         guard UIDevice.current.userInterfaceIdiom == .phone else { return false }
-        let size = UIScreen.main.bounds.size
+        let size = screenSize
         return min(size.width, size.height) >= 600
     }
 
     /// The iPhone Duo folded, where two-thumb swiping is on unless turned off.
     private var isDuoOuterScreen: Bool {
         KeyboardSettings.isDuoOuterScreen(
-            isPhone: UIDevice.current.userInterfaceIdiom == .phone, screen: UIScreen.main.bounds.size
+            isPhone: UIDevice.current.userInterfaceIdiom == .phone, screen: screenSize
         )
+    }
+
+    /// The screen the app is on (`UIScreen.main` is deprecated in iOS 26).
+    private var screenSize: CGSize {
+        UIApplication.shared.connectedScenes.compactMap { ($0 as? UIWindowScene)?.screen }.first?.bounds.size ?? .zero
     }
 
     /// The switch shows what applies on this screen until the user sets it.

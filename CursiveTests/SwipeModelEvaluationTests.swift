@@ -157,45 +157,14 @@ struct SwipeModelEvaluationTests {
             "EVAL \(name): \(count) swipes, \(Set(words).count) distinct words, \(missing.count) added to the lexicon"
         )
 
-        // Key slot k is letters[k]; the beam search needs each a–z letter's slot.
-        var letterClass = [Int?](repeating: nil, count: LexiconFormat.alphabetSize)
-        for (slot, letter) in meta.letters.enumerated() {
-            if let key = LexiconFormat.key(for: String(letter)), key.count == 1 {
-                letterClass[Int(key[0])] = slot
-            }
-        }
+        let letterClass = Self.letterClasses(meta.letters)
         let searcher = Searcher(lexicon: lexicon, extra: extra, letterClass: letterClass, targets: targets)
         let added = words.map { missing.contains($0) }
 
-        // The words before each target, as the keyboard would read them before the cursor.
-        var context: (any ContextScorer, [[String]])?
-        if let contextModel {
-            let lines = try String(contentsOf: folder.appending(path: "context.txt"), encoding: .utf8)
-                .split(separator: "\n", omittingEmptySubsequences: false).prefix(count)
-            #expect(lines.count == count, "context.txt is shorter than the set: export it again")
-            let contexts = lines.map { SwipeContext.words(before: $0.isEmpty ? "" : $0 + " ") }
-            let usable = contexts.count { contextModel.canUse($0) }
-            print("EVAL \(name): context usable by the context model for \(usable) of \(count) swipes")
-            context = (contextModel, contexts)
+        let context = try contextModel.map {
+            try ($0, Self.contexts(folder: folder, name: name, count: count, model: $0))
         }
-
-        // The template term needs each swipe's path and the keys in the encoder's frame.
-        let pointData = try Data(contentsOf: folder.appending(path: "points.f32"), options: .alwaysMapped)
-        let keyFloats = try Data(contentsOf: folder.appending(path: "keys.f32")).withUnsafeBytes {
-            Array($0.bindMemory(to: Float.self))
-        }
-        var letterCentres = [SwipeTemplate.Point?](repeating: nil, count: LexiconFormat.alphabetSize)
-        for (letter, slot) in letterClass.enumerated() {
-            if let slot, 2 * slot + 1 < keyFloats.count {
-                letterCentres[letter] = .init(x: Double(keyFloats[2 * slot]), y: Double(keyFloats[2 * slot + 1]))
-            }
-        }
-        let pointFloats = 2 * SwipeDecoderEngine.pointCount
-        let geometries = (0 ..< count).map { index in
-            SwipeTemplate.Geometry(features: pointData.withUnsafeBytes { raw in
-                Array(raw.bindMemory(to: Float.self)[(index * pointFloats) ..< ((index + 1) * pointFloats)])
-            }, centres: letterCentres)
-        }
+        let geometries = try Self.geometries(folder: folder, count: count, letterClass: letterClass)
         let setInfo = SetInfo(words: words, geometries: geometries)
         let evalSet = EvalSet(
             name: name, count: count, searcher: searcher, added: added, context: context, info: setInfo
@@ -222,6 +191,48 @@ struct SwipeModelEvaluationTests {
         return scores
     }
 
+    /// Key slot k is letters[k]; the beam search needs each a–z letter's slot.
+    static func letterClasses(_ letters: String) -> [Int?] {
+        var letterClass = [Int?](repeating: nil, count: LexiconFormat.alphabetSize)
+        for (slot, letter) in letters.enumerated() {
+            if let key = LexiconFormat.key(for: String(letter)), key.count == 1 {
+                letterClass[Int(key[0])] = slot
+            }
+        }
+        return letterClass
+    }
+
+    /// The words before each target, as the keyboard would read them before the cursor.
+    static func contexts(folder: URL, name: String, count: Int, model: any ContextScorer) throws -> [[String]] {
+        let lines = try String(contentsOf: folder.appending(path: "context.txt"), encoding: .utf8)
+            .split(separator: "\n", omittingEmptySubsequences: false).prefix(count)
+        #expect(lines.count == count, "context.txt is shorter than the set: export it again")
+        let contexts = lines.map { SwipeContext.words(before: $0.isEmpty ? "" : $0 + " ") }
+        let usable = contexts.count { model.canUse($0) }
+        print("EVAL \(name): context usable by the context model for \(usable) of \(count) swipes")
+        return contexts
+    }
+
+    /// The template term needs each swipe's path and the keys in the encoder's frame.
+    static func geometries(folder: URL, count: Int, letterClass: [Int?]) throws -> [SwipeTemplate.Geometry?] {
+        let pointData = try Data(contentsOf: folder.appending(path: "points.f32"), options: .alwaysMapped)
+        let keyFloats = try Data(contentsOf: folder.appending(path: "keys.f32")).withUnsafeBytes {
+            Array($0.bindMemory(to: Float.self))
+        }
+        var letterCentres = [SwipeTemplate.Point?](repeating: nil, count: LexiconFormat.alphabetSize)
+        for (letter, slot) in letterClass.enumerated() {
+            if let slot, 2 * slot + 1 < keyFloats.count {
+                letterCentres[letter] = .init(x: Double(keyFloats[2 * slot]), y: Double(keyFloats[2 * slot + 1]))
+            }
+        }
+        let pointFloats = 2 * SwipeDecoderEngine.pointCount
+        return (0 ..< count).map { index in
+            SwipeTemplate.Geometry(features: pointData.withUnsafeBytes { raw in
+                Array(raw.bindMemory(to: Float.self)[(index * pointFloats) ..< ((index + 1) * pointFloats)])
+            }, centres: letterCentres)
+        }
+    }
+
     func bundledScores(
         folder: URL, set evalSet: EvalSet, letterClass: [Int?], bundled: SwipeDecoderEngine
     ) throws -> [Score] {
@@ -236,7 +247,7 @@ struct SwipeModelEvaluationTests {
         )
         let pointFloats = 2 * SwipeDecoderEngine.pointCount
 
-        // Encode serially (ExecuTorch's module isn't thread-safe), then search in parallel.
+        // Encode serially (one encoder), then search in parallel.
         var emissions: [[Float]] = []
         emissions.reserveCapacity(count)
         let encodeStart = ProcessInfo.processInfo.systemUptime

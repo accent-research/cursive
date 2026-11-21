@@ -20,16 +20,23 @@ extension KeyboardViewController {
             settingsButton.trailingAnchor.constraint(equalTo: topBar.trailingAnchor, constant: -6),
             suggestionBar.leadingAnchor.constraint(equalTo: topBar.leadingAnchor),
             suggestionBar.trailingAnchor.constraint(equalTo: settingsButton.leadingAnchor),
-            spikeLabel.leadingAnchor.constraint(equalTo: topBar.leadingAnchor, constant: 8),
-            spikeLabel.trailingAnchor.constraint(equalTo: settingsButton.leadingAnchor, constant: -4),
         ]
         leftHandedTopBar = [
             settingsButton.leadingAnchor.constraint(equalTo: topBar.leadingAnchor, constant: 6),
             suggestionBar.leadingAnchor.constraint(equalTo: settingsButton.trailingAnchor),
             suggestionBar.trailingAnchor.constraint(equalTo: topBar.trailingAnchor),
-            spikeLabel.leadingAnchor.constraint(equalTo: settingsButton.trailingAnchor, constant: 4),
-            spikeLabel.trailingAnchor.constraint(equalTo: topBar.trailingAnchor, constant: -8),
         ]
+        // The debug readout takes the bar's place (development builds only).
+        #if DEBUG
+            rightHandedTopBar += [
+                spikeLabel.leadingAnchor.constraint(equalTo: topBar.leadingAnchor, constant: 8),
+                spikeLabel.trailingAnchor.constraint(equalTo: settingsButton.leadingAnchor, constant: -4),
+            ]
+            leftHandedTopBar += [
+                spikeLabel.leadingAnchor.constraint(equalTo: settingsButton.trailingAnchor, constant: 4),
+                spikeLabel.trailingAnchor.constraint(equalTo: topBar.trailingAnchor, constant: -8),
+            ]
+        #endif
         NSLayoutConstraint.activate(rightHandedTopBar)
         keyboardView.oneHandedSide = UserDefaults.standard.string(forKey: Self.oneHandedKey).flatMap(Hand.init)
         keyboardView.onOneHandedChange = { [weak self] side in

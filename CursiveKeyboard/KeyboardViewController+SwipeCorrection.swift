@@ -164,7 +164,6 @@ extension KeyboardViewController {
         // capitals changed: nothing to learn.
         guard !new.isEmpty, !old.lowercased().hasPrefix(new.lowercased()) else { return }
         let offered = correction.swipe.candidates.first { $0.lowercased() == new.lowercased() }
-        collectOutcome(.correct, of: correction.swipe, word: new, offered: offered != nil)
         // Turned down only if the new word could be what the swipe meant: one the decoder
         // offered, or one starting on the same key (as `noteReswipe`); otherwise it's a rewrite.
         if offered != nil || new.first?.lowercased() == old.first?.lowercased() {

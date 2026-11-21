@@ -33,7 +33,6 @@ extension KeyboardViewController: KeyboardViewDelegate {
         var backspaceCount = 1
         if case .backspace = action, followsSwipe, let swiped = suggestions?.current {
             backspaceCount = swiped.count
-            collectOutcome(.delete, of: suggestions)
         }
         let afterAutomaticSpace = isAfterAutomaticSpace
         if !action.keepsTextUnchanged {
@@ -196,10 +195,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
             learnFinishedWord()
             proxy.insertText(" ")
         }
-        markSwipe("space")
         proxy.insertText(word)
-        swipeTextInTime = ProcessInfo.processInfo.systemUptime
-        markSwipe("insertText")
         checkFieldShows(inserted: (spaced ? " " : "") + word)
     }
 
@@ -238,11 +234,9 @@ extension KeyboardViewController: KeyboardViewDelegate {
         isDeletingWords = false
         selectionSuggestions = nil
         guard !swipeIntoSearch(candidates) else { return }
-        swipeMarks = []
         // Settings were checked just before the decode (`keyboardViewSwipeContext`): not again
         // here (0.9 ms a swipe on the phone, item 19, 2026-11-19).
-        markSwipe("settings")
-        // Swipe collection (temporary): the swipe before, if this one follows its word.
+        // The swipe before, if this one follows its word (pair decoding).
         let textBefore = textDocumentProxy.documentContextBeforeInput ?? ""
         let previousSwipe = isRecalled || suggestions?.isStillCurrent(textBeforeCursor: textBefore) != true
             ? nil : suggestions
@@ -260,23 +254,13 @@ extension KeyboardViewController: KeyboardViewDelegate {
             clearSuggestions()
             return
         }
-        markSwipe("prepare")
         var new = noteReswipe(swiped, textBefore: textBefore)
-        markSwipe("noteReswipe")
-        new.sampleID = collectedSwipeID()
         new.swipeScores = decoderEngine?.lastSwipeScores ?? [:]
-        let passedOver = new.candidates != swiped.candidates
-        markSwipe("reswipe")
         revisePreviousSwipe(previousSwipe, new: &new, textBefore: textBefore)
-        markSwipe("pairs")
         insertSwipedWord(new.current)
         noteSwipedWord(new)
         showSuggestions(new)
         updatePredictions()
-        if new.sampleID != nil {
-            let read = SwipeRead(path: path, shown: candidates, context: SwipeContext.words(before: textBefore))
-            collectSwipe(new, passedOver: passedOver, read: read, previous: previousSwipe)
-        }
         if view.shiftState == .once {
             view.shiftState = .off
         }
@@ -289,7 +273,6 @@ extension KeyboardViewController: KeyboardViewDelegate {
         // the swipe uses them (checked only after decoding, a switch flipped in the app took
         // effect a swipe late, 2026-11-13).
         refreshSettingsIfChanged()
-        decoderEngine?.recordsDetail = collectsSwipesHere
         // Not from a field whose report isn't what was typed into it.
         guard !isFieldBlind else { return [] }
         return SwipeContext.words(before: textDocumentProxy.documentContextBeforeInput ?? "")

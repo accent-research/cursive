@@ -34,7 +34,10 @@ struct KeyboardMemoryTests {
     /// If this starts failing, UIKit has changed and the emptying may no longer be needed.
     @Test func uiKitKeepsInputViews() {
         weak var view: UIView?
-        autoreleasepool { view = UIInputView(frame: .zero, inputViewStyle: .keyboard) }
+        autoreleasepool {
+            let made = UIInputView(frame: .zero, inputViewStyle: .keyboard)
+            view = made
+        }
         RunLoop.main.run(until: Date().addingTimeInterval(0.2))
         #expect(view != nil)
     }
@@ -104,6 +107,7 @@ struct KeyboardMemoryTests {
     }
 }
 
+@MainActor
 private struct WeakBox {
     weak var controller: KeyboardViewController?
     weak var root: UIView?

@@ -150,10 +150,10 @@ struct ThemeTests {
         #expect(ThemeLibrary.load(from: store) == ThemeLibrary())
     }
 
-    /// User, 2026-11-19: every preset but four shows Apple's keyboard background; those four,
-    /// and the user's own themes, paint their own.
-    @Test func presetsMatchTheSystemBackgroundButFour() {
-        let own: Set = ["solarizedLight", "solarizedDark", "highContrast", "amberLight"]
+    /// User, 2026-11-19: every preset but three shows Apple's keyboard background (Amber Light
+    /// too since 2026-11-21); those three, and the user's own themes, paint their own.
+    @Test func presetsMatchTheSystemBackgroundButThree() {
+        let own: Set = ["solarizedLight", "solarizedDark", "highContrast"]
         for theme in KeyboardTheme.presets {
             #expect(theme.transparentBackground == !own.contains(theme.id), "\(theme.id)")
             // See-through at 2 % with Apple's background, never fully clear: iOS drops touches

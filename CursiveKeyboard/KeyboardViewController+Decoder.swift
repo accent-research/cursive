@@ -82,7 +82,13 @@ extension KeyboardViewController {
     }
 
     /// The debug readout in the top bar, in place of the suggestions when it's on.
+    /// Development builds only (user, 2026-11-21: "not have it in release builds for
+    /// tidiness"): in Release the label stays hidden and out of the view, and nothing updates it.
     private func setUpReadout() {
+        #if !DEBUG
+            spikeLabel.isHidden = true
+            return
+        #endif
         spikeLabel.isHidden = !UserDefaults.standard.bool(forKey: Self.readoutKey)
         suggestionBar.isHidden = !spikeLabel.isHidden
         spikeLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -194,7 +200,7 @@ extension KeyboardViewController {
     }
 
     func updateSpikeLabel(word: String?) {
-        guard let timing = decoderEngine?.lastTiming else { return }
+        guard !spikeLabel.isHidden, let timing = decoderEngine?.lastTiming else { return }
         spikeLabel.text = String(
             format: "%@ · %.1f ms (nn %.1f, search %.1f, lm %.1f) · %.1f MB · avail %.0f",
             word ?? "–", timing.total, timing.inference, timing.search, timing.context,

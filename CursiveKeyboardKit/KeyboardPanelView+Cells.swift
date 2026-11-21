@@ -26,12 +26,6 @@ extension KeyboardPanelView {
             configurePlain(cell, text: demotedShown[indexPath.row])
         case .deleteAll:
             configureDestructive(cell, at: indexPath, title: "Delete all learned data", identifier: "deleteLearned")
-        case .swipeCollection where indexPath.row == 0:
-            configureSwipeCollectionSwitch(cell)
-        case .swipeCollection:
-            configureDestructive(
-                cell, at: indexPath, title: "Delete collected swipes", identifier: "deleteCollectedSwipes"
-            )
         case .notYetSwipeable where indexPath.row < waitingShown.count:
             let entry = waitingShown[indexPath.row]
             configurePlain(cell, text: entry.word, detail: "\(entry.count)")
@@ -69,22 +63,6 @@ extension KeyboardPanelView {
             cell.textLabel?.text = isSearching ? "No matches" : "Nothing learned yet"
             cell.textLabel?.textColor = theme.barText
         }
-    }
-
-    /// TEMPORARY: the swipe collection of the 0.3 test builds.
-    private func configureSwipeCollectionSwitch(_ cell: UITableViewCell) {
-        let collection = state.swipeCollection
-        configureSwitch(
-            cell,
-            title: "Collect "
-                + "swipes",
-            isOn: collection?.isOn ?? false,
-            enabled: true
-        ) { [weak self] isOn in
-            self?.onAction?(.setSwipeCollection(isOn))
-        }
-        .accessibilityIdentifier = "swipeCollectionSwitch"
-        cell.textLabel?.text = "Collect swipes (\(collection?.count ?? 0))"
     }
 
     func configureLink(_ cell: UITableViewCell, identifier: String) {
@@ -168,8 +146,6 @@ extension KeyboardPanelView {
         switch section(indexPath.section) {
         case .deleteAll where state.hasLearnedData:
             .deleteAllLearned
-        case .swipeCollection where indexPath.row == 1:
-            .deleteCollectedSwipes
         default:
             nil
         }

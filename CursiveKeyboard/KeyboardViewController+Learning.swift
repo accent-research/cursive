@@ -121,7 +121,6 @@ extension KeyboardViewController {
         if let pending = pendingWord, FinishedWord.lastWords(in: text, count: 2) == [pending.word, finished.word] {
             learn(pending.word, capitalizedByShift: pending.capitalizedByShift, weight: 1)
             learnPair(endingWith: pending)
-            collectKept(pending.word)
         }
         pendingWord = (finished.word, finished.atSentenceStart)
         // The word before it in the same sentence, for Learn word pairs.
@@ -265,7 +264,6 @@ extension KeyboardViewController {
         )
         var shown = state
         shown.hasEmojiHistory = !emojiHistory.recents.isEmpty || !emojiHistory.tones.isEmpty
-        shown.swipeCollection = swipeCollectionPanelState
         panel.show(shown)
     }
 
@@ -288,10 +286,6 @@ extension KeyboardViewController {
         case let .setSortByUse(byUse):
             UserDefaults.standard.set(byUse, forKey: Self.sortByUseKey)
             return
-        case let .setSwipeCollection(isOn):
-            setSwipeCollection(isOn)
-        case .deleteCollectedSwipes:
-            deleteCollectedSwipes()
         case .beginSearch:
             beginPanelSearch()
             return

@@ -15,7 +15,6 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case search // above each long list
         case sort // A–Z or by use, above the lists of learned words
         case typeAdded, addedWords // my added words: the type-out button, then the list
-        case swipeCollection // TEMPORARY, development builds: switch and delete
     }
 
     enum Page {
@@ -57,7 +56,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     var page = Page.main
     var sections: [Section] {
         switch page {
-        case .main: state.swipeCollection == nil ? [.learning, .wordsLink] : [.learning, .wordsLink, .swipeCollection]
+        case .main: [.learning, .wordsLink]
         // The swipeable words are this page's own list (user, 2026-11-13), last: long lists
         // go at the bottom of a page, with every row and button above them.
         case .words: isSearching ? [.search, .words] : [.wordLists, .deleteAll, .sort, .search, .words]

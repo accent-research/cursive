@@ -267,7 +267,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         isDirty = false
         let url = fileURL
         let included = includedInBackups
-        let write = {
+        let write: @Sendable () -> Void = {
             var folder = url.deletingLastPathComponent()
             do {
                 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)

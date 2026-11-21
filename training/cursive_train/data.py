@@ -1,6 +1,6 @@
 """Swipe data: JSON Lines → preprocessed caches → tensors.
 
-Preprocessing matches the app (`FUTOSwipeDecoder.resample` in CursiveKeyboardKit): resample
+Preprocessing matches the app (`SwipeDecoderEngine.resample` in CursiveKeyboardKit): resample
 by time to 60 Hz, then to 64 evenly spaced points by index. The encoder computes its own
 features from these 64 (x, y) points.
 
@@ -49,7 +49,7 @@ DISTANCE_CODE = 100000
 
 
 def resample(t: np.ndarray, xy: np.ndarray) -> np.ndarray:
-    """[n] times (ms), [n, 2] points → [64, 2]. Mirrors FUTOSwipeDecoder.resample exactly,
+    """[n] times (ms), [n, 2] points → [64, 2]. Mirrors SwipeDecoderEngine.resample exactly,
     including its handling of non-monotonic timestamps (first sample at or after each time)."""
     duration = float(t[-1] - t[0])
     series = xy

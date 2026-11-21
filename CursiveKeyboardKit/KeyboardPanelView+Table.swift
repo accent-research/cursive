@@ -16,7 +16,6 @@ public extension KeyboardPanelView {
         case .notYetSwipeable: max(waitingShown.count, 1)
         case .deleteAll: state.hasLearnedData ? 1 : 0
         case .typeAdded: 1
-        case .swipeCollection: (state.swipeCollection?.count ?? 0) > 0 ? 2 : 1
         case .addedWords: max(addedShown.count, 1)
         case .demoted: max(demotedShown.count, 1)
         // Status, delete this layout's; and every layout's when another layout has some too.
@@ -87,7 +86,6 @@ public extension KeyboardPanelView {
     func tableView(_: UITableView, titleForHeaderInSection section: Int) -> String? {
         switch self.section(section) {
         case .learning: "Privacy"
-        case .swipeCollection: "Development build"
         case .words: isSearching ? "Matches (\(learnedShown.count))" : "Swipeable (\(state.learnedWords.count))"
         case .wordsLink, .wordLists, .notYetSwipeable, .demoted, .deleteAll, .typeAdded, .addedWords, .search, .sort,
              nil: nil
@@ -127,10 +125,6 @@ public extension KeyboardPanelView {
                 + "Personal dictionary → Add words to keep them there. Tap a word to leave it out; swipe "
                 + "left to forget it."
         case .addedWords: nil
-        case .swipeCollection:
-            "Stores each swipe's path, the two words before it, what the keyboard offered, what you did with "
-                + "the word, and timing, inside the keyboard, for testing. Not in private mode or sensitive fields. "
-                + (state.swipeCollection?.isFull == true ? "Full: delete to collect more." : "")
         case .deleteAll, nil: nil
         }
     }

@@ -28,9 +28,7 @@ public extension KeyboardView {
     override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent?) {
         purgeEndedTouches()
         for touch in touches {
-            touchRecords[ObjectIdentifier(touch)] = TouchRecord(
-                touch: touch, origin: touch.location(in: self), start: touch.timestamp
-            )
+            touchRecords[ObjectIdentifier(touch)] = TouchRecord(touch: touch)
         }
         // Long presses only count for a finger that lands on an otherwise untouched keyboard,
         // so a pop-up never opens mid-typing or mid-swipe. Any new finger cancels a pending one.
@@ -195,18 +193,7 @@ public extension KeyboardView {
 
     override func touchesCancelled(_ touches: Set<UITouch>, with _: UIEvent?) {
         for touch in touches {
-            let id = ObjectIdentifier(touch)
-            if let record = touchRecords.removeValue(forKey: id) {
-                let point = touch.location(in: self)
-                delegate?.keyboardView(self, diagnostic: .cancelled(
-                    duration: (touch.timestamp - record.start).rounded(toPlaces: 3),
-                    distance: Double(distance(point, record.origin)).rounded(toPlaces: 1),
-                    swiping: swipeTracking?.touch == id && swipeTracking?.isSwiping == true,
-                    recognizers: (touch.gestureRecognizers ?? []).map { "\(type(of: $0)):\($0.state.rawValue)" }
-                ))
-            }
-        }
-        for touch in touches {
+            touchRecords.removeValue(forKey: ObjectIdentifier(touch))
             activeTouches.removeValue(forKey: ObjectIdentifier(touch))?.isPressed = false
         }
         stopRepeat()
@@ -242,8 +229,6 @@ public extension KeyboardView {
                 cancelHold()
             }
             stopRepeat()
-            let age = ProcessInfo.processInfo.systemUptime - record.start
-            delegate?.keyboardView(self, diagnostic: .stale(age: age.rounded(toPlaces: 3)))
         }
     }
 }

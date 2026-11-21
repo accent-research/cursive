@@ -58,7 +58,8 @@ struct PairDecodingTests {
         settings.autocorrectEnabled = autocorrect
         settings.correctionStrength = strength
         let keyboard = try KeyboardHarness(settings: settings, lexicon: lexicon)
-        keyboard.controller.decoderEngine = try #require(TestModels.engine(lexicon: lexicon, contextModel: model))
+        let engine = try #require(TestModels.engine(lexicon: lexicon, contextModel: model))
+        keyboard.controller.decoderEngine = engine
         return keyboard
     }
 

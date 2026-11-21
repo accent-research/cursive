@@ -37,7 +37,6 @@ extension KeyboardViewController {
         guard var secondRevised = SwipeSuggestions(
             candidates: [revision.second] + new.candidates.filter { $0 != revision.second }, casing: new.casing
         ) else { return }
-        secondRevised.sampleID = new.sampleID
         secondRevised.swipeScores = new.swipeScores
         let proxy = textDocumentProxy
         for _ in 0 ..< previous.current.count {
@@ -50,7 +49,6 @@ extension KeyboardViewController {
         lastPairRevision = PairRevisionRecord(
             firstOriginal: previous, firstRevised: firstRevised, secondOriginal: new, secondRevised: secondRevised
         )
-        collectOutcome(.revised, of: previous, word: firstRevised.current)
         new = secondRevised
     }
 
@@ -81,7 +79,6 @@ extension KeyboardViewController {
         if pendingPrevious?.word == record.firstRevised.current {
             pendingPrevious?.word = record.firstOriginal.current
         }
-        collectOutcome(.unrevised, of: record.firstOriginal, word: record.firstOriginal.current)
         suggestions = record.firstOriginal
         showSuggestions(record.secondOriginal)
         updatePredictions()
