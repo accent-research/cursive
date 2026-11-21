@@ -30,15 +30,30 @@
         /// What the walk cost.
         public var walkMs: Double
 
-        /// The walk is taken at most once a minute (it visits every region), so with the first
-        /// swipe after the keyboard starts and then now and again.
+        /// The walk is taken at most once a minute (it visits every region): from the first
+        /// swipe after the keyboard starts, recorded with the swipe after it, then now and again.
         static let interval: TimeInterval = 60
         nonisolated(unsafe) static var lastSample: TimeInterval?
 
+        /// The walk takes ~45 ms on the phone (2026-11-20), too long for the main thread between
+        /// swipes: it runs on a background queue, and its result goes with the next swipe.
+        nonisolated(unsafe) private static var pending: MemoryParts?
+        private static let lock = NSLock()
+
+        /// The last walk's result, if not yet recorded; starts a new walk when one is due.
         public static func sampleIfDue(now: TimeInterval = ProcessInfo.processInfo.systemUptime) -> MemoryParts? {
-            guard isDue(now: now, last: lastSample) else { return nil }
-            lastSample = now
-            return Self.now()
+            let taken = lock.withLock {
+                defer { pending = nil }
+                return pending
+            }
+            if isDue(now: now, last: lastSample) {
+                lastSample = now
+                DispatchQueue.global(qos: .utility).async {
+                    let parts = Self.now()
+                    lock.withLock { pending = parts }
+                }
+            }
+            return taken
         }
 
         static func isDue(now: TimeInterval, last: TimeInterval?) -> Bool {
