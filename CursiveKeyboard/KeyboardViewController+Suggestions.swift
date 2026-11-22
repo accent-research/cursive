@@ -377,8 +377,6 @@ extension KeyboardViewController {
         // What the word being replaced got since it went in (a counted use, an earlier pick)
         // was a mistake.
         let counted = takeBackSwipedWord(current.current, at: position, assumeCounted: isRecalled)
-        let textBefore = String(before.dropLast(current.current.count))
-        let textAfter = String(afterCursor.dropFirst(wordAfterCursor.count))
         // The swiped word was turned down for an alternative.
         rejectWord(current.spelling(of: current.current) ?? dictionarySpelling(of: current.current))
         for _ in 0 ..< change.deleteCount {
@@ -388,7 +386,8 @@ extension KeyboardViewController {
         learnPickedSuggestion(change.insert, casing: current.casing)
         movePairs(.init(
             old: current.current, new: change.insert, casing: current.casing,
-            textBefore: textBefore, textAfter: textAfter
+            textBefore: String(before.dropLast(current.current.count)),
+            textAfter: String(afterCursor.dropFirst(wordAfterCursor.count))
         ), oldCounted: counted)
         current.didReplace(with: change.insert)
         noteSwipedWordReplaced(current, at: position)
