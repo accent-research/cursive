@@ -80,3 +80,57 @@ struct LearnedPhrasesTests {
         #expect(KeyboardViewController.sharedLearnedPhrases.pairCount == 0)
     }
 }
+
+/// User, 2026-11-22: fixing a swiped word afterwards corrected the learned words but not the
+/// word pairs: the wrong word's pairs stayed and the right word's weren't counted.
+extension LearnedPhrasesTests {
+    private func swipedKnowAbbottTheCat() throws -> KeyboardHarness {
+        let keyboard = try keyboard(learnPhrases: true)
+        keyboard.type("we know ")
+        keyboard.swipe("abbott", "about")
+        keyboard.swipe("the")
+        keyboard.swipe("cat")
+        keyboard.swipe("sat")
+        let phrases = KeyboardViewController.sharedLearnedPhrases
+        #expect(phrases.count(of: "abbott", after: "know") == 1)
+        #expect(phrases.count(of: "the", after: "abbott") == 1)
+        try keyboard.moveCursor(after: "abbott")
+        return keyboard
+    }
+
+    @Test func retypingASwipedWordMovesItsPairs() throws {
+        let keyboard = try swipedKnowAbbottTheCat()
+        keyboard.backspace(6)
+        keyboard.type("about")
+        keyboard.moveCursorToEnd()
+        #expect(keyboard.text.hasPrefix("we know about the cat"))
+        let phrases = KeyboardViewController.sharedLearnedPhrases
+        #expect(phrases.count(of: "abbott", after: "know") == 0)
+        #expect(phrases.count(of: "the", after: "abbott") == 0)
+        #expect(phrases.count(of: "about", after: "know") == 1)
+        #expect(phrases.count(of: "the", after: "about") == 1)
+    }
+
+    @Test func pickingAnAlternativeLaterMovesItsPairs() throws {
+        let keyboard = try swipedKnowAbbottTheCat()
+        keyboard.pick("about")
+        keyboard.moveCursorToEnd()
+        let phrases = KeyboardViewController.sharedLearnedPhrases
+        #expect(phrases.count(of: "abbott", after: "know") == 0)
+        #expect(phrases.count(of: "the", after: "abbott") == 0)
+        #expect(phrases.count(of: "about", after: "know") == 1)
+        #expect(phrases.count(of: "the", after: "about") == 1)
+    }
+
+    @Test func unrecordingAPairCountsItDown() {
+        let phrases = store()
+        phrases.record("you", after: "see")
+        phrases.record("you", after: "see")
+        phrases.unrecord("you", after: "See")
+        #expect(phrases.count(of: "you", after: "see") == 1)
+        phrases.unrecord("you", after: "see")
+        phrases.unrecord("you", after: "see")
+        #expect(phrases.count(of: "you", after: "see") == 0)
+        #expect(phrases.pairCount == 0)
+    }
+}

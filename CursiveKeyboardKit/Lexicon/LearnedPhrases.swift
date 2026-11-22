@@ -58,6 +58,17 @@ public final class LearnedPhrases {
         }
     }
 
+    /// Takes back one use of `word` right after `previous` (a word fixed afterwards).
+    public func unrecord(_ word: String, after previous: String) {
+        let key = previous.lowercased()
+        guard let count = counts[key]?[word] else { return }
+        counts[key]?[word] = count > 1 ? count - 1 : nil
+        if counts[key]?.isEmpty == true {
+            counts[key] = nil
+        }
+        isDirty = true
+    }
+
     /// Drops every pair with `word` (forgotten in the keyboard's settings).
     public func forget(_ word: String) {
         let lower = word.lowercased()

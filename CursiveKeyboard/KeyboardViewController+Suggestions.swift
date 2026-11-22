@@ -360,7 +360,8 @@ extension KeyboardViewController {
         guard var current = suggestions else { return }
         let proxy = textDocumentProxy
         // A recalled word may continue after the cursor: measure it whole, then move to its end.
-        let wordAfterCursor = String((proxy.documentContextAfterInput ?? "").prefix(recalledAfterCount))
+        let afterCursor = proxy.documentContextAfterInput ?? ""
+        let wordAfterCursor = String(afterCursor.prefix(recalledAfterCount))
         let before = (proxy.documentContextBeforeInput ?? "") + wordAfterCursor
         guard let change = current.replacement(with: word, textBeforeCursor: before) else {
             if word != current.current {
@@ -375,7 +376,9 @@ extension KeyboardViewController {
         let position = WordPosition.before(String(before.dropLast(current.current.count)))
         // What the word being replaced got since it went in (a counted use, an earlier pick)
         // was a mistake.
-        takeBackSwipedWord(current.current, at: position, assumeCounted: isRecalled)
+        let counted = takeBackSwipedWord(current.current, at: position, assumeCounted: isRecalled)
+        let textBefore = String(before.dropLast(current.current.count))
+        let textAfter = String(afterCursor.dropFirst(wordAfterCursor.count))
         // The swiped word was turned down for an alternative.
         rejectWord(current.spelling(of: current.current) ?? dictionarySpelling(of: current.current))
         for _ in 0 ..< change.deleteCount {
@@ -383,6 +386,10 @@ extension KeyboardViewController {
         }
         proxy.insertText(change.insert)
         learnPickedSuggestion(change.insert, casing: current.casing)
+        movePairs(
+            from: current.current, to: change.insert, casing: current.casing, textBefore: textBefore,
+            textAfter: textAfter, oldCounted: counted
+        )
         current.didReplace(with: change.insert)
         noteSwipedWordReplaced(current, at: position)
         let wasRecalled = isRecalled

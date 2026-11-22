@@ -23,6 +23,9 @@ extension KeyboardViewController {
         var word: String
         /// Started inside the text from a recalled word (later swipes stay as they are).
         var fromRecall: Bool
+        /// The text before and after the word, for its word pairs.
+        var textBefore = ""
+        var textAfter = ""
     }
 
     /// A word the keyboard swiped in, and where (see `swipedWords`); after a pick or a
@@ -57,19 +60,72 @@ extension KeyboardViewController {
     /// The word at a swipe is being replaced (picked in the bar or typed over): takes back
     /// what it got since it went in, its counted use and any pick or correction that put it
     /// there. Without a record (shouldn't happen), a recalled word is assumed counted.
-    func takeBackSwipedWord(_ old: String, at position: String, assumeCounted: Bool) {
-        guard learnsInThisField else { return }
+    /// Returns whether the word's use had been counted (so its pair with the word before was too).
+    @discardableResult
+    func takeBackSwipedWord(_ old: String, at position: String, assumeCounted: Bool) -> Bool {
+        guard learnsInThisField else { return false }
         let spelling = learnedWords.knows(old) ? old : old.lowercased()
         guard let record = swipedWords.last(where: { $0.position == position && $0.swipe.current == old }) else {
             if assumeCounted {
                 learnedWords.unlearn(spelling)
             }
-            return
+            return assumeCounted
         }
-        let weight = (learnedWords.count(of: spelling) > record.usesBefore ? 1 : 0) + (record.promoted ? 2 : 0)
+        let counted = learnedWords.count(of: spelling) > record.usesBefore
+        let weight = (counted ? 1 : 0) + (record.promoted ? 2 : 0)
         if weight > 0 {
             learnedWords.unlearn(spelling, weight: weight)
         }
+        return counted
+    }
+
+    /// Learn word pairs follow a word fixed afterwards (user, 2026-11-22): the replaced word's
+    /// pairs with the words around it are taken back and the new word's counted instead.
+    /// `oldCounted`: the old word's use (and so its pair with the word before) had been counted;
+    /// its pair with the word after was counted only if that word's use was.
+    func movePairs(
+        from old: String, to new: String, casing: SwipeSuggestions.Casing, textBefore: String, textAfter: String,
+        oldCounted: Bool
+    ) {
+        guard isPhraseLearningActive else { return }
+        let newSpelling = learnedWords.spellingToLearn(new, capitalizedByShift: casing != .asIs, lexicon: lexicon)
+        var changed = false
+        if let previous = SwipeContext.words(before: textBefore).last, oldCounted {
+            for spelling in Self.spellings(of: old) where learnedPhrases.count(of: spelling, after: previous) > 0 {
+                learnedPhrases.unrecord(spelling, after: previous)
+                learnedPhrases.record(newSpelling, after: previous)
+                changed = true
+                break
+            }
+        }
+        if let next = Self.nextWord(in: textAfter) {
+            for spelling in Self.spellings(of: next) where learnedPhrases.count(of: spelling, after: old) > 0 {
+                learnedPhrases.unrecord(spelling, after: old)
+                learnedPhrases.record(spelling, after: newSpelling)
+                changed = true
+                break
+            }
+        }
+        // The word after it, waiting to be learned, now follows the new word.
+        if let pending = pendingPrevious, pending.previous.lowercased() == old.lowercased() {
+            pendingPrevious = (pending.word, new)
+        }
+        if changed {
+            updatePersonalization()
+        }
+    }
+
+    /// The spellings a word may be kept under: as written, then in lowercase.
+    private static func spellings(of word: String) -> [String] {
+        word == word.lowercased() ? [word] : [word, word.lowercased()]
+    }
+
+    /// The word right after the fixed one in the same sentence: only spaces between them.
+    static func nextWord(in textAfter: String) -> String? {
+        let rest = textAfter.drop { $0 == " " }
+        guard rest.count < textAfter.count else { return nil }
+        let word = String(rest.prefix { FinishedWord.isWordCharacter($0) })
+        return word.isEmpty ? nil : word
     }
 
     /// A pick or correction put `swipe.current` at the swipe at `position` (and learned it
@@ -118,8 +174,11 @@ extension KeyboardViewController {
         let head = Self.wordEnd(of: before)
         guard !head.isEmpty else { return }
         let position = WordPosition.before(String(before.dropLast(head.count)))
+        let after = textDocumentProxy.documentContextAfterInput ?? ""
         swipeCorrection = SwipeCorrection(
-            swipe: suggestions, position: position, word: suggestions.current, fromRecall: true
+            swipe: suggestions, position: position, word: suggestions.current, fromRecall: true,
+            textBefore: String(before.dropLast(head.count)),
+            textAfter: String(after.drop { FinishedWord.isWordCharacter($0) })
         )
     }
 
@@ -135,7 +194,8 @@ extension KeyboardViewController {
         }), swipeCorrection?.position != record.position else { return }
         finishSwipeCorrection()
         swipeCorrection = SwipeCorrection(
-            swipe: record.swipe, position: record.position, word: head, fromRecall: false
+            swipe: record.swipe, position: record.position, word: head, fromRecall: false,
+            textBefore: start, textAfter: textDocumentProxy.documentContextAfterInput ?? ""
         )
     }
 
@@ -151,6 +211,8 @@ extension KeyboardViewController {
         // Typing in front of the next word: that word isn't part of this one.
         let tail = typingBeforeNextWord ? "" : String(after.prefix { FinishedWord.isWordCharacter($0) })
         correction.word = head + tail
+        correction.textBefore = String(before.dropLast(head.count))
+        correction.textAfter = String(after.dropFirst(tail.count))
         swipeCorrection = correction
     }
 
@@ -170,8 +232,12 @@ extension KeyboardViewController {
             rejectWord(correction.swipe.spelling(of: old) ?? dictionarySpelling(of: old))
         }
         // What the old word got since it went in was a mistake.
-        takeBackSwipedWord(old, at: correction.position, assumeCounted: true)
+        let counted = takeBackSwipedWord(old, at: correction.position, assumeCounted: true)
         learnPickedSuggestion(new, casing: correction.swipe.casing)
+        movePairs(
+            from: old, to: new, casing: correction.swipe.casing, textBefore: correction.textBefore,
+            textAfter: correction.textAfter, oldCounted: counted
+        )
         var swipe = correction.swipe
         swipe.didReplace(with: new)
         noteSwipedWordReplaced(swipe, at: correction.position)
