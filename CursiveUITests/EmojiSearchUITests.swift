@@ -11,6 +11,7 @@ final class EmojiSearchUITests: XCTestCase {
         app.launchArguments = ["-CursiveUITest", "YES", "-CursiveUITestText", ""]
         app.launch()
         XCTAssertTrue(app.descendants(matching: .any)["tryItField"].firstMatch.waitForExistence(timeout: 5))
+        app.bringUpKeyboard()
         let onboarding = app.buttons["Continue"]
         if onboarding.waitForExistence(timeout: 1) {
             onboarding.tap()
@@ -36,6 +37,7 @@ final class EmojiSearchUITests: XCTestCase {
         app.launchArguments = ["-CursiveUITest", "YES", "-CursiveUITestText", ""]
         app.launch()
         XCTAssertTrue(app.descendants(matching: .any)["tryItField"].firstMatch.waitForExistence(timeout: 5))
+        app.bringUpKeyboard()
         let settings = element("keyboardSettings")
         let plainWidth = settings.frame.width
         settings.tap()

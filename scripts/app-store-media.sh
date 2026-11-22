@@ -75,6 +75,8 @@ PY
 	if [ -z "$size" ]; then
 		xcrun simctl status_bar "$udid" clear
 		xcrun simctl shutdown "$udid" 2>/dev/null || true
+		xcrun simctl delete "$udid" 2>/dev/null || true # ~28 GB kept otherwise; made again next run (2026-11-22)
+		xcrun simctl delete "$udid" 2>/dev/null || true
 		echo "$kind: $(ls "$dir" | tr '\n' ' ')"
 		return
 	fi
@@ -110,8 +112,11 @@ PY
 	rm "$dir/video.log"
 	rm "$dir/raw.mov"
 	xcrun simctl status_bar "$udid" clear
-	# Left booted, the media simulators starved the test simulators (2026-11-20).
+	# Left booted, the media simulators starved the test simulators (2026-11-20); kept, they
+	# took ~28 GB (2026-11-22): deleted, and made again by the next run.
 	xcrun simctl shutdown "$udid" 2>/dev/null || true
+	xcrun simctl delete "$udid" 2>/dev/null || true # ~28 GB kept otherwise; made again next run (2026-11-22)
+	xcrun simctl delete "$udid" 2>/dev/null || true
 	echo "$kind: $(ls "$dir" | tr '\n' ' ')"
 }
 

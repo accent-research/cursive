@@ -27,6 +27,7 @@ final class KeyboardMemoryUITests: XCTestCase {
             app.launch()
             XCTAssertTrue(app.descendants(matching: .any)["tryItField"].firstMatch.waitForExistence(timeout: 5))
             Thread.sleep(forTimeInterval: 1.0)
+            app.bringUpKeyboard()
             // A fresh simulator's system keyboard shows a one-time "slide to type" sheet.
             let onboarding = app.buttons["Continue"]
             if onboarding.exists {

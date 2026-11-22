@@ -122,6 +122,12 @@ struct ContentView: View {
             // UI tests start with the cursor at the end of their preset text.
             if UITestHook.isActive {
                 isTestFieldFocused = true
+                // iOS 18 ignores focus set while the first view appears (2026-11-22: the
+                // keyboard never came up in the UI tests): again once it's on screen.
+                Task { @MainActor in
+                    try? await Task.sleep(for: .milliseconds(500))
+                    isTestFieldFocused = true
+                }
             }
         }
         .onChange(of: dictionary) { _, newValue in

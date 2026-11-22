@@ -30,8 +30,8 @@ extension KeyboardViewController {
         // has rounded top corners too: the keyboard's solid background (Apple's colour or the
         // theme's) showed its square corners past them (iPad Air, 2026-11-14; iPhone,
         // 2026-11-19). So the top two corners are rounded; the system's row (globe,
-        // dictation) sits below the keys.
-        if let inputView, !inputView.layer.masksToBounds {
+        // dictation) sits below the keys. iOS 18's keyboard is square: nothing to round there.
+        if Self.roundsTopCorners, let inputView, !inputView.layer.masksToBounds {
             inputView.layer.cornerRadius = Self.cornerRadius
             inputView.layer.cornerCurve = .continuous
             inputView.layer.maskedCorners = [.layerMinXMinYCorner, .layerMaxXMinYCorner]
@@ -64,6 +64,15 @@ extension KeyboardViewController {
 
     /// The floating keyboard's corner radius (estimated; not published by Apple).
     static let cornerRadius: CGFloat = 20
+
+    /// The keyboard sits in iOS 26's rounded glass panel (not on iOS 18, the oldest supported).
+    static var roundsTopCorners: Bool {
+        if #available(iOS 26.0, *) {
+            true
+        } else {
+            false
+        }
+    }
 
     /// The Duo's inner screen: split as set in the app for the orientation; in landscape
     /// always split while partly folded, like Apple's keyboard (user, 2026-11-14, from a video

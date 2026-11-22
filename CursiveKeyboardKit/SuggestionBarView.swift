@@ -302,7 +302,9 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
     /// iOS 26 softens a scroll view's edges ("scroll edge effects"); in a 40-pt bar that's all
     /// edge, and the words came out frosted (user's screenshot, 2026-11-19). The keyboard's
     /// scroll views turn them off.
+    /// (iOS 18 has no edge effects.)
     public static func hideEdgeEffects(_ scrollView: UIScrollView) {
+        guard #available(iOS 26.0, *) else { return }
         for effect in [
             scrollView.topEdgeEffect, scrollView.bottomEdgeEffect, scrollView.leftEdgeEffect,
             scrollView.rightEdgeEffect,

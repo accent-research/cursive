@@ -38,7 +38,7 @@ The docs hold rules this file doesn't repeat. Read the section for an area befor
 - `docs/privacy.md` is the user-facing privacy statement (README, App Store listing, privacy policy). Any change to what is read, stored, backed up, or how it's deleted must update it in the same commit, and must keep the App Store label at "Data Not Collected".
 
 ## Working conventions
-- Supported: iOS/iPadOS 26.0 and later (user, 2026-11-14: the current and the previous major release). Build against the current release, not betas; guard newer APIs with `#available`.
+- Supported: iOS/iPadOS 18.0 and later (user, 2026-11-22; was 26.0). Build against the current release, not betas; guard newer APIs with `#available`. Run the unit tests on the "Cursive iOS18.0 iPhone Xs" simulator as well as iOS 26 before a release (its runtime is the developer.apple.com download; Xcode can't fetch it).
 - UI rules (user, 2026-11-13): a long list goes at the bottom of its page, with every button and row above it. Any button that resets settings or deletes user data asks for confirmation first (a dialog in the app; in the keyboard, which can't show alerts, a second tap on the armed row). Swipe-to-delete on a single list row is confirmation enough.
 - Keyboard extensions have a tight memory limit. Profile on the real device early and often.
 - Simulate on the iPhone 14 Pro Max simulator to match the real device.

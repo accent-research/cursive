@@ -12,7 +12,7 @@
 - Ship the base dictionary inside the app. Anything more comes from one option: a dictionary file the user imports from Files (long stretch; formats in `design-notes.md` → Next steps 10). No network fetch, to keep zero telemetry.
 
 ## Devices
-- Support every iPhone and iPad that runs the current iOS/iPadOS release (roadmap, `design-notes.md` → Next steps 9). Minimum iOS/iPadOS 26.0 (2026-11-14; was 27.2). Every iPhone screen size is covered and tested (2026-11-13); iPad has its own full-width rows, a compact centred block (Keys → iPad keys, 2026-11-13) or a split keyboard with a half at each edge (2026-11-14), tested on every iPad screen size in the simulator; still to check: the floating keyboard, Stage Manager sizes and a hardware keyboard.
+- Support every iPhone and iPad that runs the current iOS/iPadOS release (roadmap, `design-notes.md` → Next steps 9). Minimum iOS/iPadOS 18.0 (2026-11-22, user; was 26.0 from 2026-11-14, 27.2 before): adds the iPhone XS, XS Max and XR and the iPads iPadOS 26 dropped. On iOS 18 the keyboard's top corners stay square (iOS 26 rounds them to sit in its glass panel) and scroll edge effects don't exist. Every iPhone screen size is covered and tested (2026-11-13); iPad has its own full-width rows, a compact centred block (Keys → iPad keys, 2026-11-13) or a split keyboard with a half at each edge (2026-11-14), tested on every iPad screen size in the simulator; still to check: the floating keyboard, Stage Manager sizes and a hardware keyboard.
 
 ## Privacy
 - The user-facing statement lives in `docs/privacy.md` and must stay accurate (README and App Store listing are derived from it). App Store privacy label: Data Not Collected.

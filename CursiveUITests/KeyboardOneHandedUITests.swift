@@ -77,9 +77,11 @@ final class KeyboardOneHandedUITests: XCTestCase {
             "-\(KeyboardSettings.BoolKey.autocorrectEnabled)", "NO",
             "-\(KeyboardSettings.BoolKey.smartPunctuationEnabled)", "NO",
         ]
+        app.launchEnvironment["OS_ACTIVITY_MODE"] = "disable" // see `quietLogs`
         app.launch()
         let field = app.descendants(matching: .any)["tryItField"].firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5), "Test field not found")
+        app.bringUpKeyboard()
         XCTAssertTrue(
             element("key-e").waitForExistence(timeout: 5),
             "Cursive's keys not found: is it the keyboard showing?"

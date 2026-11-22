@@ -119,11 +119,13 @@ final class KeyboardBehaviorUITests: XCTestCase {
             arguments += ["-\(key)", value]
         }
         app.launchArguments = arguments
+        app.launchEnvironment["OS_ACTIVITY_MODE"] = "disable" // see `quietLogs`
         app.launch()
         let field = app.descendants(matching: .any)["tryItField"].firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5), "Test field not found")
         // The app focuses the field itself (cursor at the end); wait for the keyboard.
         Thread.sleep(forTimeInterval: 1.5)
+        app.bringUpKeyboard()
         // Warm-up: a freshly installed keyboard pauses once on first use (reading its dictionary,
         // first bar update), which cost the first timed hold of a run ~0.3 s (2026-11-11). Type
         // and delete one letter so that's paid before anything is measured.
