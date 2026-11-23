@@ -218,8 +218,11 @@ public nonisolated enum Autocorrection {
         atSentenceStart: Bool,
         contextLogProbabilities: (([String]) -> [Float]?)? = nil
     ) -> Assessment? {
+        // A capital mid-sentence: a name, unless it's one slip from a word the dictionary
+        // only has with a capital ("Tuesdsy"; user report 2026-11-22). Then only those count.
+        let properOnly = !isCorrectableCasing(typed, atSentenceStart: atSentenceStart) && isCapitalized(typed)
         guard typed.count >= minimumLength, typed.allSatisfy({ $0.isLetter || $0 == "'" || $0 == "’" }),
-              isCorrectableCasing(typed, atSentenceStart: atSentenceStart),
+              isCorrectableCasing(typed, atSentenceStart: atSentenceStart) || properOnly,
               let key = LexiconFormat.key(for: typed), !lexicons.isEmpty
         else { return nil }
         let lower = typed.lowercased()
@@ -242,8 +245,13 @@ public nonisolated enum Autocorrection {
                 result[item.key] = item.value + (userBoost[item.key] ?? 0)
             }
             .filter { spelling, _ in
-                spelling != normalised && !isDemoted(spelling)
-                    && (spelling == spelling.lowercased() || LexiconFormat.key(for: spelling) == key)
+                guard spelling != normalised, !isDemoted(spelling) else { return false }
+                // Words the dictionary has only with a capital ("Tuesday", "America"), kept so.
+                let proper = isProperNoun(spelling, in: lexicons)
+                if properOnly {
+                    return proper
+                }
+                return spelling == spelling.lowercased() || LexiconFormat.key(for: spelling) == key || proper
             }.map { (spelling: $0.key, score: Float($0.value) + useBonus(learnedUses($0.key))) }
         scored.sort { $0.score != $1.score ? $0.score > $1.score : $0.spelling < $1.spelling }
         guard !scored.isEmpty else { return nil }
@@ -282,37 +290,6 @@ public nonisolated enum Autocorrection {
             }
         }
         return boosts
-    }
-
-    /// Lowercase, or capitalised at a sentence start. Not names mid-sentence, acronyms or
-    /// mixed case ("iPhone").
-    static func isCorrectableCasing(_ typed: String, atSentenceStart: Bool) -> Bool {
-        if typed == typed.lowercased() {
-            return true
-        }
-        guard atSentenceStart, let first = typed.first, first.isUppercase else { return false }
-        return typed.dropFirst() == typed.dropFirst().lowercased()
-    }
-
-    /// In a dictionary as typed (lowercase), so rare real words are kept.
-    /// Whether the dictionaries have the word. An acronym alone doesn't make its lowercase
-    /// spelling a word (user report, 2026-11-14: "abd" wasn't corrected to "and" because of
-    /// "ABD"); typed lowercase, it's a typo of a word unless nothing better is near.
-    static func isKnown(_ lower: String, in lexicons: [Lexicon]) -> Bool {
-        lexicons.contains { lexicon in
-            lexicon.lookup(lower)
-                .contains { $0.spelling.lowercased() == lower && !isAcronym($0.spelling, typed: lower) }
-        }
-    }
-
-    /// The dictionaries have `lower` in capitals only ("LOL", "ABD").
-    static func isAcronymOnly(_ lower: String, in lexicons: [Lexicon]) -> Bool {
-        let entries = lexicons.flatMap { $0.lookup(lower) }.filter { $0.spelling.lowercased() == lower }
-        return !entries.isEmpty && entries.allSatisfy { isAcronym($0.spelling, typed: lower) }
-    }
-
-    static func isAcronym(_ spelling: String, typed: String) -> Bool {
-        spelling.count > 1 && spelling == spelling.uppercased() && spelling != typed
     }
 }
 

@@ -6,6 +6,12 @@ extension Autocorrection {
     /// How far a correction of a real word must lead it (frequency less the slip, plus
     /// `contextWeight` per nat of context).
     static let realWordLead: Float = 60
+    /// Two-letter words (user report 2026-11-22: "ir" wasn't corrected to "it"): a rarer word
+    /// than this, one slip from a very common one (`twoLetterRealWordMinimumScore`: "it", "in",
+    /// "is", "or", "to" …), same lead with the sentence's say. Words that fit stay ("your id",
+    /// "an ox", "is it ok").
+    static let twoLetterRealWordMaximumFrequency = 160
+    static let twoLetterRealWordMinimumScore = 200
 
     /// A rare dictionary word typed where a far likelier word is one slip away (user,
     /// 2026-11-17: "inly" for "only"). Only lowercase (or a sentence-start capital) words of
@@ -24,18 +30,18 @@ extension Autocorrection {
         contextLogProbabilities: (([String]) -> [Float]?)?
     ) -> String? {
         let lower = typed.lowercased()
-        guard typed.count >= 3, typed.allSatisfy(\.isLetter),
+        guard typed.count >= 2, typed.allSatisfy(\.isLetter),
               isCorrectableCasing(typed, atSentenceStart: atSentenceStart),
               !isUserWord(typed), !isUserWord(lower), let main = lexicons.first,
               !lexicons.dropFirst().contains(where: { isKnown(lower, in: [$0]) }),
               let typedFrequency = main.lookup(lower).filter({ $0.spelling == lower }).map({ Int($0.frequency) }).max(),
-              typedFrequency < realWordMaximumFrequency,
+              typedFrequency < (typed.count == 2 ? twoLetterRealWordMaximumFrequency : realWordMaximumFrequency),
               let key = LexiconFormat.key(for: lower), let contextLogProbabilities
         else { return nil }
         let candidates = TypingSuggestions.correctionScores(for: key, lexicons: [main], slipsOnly: true)
             .filter { spelling, score in
                 spelling != lower && spelling == spelling.lowercased() && !isDemoted(spelling)
-                    && score > typedFrequency
+                    && score > typedFrequency && (typed.count > 2 || score >= twoLetterRealWordMinimumScore)
             }
             .sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
             .prefix(rerankCount)

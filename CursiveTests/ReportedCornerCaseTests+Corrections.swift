@@ -253,3 +253,56 @@ extension ReportedCornerCaseTests {
         #expect(!keyboard.learned.added.contains("said"))
     }
 }
+
+extension ReportedCornerCaseTests {
+    private static func realCorrection(
+        _ typed: String, after context: [String], strength: CorrectionStrength = .balanced
+    ) -> String?? {
+        let base = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "CursiveKeyboard/Lexicon")
+        guard let lexicon = Lexicon(contentsOf: base.appending(path: "en-US.lexicon")),
+              let model = NGramModel(contentsOf: base.appending(path: "en-US.ngram"), lexicon: lexicon)
+        else { return .none }
+        return .some(Autocorrection.correction(
+            for: typed, lexicons: [lexicon], strength: strength, atSentenceStart: context.isEmpty,
+            contextLogProbabilities: { model.contextualLogProbabilities(of: $0, after: context) },
+            pairLogProbability: { model.contextualLogProbabilities(of: [$1], after: context + [$0])?.first }
+        ))
+    }
+
+    /// User report 2026-11-22: "Tuesdsy" wasn't corrected. Words the dictionary has only with a
+    /// capital (days, months, places) are corrected to, capital kept, also when the typo was
+    /// typed with a capital mid-sentence (it's no unknown name if it's one slip from one).
+    @Test func typosOfCapitalisedWordsAreCorrected() {
+        for (typed, context, expected) in [
+            ("Tuesdsy", ["see", "you", "on"], "Tuesday"), ("tuesdsy", ["see", "you", "on"], "Tuesday"),
+            ("Tuesdsy", [], "Tuesday"), ("Wednesdya", ["on"], "Wednesday"), ("Febuary", ["in"], "February"),
+            ("Amercia", ["in"], "America"),
+        ] {
+            guard let out = Self.realCorrection(typed, after: context) else { return }
+            #expect(out == expected, "\(typed) after \(context): \(out ?? "nil")")
+        }
+        // A capitalised word nothing capitalised is near stays: probably a name.
+        for (typed, context) in [("Teh", ["we", "said"]), ("Kaitlynn", ["with"])] {
+            guard let out = Self.realCorrection(typed, after: context) else { return }
+            #expect(out == nil, "\(typed): \(out ?? "nil")")
+        }
+    }
+
+    /// User report 2026-11-22: "ir" wasn't corrected to "it" (the dictionary has "IR" and a rare
+    /// "ir"). A rare two-letter word one slip from a very common one is corrected when the
+    /// sentence clearly wants the common one; two-letter words that fit stay.
+    @Test func aRareTwoLetterWordNextToACommonOneIsCorrected() {
+        for (context, expected) in [(["i", "think"], "it"), (["what", "is"], "it"), (["make"], "it")] {
+            guard let out = Self.realCorrection("ir", after: context) else { return }
+            #expect(out == expected, "ir after \(context): \(out ?? "nil")")
+        }
+        for (typed, context) in [
+            ("id", ["your"]), ("ok", ["is", "it"]), ("ya", ["see"]), ("ad", ["an"]), ("ox", ["an"]),
+            ("um", ["well"]), ("uh", ["and"]), ("oh", ["and"]), ("ex", ["my"]), ("pi", ["of"]),
+        ] {
+            guard let out = Self.realCorrection(typed, after: context) else { return }
+            #expect(out == nil, "\(typed) after \(context) became \(out ?? "nil")")
+        }
+    }
+}
