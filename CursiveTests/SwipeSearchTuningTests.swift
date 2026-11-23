@@ -39,11 +39,11 @@ struct SwipeSearchTuningTests {
         var template: Double
 
         static let shipped: Knobs = {
-            let p = CTCBeamSearch.Parameters.withContextModel
+            let shipped = CTCBeamSearch.Parameters.withContextModel
             return Knobs(
-                gamma: p.gamma, lambda: p.lambda, beta: p.beta, alpha: p.alpha, gammaPrune: p.gammaPrune,
-                betaPrune: p.betaPrune, double: Double(p.doubleLetterPenalty ?? 0),
-                capitalized: p.capitalizedPenalty, template: 1
+                gamma: shipped.gamma, lambda: shipped.lambda, beta: shipped.beta, alpha: shipped.alpha,
+                gammaPrune: shipped.gammaPrune, betaPrune: shipped.betaPrune,
+                double: Double(shipped.doubleLetterPenalty ?? 0), capitalized: shipped.capitalizedPenalty, template: 1
             )
         }()
 
@@ -55,12 +55,12 @@ struct SwipeSearchTuningTests {
         ]
 
         var parameters: CTCBeamSearch.Parameters {
-            var p = CTCBeamSearch.Parameters(
+            var parameters = CTCBeamSearch.Parameters(
                 gamma: gamma, lambda: lambda, beta: beta, alpha: alpha, gammaPrune: gammaPrune, betaPrune: betaPrune
             )
-            p.doubleLetterPenalty = Float(double)
-            p.capitalizedPenalty = capitalized
-            return p
+            parameters.doubleLetterPenalty = Float(double)
+            parameters.capitalizedPenalty = capitalized
+            return parameters
         }
     }
 
@@ -97,6 +97,42 @@ struct SwipeSearchTuningTests {
         let tune = dev.slice(0 ..< half, name: "dev-a")
         let check = dev.slice(half ..< dev.emissions.count, name: "dev-b")
 
+        let search = coordinateSearch(tune: tune, check: check, model: model)
+        let (best, bestA, bestB, history) = (search.best, search.devA, search.devB, search.history)
+        print("TUNE best: \(best)")
+
+        // The test sets, once: shipped against tuned.
+        var report: [String: [String: Double]] = [:]
+        for name in ["swipe1-test", "kasroz", "clearflow"] {
+            let set = try prepare(name, root: root, lexicon: lexicon, model: model, engine: engine)
+            let shipped = top1(set, .shipped, model: model)
+            let tuned = top1(set, best, model: model)
+            report[name] = ["shipped": shipped, "tuned": tuned]
+            let line = "TUNE test %@: shipped %.2f %%, tuned %.2f %% (%+.2f)"
+            print(String(format: line, name, shipped, tuned, tuned - shipped))
+        }
+        let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "")
+        let out: [String: Any] = [
+            "best": try JSONSerialization.jsonObject(with: JSONEncoder().encode(best)),
+            "shipped": try JSONSerialization.jsonObject(with: JSONEncoder().encode(Knobs.shipped)),
+            "dev": ["a": bestA, "b": bestB], "test": report, "history": history,
+        ]
+        let results = root.appending(path: "results")
+        try? FileManager.default.createDirectory(at: results, withIntermediateDirectories: true)
+        try JSONSerialization.data(withJSONObject: out, options: [.prettyPrinted, .sortedKeys])
+            .write(to: results.appending(path: "tune-\(stamp).json"))
+    }
+
+    /// The coordinate search (see the type's comment): the best knobs, their two dev scores and
+    /// a line per trial.
+    struct SearchResult {
+        var best: Knobs
+        var devA: Double
+        var devB: Double
+        var history: [[String: String]]
+    }
+
+    func coordinateSearch(tune: Prepared, check: Prepared, model: NGramModel) -> SearchResult {
         var best = Knobs.shipped
         var bestA = top1(tune, best, model: model)
         var bestB = top1(check, best, model: model)
@@ -110,7 +146,8 @@ struct SwipeSearchTuningTests {
                     var trial = best
                     trial[keyPath: path] *= factor
                     let a = top1(tune, trial, model: model)
-                    var line = String(format: "TUNE round %d %@ %.4f: dev-a %.2f %%", round, label, trial[keyPath: path], a)
+                    let value = trial[keyPath: path]
+                    var line = String(format: "TUNE round %d %@ %.4f: dev-a %.2f %%", round, label, value, a)
                     var keep = false
                     if a >= bestA + Self.minGain {
                         let b = top1(check, trial, model: model)
@@ -133,27 +170,7 @@ struct SwipeSearchTuningTests {
                 step /= 2
             }
         }
-        print("TUNE best: \(best)")
-
-        // The test sets, once: shipped against tuned.
-        var report: [String: [String: Double]] = [:]
-        for name in ["swipe1-test", "kasroz", "clearflow"] {
-            let set = try prepare(name, root: root, lexicon: lexicon, model: model, engine: engine)
-            let shipped = top1(set, .shipped, model: model)
-            let tuned = top1(set, best, model: model)
-            report[name] = ["shipped": shipped, "tuned": tuned]
-            print(String(format: "TUNE test %@: shipped %.2f %%, tuned %.2f %% (%+.2f)", name, shipped, tuned, tuned - shipped))
-        }
-        let stamp = ISO8601DateFormatter().string(from: Date()).replacingOccurrences(of: ":", with: "")
-        let out: [String: Any] = [
-            "best": try JSONSerialization.jsonObject(with: JSONEncoder().encode(best)),
-            "shipped": try JSONSerialization.jsonObject(with: JSONEncoder().encode(Knobs.shipped)),
-            "dev": ["a": bestA, "b": bestB], "test": report, "history": history,
-        ]
-        let results = root.appending(path: "results")
-        try? FileManager.default.createDirectory(at: results, withIntermediateDirectories: true)
-        try JSONSerialization.data(withJSONObject: out, options: [.prettyPrinted, .sortedKeys])
-            .write(to: results.appending(path: "tune-\(stamp).json"))
+        return SearchResult(best: best, devA: bestA, devB: bestB, history: history)
     }
 
     /// Top-1 in context, scored as `SwipeDecoderEngine.run` does: the search, the template term,
@@ -185,7 +202,9 @@ struct SwipeSearchTuningTests {
         return Double(right) / Double(max(count, 1)) * 100
     }
 
-    func search(_ logProbs: [Float], searcher: Searcher, parameters: CTCBeamSearch.Parameters) -> [CTCBeamSearch.Candidate] {
+    func search(
+        _ logProbs: [Float], searcher: Searcher, parameters: CTCBeamSearch.Parameters
+    ) -> [CTCBeamSearch.Candidate] {
         let steps = SwipeModelEvaluationTests.steps, classes = SwipeModelEvaluationTests.classes
         let output = EncoderOutput(logProbs: logProbs, steps: steps, classes: classes)
         var found = CTCBeamSearch(lexicon: searcher.lexicon, parameters: parameters).search(
@@ -193,7 +212,8 @@ struct SwipeSearchTuningTests {
         )
         if let extra = searcher.extra {
             found += CTCBeamSearch(lexicon: extra, parameters: parameters).search(
-                output, letterClass: searcher.letterClass, blankClass: classes - 1, limit: SwipeDecoderEngine.searchLimit
+                output, letterClass: searcher.letterClass, blankClass: classes - 1,
+                limit: SwipeDecoderEngine.searchLimit
             )
         }
         found.sort { $0.score > $1.score }
@@ -217,7 +237,9 @@ struct SwipeSearchTuningTests {
         ))
         let letterClass = SwipeModelEvaluationTests.letterClasses(meta.letters)
         let contexts = try SwipeModelEvaluationTests.contexts(folder: folder, name: name, count: count, model: model)
-        let geometries = try SwipeModelEvaluationTests.geometries(folder: folder, count: count, letterClass: letterClass)
+        let geometries = try SwipeModelEvaluationTests.geometries(
+            folder: folder, count: count, letterClass: letterClass
+        )
 
         // The bundled encoder, as the keyboard runs it (serially: one encoder).
         let points = try Data(contentsOf: folder.appending(path: "points.f32"), options: .alwaysMapped)

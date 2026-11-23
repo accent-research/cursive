@@ -203,7 +203,9 @@ struct SwipeModelEvaluationTests {
     }
 
     /// The words before each target, as the keyboard would read them before the cursor.
-    nonisolated static func contexts(folder: URL, name: String, count: Int, model: any ContextScorer) throws -> [[String]] {
+    nonisolated static func contexts(
+        folder: URL, name: String, count: Int, model: any ContextScorer
+    ) throws -> [[String]] {
         let lines = try String(contentsOf: folder.appending(path: "context.txt"), encoding: .utf8)
             .split(separator: "\n", omittingEmptySubsequences: false).prefix(count)
         #expect(lines.count == count, "context.txt is shorter than the set: export it again")
@@ -214,7 +216,9 @@ struct SwipeModelEvaluationTests {
     }
 
     /// The template term needs each swipe's path and the keys in the encoder's frame.
-    nonisolated static func geometries(folder: URL, count: Int, letterClass: [Int?]) throws -> [SwipeTemplate.Geometry?] {
+    nonisolated static func geometries(
+        folder: URL, count: Int, letterClass: [Int?]
+    ) throws -> [SwipeTemplate.Geometry?] {
         let pointData = try Data(contentsOf: folder.appending(path: "points.f32"), options: .alwaysMapped)
         let keyFloats = try Data(contentsOf: folder.appending(path: "keys.f32")).withUnsafeBytes {
             Array($0.bindMemory(to: Float.self))
