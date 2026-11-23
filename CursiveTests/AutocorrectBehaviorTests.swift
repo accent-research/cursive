@@ -99,3 +99,50 @@ struct AutocorrectBehaviorTests {
         #expect(harness.text == "We said helo ")
     }
 }
+
+/// User report, 2026-11-22: "auto correction does not seem to apply after a period (manually
+/// inserted or auto punctuation)".
+extension AutocorrectBehaviorTests {
+    @Test(arguments: ["helo.", "helo. ", "helo  "])
+    func aTypoFinishedByAPeriodIsCorrected(_ typed: String) throws {
+        let harness = try harness()
+        harness.type(typed)
+        #expect(harness.text.hasPrefix("We said hello."), "got \(harness.text)")
+    }
+
+    @Test(arguments: ["Fine. ", "Fine  ", "Fine."])
+    func aTypoRightAfterAPeriodIsCorrected(_ sentence: String) throws {
+        let harness = try harness()
+        harness.type(sentence)
+        harness.type("helo ")
+        #expect(harness.text.lowercased().hasSuffix("hello "), "got \(harness.text)")
+    }
+
+    @Test func aTypoAfterAQuestionOrExclamationIsCorrected() throws {
+        for end in ["? ", "! "] {
+            let harness = try harness()
+            harness.type("Fine" + end + "helo ")
+            #expect(harness.text.lowercased().hasSuffix("hello "), "got \(harness.text)")
+        }
+    }
+}
+
+extension AutocorrectBehaviorTests {
+    @Test(arguments: [". ", ".", "  "])
+    func aTypoAfterASwipedSentenceIsCorrected(_ end: String) throws {
+        let harness = try harness()
+        harness.swipe("fine")
+        harness.type(end)
+        harness.type("helo ")
+        #expect(harness.text.lowercased().hasSuffix("hello "), "got \(harness.text)")
+    }
+
+    @Test func aTypoAfterASwipedWordAndAPeriodIsCorrected() throws {
+        let harness = try harness()
+        harness.swipe("fine")
+        harness.type(".")
+        harness.swipe("this")
+        harness.type(" helo ")
+        #expect(harness.text.lowercased().hasSuffix("hello "), "got \(harness.text)")
+    }
+}

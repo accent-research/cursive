@@ -8,6 +8,7 @@ Read these before planning work:
 - `docs/decisions.md` — dated log of decisions and findings (append-only)
 - `LICENSES.md` — every third-party item and its license
 - `docs/training-plan.md` — training our own swipe models (`training/`, not part of the app build)
+- `docs/dictionary-plan.md` — the plan for a better starting dictionary (C4, optionally wordfreq)
 - **`LOCAL.md`** (gitignored, at the repo root): machine and workspace details kept out of git, such as how the folder is shared between machines and its pitfalls. Read it first if it exists; put such details there, not in the repo (user, 2026-11-14).
 - **On the Linux training machine (RX 9070)**: read `training/README.md` → "Linux, RX 9070 (ROCm): setup checklist" first. The repo folder there is shared with the Mac (a synced folder): no git writes from that machine, and keep its Python environment outside the folder.
 - `docs/privacy.md` (what's stored, the App Store label), `docs/app-store.md` (App Store Connect, TestFlight), `training/README.md` (training machines)
