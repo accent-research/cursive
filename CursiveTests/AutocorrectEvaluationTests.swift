@@ -14,13 +14,14 @@ import Testing
 /// prints `AUTOCORRECT` lines per strength and typo kind: fixed, wrong (changed to something
 /// else), missed (left), and for clean words how many were changed. `CURSIVE_AUTOCORRECT_LIMIT`
 /// takes the first N rows.
+///
+/// The 0.3 rules on the whole set (2026-11-24), for comparison: typos fixed / changed to the wrong
+/// word / correct words changed: Cautious 63.97 / 2.70 / 0.59 %, Balanced 72.64 / 4.69 / 0.82 %,
+/// Eager 74.58 / 6.95 / 0.93 %; 0.4 ms a word.
 @MainActor
 struct AutocorrectEvaluationTests {
     nonisolated static let file = ProcessInfo.processInfo.environment["CURSIVE_AUTOCORRECT_EVAL"]
     nonisolated static let limit = ProcessInfo.processInfo.environment["CURSIVE_AUTOCORRECT_LIMIT"].flatMap { Int($0) }
-    /// `noisy`: the noisy-channel autocorrect instead of the rules.
-    nonisolated static let engine: Autocorrection.Engine =
-        ProcessInfo.processInfo.environment["CURSIVE_AUTOCORRECT_ENGINE"] == "noisy" ? .noisyChannel : .rules
 
     struct Row {
         var before: String
@@ -96,8 +97,7 @@ struct AutocorrectEvaluationTests {
         return Autocorrection.correction(
             for: row.typed, lexicons: [lexicon], strength: strength, atSentenceStart: atSentenceStart,
             contextLogProbabilities: { model.contextualLogProbabilities(of: $0, after: context) },
-            pairLogProbability: { model.contextualLogProbabilities(of: [$1], after: context + [$0])?.first },
-            engine: engine
+            pairLogProbability: { model.contextualLogProbabilities(of: [$1], after: context + [$0])?.first }
         )
     }
 
@@ -107,7 +107,7 @@ struct AutocorrectEvaluationTests {
     }
 
     static func rows(path: String? = file) throws -> [Row] {
-        let text = try String(contentsOfFile: try #require(path), encoding: .utf8)
+        let text = try String(contentsOfFile: #require(path), encoding: .utf8)
         let rows = text.split(separator: "\n").filter { !$0.hasPrefix("#") }.compactMap { line -> Row? in
             let fields = line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
             guard fields.count == 4 else { return nil }

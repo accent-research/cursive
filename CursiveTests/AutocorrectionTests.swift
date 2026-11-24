@@ -154,19 +154,19 @@ struct AutocorrectionTests {
             ("wnat", [nil, "what", "what"]),
             ("cadrt", [nil, nil, "cadet"]),
             ("wierd", [nil, nil, "weird"]),
-            ("omg", [nil, "mg", "mg"]), // the price of Balanced: slang near common words
-            ("yeet", [nil, nil, "yet"]),
+            ("omg", [nil, nil, nil]), // slang stays (user, 2026-11-24, noisy channel; was "mg" from Balanced)
+            ("yeet", [nil, nil, nil]), // slang stays (user, 2026-11-24; was "yet" at Eager)
             ("skrrt", [nil, nil, nil]), // a dead heat
             // In the dictionary hyphenated: the hyphen goes in (user, 2026-11-14); undo keeps it.
             ("lowkey", ["low-key", "low-key", "low-key"]),
             // One letter off "seamless" as well as a join: the misspelling wins (2026-11-14).
             ("seemless", [nil, nil, nil]), // without context: ambiguous, left as typed
             ("selfesteem", ["self-esteem", "self-esteem", "self-esteem"]),
-            ("bae", [nil, nil, "be"]),
+            ("bae", [nil, nil, nil]), // slang stays (user, 2026-11-24; was "be" at Eager)
             // One slip from "blowup" with nothing else near: corrected from Balanced since thumb
             // slips need less (2026-11-13); the price of fixing "boticinf" → "noticing".
             ("glowup", [nil, "blowup", "blowup"]),
-            ("boticinf", [nil, "noticing", "noticing"]),
+            ("boticinf", ["noticing", "noticing", "noticing"]), // Cautious too since 2026-11-24 (user)
             ("oftrntimes", ["oftentimes", "oftentimes", "oftentimes"]),
             ("xoreect", ["correct", "correct", "correct"]),
             ("srsly", [nil, nil, nil]), // nothing common enough

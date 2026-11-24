@@ -9,8 +9,9 @@ import Foundation
 ///
 /// in nats: the first from the context model (the dictionary's frequency without one), the
 /// second from what each kind of typo costs (`ChannelModel`). The best reading other than the
-/// word as typed replaces it when it's likelier than all the other readings together by the
-/// strength's margin (`ChannelModel.threshold`). Which words may be corrected at all (casing,
+/// word as typed replaces it when it beats all the other readings together by the strength's
+/// margin (`ChannelModel.threshold`) and leads the next correction clearly (`ChannelModel.lead`). Which words may be
+/// corrected at all (casing,
 /// the user's own words, acronyms) is decided as before (`Autocorrection+Casing.swift`).
 extension Autocorrection {
     /// The costs and margins, in nats. `standard` is fitted on public text with made-up typos
@@ -46,16 +47,29 @@ extension Autocorrection {
         var pointsPerNat: Float = 18.2
         var topWordLogProbability: Float = -3.5
         /// Log-odds the correction needs over every other reading together, per strength; more
-        /// when the word as typed is a real word. Never below zero: a correction must be likelier
-        /// than all the alternatives, so a tie ("waht": what or want) is left as typed.
-        var cautious: Float = 1
-        var balanced: Float = 0.3
-        var eager: Float = 0
+        /// when the word as typed is a real word. Set by the user's cases (2026-11-24): Cautious
+        /// leaves "glowup" and "nkw"; Balanced fixes "hqt" but not "bae" or "yeet".
+        var cautious: Float = 1.4
+        var balanced: Float = -0.8
+        var eager: Float = -0.8
+        /// How far the correction must lead the next one (nats), per strength, so a tie ("waht":
+        /// what or want) is never guessed; Eager takes "cadrt" → "cadet", not "skrrt" → "skirt".
+        var cautiousLead: Float = 2
+        var balancedLead: Float = 0.6
+        var eagerLead: Float = 0.3
         var realWordExtra: Float = 1.5
         /// The same for a real word's apostrophe ("cant" → "can't"; "its", "were" and "ill" stay).
         var contractionExtra: Float = 1
 
         public static let standard = ChannelModel()
+
+        func lead(_ strength: CorrectionStrength) -> Float {
+            switch strength {
+            case .cautious: cautiousLead
+            case .balanced: balancedLead
+            case .eager: eagerLead
+            }
+        }
 
         func threshold(_ strength: CorrectionStrength, typedIsWord: Bool, isContraction: Bool = false) -> Float {
             let base: Float = switch strength {
@@ -113,7 +127,7 @@ extension Autocorrection {
             pairLogProbability: pairLogProbability, model: model
         ), decision.logOdds >= model.threshold(
             strength, typedIsWord: decision.typedIsWord, isContraction: decision.isContraction
-        )
+        ), decision.lead >= model.lead(strength), !decision.isUnweighedSplit || decision.logOdds >= 0
         else { return nil }
         return decision.text
     }
@@ -127,6 +141,13 @@ extension Autocorrection {
         var typedIsWord: Bool
         /// The same letters with an apostrophe.
         var isContraction = false
+        /// The same letters with an apostrophe or a hyphen: no typo, only how it's written.
+        var isSameLetters = false
+        /// One word chosen over two without the context model to weigh them (2026-11-14:
+        /// "seemless" is "seamless" or "seem less" only with the sentence).
+        var isUnweighedSplit = false
+        /// How far (nats) it leads the next correction (infinity if it's the only one).
+        var lead: Float = .infinity
     }
 
     static func noisyChannelDecision( // swiftlint:disable:this function_parameter_count
@@ -151,18 +172,7 @@ extension Autocorrection {
               let key = LexiconFormat.key(for: typed), !lexicons.isEmpty
         else { return nil }
         let typedIsWord = isKnown(normalised, in: lexicons)
-        // A real word is replaced through a slip only if it's rare (2026-11-17, 2026-11-22): below
-        // 120, or 160 for two letters ("ir" → "it"; "um" and "id" stay), and not the user's own.
-        // Its apostrophe can go in whatever its frequency, if the sentence wants it ("im").
-        var slipsAllowed = true
-        if typedIsWord {
-            let limit = typed.count == 2 ? twoLetterRealWordMaximumFrequency : realWordMaximumFrequency
-            let frequency = lexicons.first?.lookup(normalised)
-                .filter { $0.spelling.replacingOccurrences(of: "’", with: "'") == normalised }
-                .map { Int($0.frequency) }.max()
-            slipsAllowed = (frequency ?? .max) < limit
-                && !lexicons.dropFirst().contains(where: { isKnown(normalised, in: [$0]) })
-        }
+        let slipsAllowed = !typedIsWord || isRareRealWord(normalised, lexicons: lexicons)
         let userWords = Set(userWordBoosts(lexicons).keys)
 
         var readings = [typedReading(typed, normalised: normalised, isWord: typedIsWord, lexicons: lexicons)]
@@ -188,6 +198,28 @@ extension Autocorrection {
             learnedUses: learnedUses, contextLogProbabilities: contextLogProbabilities,
             pairLogProbability: pairLogProbability, model: model
         )
+        return decide(
+            readings, typed: typed, key: key, typedIsWord: typedIsWord,
+            hasContext: contextLogProbabilities != nil
+        )
+    }
+
+    /// A real word is replaced through a slip only if it's rare (2026-11-17, 2026-11-22): below
+    /// 120, or 160 for two letters ("ir" → "it"; "um" and "id" stay), and not the user's own.
+    /// Its apostrophe can go in whatever its frequency, if the sentence wants it ("im").
+    private static func isRareRealWord(_ normalised: String, lexicons: [Lexicon]) -> Bool {
+        let limit = normalised.count == 2 ? twoLetterRealWordMaximumFrequency : realWordMaximumFrequency
+        let frequency = lexicons.first?.lookup(normalised)
+            .filter { $0.spelling.replacingOccurrences(of: "’", with: "'") == normalised }
+            .map { Int($0.frequency) }.max()
+        return (frequency ?? .max) < limit
+            && !lexicons.dropFirst().contains(where: { isKnown(normalised, in: [$0]) })
+    }
+
+    /// The best reading other than the word as typed, and how sure it is.
+    private static func decide(
+        _ readings: [Reading], typed: String, key: [UInt8], typedIsWord: Bool, hasContext: Bool
+    ) -> Decision? {
         let candidates = readings.filter { !$0.isTyped }
         guard let best = candidates.max(by: { $0.score < $1.score }) else { return nil }
         let others = readings.filter { $0.text != best.text || $0.isTyped }.map(\.score)
@@ -195,14 +227,21 @@ extension Autocorrection {
         let text = best.words.count == 2 && !best.text.contains("-")
             ? casedLike(typed, best.words.map { $0 == "i" ? "I" : $0 }.joined(separator: " "))
             : casedLike(typed, best.text)
-        let isContraction = best.text.contains(where: { $0 == "'" || $0 == "’" })
-            && LexiconFormat.key(for: best.text) == key
-        return Decision(text: text, logOdds: logOdds, typedIsWord: typedIsWord, isContraction: isContraction)
+        let isSameLetters = LexiconFormat.key(for: best.text) == key
+        let isContraction = isSameLetters && best.text.contains(where: { $0 == "'" || $0 == "’" })
+        let runnerUp = candidates.filter { $0.text != best.text }.map(\.score).max()
+        let isUnweighedSplit = !hasContext && best.words.count == 1
+            && candidates.contains { $0.words.count == 2 && !$0.text.contains("-") }
+        return Decision(
+            text: text, logOdds: logOdds, typedIsWord: typedIsWord, isContraction: isContraction,
+            isSameLetters: isSameLetters, isUnweighedSplit: isUnweighedSplit,
+            lead: runnerUp.map { best.score - $0 } ?? .infinity
+        )
     }
 
     /// The word as typed: kept, at no cost.
     private static func typedReading(
-        _ typed: String, normalised: String, isWord: Bool, lexicons: [Lexicon]
+        _: String, normalised: String, isWord: Bool, lexicons: [Lexicon]
     ) -> Reading {
         let frequency = lexicons.flatMap { $0.lookup(normalised) }
             .filter { $0.spelling.lowercased().replacingOccurrences(of: "’", with: "'") == normalised }
@@ -312,28 +351,28 @@ extension Autocorrection {
                 readings[index] = reading
                 continue
             }
-            var lm = context?[index] ?? fromFrequency(reading.frequencies[0])
+            var logProbability = context?[index] ?? fromFrequency(reading.frequencies[0])
             if reading.words.count == 2 {
                 let isCompound = reading.text.contains("-")
                 if let second = pairLogProbability?(reading.words[0], reading.words[1]), context != nil {
-                    lm += second
+                    logProbability += second
                 } else if !isCompound {
-                    lm += fromFrequency(reading.frequencies[1])
+                    logProbability += fromFrequency(reading.frequencies[1])
                 } else {
                     // Without the context model a compound is one word, at its own frequency.
-                    lm = fromFrequency(reading.frequencies[0])
+                    logProbability = fromFrequency(reading.frequencies[0])
                 }
             }
             for word in reading.words {
                 if userWords.contains(word) || isUserWord(word) {
-                    lm = max(lm, model.userWord)
+                    logProbability = max(logProbability, model.userWord)
                 }
                 let uses = learnedUses(word)
                 if uses > 0 {
-                    lm += min(model.useWeight * log(1 + Float(uses)), model.maximumUseBonus)
+                    logProbability += min(model.useWeight * log(1 + Float(uses)), model.maximumUseBonus)
                 }
             }
-            reading.languageModel = lm
+            reading.languageModel = logProbability
             readings[index] = reading
         }
     }

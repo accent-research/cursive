@@ -103,25 +103,6 @@ public nonisolated enum TypingSuggestions {
         return found
     }
 
-    /// Like `correctionScores`, but only through slips onto neighbouring keys (one or two) and
-    /// swapped letters: the typos a thumb makes, as opposed to added or dropped letters.
-    static func slipScores(for key: [UInt8], lexicons: [Lexicon]) -> [String: Int] {
-        guard key.count <= maxCorrectedLength else { return [:] }
-        let candidates = corrections(of: key).filter {
-            $0.0.count == key.count && ($0.1 == neighbourSlipPenalty || $0.1 == twoSlipPenalty)
-        }
-        var scores: [String: Int] = [:]
-        for lexicon in lexicons {
-            for (candidate, penalty) in candidates {
-                guard let node = lexicon.node(forKey: candidate) else { continue }
-                for entry in lexicon.entries(of: node) {
-                    scores[entry.spelling] = max(scores[entry.spelling] ?? .min, Int(entry.frequency) - penalty)
-                }
-            }
-        }
-        return scores
-    }
-
     /// The most frequent words starting with `key`, longer than it (best-first search, using
     /// each node's best frequency below to skip whole branches).
     static func completions(of key: [UInt8], in lexicon: Lexicon, limit: Int) -> [(String, Int)] {
