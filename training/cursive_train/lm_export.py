@@ -1,0 +1,113 @@
+"""Export a context model checkpoint to Core ML and check it against PyTorch (0.5).
+
+    uv run python -m cursive_train.lm_export runs/lm-64/<time>/best.pt [--name cursive-context] [--precision fp16|fp32]
+
+Writes `data/models/<name>-<precision>.mlpackage` (gitignored): an ML Program with a fixed shape,
+input `tokens` [1, 16] (int32 word ids from `data/lm/vocab.txt`: the current sentence right-aligned,
+<s> = 1 first, <pad> = 0 before it, <unk> = 2 for other words), output `log_probs` [1, 32768] (the
+next word; <pad>, <s>, <unk> never). Then compares both on sentences from the autocorrect evaluation
+set (largest difference in log probability, how often the top word differs) and times a call on the
+CPU, the way the keyboard runs it. Checking needs macOS (Core ML).
+"""
+
+import argparse
+import json
+import platform
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from .lm_eval import AUTOCORRECT_SET, Scorer
+from .lm_model import BOS, PAD, UNKNOWN, ContextLM
+from .paths import DATA_DIR
+from . import beamsearch as bs
+
+MODELS_DIR = DATA_DIR / "models"
+
+
+class Wrapped(torch.nn.Module):
+    def __init__(self, model: ContextLM):
+        super().__init__()
+        self.model = model
+
+    def forward(self, tokens):
+        return self.model.keyboard_log_probs(tokens.long())
+
+
+def export(checkpoint: Path, name: str, precision: str) -> Path:
+    import coremltools as ct
+
+    scorer = Scorer(checkpoint)
+    model = scorer.model
+    wrapped = Wrapped(model).eval()
+    example = torch.zeros(1, model.context, dtype=torch.int32)
+    example[0, -3:] = torch.tensor([BOS, 10, 20])
+    with torch.no_grad():
+        traced = torch.jit.trace(wrapped, example)
+    started = time.time()
+    mlmodel = ct.convert(
+        traced,
+        inputs=[ct.TensorType(name="tokens", shape=(1, model.context), dtype=np.int32)],
+        outputs=[ct.TensorType(name="log_probs", dtype=np.float32)],
+        convert_to="mlprogram",
+        compute_precision=ct.precision.FLOAT16 if precision == "fp16" else ct.precision.FLOAT32,
+        minimum_deployment_target=ct.target.iOS18,
+    )
+    state = torch.load(checkpoint, map_location="cpu", weights_only=False)
+    mlmodel.short_description = "Cursive context model: log P(next word | the sentence so far)."
+    mlmodel.user_defined_metadata.update({"checkpoint": str(checkpoint), "precision": precision,
+                                          "model_config": json.dumps(state["config"])})
+    MODELS_DIR.mkdir(parents=True, exist_ok=True)
+    out = MODELS_DIR / f"{name}-{precision}.mlpackage"
+    mlmodel.save(str(out))
+    size = sum(f.stat().st_size for f in out.rglob("*") if f.is_file())
+    print(f"{out.relative_to(DATA_DIR.parent)}: {size / 1e6:.2f} MB, converted in {time.time() - started:.0f} s")
+    return out
+
+
+def check(checkpoint: Path, package: Path, count: int):
+    import coremltools as ct
+
+    scorer = Scorer(checkpoint)
+    mlmodel = ct.models.MLModel(str(package), compute_units=ct.ComputeUnit.CPU_ONLY)
+    contexts = []
+    for line in open(AUTOCORRECT_SET):
+        if not line.startswith("#"):
+            contexts.append(bs.context_words(line.split("\t", 1)[0]))
+        if len(contexts) >= count:
+            break
+    worst, differ, times = 0.0, 0, []
+    for ctx in contexts:
+        ids = [BOS] + [scorer.word_id(w) or UNKNOWN for w in ctx]
+        ids = ids[-scorer.context:]
+        tokens = np.full((1, scorer.context), PAD, dtype=np.int32)
+        tokens[0, scorer.context - len(ids):] = ids
+        ref = scorer.distribution(ctx).numpy()
+        t = time.perf_counter()
+        got = mlmodel.predict({"tokens": tokens})["log_probs"][0]
+        times.append(time.perf_counter() - t)
+        top = ref > -20  # compare where it matters
+        worst = max(worst, float(np.abs(ref[top] - got[top]).max()))
+        differ += int(ref.argmax() != got.argmax())
+    times.sort()
+    print(f"check: {len(contexts)} sentences, largest log-probability difference {worst:.4f}, top word differs on "
+          f"{differ}; Core ML CPU {1000 * times[len(times) // 2]:.2f} ms median, "
+          f"{1000 * times[int(len(times) * 0.95)]:.2f} ms 95th percentile")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("checkpoint", type=Path)
+    parser.add_argument("--name", default="cursive-context")
+    parser.add_argument("--precision", choices=["fp16", "fp32"], default="fp16")
+    parser.add_argument("--check", type=int, default=500)
+    args = parser.parse_args()
+    package = export(args.checkpoint, args.name, args.precision)
+    if args.check and platform.system() == "Darwin":
+        check(args.checkpoint, package, args.check)
+
+
+if __name__ == "__main__":
+    main()

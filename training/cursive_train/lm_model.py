@@ -39,6 +39,9 @@ class Block(nn.Module):
     def __init__(self, dim: int, heads: int, mlp: int, dropout: float):
         super().__init__()
         self.heads = heads
+        self.dim = dim
+        self.head_dim = dim // heads
+        self.scale = 1.0 / math.sqrt(dim // heads)
         self.norm1 = nn.LayerNorm(dim)
         self.qkv = nn.Linear(dim, 3 * dim, bias=False)
         self.out = nn.Linear(dim, dim, bias=False)
@@ -48,13 +51,13 @@ class Block(nn.Module):
         self.drop = nn.Dropout(dropout)
 
     def forward(self, x: torch.Tensor, mask: torch.Tensor, cos: torch.Tensor, sin: torch.Tensor) -> torch.Tensor:
-        b, n, d = x.shape
-        q, k, v = self.qkv(self.norm1(x)).view(b, n, 3, self.heads, d // self.heads).permute(2, 0, 3, 1, 4)
+        qkv = self.qkv(self.norm1(x)).unflatten(-1, (3, self.heads, self.head_dim)).permute(2, 0, 3, 1, 4)
+        q, k, v = qkv[0], qkv[1], qkv[2]
         q, k = rotate(q, cos, sin), rotate(k, cos, sin)
-        scores = (q @ k.transpose(-1, -2)) / math.sqrt(d // self.heads)
+        scores = (q @ k.transpose(-1, -2)) * self.scale
         scores = scores.masked_fill(~mask[:, None], -1e4)
         attn = scores.softmax(-1) @ v
-        x = x + self.drop(self.out(attn.transpose(1, 2).reshape(b, n, d)))
+        x = x + self.drop(self.out(attn.transpose(1, 2).flatten(2)))
         return x + self.drop(self.down(F.gelu(self.up(self.norm2(x)))))
 
 
@@ -101,6 +104,24 @@ class ContextLM(nn.Module):
     def forward(self, tokens: torch.Tensor) -> torch.Tensor:
         """Next-word logits at every position: [batch, n, vocab]."""
         return self.logits(self.hidden(tokens))
+
+    def keyboard_log_probs(self, tokens: torch.Tensor) -> torch.Tensor:
+        """The keyboard's call (Core ML export): one sentence, right-aligned with <pad> before it
+        (<s> first unless it's longer than the window), so the mask is just causal and not <pad>,
+        without `attention_mask`'s running max. Log-probabilities of the next word: [batch, vocab],
+        never <pad>, <s> or <unk>."""
+        n = self.context  # a fixed shape for Core ML: tokens are [batch, context]
+        pos = torch.arange(n, device=tokens.device)
+        causal = pos[None, :] <= pos[:, None]
+        mask = causal[None] & (tokens != PAD)[:, None, :]
+        cos, sin = self.cos[:n], self.sin[:n]
+        x = self.embed(tokens)
+        for block in self.blocks:
+            x = block(x, mask, cos, sin)
+        logits = self.logits(self.norm(x)[:, -1])
+        special = torch.zeros_like(self.bias)
+        special[:3] = -1e4
+        return torch.log_softmax(logits + special, dim=-1)
 
 
 def parameter_count(model: nn.Module) -> int:
