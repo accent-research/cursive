@@ -60,18 +60,23 @@ final class AppStoreMediaUITests: XCTestCase {
             arguments: ["-CursiveUITestSearch", "swipe"]
         )
         page("6-privacy", through: ["aboutLink"], scroll: 260)
-        // Dark Mode (user, 2026-11-19: the App Store has no separate dark-mode set, so one shot
-        // in the set): the same swipe with the iPhone dark, second in the list.
-        XCUIDevice.shared.appearance = .dark
-        defer { XCUIDevice.shared.appearance = .light }
-        try swipeSentence(shot: "2-dark")
         // Landscape too on the wide screens, the iPad and the iPhone Duo open (user, 2026-11-19),
-        // after the portrait shots: light and dark.
+        // after the portrait shots.
+        guard app.windows.firstMatch.frame.width >= 600 else { return }
+        defer { XCUIDevice.shared.orientation = .portrait }
+        try swipeSentence(shot: "7-landscape", landscape: true)
+    }
+
+    /// Dark Mode (user, 2026-11-19: the App Store has no separate dark-mode set, so one shot in
+    /// the set): the same swipe with the iPhone dark, second in the list, and in landscape on the
+    /// wide screens. The script turns the simulator dark first (`simctl ui appearance dark`):
+    /// `XCUIDevice.shared.appearance` stopped taking effect (2026-11-24, every dark shot came out
+    /// light).
+    func testDarkScreenshots() throws {
+        try swipeSentence(shot: "2-dark")
         guard app.windows.firstMatch.frame.width >= 600 else { return }
         defer { XCUIDevice.shared.orientation = .portrait }
         try swipeSentence(shot: "8-landscape-dark", landscape: true)
-        XCUIDevice.shared.appearance = .light
-        try swipeSentence(shot: "7-landscape", landscape: true)
     }
 
     /// "Cursive is your keyboard" from a fresh launch, with the shot taken during the last swipe.

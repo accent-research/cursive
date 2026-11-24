@@ -47,14 +47,30 @@ run() { # kind name type preview-size
 		fi
 		[ "$try" = 2 ] && { echo "screenshots failed twice on $kind" >&2; exit 1; }
 	done
-	xcrun xcresulttool export attachments --path "$dir/shots.xcresult" --output-path "$dir/attachments" >/dev/null
+	# The Dark Mode shots, with the simulator itself dark: XCUIDevice's appearance stopped taking
+	# effect (2026-11-24, the dark shots came out light).
+	xcrun simctl ui "$udid" appearance dark
+	for try in 1 2; do
+		rm -rf "$dir/dark.xcresult"
+		if (cd "$REPO" && TEST_RUNNER_CURSIVE_MEDIA=1 xcodebuild test -scheme CursiveUITests -destination "id=$udid" \
+			-derivedDataPath build/dd-media -resultBundlePath "$dir/dark.xcresult" -only-testing:"$test/testDarkScreenshots" -quiet); then
+			break
+		fi
+		[ "$try" = 2 ] && { echo "dark screenshots failed twice on $kind" >&2; exit 1; }
+	done
+	xcrun simctl ui "$udid" appearance light
+	for bundle in shots dark; do
+		xcrun xcresulttool export attachments --path "$dir/$bundle.xcresult" --output-path "$dir/attachments-$bundle" >/dev/null
+	done
 	python3 - "$dir" <<'PY'
 import json, os, shutil, sys
 d = sys.argv[1]
-for test in json.load(open(os.path.join(d, "attachments", "manifest.json"))):
-    for a in test["attachments"]:
-        name = a["suggestedHumanReadableName"].split("_")[0]
-        shutil.copy(os.path.join(d, "attachments", a["exportedFileName"]), os.path.join(d, name + ".png"))
+for bundle in ("shots", "dark"):
+    folder = os.path.join(d, "attachments-" + bundle)
+    for test in json.load(open(os.path.join(folder, "manifest.json"))):
+        for a in test["attachments"]:
+            name = a["suggestedHumanReadableName"].split("_")[0]
+            shutil.copy(os.path.join(folder, a["exportedFileName"]), os.path.join(d, name + ".png"))
 PY
 	# Landscape shots come out with their pixels turned a quarter clockwise and an EXIF tag
 	# (eXIf chunk) that some viewers apply and others don't: the pixels are turned upright
@@ -70,7 +86,7 @@ PY
 			ffmpeg -loglevel error -y -i "$png" -vf transpose=2 "$dir/upright.png" && mv "$dir/upright.png" "$png"
 		fi
 	done
-	rm -rf "$dir/attachments" "$dir/shots.xcresult"
+	rm -rf "$dir"/attachments-* "$dir/shots.xcresult" "$dir/dark.xcresult"
 	# No preview size: screenshots only (the Duo: App Preview's size for it isn't known yet).
 	if [ -z "$size" ]; then
 		xcrun simctl status_bar "$udid" clear
