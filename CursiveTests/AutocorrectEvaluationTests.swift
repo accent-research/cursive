@@ -18,6 +18,9 @@ import Testing
 struct AutocorrectEvaluationTests {
     nonisolated static let file = ProcessInfo.processInfo.environment["CURSIVE_AUTOCORRECT_EVAL"]
     nonisolated static let limit = ProcessInfo.processInfo.environment["CURSIVE_AUTOCORRECT_LIMIT"].flatMap { Int($0) }
+    /// `noisy`: the noisy-channel autocorrect instead of the rules.
+    nonisolated static let engine: Autocorrection.Engine =
+        ProcessInfo.processInfo.environment["CURSIVE_AUTOCORRECT_ENGINE"] == "noisy" ? .noisyChannel : .rules
 
     struct Row {
         var before: String
@@ -93,7 +96,8 @@ struct AutocorrectEvaluationTests {
         return Autocorrection.correction(
             for: row.typed, lexicons: [lexicon], strength: strength, atSentenceStart: atSentenceStart,
             contextLogProbabilities: { model.contextualLogProbabilities(of: $0, after: context) },
-            pairLogProbability: { model.contextualLogProbabilities(of: [$1], after: context + [$0])?.first }
+            pairLogProbability: { model.contextualLogProbabilities(of: [$1], after: context + [$0])?.first },
+            engine: engine
         )
     }
 
@@ -102,8 +106,8 @@ struct AutocorrectEvaluationTests {
         lhs.replacingOccurrences(of: "’", with: "'") == rhs.replacingOccurrences(of: "’", with: "'")
     }
 
-    static func rows() throws -> [Row] {
-        let text = try String(contentsOfFile: try #require(file), encoding: .utf8)
+    static func rows(path: String? = file) throws -> [Row] {
+        let text = try String(contentsOfFile: try #require(path), encoding: .utf8)
         let rows = text.split(separator: "\n").filter { !$0.hasPrefix("#") }.compactMap { line -> Row? in
             let fields = line.split(separator: "\t", omittingEmptySubsequences: false).map(String.init)
             guard fields.count == 4 else { return nil }

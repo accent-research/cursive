@@ -179,7 +179,7 @@ extension Autocorrection {
 
     /// Every way to read `letters` as two words: joined up, or with a letter by the space bar
     /// standing for the space. `frequency` is nil for a word that can't be one of the two.
-    private static func splits(of letters: [Character], frequency: (String) -> Float?) -> [SlipSplit] {
+    static func splits(of letters: [Character], frequency: (String) -> Float?) -> [SlipSplit] {
         var splits: [SlipSplit] = []
         for index in 1 ..< letters.count {
             // Joined up: the two words with nothing between them.

@@ -1,0 +1,329 @@
+import Foundation
+
+/// Autocorrect as one noisy-channel score (2026-11-24, for 0.4; `docs/decisions.md`). Every
+/// reading of a finished word competes: the word as typed, each dictionary word one or two
+/// edits away, the contraction with its apostrophe, and two words (joined up, or a letter by
+/// the space bar for the space). Each scores
+///
+///     log P(reading | the sentence so far) + log P(what was typed | reading)
+///
+/// in nats: the first from the context model (the dictionary's frequency without one), the
+/// second from what each kind of typo costs (`ChannelModel`). The best reading other than the
+/// word as typed replaces it when it's likelier than all the other readings together by the
+/// strength's margin (`ChannelModel.threshold`). Which words may be corrected at all (casing,
+/// the user's own words, acronyms) is decided as before (`Autocorrection+Casing.swift`).
+extension Autocorrection {
+    /// The costs and margins, in nats. `standard` is fitted on public text with made-up typos
+    /// (`AutocorrectEvaluationTests`, `training/cursive_train/typo_eval.py`).
+    public struct ChannelModel: Equatable, Sendable {
+        /// log P(a word is mistyped at all).
+        var typoPrior: Float = -3
+        /// Nats per penalty point of `TypingSuggestions` (a neighbouring key 25, any other edit
+        /// 50, two slips 70, an edit and a slip 75).
+        var natsPerPenaltyPoint: Float = 0.06
+        /// A contraction typed without its apostrophe ("dont"): often on purpose, so cheap.
+        var apostropheCost: Float = -0.5
+        /// A compound typed without its hyphen ("xray"): the same letters, so free.
+        var hyphenCost: Float = 0
+        /// Two words typed with no space between them, and with a letter by the space bar for it.
+        var joinCost: Float = -3
+        var spaceSlipCost: Float = -4
+        /// log P(a word the dictionary lacks | the sentence): slang, names, words of the user's
+        /// own the keyboard hasn't learned. Per letter beyond four, less (long unknown strings
+        /// are mostly typos).
+        var unknownWord: Float = -12
+        var unknownWordPerLetter: Float = -3.1
+        /// A word in the user's own lexicons scores at least this (they're unknown to the
+        /// context model).
+        var userWord: Float = -7
+        /// Nats per ln(1 + learned uses) of a candidate, up to `maximumUseBonus`.
+        var useWeight: Float = 0.5
+        var maximumUseBonus: Float = 3
+        /// Without a context model: log P(word) from the dictionary's 0–255 frequency (about
+        /// 18 points a nat; 255 is "the", about e^-3.5).
+        var pointsPerNat: Float = 18.2
+        var topWordLogProbability: Float = -3.5
+        /// Log-odds the correction needs over every other reading together, per strength; more
+        /// when the word as typed is a real word. Never below zero: a correction must be likelier
+        /// than all the alternatives, so a tie ("waht": what or want) is left as typed.
+        var cautious: Float = 1
+        var balanced: Float = 0.3
+        var eager: Float = 0
+        var realWordExtra: Float = 3
+        /// The same for a real word's apostrophe ("cant" → "can't"; "its", "were" and "ill" stay).
+        var contractionExtra: Float = 1
+
+        public static let standard = ChannelModel()
+
+        func threshold(_ strength: CorrectionStrength, typedIsWord: Bool, isContraction: Bool = false) -> Float {
+            let base: Float = switch strength {
+            case .cautious: cautious
+            case .balanced: balanced
+            case .eager: eager
+            }
+            guard typedIsWord else { return base }
+            return base + (isContraction ? contractionExtra : realWordExtra)
+        }
+    }
+
+    /// Two words only if each is at least this common (0–255; the 0.3 rules' Balanced score).
+    static let splitMinimumFrequency: Float = 120
+
+    /// One way to read what was typed.
+    struct Reading {
+        /// Lowercase (or the dictionary's spelling: "don't", "Tuesday"); two words with a space.
+        var text: String
+        var words: [String]
+        /// log P(what was typed | this reading).
+        var channel: Float
+        /// Dictionary frequencies of the words (0–255), for scoring without a context model.
+        var frequencies: [Float]
+        var isTyped = false
+        var languageModel: Float = 0
+
+        var score: Float {
+            languageModel + channel
+        }
+    }
+
+    /// The noisy-channel correction (see the extension's comment), cased like `typed`, or nil.
+    static func noisyChannelCorrection( // swiftlint:disable:this function_parameter_count
+        for typed: String,
+        lexicons: [Lexicon],
+        strength: CorrectionStrength,
+        isUserWord: (String) -> Bool,
+        isDemoted: (String) -> Bool,
+        learnedUses: (String) -> Int,
+        atSentenceStart: Bool,
+        contextLogProbabilities: (([String]) -> [Float]?)?,
+        pairLogProbability: ((String, String) -> Float?)?,
+        model: ChannelModel = .standard
+    ) -> String? {
+        // A word the dictionaries have only as an acronym ("abd": ABD): Eager acts as Balanced.
+        let strength = strength == .eager && isAcronymOnly(typed.lowercased(), in: lexicons) ? .balanced : strength
+        // Cautious never replaces a real word (its calibration of 2026-11-12).
+        if strength == .cautious, isKnown(typed.lowercased().replacingOccurrences(of: "’", with: "'"), in: lexicons) {
+            return nil
+        }
+        guard let decision = noisyChannelDecision(
+            for: typed, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted, learnedUses: learnedUses,
+            atSentenceStart: atSentenceStart, contextLogProbabilities: contextLogProbabilities,
+            pairLogProbability: pairLogProbability, model: model
+        ), decision.logOdds >= model.threshold(
+            strength, typedIsWord: decision.typedIsWord, isContraction: decision.isContraction
+        )
+        else { return nil }
+        return decision.text
+    }
+
+    /// The best reading other than the word as typed (cased like it), how much likelier it is
+    /// than all the others together (nats), and whether the word as typed is a real word. Nil
+    /// if the word can't be corrected or nothing comes near.
+    struct Decision {
+        var text: String
+        var logOdds: Float
+        var typedIsWord: Bool
+        /// The same letters with an apostrophe.
+        var isContraction = false
+    }
+
+    static func noisyChannelDecision( // swiftlint:disable:this function_parameter_count
+        for typed: String,
+        lexicons: [Lexicon],
+        isUserWord: (String) -> Bool,
+        isDemoted: (String) -> Bool,
+        learnedUses: (String) -> Int,
+        atSentenceStart: Bool,
+        contextLogProbabilities: (([String]) -> [Float]?)?,
+        pairLogProbability: ((String, String) -> Float?)?,
+        model: ChannelModel = .standard
+    ) -> Decision? {
+        let lower = typed.lowercased()
+        let normalised = lower.replacingOccurrences(of: "’", with: "'")
+        // A name mid-sentence is left alone unless it's a slip of a word the dictionary has
+        // only capitalised ("Tuesdsy"); then only those count.
+        let properOnly = !isCorrectableCasing(typed, atSentenceStart: atSentenceStart) && isCapitalized(typed)
+        guard typed.count >= minimumLength, typed.allSatisfy({ $0.isLetter || $0 == "'" || $0 == "’" }),
+              isCorrectableCasing(typed, atSentenceStart: atSentenceStart) || properOnly,
+              !isUserWord(typed), !isUserWord(lower),
+              let key = LexiconFormat.key(for: typed), !lexicons.isEmpty
+        else { return nil }
+        let typedIsWord = isKnown(normalised, in: lexicons)
+        let userWords = Set(userWordBoosts(lexicons).keys)
+
+        var readings = [typedReading(typed, normalised: normalised, isWord: typedIsWord, lexicons: lexicons)]
+        readings += editReadings(
+            typed, key: key, normalised: normalised, lexicons: lexicons, properOnly: properOnly,
+            isDemoted: isDemoted, model: model
+        ).filter { reading in
+            // A real word is only replaced through one slip or swap, or its apostrophe (2026-11-17,
+            // "inly" → "only"; "inky" stays).
+            !typedIsWord || reading.channel >= model.typoPrior
+                - Float(TypingSuggestions.neighbourSlipPenalty) * model.natsPerPenaltyPoint
+        }
+        if !properOnly, !typedIsWord {
+            readings += splitReadings(
+                lower, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted, model: model
+            )
+        }
+        guard readings.count > 1 else { return nil }
+        scoreLanguage(
+            &readings, typedLength: typed.count, userWords: userWords, isUserWord: isUserWord,
+            learnedUses: learnedUses, contextLogProbabilities: contextLogProbabilities,
+            pairLogProbability: pairLogProbability, model: model
+        )
+        let candidates = readings.filter { !$0.isTyped }
+        guard let best = candidates.max(by: { $0.score < $1.score }) else { return nil }
+        let others = readings.filter { $0.text != best.text || $0.isTyped }.map(\.score)
+        let logOdds = best.score - logSumExp(others)
+        let text = best.words.count == 2 && !best.text.contains("-")
+            ? casedLike(typed, best.words.map { $0 == "i" ? "I" : $0 }.joined(separator: " "))
+            : casedLike(typed, best.text)
+        let isContraction = best.text.contains(where: { $0 == "'" || $0 == "’" })
+            && LexiconFormat.key(for: best.text) == key
+        return Decision(text: text, logOdds: logOdds, typedIsWord: typedIsWord, isContraction: isContraction)
+    }
+
+    /// The word as typed: kept, at no cost.
+    private static func typedReading(
+        _ typed: String, normalised: String, isWord: Bool, lexicons: [Lexicon]
+    ) -> Reading {
+        let frequency = lexicons.flatMap { $0.lookup(normalised) }
+            .filter { $0.spelling.lowercased().replacingOccurrences(of: "’", with: "'") == normalised }
+            .map { Float($0.frequency) }.max()
+        return Reading(
+            text: normalised, words: [normalised], channel: 0,
+            frequencies: [isWord ? frequency ?? 0 : -1], isTyped: true
+        )
+    }
+
+    /// Dictionary words one or two edits away (as `TypingSuggestions` finds them).
+    private static func editReadings( // swiftlint:disable:this function_parameter_count
+        _ typed: String, key: [UInt8], normalised: String, lexicons: [Lexicon], properOnly: Bool,
+        isDemoted: (String) -> Bool, model: ChannelModel
+    ) -> [Reading] {
+        let isShort = typed.count <= shortLength
+        var found = TypingSuggestions.correctionCandidates(for: key, lexicons: lexicons, slipsOnly: isShort)
+        if !isShort, !found.contains(where: { $0.value.penalty > 0 && $0.key.lowercased() != normalised }) {
+            found.merge(
+                TypingSuggestions.correctionCandidates(for: key, lexicons: lexicons, addsSlipToEdit: true)
+            ) { old, _ in old }
+        }
+        return found.compactMap { spelling, value in
+            let plain = spelling.replacingOccurrences(of: "’", with: "'")
+            guard plain != normalised, !isDemoted(spelling) else { return nil }
+            let proper = isProperNoun(spelling, in: lexicons)
+            if properOnly ? !proper : !(spelling == spelling.lowercased() || proper
+                || LexiconFormat.key(for: spelling) == key)
+            {
+                return nil
+            }
+            // The same letters only for an apostrophe or a hyphen ("dont" → "don't", "xray" →
+            // "x-ray"), never capitals or periods alone ("ok" isn't "OK", "pm" isn't "P.M.").
+            if value.penalty == 0, !spelling.contains(where: { $0 == "'" || $0 == "’" || $0 == "-" }) {
+                return nil
+            }
+            // Two-letter words only become very common words ("tk" → "to"), never "jk" → "mk".
+            if isShort, value.frequency < Int(shortMinimumScore) {
+                return nil
+            }
+            // The same letters with an apostrophe ("dont" → "don't") or a hyphen ("xray" → "x-ray").
+            let channel = value.penalty == 0
+                ? (spelling.contains("-") ? model.hyphenCost : model.apostropheCost)
+                : model.typoPrior - Float(value.penalty) * model.natsPerPenaltyPoint
+            return Reading(text: spelling, words: [spelling], channel: channel, frequencies: [Float(value.frequency)])
+        }
+    }
+
+    /// Two words: joined up, or a letter by the space bar for the space.
+    private static func splitReadings(
+        _ lower: String, lexicons: [Lexicon], isUserWord: (String) -> Bool, isDemoted: (String) -> Bool,
+        model: ChannelModel
+    ) -> [Reading] {
+        guard lower.count >= 4, lower.allSatisfy(\.isLetter) else { return [] }
+        func frequency(_ word: String) -> Float? {
+            if word.count == 1 {
+                guard word == "a" || word == "i" else { return nil }
+            }
+            guard !isDemoted(word) else { return nil }
+            if isUserWord(word) {
+                return 255
+            }
+            let found = lexicons.flatMap { $0.lookup(word) }.filter { $0.spelling.lowercased() == word }
+            guard let best = found.map({ Float($0.frequency) }).max() else { return nil }
+            // Two-letter words only if very common ("is", "to", "my"), not "nb" in "airbnb".
+            return word.count == 2 && best < shortMinimumScore ? nil : best
+        }
+        // Only into common words (each side at least `splitMinimumFrequency`): "ofcquokka" stays.
+        return splits(of: Array(lower), frequency: frequency).filter { split in
+            min(frequency(split.left) ?? 0, frequency(split.right) ?? 0) >= splitMinimumFrequency
+                || isUserWord(split.left) || isUserWord(split.right)
+        }.map { split in
+            Reading(
+                text: split.left + " " + split.right, words: [split.left, split.right],
+                channel: split.isSlip ? model.spaceSlipCost : model.joinCost,
+                frequencies: [frequency(split.left) ?? 0, frequency(split.right) ?? 0]
+            )
+        }
+    }
+
+    /// log P(reading | sentence): the context model's when there is one, else the dictionary
+    /// frequency's; the user's own words and uses on top; the word as typed, if unknown, as
+    /// likely as an unknown word of its length.
+    private static func scoreLanguage( // swiftlint:disable:this function_parameter_count
+        _ readings: inout [Reading], typedLength: Int, userWords: Set<String>, isUserWord: (String) -> Bool,
+        learnedUses: (String) -> Int, contextLogProbabilities: (([String]) -> [Float]?)?,
+        pairLogProbability: ((String, String) -> Float?)?, model: ChannelModel
+    ) {
+        func fromFrequency(_ frequency: Float) -> Float {
+            model.topWordLogProbability - (255 - frequency) / model.pointsPerNat
+        }
+        // The context model has no hyphenated words: "built-in" scores as "built" then "in".
+        for index in readings.indices where readings[index].words.count == 1 && readings[index].text.contains("-") {
+            let parts = readings[index].text.lowercased().split(separator: "-").map(String.init)
+            if parts.count == 2 {
+                readings[index].words = parts
+                readings[index].frequencies.append(0)
+            }
+        }
+        let firstWords = readings.map { $0.words[0] }
+        let context = contextLogProbabilities?(firstWords).flatMap { $0.count == firstWords.count ? $0 : nil }
+        for index in readings.indices {
+            var reading = readings[index]
+            if reading.isTyped, reading.frequencies[0] < 0 {
+                let extra = Float(max(typedLength - 4, 0)) * model.unknownWordPerLetter
+                reading.languageModel = model.unknownWord + extra
+                readings[index] = reading
+                continue
+            }
+            var lm = context?[index] ?? fromFrequency(reading.frequencies[0])
+            if reading.words.count == 2 {
+                let isCompound = reading.text.contains("-")
+                if let second = pairLogProbability?(reading.words[0], reading.words[1]), context != nil {
+                    lm += second
+                } else if !isCompound {
+                    lm += fromFrequency(reading.frequencies[1])
+                } else {
+                    // Without the context model a compound is one word, at its own frequency.
+                    lm = fromFrequency(reading.frequencies[0])
+                }
+            }
+            for word in reading.words {
+                if userWords.contains(word) || isUserWord(word) {
+                    lm = max(lm, model.userWord)
+                }
+                let uses = learnedUses(word)
+                if uses > 0 {
+                    lm += min(model.useWeight * log(1 + Float(uses)), model.maximumUseBonus)
+                }
+            }
+            reading.languageModel = lm
+            readings[index] = reading
+        }
+    }
+
+    static func logSumExp(_ values: [Float]) -> Float {
+        guard let top = values.max(), top > -.infinity else { return -.infinity }
+        return top + log(values.reduce(0) { $0 + exp($1 - top) })
+    }
+}

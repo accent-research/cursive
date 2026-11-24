@@ -6,6 +6,11 @@ import Foundation
 /// alone), and only when one correction clearly beats the rest. The keyboard offers the
 /// original back and undoes the correction on a backspace tap (see `docs/requirements.md`).
 public nonisolated enum Autocorrection {
+    /// Which autocorrect: the rules of 0.3 or the noisy-channel score (2026-11-24, for 0.4).
+    public enum Engine: Sendable {
+        case rules, noisyChannel
+    }
+
     /// Shorter words have too many plausible corrections.
     static let minimumLength = 2
     /// Two-letter words ("tk" for "to") are corrected only by one slip onto a neighbouring key
@@ -130,8 +135,17 @@ public nonisolated enum Autocorrection {
         learnedUses: (String) -> Int = { _ in 0 },
         atSentenceStart: Bool,
         contextLogProbabilities: (([String]) -> [Float]?)? = nil,
-        pairLogProbability: ((String, String) -> Float?)? = nil
+        pairLogProbability: ((String, String) -> Float?)? = nil,
+        engine: Engine = .noisyChannel,
+        model: ChannelModel = .standard
     ) -> String? {
+        if engine == .noisyChannel {
+            return noisyChannelCorrection(
+                for: typed, lexicons: lexicons, strength: strength, isUserWord: isUserWord, isDemoted: isDemoted,
+                learnedUses: learnedUses, atSentenceStart: atSentenceStart,
+                contextLogProbabilities: contextLogProbabilities, pairLogProbability: pairLogProbability, model: model
+            )
+        }
         // A word the dictionaries have only as an acronym ("abd": ABD) is a typo of a word near
         // it, but on Balanced's evidence even when Eager: "lol" is no slip for "low".
         let lower = typed.lowercased()
