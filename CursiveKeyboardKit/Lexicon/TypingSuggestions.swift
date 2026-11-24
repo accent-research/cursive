@@ -75,23 +75,32 @@ public nonisolated enum TypingSuggestions {
         return scores
     }
 
-    /// Like `correctionScores`, but only through slips onto neighbouring keys (one or two) and
-    /// swapped letters: the typos a thumb makes, as opposed to added or dropped letters.
-    static func slipScores(for key: [UInt8], lexicons: [Lexicon]) -> [String: Int] {
+    /// Dictionary spellings one correction from `key`, with their frequency (best over
+    /// `lexicons`) and the cheapest correction's penalty: for the noisy-channel autocorrect,
+    /// which scores the two apart (2026-11-24). Same candidates as `correctionScores`.
+    static func correctionCandidates(
+        for key: [UInt8], lexicons: [Lexicon], slipsOnly: Bool = false, addsSlipToEdit: Bool = false
+    ) -> [String: (frequency: Int, penalty: Int)] {
         guard key.count <= maxCorrectedLength else { return [:] }
-        let candidates = corrections(of: key).filter {
-            $0.0.count == key.count && ($0.1 == neighbourSlipPenalty || $0.1 == twoSlipPenalty)
+        var candidates = corrections(of: key)
+        if slipsOnly {
+            candidates = candidates.filter { $0.0.count == key.count && $0.1 <= neighbourSlipPenalty }
+        } else if addsSlipToEdit, key.count >= slipAfterEditMinimumLength {
+            candidates += slipAfterEdit(of: key)
         }
-        var scores: [String: Int] = [:]
+        var found: [String: (frequency: Int, penalty: Int)] = [:]
         for lexicon in lexicons {
             for (candidate, penalty) in candidates {
                 guard let node = lexicon.node(forKey: candidate) else { continue }
                 for entry in lexicon.entries(of: node) {
-                    scores[entry.spelling] = max(scores[entry.spelling] ?? .min, Int(entry.frequency) - penalty)
+                    let old = found[entry.spelling]
+                    found[entry.spelling] = (
+                        max(old?.frequency ?? 0, Int(entry.frequency)), min(old?.penalty ?? .max, penalty)
+                    )
                 }
             }
         }
-        return scores
+        return found
     }
 
     /// The most frequent words starting with `key`, longer than it (best-first search, using

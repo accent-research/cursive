@@ -1,40 +1,26 @@
 import Foundation
 
 /// Whether a tapped word, just finished with a space or punctuation, should be replaced by a
-/// correction, and by which. Conservative on purpose: only words no dictionary knows, only
-/// lowercase words (or a capital from a sentence start, so names and acronyms are left
-/// alone), and only when one correction clearly beats the rest. The keyboard offers the
-/// original back and undoes the correction on a backspace tap (see `docs/requirements.md`).
+/// correction, and by which: one noisy-channel score for every reading of it
+/// (`Autocorrection+NoisyChannel.swift`, 0.4), with which words may be touched at all decided by
+/// their capitals and the user's own words (`Autocorrection+Casing.swift`). The keyboard offers
+/// the original back and undoes the correction on a backspace tap (see `docs/requirements.md`).
 public nonisolated enum Autocorrection {
     /// Shorter words have too many plausible corrections.
     static let minimumLength = 2
     /// Two-letter words ("tk" for "to") are corrected only by one slip onto a neighbouring key
-    /// or a swap, never by adding or dropping a letter, and only to a very common word that
-    /// clearly wins: short tokens are often abbreviations or slang. The same at every
-    /// `CorrectionStrength`.
+    /// or a swap, and only to a very common word (`shortMinimumScore`, 0–255): short tokens are
+    /// often abbreviations or slang.
     static let shortLength = 2
     static let shortMinimumScore: Float = 200
-    static let shortMinimumMargin: Float = 40
     /// The frequency a word in the user's own lexicons (personal dictionary, learned and
-    /// added words: every lexicon after the first) counts as when correcting: as common as a
-    /// frequent dictionary word, so a typo of one is fixed like a typo of "people" (user,
-    /// 2026-11-13: "lkngpeess" wasn't corrected to the added word "longpress").
+    /// added words: every lexicon after the first) counts as (user, 2026-11-13: "lkngpeess"
+    /// wasn't corrected to the added word "longpress").
     static let userWordFrequency = 200
-
-    /// Score points per nat of a candidate's learned uses, ln(1 + uses), up to `maximumUseBonus`:
-    /// how often the user writes a word is the best evidence of what they meant (user report
-    /// 2026-11-17: "uo" stayed, "ui" with 6 uses counting the same as "up" with 66).
-    static let useWeight: Float = 10
-    static let maximumUseBonus: Float = 50
-
-    static func useBonus(_ uses: Int) -> Float {
-        uses > 0 ? min(useWeight * log(1 + Float(uses)), maximumUseBonus) : 0
-    }
-
-    /// Score points per nat of the context model's log-probability, when it has context.
-    static let contextWeight: Float = 4
-    /// How many of the best corrections the context model reranks.
-    static let rerankCount = 4
+    /// Dictionary words at least this common (0–255) are never replaced through a slip
+    /// (2026-11-17, "inly" → "only"); two-letter words below 160 may be (2026-11-22, "ir" → "it").
+    static let realWordMaximumFrequency = 120
+    static let twoLetterRealWordMaximumFrequency = 160
 
     /// The pronoun "I" for a word typed in lowercase: "i" → "I", and its contractions with an
     /// apostrophe ("i'm", "i’ll", "i've", "i'd" → "I'm", …), keeping the apostrophe as typed.
@@ -74,53 +60,19 @@ public nonisolated enum Autocorrection {
         capitalizedNames.contains(word) ? word.prefix(1).uppercased() + word.dropFirst() : nil
     }
 
-    /// The best correction for `typed` and how sure it is, before any strength's thresholds
-    /// apply; nil if `typed` isn't a candidate for correction at all or nothing comes near.
-    struct Assessment: Equatable {
-        /// Lowercase (or the dictionary's spelling with the typed letters, like "don't").
-        var spelling: String
-        /// Its score without context: frequency less the edit's penalty.
-        var score: Float
-        /// How far it leads the runner-up, after any context reranking (infinity if alone).
-        var margin: Float
-        var isShort: Bool
-        /// Reached only by slips onto neighbouring keys or swapped letters (no added or
-        /// dropped letters), which is how thumbs mistype.
-        var isSlip = false
-        /// Letters typed, for `lengthCredit`.
-        var length = 0
-    }
-
-    /// How much a correction's lead over the runner-up beyond the step's minimum lowers the
-    /// score it needs, point for point, up to this (user, 2026-11-17: "uo" wasn't "up", and
-    /// rare words with nothing else near weren't corrected). A correction nothing else comes
-    /// near (margin infinite) gets all of it.
-    static let maximumLeadCredit: Float = 40
-    /// Score points per letter typed beyond `lengthCreditFrom`: a longer word has more letters
-    /// to slip on, and fewer words lie near it, so a match is likelier the word meant.
-    static let lengthCreditPerLetter: Float = 10
-    static let lengthCreditFrom = 6
-
-    /// The score a correction can lack for its lead (see `maximumLeadCredit`).
-    static func leadCredit(margin: Float, minimumMargin: Float) -> Float {
-        min(max(margin - minimumMargin, 0), maximumLeadCredit)
-    }
-
-    /// The score a correction can lack for the length of the typed word.
-    static func lengthCredit(_ length: Int) -> Float {
-        Float(max(length - lengthCreditFrom, 0)) * lengthCreditPerLetter
-    }
-
-    /// The replacement for `typed`, cased like it, or nil to leave it.
+    /// The replacement for `typed`, cased like it, or nil to leave it: the noisy-channel score
+    /// (`Autocorrection+NoisyChannel.swift`; 2026-11-24, replacing the rules of 0.3).
     /// - Parameters:
-    ///   - lexicons: the dictionary and the learned-word lexicon.
+    ///   - lexicons: the dictionary and the user's own lexicons (personal dictionary, learned
+    ///     and added words: every lexicon after the first).
     ///   - strength: how sure a correction must be (`CorrectionStrength`).
     ///   - isUserWord: words the user has typed and kept, or added (never corrected).
     ///   - isDemoted: words the user asked to see less of (never a correction).
-    ///   - learnedUses: how often the user has used a word (`useBonus`).
+    ///   - learnedUses: how often the user has used a word.
     ///   - atSentenceStart: a leading capital came from the sentence start, not a name.
     ///   - contextLogProbabilities: log P(word | sentence so far) for candidate words, or nil
-    ///     without usable context.
+    ///     without the context model.
+    ///   - pairLogProbability: log P(second | sentence so far, first), for two-word readings.
     public static func correction(
         for typed: String,
         lexicons: [Lexicon],
@@ -130,157 +82,19 @@ public nonisolated enum Autocorrection {
         learnedUses: (String) -> Int = { _ in 0 },
         atSentenceStart: Bool,
         contextLogProbabilities: (([String]) -> [Float]?)? = nil,
-        pairLogProbability: ((String, String) -> Float?)? = nil
+        pairLogProbability: ((String, String) -> Float?)? = nil,
+        model: ChannelModel = .standard
     ) -> String? {
-        // A word the dictionaries have only as an acronym ("abd": ABD) is a typo of a word near
-        // it, but on Balanced's evidence even when Eager: "lol" is no slip for "low".
-        let lower = typed.lowercased()
-        let strength = strength == .eager && isAcronymOnly(lower, in: lexicons) ? .balanced : strength
-        if let contraction = missingApostrophe(
-            typed, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
-            atSentenceStart: atSentenceStart, contextLogProbabilities: contextLogProbabilities
-        ) {
-            return contraction
-        }
-        if isKnown(lower, in: lexicons) {
-            guard strength.givesCredit else { return nil }
-            return realWordCorrection(
-                typed, lexicons: lexicons, strength: strength, isUserWord: isUserWord, isDemoted: isDemoted,
-                atSentenceStart: atSentenceStart, contextLogProbabilities: contextLogProbabilities
-            )
-        }
-        let raw = assess(
-            typed, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted, learnedUses: learnedUses,
-            atSentenceStart: atSentenceStart, contextLogProbabilities: contextLogProbabilities
-        )
-        let accepted = raw.flatMap { strength.accepts($0) ? $0 : nil }
-        // A letter tapped for the space bar, or two words typed joined.
-        let slip = spaceSlip(
-            typed,
-            lexicons: lexicons,
-            isUserWord: isUserWord,
-            isDemoted: isDemoted,
-            atSentenceStart: atSentenceStart,
-            pairLogProbability: pairLogProbability
-        )
-        .flatMap { $0.score >= strength.minimumScore ? $0 : nil }
-        guard let slip else {
-            return accepted.map { casedLike(typed, $0.spelling) }
-        }
-        guard let near = raw else { return slip.text }
-        return oneWordOrTwo(
-            typed, readings: (near, slip), strength: strength,
-            contextLogProbabilities: contextLogProbabilities, pairLogProbability: pairLogProbability
+        noisyChannelCorrection(
+            for: typed, lexicons: lexicons, strength: strength, isUserWord: isUserWord, isDemoted: isDemoted,
+            learnedUses: learnedUses, atSentenceStart: atSentenceStart,
+            contextLogProbabilities: contextLogProbabilities, pairLogProbability: pairLogProbability, model: model
         )
     }
 
-    /// A typo that reads both as one word mistyped and as two words run together: which one.
-    private static func oneWordOrTwo(
-        _ typed: String, readings: (near: Assessment, slip: SpaceSlip), strength: CorrectionStrength,
-        contextLogProbabilities: (([String]) -> [Float]?)?, pairLogProbability: ((String, String) -> Float?)?
-    ) -> String? {
-        let (near, slip) = readings
-        // The same letters as typed, only punctuation added ("builtin" → "built-in"): that's the
-        // word, not two.
-        if LexiconFormat.key(for: near.spelling) == LexiconFormat.key(for: typed) {
-            return casedLike(typed, near.spelling)
-        }
-        // Both two words and one ("seemless": "seem less" or "seamless"; "forthe": "for the"
-        // or "forth"; user, 2026-11-14). The sentence decides: the two words against the one
-        // by the context model, a clear winner taken. Without the model, or no clear winner:
-        // the one word if it was sure enough on its own, otherwise nothing.
-        let words = slip.text.lowercased().split(separator: " ").map(String.init)
-        if words.count == 2, let pairLogProbability, let contextLogProbabilities,
-           let pair = pairLogProbability(words[0], words[1]),
-           let singles = contextLogProbabilities([words[0], near.spelling]), singles.count == 2
-        {
-            let split = singles[0] + pair
-            let single = singles[1]
-            if split > single + Self.splitDecisionMargin {
-                return slip.text
-            }
-            if single > split + Self.splitDecisionMargin {
-                return casedLike(typed, near.spelling)
-            }
-            return nil
-        }
-        // No model to weigh the two words against the one: the one only if sure enough on the
-        // plain thresholds ("seemless" is left as typed).
-        return strength.accepts(near, allowingCredit: false) ? casedLike(typed, near.spelling) : nil
-    }
-
-    static func assess(
-        _ typed: String,
-        lexicons: [Lexicon],
-        isUserWord: (String) -> Bool = { _ in false },
-        isDemoted: (String) -> Bool = { _ in false },
-        learnedUses: (String) -> Int = { _ in 0 },
-        atSentenceStart: Bool,
-        contextLogProbabilities: (([String]) -> [Float]?)? = nil
-    ) -> Assessment? {
-        // A capital mid-sentence: a name, unless it's one slip from a word the dictionary
-        // only has with a capital ("Tuesdsy"; user report 2026-11-22). Then only those count.
-        let properOnly = !isCorrectableCasing(typed, atSentenceStart: atSentenceStart) && isCapitalized(typed)
-        guard typed.count >= minimumLength, typed.allSatisfy({ $0.isLetter || $0 == "'" || $0 == "’" }),
-              isCorrectableCasing(typed, atSentenceStart: atSentenceStart) || properOnly,
-              let key = LexiconFormat.key(for: typed), !lexicons.isEmpty
-        else { return nil }
-        let lower = typed.lowercased()
-        let normalised = lower.replacingOccurrences(of: "’", with: "'")
-        guard !isUserWord(typed), !isUserWord(lower), !isKnown(normalised, in: lexicons) else { return nil }
-
-        // Lowercase spellings only, except ones with the typed letters ("dont" → "don't").
-        // Hyphenated words count (user, 2026-11-14: "builtin" should become "built-in"; it
-        // was left as typed since 2026-11-11, then split into "built in").
-        let isShort = typed.count <= shortLength
-        let userBoost = userWordBoosts(lexicons)
-        // A letter added or dropped plus a slip only when nothing is one edit away: it's
-        // thousands more lookups (about 10 ms for a long word).
-        var near = TypingSuggestions.correctionScores(for: key, lexicons: lexicons, slipsOnly: isShort)
-        if near.isEmpty, !isShort {
-            near = TypingSuggestions.correctionScores(for: key, lexicons: lexicons, addsSlipToEdit: true)
-        }
-        var scored = near
-            .reduce(into: [String: Int]()) { result, item in
-                result[item.key] = item.value + (userBoost[item.key] ?? 0)
-            }
-            .filter { spelling, _ in
-                guard spelling != normalised, !isDemoted(spelling) else { return false }
-                // Words the dictionary has only with a capital ("Tuesday", "America"), kept so.
-                let proper = isProperNoun(spelling, in: lexicons)
-                if properOnly {
-                    return proper
-                }
-                return spelling == spelling.lowercased() || LexiconFormat.key(for: spelling) == key || proper
-            }.map { (spelling: $0.key, score: Float($0.value) + useBonus(learnedUses($0.key))) }
-        scored.sort { $0.score != $1.score ? $0.score > $1.score : $0.spelling < $1.spelling }
-        guard !scored.isEmpty else { return nil }
-
-        let raw = Dictionary(uniqueKeysWithValues: scored.map { ($0.spelling, $0.score) })
-        let top = Array(scored.prefix(rerankCount))
-        if let logProbs = contextLogProbabilities?(top.map(\.spelling)), logProbs.count == top.count {
-            for index in top.indices {
-                scored[index].score += contextWeight * logProbs[index]
-            }
-            scored[..<top.count].sort { $0.score != $1.score ? $0.score > $1.score : $0.spelling < $1.spelling }
-            // Anything below the reranked ones had no context score: compare with the top only.
-            scored = Array(scored.prefix(top.count))
-        }
-        let best = scored[0]
-        guard let bestRaw = raw[best.spelling] else { return nil }
-        let margin = scored.count > 1 ? best.score - scored[1].score : .infinity
-        let slips = TypingSuggestions.slipScores(for: key, lexicons: lexicons)
-        let bonus = useBonus(learnedUses(best.spelling))
-        let isSlip = slips[best.spelling]
-            .map { Float($0 + (userBoost[best.spelling] ?? 0)) + bonus >= bestRaw } ?? false
-        return Assessment(
-            spelling: best.spelling, score: bestRaw, margin: margin, isShort: isShort, isSlip: isSlip,
-            length: typed.count
-        )
-    }
-
-    /// For words only in the user's lexicons (every lexicon after the first), how much to add
-    /// to their frequency to reach `userWordFrequency`.
+    /// For words only in the user's lexicons (every lexicon after the first): the frequency they'd
+    /// need to reach `userWordFrequency` (the noisy channel uses the keys: those words count as
+    /// the user's own).
     static func userWordBoosts(_ lexicons: [Lexicon]) -> [String: Int] {
         guard lexicons.count > 1 else { return [:] }
         var boosts: [String: Int] = [:]
@@ -290,81 +104,5 @@ public nonisolated enum Autocorrection {
             }
         }
         return boosts
-    }
-}
-
-/// How sure an automatic correction must be: one choice in the app instead of separate
-/// thresholds (`docs/design-notes.md` item 8). The correction's score (dictionary frequency
-/// 0–255 less the edit's penalty; see `TypingSuggestions`) must reach `minimumScore`, so rare
-/// words are never forced on the user, and lead the runner-up by `minimumMargin` (42 points ≈
-/// ten times as frequent). Calibrated on the real dictionary (2026-11-12, `docs/decisions.md`).
-public extension CorrectionStrength {
-    var minimumScore: Float {
-        switch self {
-        case .cautious, .balanced: 120
-        case .eager: 100
-        }
-    }
-
-    var minimumMargin: Float {
-        switch self {
-        case .cautious: 30
-        case .balanced: 15
-        case .eager: 5
-        }
-    }
-
-    /// For a word reached only by thumb slips (`Assessment.isSlip`) that clearly leads: a
-    /// lower score is enough, so less common words are fixed too ("oftrntimes" → "oftentimes",
-    /// "boticinf" → "noticing"; user, 2026-11-13). The lead must be large, since it's what
-    /// keeps slang ("omw", "rn") from being forced into a word.
-    var slipMinimumScore: Float {
-        switch self {
-        case .cautious: 100
-        case .balanced: 80
-        case .eager: 60
-        }
-    }
-
-    var slipMinimumMargin: Float {
-        switch self {
-        case .cautious: 40
-        case .balanced: 30
-        case .eager: 20
-        }
-    }
-
-    /// Whether a lead and a long word lower the score needed (`accepts`): from Balanced up;
-    /// Cautious keeps the calibration of 2026-11-12.
-    var givesCredit: Bool {
-        self != .cautious
-    }
-
-    /// A correction must lead the runner-up by the step's margin and reach its score. From
-    /// Balanced (`givesCredit`), a lead beyond that margin and a long typed word lower the
-    /// score needed (`leadCredit`, `lengthCredit`; user, 2026-11-17: rare words with nothing
-    /// else near weren't corrected), but it must stay above zero (likelier than its edits
-    /// cost). For two-letter words only a slip's lead counts ("uo" → "up", but "tv" stays).
-    /// `allowingCredit: false` asks for the plain thresholds.
-    internal func accepts(_ assessment: Autocorrection.Assessment, allowingCredit: Bool = true) -> Bool {
-        let score = assessment.score
-        let margin = assessment.margin
-        let credits = allowingCredit && givesCredit
-        guard score > 0 else { return false }
-        if assessment.isShort {
-            let minimumMargin = Autocorrection.shortMinimumMargin
-            let lead = credits && assessment.isSlip
-                ? Autocorrection.leadCredit(margin: margin, minimumMargin: minimumMargin) : 0
-            return margin >= minimumMargin && score + lead >= Autocorrection.shortMinimumScore
-        }
-        let credit = credits
-            ? Autocorrection.leadCredit(margin: margin, minimumMargin: minimumMargin)
-            + Autocorrection.lengthCredit(assessment.length)
-            : 0
-        if margin >= minimumMargin, score + credit >= minimumScore {
-            return true
-        }
-        // Thumb slips already need less: no credit on top.
-        return assessment.isSlip && score >= slipMinimumScore && margin >= slipMinimumMargin
     }
 }

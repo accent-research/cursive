@@ -61,6 +61,16 @@ uv run python -m cursive_train.export_coreml runs/<config>/<time>/best.pt [--pre
 
 `ngrams` streams the C4 shards pinned in `c4-shards.txt` (SHA-256 checked), drops documents overlapping the evaluation prompts, and writes `data/ngrams/*.ngram` for `NGramModel`. Score one through the harness with `TEST_RUNNER_CURSIVE_EVAL_NGRAM=<file>`, `TEST_RUNNER_CURSIVE_EVAL_ALPHA=0.4`, `TEST_RUNNER_CURSIVE_EVAL_CONTEXT_SEARCH=encoder`; tune on `TEST_RUNNER_CURSIVE_EVAL_SETS=swipe1-dev` (exported with the other sets; skipped by default). `export_coreml` writes `data/models/<name>-<precision>.mlpackage`, compares it with PyTorch, and with `--emit` writes Core ML's emissions so the harness can score the converted model.
 
+## Autocorrect evaluation (2026-11-24)
+
+The noisy-channel autocorrect (0.4) is measured on public text with made-up thumb typos, never the user's typing:
+
+```sh
+uv run python -m cursive_train.typo_eval     # data/eval/autocorrect/c4-00063.tsv (fetches C4 shard 00063 to ~/.cache/cursive-c4, SHA-256 checked)
+```
+
+Then, from the repo root, `TEST_RUNNER_CURSIVE_AUTOCORRECT_EVAL=$PWD/training/data/eval/autocorrect/c4-00063.tsv xcodebuild test … -only-testing:CursiveTests/AutocorrectEvaluationTests` prints typos fixed, typos changed wrongly and correct words changed per strength and typo kind (about 2 minutes), and `TEST_RUNNER_CURSIVE_AUTOCORRECT_TUNE=<same file> … -only-testing:CursiveTests/AutocorrectTuningTests` refits the costs on half the rows, with the user's reported cases as guards (about 10 minutes). The shard is one the context model never counted (it uses shards 0–15).
+
 ## Other machines
 
 Copy `remote.example.env` to `remote.env` (gitignored) and set the SSH alias, remote directory and backend. Host names, users and keys live in `~/.ssh/config` only, never in the repo.

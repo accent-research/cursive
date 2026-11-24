@@ -32,8 +32,12 @@ extension Autocorrection {
         let lowerTarget = target.map { Character($0.lowercased()) }
         // Edit distance table, then walk back to see which typed letter each word letter came from.
         var cost = Array(repeating: Array(repeating: 0, count: target.count + 1), count: source.count + 1)
-        for i in 0 ... source.count { cost[i][0] = i }
-        for j in 0 ... target.count { cost[0][j] = j }
+        for i in 0 ... source.count {
+            cost[i][0] = i
+        }
+        for j in 0 ... target.count {
+            cost[0][j] = j
+        }
         for i in stride(from: 1, through: source.count, by: 1) {
             for j in stride(from: 1, through: target.count, by: 1) {
                 let substitution = cost[i - 1][j - 1] + (lowerSource[i - 1] == lowerTarget[j - 1] ? 0 : 1)

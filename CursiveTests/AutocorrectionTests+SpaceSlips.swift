@@ -34,7 +34,10 @@ extension AutocorrectionTests {
         #expect(correct("ofcquokka", [lexicon], userWords: ["quokka"]) == "of quokka")
         #expect(correct("rang", [lexicon]) == nil) // a word as typed is never split
         #expect(correct("ranng", [lexicon]) != "ran g") // never a lone letter but "a" or "I"
-        #expect(correct("nevermind", [lexicon]) == "never mind") // a join, not "never ind"
+        // Not "never ind", and not "never mind" either: the user, 2026-11-24, with the noisy-channel
+        // autocorrect ("splitting up nevermind shouldn't happen").
+        #expect(correct("nevermind", [lexicon]) != "never ind")
+        #expect(correct("nevermind", [lexicon]) == nil)
     }
 
     /// Two words typed joined are split; a compound in the dictionary is left alone, since it's
