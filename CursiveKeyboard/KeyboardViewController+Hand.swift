@@ -2,6 +2,11 @@ import CursiveKeyboardKit
 import UIKit
 
 extension KeyboardViewController {
+    /// The settings button's inset from the keyboard's side: its icon then sits as far from the
+    /// 20 pt rounded corner as from the top edge (iOS 26 concentricity; user, 2026-11-24: it
+    /// looked too close to the corner at 6).
+    static let settingsInset: CGFloat = 10.5
+
     // MARK: - Hand and one-handed keyboard
 
     func setUpHandedness() {
@@ -17,12 +22,12 @@ extension KeyboardViewController {
         }, for: .touchUpInside)
         // Right hand: [suggestions][settings]; left hand the mirror image.
         rightHandedTopBar = [
-            settingsButton.trailingAnchor.constraint(equalTo: topBar.trailingAnchor, constant: -6),
+            settingsButton.trailingAnchor.constraint(equalTo: topBar.trailingAnchor, constant: -Self.settingsInset),
             suggestionBar.leadingAnchor.constraint(equalTo: topBar.leadingAnchor),
             suggestionBar.trailingAnchor.constraint(equalTo: settingsButton.leadingAnchor),
         ]
         leftHandedTopBar = [
-            settingsButton.leadingAnchor.constraint(equalTo: topBar.leadingAnchor, constant: 6),
+            settingsButton.leadingAnchor.constraint(equalTo: topBar.leadingAnchor, constant: Self.settingsInset),
             suggestionBar.leadingAnchor.constraint(equalTo: settingsButton.trailingAnchor),
             suggestionBar.trailingAnchor.constraint(equalTo: topBar.trailingAnchor),
         ]
