@@ -33,6 +33,8 @@ extension Autocorrection {
         /// are mostly typos).
         var unknownWord: Float = -12
         var unknownWordPerLetter: Float = -3.1
+        /// Two letters the dictionary lacks are almost never slang or a name ("uo" → "up").
+        var unknownTwoLetterWord: Float = -16
         /// A word in the user's own lexicons scores at least this (they're unknown to the
         /// context model).
         var userWord: Float = -7
@@ -49,7 +51,7 @@ extension Autocorrection {
         var cautious: Float = 1
         var balanced: Float = 0.3
         var eager: Float = 0
-        var realWordExtra: Float = 3
+        var realWordExtra: Float = 1.5
         /// The same for a real word's apostrophe ("cant" → "can't"; "its", "were" and "ill" stay).
         var contractionExtra: Float = 1
 
@@ -149,6 +151,18 @@ extension Autocorrection {
               let key = LexiconFormat.key(for: typed), !lexicons.isEmpty
         else { return nil }
         let typedIsWord = isKnown(normalised, in: lexicons)
+        // A real word is replaced through a slip only if it's rare (2026-11-17, 2026-11-22): below
+        // 120, or 160 for two letters ("ir" → "it"; "um" and "id" stay), and not the user's own.
+        // Its apostrophe can go in whatever its frequency, if the sentence wants it ("im").
+        var slipsAllowed = true
+        if typedIsWord {
+            let limit = typed.count == 2 ? twoLetterRealWordMaximumFrequency : realWordMaximumFrequency
+            let frequency = lexicons.first?.lookup(normalised)
+                .filter { $0.spelling.replacingOccurrences(of: "’", with: "'") == normalised }
+                .map { Int($0.frequency) }.max()
+            slipsAllowed = (frequency ?? .max) < limit
+                && !lexicons.dropFirst().contains(where: { isKnown(normalised, in: [$0]) })
+        }
         let userWords = Set(userWordBoosts(lexicons).keys)
 
         var readings = [typedReading(typed, normalised: normalised, isWord: typedIsWord, lexicons: lexicons)]
@@ -158,7 +172,9 @@ extension Autocorrection {
         ).filter { reading in
             // A real word is only replaced through one slip or swap, or its apostrophe (2026-11-17,
             // "inly" → "only"; "inky" stays).
-            !typedIsWord || reading.channel >= model.typoPrior
+            let isApostrophe = reading.channel == model.apostropheCost || reading.channel == model.hyphenCost
+            guard typedIsWord, !isApostrophe else { return true }
+            return slipsAllowed && reading.channel >= model.typoPrior
                 - Float(TypingSuggestions.neighbourSlipPenalty) * model.natsPerPenaltyPoint
         }
         if !properOnly, !typedIsWord {
@@ -292,7 +308,7 @@ extension Autocorrection {
             var reading = readings[index]
             if reading.isTyped, reading.frequencies[0] < 0 {
                 let extra = Float(max(typedLength - 4, 0)) * model.unknownWordPerLetter
-                reading.languageModel = model.unknownWord + extra
+                reading.languageModel = typedLength <= 2 ? model.unknownTwoLetterWord : model.unknownWord + extra
                 readings[index] = reading
                 continue
             }
