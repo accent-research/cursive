@@ -125,8 +125,9 @@ for kind in "$@"; do
 	case $kind in
 	iphone) run iphone "Cursive Media iPhone 6.9" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro-Max 886:1920 ;;
 	iphone63) run iphone63 "Cursive Media iPhone 6.3" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro 886:1920 ;;
-	# The Duo runs only on its own build of iOS (the "-iPhone19-4" runtime).
-	duo) RUNTIME=${CURSIVE_DUO_RUNTIME:-$RUNTIME-iPhone19-4} run duo "Cursive Media iPhone Duo" com.apple.CoreSimulator.SimDeviceType.iPhone-Duo "" ;;
+	# The Duo runs only on its own build of iOS (the "-iPhone19-4" runtime). In a subshell: sh keeps
+	# an assignment made before a function call, so the next kind got the Duo's runtime (2026-11-24).
+	duo) (RUNTIME=${CURSIVE_DUO_RUNTIME:-$RUNTIME-iPhone19-4} run duo "Cursive Media iPhone Duo" com.apple.CoreSimulator.SimDeviceType.iPhone-Duo "") ;;
 	ipad) run ipad "Cursive Media iPad 13" com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB 1200:1600 ;;
 	*) echo "usage: $0 [iphone|iphone63|duo|ipad]..." >&2; exit 2 ;;
 	esac
