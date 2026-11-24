@@ -1,0 +1,231 @@
+"""Evaluates a neural context model checkpoint against, and blended with, the n-gram table (0.5).
+
+    uv run python -m cursive_train.lm_eval rank runs/lm-64/<time>/best.pt
+    uv run python -m cursive_train.lm_eval swipes runs/lm-64/<time>/best.pt [--model multilayout] [--sets swipe1-dev]
+    uv run python -m cursive_train.lm_eval queries runs/lm-64/<time>/best.pt <queries.jsonl> <scores.tsv>
+
+`rank`: on the clean words of the autocorrect evaluation set (`typo_eval.py`), how often each model
+ranks the right word above its one-edit dictionary neighbours from the context alone (strict wins),
+and log-linear blends. `swipes`: top-1 in context with the Python beam search (`beamsearch.py`),
+the n-gram score blended with ours. `queries`: scores the autocorrect evaluation's context queries
+(`AutocorrectTuningTests.dumpContextQueries`) for `blendASecondContextModel`. The yardstick numbers
+(FUTO's model, 2026-11-24, `docs/decisions.md`): rank 79.0 → 82.9 %, swipes +0.1, autocorrect +1.
+"""
+
+import argparse
+import json
+import multiprocessing as mp
+import string
+import time
+from pathlib import Path
+
+import numpy as np
+import torch
+
+from . import beamsearch as bs
+from .lm_data import load_vocab
+from .lm_model import BOS, PAD, UNKNOWN, ContextLM
+from .paths import DATA_DIR, TRAINING_DIR
+
+REPO = TRAINING_DIR.parent
+AUTOCORRECT_SET = DATA_DIR / "eval" / "autocorrect" / "c4-00063.tsv"
+NGRAM = REPO / "CursiveKeyboard" / "Lexicon" / "en-US.ngram"
+LEXICON = REPO / "CursiveKeyboard" / "Lexicon" / "en-US.lexicon"
+WEIGHTS = [0.2, 0.3, 0.5]
+FLOOR = -14.0
+
+
+class Scorer:
+    """log P(next word | the sentence so far) from a checkpoint, on the CPU."""
+
+    def __init__(self, checkpoint: Path):
+        torch.set_num_threads(1)
+        state = torch.load(checkpoint, map_location="cpu", weights_only=False)
+        cfg = state["config"]
+        self.model = ContextLM(dim=cfg["dim"], layers=cfg["layers"], heads=cfg["heads"], mlp=cfg["mlp"],
+                               context=cfg["context"])
+        self.model.load_state_dict(state["model"])
+        self.model.eval()
+        self.context = cfg["context"]
+        self.ids = load_vocab()
+        self.cache: dict[tuple, torch.Tensor] = {}
+
+    def word_id(self, word: str) -> int | None:
+        return self.ids.get(word.replace("’", "'").lower())
+
+    @torch.no_grad()
+    def distribution(self, context: list[str]) -> torch.Tensor:
+        key = tuple(w.lower() for w in context)
+        if key not in self.cache:
+            ids = [BOS] + [self.word_id(w) or UNKNOWN for w in context]
+            ids = ids[-self.context:]
+            tokens = torch.full((1, self.context), PAD, dtype=torch.long)
+            tokens[0, self.context - len(ids):] = torch.tensor(ids)
+            logits = self.model(tokens)[0, -1]
+            logits[[PAD, BOS, UNKNOWN]] = -1e9
+            self.cache[key] = torch.log_softmax(logits, 0)
+            if len(self.cache) > 4096:
+                self.cache.pop(next(iter(self.cache)))
+        return self.cache[key]
+
+    def score(self, context: list[str], word: str) -> float | None:
+        i = self.word_id(word)
+        return float(self.distribution(context)[i]) if i is not None else None
+
+
+def blend(ngram: float, ours: float | None, weight: float) -> float:
+    return ngram if ours is None else (1 - weight) * ngram + weight * max(ours, FLOOR)
+
+
+def rank(checkpoint: Path, limit: int | None):
+    scorer = Scorer(checkpoint)
+    ng = bs.NGram(NGRAM, LEXICON)
+    words = set()
+    for line in open(REPO / "ThirdParty" / "Dictionary" / "en-US.tsv"):
+        w = line.split("\t", 1)[0]
+        if w.isalpha() and w.islower() and scorer.word_id(w) is not None and ng.id(w) != ng.unk:
+            words.add(w)
+
+    def neighbours(w):
+        out = set()
+        for i in range(len(w) + 1):
+            for c in string.ascii_lowercase:
+                out.add(w[:i] + c + w[i:])
+            if i < len(w):
+                out.add(w[:i] + w[i + 1:])
+                for c in string.ascii_lowercase:
+                    out.add(w[:i] + c + w[i + 1:])
+                if i + 1 < len(w):
+                    out.add(w[:i] + w[i + 1] + w[i] + w[i + 2:])
+        out.discard(w)
+        return [x for x in out if x in words]
+
+    names = ["ngram", "ours"] + [f"blend {w}" for w in WEIGHTS]
+    wins = dict.fromkeys(names, 0)
+    n = 0
+    for line in open(AUTOCORRECT_SET):
+        if line.startswith("#"):
+            continue
+        before, _, meant, kind = line.rstrip("\n").split("\t")
+        if kind != "clean" or meant not in words or len(meant) < 3:
+            continue
+        cands = [meant] + neighbours(meant)
+        ctx = bs.context_words(before)
+        if len(cands) < 2 or not ctx:
+            continue
+        first, second = ng.context(ctx)
+        ns = [ng.score(c, first, second) for c in cands]
+        os_ = [scorer.score(ctx, c) for c in cands]
+        lists = {"ngram": ns, "ours": os_}
+        lists |= {f"blend {w}": [blend(a, b, w) for a, b in zip(ns, os_)] for w in WEIGHTS}
+        for name in names:
+            s = lists[name]
+            wins[name] += all(s[0] > x for x in s[1:])
+        n += 1
+        if limit and n >= limit:
+            break
+    print(f"rank: {n} words with near misses; right word ranked first: "
+          + ", ".join(f"{k} {100 * v / n:.1f} %" for k, v in wins.items()), flush=True)
+
+
+_W: dict = {}
+
+
+def _init(checkpoint, lexicon, missing):
+    bs._init(lexicon, missing, NGRAM)
+    _W["scorer"] = Scorer(checkpoint)
+
+
+def _rank_swipe(job):
+    lp, target, letter_class, context, alpha = job
+    cands = bs.search(bs._W["main"], lp, letter_class, bs.ENCODER_ONLY)
+    if bs._W["extra"] is not None:
+        cands += bs.search(bs._W["extra"], lp, letter_class, bs.ENCODER_ONLY)
+    cands.sort(key=lambda c: c[4], reverse=True)
+    cands = cands[: bs.SEARCH_LIMIT]
+    first, second = bs._W["ngram"].context(context)
+    scorer = _W["scorer"]
+    out = []
+    for weight in [0.0] + WEIGHTS:
+        scored = []
+        for s, _, _, _, score in cands:
+            n = max(bs._W["ngram"].score(s, first, second), FLOOR)
+            ours = scorer.score(context, s) if weight and context else None
+            scored.append((score + alpha * blend(n, ours, weight), s))
+        scored.sort(reverse=True)
+        out.append(int(bool(scored) and bs.key(scored[0][1]) == target))
+    return out
+
+
+def swipes(checkpoint: Path, model: str, sets: list[str], workers: int, alpha: float = 0.4):
+    for name in sets:
+        folder = bs.EVAL_DIR / name
+        meta = json.loads((folder / "meta.json").read_text())
+        count = meta["count"]
+        words = (folder / "words.txt").read_text().split("\n")[:count]
+        em = np.fromfile(folder / f"emissions-{model}.f32", dtype="<f4", count=count * bs.STEPS * bs.CLASSES)
+        em = em.reshape(count, bs.STEPS, bs.CLASSES)
+        letter_class: list[int | None] = [None] * 26
+        for slot, ch in enumerate(meta["letters"]):
+            k = bs.key(ch)
+            if k and len(k) == 1:
+                letter_class[ord(k) - 97] = slot
+        main = bs.Trie.load(bs.LEXICON)
+        missing = sorted({w for w in words if not main.has(w)})
+        contexts = [bs.context_words(line) for line in (folder / "context.txt").read_text().split("\n")[:count]]
+        jobs = ((em[i], bs.key(words[i]), letter_class, contexts[i], alpha) for i in range(count))
+        started = time.time()
+        with mp.Pool(workers, initializer=_init, initargs=(checkpoint, bs.LEXICON, missing)) as pool:
+            res = np.array(pool.map(_rank_swipe, jobs, chunksize=64))
+        print(f"swipes {name} ({count} swipes, {time.time() - started:.0f} s), top-1 in context: "
+              + ", ".join(f"{'n-gram' if not w else f'blend {w}'} {100 * res[:, k].mean():.2f} %"
+                          for k, w in enumerate([0.0] + WEIGHTS)), flush=True)
+
+
+def queries(checkpoint: Path, dump: Path, out: Path):
+    scorer = Scorer(checkpoint)
+    n = 0
+    with out.open("w") as f:
+        for line in dump.open():
+            q = json.loads(line)
+            row, ctx = q["row"], q["context"]
+            for w in q["words"]:
+                s = scorer.score(ctx, w)
+                if s is not None:
+                    f.write(f"{row}\t{w}\t{s:.4f}\n")
+                    n += 1
+            for pair in q["pairs"]:
+                first, second = pair.split(" ")
+                s = scorer.score(ctx + [first], second)
+                if s is not None:
+                    f.write(f"{row}\t{pair}\t{s:.4f}\n")
+                    n += 1
+    print(f"queries: {n} scores written to {out}")
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    sub = parser.add_subparsers(dest="command", required=True)
+    r = sub.add_parser("rank")
+    r.add_argument("checkpoint", type=Path)
+    r.add_argument("--limit", type=int)
+    s = sub.add_parser("swipes")
+    s.add_argument("checkpoint", type=Path)
+    s.add_argument("--model", default="multilayout")
+    s.add_argument("--sets", nargs="*", default=["swipe1-test", "kasroz", "clearflow"])
+    s.add_argument("--workers", type=int, default=8)
+    q = sub.add_parser("queries")
+    q.add_argument("checkpoint", type=Path)
+    q.add_argument("dump", type=Path)
+    q.add_argument("out", type=Path)
+    args = parser.parse_args()
+    if args.command == "rank":
+        rank(args.checkpoint, args.limit)
+    elif args.command == "swipes":
+        swipes(args.checkpoint, args.model, args.sets, args.workers)
+    else:
+        queries(args.checkpoint, args.dump, args.out)
+
+
+if __name__ == "__main__":
+    main()
