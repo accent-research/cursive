@@ -1,0 +1,181 @@
+"""Train the neural context model (0.5) from a JSON config (training/configs/lm-*.json).
+
+    uv run python -m cursive_train.lm_train configs/lm-smoke.json [--device cuda] [--max-steps N]
+
+Reads the word ids `lm_data tokenize` wrote (CURSIVE_LM_DATA), the last `val_fraction` of each shard
+held out. Writes runs/<config name>/<UTC time>/: manifest.json (git commit, config, parameter count,
+validation log), best.pt (lowest validation loss). Loss: next-word cross-entropy at every position of
+random windows, never predicting <pad>, <s> or <unk>.
+"""
+
+import argparse
+import json
+import math
+import subprocess
+import time
+from datetime import UTC, datetime
+from pathlib import Path
+
+import numpy as np
+import torch
+from torch.nn import functional as F
+
+from .lm_data import TOKENS_DIR
+from .lm_model import BOS, PAD, UNKNOWN, ContextLM, parameter_count
+from .paths import RUNS_DIR, TRAINING_DIR
+
+DEFAULTS = {
+    "dim": 64, "layers": 2, "heads": 4, "mlp": None, "context": 16, "dropout": 0.0,
+    "window": 32, "batch": 256, "steps": 20000, "lr": 3e-3, "warmup": 500, "weight_decay": 0.01,
+    "shards": 15, "val_fraction": 0.005, "val_batches": 50, "eval_every": 1000, "seed": 1,
+}
+
+
+def pick_device(name: str | None) -> torch.device:
+    if name:
+        return torch.device(name)
+    if torch.cuda.is_available():
+        return torch.device("cuda")
+    if torch.backends.mps.is_available():
+        return torch.device("mps")
+    return torch.device("cpu")
+
+
+class Windows:
+    """Random windows of `window + 1` word ids from memory-mapped shards."""
+
+    def __init__(self, arrays: list[np.ndarray], window: int, seed: int):
+        self.arrays = [a for a in arrays if len(a) > window + 1]
+        self.window = window
+        lengths = np.array([len(a) - window - 1 for a in self.arrays], dtype=np.float64)
+        self.weights = lengths / lengths.sum()
+        self.rng = np.random.default_rng(seed)
+
+    def batch(self, size: int) -> np.ndarray:
+        shards = self.rng.choice(len(self.arrays), size=size, p=self.weights)
+        out = np.empty((size, self.window + 1), dtype=np.int64)
+        for row, s in enumerate(shards):
+            a = self.arrays[s]
+            start = self.rng.integers(0, len(a) - self.window - 1)
+            out[row] = a[start: start + self.window + 1]
+        return out
+
+
+def load_shards(count: int, val_fraction: float) -> tuple[list[np.ndarray], list[np.ndarray]]:
+    files = sorted(TOKENS_DIR.glob("*.npy"))[:count]
+    if not files:
+        raise SystemExit(f"no token files in {TOKENS_DIR}: run `lm_data tokenize` (or set CURSIVE_LM_DATA)")
+    train, val = [], []
+    for path in files:
+        a = np.load(path, mmap_mode="r")
+        cut = int(len(a) * (1 - val_fraction))
+        train.append(a[:cut])
+        val.append(a[cut:])
+    return train, val
+
+
+def loss_of(model: ContextLM, batch: torch.Tensor) -> tuple[torch.Tensor, int]:
+    inputs, targets = batch[:, :-1], batch[:, 1:]
+    keep = (targets != PAD) & (targets != BOS) & (targets != UNKNOWN)
+    hidden = model.hidden(inputs)[keep]
+    logits = model.logits(hidden).float()
+    return F.cross_entropy(logits, targets[keep]), int(keep.sum())
+
+
+@torch.no_grad()
+def validate(model: ContextLM, batches: list[torch.Tensor]) -> float:
+    model.eval()
+    total, count = 0.0, 0
+    for batch in batches:
+        loss, n = loss_of(model, batch)
+        total += float(loss) * n
+        count += n
+    model.train()
+    return total / max(count, 1)
+
+
+def lr_at(step: int, cfg: dict) -> float:
+    if step < cfg["warmup"]:
+        return cfg["lr"] * (step + 1) / cfg["warmup"]
+    progress = (step - cfg["warmup"]) / max(1, cfg["steps"] - cfg["warmup"])
+    return cfg["lr"] * (0.05 + 0.95 * 0.5 * (1 + math.cos(math.pi * min(progress, 1.0))))
+
+
+def git_commit() -> str:
+    try:
+        return subprocess.check_output(["git", "rev-parse", "--short", "HEAD"], cwd=TRAINING_DIR, text=True).strip()
+    except (OSError, subprocess.CalledProcessError):
+        return "unknown"
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
+    parser.add_argument("config", type=Path)
+    parser.add_argument("--device")
+    parser.add_argument("--max-steps", type=int)
+    args = parser.parse_args()
+    cfg = DEFAULTS | json.loads(args.config.read_text())
+    if args.max_steps:
+        cfg["steps"] = args.max_steps
+    device = pick_device(args.device)
+    torch.manual_seed(cfg["seed"])
+    train, val = load_shards(cfg["shards"], cfg["val_fraction"])
+    sampler = Windows(train, cfg["window"], cfg["seed"])
+    val_sampler = Windows(val, cfg["window"], cfg["seed"] + 1)
+    val_batches = [torch.from_numpy(val_sampler.batch(cfg["batch"])).to(device) for _ in range(cfg["val_batches"])]
+
+    model = ContextLM(dim=cfg["dim"], layers=cfg["layers"], heads=cfg["heads"], mlp=cfg["mlp"],
+                      context=cfg["context"], dropout=cfg["dropout"]).to(device)
+    decay = [p for n, p in model.named_parameters() if p.dim() >= 2]
+    no_decay = [p for n, p in model.named_parameters() if p.dim() < 2]
+    optimizer = torch.optim.AdamW([{"params": decay, "weight_decay": cfg["weight_decay"]},
+                                   {"params": no_decay, "weight_decay": 0.0}], lr=cfg["lr"], betas=(0.9, 0.98))
+    amp = device.type == "cuda"
+
+    stamp = datetime.now(UTC).strftime("%Y%m%d-%H%M%S")
+    run_dir = RUNS_DIR / args.config.stem / stamp
+    run_dir.mkdir(parents=True, exist_ok=True)
+    manifest = {"config": cfg, "git": git_commit(), "device": str(device), "parameters": parameter_count(model),
+                "train_tokens": int(sum(len(a) for a in train)), "log": []}
+
+    def save_manifest():
+        (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
+
+    save_manifest()
+    print(f"{manifest['parameters']:,} parameters, {manifest['train_tokens']:,} training tokens, {device}", flush=True)
+    best = float("inf")
+    started = time.time()
+    running = 0.0
+    for step in range(cfg["steps"]):
+        for group in optimizer.param_groups:
+            group["lr"] = lr_at(step, cfg)
+        batch = torch.from_numpy(sampler.batch(cfg["batch"])).to(device, non_blocking=True)
+        with torch.autocast(device_type="cuda", dtype=torch.bfloat16, enabled=amp):
+            loss, _ = loss_of(model, batch)
+        optimizer.zero_grad(set_to_none=True)
+        loss.backward()
+        torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+        optimizer.step()
+        running += float(loss)
+        if (step + 1) % 100 == 0:
+            rate = (step + 1) / (time.time() - started)
+            print(f"step {step + 1}/{cfg['steps']} loss {running / 100:.3f} lr {lr_at(step, cfg):.2e} "
+                  f"{rate:.1f} steps/s", flush=True)
+            running = 0.0
+        if (step + 1) % cfg["eval_every"] == 0 or step + 1 == cfg["steps"]:
+            with torch.autocast(device_type="cuda", dtype=torch.bfloat16, enabled=amp):
+                val_loss = validate(model, val_batches)
+            record = {"step": step + 1, "val_loss": round(val_loss, 4), "val_ppl": round(math.exp(val_loss), 1),
+                      "seconds": round(time.time() - started, 1)}
+            manifest["log"].append(record)
+            if val_loss < best:
+                best = val_loss
+                manifest["best"] = record
+                torch.save({"model": model.state_dict(), "config": cfg}, run_dir / "best.pt")
+            save_manifest()
+            print(json.dumps(record), flush=True)
+    print(f"done: best validation loss {best:.4f} (perplexity {math.exp(best):.1f}), {run_dir}", flush=True)
+
+
+if __name__ == "__main__":
+    main()

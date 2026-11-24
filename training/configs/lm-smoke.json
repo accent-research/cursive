@@ -1,0 +1,4 @@
+{
+ "description": "Context model smoke test: a few hundred steps to check the code and time a step",
+ "dim": 64, "layers": 2, "heads": 4, "steps": 300, "batch": 64, "eval_every": 100, "val_batches": 5, "warmup": 50
+}
