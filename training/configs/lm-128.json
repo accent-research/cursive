@@ -1,0 +1,13 @@
+{
+ "description": "Context model, 128-wide embeddings, 2 layers, 4 heads, 16-word context: ~1.5B words (2026-11-24 size sweep)",
+ "dim": 128,
+ "layers": 2,
+ "heads": 4,
+ "steps": 183000,
+ "batch": 256,
+ "window": 32,
+ "lr": 0.003,
+ "warmup": 2000,
+ "eval_every": 10000,
+ "val_batches": 100
+}
