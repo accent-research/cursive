@@ -1,0 +1,141 @@
+import CoreML
+import Foundation
+
+/// What the keyboard asks of a context model: log P(word | the sentence so far) for candidates,
+/// and the likeliest next words. The n-gram table (`NGramModel`) is one; from 0.5 the keyboard uses
+/// it blended with a small neural model (`BlendedContextModel`; `docs/training-plan.md` → Neural
+/// context model for 0.5).
+public protocol ContextModel: AnyObject, Sendable {
+    /// One score per candidate (lowercase or not; the model folds case), after `context` (the
+    /// sentence's words before the cursor; empty at a sentence start).
+    func logProbabilities(of candidates: [String], after context: [String]) -> [Float]
+    /// Nil where the model can't use the context.
+    func contextualLogProbabilities(of candidates: [String], after context: [String]) -> [Float]?
+    func predictions(after context: [String], limit: Int) -> [String]
+}
+
+extension NGramModel: ContextModel {}
+
+/// The neural context model (Core ML, CPU only, like the swipe encoder): the next word's
+/// log-probabilities over its own vocabulary (`vocab.txt` beside the model, the order of its
+/// output; ids 0–2 are <pad>, <s> and <unk>), given the current sentence right-aligned in its
+/// 16-word window. One call per context, cached: a swipe's candidates, autocorrect's readings
+/// and the pair checks after the same words share it.
+public final nonisolated class NeuralContextModel: @unchecked Sendable {
+    static let pad: Int32 = 0, start: Int32 = 1, unknown: Int32 = 2
+
+    private let model: MLModel
+    private let ids: [String: Int32]
+    private let window: Int
+    private let tokens: MLMultiArray
+    private let lock = NSLock()
+    private var cache: [[String]: [Float]] = [:]
+    private var order: [[String]] = []
+    private static let cacheSize = 8
+
+    /// `compiledModelURL`: the `.mlmodelc`; `vocabularyURL`: its word list, one per line. Nil if
+    /// either is missing or doesn't load.
+    public init?(compiledModelURL url: URL, vocabularyURL: URL, window: Int = 16) {
+        let configuration = MLModelConfiguration()
+        configuration.computeUnits = .cpuOnly
+        guard let model = try? MLModel(contentsOf: url, configuration: configuration),
+              let text = try? String(contentsOf: vocabularyURL, encoding: .utf8),
+              let tokens = try? MLMultiArray(shape: [1, NSNumber(value: window)], dataType: .int32)
+        else { return nil }
+        var ids: [String: Int32] = [:]
+        for (index, word) in text.split(separator: "\n", omittingEmptySubsequences: false).enumerated()
+            where !word.isEmpty && index > 2
+        {
+            ids[String(word)] = Int32(index)
+        }
+        self.model = model
+        self.ids = ids
+        self.window = window
+        self.tokens = tokens
+    }
+
+    func id(of word: String) -> Int32? {
+        ids[word.lowercased().replacingOccurrences(of: "’", with: "'")]
+    }
+
+    /// log P(word | context) for each word, nil for words outside the vocabulary; nil overall if
+    /// the model failed.
+    public func logProbabilities(of words: [String], after context: [String]) -> [Float?]? {
+        guard let distribution = distribution(after: context) else { return nil }
+        return words.map { word in id(of: word).map { distribution[Int($0)] } }
+    }
+
+    /// The next word's log-probabilities after `context`, from the cache or one Core ML call.
+    func distribution(after context: [String]) -> [Float]? {
+        let key = context.map { $0.lowercased() }
+        lock.lock()
+        defer { lock.unlock() }
+        if let cached = cache[key] {
+            return cached
+        }
+        var sentence = [Self.start] + key.map { id(of: $0) ?? Self.unknown }
+        sentence = Array(sentence.suffix(window))
+        let offset = window - sentence.count
+        for slot in 0 ..< window {
+            tokens[slot] = NSNumber(value: slot < offset ? Self.pad : sentence[slot - offset])
+        }
+        guard let input = try? MLDictionaryFeatureProvider(dictionary: ["tokens": MLFeatureValue(multiArray: tokens)]),
+              let output = try? model.prediction(from: input),
+              let values = output.featureValue(for: "log_probs")?.multiArrayValue
+        else { return nil }
+        let count = values.count
+        var distribution = [Float](repeating: 0, count: count)
+        values.withUnsafeBufferPointer(ofType: Float.self) { buffer in
+            for index in 0 ..< count {
+                distribution[index] = buffer[index]
+            }
+        }
+        cache[key] = distribution
+        order.append(key)
+        if order.count > Self.cacheSize {
+            cache[order.removeFirst()] = nil
+        }
+        return distribution
+    }
+}
+
+/// A source of next-word scores that can fail per word (outside its vocabulary): the neural
+/// model, or a stand-in in tests.
+public protocol NextWordScorer: AnyObject, Sendable {
+    func logProbabilities(of words: [String], after context: [String]) -> [Float?]?
+}
+
+extension NeuralContextModel: NextWordScorer {}
+
+/// The n-gram table blended log-linearly with a second, neural scorer: (1 − weight) · n-gram +
+/// weight · neural (floored), the n-gram score alone for words the neural model doesn't know.
+/// Measured with FUTO's model as a yardstick (2026-11-24, `docs/decisions.md`): ranking near misses
+/// 79.0 → 82.9 %, swipes +0.1 point, autocorrect about +1 point of typos fixed at equal harm.
+public final nonisolated class BlendedContextModel: ContextModel, @unchecked Sendable {
+    public let ngram: NGramModel
+    public let neural: any NextWordScorer
+    public let weight: Float
+    static let floor: Float = -14
+
+    public init(ngram: NGramModel, neural: any NextWordScorer, weight: Float) {
+        self.ngram = ngram
+        self.neural = neural
+        self.weight = weight
+    }
+
+    public func logProbabilities(of candidates: [String], after context: [String]) -> [Float] {
+        let base = ngram.logProbabilities(of: candidates, after: context)
+        guard let other = neural.logProbabilities(of: candidates, after: context) else { return base }
+        return zip(base, other).map { ngram, neural in
+            neural.map { (1 - weight) * ngram + weight * max($0, Self.floor) } ?? ngram
+        }
+    }
+
+    public func contextualLogProbabilities(of candidates: [String], after context: [String]) -> [Float]? {
+        logProbabilities(of: candidates, after: context)
+    }
+
+    public func predictions(after context: [String], limit: Int) -> [String] {
+        ngram.predictions(after: context, limit: limit)
+    }
+}

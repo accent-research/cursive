@@ -5,7 +5,8 @@ import os
 /// The swipe decoder: Cursive's encoder (`CoreMLSwipeEncoder`, trained in `training/` from
 /// FUTO's public swipe data) turns the path into per-step letter probabilities,
 /// `CTCBeamSearch` finds the lexicon words that fit them, and the n-gram context model
-/// (`NGramModel`) reranks those by the words before the cursor. See `docs/design-notes.md`
+/// (`ContextModel`: the n-gram table, blended with the neural model when it's bundled) reranks
+/// those by the words before the cursor. See `docs/design-notes.md`
 /// and `docs/training-plan.md`.
 ///
 /// Threads (item 19, 2026-11-18): decodes, previews and every change to the state they read
@@ -65,7 +66,7 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     public let lexicon: Lexicon
     /// Ranks candidates by the words before them (sentence starts included), and makes the
     /// bar's next-word predictions. Nil: no context (the table wasn't built).
-    public let contextModel: NGramModel?
+    public let contextModel: (any ContextModel)?
     /// What the user has taught the keyboard (nil: no personalisation, e.g. learning off).
     /// Main thread only: the decoder reads its own copies (`queueLearnedCounts`, the learned
     /// lexicon), handed over in order on `queue` without the main thread waiting (item 19,
@@ -160,7 +161,7 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     /// Rank with the template term (item 23). Off only to compare in tests.
     var usesTemplate = true
 
-    public init(encoder: CoreMLSwipeEncoder, lexicon: Lexicon, contextModel: NGramModel?) {
+    public init(encoder: CoreMLSwipeEncoder, lexicon: Lexicon, contextModel: (any ContextModel)?) {
         self.encoder = encoder
         self.lexicon = lexicon
         self.contextModel = contextModel

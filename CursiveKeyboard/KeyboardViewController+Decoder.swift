@@ -53,16 +53,29 @@ extension KeyboardViewController {
 
     /// Loads the dictionary, the context model and the encoder from the bundle (off the main
     /// thread), with the readout's line about it.
+    /// The neural context model's share of the blend (fitted with the evaluations, 0.5).
+    nonisolated static let neuralContextWeight: Float = 0.3
+
     nonisolated static func loadModels() -> (SwipeDecoderEngine?, String) {
         let before = MemoryFootprint.megabytes()
         let start = ProcessInfo.processInfo.systemUptime
         let bundle = Bundle.main
         let lexicon = bundle.url(forResource: "en-US", withExtension: "lexicon").flatMap { Lexicon(contentsOf: $0) }
-        let contextModel = lexicon.flatMap { lexicon in
+        let ngram = lexicon.flatMap { lexicon in
             bundle.url(forResource: "en-US", withExtension: "ngram").flatMap { NGramModel(
                 contentsOf: $0,
                 lexicon: lexicon
             ) }
+        }
+        // The neural context model, blended with the n-gram table when it's bundled (0.5).
+        let neural = bundle.url(forResource: "CursiveContext", withExtension: "mlmodelc").flatMap { model in
+            bundle.url(forResource: "CursiveContext-vocab", withExtension: "txt").flatMap { vocabulary in
+                NeuralContextModel(compiledModelURL: model, vocabularyURL: vocabulary)
+            }
+        }
+        let contextModel: (any ContextModel)? = ngram.map { ngram -> any ContextModel in
+            guard let neural else { return ngram }
+            return BlendedContextModel(ngram: ngram, neural: neural, weight: Self.neuralContextWeight)
         }
         let encoder = bundle.url(forResource: "CursiveEncoder", withExtension: "mlmodelc")
             .flatMap { CoreMLSwipeEncoder(compiledModelURL: $0) }
@@ -75,7 +88,8 @@ extension KeyboardViewController {
             ? (lexicon == nil ? "No lexicon (stub decoder)" : "Swipe model not loaded (stub decoder)")
             : String(
                 format: "load %.0f ms%@ · %.1f→%.1f MB · avail %.0f MB", loadMs,
-                contextModel == nil ? " (no context model)" : "", before, MemoryFootprint.megabytes(),
+                contextModel == nil ? " (no context model)" : neural == nil ? "" : " + neural", before,
+                MemoryFootprint.megabytes(),
                 MemoryFootprint.availableMegabytes()
             )
         return (engine, readout)
