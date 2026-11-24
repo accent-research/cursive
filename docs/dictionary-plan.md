@@ -3,7 +3,11 @@
 Design-notes item 20. Agreed with the user on 2026-11-22; to be picked up in a fresh session on
 Tuesday 2026-11-24. Read `docs/decisions.md` (2026-11-22 entries) and `LICENSES.md` first.
 
-## Where it stands
+## Progress
+
+- **2026-11-24:** step 1 built and step 2's automated checks run (`docs/decisions.md`, 2026-11-24). Left: the user's review of `ThirdParty/Dictionary/web-review-sample.tsv` (exclusions go in `scripts/dictionary/web-exclusions.txt`), the iOS 18 and UI test runs, memory on the phone, and a few days of real use.
+
+## Where it stood (2026-11-22)
 
 - **Word list:** SCOWL v2 sizes ≤ 70, plus size-80 words with ≥ 50,000 Google Books Ngram uses
   (`scripts/fetch-dictionary.sh`, `scripts/dictionary/build_wordlist.py`), 173k words, 7.3 MB

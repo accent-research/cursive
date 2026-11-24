@@ -61,19 +61,31 @@ extension AutocorrectionTests {
     }
 
     /// User report 2026-11-14: "spacebar" in My added words, yet "spaxebar" wasn't corrected
-    /// or suggested. The real dictionary plus the added word as the keyboard builds it.
+    /// or suggested. The real dictionary plus the added word as the keyboard builds it. Since
+    /// the web words (2026-11-24) the dictionary has "spacebar" itself, so the added-word path
+    /// is checked with "longpress", which it lacks, and "spacebar" as a dictionary word.
     @Test(arguments: CorrectionStrength.allCases)
     func correctsTowardsAnAddedWordOnTheRealDictionary(_ strength: CorrectionStrength) throws {
         let url = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "CursiveKeyboard/Lexicon/en-US.lexicon")
         guard let dictionary = Lexicon(contentsOf: url) else { return }
+        #expect(!LearnedWords.isKnown("longpress", in: dictionary))
         let added = try #require(Lexicon(data: LexiconBuilder.build(
-            [.init(spelling: "spacebar", count: 1)], fixedFrequency: SwipeDecoderEngine.personalWordFrequency
+            [.init(spelling: "longpress", count: 1)], fixedFrequency: SwipeDecoderEngine.personalWordFrequency
         )))
-        for typed in ["spaxebar", "spacebsr", "soacebar"] {
-            #expect(correct(typed, [dictionary, added], strength: strength) == "spacebar", "\(typed)")
+        for typed in ["lomgpress", "longprwss", "lonfpress"] {
+            #expect(correct(typed, [dictionary, added], strength: strength) == "longpress", "\(typed)")
             let suggested = TypingSuggestions.suggestions(for: typed, lexicons: [dictionary, added], limit: 4)
+            #expect(suggested.contains("longpress"), "\(typed): \(suggested)")
+        }
+        // A dictionary word of middling frequency: Cautious keeps its calibration (2026-11-12)
+        // and leaves it; the other steps correct it.
+        for typed in ["spaxebar", "spacebsr", "soacebar"] {
+            let suggested = TypingSuggestions.suggestions(for: typed, lexicons: [dictionary], limit: 4)
             #expect(suggested.contains("spacebar"), "\(typed): \(suggested)")
+            if strength != .cautious {
+                #expect(correct(typed, [dictionary], strength: strength) == "spacebar", "\(typed)")
+            }
         }
     }
 

@@ -1,0 +1,2 @@
+# Web words (build_wordlist.py, `web_rows`) left out after review: one word per line, lowercase;
+# "#" starts a comment. Spam, web markup and foreign words the filters let through.

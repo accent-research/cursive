@@ -7,7 +7,8 @@ import Foundation
 ///
 /// Usage: build-lexicon IN_TSV OUT_FILE MAX_SIZE EXTRA_SIZE EXTRA_MIN_COUNT
 ///   Keeps words of SCOWL size ≤ MAX_SIZE, plus words of size EXTRA_SIZE with a count of at
-///   least EXTRA_MIN_COUNT (common words from the larger list, mostly technical terms).
+///   least EXTRA_MIN_COUNT (common words from the larger list, mostly technical terms), plus
+///   every web word (source `web`, build_wordlist.py), whatever its size.
 @main
 struct BuildLexicon {
     static func main() throws {
@@ -25,7 +26,8 @@ struct BuildLexicon {
         for line in text.split(separator: "\n") {
             let fields = line.split(separator: "\t")
             guard fields.count >= 3, let count = Double(fields[1]), let size = Int(fields[2]),
-                  size <= maxSize || (size == extraSize && count >= extraMinCount) else { continue }
+                  size <= maxSize || (size == extraSize && count >= extraMinCount)
+                  || (fields.count >= 4 && fields[3] == "web") else { continue }
             let spelling = String(fields[0])
             if LexiconFormat.key(for: spelling) == nil {
                 skipped += 1

@@ -6,7 +6,8 @@
 #     word counts for 2000–2019; the ~6.5 GB of raw shards are never stored
 #   - C4 (allenai/c4 `en`, pinned dataset commit), 4 of 1024 shards (~1.3 GB, ~500M
 #     tokens), counted to weight contractions and possessives, which Google's corpora
-#     merge ("don't" → "do not") or split ("it's" → "it 's")
+#     merge ("don't" → "do not") or split ("it's" → "it 's"), and as the source of web words:
+#     everyday words SCOWL lacks, filtered (build_wordlist.py, web_rows) and reviewed
 # Output: ThirdParty/Dictionary/en-US.tsv (word, count, SCOWL size, source) plus the
 # license notices, and the keyboard's compiled lexicon CursiveKeyboard/Lexicon/en-US.lexicon
 # (a memory-mapped trie, see CursiveKeyboardKit/Lexicon/LexiconFormat.swift). The reduced Ngram and C4 counts are cached in ThirdParty/Dictionary/cache/,
@@ -84,11 +85,12 @@ ROOT=$(cd "$(dirname "$0")/.." && pwd)
 TOOLS="$ROOT/scripts/dictionary"
 OUT_DIR="$ROOT/ThirdParty/Dictionary"
 NGRAM_CACHE="$OUT_DIR/cache/ngram-eng-$NGRAM_VERSION-$NGRAM_FIRST_YEAR-$NGRAM_LAST_YEAR-min$NGRAM_MIN_COUNT"
-C4_CACHE="$OUT_DIR/cache/c4-en-${C4_COMMIT%"${C4_COMMIT#????????}"}-min$C4_MIN_COUNT"
+# v2: with context counts for web words (c4_count.py)
+C4_CACHE="$OUT_DIR/cache/c4-en-${C4_COMMIT%"${C4_COMMIT#????????}"}-min$C4_MIN_COUNT-v2"
 C4_SHARD_LIST=$(echo "$C4_SHARDS" | awk 'NF {print $1}' | tr '\n' ' ')
 LEXICON_DIR="$ROOT/CursiveKeyboard/Lexicon"
 LEXICON_SOURCES="$ROOT/CursiveKeyboardKit/Lexicon/LexiconFormat.swift $ROOT/CursiveKeyboardKit/Lexicon/LexiconBuilder.swift $ROOT/CursiveKeyboardKit/Lexicon/Lexicon.swift $TOOLS/BuildLexicon.swift"
-STAMP="lexicon-$LEXICON_MAX_SIZE-$LEXICON_EXTRA_SIZE-$LEXICON_EXTRA_MIN_COUNT-$(cat $LEXICON_SOURCES | shasum -a 256 | cut -c1-12) scowl-$SCOWL_COMMIT-$SCOWL_SPELLING$SCOWL_VARIANT-$(echo $SCOWL_SIZES | tr ' ' ,) ngram-$(basename "$NGRAM_CACHE") $(basename "$C4_CACHE")-$(echo $C4_SHARD_LIST | tr ' ' ,) $(cat "$TOOLS"/*.py "$TOOLS"/abbreviations.txt | shasum -a 256 | cut -c1-12)"
+STAMP="lexicon-$LEXICON_MAX_SIZE-$LEXICON_EXTRA_SIZE-$LEXICON_EXTRA_MIN_COUNT-$(cat $LEXICON_SOURCES | shasum -a 256 | cut -c1-12) scowl-$SCOWL_COMMIT-$SCOWL_SPELLING$SCOWL_VARIANT-$(echo $SCOWL_SIZES | tr ' ' ,) ngram-$(basename "$NGRAM_CACHE") $(basename "$C4_CACHE")-$(echo $C4_SHARD_LIST | tr ' ' ,) $(cat "$TOOLS"/*.py "$TOOLS"/abbreviations.txt "$TOOLS"/web-exclusions.txt | shasum -a 256 | cut -c1-12)"
 
 if [ "$(cat "$OUT_DIR/.version" 2>/dev/null || true)" = "$STAMP" ] && [ -f "$LEXICON_DIR/en-US.lexicon" ] &&
     [ "${1:-}" != "--force" ]; then
@@ -142,7 +144,8 @@ done | (
     shard=$1 pinned=$2
     url="$C4_BASE/c4-train.$shard-of-01024.json.gz"
     curl --fail --silent --show-error --location --proto "=https" --tlsv1.2 "$url" |
-        python3 -I "$TOOLS/c4_count.py" "$C4_MIN_COUNT" "$C4_CACHE/$shard.part" "$C4_CACHE/$shard.sha" 2>/dev/null || exit 255
+        python3 -I "$TOOLS/c4_count.py" "$C4_MIN_COUNT" "$C4_CACHE/$shard.part" "$C4_CACHE/$shard.sha" \
+            "$C4_CACHE/$shard.context.part" 2>/dev/null || exit 255
     actual=$(cat "$C4_CACHE/$shard.sha")
     if [ "$actual" != "$pinned" ]; then
         echo "error: checksum mismatch for $url" >&2
@@ -151,6 +154,7 @@ done | (
         rm -f "$C4_CACHE/$shard.part"
         exit 255
     fi
+    mv "$C4_CACHE/$shard.context.part" "$C4_CACHE/$shard.context"
     mv "$C4_CACHE/$shard.part" "$C4_CACHE/$shard.tsv"
     echo "  shard $shard done"
 ' _
@@ -169,12 +173,21 @@ for size in $SCOWL_SIZES; do
     (cd "$WORK/scowl" && python3 ./scowl --db scowl.db word-list "$size" "$SCOWL_SPELLING" "$SCOWL_VARIANT" 2>/dev/null) >"$WORK/lists/wl-$size.txt"
     echo "  size $size: $(wc -l <"$WORK/lists/wl-$size.txt" | tr -d ' ') words"
 done
+# For web words: what SCOWL knows beyond the lexicon (size 95, US; and every spelling and variant).
+(cd "$WORK/scowl" && python3 ./scowl --db scowl.db word-list 95 "$SCOWL_SPELLING" "$SCOWL_VARIANT" 2>/dev/null) >"$WORK/lists/wl-95.txt"
+for spelling in A B Z C D; do
+    (cd "$WORK/scowl" && python3 ./scowl --db scowl.db word-list 95 "$spelling" 9 2>/dev/null)
+done | sort -u >"$WORK/lists/other-95.txt"
 
 # --- Join -------------------------------------------------------------------------------
 cat "$NGRAM_CACHE"/*.tsv >"$WORK/ngram.tsv"
 for shard in $C4_SHARD_LIST; do cat "$C4_CACHE/$shard.tsv"; done >"$WORK/c4.tsv"
+for shard in $C4_SHARD_LIST; do cat "$C4_CACHE/$shard.context"; done >"$WORK/c4-context.tsv"
+# Web words (user, 2026-11-22): the review file lists them and the rejected candidates.
 python3 -I "$TOOLS/build_wordlist.py" "$WORK/lists" "$WORK/ngram.tsv" "$WORK/c4.tsv" "$WORK/en-US.tsv" \
-    "$TOOLS/abbreviations.txt"
+    "$TOOLS/abbreviations.txt" --web "$WORK/c4-context.tsv" --exclusions "$TOOLS/web-exclusions.txt" \
+    --slurs "$ROOT/scripts/offensive/slurs.sha256" --offensive "$ROOT/ThirdParty/OffensiveWords/en" \
+    --review "$OUT_DIR/web-review.tsv"
 
 mv "$WORK/en-US.tsv" "$OUT_DIR/en-US.tsv"
 cp "$WORK/scowl/Copyright" "$OUT_DIR/SCOWL-Copyright.txt"
@@ -186,8 +199,9 @@ licensed under the Creative Commons Attribution 3.0 Unported License
 matched to SCOWL words, case-folded, and reduced to a frequency per word.
 EOF
 cat >"$OUT_DIR/C4-NOTICE.txt" <<NOTICE
-Weights for words with apostrophes (contractions and possessives), and the hyphenated
-words ("built-in", "t-shirt") with their weights, are derived from word counts in C4 (allenai/c4, "en" variant, Hugging Face revision $C4_COMMIT,
+Weights for words with apostrophes (contractions and possessives), the hyphenated words
+("built-in", "t-shirt") with their weights, and everyday words the SCOWL lists lack
+("spacebar", "unfollow") with their weights, are derived from word counts in C4 (allenai/c4, "en" variant, Hugging Face revision $C4_COMMIT,
 shards ${C4_SHARD_LIST}of 1024), made available by the Allen Institute for AI under
 the Open Data Commons Attribution License (ODC-By) v1.0
 (opendatacommons.org/licenses/by/1-0/). The underlying text is from Common Crawl

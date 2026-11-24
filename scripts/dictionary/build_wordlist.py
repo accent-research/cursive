@@ -2,9 +2,13 @@
 """Join SCOWL word lists with Google Books Ngram and C4 counts into one weighted word list.
 
 Usage: build_wordlist.py SCOWL_DIR NGRAM_TSV C4_TSV OUT_TSV [ABBREVIATIONS_TXT]
+           [--web C4_CONTEXT_TSV --exclusions TXT --slurs SHA256 [--offensive LDNOOBW_EN]
+            [--review OUT_TSV]]
 
 SCOWL_DIR holds wl-35.txt … wl-80.txt (one word per line, each size including the
-smaller ones). NGRAM_TSV and C4_TSV hold `token<TAB>count` lines (case-sensitive).
+smaller ones), and for --web also wl-95.txt (US spelling) and other-95.txt (every
+spelling and variant SCOWL knows). NGRAM_TSV and C4_TSV hold `token<TAB>count` lines
+(case-sensitive); C4_CONTEXT_TSV is c4_count.py's context output.
 The output is `word<TAB>count<TAB>size<TAB>source`, most frequent first, where
   - size is the smallest SCOWL size containing the word (35 = most common),
   - count is in Google Books Ngram units (uses in 2000–2019 books),
@@ -22,12 +26,18 @@ The output is `word<TAB>count<TAB>size<TAB>source`, most frequent first, where
       hyphen      hyphenated words ("built-in", "t-shirt"), which SCOWL leaves out (spell
                   checkers check the parts): C4 counts scaled like apostrophe words, see
                   `hyphenated_rows`
+      web         everyday words SCOWL lacks or has only at size 80 ("spacebar", "selfie",
+                  "onboarding"), from C4 through the filters in `web_rows` (with --web;
+                  user, 2026-11-22). Size 99 when SCOWL lacks the word. The keyboard's
+                  lexicon takes every web word whatever its size.
 
-Only SCOWL words are emitted, plus hyphenated words made of common SCOWL words: Ngram
+Apart from web words, only SCOWL words are emitted, plus hyphenated words made of common SCOWL words: Ngram
 supplies weights, not vocabulary (book OCR has too much junk to add words from it
 unchecked). Standard library only.
 """
 
+import argparse
+import hashlib
 import statistics
 import sys
 from collections import Counter, defaultdict
@@ -44,6 +54,17 @@ C4_MIN_COUNT = 5
 HYPHEN_MIN_C4 = 300
 HYPHEN_MAX_PART_SIZE = 70
 HYPHEN_MAX_PARTS = 4
+# Web words (`web_rows`), counts over the 4 C4 shards (~500M words). Chosen on 2026-11-24 by
+# reading the candidates; see docs/decisions.md.
+WEB_MIN_C4 = 50  # about 1 use in 10 million words
+WEB_MIN_DOCUMENTS = 25
+WEB_MAX_PER_DOCUMENT = 5.0  # spam repeats its keywords on few pages
+WEB_MIN_ENGLISH = 0.3  # share of uses next to an English function word (lexicon words: 5th percentile)
+WEB_MIN_LOWERCASE = 0.6  # names and brands are mostly capitalised
+WEB_MAX_SPLIT = 8.0  # "every time" ≥ 8× "everytime": a run-together, not a word
+WEB_TYPO_RATIO = 20  # one slip from a word this many times as common: a typo
+WEB_LENGTHS = range(3, 25)
+NOT_IN_SCOWL = 99
 
 
 class Counts:
@@ -104,6 +125,110 @@ def hyphenated_rows(c4: Counts, size_of: dict[str, int], scale: float) -> list[t
     return rows
 
 
+class Context:
+    """Lowercase C4 context counts (c4_count.py): uses, documents, English neighbours, split."""
+
+    def __init__(self, path: Path) -> None:
+        self.stats: dict[str, list[int]] = {}
+        with path.open(encoding="utf-8") as f:
+            for line in f:
+                word, *numbers = line.rstrip("\n").split("\t")
+                values = [int(n) for n in numbers]
+                if word in self.stats:
+                    self.stats[word] = [a + b for a, b in zip(self.stats[word], values)]
+                else:
+                    self.stats[word] = values
+
+    def uses(self, word: str) -> int:
+        return self.stats.get(word, [0])[0]
+
+
+def one_slip(word: str) -> set[str]:
+    """Spellings one slip away: a letter swapped, added, dropped or two letters transposed."""
+    letters = "abcdefghijklmnopqrstuvwxyz"
+    out = set()
+    for i in range(len(word) + 1):
+        out.update(word[:i] + c + word[i:] for c in letters)
+        if i < len(word):
+            out.add(word[:i] + word[i + 1 :])
+            out.update(word[:i] + c + word[i + 1 :] for c in letters)
+        if i < len(word) - 1:
+            out.add(word[:i] + word[i + 1] + word[i] + word[i + 2 :])
+    out.discard(word)
+    return out
+
+
+def web_rows(
+    context: Context,
+    rows: list[tuple[str, int, int, str]],
+    size_of: dict[str, int],
+    us_95: set[str],
+    other_95: set[str],
+    blocked: set[str],
+    slur_hashes: set[str],
+    c4: Counts,
+    scale: float,
+) -> tuple[list[tuple[str, int, int, str]], list[tuple[str, str, list[int]]]]:
+    """Everyday words SCOWL lacks (or has only at size 80), from C4 web text (user, 2026-11-22).
+
+    Web text is noisy, so a word must pass every filter: used often, on enough pages and not
+    crammed into a few (spam); next to English function words often enough (foreign words and
+    keyword spam aren't); lowercase mostly (names, brands); letters only; not a run-together
+    ("everytime"), a stretched word ("soooo"), a contraction without its apostrophe ("dont"), a
+    slip of a much more common word ("teh"), or a British or variant spelling SCOWL knows (the
+    dictionary is US spelling, variant level 1); not on the review's exclusion list, LDNOOBW's
+    list or the slur hashes. Returns the new rows (replacing SCOWL size-80 rows of the same
+    word) and every rejected candidate with its reason, for the review.
+    """
+    known: dict[str, int] = {}
+    for word, _, size, _ in rows:
+        key = word.lower()
+        if size <= 80:
+            known[key] = max(known.get(key, 0), context.uses(key))
+    in_lexicon = {word.lower() for word, count, size, _ in rows if size <= 70}
+    with_apostrophe = {word.replace("'", "") for word in in_lexicon if "'" in word}
+    ngram_counts = {word: count for word, count, size, source in rows if size == 80 and source == "ngram"}
+    added, rejected = [], []
+    for word, (uses, documents, english, split) in context.stats.items():
+        if uses < WEB_MIN_C4 or word in in_lexicon:
+            continue
+        reason = None
+        if not (word.isascii() and word.isalpha() and len(word) in WEB_LENGTHS):
+            continue
+        if any(word[i] == word[i + 1] == word[i + 2] for i in range(len(word) - 2)):
+            reason = "stretched"
+        elif word in blocked or hashlib.sha256(word.encode()).hexdigest() in slur_hashes:
+            reason = "excluded"
+        elif word in other_95 and word not in us_95:
+            reason = "variant"
+        elif word in with_apostrophe:
+            reason = "apostrophe"
+        elif lowercase_share(c4, word) < WEB_MIN_LOWERCASE:
+            reason = "capitalised"
+        elif documents < WEB_MIN_DOCUMENTS or uses / documents > WEB_MAX_PER_DOCUMENT:
+            reason = "few pages"
+        elif english / uses < WEB_MIN_ENGLISH:
+            reason = "not English"
+        elif split >= WEB_MAX_SPLIT * uses:
+            reason = "two words"
+        elif any(known.get(slip, 0) >= WEB_TYPO_RATIO * uses for slip in one_slip(word)):
+            reason = "typo"
+        if reason:
+            rejected.append((word, reason, [uses, documents, english, split]))
+            continue
+        if size_of.get(word) == 80:
+            added.append((word, ngram_counts.get(word, round(uses * scale)), 80, "web"))
+        else:
+            added.append((word, round(uses * scale), NOT_IN_SCOWL, "web"))
+    return added, rejected
+
+
+def lowercase_share(c4: Counts, word: str) -> float:
+    forms = c4.by_lower.get(word, [])
+    total = sum(c4.counts[form] for form in forms)
+    return c4.counts.get(word, 0) / total if total else 0.0
+
+
 def abbreviation_rows(
     path: Path, ngram: Counts, rows: list[tuple[str, int, int, str]]
 ) -> list[tuple[str, int, int, str]]:
@@ -150,8 +275,18 @@ def abbreviation_rows(
 
 
 def main() -> None:
-    scowl_dir, ngram_path, c4_path, out_path = (Path(a) for a in sys.argv[1:5])
-    abbreviations_path = Path(sys.argv[5]) if len(sys.argv) > 5 else None
+    parser = argparse.ArgumentParser()
+    for name in ("scowl_dir", "ngram", "c4", "out"):
+        parser.add_argument(name, type=Path)
+    parser.add_argument("abbreviations", type=Path, nargs="?")
+    parser.add_argument("--web", type=Path, help="C4 context counts: add web words")
+    parser.add_argument("--exclusions", type=Path, help="web words left out after review")
+    parser.add_argument("--slurs", type=Path, help="SHA-256 of slurs, never added as web words")
+    parser.add_argument("--offensive", type=Path, help="LDNOOBW's list, never added as web words")
+    parser.add_argument("--review", type=Path, help="write web words and rejected candidates here")
+    args = parser.parse_args()
+    scowl_dir, ngram_path, c4_path, out_path = args.scowl_dir, args.ngram, args.c4, args.out
+    abbreviations_path = args.abbreviations
 
     size_of: dict[str, int] = {}
     for size in SIZES:
@@ -205,6 +340,39 @@ def main() -> None:
     rows.extend(hyphenated_rows(c4, size_of, scale))
     if abbreviations_path:
         rows.extend(abbreviation_rows(abbreviations_path, ngram, rows))
+    if args.web:
+        def words(path: Path | None) -> set[str]:
+            if not path or not path.exists():
+                return set()
+            lines = path.read_text(encoding="utf-8").splitlines()
+            return {line.split("#")[0].strip().lower() for line in lines} - {""}
+
+        if not (args.offensive and args.offensive.exists()):
+            print("warning: no LDNOOBW list (run scripts/fetch-offensive-words.sh, then this again)", file=sys.stderr)
+        # Spellings the abbreviations list takes out ("!pm") stay out.
+        lines = abbreviations_path.read_text(encoding="utf-8").splitlines() if abbreviations_path else []
+        removed = {token[1:].lower() for line in lines if not line.startswith("#") for token in line.split()
+                   if token.startswith("!")}
+        blocked = words(args.exclusions) | words(args.offensive) | removed
+        slur_hashes = {line for line in words(args.slurs) if len(line) == 64}
+        added, rejected = web_rows(
+            Context(args.web), rows, size_of,
+            set((scowl_dir / "wl-95.txt").read_text(encoding="utf-8").split()),
+            set((scowl_dir / "other-95.txt").read_text(encoding="utf-8").split()),
+            blocked, slur_hashes, c4, scale,
+        )
+        promoted = {word for word, _, size, _ in added if size == 80}
+        rows[:] = [row for row in rows if not (row[0] in promoted and row[2] == 80)]
+        rows.extend(added)
+        if args.review:
+            with args.review.open("w", encoding="utf-8") as out:
+                out.write("word\tverdict\tcount\tc4_uses\tdocuments\tenglish\tsplit\n")
+                verdicts = [(w, "added" if s == NOT_IN_SCOWL else "added (SCOWL 80)", str(c)) for w, c, s, _ in added]
+                verdicts += [(w, reason, "") for w, reason, _ in rejected]
+                context = Context(args.web)
+                for word, verdict, count in sorted(verdicts, key=lambda v: -context.uses(v[0])):
+                    u, d, e, sp = context.stats[word]
+                    out.write(f"{word}\t{verdict}\t{count}\t{u}\t{d}\t{e / u:.2f}\t{sp}\n")
 
     rows.sort(key=lambda r: (-r[1], r[0]))
     with out_path.open("w", encoding="utf-8") as out:

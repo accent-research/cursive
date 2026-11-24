@@ -75,6 +75,20 @@ def vocabulary() -> list[str]:
     return sorted(words | {START, UNK}, key=lambda w: w.encode())
 
 
+def vocabulary_digest(vocab: list[str]) -> str:
+    """Fingerprint of the word list the counts are keyed to (ids are positions in it)."""
+    return hashlib.sha256("\n".join(vocab).encode()).hexdigest()[:16]
+
+
+def check_counts(z, shard: str, vocab: list[str]) -> None:
+    """Cached counts are keyed by word ids from the word list they were counted with: refuse
+    them once the dictionary has changed (they'd silently count the wrong words)."""
+    stored = str(z["vocab"]) if "vocab" in z.files else "none"
+    if stored != vocabulary_digest(vocab):
+        raise SystemExit(f"{COUNTS_DIR / shard}.npz was counted with another word list ({stored}): the dictionary "
+                         "changed, so count again into an empty CURSIVE_NGRAM_COUNTS folder")
+
+
 def tokens(text: str) -> list[list[str]]:
     text = text.replace("’", "'").replace("‘", "'")
     return [found for s in SENTENCE.split(text) if (found := TOKEN.findall(s.lower()))]
@@ -226,7 +240,7 @@ def count_shard(args) -> str:
     COUNTS_DIR.mkdir(parents=True, exist_ok=True)
     tmp = out.with_suffix(".tmp.npz")
     np.savez(tmp, uni=counter.uni, bi_keys=bi_keys, bi_counts=bi_counts, tri_keys=tri_keys, tri_counts=tri_counts,
-             meta=np.array([docs_seen, docs_dropped, int(counter.uni.sum())]))
+             meta=np.array([docs_seen, docs_dropped, int(counter.uni.sum())]), vocab=vocabulary_digest(vocab))
     tmp.rename(out)
     return (f"{shard}: {counter.uni.sum():,} tokens, {docs_seen:,} docs ({docs_dropped} dropped as overlapping the "
             f"evaluation sentences), {len(bi_keys):,} pairs, {len(tri_keys):,} triples, {time.time() - started:.0f} s")
@@ -272,7 +286,8 @@ def count_tatoeba():
     tri_keys, tri_counts = Counter.merge(counter.tri, 1)
     COUNTS_DIR.mkdir(parents=True, exist_ok=True)
     np.savez(COUNTS_DIR / "tatoeba.npz", uni=counter.uni, bi_keys=bi_keys, bi_counts=bi_counts, tri_keys=tri_keys,
-             tri_counts=tri_counts, meta=np.array([sentences, dropped, int(counter.uni.sum())]))
+             tri_counts=tri_counts, meta=np.array([sentences, dropped, int(counter.uni.sum())]),
+             vocab=vocabulary_digest(vocab))
     print(f"tatoeba: {sentences:,} sentences ({dropped} dropped as overlapping the evaluation sentences), "
           f"{counter.uni.sum():,} tokens, {len(bi_keys):,} pairs, {len(tri_keys):,} triples")
 
@@ -399,6 +414,7 @@ def prepare_shard(shard: str, remap: np.ndarray | None, tag: str, weight: float 
         return folder
     folder.mkdir(parents=True, exist_ok=True)
     with np.load(COUNTS_DIR / f"{shard}.npz") as z:
+        check_counts(z, shard, vocabulary())
         uni, parts = z["uni"], {"bi": (z["bi_keys"], z["bi_counts"]), "tri": (z["tri_keys"], z["tri_counts"])}
     if weight != 1.0:  # an extra source counted as if it were `weight` times as large
         uni = np.round(uni * weight).astype(np.int64)
