@@ -165,7 +165,7 @@ public nonisolated enum Autocorrection {
         )
         .flatMap { $0.score >= strength.minimumScore ? $0 : nil }
         guard let slip else {
-            return accepted.map { TypingSuggestions.cased($0.spelling, like: typed) }
+            return accepted.map { casedLike(typed, $0.spelling) }
         }
         guard let near = raw else { return slip.text }
         return oneWordOrTwo(
@@ -183,7 +183,7 @@ public nonisolated enum Autocorrection {
         // The same letters as typed, only punctuation added ("builtin" → "built-in"): that's the
         // word, not two.
         if LexiconFormat.key(for: near.spelling) == LexiconFormat.key(for: typed) {
-            return TypingSuggestions.cased(near.spelling, like: typed)
+            return casedLike(typed, near.spelling)
         }
         // Both two words and one ("seemless": "seem less" or "seamless"; "forthe": "for the"
         // or "forth"; user, 2026-11-14). The sentence decides: the two words against the one
@@ -200,13 +200,13 @@ public nonisolated enum Autocorrection {
                 return slip.text
             }
             if single > split + Self.splitDecisionMargin {
-                return TypingSuggestions.cased(near.spelling, like: typed)
+                return casedLike(typed, near.spelling)
             }
             return nil
         }
         // No model to weigh the two words against the one: the one only if sure enough on the
         // plain thresholds ("seemless" is left as typed).
-        return strength.accepts(near, allowingCredit: false) ? TypingSuggestions.cased(near.spelling, like: typed) : nil
+        return strength.accepts(near, allowingCredit: false) ? casedLike(typed, near.spelling) : nil
     }
 
     static func assess(

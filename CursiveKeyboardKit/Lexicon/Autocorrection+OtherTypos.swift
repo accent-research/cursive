@@ -58,7 +58,7 @@ extension Autocorrection {
         guard best.score - typedScore >= realWordLead, best.score - runnerUp >= strength.minimumMargin else {
             return nil
         }
-        return TypingSuggestions.cased(best.spelling, like: typed)
+        return casedLike(typed, best.spelling)
     }
 
     /// How far (frequency points, plus `contextWeight` per nat of context) a contraction must
@@ -102,7 +102,7 @@ extension Autocorrection {
             }
             guard lead >= contractionLead else { return nil }
         }
-        return TypingSuggestions.cased(best.spelling, like: typed)
+        return casedLike(typed, best.spelling)
     }
 
     /// Nats by which two words must beat one word (or the reverse) for a split to be decided.
@@ -160,7 +160,7 @@ extension Autocorrection {
         guard let best = splits.max(by: { weight($0) < weight($1) }) else { return nil }
         let words = [best.left, best.right].map { $0 == "i" ? "I" : $0 }
         return SpaceSlip(
-            text: TypingSuggestions.cased(words.joined(separator: " "), like: typed),
+            text: casedLike(typed, words.joined(separator: " ")),
             score: best.frequency, isSlip: best.isSlip
         )
     }

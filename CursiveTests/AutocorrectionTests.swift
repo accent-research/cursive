@@ -78,7 +78,8 @@ struct AutocorrectionTests {
         #expect(correct("Teh", [lexicon], userWords: ["teh"], atSentenceStart: true) == nil)
         #expect(correct("Teh", [lexicon]) == nil) // a capital mid-sentence: maybe a name
         #expect(correct("TEH", [lexicon], atSentenceStart: true) == nil) // an acronym
-        #expect(correct("tEh", [lexicon]) == nil)
+        // Mixed capitals are corrected, capitals kept (user, 2026-11-23; was left alone before).
+        #expect(correct("tEh", [lexicon]) == "tHe")
     }
 
     @Test func leavesShortWordsAndNonWordsAlone() throws {

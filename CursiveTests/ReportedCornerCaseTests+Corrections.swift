@@ -306,3 +306,33 @@ extension ReportedCornerCaseTests {
         }
     }
 }
+
+extension ReportedCornerCaseTests {
+    /// User, 2026-11-23: "TuEsdsy" wasn't corrected; fix the spelling whatever the capitals and
+    /// keep the capitals as typed ("TuEsday"). Words that are only capitalised mid-sentence stay
+    /// protected as names; all-capital words up to 4 letters stay (acronyms).
+    @Test func spellingIsFixedWhateverTheCapitalsAndTheCapitalsAreKept() {
+        for (typed, context, expected) in [
+            ("TuEsdsy", ["see", "you", "on"], "TuEsday"), ("BeCuase", ["it", "is"], "BeCause"),
+            ("DEFINATELY", ["it", "is"], "DEFINITELY"), ("BECUASE", ["no"], "BECAUSE"),
+            ("dEFINATELY", ["it", "is"], "dEFINITELY"),
+        ] {
+            guard let out = Self.realCorrection(typed, after: context) else { return }
+            #expect(out == expected, "\(typed) after \(context): \(out ?? "nil")")
+        }
+        for (typed, context) in [("TEH", ["we", "said"]), ("Teh", ["we", "said"]), ("Kaitlynn", ["with"])] {
+            guard let out = Self.realCorrection(typed, after: context) else { return }
+            #expect(out == nil, "\(typed): \(out ?? "nil")")
+        }
+    }
+
+    @Test func capitalsAreCopiedThroughTheEdit() {
+        #expect(Autocorrection.casedLike("TuEsdsy", "tuesday") == "TuEsday")
+        #expect(Autocorrection.casedLike("DEFINATELY", "definitely") == "DEFINITELY")
+        #expect(Autocorrection.casedLike("tuesdsy", "Tuesday") == "Tuesday", "the dictionary's capital stays")
+        #expect(Autocorrection.casedLike("Helo", "hello") == "Hello")
+        #expect(Autocorrection.casedLike("HELO", "hello") == "HELLO", "an added letter takes its neighbour's case")
+        #expect(Autocorrection.casedLike("dont", "don't") == "don't")
+        #expect(Autocorrection.casedLike("DONT", "don't") == "DON'T")
+    }
+}
