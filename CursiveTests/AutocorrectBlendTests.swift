@@ -12,18 +12,25 @@ extension AutocorrectTuningTests {
     nonisolated static let dumpFile = ProcessInfo.processInfo.environment["CURSIVE_AUTOCORRECT_DUMP"]
     nonisolated static let blendFile = ProcessInfo.processInfo.environment["CURSIVE_AUTOCORRECT_BLEND"]
 
-    func setups() throws -> (all: [Row], lexicon: Lexicon, ngram: NGramModel) {
+    struct Loaded {
+        var all: [Row]
+        var lexicon: Lexicon
+        var ngram: NGramModel
+    }
+
+    func setups() throws -> Loaded {
         let all = try AutocorrectEvaluationTests.rows(path: Self.file)
         let base = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "CursiveKeyboard/Lexicon")
         let lexicon = try #require(Lexicon(contentsOf: base.appending(path: "en-US.lexicon")))
         let ngram = try #require(NGramModel(contentsOf: base.appending(path: "en-US.ngram"), lexicon: lexicon))
-        return (all, lexicon, ngram)
+        return Loaded(all: all, lexicon: lexicon, ngram: ngram)
     }
 
     @Test(.enabled(if: file != nil && dumpFile != nil))
     func dumpContextQueries() throws {
-        let (all, lexicon, ngram) = try setups()
+        let loaded = try setups()
+        let (all, lexicon, ngram) = (loaded.all, loaded.lexicon, loaded.ngram)
         var lines: [String] = []
         for (index, row) in all.enumerated() {
             let context = SwipeContext.words(before: row.before)
@@ -45,23 +52,29 @@ extension AutocorrectTuningTests {
                 "row": index, "context": context, "words": words.sorted(), "pairs": pairs.sorted(),
             ]
             let data = try JSONSerialization.data(withJSONObject: object)
-            lines.append(String(decoding: data, as: UTF8.self))
+            try lines.append(#require(String(bytes: data, encoding: .utf8)))
         }
         try lines.joined(separator: "\n").write(toFile: #require(Self.dumpFile), atomically: true, encoding: .utf8)
         print("BLEND dumped \(lines.count) rows")
     }
 
-    @Test(.enabled(if: file != nil && blendFile != nil))
-    func blendASecondContextModel() throws {
-        let (all, lexicon, ngram) = try setups()
-        // "row<TAB>word" and "row<TAB>first second" → log P from the second model.
+    /// "row<TAB>word" and "row<TAB>first second" → log P from the second model.
+    static func secondModelScores() throws -> [String: Float] {
         var second: [String: Float] = [:]
-        for line in try String(contentsOfFile: #require(Self.blendFile), encoding: .utf8).split(separator: "\n") {
+        for line in try String(contentsOfFile: #require(blendFile), encoding: .utf8).split(separator: "\n") {
             let fields = line.split(separator: "\t", omittingEmptySubsequences: false)
             if fields.count == 3, let value = Float(fields[2]) {
                 second["\(fields[0])\t\(fields[1])"] = value
             }
         }
+        return second
+    }
+
+    @Test(.enabled(if: file != nil && blendFile != nil))
+    func blendASecondContextModel() throws {
+        let loaded = try setups()
+        let (all, lexicon, ngram) = (loaded.all, loaded.lexicon, loaded.ngram)
+        let second = try Self.secondModelScores()
         let indexed = Array(all.enumerated())
         let dev = indexed.filter { ($0.offset / 2) % 2 == 0 }
         let test = indexed.filter { ($0.offset / 2) % 2 == 1 }
