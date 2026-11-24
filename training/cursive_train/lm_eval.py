@@ -31,7 +31,7 @@ REPO = TRAINING_DIR.parent
 AUTOCORRECT_SET = DATA_DIR / "eval" / "autocorrect" / "c4-00063.tsv"
 NGRAM = REPO / "CursiveKeyboard" / "Lexicon" / "en-US.ngram"
 LEXICON = REPO / "CursiveKeyboard" / "Lexicon" / "en-US.lexicon"
-WEIGHTS = [0.2, 0.3, 0.5]
+WEIGHTS = [0.2, 0.3, 0.5, 0.7]
 FLOOR = -14.0
 
 
