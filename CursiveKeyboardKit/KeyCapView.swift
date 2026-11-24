@@ -192,6 +192,7 @@ final class KeyCapView: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        glassView?.frame = bounds
         label.frame = bounds.insetBy(dx: 2, dy: 0)
         hintLabel.frame = CGRect(x: 2, y: 2, width: bounds.width - 5, height: 12)
         if spec.action == .space {
@@ -212,11 +213,40 @@ final class KeyCapView: UIView {
         updateFill()
     }
 
+    /// See-through keys on iOS 26: Liquid Glass tinted with the key's colour (user, 2026-11-24).
+    private var glassView: UIVisualEffectView?
+
+    /// How much of the key's colour shows with see-through keys: the glass's tint on iOS 26,
+    /// the fill's opacity on iOS 18 (which has no glass).
+    static let seeThroughTint: CGFloat = 0.45
+    static let seeThroughFill: CGFloat = 0.6
+
     private func updateFill() {
-        if isPressed {
-            backgroundColor = theme.pressedFill
+        let fill = isPressed ? theme.pressedFill : isSpecial ? theme.specialKeyFill : theme.keyFill
+        guard theme.transparentKeys else {
+            glassView?.removeFromSuperview()
+            glassView = nil
+            backgroundColor = fill
+            return
+        }
+        if #available(iOS 26.0, *) {
+            backgroundColor = .clear
+            let glass = glassView ?? {
+                let view = UIVisualEffectView()
+                view.isUserInteractionEnabled = false
+                view.layer.cornerRadius = layer.cornerRadius
+                view.layer.cornerCurve = .continuous
+                view.clipsToBounds = true
+                view.frame = bounds
+                insertSubview(view, at: 0)
+                glassView = view
+                return view
+            }()
+            let effect = UIGlassEffect(style: .regular)
+            effect.tintColor = fill.withAlphaComponent(Self.seeThroughTint)
+            glass.effect = effect
         } else {
-            backgroundColor = isSpecial ? theme.specialKeyFill : theme.keyFill
+            backgroundColor = fill.withAlphaComponent(Self.seeThroughFill)
         }
     }
 }

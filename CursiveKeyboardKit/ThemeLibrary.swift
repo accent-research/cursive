@@ -12,6 +12,8 @@ public nonisolated struct ThemeLibrary: Codable, Equatable, Sendable {
     /// The transparent-background choice per theme id, where it differs from the default
     /// (`KeyboardTheme.transparentByDefault`; user, 2026-11-19).
     public var transparency: [String: Bool] = [:]
+    /// The transparent-keys choice per theme id, where it differs from the default (2026-11-24).
+    public var keyTransparency: [String: Bool] = [:]
     public var lightThemeID = Self.defaultThemeID(isDark: false)
     public var darkThemeID = Self.defaultThemeID(isDark: true)
 
@@ -24,7 +26,7 @@ public nonisolated struct ThemeLibrary: Codable, Equatable, Sendable {
     public init() {}
 
     enum CodingKeys: String, CodingKey {
-        case custom, transparency, lightThemeID, darkThemeID
+        case custom, transparency, keyTransparency, lightThemeID, darkThemeID
     }
 
     /// Settings saved by an older version lack `transparency`: keep everything else.
@@ -32,6 +34,7 @@ public nonisolated struct ThemeLibrary: Codable, Equatable, Sendable {
         let container = try decoder.container(keyedBy: CodingKeys.self)
         custom = try container.decodeIfPresent([KeyboardTheme].self, forKey: .custom) ?? []
         transparency = try container.decodeIfPresent([String: Bool].self, forKey: .transparency) ?? [:]
+        keyTransparency = try container.decodeIfPresent([String: Bool].self, forKey: .keyTransparency) ?? [:]
         lightThemeID = try container.decodeIfPresent(String.self, forKey: .lightThemeID)
             ?? Self.defaultThemeID(isDark: false)
         darkThemeID = try container.decodeIfPresent(String.self, forKey: .darkThemeID)
@@ -42,6 +45,7 @@ public nonisolated struct ThemeLibrary: Codable, Equatable, Sendable {
         (KeyboardTheme.presets + custom).map { theme in
             var theme = theme
             theme.transparentBackground = transparency[theme.id] ?? theme.transparentBackground
+            theme.transparentKeys = keyTransparency[theme.id] ?? theme.transparentKeys
             return theme
         }
     }
@@ -49,6 +53,11 @@ public nonisolated struct ThemeLibrary: Codable, Equatable, Sendable {
     /// Turns a theme's transparent background on or off.
     public mutating func setTransparent(_ isOn: Bool, themeID: String) {
         transparency[themeID] = isOn
+    }
+
+    /// Turns a theme's transparent keys on or off.
+    public mutating func setTransparentKeys(_ isOn: Bool, themeID: String) {
+        keyTransparency[themeID] = isOn
     }
 
     /// The theme with this id, or nil if it's gone.
@@ -83,6 +92,7 @@ public nonisolated struct ThemeLibrary: Codable, Equatable, Sendable {
         var copy = theme
         copy.id = UUID().uuidString
         transparency[copy.id] = theme.transparentBackground
+        keyTransparency[copy.id] = theme.transparentKeys
         copy.name = uniqueName(startingWith: theme.isPreset ? "My \(theme.name)" : "\(theme.name) Copy")
         custom.append(Self.stored(copy))
         return copy
@@ -93,6 +103,7 @@ public nonisolated struct ThemeLibrary: Codable, Equatable, Sendable {
     private static func stored(_ theme: KeyboardTheme) -> KeyboardTheme {
         var theme = theme
         theme.transparentBackground = KeyboardTheme.transparentByDefault.contains(theme.id)
+        theme.transparentKeys = KeyboardTheme.transparentByDefault.contains(theme.id)
         return theme
     }
 
@@ -106,6 +117,7 @@ public nonisolated struct ThemeLibrary: Codable, Equatable, Sendable {
     public mutating func remove(id: String) {
         custom.removeAll { $0.id == id }
         transparency.removeValue(forKey: id)
+        keyTransparency.removeValue(forKey: id)
         if lightThemeID == id {
             lightThemeID = Self.defaultThemeID(isDark: false)
         }

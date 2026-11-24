@@ -16,10 +16,13 @@ struct ThemePickerView: View {
             Section {
                 Toggle("Apple's keyboard background", isOn: transparent)
                     .accessibilityIdentifier("transparentBackground")
+                Toggle("See-through keys", isOn: transparentKeys)
+                    .accessibilityIdentifier("transparentKeys")
             } footer: {
                 Text(
                     "\(library.theme(isDark: isDark).name): Apple's keyboard color behind the keys, light or dark "
-                        + "with the iPhone, instead of the theme's own. On by default for most built-in themes."
+                        + "with the iPhone, instead of the theme's own; and keys you can see through, like "
+                        + "Apple's glass keys. Both on by default for most built-in themes."
                 )
             }
             Section {
@@ -65,6 +68,14 @@ struct ThemePickerView: View {
         Binding(
             get: { library.theme(isDark: isDark).transparentBackground },
             set: { library.setTransparent($0, themeID: library.themeID(isDark: isDark)) }
+        )
+    }
+
+    /// The selected theme's see-through keys (user, 2026-11-24).
+    private var transparentKeys: Binding<Bool> {
+        Binding(
+            get: { library.theme(isDark: isDark).transparentKeys },
+            set: { library.setTransparentKeys($0, themeID: library.themeID(isDark: isDark)) }
         )
     }
 

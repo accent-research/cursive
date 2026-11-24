@@ -147,6 +147,10 @@ public nonisolated struct KeyboardTheme: Codable, Hashable, Identifiable, Sendab
     /// keyboard), painting nothing behind the keys (user, 2026-11-19). A choice per theme,
     /// kept by `ThemeLibrary` (not in the theme's own data); on by default for most presets.
     public var transparentBackground: Bool
+    /// Keys see-through like Apple's (Liquid Glass on iOS 26, a translucent fill on iOS 18;
+    /// user, 2026-11-24). Kept by `ThemeLibrary` like `transparentBackground`; on by default
+    /// for the same presets.
+    public var transparentKeys: Bool
 
     enum CodingKeys: String, CodingKey {
         case id, name, colors
@@ -157,6 +161,7 @@ public nonisolated struct KeyboardTheme: Codable, Hashable, Identifiable, Sendab
         self.name = name
         self.colors = colors
         transparentBackground = Self.transparentByDefault.contains(id)
+        transparentKeys = Self.transparentByDefault.contains(id)
     }
 
     public init(from decoder: Decoder) throws {

@@ -188,3 +188,48 @@ struct ThemeTests {
         #expect(old.theme(isDark: true).transparentBackground)
     }
 }
+
+/// See-through keys (user, 2026-11-24): a choice per theme next to Apple's background, on by
+/// default where the background is.
+extension ThemeTests {
+    @Test func seeThroughKeysDefaultWithTheBackgroundAndAreKeptPerTheme() throws {
+        for theme in KeyboardTheme.presets {
+            #expect(theme.transparentKeys == theme.transparentBackground, "\(theme.id)")
+        }
+        var library = ThemeLibrary()
+        #expect(library.theme(id: "amber")?.transparentKeys == true)
+        library.setTransparentKeys(false, themeID: "amber")
+        #expect(library.theme(id: "amber")?.transparentKeys == false)
+        #expect(library.theme(id: "amber")?.transparentBackground == true, "the background is its own choice")
+        let copy = library.addCopy(of: try #require(library.theme(id: "amber")))
+        #expect(library.theme(id: copy.id)?.transparentKeys == false, "a copy starts as its original")
+        let data = try JSONEncoder().encode(library)
+        #expect(try JSONDecoder().decode(ThemeLibrary.self, from: data) == library)
+        // Settings saved before the choice existed load with the defaults.
+        let old = #"{"custom":[],"transparency":{},"lightThemeID":"amberLight","darkThemeID":"amber"}"#
+        let loaded = try JSONDecoder().decode(ThemeLibrary.self, from: Data(old.utf8))
+        #expect(loaded.theme(id: "amber")?.transparentKeys == true)
+    }
+
+    @Test @MainActor func seeThroughKeysLetTheBackgroundShowThrough() {
+        var theme = KeyboardTheme.amber
+        theme.transparentKeys = true
+        let key = KeyCapView(spec: KeySpec(.character("a")), theme: theme)
+        key.frame = CGRect(x: 0, y: 0, width: 40, height: 46)
+        key.layoutIfNeeded()
+        if #available(iOS 26.0, *) {
+            #expect(key.backgroundColor == .clear || key.backgroundColor == nil, "glass, not a fill")
+            #expect(key.subviews.contains { $0 is UIVisualEffectView })
+        } else {
+            var alpha: CGFloat = 0
+            key.backgroundColor?.getRed(nil, green: nil, blue: nil, alpha: &alpha)
+            #expect(alpha < 1, "iOS 18: a translucent fill")
+        }
+        theme.transparentKeys = false
+        key.theme = theme
+        #expect(!key.subviews.contains { $0 is UIVisualEffectView })
+        var alpha: CGFloat = 0
+        key.backgroundColor?.getRed(nil, green: nil, blue: nil, alpha: &alpha)
+        #expect(alpha == 1)
+    }
+}
