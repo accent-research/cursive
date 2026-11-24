@@ -161,7 +161,13 @@ extension KeyboardViewController {
         let tail = proxy.documentContextBeforeInput.map {
             String($0.suffix(4)).replacingOccurrences(of: " ", with: "␣").replacingOccurrences(of: "\n", with: "⏎")
         } ?? "∅"
+        // The last decode and memory lead, since this replaces the swipe's own line as soon as
+        // the word goes in (user, 2026-11-24: "Memory readout doesn't seem to be in the debug
+        // readout anymore").
+        let decode = decoderEngine?.lastTiming.map { String(format: "%.1f ms", $0.total) } ?? "–"
         spikeLabel.text = [
+            String(format: "%.1f MB · avail %.0f", MemoryFootprint.megabytes(), MemoryFootprint.availableMegabytes()),
+            "decode " + decode + " · " + keyboardView.keyGlassMode.name,
             "caps " + caps + " sees \"" + tail + "\"",
             "id " + (currentDocumentIdentifier == nil ? "NONE" : "yes"),
             "kb " + keyboard,
