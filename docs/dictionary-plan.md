@@ -5,7 +5,7 @@ Tuesday 2026-11-24. Read `docs/decisions.md` (2026-11-22 entries) and `LICENSES.
 
 ## Progress
 
-- **2026-11-24:** step 1 built and step 2's automated checks run (`docs/decisions.md`, 2026-11-24). Left: the user's review of `ThirdParty/Dictionary/web-review-sample.tsv` (exclusions go in `scripts/dictionary/web-exclusions.txt`), the iOS 18 and UI test runs, memory on the phone, and a few days of real use.
+- **2026-11-24:** steps 1 and 2 done (`docs/decisions.md`, 2026-11-24): 2,293 web words, swipe accuracy unchanged, the user's review found no exclusions (the top of the sample is chemistry and medicine: SCOWL size-80 words weighted by Google Books; weighting them by C4 instead was offered, not done). Shipped in 0.3.4 (TestFlight build 336). Left: real use; step 3 only if the words still fall short.
 
 ## Where it stood (2026-11-22)
 
