@@ -232,4 +232,35 @@ extension ThemeTests {
         key.backgroundColor?.getRed(nil, green: nil, blue: nil, alpha: &alpha)
         #expect(alpha == 1)
     }
+
+    /// The development switch for measuring glass on the phone (2026-11-24): per-key glass,
+    /// the keys in one glass container, or solid keys; touches reach the keys in each.
+    @Test(arguments: KeyGlassMode.allCases) @MainActor
+    func keyGlassModesKeepTheKeysWorking(_ mode: KeyGlassMode) {
+        var theme = KeyboardTheme.amber
+        theme.transparentKeys = true
+        let view = KeyboardView(theme: theme)
+        view.keyGlassMode = mode
+        view.frame = CGRect(x: 0, y: 0, width: 430, height: 216)
+        view.layoutIfNeeded()
+        let keys = Array(view.keyViews.joined())
+        #expect(!keys.isEmpty)
+        let glassKeys = keys.filter { $0.subviews.contains { $0 is UIVisualEffectView } }
+        if #available(iOS 26.0, *) {
+            #expect(glassKeys.isEmpty == (mode == .solid))
+            #expect((view.glassContainer != nil) == (mode == .container))
+            if let container = view.glassContainer {
+                #expect(keys.allSatisfy { $0.superview === container.contentView })
+                #expect(container.frame == view.bounds)
+                #expect(!container.isUserInteractionEnabled)
+            }
+        }
+        let a = keys.first { $0.spec.action == .character("a") }
+        let point = CGPoint(x: a?.frame.midX ?? 0, y: a?.frame.midY ?? 0)
+        #expect(view.key(at: point) === a)
+        #expect(view.hitTest(point, with: nil) === view, "touches go to the keyboard view")
+        view.keyGlassMode = .perKey
+        #expect(view.glassContainer == nil)
+        #expect(view.keyViews.joined().allSatisfy { $0.superview === view })
+    }
 }

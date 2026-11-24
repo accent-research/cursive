@@ -49,9 +49,22 @@ public final class KeyboardView: UIView {
             backgroundColor = theme.surface
             trailView.color = theme.swipeTrail
             updateOneHandedButtons()
-            keyViews.flatMap(\.self).forEach { $0.theme = theme }
+            keyViews.flatMap(\.self).forEach { $0.theme = keyTheme }
         }
     }
+
+    /// How see-through keys are drawn: per-key glass (shipped), the keys' glass grouped in one
+    /// `UIGlassContainerEffect`, or solid. Development builds switch it to measure on the phone
+    /// (2026-11-24, `KeyboardView+Glass.swift`).
+    public var keyGlassMode: KeyGlassMode = .perKey {
+        didSet {
+            guard keyGlassMode != oldValue else { return }
+            rebuild()
+        }
+    }
+
+    /// The glass container the keys sit in when `keyGlassMode` is `.container` (iOS 26).
+    var glassContainer: UIVisualEffectView?
 
     var keyViews: [[KeyCapView]] = []
     var activeTouches: [ObjectIdentifier: KeyCapView] = [:]
@@ -331,13 +344,14 @@ public final class KeyboardView: UIView {
 
     private func rebuild() {
         keyViews.flatMap(\.self).forEach { $0.removeFromSuperview() }
+        let host = keyHost()
         keyViews = KeyboardLayout.rows(
             for: currentLayer, showGlobe: showGlobe, mirrored: isMirrored, letters: letterLayout,
             pad: padKeyWidth == .fullWidth, dismissKey: hasDismissKey
         ).map { row in
             row.map { spec in
-                let view = KeyCapView(spec: spec, theme: theme)
-                addSubview(view)
+                let view = KeyCapView(spec: spec, theme: keyTheme)
+                host.addSubview(view)
                 return view
             }
         }

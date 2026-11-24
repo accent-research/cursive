@@ -89,6 +89,9 @@ extension KeyboardViewController {
             spikeLabel.isHidden = true
             return
         #endif
+        keyboardView.keyGlassMode = KeyGlassMode(
+            rawValue: UserDefaults.standard.integer(forKey: Self.glassModeKey)
+        ) ?? .perKey
         spikeLabel.isHidden = !UserDefaults.standard.bool(forKey: Self.readoutKey)
         suggestionBar.isHidden = !spikeLabel.isHidden
         spikeLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -184,10 +187,22 @@ extension KeyboardViewController {
         }
     }
 
-    /// Long press: back to the suggestions bar (as on the settings button).
+    /// Long press: back to the suggestions bar (as on the settings button). Tap: the next way
+    /// of drawing see-through keys, to measure them on the phone (2026-11-24).
     private func addReadoutGestures() {
         let longPress = UILongPressGestureRecognizer(target: self, action: #selector(decoderReadoutLongPressed(_:)))
         spikeLabel.addGestureRecognizer(longPress)
+        spikeLabel.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(readoutTapped)))
+    }
+
+    static let glassModeKey = "keyGlassMode"
+
+    @objc private func readoutTapped() {
+        let modes = KeyGlassMode.allCases
+        let next = modes[(modes.firstIndex(of: keyboardView.keyGlassMode).map { $0 + 1 } ?? 0) % modes.count]
+        keyboardView.keyGlassMode = next
+        UserDefaults.standard.set(next.rawValue, forKey: Self.glassModeKey)
+        spikeLabel.text = "keys: " + next.name + " (tap for the next)"
     }
 
     private static func styleName(_ style: UIUserInterfaceStyle?) -> String {
