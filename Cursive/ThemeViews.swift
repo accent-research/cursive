@@ -12,18 +12,19 @@ struct ThemePickerView: View {
 
     var body: some View {
         List {
-            // Above the lists (UI rule: long lists at the bottom of the page).
-            Section {
-                Toggle("Apple's keyboard background", isOn: transparent)
-                    .accessibilityIdentifier("transparentBackground")
-                Toggle("See-through keys", isOn: transparentKeys)
-                    .accessibilityIdentifier("transparentKeys")
-            } footer: {
-                Text(
-                    "\(library.theme(isDark: isDark).name): Apple's keyboard color behind the keys, light or dark "
-                        + "with the iPhone, instead of the theme's own; and keys you can see through, like "
-                        + "Apple's glass keys. Both on by default for most built-in themes."
-                )
+            // Above the lists (UI rule: long lists at the bottom of the page). Only where the
+            // system has Liquid Glass (iOS 26 and later); before that it's always off.
+            if #available(iOS 26.0, *) {
+                Section {
+                    Toggle("Liquid Glass", isOn: liquidGlass)
+                        .accessibilityIdentifier("liquidGlass")
+                } footer: {
+                    Text(
+                        "\(library.theme(isDark: isDark).name): glass keys over Apple's keyboard background, "
+                            + "light or dark with the iPhone, like Apple's keyboard; off, the theme's own "
+                            + "background and solid keys. On by default for most built-in themes."
+                    )
+                }
             }
             Section {
                 ForEach(KeyboardTheme.presets) { row($0) }
@@ -63,19 +64,12 @@ struct ThemePickerView: View {
         }
     }
 
-    /// The selected theme's transparent background (user, 2026-11-19).
-    private var transparent: Binding<Bool> {
+    /// The selected theme's Liquid Glass (user, 2026-11-24; was two switches, the background
+    /// and the keys).
+    private var liquidGlass: Binding<Bool> {
         Binding(
-            get: { library.theme(isDark: isDark).transparentBackground },
-            set: { library.setTransparent($0, themeID: library.themeID(isDark: isDark)) }
-        )
-    }
-
-    /// The selected theme's see-through keys (user, 2026-11-24).
-    private var transparentKeys: Binding<Bool> {
-        Binding(
-            get: { library.theme(isDark: isDark).transparentKeys },
-            set: { library.setTransparentKeys($0, themeID: library.themeID(isDark: isDark)) }
+            get: { library.theme(isDark: isDark).liquidGlass },
+            set: { library.setLiquidGlass($0, themeID: library.themeID(isDark: isDark)) }
         )
     }
 

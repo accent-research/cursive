@@ -143,14 +143,19 @@ public nonisolated struct KeyboardTheme: Codable, Hashable, Identifiable, Sendab
     public var name: String
     /// Missing roles (a file from an older version) fall back to the default theme's colors.
     public var colors: [Role: ThemeColor]
-    /// Leave the background to iOS (the rounded glass panel iOS 26 draws behind every
-    /// keyboard), painting nothing behind the keys (user, 2026-11-19). A choice per theme,
-    /// kept by `ThemeLibrary` (not in the theme's own data); on by default for most presets.
-    public var transparentBackground: Bool
-    /// Keys see-through like Apple's (Liquid Glass on iOS 26, a translucent fill on iOS 18;
-    /// user, 2026-11-24). Kept by `ThemeLibrary` like `transparentBackground`; on by default
-    /// for the same presets.
-    public var transparentKeys: Bool
+    /// Liquid Glass, the user's choice for this theme (user, 2026-11-24, one setting for what
+    /// were "Apple's keyboard background" and "See-through keys"): iOS 26's glass keyboard
+    /// panel shows behind the keys and the keys are glass. Kept by `ThemeLibrary` (not in the
+    /// theme's own data); on by default for most presets. Takes effect only on iOS 26 and
+    /// later (`usesLiquidGlass`).
+    public var liquidGlass: Bool
+
+    /// Liquid Glass as drawn: the choice, on a system that has it. Before iOS 26 the keyboard
+    /// draws the theme's own background and solid keys, whatever the choice.
+    public var usesLiquidGlass: Bool {
+        guard #available(iOS 26.0, *) else { return false }
+        return liquidGlass
+    }
 
     enum CodingKeys: String, CodingKey {
         case id, name, colors
@@ -160,8 +165,7 @@ public nonisolated struct KeyboardTheme: Codable, Hashable, Identifiable, Sendab
         self.id = id
         self.name = name
         self.colors = colors
-        transparentBackground = Self.transparentByDefault.contains(id)
-        transparentKeys = Self.transparentByDefault.contains(id)
+        liquidGlass = Self.liquidGlassByDefault.contains(id)
     }
 
     public init(from decoder: Decoder) throws {
@@ -194,27 +198,27 @@ public nonisolated struct KeyboardTheme: Codable, Hashable, Identifiable, Sendab
         self[.background].uiColor
     }
 
-    /// Presets with a transparent background unless the user turns it off (user, 2026-11-19:
-    /// "match the first party UI"): every preset but Solarized Light and Dark and High Contrast
-    /// (Amber Light too since 2026-11-21, user). The user's own themes start as the theme they
-    /// were copied from.
-    public static let transparentByDefault: Set<String> = [
+    /// Presets with Liquid Glass unless the user turns it off (user, 2026-11-19: "match the
+    /// first party UI"): every preset but Solarized Light and Dark and High Contrast (Amber
+    /// Light too since 2026-11-21, user). The user's own themes start as the theme they were
+    /// copied from.
+    public static let liquidGlassByDefault: Set<String> = [
         "amber", "amberLight", "light", "dark", "gruvboxDark", "gruvboxLight", "nord", "dracula",
     ]
 
-    /// The keyboard's root: with Apple's background, the theme's colour at 2 %, so iOS 26's
+    /// The keyboard's root: with Liquid Glass, the theme's colour at 2 %, so iOS 26's
     /// glass panel shows through and matches whatever app is behind it (user, 2026-11-19, after
     /// a trial: same stutter rate as a solid colour, 33 % of swipes with a gap over 25 ms).
     /// Never fully clear: iOS doesn't deliver touches that land on fully clear pixels.
     /// Otherwise the theme's background.
     public var rootBackground: UIColor {
-        transparentBackground ? background.withAlphaComponent(0.02) : background
+        usesLiquidGlass ? background.withAlphaComponent(0.02) : background
     }
 
     /// What the keyboard's other surfaces (keys area, panel, emoji picker) are painted: clear
-    /// over the root's see-through colour with Apple's background, otherwise the theme's background.
+    /// over the root's see-through colour with Liquid Glass, otherwise the theme's background.
     public var surface: UIColor {
-        transparentBackground ? .clear : background
+        usesLiquidGlass ? .clear : background
     }
 
     public var keyFill: UIColor {

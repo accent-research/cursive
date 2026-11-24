@@ -150,117 +150,75 @@ struct ThemeTests {
         #expect(ThemeLibrary.load(from: store) == ThemeLibrary())
     }
 
-    /// User, 2026-11-19: every preset but three shows Apple's keyboard background (Amber Light
-    /// too since 2026-11-21); those three, and the user's own themes, paint their own.
-    @Test func presetsMatchTheSystemBackgroundButThree() {
+    /// User, 2026-11-19: every preset but three has Liquid Glass (Amber Light too since
+    /// 2026-11-21); those three, and the user's own themes, paint their own background. Before
+    /// iOS 26 no theme does (user, 2026-11-24).
+    @Test func presetsUseLiquidGlassButThree() {
         let own: Set = ["solarizedLight", "solarizedDark", "highContrast"]
+        let hasGlass = if #available(iOS 26.0, *) { true } else { false }
         for theme in KeyboardTheme.presets {
-            #expect(theme.transparentBackground == !own.contains(theme.id), "\(theme.id)")
-            // See-through at 2 % with Apple's background, never fully clear: iOS drops touches
-            // on clear pixels (2026-11-19).
+            #expect(theme.liquidGlass == !own.contains(theme.id), "\(theme.id)")
+            #expect(theme.usesLiquidGlass == (theme.liquidGlass && hasGlass), "\(theme.id)")
+            // See-through at 2 % with Liquid Glass, never fully clear: iOS drops touches on
+            // clear pixels (2026-11-19).
             let alpha = theme.rootBackground.cgColor.alpha
             #expect(alpha > 0, "never fully clear: iOS drops touches there")
-            #expect(theme.transparentBackground ? alpha < 0.05 : alpha == 1)
-            #expect((theme.surface == .clear) == theme.transparentBackground)
+            #expect(theme.usesLiquidGlass ? alpha < 0.05 : alpha == 1)
+            #expect((theme.surface == .clear) == theme.usesLiquidGlass)
         }
     }
 
-    /// A transparent background per theme (user, 2026-11-19): on by default for most presets,
-    /// switchable for any theme, kept in the library, copied with a theme, and an older
-    /// library without the choices still loads.
-    @Test func transparencyIsAChoicePerTheme() throws {
+    /// Liquid Glass per theme (user, 2026-11-24; one setting for the transparent background of
+    /// 2026-11-19 and the see-through keys): on by default for most presets, switchable for any
+    /// theme, kept in the library, copied with a theme; an older library without the choices
+    /// still loads, and the background choice saved before carries over.
+    @Test func liquidGlassIsAChoicePerTheme() throws {
         var library = ThemeLibrary()
-        #expect(library.theme(id: "amber")?.transparentBackground == true)
-        #expect(library.theme(id: "solarizedDark")?.transparentBackground == false)
-        library.setTransparent(false, themeID: "amber")
-        library.setTransparent(true, themeID: "solarizedDark")
+        #expect(library.theme(id: "amber")?.liquidGlass == true)
+        #expect(library.theme(id: "solarizedDark")?.liquidGlass == false)
+        library.setLiquidGlass(false, themeID: "amber")
+        library.setLiquidGlass(true, themeID: "solarizedDark")
         let copy = try library.addCopy(of: #require(library.theme(id: "solarizedDark")))
         let saved = try JSONDecoder().decode(ThemeLibrary.self, from: JSONEncoder().encode(library))
-        #expect(saved.theme(id: "amber")?.transparentBackground == false)
-        #expect(saved.theme(id: "solarizedDark")?.transparentBackground == true)
-        #expect(saved.theme(id: copy.id)?.transparentBackground == true, "a copy starts as its original")
+        #expect(saved == library)
+        #expect(saved.theme(id: "amber")?.liquidGlass == false)
+        #expect(saved.theme(id: "solarizedDark")?.liquidGlass == true)
+        #expect(saved.theme(id: copy.id)?.liquidGlass == true, "a copy starts as its original")
         library.remove(id: copy.id)
-        #expect(library.transparency[copy.id] == nil)
+        #expect(library.liquidGlass[copy.id] == nil)
         let old = try JSONDecoder().decode(
             ThemeLibrary.self, from: Data(#"{"custom":[],"lightThemeID":"light","darkThemeID":"nord"}"#.utf8)
         )
         #expect(old.lightThemeID == "light" && old.darkThemeID == "nord")
-        #expect(old.theme(isDark: true).transparentBackground)
-    }
-}
-
-/// See-through keys (user, 2026-11-24): a choice per theme next to Apple's background, on by
-/// default where the background is.
-extension ThemeTests {
-    @Test func seeThroughKeysDefaultWithTheBackgroundAndAreKeptPerTheme() throws {
-        for theme in KeyboardTheme.presets {
-            #expect(theme.transparentKeys == theme.transparentBackground, "\(theme.id)")
-        }
-        var library = ThemeLibrary()
-        #expect(library.theme(id: "amber")?.transparentKeys == true)
-        library.setTransparentKeys(false, themeID: "amber")
-        #expect(library.theme(id: "amber")?.transparentKeys == false)
-        #expect(library.theme(id: "amber")?.transparentBackground == true, "the background is its own choice")
-        let copy = library.addCopy(of: try #require(library.theme(id: "amber")))
-        #expect(library.theme(id: copy.id)?.transparentKeys == false, "a copy starts as its original")
-        let data = try JSONEncoder().encode(library)
-        #expect(try JSONDecoder().decode(ThemeLibrary.self, from: data) == library)
-        // Settings saved before the choice existed load with the defaults.
-        let old = #"{"custom":[],"transparency":{},"lightThemeID":"amberLight","darkThemeID":"amber"}"#
-        let loaded = try JSONDecoder().decode(ThemeLibrary.self, from: Data(old.utf8))
-        #expect(loaded.theme(id: "amber")?.transparentKeys == true)
+        #expect(old.theme(isDark: true).liquidGlass)
+        // Saved with the two switches: the background's choice is the Liquid Glass choice.
+        let twoSwitches = #"{"custom":[],"transparency":{"amber":false,"nord":true},"keyTransparency":{"nord":false},"#
+            + #""lightThemeID":"amberLight","darkThemeID":"amber"}"#
+        let merged = try JSONDecoder().decode(ThemeLibrary.self, from: Data(twoSwitches.utf8))
+        #expect(merged.theme(id: "amber")?.liquidGlass == false)
+        #expect(merged.theme(id: "nord")?.liquidGlass == true)
     }
 
-    @Test @MainActor func seeThroughKeysLetTheBackgroundShowThrough() {
+    /// Glass keys on iOS 26 with Liquid Glass; solid keys without it, and always before iOS 26.
+    @Test @MainActor func liquidGlassKeysAreGlassOnlyOnIOS26() {
         var theme = KeyboardTheme.amber
-        theme.transparentKeys = true
+        theme.liquidGlass = true
         let key = KeyCapView(spec: KeySpec(.character("a")), theme: theme)
         key.frame = CGRect(x: 0, y: 0, width: 40, height: 46)
         key.layoutIfNeeded()
+        var alpha: CGFloat = 0
         if #available(iOS 26.0, *) {
             #expect(key.backgroundColor == .clear || key.backgroundColor == nil, "glass, not a fill")
             #expect(key.subviews.contains { $0 is UIVisualEffectView })
         } else {
-            var alpha: CGFloat = 0
+            #expect(!key.subviews.contains { $0 is UIVisualEffectView })
             key.backgroundColor?.getRed(nil, green: nil, blue: nil, alpha: &alpha)
-            #expect(alpha < 1, "iOS 18: a translucent fill")
+            #expect(alpha == 1, "before iOS 26: solid keys")
         }
-        theme.transparentKeys = false
+        theme.liquidGlass = false
         key.theme = theme
         #expect(!key.subviews.contains { $0 is UIVisualEffectView })
-        var alpha: CGFloat = 0
         key.backgroundColor?.getRed(nil, green: nil, blue: nil, alpha: &alpha)
         #expect(alpha == 1)
-    }
-
-    /// The development switch for measuring glass on the phone (2026-11-24): per-key glass,
-    /// the keys in one glass container, or solid keys; touches reach the keys in each.
-    @Test(arguments: KeyGlassMode.allCases) @MainActor
-    func keyGlassModesKeepTheKeysWorking(_ mode: KeyGlassMode) {
-        var theme = KeyboardTheme.amber
-        theme.transparentKeys = true
-        let view = KeyboardView(theme: theme)
-        view.keyGlassMode = mode
-        view.frame = CGRect(x: 0, y: 0, width: 430, height: 216)
-        view.layoutIfNeeded()
-        let keys = Array(view.keyViews.joined())
-        #expect(!keys.isEmpty)
-        let glassKeys = keys.filter { $0.subviews.contains { $0 is UIVisualEffectView } }
-        if #available(iOS 26.0, *) {
-            #expect(glassKeys.isEmpty == (mode == .solid))
-            #expect((view.glassContainer != nil) == (mode == .container))
-            if let container = view.glassContainer {
-                #expect(keys.allSatisfy { $0.superview === container.contentView })
-                #expect(container.frame == view.bounds)
-                #expect(!container.isUserInteractionEnabled)
-            }
-        }
-        let a = keys.first { $0.spec.action == .character("a") }
-        let point = CGPoint(x: a?.frame.midX ?? 0, y: a?.frame.midY ?? 0)
-        #expect(view.key(at: point) === a)
-        #expect(view.hitTest(point, with: nil) === view, "touches go to the keyboard view")
-        view.keyGlassMode = .perKey
-        #expect(view.glassContainer == nil)
-        #expect(view.keyViews.joined().allSatisfy { $0.superview === view })
     }
 }

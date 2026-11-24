@@ -4,7 +4,6 @@ extension KeyboardView {
     override public func layoutSubviews() {
         super.layoutSubviews()
         trailView.frame = bounds
-        glassContainer?.frame = bounds
         let area = keyArea
         layoutOneHandedButtons(beside: area)
         let hGap: CGFloat = 6

@@ -213,40 +213,36 @@ final class KeyCapView: UIView {
         updateFill()
     }
 
-    /// See-through keys on iOS 26: Liquid Glass tinted with the key's colour (user, 2026-11-24).
+    /// Liquid Glass keys (iOS 26): glass tinted with the key's colour (user, 2026-11-24). One
+    /// glass view per key; measured on the phone, it costs nothing over solid keys, and one
+    /// shared glass container saved nothing (`decisions.md`, 2026-11-24).
     private var glassView: UIVisualEffectView?
 
-    /// How much of the key's colour shows with see-through keys: the glass's tint on iOS 26,
-    /// the fill's opacity on iOS 18 (which has no glass).
-    static let seeThroughTint: CGFloat = 0.45
-    static let seeThroughFill: CGFloat = 0.6
+    /// How much of the key's colour tints its glass.
+    static let glassTint: CGFloat = 0.45
 
     private func updateFill() {
         let fill = isPressed ? theme.pressedFill : isSpecial ? theme.specialKeyFill : theme.keyFill
-        guard theme.transparentKeys else {
+        guard theme.usesLiquidGlass, #available(iOS 26.0, *) else {
             glassView?.removeFromSuperview()
             glassView = nil
             backgroundColor = fill
             return
         }
-        if #available(iOS 26.0, *) {
-            backgroundColor = .clear
-            let glass = glassView ?? {
-                let view = UIVisualEffectView()
-                view.isUserInteractionEnabled = false
-                view.layer.cornerRadius = layer.cornerRadius
-                view.layer.cornerCurve = .continuous
-                view.clipsToBounds = true
-                view.frame = bounds
-                insertSubview(view, at: 0)
-                glassView = view
-                return view
-            }()
-            let effect = UIGlassEffect(style: .regular)
-            effect.tintColor = fill.withAlphaComponent(Self.seeThroughTint)
-            glass.effect = effect
-        } else {
-            backgroundColor = fill.withAlphaComponent(Self.seeThroughFill)
-        }
+        backgroundColor = .clear
+        let glass = glassView ?? {
+            let view = UIVisualEffectView()
+            view.isUserInteractionEnabled = false
+            view.layer.cornerRadius = layer.cornerRadius
+            view.layer.cornerCurve = .continuous
+            view.clipsToBounds = true
+            view.frame = bounds
+            insertSubview(view, at: 0)
+            glassView = view
+            return view
+        }()
+        let effect = UIGlassEffect(style: .regular)
+        effect.tintColor = fill.withAlphaComponent(Self.glassTint)
+        glass.effect = effect
     }
 }
