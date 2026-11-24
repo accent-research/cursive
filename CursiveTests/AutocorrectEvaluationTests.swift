@@ -68,7 +68,8 @@ struct AutocorrectEvaluationTests {
     static func report(_ tallies: [String: Tally], strength: CorrectionStrength, perWord: Double) {
         var typos = Tally()
         for (kind, tally) in tallies.sorted(by: { $0.key < $1.key }) {
-            print("AUTOCORRECT \(strength) \(kind): \(tally.total) rows, fixed \(tally.fixed), wrong \(tally.wrong), missed \(tally.missed)")
+            print("AUTOCORRECT \(strength) \(kind): \(tally.total) rows, fixed \(tally.fixed),"
+                + " wrong \(tally.wrong), missed \(tally.missed)")
             if kind != "clean" {
                 typos.fixed += tally.fixed
                 typos.wrong += tally.wrong
@@ -80,7 +81,8 @@ struct AutocorrectEvaluationTests {
         let wrongShare = Double(typos.wrong) / Double(max(typos.total, 1)) * 100
         let changedShare = Double(clean.wrong) / Double(max(clean.total, 1)) * 100
         print(String(
-            format: "AUTOCORRECT %@ TOTAL: typos fixed %.2f %%, typos wrong %.2f %%, clean words changed %.2f %% (%d), %.2f ms a word",
+            format: "AUTOCORRECT %@ TOTAL: typos fixed %.2f %%, typos wrong %.2f %%,"
+                + " clean words changed %.2f %% (%d), %.2f ms a word",
             "\(strength)", fixedShare, wrongShare, changedShare, clean.wrong, perWord
         ))
     }
