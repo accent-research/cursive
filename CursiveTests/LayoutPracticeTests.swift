@@ -64,7 +64,7 @@ struct LayoutPracticeTests {
         let start = Date(timeIntervalSince1970: 0)
         var generator = SystemRandomNumberGenerator()
         let limits = (0 ... 3).map { PracticeSession(level: level, stars: $0, now: start, using: &generator).timeLimit }
-        #expect(limits == [5, 3.5, 2.5, 2.5])
+        #expect(limits == [8, 3.5, 2.5, 2.5])
         #expect(PracticeSession(level: sentences, stars: 1, now: start, using: &generator).timeLimit == 3.5 * 5 + 1)
         func stars(right: Int, timeouts: Int, tier: Int) -> Int {
             var session = PracticeSession(level: level, stars: tier, now: start, using: &generator)
@@ -83,9 +83,9 @@ struct LayoutPracticeTests {
         #expect(stars(right: 17, timeouts: 0, tier: 2) == 0, "below 90 %")
         #expect(stars(right: 17, timeouts: 3, tier: 0) == 0, "running out of time is a miss")
         var session = PracticeSession(level: level, now: start, using: &generator)
-        #expect(session.timeLeft(now: start.addingTimeInterval(2)) == 3)
+        #expect(session.timeLeft(now: start.addingTimeInterval(2)) == 6)
         session.submit("word", now: start.addingTimeInterval(2))
-        #expect(session.timeLeft(now: start.addingTimeInterval(3)) == 4, "each word gets its own clock")
+        #expect(session.timeLeft(now: start.addingTimeInterval(3)) == 7, "each word gets its own clock")
     }
 
     @Test func aStarOpensTheNextLevelAndBestsAreKept() throws {
@@ -98,13 +98,13 @@ struct LayoutPracticeTests {
         var good = PracticeSession(level: level, now: start, using: &generator)
         for _ in 0 ..< 20 { good.submit("sort", now: start.addingTimeInterval(30)) }
         let better = records.note(good, layout: .kasroz)
-        #expect(better)
+        #expect(better == .newStar)
         #expect(records.isUnlocked(.kasroz, .top25))
         #expect(!records.isUnlocked(.clearflow, .top25), "per layout")
         var worse = PracticeSession(level: level, now: start, using: &generator)
         for _ in 0 ..< 20 { worse.submit("x", now: start.addingTimeInterval(30)) }
         let changed = records.note(worse, layout: .kasroz)
-        #expect(!changed, "a worse round changes nothing")
+        #expect(changed == .nothing, "a worse round changes nothing")
         let defaults = try #require(UserDefaults(suiteName: "LayoutPracticeTests.\(UUID().uuidString)"))
         records.save(to: defaults)
         #expect(PracticeRecords.load(from: defaults) == records)
@@ -129,7 +129,7 @@ extension LayoutPracticeTests {
         #expect(!late, "a late word earns nothing")
         #expect(session.results == [false], "and isn't counted against the next word")
         #expect(!session.isWaitingAfterTimeout)
-        #expect(session.timeLeft(now: start.addingTimeInterval(7)) == 4, "the next clock starts when it shows")
+        #expect(session.timeLeft(now: start.addingTimeInterval(7)) == 7, "the next clock starts when it shows")
         let next = session.shown ?? ""
         let right = session.submit(next, now: start.addingTimeInterval(8))
         #expect(right)
@@ -148,5 +148,32 @@ extension LayoutPracticeTests {
         #expect(!LayoutPractice.isTappedLetter(old: "when ", new: "when I"))
         #expect(LayoutPractice.isTappedLetter(old: "th", new: "tha"), "only as a word of its own")
         #expect(!LayoutPractice.isTappedLetter(old: "the", new: "th"), "deleting")
+    }
+}
+
+extension LayoutPracticeTests {
+    /// 2026-11-25 (play-testing): 12 of 20 showed "New star!" because any better score counted.
+    /// Only a star earned for the first time is a new star; other bests are new bests.
+    @Test func aLosingRoundIsNoNewStar() {
+        let level = PracticeLevel(kind: .middleRows, items: ["sort"])
+        let start = Date(timeIntervalSince1970: 0)
+        var generator = SystemRandomNumberGenerator()
+        var records = PracticeRecords()
+        var losing = PracticeSession(level: level, now: start, using: &generator)
+        for index in 0 ..< 20 { losing.submit(index < 12 ? "sort" : "x", now: start.addingTimeInterval(30)) }
+        #expect(losing.stars == 0)
+        let first = records.note(losing, layout: .kasroz)
+        #expect(first == .newBest, "a first score is a best, not a star")
+        var winning = PracticeSession(level: level, now: start, using: &generator)
+        for _ in 0 ..< 20 { winning.submit("sort", now: start.addingTimeInterval(30)) }
+        let second = records.note(winning, layout: .kasroz)
+        #expect(second == .newStar)
+        let again = records.note(winning, layout: .kasroz)
+        #expect(again == .nothing)
+    }
+
+    /// The first star is generous to newcomers (user, 2026-11-25).
+    @Test func theFirstStarHasTheLongestTimer() {
+        #expect(PracticeSession.limits == [8, 3.5, 2.5])
     }
 }

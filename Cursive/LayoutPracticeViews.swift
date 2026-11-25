@@ -57,7 +57,7 @@ struct LayoutLearningView: View {
             } header: {
                 Text("Levels")
             } footer: {
-                Text("Every word is timed: 5 s a word for the first star, 3.5 s for the second, 2.5 s for "
+                Text("Every word is timed: 8 s a word for the first star, 3.5 s for the second, 2.5 s for "
                     + "the third. 90 % right in time earns the star; one star opens the next level. The "
                     + "keyboard switches to \(layout.title) while you practise and back when you leave.")
             }
@@ -203,7 +203,7 @@ struct PracticeView: View {
     @State private var round = UUID()
     @State private var text = ""
     @State private var last: (typed: String, right: Bool, timedOut: Bool)?
-    @State private var improved = false
+    @State private var change = PracticeRecords.Change.nothing
     @FocusState private var isFocused: Bool
     @Environment(\.dismiss) private var dismiss
 
@@ -332,8 +332,10 @@ struct PracticeView: View {
         VStack(spacing: 16) {
             StarsView(stars: max(stars, session.stars))
                 .font(.largeTitle)
-            if improved {
-                Text("New star!").font(.headline).foregroundStyle(.orange)
+            switch change {
+            case .newStar: Text("New star!").font(.headline).foregroundStyle(.orange)
+            case .newBest: Text("New personal best").font(.headline).foregroundStyle(.secondary)
+            case .nothing: EmptyView()
             }
             Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 6) {
                 GridRow { Text("Right"); Text("\(session.correct) of \(session.items.count)") }
@@ -432,7 +434,7 @@ struct PracticeView: View {
 
     private func finishIfDone() {
         guard let session, session.isFinished else { return }
-        improved = records.note(session, layout: layout)
+        change = records.note(session, layout: layout)
         records.save()
     }
 
@@ -455,7 +457,7 @@ struct PracticeView: View {
         session = PracticeSession(level: level, stars: records.record(layout, level.kind).stars)
         round = UUID()
         last = nil
-        improved = false
+        change = .nothing
         text = ""
         isFocused = true
     }

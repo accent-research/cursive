@@ -177,7 +177,8 @@ nonisolated enum LayoutPractice {
 /// on this level, so it shortens as stars are earned; a round with 90 % right earns that star.
 nonisolated struct PracticeSession {
     /// Seconds a word for each star; a sentence gets the same per word, plus a second.
-    static let limits: [TimeInterval] = [5, 3.5, 2.5]
+    /// The first is generous to newcomers (user, 2026-11-25; was 5 s).
+    static let limits: [TimeInterval] = [8, 3.5, 2.5]
     static let passingAccuracy = 0.9
 
     let level: PracticeLevel
@@ -334,10 +335,19 @@ nonisolated struct PracticeRecords: Codable, Equatable {
         return record(layout, kinds[index - 1]).stars >= Self.starsToUnlock
     }
 
-    /// Keeps a finished round's bests. Returns whether anything improved.
+    /// What a finished round changed.
+    enum Change: Equatable {
+        /// A star earned for the first time.
+        case newStar
+        /// No new star, but a better accuracy, speed or streak.
+        case newBest
+        case nothing
+    }
+
+    /// Keeps a finished round's bests.
     @discardableResult
-    mutating func note(_ session: PracticeSession, layout: LetterLayout) -> Bool {
-        guard session.isFinished else { return false }
+    mutating func note(_ session: PracticeSession, layout: LetterLayout) -> Change {
+        guard session.isFinished else { return .nothing }
         let old = record(layout, session.level.kind)
         var new = old
         new.stars = max(old.stars, session.stars)
@@ -345,6 +355,6 @@ nonisolated struct PracticeRecords: Codable, Equatable {
         new.bestWordsPerMinute = max(old.bestWordsPerMinute, session.wordsPerMinute())
         new.bestStreak = max(old.bestStreak, session.bestStreak)
         records[Self.name(layout, session.level.kind)] = new
-        return new != old
+        return new.stars > old.stars ? .newStar : new != old ? .newBest : .nothing
     }
 }
