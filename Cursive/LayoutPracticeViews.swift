@@ -8,6 +8,8 @@ struct LayoutLearningView: View {
     @State private var layout: LetterLayout
     @State private var records = PracticeRecords.load()
     @State private var common: [String]?
+    /// The user's own layout while practice borrows the keyboard.
+    @State private var lending = KeyboardLending()
 
     init(settings: Binding<KeyboardSettings>) {
         _settings = settings
@@ -46,7 +48,8 @@ struct LayoutLearningView: View {
                     let unlocked = records.isUnlocked(layout, level.kind)
                     NavigationLink {
                         PracticeView(
-                            layout: layout, level: level, levels: levels, records: $records, settings: $settings
+                            layout: layout, level: level, levels: levels, records: $records, settings: $settings,
+                            lending: lending
                         )
                     } label: {
                         LevelRow(level: level, record: records.record(layout, level.kind), unlocked: unlocked)
@@ -57,8 +60,8 @@ struct LayoutLearningView: View {
             } header: {
                 Text("Levels")
             } footer: {
-                Text("Every word is timed: 8 s a word for the first star, 3.5 s for the second, 2.5 s for "
-                    + "the third. 90 % right in time earns the star; one star opens the next level. The "
+                Text("Every word is timed. Easy (8 s a word), Medium (3.5 s) and Hard (2.5 s) each earn a star "
+                    + "with 90 % right; a star opens the next difficulty and the next level. The "
                     + "keyboard switches to \(layout.title) while you practise and back when you leave.")
             }
 
@@ -195,9 +198,12 @@ struct PracticeView: View {
     @Binding var records: PracticeRecords
     @Binding var settings: KeyboardSettings
     /// The user's own layout while practice borrows the keyboard (nil when it isn't).
-    @State private var ownLayout: LetterLayout?
+    let lending: KeyboardLending
+    @State private var isShown = false
     @Environment(\.scenePhase) private var scenePhase
     @State private var level: PracticeLevel
+    /// The chosen difficulty (an index into `PracticeSession.limits`).
+    @State private var difficulty = 0
     @State private var session: PracticeSession?
     /// Changes with every round, so the timer task restarts.
     @State private var round = UUID()
@@ -209,8 +215,9 @@ struct PracticeView: View {
 
     init(
         layout: LetterLayout, level: PracticeLevel, levels: [PracticeLevel], records: Binding<PracticeRecords>,
-        settings: Binding<KeyboardSettings>
+        settings: Binding<KeyboardSettings>, lending: KeyboardLending
     ) {
+        self.lending = lending
         self.layout = layout
         self.levels = levels
         _records = records
@@ -255,10 +262,27 @@ struct PracticeView: View {
         // The keyboard plays the layout being practised, and goes back to the user's own when
         // practice is left or the app goes to the background (user, 2026-11-25). Saved before
         // the field takes focus, since the keyboard reads its settings as it opens.
-        .onAppear { borrowKeyboard() }
-        .onDisappear { returnKeyboard() }
+        .onAppear {
+            isShown = true
+            lending.borrow(&settings, for: layout)
+        }
+        .onDisappear {
+            // SwiftUI can report a pushed page gone while it redraws it (it then reports it back
+            // at once): the keyboard goes back only if the page is still gone a moment later.
+            isShown = false
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(400))
+                if !isShown {
+                    lending.giveBack(&settings)
+                }
+            }
+        }
         .onChange(of: scenePhase) { _, phase in
-            if phase == .active { borrowKeyboard() } else if phase == .background { returnKeyboard() }
+            if phase == .active {
+                lending.borrow(&settings, for: layout)
+            } else if phase == .background {
+                lending.giveBack(&settings)
+            }
         }
         .task {
             // Focus set while the page slides in is ignored; again once it's there.
@@ -277,11 +301,18 @@ struct PracticeView: View {
     }
 
     private var ready: some View {
-        VStack(spacing: 16) {
+        let open = records.difficulties(layout, level.kind)
+        return VStack(spacing: 16) {
             StarsView(stars: stars).font(.title2)
-            Text(stars >= PracticeSession.limits.count
-                ? "All three stars. Play again at the fastest timer?"
-                : "For the next star: \(Self.seconds(PracticeSession.limits[min(stars, 2)])) a word, 90 % right.")
+            Picker("Difficulty", selection: $difficulty) {
+                ForEach(Array(open), id: \.self) { tier in
+                    Text("\(PracticeSession.difficultyNames[tier]) · \(Self.seconds(PracticeSession.limits[tier]))")
+                        .tag(tier)
+                }
+            }
+            .pickerStyle(.segmented)
+            .accessibilityIdentifier("practiceDifficulty")
+            Text(difficultyNote(open: open))
                 .multilineTextAlignment(.center)
             Text("The clock runs from when a word shows until it lands, so swipe as soon as you can.")
                 .font(.footnote)
@@ -291,6 +322,18 @@ struct PracticeView: View {
                 .buttonStyle(.borderedProminent)
                 .accessibilityIdentifier("practiceStart")
         }
+        .onAppear { difficulty = min(max(difficulty, open.lowerBound), open.upperBound) }
+    }
+
+    private func difficultyNote(open: ClosedRange<Int>) -> String {
+        let name = PracticeSession.difficultyNames[difficulty]
+        let earned = difficulty < stars
+        var note = earned ? "\(name) is done: ★ earned. " : "90 % right at \(name) earns a star. "
+        if open.upperBound < PracticeSession.limits.count - 1 {
+            note += "A star at \(PracticeSession.difficultyNames[open.upperBound]) opens "
+                + "\(PracticeSession.difficultyNames[open.upperBound + 1])."
+        }
+        return note
     }
 
     private func playing(_ session: PracticeSession) -> some View {
@@ -333,14 +376,22 @@ struct PracticeView: View {
             StarsView(stars: max(stars, session.stars))
                 .font(.largeTitle)
             switch change {
-            case .newStar: Text("New star!").font(.headline).foregroundStyle(.orange)
+            case .newStar:
+                Text("New star!").font(.headline).foregroundStyle(.orange)
+                if session.tier + 1 < PracticeSession.limits.count {
+                    Text("\(PracticeSession.difficultyNames[session.tier + 1]) is open.")
+                        .font(.subheadline).foregroundStyle(.secondary)
+                }
             case .newBest: Text("New personal best").font(.headline).foregroundStyle(.secondary)
             case .nothing: EmptyView()
             }
             Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 6) {
                 GridRow { Text("Right"); Text("\(session.correct) of \(session.items.count)") }
                 GridRow { Text("Out of time"); Text("\(session.timeouts)") }
-                GridRow { Text("Timer"); Text("\(Self.seconds(PracticeSession.limits[session.tier])) a word") }
+                GridRow {
+                    Text("Difficulty")
+                    Text("\(PracticeSession.difficultyNames[session.tier]), \(Self.seconds(PracticeSession.limits[session.tier])) a word")
+                }
                 GridRow { Text("Speed"); Text("\(Int(session.wordsPerMinute().rounded())) words a minute") }
                 GridRow { Text("Longest streak"); Text("\(session.bestStreak)") }
             }
@@ -350,7 +401,12 @@ struct PracticeView: View {
                     .font(.footnote).foregroundStyle(.secondary)
             }
             HStack {
-                Button(stars > session.tier ? "Faster timer" : "Again") { start(level) }
+                Button("Again") {
+                    // Back to the start screen, to pick the difficulty.
+                    self.session = nil
+                    last = nil
+                    change = .nothing
+                }
                     .buttonStyle(.bordered)
                 if let next = nextLevel, records.isUnlocked(layout, next.kind) {
                     Button("Next level") { start(next) }
@@ -439,27 +495,24 @@ struct PracticeView: View {
         records.save()
     }
 
-    private func borrowKeyboard() {
-        guard settings.letterLayout != layout else { return }
-        if ownLayout == nil {
-            ownLayout = settings.letterLayout
-        }
-        settings.letterLayout = layout
-    }
-
-    private func returnKeyboard() {
-        guard let own = ownLayout else { return }
-        settings.letterLayout = own
-        ownLayout = nil
-    }
-
     private func start(_ level: PracticeLevel) {
+        // The keyboard reads its layout as it opens: if it had to change, reopen it so the first
+        // word already has it.
+        if lending.borrow(&settings, for: layout) {
+            isFocused = false
+            Task { @MainActor in
+                try? await Task.sleep(for: .milliseconds(150))
+                isFocused = true
+            }
+        } else {
+            isFocused = true
+        }
         self.level = level
-        session = PracticeSession(level: level, stars: records.record(layout, level.kind).stars)
+        difficulty = min(difficulty, records.difficulties(layout, level.kind).upperBound)
+        session = PracticeSession(level: level, stars: difficulty)
         round = UUID()
         last = nil
         change = .nothing
         text = ""
-        isFocused = true
     }
 }

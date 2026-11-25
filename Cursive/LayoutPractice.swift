@@ -190,8 +190,9 @@ nonisolated enum LayoutPractice {
 /// on this level, so it shortens as stars are earned; a round with 90 % right earns that star.
 nonisolated struct PracticeSession {
     /// Seconds a word for each star; a sentence gets the same per word, plus a second.
-    /// The first is generous to newcomers (user, 2026-11-25; was 5 s).
+    /// Per difficulty (Easy, Medium, Hard); Easy is generous to newcomers (user, 2026-11-25).
     static let limits: [TimeInterval] = [8, 3.5, 2.5]
+    static let difficultyNames = ["Easy", "Medium", "Hard"]
     static let passingAccuracy = 0.9
 
     let level: PracticeLevel
@@ -308,6 +309,32 @@ nonisolated struct PracticeSession {
     }
 }
 
+/// Practice borrows the keyboard: the layout being practised while a level is open, the user's
+/// own again when practice is left or the app goes to the background (user, 2026-11-25). Held by
+/// the learning page so it outlives a practice page SwiftUI redraws: it can report that page gone
+/// and back at once (play-testing, 2026-11-25: after a star, "Faster timer" opened with QWERTY),
+/// so the practice page gives the keyboard back only if it's still gone a moment later.
+nonisolated final class KeyboardLending {
+    private(set) var ownLayout: LetterLayout?
+
+    /// Returns whether the layout had to change.
+    @discardableResult
+    func borrow(_ settings: inout KeyboardSettings, for layout: LetterLayout) -> Bool {
+        guard settings.letterLayout != layout else { return false }
+        if ownLayout == nil {
+            ownLayout = settings.letterLayout
+        }
+        settings.letterLayout = layout
+        return true
+    }
+
+    func giveBack(_ settings: inout KeyboardSettings) {
+        guard let own = ownLayout else { return }
+        settings.letterLayout = own
+        ownLayout = nil
+    }
+}
+
 /// The best scores per layout and level: the only thing practice keeps (in the app's own
 /// settings, not shared with the keyboard; `docs/privacy.md`).
 nonisolated struct PracticeRecords: Codable, Equatable {
@@ -321,6 +348,12 @@ nonisolated struct PracticeRecords: Codable, Equatable {
     static let key = "practiceRecords"
     /// A star on a level opens the next one.
     static let starsToUnlock = 1
+
+    /// The difficulties open on a level: Easy always, each next one with a star at the one
+    /// before (user, 2026-11-25: "select their difficulty level as they get unlocked").
+    func difficulties(_ layout: LetterLayout, _ kind: PracticeLevel.Kind) -> ClosedRange<Int> {
+        0 ... min(record(layout, kind).stars, PracticeSession.limits.count - 1)
+    }
     private(set) var records: [String: Record] = [:]
 
     static func load(from defaults: UserDefaults = .standard) -> PracticeRecords {

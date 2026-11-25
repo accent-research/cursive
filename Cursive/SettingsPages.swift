@@ -186,7 +186,7 @@ struct KeysSettingsView: View {
             } footer: {
                 Text(
                     "Swiping works with every layout. "
-                        + "KASROZ and ClearFlow are FUTO's five-row grid, designed for swiping, on a taller "
+                        + "KASROZ and ClearFlow are five-row grids designed for swiping, on a taller "
                         + "keyboard. On QWERTY-shaped layouts a key's hold has the symbol of the QWERTY key "
                         + "in its place (the top row is 1–0). Keyboard height scales the keys. Credits are in About."
                         + (isPad

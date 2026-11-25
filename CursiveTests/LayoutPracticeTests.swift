@@ -194,3 +194,40 @@ extension LayoutPracticeTests {
         #expect(!LayoutPractice.sameShape("off", "oaf"))
     }
 }
+
+extension LayoutPracticeTests {
+    /// 2026-11-25 (play-testing): after a star, "Faster timer" opened with QWERTY. The layout is
+    /// lent for practice and given back once, to the user's own, however often it's borrowed.
+    @Test func theKeyboardIsLentAndGivenBackOnce() {
+        var settings = KeyboardSettings.defaults
+        settings.letterLayout = .qwerty
+        let lending = KeyboardLending()
+        #expect(lending.borrow(&settings, for: .kasroz))
+        #expect(!lending.borrow(&settings, for: .kasroz), "already lent")
+        #expect(settings.letterLayout == .kasroz)
+        lending.giveBack(&settings)
+        #expect(settings.letterLayout == .qwerty)
+        settings.letterLayout = .dvorak // changed elsewhere afterwards
+        lending.giveBack(&settings)
+        #expect(settings.letterLayout == .dvorak, "given back only once")
+    }
+}
+
+extension LayoutPracticeTests {
+    /// 2026-11-25: players pick the difficulty; each opens with a star at the one before.
+    @Test func difficultiesOpenWithStars() {
+        var records = PracticeRecords()
+        #expect(records.difficulties(.kasroz, .top25) == 0 ... 0)
+        let level = PracticeLevel(kind: .top25, items: ["the"])
+        let start = Date(timeIntervalSince1970: 0)
+        var generator = SystemRandomNumberGenerator()
+        for tier in 0 ..< 3 {
+            var session = PracticeSession(level: level, stars: tier, now: start, using: &generator)
+            for _ in 0 ..< 20 { session.submit("the", now: start) }
+            records.note(session, layout: .kasroz)
+            #expect(records.difficulties(.kasroz, .top25) == 0 ... min(tier + 1, 2))
+        }
+        #expect(records.record(.kasroz, .top25).stars == 3)
+        #expect(records.difficulties(.clearflow, .top25) == 0 ... 0, "per layout")
+    }
+}
