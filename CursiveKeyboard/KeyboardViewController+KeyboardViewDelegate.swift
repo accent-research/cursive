@@ -38,7 +38,9 @@ extension KeyboardViewController: KeyboardViewDelegate {
         if !action.keepsTextUnchanged {
             automaticSpaceContext = nil
         }
+        correctionBeingFinished = newCorrection
         finishWord(before: action)
+        correctionBeingFinished = nil
         let typed = KeyPress(
             followsSwipe: followsSwipe, afterAutomaticSpace: afterAutomaticSpace,
             backspaceCount: backspaceCount, swipeBeingDeleted: swipeBeingDeleted

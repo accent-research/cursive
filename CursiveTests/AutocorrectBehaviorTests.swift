@@ -174,3 +174,16 @@ extension AutocorrectBehaviorTests {
         #expect(harness.text == "We said hello .")
     }
 }
+
+/// User report, 2026-11-25: wrong corrections ("not mal") were learned as the user's words and
+/// pairs, and then blocked the right correction. A word autocorrect put in isn't learned.
+extension AutocorrectBehaviorTests {
+    @Test func aWordAutocorrectPutInIsNotLearned() throws {
+        let harness = try harness()
+        harness.type("helo world ")
+        harness.type("again ")
+        #expect(harness.text == "We said hello world again ")
+        #expect(harness.learned.count(of: "hello") == 0, "put in by autocorrect")
+        #expect(harness.learned.count(of: "world") == 1, "typed by the user")
+    }
+}

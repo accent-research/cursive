@@ -83,7 +83,12 @@ extension KeyboardViewController {
         let context = SwipeContext.words(before: String(before.dropLast(typed.count)))
         let learned = learnedWords
         let isLearningActive = isLearningActive
-        let suggestedLess = suggestedLessWords
+        // Words turned down on purpose (by the user, the dictionary page or the offensive-word
+        // setting) are never a correction; ones the keyboard turned down by itself only count
+        // less (2026-11-25: "process", auto-demoted after swipes, blocked "proxess").
+        let suggestedLess = learnedWords.suggestedLess(includingAutomatic: false)
+            .union(offensiveWordsToSuggestLess).union(dictionaryChanges.changes.keys)
+        let penalties = isLearningActive ? learnedWords.rejectionPenalties() : [:]
         let phrases = decoder.phraseTable
         let scores: (([String]) -> [Float]?)? = decoder.contextModel.map { model in
             { words in model.contextualLogProbabilities(of: words, after: context).map { phrases.blend(
@@ -100,6 +105,7 @@ extension KeyboardViewController {
             // its word was added used to be protected for good (user report 2026-11-14).
             isUserWord: { learned.count(of: $0) >= LearnedWords.newWordThreshold },
             isDemoted: { suggestedLess.contains($0) },
+            demotionPenalty: { Float(penalties[$0] ?? 0) },
             learnedUses: { isLearningActive ? learned.count(of: $0) : 0 },
             atSentenceStart: finished.atSentenceStart,
             contextLogProbabilities: scores,

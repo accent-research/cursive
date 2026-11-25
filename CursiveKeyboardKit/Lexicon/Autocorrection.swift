@@ -68,6 +68,8 @@ public nonisolated enum Autocorrection {
     ///   - strength: how sure a correction must be (`CorrectionStrength`).
     ///   - isUserWord: words the user has typed and kept, or added (never corrected).
     ///   - isDemoted: words the user asked to see less of (never a correction).
+    ///   - demotionPenalty: nats off a correction to a word the keyboard turned down by itself
+    ///     (the automatic "suggest less"; 2026-11-25: such a word is less likely, not ruled out).
     ///   - learnedUses: how often the user has used a word.
     ///   - atSentenceStart: a leading capital came from the sentence start, not a name.
     ///   - contextLogProbabilities: log P(word | sentence so far) for candidate words, or nil
@@ -79,6 +81,7 @@ public nonisolated enum Autocorrection {
         strength: CorrectionStrength = .defaultValue,
         isUserWord: (String) -> Bool = { _ in false },
         isDemoted: (String) -> Bool = { _ in false },
+        demotionPenalty: (String) -> Float = { _ in 0 },
         learnedUses: (String) -> Int = { _ in 0 },
         atSentenceStart: Bool,
         contextLogProbabilities: (([String]) -> [Float]?)? = nil,
@@ -87,7 +90,7 @@ public nonisolated enum Autocorrection {
     ) -> String? {
         noisyChannelCorrection(
             for: typed, lexicons: lexicons, strength: strength, isUserWord: isUserWord, isDemoted: isDemoted,
-            learnedUses: learnedUses, atSentenceStart: atSentenceStart,
+            demotionPenalty: demotionPenalty, learnedUses: learnedUses, atSentenceStart: atSentenceStart,
             contextLogProbabilities: contextLogProbabilities, pairLogProbability: pairLogProbability, model: model
         )
     }

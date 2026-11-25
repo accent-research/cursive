@@ -109,6 +109,7 @@ extension Autocorrection {
         strength: CorrectionStrength,
         isUserWord: (String) -> Bool,
         isDemoted: (String) -> Bool,
+        demotionPenalty: (String) -> Float = { _ in 0 },
         learnedUses: (String) -> Int,
         atSentenceStart: Bool,
         contextLogProbabilities: (([String]) -> [Float]?)?,
@@ -122,7 +123,8 @@ extension Autocorrection {
             return nil
         }
         guard let decision = noisyChannelDecision(
-            for: typed, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted, learnedUses: learnedUses,
+            for: typed, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
+            demotionPenalty: demotionPenalty, learnedUses: learnedUses,
             atSentenceStart: atSentenceStart, contextLogProbabilities: contextLogProbabilities,
             pairLogProbability: pairLogProbability, model: model
         ), decision.logOdds >= model.threshold(
@@ -155,6 +157,7 @@ extension Autocorrection {
         lexicons: [Lexicon],
         isUserWord: (String) -> Bool,
         isDemoted: (String) -> Bool,
+        demotionPenalty: (String) -> Float = { _ in 0 },
         learnedUses: (String) -> Int,
         atSentenceStart: Bool,
         contextLogProbabilities: (([String]) -> [Float]?)?,
@@ -195,7 +198,7 @@ extension Autocorrection {
         guard readings.count > 1 else { return nil }
         scoreLanguage(
             &readings, typedLength: typed.count, userWords: userWords, isUserWord: isUserWord,
-            learnedUses: learnedUses, contextLogProbabilities: contextLogProbabilities,
+            demotionPenalty: demotionPenalty, learnedUses: learnedUses, contextLogProbabilities: contextLogProbabilities,
             pairLogProbability: pairLogProbability, model: model
         )
         return decide(
@@ -327,7 +330,7 @@ extension Autocorrection {
     /// likely as an unknown word of its length.
     private static func scoreLanguage( // swiftlint:disable:this function_parameter_count
         _ readings: inout [Reading], typedLength: Int, userWords: Set<String>, isUserWord: (String) -> Bool,
-        learnedUses: (String) -> Int, contextLogProbabilities: (([String]) -> [Float]?)?,
+        demotionPenalty: (String) -> Float, learnedUses: (String) -> Int, contextLogProbabilities: (([String]) -> [Float]?)?,
         pairLogProbability: ((String, String) -> Float?)?, model: ChannelModel
     ) {
         func fromFrequency(_ frequency: Float) -> Float {
@@ -363,16 +366,23 @@ extension Autocorrection {
                     logProbability = fromFrequency(reading.frequencies[0])
                 }
             }
-            // The user's own words, and the use bonus, count once per reading and only as far as
-            // its least familiar word goes: a split into a much-used word and a never-used one
-            // ("to fay", "not mal") gets neither (user report 2026-11-25: "to" alone, learned
-            // and much used, lifted the split past "today").
-            if reading.words.allSatisfy({ userWords.contains($0) || isUserWord($0) }) {
-                logProbability = max(logProbability, model.userWord)
+            // What the user has learned never lifts a split: the keyboard's own wrong splits were
+            // learned as uses ("not mal", user report 2026-11-25), and much-used short words
+            // carried splits past the one word ("to fay"). One-word readings (and hyphenated
+            // compounds) get the user-word floor and the use bonus, as far as their least
+            // familiar word goes.
+            let isSplit = reading.words.count == 2 && !reading.text.contains("-")
+            if !isSplit {
+                if reading.words.allSatisfy({ userWords.contains($0) || isUserWord($0) }) {
+                    logProbability = max(logProbability, model.userWord)
+                }
+                let uses = reading.words.map(learnedUses).min() ?? 0
+                if uses > 0 {
+                    logProbability += min(model.useWeight * log(1 + Float(uses)), model.maximumUseBonus)
+                }
             }
-            let uses = reading.words.map(learnedUses).min() ?? 0
-            if uses > 0 {
-                logProbability += min(model.useWeight * log(1 + Float(uses)), model.maximumUseBonus)
+            if !reading.isTyped {
+                logProbability -= reading.words.map(demotionPenalty).reduce(0, +)
             }
             reading.languageModel = logProbability
             readings[index] = reading

@@ -386,3 +386,59 @@ extension ReportedCornerCaseTests {
         }
     }
 }
+
+extension ReportedCornerCaseTests {
+    /// 2026-11-25, after the split fix: "notmal" still stayed as typed on the phone. The
+    /// keyboard's own data (copied off the phone with the user's permission) had learned "mal"
+    /// (3 uses) and the pair "not mal" (3) from the earlier wrong "not mal" corrections, with
+    /// "not" used 142 times. Reproduced here with those counts.
+    @Test func aSplitTheKeyboardMadeAndLearnedDoesntBlockTheCorrection() throws {
+        let source = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "CursiveKeyboard/Lexicon")
+        guard let lexicon = Lexicon(contentsOf: source.appending(path: "en-US.lexicon")),
+              let ngram = NGramModel(contentsOf: source.appending(path: "en-US.ngram"), lexicon: lexicon),
+              let encoder = TestModels.encoder()
+        else { return }
+        var settings = KeyboardHarness.testSettings
+        settings.autocorrectEnabled = true
+        settings.learnPhrases = true
+        let keyboard = try KeyboardHarness(settings: settings, lexicon: lexicon)
+        keyboard.controller.decoderEngine = SwipeDecoderEngine(encoder: encoder, lexicon: lexicon, contextModel: ngram)
+        keyboard.learned.record("not", weight: 142)
+        keyboard.learned.record("normal", weight: 8)
+        keyboard.learned.record("mal", weight: 3)
+        for _ in 0 ..< 3 {
+            keyboard.controller.learnedPhrases.record("mal", after: "not")
+        }
+        keyboard.controller.learnedPhrases.record("normal", after: "not")
+        keyboard.controller.updatePersonalization()
+        keyboard.controller.decoderEngine?.flush()
+        keyboard.type("this is notmal ")
+        #expect(keyboard.text == "this is normal ")
+    }
+}
+
+extension ReportedCornerCaseTests {
+    /// 2026-11-25: "proxess" wasn't corrected while "process" had been turned down automatically
+    /// (deleted after swipes, score 2: the automatic "suggest less"). Such a word is now only
+    /// less likely as a correction; one the user demoted on purpose is still never one.
+    @Test func aWordTurnedDownAutomaticallyIsStillACorrection() throws {
+        let source = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "CursiveKeyboard/Lexicon")
+        guard let lexicon = Lexicon(contentsOf: source.appending(path: "en-US.lexicon")),
+              let ngram = NGramModel(contentsOf: source.appending(path: "en-US.ngram"), lexicon: lexicon),
+              let encoder = TestModels.encoder()
+        else { return }
+        func typed(_ text: String, demote: (LearnedWords) -> Void) throws -> String {
+            var settings = KeyboardHarness.testSettings
+            settings.autocorrectEnabled = true
+            let keyboard = try KeyboardHarness(settings: settings, lexicon: lexicon)
+            keyboard.controller.decoderEngine = SwipeDecoderEngine(encoder: encoder, lexicon: lexicon, contextModel: ngram)
+            demote(keyboard.learned)
+            keyboard.type(text)
+            return keyboard.text
+        }
+        #expect(try typed("made as a proxess ") { $0.reject("process", weight: 2) } == "made as a process ")
+        #expect(try typed("made as a proxess ") { $0.demote("process") } != "made as a process ")
+    }
+}

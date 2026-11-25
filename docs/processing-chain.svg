@@ -24,6 +24,8 @@
     .priv { fill: #8e8e93; }
     .privText { fill: #ffffff; font-size: 10.5px; font-weight: 700; }
     .legendText { fill: #1d1d1f; font-size: 13px; }
+    .offMain { fill: none; stroke: #3a3a3c; stroke-width: 2.2; stroke-dasharray: 7 5; }
+    .offTag { fill: #3a3a3c; } .offText { fill: #ffffff; font-size: 10.5px; font-weight: 700; }
     .tick { stroke: #d1460f; stroke-width: 1.6; stroke-dasharray: 5 4; }
     .tickText { fill: #d1460f; font-size: 12px; font-weight: 700; }
     .head { fill: #48484a; }
@@ -46,6 +48,7 @@
       .badgeText { fill: #1d1d1f; }
       .priv { fill: #636366; }
       .tick { stroke: #ff8a50; }
+      .offMain { stroke: #aeaeb2; } .offTag { fill: #aeaeb2; } .offText { fill: #1c1c1e; }
       .tickText { fill: #ff8a50; }
     }
   </style>
@@ -123,6 +126,11 @@
     <path class="arrow" d="M1170,175 H1193"/>
     <path class="arrow" d="M267,140 V92 H328"/>
   </g>
+
+  <!-- the finished swipe is decoded off the main thread -->
+  <rect class="offMain" x="193" y="129" width="984" height="90" rx="14"/>
+  <rect class="offTag" x="560" y="121" width="270" height="17" rx="8.5"/>
+  <text class="offText" x="572" y="133">DECODED OFF THE MAIN THREAD, ~2 MS</text>
 
   <!-- swipe time markers -->
   <path class="tick" d="M187.5,122 V244"/><text class="tickText" x="193" y="240">finger lifts: 0 ms</text>
@@ -228,7 +236,7 @@
   <rect x="40" y="760" width="34" height="22" rx="5" fill="url(#mix)"/><rect class="edgeA" x="40" y="760" width="34" height="22" rx="5" style="stroke-dasharray: 8 8"/><rect class="edgeB" x="40" y="760" width="34" height="22" rx="5" style="stroke-dasharray: 8 8; stroke-dashoffset: 8"/>
   <text class="legendText" x="84" y="776">Striped: shared, partly on Core ML</text>
   <rect class="box bgtask" x="420" y="690" width="34" height="22" rx="5"/>
-  <text class="legendText" x="464" y="706">Dashed: runs in the background, never holds up a key press</text>
+  <text class="legendText" x="464" y="706">Dashed: runs in the background; the keyboard stays responsive</text>
   <rect class="badge" x="420" y="728" width="62" height="16" rx="8"/><text class="badgeText" x="428" y="740">SETTING</text>
   <text class="legendText" x="492" y="741">Can be turned off or tuned in Settings</text>
   <rect class="priv" x="900" y="690" width="152" height="16" rx="8"/><text class="privText" x="908" y="702">OFF IN PRIVATE FIELDS</text>

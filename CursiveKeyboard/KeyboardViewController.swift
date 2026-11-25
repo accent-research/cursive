@@ -78,7 +78,14 @@ final class KeyboardViewController: UIInputViewController {
     var recordsSinceSave = 0
     /// The last finished word, learned only once the next word is finished with it still in
     /// place (so a typo the user goes back and fixes isn't learned).
-    var pendingWord: (word: String, capitalizedByShift: Bool)?
+    var pendingWord: (word: String, capitalizedByShift: Bool)? {
+        didSet { pendingWordIsCorrection = false }
+    }
+    /// The pending word is the keyboard's own: put in by an automatic correction, so it isn't
+    /// learned (user report 2026-11-25: a wrong "not mal" was learned as "mal" and "not mal").
+    var pendingWordIsCorrection = false
+    /// The correction the key being handled made, while its word is finished.
+    var correctionBeingFinished: LastCorrection?
     /// The word before `pendingWord` in its sentence, for Learn word pairs.
     var pendingPrevious: (word: String, previous: String)?
     /// The last automatic correction (see `KeyboardViewController+Autocorrect.swift`).

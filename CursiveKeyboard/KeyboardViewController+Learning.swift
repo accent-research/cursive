@@ -118,11 +118,16 @@ extension KeyboardViewController {
             return
         }
         foreignWord = nil
-        if let pending = pendingWord, FinishedWord.lastWords(in: text, count: 2) == [pending.word, finished.word] {
+        if let pending = pendingWord, !pendingWordIsCorrection,
+           FinishedWord.lastWords(in: text, count: 2) == [pending.word, finished.word] {
             learn(pending.word, capitalizedByShift: pending.capitalizedByShift, weight: 1)
             learnPair(endingWith: pending)
         }
         pendingWord = (finished.word, finished.atSentenceStart)
+        if let correction = correctionBeingFinished,
+           correction.replacement.lowercased().hasSuffix(finished.word.lowercased()) {
+            pendingWordIsCorrection = true
+        }
         // The word before it in the same sentence, for Learn word pairs.
         let sentence = SwipeContext.words(before: text)
         pendingPrevious = sentence.last == finished.word && sentence.count >= 2
@@ -152,7 +157,8 @@ extension KeyboardViewController {
 
     /// Learns the pending word if it's still the last word in `text` (the keyboard is closing).
     func commitPendingWord(ifLastWordIn text: String) {
-        if let pending = pendingWord, learnsInThisField, FinishedWord.lastWords(in: text, count: 1) == [pending.word] {
+        if let pending = pendingWord, learnsInThisField, !pendingWordIsCorrection,
+           FinishedWord.lastWords(in: text, count: 1) == [pending.word] {
             learn(pending.word, capitalizedByShift: pending.capitalizedByShift, weight: 1)
             learnPair(endingWith: pending)
         }
@@ -164,7 +170,7 @@ extension KeyboardViewController {
     func noteTextChangedForLearning(before: String) {
         guard let pending = pendingWord, before.isEmpty, textDocumentProxy.documentContextAfterInput?.isEmpty != false
         else { return }
-        if learnsInThisField {
+        if learnsInThisField, !pendingWordIsCorrection {
             learn(pending.word, capitalizedByShift: pending.capitalizedByShift, weight: 1)
             learnPair(endingWith: pending)
         }
