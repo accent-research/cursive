@@ -10,8 +10,8 @@
     .stripeA { fill: #c4a9f5; } .stripeB { fill: #eaf4fd; }
     .mixEdge { fill: none; stroke: #5a2fc2; stroke-width: 2.8; }
     .plate { fill: #ffffff; opacity: 0.85; }
-    .edgeA { fill: none; stroke: #5a2fc2; stroke-width: 3.2; stroke-dasharray: 16 16; }
-    .edgeB { fill: none; stroke: #1f6fd1; stroke-width: 3.2; stroke-dasharray: 16 16; stroke-dashoffset: 16; }
+    .edgeA { fill: none; stroke: #5a2fc2; stroke-width: 3; stroke-dasharray: 12 28; stroke-dashoffset: -20; }
+    .edgeB { fill: none; stroke: #1f6fd1; stroke-width: 3; stroke-dasharray: 12 28; }
     .mlTag { fill: #5a2fc2; } .mlText { fill: #ffffff; font-size: 10.5px; font-weight: 700; }
     .shared { fill: #eaf4fd; stroke: #1f6fd1; stroke-width: 2.4; }
     .bgtask { stroke-dasharray: 7 5; }
@@ -129,14 +129,14 @@
 
   <!-- the finished swipe is decoded off the main thread -->
   <rect class="offMain" x="193" y="129" width="984" height="90" rx="14"/>
-  <rect class="offTag" x="560" y="121" width="270" height="17" rx="8.5"/>
-  <text class="offText" x="572" y="133">DECODED OFF THE MAIN THREAD, ~2 MS</text>
+  <rect class="offTag" x="530" y="121" width="352" height="17" rx="8.5"/>
+  <text class="offText" x="543" y="133">OFF THE MAIN THREAD · KEYS STILL GO IN · WORD AT 1.9 MS</text>
 
   <!-- swipe time markers -->
-  <path class="tick" d="M187.5,122 V244"/><text class="tickText" x="193" y="240">finger lifts: 0 ms</text>
-  <path class="tick" d="M522.5,122 V244"/><text class="tickText" x="528" y="240">0.2 ms</text>
-  <path class="tick" d="M852.5,122 V244"/><text class="tickText" x="858" y="240">1.1 ms</text>
-  <path class="tick" d="M1182.5,122 V244"/><text class="tickText" x="1188" y="240">1.9 ms: word shown</text>
+  <path class="tick" d="M187.5,140 V244"/><text class="tickText" x="193" y="240">finger lifts: 0 ms</text>
+  <path class="tick" d="M522.5,140 V244"/><text class="tickText" x="528" y="240">0.2 ms</text>
+  <path class="tick" d="M852.5,140 V244"/><text class="tickText" x="858" y="240">1.1 ms</text>
+  <path class="tick" d="M1182.5,140 V244"/><text class="tickText" x="1188" y="240">1.9 ms: word shown</text>
 
   <!-- Shared middle -->
   <text class="laneTitle" x="40" y="292">Shared on the phone</text>
@@ -144,9 +144,9 @@
 
   <rect class="box bgtask" x="40" y="310" width="190" height="96" rx="12"/>
   <text class="label" x="56" y="338">Model loading</text>
-  <text class="small" x="56" y="360">once, in the background,</text>
-  <text class="small" x="56" y="377">when the keyboard</text>
-  <text class="small" x="56" y="394">opens (~0.2 s)</text>
+  <text class="small" x="56" y="360">in the background: the</text>
+  <text class="small" x="56" y="377">dictionary first, the neural</text>
+  <text class="small" x="56" y="394">model ~0.2 s later</text>
 
   <rect class="shared" x="255" y="310" width="270" height="96" rx="12"/>
   <text class="label" x="271" y="338">Dictionaries</text>
@@ -158,24 +158,31 @@
   <rect class="edgeA" x="550" y="310" width="330" height="96" rx="12"/>
   <rect class="edgeB" x="550" y="310" width="330" height="96" rx="12"/>
   <rect class="plate" x="560" y="322" width="120" height="22" rx="5"/>
-  <rect class="plate" x="560" y="348" width="248" height="48" rx="5"/>
+  <rect class="plate" x="560" y="348" width="264" height="48" rx="5"/>
   <rect class="mlTag" x="804" y="302" width="64" height="16" rx="8"/><text class="mlText" x="813" y="314">CORE ML</text>
   <text class="label" x="566" y="338">Context model</text>
   <text class="small" x="566" y="360">a small neural sentence model reading the</text>
-  <text class="small" x="566" y="377">last 16 words, blended with a word-pair and</text>
-  <text class="small" x="566" y="394">triple table; cached per sentence</text>
+  <text class="small" x="566" y="377">last 16 words, blended with a word-pair table;</text>
+  <text class="small" x="566" y="394">scored ahead after each word, then cached</text>
 
-  <rect class="shared bgtask" x="905" y="310" width="300" height="96" rx="12"/>
+  <rect class="shared bgtask" x="905" y="310" width="232" height="96" rx="12"/>
   <text class="label" x="921" y="338">Learning</text>
-  <text class="small" x="921" y="360">counts words and pairs you use, saved in</text>
-  <text class="small" x="921" y="377">the keyboard's own storage in the background</text>
-  <rect class="badge" x="1143" y="302" width="62" height="16" rx="8"/><text class="badgeText" x="1151" y="314">SETTING</text>
+  <text class="small" x="921" y="360">counts words and pairs you</text>
+  <text class="small" x="921" y="377">use; saved in the background</text>
+  <rect class="badge" x="1075" y="302" width="62" height="16" rx="8"/><text class="badgeText" x="1083" y="314">SETTING</text>
+  <rect class="box bgtask" x="1157" y="310" width="203" height="96" rx="12"/>
+  <text class="label" x="1173" y="338">Next words</text>
+  <text class="small" x="1173" y="360">predicted after a space or</text>
+  <text class="small" x="1173" y="377">a swipe, worked out off</text>
+  <text class="small" x="1173" y="394">the main thread</text>
+  <rect class="badge" x="1298" y="302" width="62" height="16" rx="8"/><text class="badgeText" x="1306" y="314">SETTING</text>
+  <path class="feed" d="M1260,310 V214"/>
   <rect class="priv" x="921" y="386" width="152" height="16" rx="8"/><text class="privText" x="929" y="398">OFF IN PRIVATE FIELDS</text>
 
   <!-- feeds up -->
   <path class="feed" d="M500,310 V266 H600 V214"/>
   <path class="feed" d="M860,310 V280 H935 V214"/>
-  <path class="feed" d="M1100,310 V214"/>
+  <path class="feed" d="M1020,310 V262 H1100 V214"/>
 
   <!-- Typing lane -->
   <rect class="lane" x="20" y="455" width="1360" height="205" rx="14"/>
@@ -186,10 +193,10 @@
   <text class="label" x="54" y="578">Key taps</text>
   <text class="small" x="54" y="598">letters as typed</text>
 
-  <rect class="box" x="215" y="550" width="175" height="70" rx="10"/>
+  <rect class="box bgtask" x="215" y="550" width="175" height="70" rx="10"/>
   <text class="label" x="229" y="578">Typing suggestions</text>
   <text class="small" x="229" y="598">completions and fixes</text>
-  <text class="small" x="229" y="612">in the bar as you type</text>
+  <text class="small" x="229" y="612">in the bar, off the main thread</text>
   <rect class="badge" x="328" y="542" width="62" height="16" rx="8"/><text class="badgeText" x="336" y="554">SETTING</text>
 
   <rect class="box" x="415" y="550" width="160" height="70" rx="10"/>
@@ -208,7 +215,7 @@
   <rect class="badge" x="953" y="542" width="62" height="16" rx="8"/><text class="badgeText" x="961" y="554">SETTING</text>
   <rect class="priv" x="814" y="626" width="152" height="16" rx="8"/><text class="privText" x="822" y="638">OFF IN PRIVATE FIELDS</text>
 
-  <rect class="box" x="1040" y="550" width="175" height="70" rx="10"/>
+  <rect class="box" x="1040" y="550" width="165" height="70" rx="10"/>
   <text class="label" x="1054" y="578">Text inserted</text>
   <text class="small" x="1054" y="598">backspace right after</text>
   <text class="small" x="1054" y="612">undoes a correction</text>
@@ -218,6 +225,12 @@
   <path class="arrow" d="M575,585 H598"/>
   <path class="arrow" d="M775,585 H798"/>
   <path class="arrow" d="M1015,585 H1038"/>
+  <path class="arrow" d="M1205,585 H1226"/>
+  <rect class="box bgtask" x="1228" y="550" width="140" height="70" rx="10"/>
+  <text class="label" x="1240" y="578">Look again</text>
+  <text class="small" x="1240" y="598">the word before, fixed</text>
+  <text class="small" x="1240" y="612">once the next settles it</text>
+  <rect class="badge" x="1306" y="542" width="62" height="16" rx="8"/><text class="badgeText" x="1314" y="554">SETTING</text>
 
   <!-- typing time markers -->
   <path class="tick" d="M402.5,530 V656"/><text class="tickText" x="408" y="652">space typed: 0 ms</text>
@@ -233,7 +246,7 @@
   <text class="legendText" x="84" y="706">Runs on Core ML (neural network)</text>
   <rect class="shared" x="40" y="725" width="34" height="22" rx="5"/>
   <text class="legendText" x="84" y="741">Shared data and models</text>
-  <rect x="40" y="760" width="34" height="22" rx="5" fill="url(#mix)"/><rect class="edgeA" x="40" y="760" width="34" height="22" rx="5" style="stroke-dasharray: 8 8"/><rect class="edgeB" x="40" y="760" width="34" height="22" rx="5" style="stroke-dasharray: 8 8; stroke-dashoffset: 8"/>
+  <rect x="40" y="760" width="34" height="22" rx="5" fill="url(#mix)"/><rect class="edgeA" x="40" y="760" width="34" height="22" rx="5" style="stroke-dasharray: 6 14; stroke-dashoffset: -10"/><rect class="edgeB" x="40" y="760" width="34" height="22" rx="5" style="stroke-dasharray: 6 14"/>
   <text class="legendText" x="84" y="776">Striped: shared, partly on Core ML</text>
   <rect class="box bgtask" x="420" y="690" width="34" height="22" rx="5"/>
   <text class="legendText" x="464" y="706">Dashed: runs in the background; the keyboard stays responsive</text>

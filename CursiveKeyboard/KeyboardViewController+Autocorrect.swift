@@ -46,18 +46,27 @@ extension KeyboardViewController {
             return (true, nil)
         case .space:
             lastCorrection = nil
-            return (false, autocorrectWord(before: " "))
+            return (false, correctFinishedWord(before: " "))
         case let .character(char):
             lastCorrection = nil
-            return (false, Self.correctingPunctuation.contains(char) ? autocorrectWord(before: char) : nil)
+            return (false, Self.correctingPunctuation.contains(char) ? correctFinishedWord(before: char) : nil)
         case .returnKey:
             // Like the system keyboard: the last word of a line is corrected too.
             lastCorrection = nil
-            return (false, autocorrectWord(before: "\n"))
+            return (false, correctFinishedWord(before: "\n"))
         case .tab:
             lastCorrection = nil
             return (false, nil)
         }
+    }
+
+    /// The finished word's own correction, then (in the background) another look at the word
+    /// before it, if that one was left as typed.
+    private func correctFinishedWord(before separator: String) -> LastCorrection? {
+        let previous = takeUncorrectedWord()
+        let correction = autocorrectWord(before: separator)
+        scheduleRetroactiveCorrection(of: previous)
+        return correction
     }
 
     /// Called as `separator` is typed, before it's inserted: replaces the tapped word before
@@ -112,7 +121,13 @@ extension KeyboardViewController {
             pairLogProbability: decoder.contextModel.map { model in
                 { first, second in model.contextualLogProbabilities(of: [second], after: context + [first])?.first }
             }
-        ) else { return nil }
+        ) else {
+            uncorrectedWord = .init(
+                word: typed, before: String(before.dropLast(typed.count)),
+                atSentenceStart: finished.atSentenceStart, context: context
+            )
+            return nil
+        }
         for _ in 0 ..< typed.count {
             proxy.deleteBackward()
         }

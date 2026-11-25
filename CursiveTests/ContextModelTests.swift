@@ -40,6 +40,20 @@ struct ContextModelTests {
         #expect(blended.predictions(after: context, limit: 3) == ngram.predictions(after: context, limit: 3))
     }
 
+    /// The next word's scores are worked out ahead, in the background, as soon as the context is
+    /// known (2026-11-25), and a model swapped in later (the neural one after loading) is used.
+    @Test func theNextWordIsScoredAheadAndALaterModelIsUsed() throws {
+        guard let ngram = ngram(), let lexicon = ngram.lexicon, let encoder = TestModels.encoder() else { return }
+        let engine = SwipeDecoderEngine(encoder: encoder, lexicon: lexicon, contextModel: ngram)
+        engine.prepareContext(["thank", "you"])
+        engine.flushPreparedContext()
+        let neural = StandIn(["very": -1])
+        engine.contextModel = BlendedContextModel(ngram: ngram, neural: neural, weight: 0.5)
+        engine.prepareContext(["thank", "you"])
+        engine.flushPreparedContext()
+        #expect(neural.contexts == [["thank", "you"]])
+    }
+
     nonisolated static let appex = Bundle.main.builtInPlugInsURL?.appending(path: "CursiveKeyboard.appex")
     nonisolated static let bundled = appex.map { $0.appending(path: "CursiveContext.mlmodelc") }
         .flatMap { FileManager.default.fileExists(atPath: $0.path) ? $0 : nil }

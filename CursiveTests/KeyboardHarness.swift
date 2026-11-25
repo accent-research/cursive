@@ -123,6 +123,7 @@ final class KeyboardHarness {
         controller.viewWillAppear(false)
         // iOS reports the field once the keyboard is up (auto-shift follows the field).
         controller.textDidChange(nil)
+        controller.flushBarWork()
     }
 
     deinit {
@@ -139,6 +140,7 @@ final class KeyboardHarness {
     func tap(_ action: KeyAction) {
         controller.keyboardView(controller.keyboardView, didTrigger: action)
         controller.textDidChange(nil)
+        controller.flushBarWork()
     }
 
     /// Taps out `text` letter by letter (" " is the space bar).
@@ -160,6 +162,7 @@ final class KeyboardHarness {
             controller.keyboardView, didSwipe: SwipePath(points: [], width: 1, height: 1), candidates: candidates
         )
         controller.textDidChange(nil)
+        controller.flushBarWork()
     }
 
     /// Selects the first `word` in the text, as a double tap would.
@@ -168,12 +171,14 @@ final class KeyboardHarness {
         field.cursor = text.distance(from: text.startIndex, to: range.lowerBound)
         field.selectionLength = word.count
         controller.selectionDidChange(nil)
+        controller.flushBarWork()
     }
 
     /// Taps a word in the suggestions bar.
     func pick(_ word: String) {
         controller.suggestionBar.onSelect?(word)
         controller.textDidChange(nil)
+        controller.flushBarWork()
     }
 
     /// Puts the cursor right after the first `word` in the text, as a tap in the text would.
@@ -181,17 +186,20 @@ final class KeyboardHarness {
         let range = try #require(field.text.range(of: word))
         field.cursor = field.text.distance(from: field.text.startIndex, to: range.upperBound)
         controller.selectionDidChange(nil)
+        controller.flushBarWork()
     }
 
     /// Puts the cursor after `offset` characters.
     func moveCursor(to offset: Int) {
         field.cursor = offset
         controller.selectionDidChange(nil)
+        controller.flushBarWork()
     }
 
     func moveCursorToEnd() {
         field.cursor = field.text.count
         controller.selectionDidChange(nil)
+        controller.flushBarWork()
     }
 
     /// The app empties the field (a message sent).
@@ -199,6 +207,7 @@ final class KeyboardHarness {
         field.text = ""
         field.cursor = 0
         controller.textDidChange(nil)
+        controller.flushBarWork()
     }
 
     /// The app changes the text by itself (a terminal echoing a control key from its own
@@ -207,6 +216,7 @@ final class KeyboardHarness {
         field.text = new
         field.cursor = new.count
         controller.textDidChange(nil)
+        controller.flushBarWork()
     }
 
     /// The field stops showing its text to the keyboard: it reports `before` (and nothing

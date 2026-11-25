@@ -12,6 +12,8 @@ extension KeyboardViewController {
         suggestionBar.translatesAutoresizingMaskIntoConstraints = false
         suggestionBar.onSelect = { [weak self] word in
             guard let self else { return }
+            // What the bar shows is what's acted on, not an update still on its way.
+            flushBarWork()
             if selectionSuggestions != nil {
                 replaceSelection(with: word)
             } else if selectInCorrectionBar(word) {
@@ -92,25 +94,20 @@ extension KeyboardViewController {
 
     /// The likeliest next words after `text`: the user's own pairs first (Learn word pairs),
     /// then the context model's, without words asked to see less of.
-    private func nextWords(after text: String) -> [String] {
-        guard keyboardView.settings.predictionsEnabled, !hidesTypedText, let model = decoderEngine?.contextModel
-        else { return [] }
-        let demoted = suggestedLessWords
-        let context = SwipeContext.words(before: text)
-        let own = decoderEngine?.phraseTable.predictions(after: context, limit: SwipeSuggestions.slotCount) ?? []
+    /// The next words after `context`: the user's own pairs first, then the context model's.
+    nonisolated private static func nextWords(
+        context: [String], own: [String], model: any ContextModel, demoted: Set<String>
+    ) -> [String] {
         var seen = Set<String>()
         return Array((own + model.predictions(after: context, limit: SwipeSuggestions.slotCount + demoted.count))
             .filter { !demoted.contains($0) && seen.insert($0.lowercased()).inserted }
             .prefix(SwipeSuggestions.slotCount))
     }
 
-    /// The word being typed, with completions and corrections for it.
-    private func showTypingSuggestions(for word: String, tail: Int) {
+    /// Shows the word being typed with the completions and corrections found for it.
+    private func showTypingSuggestions(for word: String, tail: Int, found: [String]) {
         typedWord = word
         typedWordTail = tail
-        let found = decoderEngine.map {
-            TypingSuggestions.suggestions(for: word, lexicons: $0.lexiconsForTyping, limit: 4)
-        } ?? []
         // Words the user asked to see less of go last.
         let demoted = suggestedLessWords
         let isDemoted = { (word: String) in demoted.contains(word) || demoted.contains(word.lowercased()) }
@@ -131,9 +128,11 @@ extension KeyboardViewController {
     /// Fills the bar with the context model's likeliest next words: after a finished word and
     /// a space, or right after a swipe the decoder had no alternatives for (nothing to swap,
     /// so the next word is more useful). Not in sensitive fields or private mode, and not at a sentence start
-    /// (the model has no sentence-start predictions).
+    /// (the model has no sentence-start predictions). Otherwise the word being typed and its
+    /// suggestions. The lookups run on `barWork`'s queue; the bar changes when they're back.
     func updatePredictions() {
         guard !isConfirmingForget else { return }
+        barGeneration += 1
         guard !isDeletingWords else {
             showNothingInBar()
             return
@@ -154,25 +153,59 @@ extension KeyboardViewController {
             // Not with a word right after the cursor (it was put at the start of one).
             canPredict = text.last == " " && !WordAtCursor.startsWord(after)
         }
-        let new = canPredict ? nextWords(after: text) : []
+        let context = SwipeContext.words(before: text)
+        // The next word's context scores, worked out now in the background (2026-11-25).
+        if canPredict {
+            decoderEngine?.prepareContext(context)
+        }
+        let model = canPredict && keyboardView.settings.predictionsEnabled && !hidesTypedText
+            ? decoderEngine?.contextModel : nil
+        let own = model == nil ? [] : decoderEngine?.phraseTable.predictions(after: context, limit: SwipeSuggestions.slotCount) ?? []
+        let demoted = model == nil ? [] : suggestedLessWords
+        let typed = suggestions == nil ? wordBeingTyped(before: text, after: textAfterCursorForWord) : nil
+        let lexicons = typed == nil ? nil : decoderEngine?.lexiconsForTyping
+        let generation = barGeneration
+        let work = barWork
+        work.queue.async { [weak self] in
+            let new = model.map { Self.nextWords(context: context, own: own, model: $0, demoted: demoted) } ?? []
+            let found = new.isEmpty ? typed.map { typed in
+                lexicons.map { TypingSuggestions.suggestions(for: typed.word, lexicons: $0, limit: 4) } ?? []
+            } : nil
+            work.store(.init(generation: generation, text: text, after: after, predictions: new, typed: typed, found: found))
+            DispatchQueue.main.async { [weak self] in
+                MainActor.assumeIsolated { self?.applyBarWork() }
+            }
+        }
+    }
+
+    /// Shows what `updatePredictions` worked out, unless a newer key press has made it stale.
+    func applyBarWork() {
+        guard let result = barWork.take(), result.generation == barGeneration else { return }
+        let new = result.predictions
         predictions = new
         typingSuggestions = []
         typedWord = nil
         typedWordTail = 0
         if new.isEmpty, let suggestions {
             suggestionBar.show(suggestions)
-        } else if new.isEmpty, suggestions == nil,
-                  let typed = wordBeingTyped(before: text, after: textAfterCursorForWord)
-        {
-            showTypingSuggestions(for: typed.word, tail: typed.tail.count)
-        } else if new.isEmpty, suggestions == nil, !WordAtCursor.startsWord(after),
-                  let word = addableWord(before: text)
+        } else if new.isEmpty, suggestions == nil, let typed = result.typed {
+            showTypingSuggestions(for: typed.word, tail: typed.tail.count, found: result.found ?? [])
+        } else if new.isEmpty, suggestions == nil, !WordAtCursor.startsWord(result.after),
+                  let word = addableWord(before: result.text)
         {
             // Nothing to predict after a word the dictionary doesn't know: offer to add it.
             suggestionBar.showActions([nil, .init(title: "Add “\(word)”") { [weak self] in self?.addWord(word) }, nil])
         } else {
             suggestionBar.showPredictions(new)
         }
+    }
+
+    /// Waits for the bar's lookups and shows them (tests; a tap on the bar).
+    func flushBarWork() {
+        retroWork.queue.sync {}
+        applyRetroactiveCorrection()
+        barWork.queue.sync {}
+        applyBarWork()
     }
 
     // MARK: - Tap typing
@@ -396,5 +429,32 @@ extension KeyboardViewController {
         isRecalled = wasRecalled
         updateAutoShift()
         noteOwnEdit()
+    }
+}
+
+/// The bar's lookups off the main thread, and their latest result.
+final class BarWork: @unchecked Sendable {
+    struct Result: Sendable {
+        var generation: Int
+        var text: String
+        var after: String
+        var predictions: [String]
+        var typed: WordAtCursor?
+        var found: [String]?
+    }
+
+    let queue = DispatchQueue(label: "net.willis936.cursive.bar", qos: .userInitiated)
+    private let lock = NSLock()
+    private var latest: Result?
+
+    func store(_ result: Result) {
+        lock.withLock { latest = result }
+    }
+
+    func take() -> Result? {
+        lock.withLock {
+            defer { latest = nil }
+            return latest
+        }
     }
 }

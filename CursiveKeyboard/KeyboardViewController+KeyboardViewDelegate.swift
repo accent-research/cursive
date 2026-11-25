@@ -24,6 +24,10 @@ extension KeyboardViewController: KeyboardViewDelegate {
         deletedSwipe = nil
         // A backspace tap right after a correction undoes it; a space or punctuation may
         // correct the tapped word before it.
+        if undoRetroactiveCorrection(for: action) {
+            updatePredictions()
+            return
+        }
         var (undid, newCorrection) = handleCorrection(for: action)
         guard !undid, !undoDoubleSpacePeriod(for: action) else { return }
         // A backspace tap right after a swipe deletes the whole swiped word (before it's

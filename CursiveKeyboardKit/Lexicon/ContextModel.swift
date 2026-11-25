@@ -12,6 +12,13 @@ public protocol ContextModel: AnyObject, Sendable {
     /// Nil where the model can't use the context.
     func contextualLogProbabilities(of candidates: [String], after context: [String]) -> [Float]?
     func predictions(after context: [String], limit: Int) -> [String]
+    /// Does the costly part for `context` ahead of time, so the next swipe or typed word after
+    /// it finds its scores ready (off the main thread; 2026-11-25). Nothing for the n-gram table.
+    func prepare(after context: [String])
+}
+
+public extension ContextModel {
+    func prepare(after _: [String]) {}
 }
 
 extension NGramModel: ContextModel {}
@@ -137,5 +144,10 @@ public final nonisolated class BlendedContextModel: ContextModel, @unchecked Sen
 
     public func predictions(after context: [String], limit: Int) -> [String] {
         ngram.predictions(after: context, limit: limit)
+    }
+
+    /// The neural model's one call for `context`, into its cache.
+    public func prepare(after context: [String]) {
+        _ = neural.logProbabilities(of: [], after: context)
     }
 }

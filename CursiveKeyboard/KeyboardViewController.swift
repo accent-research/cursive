@@ -25,6 +25,14 @@ final class KeyboardViewController: UIInputViewController {
     var suggestions: SwipeSuggestions?
     /// Next-word predictions shown while no swipe suggestions are (best first).
     var predictions: [String] = []
+    /// Next-word predictions and typing suggestions are worked out off the main thread
+    /// (2026-11-25: up to ~15 ms on a first lookup); a newer key press makes older work stale.
+    let barWork = BarWork()
+    /// The last typed word autocorrect left alone, and the retroactive correction just made.
+    var uncorrectedWord: UncorrectedWord?
+    var lastRetroactiveCorrection: RetroactiveCorrection?
+    let retroWork = RetroWork()
+    var barGeneration = 0
     /// Tap-typing suggestions shown for `typedWord` (the word at the cursor), and how many of
     /// its characters are after the cursor.
     var typingSuggestions: [String] = []

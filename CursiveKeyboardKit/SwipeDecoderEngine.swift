@@ -66,7 +66,29 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     public let lexicon: Lexicon
     /// Ranks candidates by the words before them (sentence starts included), and makes the
     /// bar's next-word predictions. Nil: no context (the table wasn't built).
-    public let contextModel: (any ContextModel)?
+    /// Swapped once the neural model has loaded (the n-gram table alone until then; 2026-11-25),
+    /// so it's read under a lock.
+    public var contextModel: (any ContextModel)? {
+        get { contextLock.withLock { storedContextModel } }
+        set { contextLock.withLock { storedContextModel = newValue } }
+    }
+    private let contextLock = NSLock()
+    private var storedContextModel: (any ContextModel)?
+    /// Context scores worked out ahead, off the main thread and the decoder's queue.
+    private let prepareQueue = DispatchQueue(label: "net.willis936.cursive.context-prepare", qos: .userInitiated)
+
+    /// Scores the next word after `context` in the background, so the swipe or typed word that
+    /// follows finds them ready (the neural model's call, ~0.5 ms on the phone, cached).
+    public func prepareContext(_ context: [String]) {
+        prepareQueue.async { [weak self] in
+            self?.contextModel?.prepare(after: context)
+        }
+    }
+
+    /// Waits for context scores being worked out (tests).
+    public func flushPreparedContext() {
+        prepareQueue.sync {}
+    }
     /// What the user has taught the keyboard (nil: no personalisation, e.g. learning off).
     /// Main thread only: the decoder reads its own copies (`queueLearnedCounts`, the learned
     /// lexicon), handed over in order on `queue` without the main thread waiting (item 19,
@@ -164,7 +186,7 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     public init(encoder: CoreMLSwipeEncoder, lexicon: Lexicon, contextModel: (any ContextModel)?) {
         self.encoder = encoder
         self.lexicon = lexicon
-        self.contextModel = contextModel
+        storedContextModel = contextModel
         search = CTCBeamSearch(lexicon: lexicon, parameters: .encoderOnly)
     }
 

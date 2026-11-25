@@ -280,6 +280,7 @@ extension KeyboardViewController {
         updatePersonalization()
         if suggestions == nil {
             updatePredictions()
+            flushBarWork() // private mode hides the typed word at once
         }
     }
 

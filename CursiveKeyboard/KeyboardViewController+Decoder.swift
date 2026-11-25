@@ -48,6 +48,17 @@ extension KeyboardViewController {
                 Self.loadReadout = readout
                 NotificationCenter.default.post(name: Self.decoderReadyNotification, object: nil)
             }
+            // The keyboard works with the n-gram table from here; the neural model joins when
+            // it has loaded (~0.2 s on the phone; 2026-11-25).
+            if let engine, let note = Self.addNeuralModel(to: engine) {
+                await MainActor.run {
+                    let full = readout + note
+                    if let shared = Self.sharedDecoder, shared.decoder === engine {
+                        Self.sharedDecoder = (engine, full)
+                    }
+                    Self.loadReadout = full
+                }
+            }
         }
     }
 
@@ -69,16 +80,8 @@ extension KeyboardViewController {
                 lexicon: lexicon
             ) }
         }
-        // The neural context model, blended with the n-gram table when it's bundled (0.5).
-        let neural = bundle.url(forResource: "CursiveContext", withExtension: "mlmodelc").flatMap { model in
-            bundle.url(forResource: "CursiveContext-vocab", withExtension: "txt").flatMap { vocabulary in
-                NeuralContextModel(compiledModelURL: model, vocabularyURL: vocabulary)
-            }
-        }
-        let contextModel: (any ContextModel)? = ngram.map { ngram -> any ContextModel in
-            guard let neural else { return ngram }
-            return BlendedContextModel(ngram: ngram, neural: neural, weight: Self.neuralContextWeight)
-        }
+        // The neural context model joins later (`addNeuralModel`).
+        let contextModel: (any ContextModel)? = ngram
         let encoder = bundle.url(forResource: "CursiveEncoder", withExtension: "mlmodelc")
             .flatMap { CoreMLSwipeEncoder(compiledModelURL: $0) }
         let engine = lexicon.flatMap { lexicon in
@@ -90,11 +93,25 @@ extension KeyboardViewController {
             ? (lexicon == nil ? "No lexicon (stub decoder)" : "Swipe model not loaded (stub decoder)")
             : String(
                 format: "load %.0f ms%@ · %.1f→%.1f MB · avail %.0f MB", loadMs,
-                contextModel == nil ? " (no context model)" : neural == nil ? "" : " + neural", before,
+                contextModel == nil ? " (no context model)" : "", before,
                 MemoryFootprint.megabytes(),
                 MemoryFootprint.availableMegabytes()
             )
         return (engine, readout)
+    }
+
+    /// Loads the neural context model and blends it into `engine`'s n-gram table, if it's
+    /// bundled (0.5). Returns the readout's note about it.
+    nonisolated static func addNeuralModel(to engine: SwipeDecoderEngine) -> String? {
+        let start = ProcessInfo.processInfo.systemUptime
+        let bundle = Bundle.main
+        guard let ngram = engine.contextModel as? NGramModel,
+              let model = bundle.url(forResource: "CursiveContext", withExtension: "mlmodelc"),
+              let vocabulary = bundle.url(forResource: "CursiveContext-vocab", withExtension: "txt"),
+              let neural = NeuralContextModel(compiledModelURL: model, vocabularyURL: vocabulary)
+        else { return nil }
+        engine.contextModel = BlendedContextModel(ngram: ngram, neural: neural, weight: Self.neuralContextWeight)
+        return String(format: " · neural +%.0f ms", (ProcessInfo.processInfo.systemUptime - start) * 1000)
     }
 
     /// The debug readout in the top bar, in place of the suggestions when it's on.
