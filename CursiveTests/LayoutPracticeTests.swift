@@ -52,29 +52,43 @@ struct LayoutPracticeTests {
         }
         #expect(session.isFinished && session.correct == 19 && session.bestStreak == 12)
         #expect(session.accuracy == 0.95)
-        #expect(session.stars == 3, "95 % at well over 25 words a minute")
+        #expect(session.stars == 1, "90 % in time at the first timer earns the first star")
         let extra = session.submit("more")
         #expect(!extra, "nothing after the end")
     }
 
-    @Test func starsFollowAccuracyAndSpeed() {
-        func stars(right: Int, seconds: Double) -> Int {
-            let level = PracticeLevel(kind: .top100, items: ["word"])
-            let start = Date(timeIntervalSince1970: 0)
-            var generator = SystemRandomNumberGenerator()
-            var session = PracticeSession(level: level, now: start, using: &generator)
+    /// 2026-11-25: every word is timed; the timer is the next star's, shorter as stars are earned.
+    @Test func eachStarIsPlayedAtAShorterTimer() {
+        let level = PracticeLevel(kind: .top100, items: ["word"])
+        let sentences = PracticeLevel(kind: .sentences, items: ["see you at home tonight"])
+        let start = Date(timeIntervalSince1970: 0)
+        var generator = SystemRandomNumberGenerator()
+        let limits = (0 ... 3).map { PracticeSession(level: level, stars: $0, now: start, using: &generator).timeLimit }
+        #expect(limits == [5, 3.5, 2.5, 2.5])
+        #expect(PracticeSession(level: sentences, stars: 1, now: start, using: &generator).timeLimit == 3.5 * 5 + 1)
+        func stars(right: Int, timeouts: Int, tier: Int) -> Int {
+            var session = PracticeSession(level: level, stars: tier, now: start, using: &generator)
             for index in 0 ..< 20 {
-                session.submit(index < right ? "word" : "x", now: start.addingTimeInterval(seconds))
+                if index < timeouts {
+                    session.timeOut(now: start)
+                } else {
+                    session.submit(index - timeouts < right ? "word" : "x", now: start)
+                }
             }
             return session.stars
         }
-        #expect(stars(right: 19, seconds: 600) == 2, "95 % but slow")
-        #expect(stars(right: 18, seconds: 10) == 2)
-        #expect(stars(right: 15, seconds: 10) == 1)
-        #expect(stars(right: 14, seconds: 10) == 0)
+        #expect(stars(right: 18, timeouts: 0, tier: 0) == 1)
+        #expect(stars(right: 18, timeouts: 0, tier: 1) == 2)
+        #expect(stars(right: 18, timeouts: 0, tier: 2) == 3)
+        #expect(stars(right: 17, timeouts: 0, tier: 2) == 0, "below 90 %")
+        #expect(stars(right: 17, timeouts: 3, tier: 0) == 0, "running out of time is a miss")
+        var session = PracticeSession(level: level, now: start, using: &generator)
+        #expect(session.timeLeft(now: start.addingTimeInterval(2)) == 3)
+        session.submit("word", now: start.addingTimeInterval(2))
+        #expect(session.timeLeft(now: start.addingTimeInterval(3)) == 4, "each word gets its own clock")
     }
 
-    @Test func twoStarsOpenTheNextLevelAndBestsAreKept() throws {
+    @Test func aStarOpensTheNextLevelAndBestsAreKept() throws {
         var records = PracticeRecords()
         #expect(records.isUnlocked(.kasroz, .middleRows))
         #expect(!records.isUnlocked(.kasroz, .top25))

@@ -159,11 +159,24 @@ nonisolated enum LayoutPractice {
     }
 }
 
-/// One round of a level.
+/// One round of a level, played against the clock (user, 2026-11-25: "a timer ... so it's not
+/// just a check on being able to figure it out but also how much the layout is internalized").
+/// Each word has a time limit from when it shows until it lands (the app can't see a swipe start,
+/// only the word it gives); running out counts as a miss. The limit is the one for the next star
+/// on this level, so it shortens as stars are earned; a round with 90 % right earns that star.
 nonisolated struct PracticeSession {
+    /// Seconds a word for each star; a sentence gets the same per word, plus a second.
+    static let limits: [TimeInterval] = [5, 3.5, 2.5]
+    static let passingAccuracy = 0.9
+
     let level: PracticeLevel
     let items: [String]
     let started: Date
+    /// Which star this round plays for (0–2): the limit it's timed at.
+    let tier: Int
+    /// When the current item showed.
+    private(set) var itemStarted: Date
+    private(set) var timeouts = 0
     private(set) var results: [Bool] = []
     private(set) var streak = 0
     private(set) var bestStreak = 0
@@ -171,8 +184,10 @@ nonisolated struct PracticeSession {
     private(set) var characters = 0
     private(set) var finished: Date?
 
-    init(level: PracticeLevel, now: Date = Date(), using generator: inout some RandomNumberGenerator) {
+    init(level: PracticeLevel, stars: Int = 0, now: Date = Date(), using generator: inout some RandomNumberGenerator) {
         self.level = level
+        tier = min(max(stars, 0), Self.limits.count - 1)
+        itemStarted = now
         var items: [String] = []
         while items.count < level.rounds, !level.items.isEmpty {
             items += level.items.shuffled(using: &generator)
@@ -181,9 +196,27 @@ nonisolated struct PracticeSession {
         started = now
     }
 
-    init(level: PracticeLevel, now: Date = Date()) {
+    init(level: PracticeLevel, stars: Int = 0, now: Date = Date()) {
         var generator = SystemRandomNumberGenerator()
-        self.init(level: level, now: now, using: &generator)
+        self.init(level: level, stars: stars, now: now, using: &generator)
+    }
+
+    /// The current item's time limit.
+    var timeLimit: TimeInterval {
+        let words = Double(target?.split(separator: " ").count ?? 1)
+        return Self.limits[tier] * words + (words > 1 ? 1 : 0)
+    }
+
+    /// Seconds left for the current item.
+    func timeLeft(now: Date = Date()) -> TimeInterval {
+        max(0, timeLimit - now.timeIntervalSince(itemStarted))
+    }
+
+    /// The current item ran out of time: a miss.
+    mutating func timeOut(now: Date = Date()) {
+        guard target != nil else { return }
+        timeouts += 1
+        submit("", now: now)
     }
 
     var target: String? {
@@ -211,6 +244,7 @@ nonisolated struct PracticeSession {
         } else {
             streak = 0
         }
+        itemStarted = now
         if isFinished {
             finished = now
         }
@@ -227,15 +261,9 @@ nonisolated struct PracticeSession {
         return minutes > 0 ? Double(characters) / 5 / minutes : 0
     }
 
-    /// 3 for 95 % right at 25 words a minute or faster, 2 for 90 %, 1 for 75 %.
+    /// The star played for, if 90 % were right in time (and so every star below it); else none.
     var stars: Int {
-        let speed = wordsPerMinute(now: finished ?? started)
-        switch accuracy {
-        case 0.95...: return speed >= 25 ? 3 : 2
-        case 0.9...: return 2
-        case 0.75...: return 1
-        default: return 0
-        }
+        isFinished && accuracy >= Self.passingAccuracy ? tier + 1 : 0
     }
 }
 
@@ -250,8 +278,8 @@ nonisolated struct PracticeRecords: Codable, Equatable {
     }
 
     static let key = "practiceRecords"
-    /// Two stars on a level open the next one.
-    static let starsToUnlock = 2
+    /// A star on a level opens the next one.
+    static let starsToUnlock = 1
     private(set) var records: [String: Record] = [:]
 
     static func load(from defaults: UserDefaults = .standard) -> PracticeRecords {

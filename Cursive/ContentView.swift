@@ -38,17 +38,6 @@ struct ContentView: View {
 
                     Section {
                         NavigationLink {
-                            LayoutLearningView(settings: $settings)
-                        } label: {
-                            Label("Learn KASROZ and ClearFlow", systemImage: "graduationcap")
-                        }
-                        .accessibilityIdentifier("learnLayoutLink")
-                    } footer: {
-                        Text("Layouts made for swiping, with a short explainer and practice levels.")
-                    }
-
-                    Section {
-                        NavigationLink {
                             ThemeSettingsView(themes: $themes)
                         } label: {
                             Label("Theme", systemImage: "paintpalette")
@@ -85,6 +74,17 @@ struct ContentView: View {
                         Text("Settings")
                     } footer: {
                         Text("Changes apply the next time the keyboard opens.")
+                    }
+
+                    Section {
+                        NavigationLink {
+                            LayoutLearningView(settings: $settings)
+                        } label: {
+                            Label("Learn KASROZ and ClearFlow", systemImage: "graduationcap")
+                        }
+                        .accessibilityIdentifier("learnLayoutLink")
+                    } footer: {
+                        Text("Layouts made for swiping, with a short explainer and practice levels.")
                     }
 
                     // Under the settings it resets, in its own section so it isn't tapped by mistake.

@@ -82,7 +82,8 @@ struct LayoutLearningView: View {
             } header: {
                 Text("Levels")
             } footer: {
-                Text("Two stars on a level open the next one.")
+                Text("Every word is timed: 5 s a word for the first star, 3.5 s for the second, 2.5 s for "
+                    + "the third. 90 % right in time earns the star; one star opens the next level.")
             }
         }
         .navigationTitle("Learn \(layout.title)")
@@ -176,16 +177,19 @@ private struct LevelRow: View {
     }
 }
 
-/// One round: swipe each word (or sentence) shown into the field. A swiped word is checked as it
-/// lands; a tapped one when it matches or with the space bar. The field turns correction off,
-/// so the keyboard neither corrects nor learns here.
+/// One round: swipe each word (or sentence) shown into the field before its bar runs out. A
+/// swiped word is checked as it lands; a tapped one when it matches or with the space bar. The
+/// field turns correction off, so the keyboard neither corrects nor learns here.
 struct PracticeView: View {
     let layout: LetterLayout
     let levels: [PracticeLevel]
     @Binding var records: PracticeRecords
-    @State private var session: PracticeSession
+    @State private var level: PracticeLevel
+    @State private var session: PracticeSession?
+    /// Changes with every round, so the timer task restarts.
+    @State private var round = UUID()
     @State private var text = ""
-    @State private var last: (typed: String, right: Bool)?
+    @State private var last: (typed: String, right: Bool, timedOut: Bool)?
     @State private var improved = false
     @FocusState private var isFocused: Bool
     @Environment(\.dismiss) private var dismiss
@@ -194,24 +198,42 @@ struct PracticeView: View {
         self.layout = layout
         self.levels = levels
         _records = records
-        _session = State(initialValue: PracticeSession(level: level))
+        _level = State(initialValue: level)
     }
 
     private var isSentences: Bool {
-        session.level.kind == .sentences
+        level.kind == .sentences
+    }
+
+    /// The star this level's next round plays for.
+    private var stars: Int {
+        records.record(layout, level.kind).stars
     }
 
     var body: some View {
         VStack(spacing: 20) {
-            if session.isFinished {
-                results
+            if let session, session.isFinished {
+                results(session)
+            } else if let session {
+                playing(session)
             } else {
-                round
+                ready
             }
+            // Always there, so the keyboard stays up between rounds.
+            TextField(isSentences ? "Swipe the sentence here" : "Swipe it here", text: $text)
+                .textFieldStyle(.roundedBorder)
+                .font(.title3)
+                .autocorrectionDisabled()
+                .textInputAutocapitalization(.never)
+                .focused($isFocused)
+                .onSubmit { if session != nil { submit(text) } }
+                .onChange(of: text) { old, new in check(old: old, new: new) }
+                .accessibilityIdentifier("practiceField")
+                .opacity(session.map { $0.isFinished } ?? true ? 0 : 1)
         }
         .padding()
         .frame(maxHeight: .infinity, alignment: .top)
-        .navigationTitle(session.level.title)
+        .navigationTitle(level.title)
         .navigationBarTitleDisplayMode(.inline)
         .task {
             // Focus set while the page slides in is ignored; again once it's there.
@@ -219,11 +241,34 @@ struct PracticeView: View {
             try? await Task.sleep(for: .milliseconds(500))
             isFocused = true
         }
+        .task(id: "\(round)-\(session?.results.count ?? -1)") {
+            // The current item's clock.
+            guard let session, !session.isFinished else { return }
+            try? await Task.sleep(for: .seconds(session.timeLeft()))
+            guard !Task.isCancelled else { return }
+            timeOut()
+        }
     }
 
-    private var round: some View {
+    private var ready: some View {
         VStack(spacing: 16) {
-            ProgressView(value: Double(session.results.count), total: Double(session.items.count))
+            StarsView(stars: stars).font(.title2)
+            Text(stars >= PracticeSession.limits.count
+                ? "All three stars. Play again at the fastest timer?"
+                : "For the next star: \(Self.seconds(PracticeSession.limits[min(stars, 2)])) a word, 90 % right.")
+                .multilineTextAlignment(.center)
+            Text("The clock runs from when a word shows until it lands, so swipe as soon as you can.")
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .multilineTextAlignment(.center)
+            Button("Start") { start(level) }
+                .buttonStyle(.borderedProminent)
+                .accessibilityIdentifier("practiceStart")
+        }
+    }
+
+    private func playing(_ session: PracticeSession) -> some View {
+        VStack(spacing: 16) {
             HStack {
                 Text("\(session.results.count + 1) of \(session.items.count)")
                 Spacer()
@@ -234,52 +279,51 @@ struct PracticeView: View {
             }
             .font(.subheadline)
             .monospacedDigit()
+            TimelineView(.animation) { context in
+                let left = session.timeLeft(now: context.date)
+                ProgressView(value: left, total: session.timeLimit)
+                    .tint(left < 1 ? .red : .accentColor)
+                    .animation(nil, value: left)
+            }
             Text(session.target ?? "")
                 .font(isSentences ? .title2.weight(.semibold) : .system(size: 44, weight: .bold))
                 .multilineTextAlignment(.center)
                 .frame(minHeight: 80)
                 .accessibilityIdentifier("practiceTarget")
-            TextField(isSentences ? "Swipe the sentence here" : "Swipe it here", text: $text)
-                .textFieldStyle(.roundedBorder)
-                .font(.title3)
-                .autocorrectionDisabled()
-                .textInputAutocapitalization(.never)
-                .focused($isFocused)
-                .onSubmit { submit(text) }
-                .onChange(of: text) { old, new in check(old: old, new: new) }
-                .accessibilityIdentifier("practiceField")
             if let last {
-                Label(last.right ? "Right" : "That was “\(last.typed)”",
-                      systemImage: last.right ? "checkmark.circle.fill" : "xmark.circle.fill")
-                    .foregroundStyle(last.right ? .green : .red)
+                Label(
+                    last.timedOut ? "Out of time" : last.right ? "Right" : "That was “\(last.typed)”",
+                    systemImage: last.right ? "checkmark.circle.fill" : last.timedOut ? "clock.badge.xmark" : "xmark.circle.fill"
+                )
+                .foregroundStyle(last.right ? .green : .red)
             }
-            Button("Skip") { submit("") }
-                .font(.footnote)
         }
     }
 
-    private var results: some View {
+    private func results(_ session: PracticeSession) -> some View {
         VStack(spacing: 16) {
-            StarsView(stars: session.stars)
+            StarsView(stars: max(stars, session.stars))
                 .font(.largeTitle)
             if improved {
-                Text("New best!").font(.headline).foregroundStyle(.orange)
+                Text("New star!").font(.headline).foregroundStyle(.orange)
             }
             Grid(alignment: .leading, horizontalSpacing: 16, verticalSpacing: 6) {
                 GridRow { Text("Right"); Text("\(session.correct) of \(session.items.count)") }
+                GridRow { Text("Out of time"); Text("\(session.timeouts)") }
+                GridRow { Text("Timer"); Text("\(Self.seconds(PracticeSession.limits[session.tier])) a word") }
                 GridRow { Text("Speed"); Text("\(Int(session.wordsPerMinute().rounded())) words a minute") }
                 GridRow { Text("Longest streak"); Text("\(session.bestStreak)") }
             }
             .monospacedDigit()
-            if session.stars < PracticeRecords.starsToUnlock {
-                Text("Two stars (90 % right) open the next level.")
+            if session.stars == 0 {
+                Text("90 % right in time earns the star.")
                     .font(.footnote).foregroundStyle(.secondary)
             }
             HStack {
-                Button("Again") { restart(session.level) }
+                Button(stars > session.tier ? "Faster timer" : "Again") { start(level) }
                     .buttonStyle(.bordered)
                 if let next = nextLevel, records.isUnlocked(layout, next.kind) {
-                    Button("Next level") { restart(next) }
+                    Button("Next level") { start(next) }
                         .buttonStyle(.borderedProminent)
                 }
             }
@@ -287,8 +331,12 @@ struct PracticeView: View {
         }
     }
 
+    static func seconds(_ value: TimeInterval) -> String {
+        value.formatted(.number.precision(.fractionLength(0 ... 1))) + " s"
+    }
+
     private var nextLevel: PracticeLevel? {
-        guard let index = levels.firstIndex(where: { $0.kind == session.level.kind }), index + 1 < levels.count
+        guard let index = levels.firstIndex(where: { $0.kind == level.kind }), index + 1 < levels.count
         else { return nil }
         return levels[index + 1]
     }
@@ -296,7 +344,7 @@ struct PracticeView: View {
     /// A full match, a space, or a word that lands at once (a swipe, a picked suggestion) and
     /// isn't the start of the target ends the try; letters tapped one by one wait.
     private func check(old: String, new: String) {
-        guard let target = session.target, !new.isEmpty else { return }
+        guard let target = session?.target, !new.isEmpty else { return }
         let typed = LayoutPractice.normalised(new)
         if typed == LayoutPractice.normalised(target) {
             submit(new)
@@ -314,20 +362,35 @@ struct PracticeView: View {
     }
 
     private func submit(_ typed: String) {
-        guard !session.isFinished else { return }
-        let right = session.submit(typed)
-        last = (LayoutPractice.normalised(typed), right)
+        guard var current = session, !current.isFinished else { return }
+        let right = current.submit(typed)
+        session = current
+        last = (LayoutPractice.normalised(typed), right, false)
         text = ""
         UINotificationFeedbackGenerator().notificationOccurred(right ? .success : .error)
-        if session.isFinished {
-            isFocused = false
-            improved = records.note(session, layout: layout)
-            records.save()
-        }
+        finishIfDone()
     }
 
-    private func restart(_ level: PracticeLevel) {
-        session = PracticeSession(level: level)
+    private func timeOut() {
+        guard var current = session, !current.isFinished else { return }
+        current.timeOut()
+        session = current
+        last = ("", false, true)
+        text = ""
+        UINotificationFeedbackGenerator().notificationOccurred(.warning)
+        finishIfDone()
+    }
+
+    private func finishIfDone() {
+        guard let session, session.isFinished else { return }
+        improved = records.note(session, layout: layout)
+        records.save()
+    }
+
+    private func start(_ level: PracticeLevel) {
+        self.level = level
+        session = PracticeSession(level: level, stars: records.record(layout, level.kind).stars)
+        round = UUID()
         last = nil
         improved = false
         text = ""
