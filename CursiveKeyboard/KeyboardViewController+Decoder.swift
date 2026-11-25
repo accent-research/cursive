@@ -52,8 +52,9 @@ extension KeyboardViewController {
     }
 
     /// The neural context model's share of the blend, fitted on the evaluations (2026-11-24,
-    /// `docs/decisions.md`: the 128-wide model, best for swipes and autocorrect together at 0.5).
-    nonisolated static let neuralContextWeight: Float = 0.5
+    /// `docs/decisions.md`: the 128-wide model, best for swipes and autocorrect together at 0.5;
+    /// 2026-11-25, on trial: the 256-wide 4-layer model, best at 0.7).
+    nonisolated static let neuralContextWeight: Float = 0.7
 
     /// Loads the dictionary, the context model and the encoder from the bundle (off the main
     /// thread), with the readout's line about it.
