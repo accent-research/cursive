@@ -146,3 +146,31 @@ extension AutocorrectBehaviorTests {
         #expect(harness.text.lowercased().hasSuffix("hello "), "got \(harness.text)")
     }
 }
+
+/// User report, 2026-11-25: "After an autocorrected word and a period is added the auto
+/// injected space was not removed." The space that finished a correction now counts as the
+/// keyboard's own, like one after a picked suggestion; after a word left as typed, the user's
+/// space stays (the 2026-11-11 rule).
+extension AutocorrectBehaviorTests {
+    @Test(arguments: [KeyAction.character("."), .character(","), .character("?")])
+    func punctuationAfterACorrectionTakesItsSpace(_ mark: KeyAction) throws {
+        let harness = try harness()
+        harness.type("helo ")
+        harness.tap(mark)
+        guard case let .character(char) = mark else { return }
+        #expect(harness.text == "We said hello\(char) ")
+    }
+
+    @Test func aSecondSpaceAfterACorrectionStillMakesAPeriod() throws {
+        let harness = try harness()
+        harness.type("helo  ")
+        #expect(harness.text == "We said hello. ")
+    }
+
+    @Test func punctuationAfterAWordLeftAsTypedKeepsTheSpace() throws {
+        let harness = try harness()
+        harness.type("hello ")
+        harness.tap(.character("."))
+        #expect(harness.text == "We said hello .")
+    }
+}

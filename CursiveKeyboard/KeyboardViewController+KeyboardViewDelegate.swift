@@ -44,6 +44,11 @@ extension KeyboardViewController: KeyboardViewDelegate {
             backspaceCount: backspaceCount, swipeBeingDeleted: swipeBeingDeleted
         )
         guard perform(action, in: view, typed, correction: &newCorrection) else { return }
+        // The space that finished an automatic correction counts as the keyboard's own, like
+        // one after a picked suggestion: "helo" + space + "." gives "hello. " (user, 2026-11-25).
+        if case .space = action, newCorrection != nil, textDocumentProxy.documentContextBeforeInput?.hasSuffix(" ") == true {
+            noteAutomaticSpace()
+        }
         lastCorrection = newCorrection
         noteBlindFieldTyping(action, backspaceCount: backspaceCount)
         updateAutoShift()
