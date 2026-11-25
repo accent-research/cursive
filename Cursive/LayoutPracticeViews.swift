@@ -27,33 +27,49 @@ struct LayoutLearningView: View {
                 }
                 .pickerStyle(.segmented)
                 .accessibilityIdentifier("practiceLayoutPicker")
-                LayoutDiagram(layout: layout)
-                    .listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
-            } footer: {
-                Text("Highlighted: the two middle rows, where most of your swipes will be.")
             }
 
-            Section("How it was made") {
-                Text(LayoutPractice.origin(of: layout))
-                Text(LayoutPractice.credit(of: layout))
-                    .foregroundStyle(.secondary)
+            Section {
+                if common == nil {
+                    ProgressView()
+                }
+                ForEach(levels) { level in
+                    let unlocked = records.isUnlocked(layout, level.kind)
+                    NavigationLink {
+                        PracticeView(
+                            layout: layout, level: level, levels: levels, records: $records, settings: $settings
+                        )
+                    } label: {
+                        LevelRow(level: level, record: records.record(layout, level.kind), unlocked: unlocked)
+                    }
+                    .disabled(!unlocked || level.items.isEmpty)
+                    .accessibilityIdentifier("practiceLevel.\(level.kind.rawValue)")
+                }
+            } header: {
+                Text("Levels")
+            } footer: {
+                Text("Every word is timed: 5 s a word for the first star, 3.5 s for the second, 2.5 s for "
+                    + "the third. 90 % right in time earns the star; one star opens the next level. The "
+                    + "keyboard switches to \(layout.title) while you practise and back when you leave.")
+            }
+
+            Section {
+                LayoutDiagram(layout: layout)
+                    .listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
+            } header: {
+                Text("The layout")
+            } footer: {
+                Text("Highlighted: the two middle rows, where most of your swipes will be.")
             }
 
             Section("Why use it") {
                 ForEach(LayoutPractice.benefits(of: layout), id: \.self) { Text($0) }
             }
 
-            Section {
-                if settings.letterLayout == layout {
-                    Label("Your keyboard uses \(layout.title).", systemImage: "checkmark.circle")
-                } else {
-                    Button("Use \(layout.title) on the keyboard") {
-                        settings.letterLayout = layout
-                    }
-                    .accessibilityIdentifier("useLayoutButton")
-                }
-            } footer: {
-                Text("Changes apply the next time the keyboard opens. You can switch back in Keys.")
+            Section("How it was made") {
+                Text(LayoutPractice.origin(of: layout))
+                Text(LayoutPractice.credit(of: layout))
+                    .foregroundStyle(.secondary)
             }
 
             Section("How to practise") {
@@ -66,24 +82,17 @@ struct LayoutLearningView: View {
             }
 
             Section {
-                if common == nil {
-                    ProgressView()
-                }
-                ForEach(levels) { level in
-                    let unlocked = records.isUnlocked(layout, level.kind)
-                    NavigationLink {
-                        PracticeView(layout: layout, level: level, levels: levels, records: $records)
-                    } label: {
-                        LevelRow(level: level, record: records.record(layout, level.kind), unlocked: unlocked)
+                if settings.letterLayout == layout {
+                    Label("Your keyboard uses \(layout.title).", systemImage: "checkmark.circle")
+                } else {
+                    Button("Use \(layout.title) on the keyboard") {
+                        settings.letterLayout = layout
                     }
-                    .disabled(!unlocked || level.items.isEmpty)
-                    .accessibilityIdentifier("practiceLevel.\(level.kind.rawValue)")
+                    .accessibilityIdentifier("useLayoutButton")
                 }
-            } header: {
-                Text("Levels")
             } footer: {
-                Text("Every word is timed: 5 s a word for the first star, 3.5 s for the second, 2.5 s for "
-                    + "the third. 90 % right in time earns the star; one star opens the next level.")
+                Text("To keep it outside practice. Changes apply the next time the keyboard opens; you can "
+                    + "switch back in Keys.")
             }
         }
         .navigationTitle("Learn \(layout.title)")
@@ -184,6 +193,10 @@ struct PracticeView: View {
     let layout: LetterLayout
     let levels: [PracticeLevel]
     @Binding var records: PracticeRecords
+    @Binding var settings: KeyboardSettings
+    /// The user's own layout while practice borrows the keyboard (nil when it isn't).
+    @State private var ownLayout: LetterLayout?
+    @Environment(\.scenePhase) private var scenePhase
     @State private var level: PracticeLevel
     @State private var session: PracticeSession?
     /// Changes with every round, so the timer task restarts.
@@ -194,10 +207,14 @@ struct PracticeView: View {
     @FocusState private var isFocused: Bool
     @Environment(\.dismiss) private var dismiss
 
-    init(layout: LetterLayout, level: PracticeLevel, levels: [PracticeLevel], records: Binding<PracticeRecords>) {
+    init(
+        layout: LetterLayout, level: PracticeLevel, levels: [PracticeLevel], records: Binding<PracticeRecords>,
+        settings: Binding<KeyboardSettings>
+    ) {
         self.layout = layout
         self.levels = levels
         _records = records
+        _settings = settings
         _level = State(initialValue: level)
     }
 
@@ -235,8 +252,17 @@ struct PracticeView: View {
         .frame(maxHeight: .infinity, alignment: .top)
         .navigationTitle(level.title)
         .navigationBarTitleDisplayMode(.inline)
+        // The keyboard plays the layout being practised, and goes back to the user's own when
+        // practice is left or the app goes to the background (user, 2026-11-25). Saved before
+        // the field takes focus, since the keyboard reads its settings as it opens.
+        .onAppear { borrowKeyboard() }
+        .onDisappear { returnKeyboard() }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active { borrowKeyboard() } else if phase == .background { returnKeyboard() }
+        }
         .task {
             // Focus set while the page slides in is ignored; again once it's there.
+            try? await Task.sleep(for: .milliseconds(100))
             isFocused = true
             try? await Task.sleep(for: .milliseconds(500))
             isFocused = true
@@ -385,6 +411,20 @@ struct PracticeView: View {
         guard let session, session.isFinished else { return }
         improved = records.note(session, layout: layout)
         records.save()
+    }
+
+    private func borrowKeyboard() {
+        guard settings.letterLayout != layout else { return }
+        if ownLayout == nil {
+            ownLayout = settings.letterLayout
+        }
+        settings.letterLayout = layout
+    }
+
+    private func returnKeyboard() {
+        guard let own = ownLayout else { return }
+        settings.letterLayout = own
+        ownLayout = nil
     }
 
     private func start(_ level: PracticeLevel) {
