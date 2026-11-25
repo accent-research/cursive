@@ -319,7 +319,7 @@ struct PracticeView: View {
             if let last {
                 Label(
                     last.timedOut
-                        ? (session.isWaitingAfterTimeout ? "Out of time. Swipe it to go on" : "Out of time")
+                        ? (session.isWaitingAfterTimeout ? "Out of time. Swipe any word to go on" : "Out of time")
                         : last.right ? "Right" : "That was “\(last.typed)”",
                     systemImage: last.right ? "checkmark.circle.fill" : last.timedOut ? "clock.badge.xmark" : "xmark.circle.fill"
                 )
@@ -373,6 +373,10 @@ struct PracticeView: View {
     /// isn't the start of the target ends the try; letters tapped one by one wait.
     private func check(old: String, new: String) {
         guard let session, let target = session.target, !new.isEmpty else { return }
+        if LayoutPractice.isTappedLetter(old: old, new: new) {
+            text = old // swiping only
+            return
+        }
         if session.isWaitingAfterTimeout {
             // A late word (or a space) only moves on; letters tapped one by one wait for more.
             if new.last?.isWhitespace == true || new.count - old.count >= 2

@@ -135,3 +135,18 @@ extension LayoutPracticeTests {
         #expect(right)
     }
 }
+
+extension LayoutPracticeTests {
+    /// 2026-11-25: practice is for swiping; tapped letters are dropped ("a" and "I" can't be told
+    /// from swiped ones, so they pass).
+    @Test func tappedLettersAreDropped() {
+        #expect(LayoutPractice.isTappedLetter(old: "", new: "t"))
+        #expect(LayoutPractice.isTappedLetter(old: "th", new: "the"))
+        #expect(!LayoutPractice.isTappedLetter(old: "", new: "the"), "a swipe lands whole")
+        #expect(!LayoutPractice.isTappedLetter(old: "see you", new: "see you "), "a space isn't a letter")
+        #expect(!LayoutPractice.isTappedLetter(old: "", new: "a"))
+        #expect(!LayoutPractice.isTappedLetter(old: "when ", new: "when I"))
+        #expect(LayoutPractice.isTappedLetter(old: "th", new: "tha"), "only as a word of its own")
+        #expect(!LayoutPractice.isTappedLetter(old: "the", new: "th"), "deleting")
+    }
+}

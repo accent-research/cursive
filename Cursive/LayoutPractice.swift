@@ -150,6 +150,17 @@ nonisolated enum LayoutPractice {
         "the box of jam was very heavy",
     ]
 
+    /// A letter tapped rather than swiped (one letter added at the end), which practice drops
+    /// (user, 2026-11-25: a swipe game). "a" and "I" starting a word pass: swiped, they also land
+    /// as one letter, and the two can't be told apart.
+    static func isTappedLetter(old: String, new: String) -> Bool {
+        guard new.count == old.count + 1, new.hasPrefix(old), let letter = new.last, letter.isLetter else {
+            return false
+        }
+        let startsWord = old.last.map(\.isWhitespace) ?? true
+        return !(startsWord && ["a", "i"].contains(letter.lowercased()))
+    }
+
     /// What was typed, made comparable: lowercase, curly apostrophes straightened, punctuation
     /// and extra spaces dropped.
     static func normalised(_ text: String) -> String {
