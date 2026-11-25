@@ -177,6 +177,9 @@ nonisolated struct PracticeSession {
     /// When the current item showed.
     private(set) var itemStarted: Date
     private(set) var timeouts = 0
+    /// The last word ran out of time and stays up until something lands (a swipe finishing just
+    /// late), which only moves on (play-testing, 2026-11-25: it was judged as the next word).
+    private(set) var isWaitingAfterTimeout = false
     private(set) var results: [Bool] = []
     private(set) var streak = 0
     private(set) var bestStreak = 0
@@ -209,18 +212,25 @@ nonisolated struct PracticeSession {
 
     /// Seconds left for the current item.
     func timeLeft(now: Date = Date()) -> TimeInterval {
-        max(0, timeLimit - now.timeIntervalSince(itemStarted))
+        isWaitingAfterTimeout ? 0 : max(0, timeLimit - now.timeIntervalSince(itemStarted))
     }
 
-    /// The current item ran out of time: a miss.
+    /// The current item ran out of time: a miss. It stays up (`isWaitingAfterTimeout`) unless it
+    /// was the last.
     mutating func timeOut(now: Date = Date()) {
-        guard target != nil else { return }
+        guard target != nil, !isWaitingAfterTimeout else { return }
         timeouts += 1
         submit("", now: now)
+        isWaitingAfterTimeout = !isFinished
     }
 
     var target: String? {
         results.count < items.count ? items[results.count] : nil
+    }
+
+    /// The word on screen: the missed one while waiting after a timeout, else the target.
+    var shown: String? {
+        isWaitingAfterTimeout ? items[results.count - 1] : target
     }
 
     var isFinished: Bool {
@@ -234,6 +244,12 @@ nonisolated struct PracticeSession {
     /// Checks what was typed against the target and moves on. Returns whether it was right.
     @discardableResult
     mutating func submit(_ typed: String, now: Date = Date()) -> Bool {
+        if isWaitingAfterTimeout {
+            // Whatever landed was for the missed word: the next one starts now.
+            isWaitingAfterTimeout = false
+            itemStarted = now
+            return false
+        }
         guard let target else { return false }
         let isRight = LayoutPractice.normalised(typed) == LayoutPractice.normalised(target)
         results.append(isRight)

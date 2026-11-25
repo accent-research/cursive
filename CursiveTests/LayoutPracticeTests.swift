@@ -110,3 +110,28 @@ struct LayoutPracticeTests {
         #expect(PracticeRecords.load(from: defaults) == records)
     }
 }
+
+extension LayoutPracticeTests {
+    /// 2026-11-25 (play-testing): a word that lands just after its time ran out was judged as the
+    /// next word's answer. After a timeout the missed word stays up, and whatever lands next only
+    /// moves on; the next word's clock starts then.
+    @Test func aLateWordOnlyMovesOnAfterATimeout() {
+        let level = PracticeLevel(kind: .top25, items: ["the", "of"])
+        var generator = SystemRandomNumberGenerator()
+        let start = Date(timeIntervalSince1970: 0)
+        var session = PracticeSession(level: level, now: start, using: &generator)
+        let first = session.shown
+        session.timeOut(now: start.addingTimeInterval(5))
+        #expect(session.isWaitingAfterTimeout)
+        #expect(session.shown == first, "the missed word stays up")
+        #expect(session.results == [false])
+        let late = session.submit(first ?? "", now: start.addingTimeInterval(6))
+        #expect(!late, "a late word earns nothing")
+        #expect(session.results == [false], "and isn't counted against the next word")
+        #expect(!session.isWaitingAfterTimeout)
+        #expect(session.timeLeft(now: start.addingTimeInterval(7)) == 4, "the next clock starts when it shows")
+        let next = session.shown ?? ""
+        let right = session.submit(next, now: start.addingTimeInterval(8))
+        #expect(right)
+    }
+}

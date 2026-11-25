@@ -30,6 +30,15 @@ struct LayoutLearningView: View {
             }
 
             Section {
+                LayoutDiagram(layout: layout)
+                    .listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
+            } header: {
+                Text("The layout")
+            } footer: {
+                Text("Highlighted: the two middle rows, where most of your swipes will be.")
+            }
+
+            Section {
                 if common == nil {
                     ProgressView()
                 }
@@ -51,15 +60,6 @@ struct LayoutLearningView: View {
                 Text("Every word is timed: 5 s a word for the first star, 3.5 s for the second, 2.5 s for "
                     + "the third. 90 % right in time earns the star; one star opens the next level. The "
                     + "keyboard switches to \(layout.title) while you practise and back when you leave.")
-            }
-
-            Section {
-                LayoutDiagram(layout: layout)
-                    .listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
-            } header: {
-                Text("The layout")
-            } footer: {
-                Text("Highlighted: the two middle rows, where most of your swipes will be.")
             }
 
             Section("Why use it") {
@@ -267,9 +267,9 @@ struct PracticeView: View {
             try? await Task.sleep(for: .milliseconds(500))
             isFocused = true
         }
-        .task(id: "\(round)-\(session?.results.count ?? -1)") {
-            // The current item's clock.
-            guard let session, !session.isFinished else { return }
+        .task(id: "\(round)-\(session?.results.count ?? -1)-\(session?.isWaitingAfterTimeout == true)") {
+            // The current item's clock (none while a missed word waits for its late swipe).
+            guard let session, !session.isFinished, !session.isWaitingAfterTimeout else { return }
             try? await Task.sleep(for: .seconds(session.timeLeft()))
             guard !Task.isCancelled else { return }
             timeOut()
@@ -296,7 +296,7 @@ struct PracticeView: View {
     private func playing(_ session: PracticeSession) -> some View {
         VStack(spacing: 16) {
             HStack {
-                Text("\(session.results.count + 1) of \(session.items.count)")
+                Text("\(session.results.count + (session.isWaitingAfterTimeout ? 0 : 1)) of \(session.items.count)")
                 Spacer()
                 if session.streak >= 3 {
                     Label("\(session.streak)", systemImage: "flame.fill").foregroundStyle(.orange)
@@ -311,14 +311,16 @@ struct PracticeView: View {
                     .tint(left < 1 ? .red : .accentColor)
                     .animation(nil, value: left)
             }
-            Text(session.target ?? "")
+            Text(session.shown ?? "")
                 .font(isSentences ? .title2.weight(.semibold) : .system(size: 44, weight: .bold))
                 .multilineTextAlignment(.center)
                 .frame(minHeight: 80)
                 .accessibilityIdentifier("practiceTarget")
             if let last {
                 Label(
-                    last.timedOut ? "Out of time" : last.right ? "Right" : "That was “\(last.typed)”",
+                    last.timedOut
+                        ? (session.isWaitingAfterTimeout ? "Out of time. Swipe it to go on" : "Out of time")
+                        : last.right ? "Right" : "That was “\(last.typed)”",
                     systemImage: last.right ? "checkmark.circle.fill" : last.timedOut ? "clock.badge.xmark" : "xmark.circle.fill"
                 )
                 .foregroundStyle(last.right ? .green : .red)
@@ -370,7 +372,15 @@ struct PracticeView: View {
     /// A full match, a space, or a word that lands at once (a swipe, a picked suggestion) and
     /// isn't the start of the target ends the try; letters tapped one by one wait.
     private func check(old: String, new: String) {
-        guard let target = session?.target, !new.isEmpty else { return }
+        guard let session, let target = session.target, !new.isEmpty else { return }
+        if session.isWaitingAfterTimeout {
+            // A late word (or a space) only moves on; letters tapped one by one wait for more.
+            if new.last?.isWhitespace == true || new.count - old.count >= 2
+                || LayoutPractice.normalised(new) == LayoutPractice.normalised(session.shown ?? "") {
+                moveOn()
+            }
+            return
+        }
         let typed = LayoutPractice.normalised(new)
         if typed == LayoutPractice.normalised(target) {
             submit(new)
@@ -395,6 +405,15 @@ struct PracticeView: View {
         text = ""
         UINotificationFeedbackGenerator().notificationOccurred(right ? .success : .error)
         finishIfDone()
+    }
+
+    /// The late word after a timeout landed: on to the next word, unjudged.
+    private func moveOn() {
+        guard var current = session else { return }
+        current.submit("")
+        session = current
+        last = nil
+        text = ""
     }
 
     private func timeOut() {
