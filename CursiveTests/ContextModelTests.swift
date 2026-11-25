@@ -40,14 +40,18 @@ struct ContextModelTests {
         #expect(blended.predictions(after: context, limit: 3) == ngram.predictions(after: context, limit: 3))
     }
 
-    /// The bundled neural model, when it's built (skipped otherwise): it knows "thank you very much".
-    @Test func theBundledNeuralModelPredictsInContext() throws {
-        let base = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appending(path: "CursiveKeyboard/SwipeModels")
-        guard let model = NeuralContextModel(
-            compiledModelURL: base.appending(path: "CursiveContext.mlmodelc"),
-            vocabularyURL: base.appending(path: "CursiveContext-vocab.txt")
-        ) else { return }
+    nonisolated static let appex = Bundle.main.builtInPlugInsURL?.appending(path: "CursiveKeyboard.appex")
+    nonisolated static let bundled = appex.map { $0.appending(path: "CursiveContext.mlmodelc") }
+        .flatMap { FileManager.default.fileExists(atPath: $0.path) ? $0 : nil }
+
+    /// The neural model as bundled in the keyboard, when it's installed (skipped otherwise; run it on
+    /// the phone too, where Core ML may pad outputs): it knows "thank you very much".
+    @Test(.enabled(if: bundled != nil)) func theBundledNeuralModelPredictsInContext() throws {
+        let appex = try #require(Self.appex)
+        let model = try #require(NeuralContextModel(
+            compiledModelURL: appex.appending(path: "CursiveContext.mlmodelc"),
+            vocabularyURL: appex.appending(path: "CursiveContext-vocab.txt")
+        ))
         let scores = try #require(model.logProbabilities(of: ["much", "table"], after: ["thank", "you", "very"]))
         #expect((scores[0] ?? -99) > (scores[1] ?? -99))
     }

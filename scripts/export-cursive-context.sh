@@ -6,10 +6,10 @@
 # (`BlendedContextModel`). Trained on the pinned C4 shards (ODC-By, already credited in About).
 # Needs uv (the training/ environment) and macOS.
 #
-# Usage: scripts/export-cursive-context.sh training/runs/<config>/<time>/best.pt [fp16|fp32]
+# Usage: scripts/export-cursive-context.sh training/runs/<config>/<time>/best.pt [fp16|int8|fp32]
 set -eu
 
-CHECKPOINT=${1:?usage: scripts/export-cursive-context.sh <checkpoint.pt> [fp16|fp32]}
+CHECKPOINT=${1:?usage: scripts/export-cursive-context.sh <checkpoint.pt> [fp16|int8|fp32]}
 PRECISION=${2:-fp16}
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 CHECKPOINT=$(cd "$(dirname "$CHECKPOINT")" && pwd)/$(basename "$CHECKPOINT")

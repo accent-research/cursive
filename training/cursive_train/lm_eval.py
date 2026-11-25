@@ -4,6 +4,8 @@
     uv run python -m cursive_train.lm_eval swipes runs/lm-64/<time>/best.pt [--model multilayout] [--sets swipe1-dev]
     uv run python -m cursive_train.lm_eval queries runs/lm-64/<time>/best.pt <queries.jsonl> <scores.tsv>
 
+Each takes `--int8`: the weights rounded as the 8-bit Core ML export stores them.
+
 `rank`: on the clean words of the autocorrect evaluation set (`typo_eval.py`), how often each model
 ranks the right word above its one-edit dictionary neighbours from the context alone (strict wins),
 and log-linear blends. `swipes`: top-1 in context with the Python beam search (`beamsearch.py`),
@@ -35,16 +37,29 @@ WEIGHTS = [0.2, 0.3, 0.5, 0.7]
 FLOOR = -14.0
 
 
-class Scorer:
-    """log P(next word | the sentence so far) from a checkpoint, on the CPU."""
+def quantize_int8(model: torch.nn.Module):
+    """Rounds every weight matrix as the Core ML int8 export stores it (`lm_export --precision int8`:
+    per output channel, symmetric), so the evaluations measure the 8-bit model."""
+    with torch.no_grad():
+        for p in model.parameters():
+            if p.dim() >= 2 and p.numel() >= 2048:
+                scale = p.abs().amax(dim=1, keepdim=True).clamp_min(1e-12) / 127
+                p.copy_((p / scale).round().clamp(-127, 127) * scale)
 
-    def __init__(self, checkpoint: Path):
+
+class Scorer:
+    """log P(next word | the sentence so far) from a checkpoint, on the CPU (`int8`: with the
+    weights rounded as the 8-bit export stores them)."""
+
+    def __init__(self, checkpoint: Path, int8: bool = False):
         torch.set_num_threads(1)
         state = torch.load(checkpoint, map_location="cpu", weights_only=False)
         cfg = state["config"]
         self.model = ContextLM(dim=cfg["dim"], layers=cfg["layers"], heads=cfg["heads"], mlp=cfg["mlp"],
                                context=cfg["context"])
         self.model.load_state_dict(state["model"])
+        if int8:
+            quantize_int8(self.model)
         self.model.eval()
         self.context = cfg["context"]
         self.ids = load_vocab()
@@ -77,8 +92,8 @@ def blend(ngram: float, ours: float | None, weight: float) -> float:
     return ngram if ours is None else (1 - weight) * ngram + weight * max(ours, FLOOR)
 
 
-def rank(checkpoint: Path, limit: int | None):
-    scorer = Scorer(checkpoint)
+def rank(checkpoint: Path, limit: int | None, int8: bool = False):
+    scorer = Scorer(checkpoint, int8)
     ng = bs.NGram(NGRAM, LEXICON)
     words = set()
     for line in open(REPO / "ThirdParty" / "Dictionary" / "en-US.tsv"):
@@ -131,9 +146,9 @@ def rank(checkpoint: Path, limit: int | None):
 _W: dict = {}
 
 
-def _init(checkpoint, lexicon, missing):
+def _init(checkpoint, lexicon, missing, int8=False):
     bs._init(lexicon, missing, NGRAM)
-    _W["scorer"] = Scorer(checkpoint)
+    _W["scorer"] = Scorer(checkpoint, int8)
 
 
 def _rank_swipe(job):
@@ -157,7 +172,7 @@ def _rank_swipe(job):
     return out
 
 
-def swipes(checkpoint: Path, model: str, sets: list[str], workers: int, alpha: float = 0.4):
+def swipes(checkpoint: Path, model: str, sets: list[str], workers: int, alpha: float = 0.4, int8: bool = False):
     for name in sets:
         folder = bs.EVAL_DIR / name
         meta = json.loads((folder / "meta.json").read_text())
@@ -175,15 +190,15 @@ def swipes(checkpoint: Path, model: str, sets: list[str], workers: int, alpha: f
         contexts = [bs.context_words(line) for line in (folder / "context.txt").read_text().split("\n")[:count]]
         jobs = ((em[i], bs.key(words[i]), letter_class, contexts[i], alpha) for i in range(count))
         started = time.time()
-        with mp.Pool(workers, initializer=_init, initargs=(checkpoint, bs.LEXICON, missing)) as pool:
+        with mp.Pool(workers, initializer=_init, initargs=(checkpoint, bs.LEXICON, missing, int8)) as pool:
             res = np.array(pool.map(_rank_swipe, jobs, chunksize=64))
         print(f"swipes {name} ({count} swipes, {time.time() - started:.0f} s), top-1 in context: "
               + ", ".join(f"{'n-gram' if not w else f'blend {w}'} {100 * res[:, k].mean():.2f} %"
                           for k, w in enumerate([0.0] + WEIGHTS)), flush=True)
 
 
-def queries(checkpoint: Path, dump: Path, out: Path):
-    scorer = Scorer(checkpoint)
+def queries(checkpoint: Path, dump: Path, out: Path, int8: bool = False):
+    scorer = Scorer(checkpoint, int8)
     n = 0
     with out.open("w") as f:
         for line in dump.open():
@@ -218,13 +233,15 @@ def main():
     q.add_argument("checkpoint", type=Path)
     q.add_argument("dump", type=Path)
     q.add_argument("out", type=Path)
+    for command in (r, s, q):
+        command.add_argument("--int8", action="store_true", help="the 8-bit export's weights")
     args = parser.parse_args()
     if args.command == "rank":
-        rank(args.checkpoint, args.limit)
+        rank(args.checkpoint, args.limit, args.int8)
     elif args.command == "swipes":
-        swipes(args.checkpoint, args.model, args.sets, args.workers)
+        swipes(args.checkpoint, args.model, args.sets, args.workers, int8=args.int8)
     else:
-        queries(args.checkpoint, args.dump, args.out)
+        queries(args.checkpoint, args.dump, args.out, args.int8)
 
 
 if __name__ == "__main__":

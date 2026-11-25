@@ -50,3 +50,6 @@ CursiveKeyboard/Emoji/
 # Offensive words list and its source: built by scripts/fetch-offensive-words.sh, never committed.
 ThirdParty/OffensiveWords/
 CursiveKeyboard/OffensiveWords/
+
+# Context model benchmark copies (training/cursive_train/lm_bench.py), bundled only for the benchmark run.
+CursiveTests/ContextBenchmark/
