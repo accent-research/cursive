@@ -79,7 +79,7 @@ extension AutocorrectTuningTests {
         let dev = indexed.filter { ($0.offset / 2) % 2 == 0 }
         let test = indexed.filter { ($0.offset / 2) % 2 == 1 }
         let model = Autocorrection.ChannelModel.standard
-        for weight: Float in [0, 0.2, 0.3, 0.5] {
+        for weight: Float in [0, 0.3, 0.5, 0.6, 0.7] {
             func outcomes(_ rows: [(offset: Int, element: Row)]) -> [Outcome] {
                 rows.compactMap { index, row in
                     let context = SwipeContext.words(before: row.before)

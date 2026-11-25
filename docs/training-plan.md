@@ -147,6 +147,8 @@ One code base: **PyTorch** on every machine (ROCm on the RX 9070, MPS on Macs); 
 
 ## Neural context model for 0.5 (plan, 2026-11-24)
 
+**Progress (2026-11-24):** steps 1–4 done. The sweep picked the 128-wide model (4.6 M parameters, 9.3 MB fp16), blended at 0.5: swipe-1 test 95.38 → 95.87 % at the best weight (0.7) and 95.81 % at the shipped 0.5, autocorrect +97 typos fixed for +2 harm (`decisions.md`). Left: step 5 (phone memory and time, `LICENSES.md`, cut 0.5).
+
 The user's decision (2026-11-24): our own small neural context model, **blended with the n-gram table** (not replacing it), for swipes and autocorrect; the release is 0.5. Phase 6 (d), updated by what was measured on 2026-11-24 (`decisions.md`): with FUTO's model as a yardstick (measurement only), a blend beat the n-gram table alone on every test (ranking near misses 79.0 → 82.9 %, swipes +0.1 point, autocorrect about +1 point of typos fixed at equal harm). FUTO publishes no recipe or data for its model, so only its shape is copied.
 
 - **Model.** FUTO's shape as probed: causal over the last 16 words, ~32K-word vocabulary, output word vectors tied to the input ones, ~1.5M parameters; also a couple of larger sizes (FUTO's embeddings are only 16 wide). Vocabulary from our dictionary (`ThirdParty/Dictionary/en-US.tsv`), never FUTO's `vocab.txt`; out-of-vocabulary words fall back to the n-gram table. A sentence-start token (FUTO's model has none). Built so on-device learning can come later (per-word output biases, a trainable output layer; `decisions.md`, 2026-11-24); none of it ships in 0.5.

@@ -51,11 +51,12 @@ extension KeyboardViewController {
         }
     }
 
+    /// The neural context model's share of the blend, fitted on the evaluations (2026-11-24,
+    /// `docs/decisions.md`: the 128-wide model, best for swipes and autocorrect together at 0.5).
+    nonisolated static let neuralContextWeight: Float = 0.5
+
     /// Loads the dictionary, the context model and the encoder from the bundle (off the main
     /// thread), with the readout's line about it.
-    /// The neural context model's share of the blend (fitted with the evaluations, 0.5).
-    nonisolated static let neuralContextWeight: Float = 0.3
-
     nonisolated static func loadModels() -> (SwipeDecoderEngine?, String) {
         let before = MemoryFootprint.megabytes()
         let start = ProcessInfo.processInfo.systemUptime
