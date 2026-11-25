@@ -4,7 +4,7 @@
 
 This page is written for users and kept accurate for every release. Developers: if a change touches what is stored, where, or for how long, update this page in the same commit (see `CLAUDE.md`).
 
-Last reviewed: 2026-11-18.
+Last reviewed: 2026-11-25.
 
 ## What iOS guarantees
 
@@ -33,6 +33,7 @@ To rank swipe candidates ("its" or "it's"?) and to suggest the next word, the ke
 | **Recent emoji and skin tones** | Inside the keyboard only, next to the learned words | When you pick an emoji in the keyboard's emoji picker, while **Learn my words** is on (it is by default), outside private mode and sensitive fields | The last 30 emoji you picked, newest first, and the skin tone you last chose for each emoji that has them; no dates, no counts, nothing about where you typed them | Only if you turn on **Include in device backups**, like learned words | **Delete all learned data** in the keyboard's settings, **Delete learned data** in the app (the keyboard deletes it the next time it opens), or delete the app |
 | **Decoder readout switch** (debugging; development builds only since 2026-11-21) | Inside the keyboard only | When you long-press the keyboard's settings button in a development build | On/off only | Yes | Long-press again, or delete the app |
 | **One-handed and split keyboard buttons** | Inside the keyboard only | When you switch one-handed with the button in the keyboard's settings or the buttons beside the narrowed keys, or split with the same button (iPad, and the iPhone Duo unfolded: one choice for landscape, one for portrait) | Off, left or right; split on or off, and the app setting it was chosen against | Yes | Switch it off, change the app's setting, or delete the app |
+| **Practice scores** (Learn KASROZ and ClearFlow) | Inside the app only (the keyboard never sees them) | When you finish a practice round | For each layout and level: the most stars, best accuracy, best speed and longest streak. Nothing you typed: the practice field turns correction and learning off, and its text is thrown away word by word | Yes, like any app's settings | Delete the app |
 | **Word-list order** (A–Z or by use) | Inside the keyboard only | When you change it in the keyboard's settings | That choice only | Yes | Change it back, or delete the app |
 
 The keyboard's settings open from the sliders button at the right of the bar above the keys. In private mode a crossed-out eye shows beside it, whether you turned it on or it turned on by itself in a sensitive field.

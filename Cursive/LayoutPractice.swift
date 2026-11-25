@@ -1,0 +1,248 @@
+import CursiveKeyboardKit
+import Foundation
+
+/// Learning the KASROZ and ClearFlow grids (user, 2026-11-25: "a KASROZ / ClearFlow tutorial /
+/// explainer and gamified training mode"). Five levels per layout, each a short round of words
+/// (or sentences) to swipe into a practice field: the middle two rows, the 25 and 100 commonest
+/// words, words with the outer letters, then sentences. The words are the bundled dictionary's
+/// commonest by its own frequencies, without the offensive-word list. Only scores are kept
+/// (`PracticeRecords`); nothing typed is stored.
+nonisolated struct PracticeLevel: Identifiable, Hashable, Sendable {
+    enum Kind: String, CaseIterable, Sendable {
+        case middleRows, top25, top100, outerLetters, sentences
+    }
+
+    let kind: Kind
+    let items: [String]
+
+    var id: Kind {
+        kind
+    }
+
+    var title: String {
+        switch kind {
+        case .middleRows: "The middle rows"
+        case .top25: "The 25 commonest words"
+        case .top100: "The 100 commonest words"
+        case .outerLetters: "The outer letters"
+        case .sentences: "Sentences"
+        }
+    }
+
+    var detail: String {
+        switch kind {
+        case .middleRows: "Words made only from the two middle rows, where most swipes happen."
+        case .top25: "About a third of everyday text. Learn their shapes first."
+        case .top100: "About half of everything you write."
+        case .outerLetters: "Common words that reach the top and bottom rows."
+        case .sentences: "Whole sentences, word by word, without stopping."
+        }
+    }
+
+    /// Items in one round.
+    var rounds: Int {
+        kind == .sentences ? 5 : 20
+    }
+}
+
+nonisolated enum LayoutPractice {
+    static let layouts: [LetterLayout] = [.kasroz, .clearflow]
+
+    /// The two middle rows' letters: the layout's busiest keys.
+    static func middleLetters(of layout: LetterLayout) -> Set<Character> {
+        let rows = layout.rowStrings
+        guard rows.count == 5 else { return [] }
+        return Set(rows[1] + rows[2])
+    }
+
+    static func outerLetters(of layout: LetterLayout) -> Set<Character> {
+        Set(layout.rowStrings.joined()).subtracting(middleLetters(of: layout))
+    }
+
+    /// The dictionary's commonest plain words, commonest first: lowercase letters only, two
+    /// letters or more (and "a"), none in `excluding`.
+    static func commonWords(from lexicon: Lexicon, excluding: Set<String>, limit: Int) -> [String] {
+        let entries = lexicon.allEntries().filter { entry in
+            let word = entry.spelling
+            return (word.count >= 2 || word == "a") && word.allSatisfy { $0.isASCII && $0.isLowercase }
+                && !excluding.contains(word)
+        }
+        var seen = Set<String>()
+        return entries.sorted { $0.frequency != $1.frequency ? $0.frequency > $1.frequency : $0.spelling < $1.spelling }
+            .map(\.spelling).filter { seen.insert($0).inserted }.prefix(limit).map(\.self)
+    }
+
+    /// The five levels for `layout`, from `common` (commonest first; a few thousand words).
+    static func levels(for layout: LetterLayout, common: [String]) -> [PracticeLevel] {
+        let middle = middleLetters(of: layout)
+        let outer = outerLetters(of: layout)
+        let middleWords = common.filter { $0.count >= 2 && Set($0).isSubset(of: middle) }.prefix(60)
+        let outerWords = common.prefix(1500).filter { $0.count >= 3 && $0.contains(where: outer.contains) }.prefix(60)
+        return [
+            PracticeLevel(kind: .middleRows, items: Array(middleWords)),
+            PracticeLevel(kind: .top25, items: Array(common.prefix(25))),
+            PracticeLevel(kind: .top100, items: Array(common.prefix(100))),
+            PracticeLevel(kind: .outerLetters, items: Array(outerWords)),
+            PracticeLevel(kind: .sentences, items: sentences),
+        ]
+    }
+
+    /// Short sentences of everyday words that between them use every letter.
+    static let sentences = [
+        "see you at home tonight",
+        "the quick brown fox jumps over the lazy dog",
+        "can we meet for lunch next week",
+        "thanks for the help this morning",
+        "I will call you when I get there",
+        "let me know what you think",
+        "my phone is almost out of battery",
+        "we should leave before the traffic gets bad",
+        "the weather looks great for a walk",
+        "just a quick question about the plan",
+        "have a good weekend and enjoy the trip",
+        "the box of jam was very heavy",
+    ]
+
+    /// What was typed, made comparable: lowercase, curly apostrophes straightened, punctuation
+    /// and extra spaces dropped.
+    static func normalised(_ text: String) -> String {
+        let plain = text.lowercased().replacingOccurrences(of: "’", with: "'")
+            .filter { $0.isLetter || $0 == "'" || $0.isWhitespace }
+        return plain.split(whereSeparator: \.isWhitespace).joined(separator: " ")
+    }
+}
+
+/// One round of a level.
+nonisolated struct PracticeSession {
+    let level: PracticeLevel
+    let items: [String]
+    let started: Date
+    private(set) var results: [Bool] = []
+    private(set) var streak = 0
+    private(set) var bestStreak = 0
+    /// Letters (and spaces) of the items got right, for the speed.
+    private(set) var characters = 0
+    private(set) var finished: Date?
+
+    init(level: PracticeLevel, now: Date = Date(), using generator: inout some RandomNumberGenerator) {
+        self.level = level
+        var items: [String] = []
+        while items.count < level.rounds, !level.items.isEmpty {
+            items += level.items.shuffled(using: &generator)
+        }
+        self.items = Array(items.prefix(level.rounds))
+        started = now
+    }
+
+    init(level: PracticeLevel, now: Date = Date()) {
+        var generator = SystemRandomNumberGenerator()
+        self.init(level: level, now: now, using: &generator)
+    }
+
+    var target: String? {
+        results.count < items.count ? items[results.count] : nil
+    }
+
+    var isFinished: Bool {
+        target == nil
+    }
+
+    var correct: Int {
+        results.count { $0 }
+    }
+
+    /// Checks what was typed against the target and moves on. Returns whether it was right.
+    @discardableResult
+    mutating func submit(_ typed: String, now: Date = Date()) -> Bool {
+        guard let target else { return false }
+        let isRight = LayoutPractice.normalised(typed) == LayoutPractice.normalised(target)
+        results.append(isRight)
+        if isRight {
+            streak += 1
+            bestStreak = max(bestStreak, streak)
+            characters += target.count + 1
+        } else {
+            streak = 0
+        }
+        if isFinished {
+            finished = now
+        }
+        return isRight
+    }
+
+    var accuracy: Double {
+        results.isEmpty ? 0 : Double(correct) / Double(results.count)
+    }
+
+    /// Words a minute, counting five characters (with the space) as a word, as typing tests do.
+    func wordsPerMinute(now: Date = Date()) -> Double {
+        let minutes = (finished ?? now).timeIntervalSince(started) / 60
+        return minutes > 0 ? Double(characters) / 5 / minutes : 0
+    }
+
+    /// 3 for 95 % right at 25 words a minute or faster, 2 for 90 %, 1 for 75 %.
+    var stars: Int {
+        let speed = wordsPerMinute(now: finished ?? started)
+        switch accuracy {
+        case 0.95...: return speed >= 25 ? 3 : 2
+        case 0.9...: return 2
+        case 0.75...: return 1
+        default: return 0
+        }
+    }
+}
+
+/// The best scores per layout and level: the only thing practice keeps (in the app's own
+/// settings, not shared with the keyboard; `docs/privacy.md`).
+nonisolated struct PracticeRecords: Codable, Equatable {
+    struct Record: Codable, Equatable {
+        var stars = 0
+        var bestAccuracy = 0.0
+        var bestWordsPerMinute = 0.0
+        var bestStreak = 0
+    }
+
+    static let key = "practiceRecords"
+    /// Two stars on a level open the next one.
+    static let starsToUnlock = 2
+    private(set) var records: [String: Record] = [:]
+
+    static func load(from defaults: UserDefaults = .standard) -> PracticeRecords {
+        defaults.data(forKey: key).flatMap { try? JSONDecoder().decode(PracticeRecords.self, from: $0) } ?? .init()
+    }
+
+    func save(to defaults: UserDefaults = .standard) {
+        if let data = try? JSONEncoder().encode(self) {
+            defaults.set(data, forKey: Self.key)
+        }
+    }
+
+    private static func name(_ layout: LetterLayout, _ kind: PracticeLevel.Kind) -> String {
+        "\(layout.rawValue).\(kind.rawValue)"
+    }
+
+    func record(_ layout: LetterLayout, _ kind: PracticeLevel.Kind) -> Record {
+        records[Self.name(layout, kind)] ?? Record()
+    }
+
+    /// The first level is always open; each next one after `starsToUnlock` on the one before.
+    func isUnlocked(_ layout: LetterLayout, _ kind: PracticeLevel.Kind) -> Bool {
+        let kinds = PracticeLevel.Kind.allCases
+        guard let index = kinds.firstIndex(of: kind), index > 0 else { return true }
+        return record(layout, kinds[index - 1]).stars >= Self.starsToUnlock
+    }
+
+    /// Keeps a finished round's bests. Returns whether anything improved.
+    @discardableResult
+    mutating func note(_ session: PracticeSession, layout: LetterLayout) -> Bool {
+        guard session.isFinished else { return false }
+        let old = record(layout, session.level.kind)
+        var new = old
+        new.stars = max(old.stars, session.stars)
+        new.bestAccuracy = max(old.bestAccuracy, session.accuracy)
+        new.bestWordsPerMinute = max(old.bestWordsPerMinute, session.wordsPerMinute())
+        new.bestStreak = max(old.bestStreak, session.bestStreak)
+        records[Self.name(layout, session.level.kind)] = new
+        return new != old
+    }
+}

@@ -38,6 +38,17 @@ struct ContentView: View {
 
                     Section {
                         NavigationLink {
+                            LayoutLearningView(settings: $settings)
+                        } label: {
+                            Label("Learn KASROZ and ClearFlow", systemImage: "graduationcap")
+                        }
+                        .accessibilityIdentifier("learnLayoutLink")
+                    } footer: {
+                        Text("Layouts made for swiping, with a short explainer and practice levels.")
+                    }
+
+                    Section {
+                        NavigationLink {
                             ThemeSettingsView(themes: $themes)
                         } label: {
                             Label("Theme", systemImage: "paintpalette")

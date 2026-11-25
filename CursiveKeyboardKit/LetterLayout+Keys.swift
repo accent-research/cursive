@@ -6,7 +6,7 @@ extension LetterLayout {
     /// QWERTY-shaped layouts: the three rows as typed (punctuation in them is ordinary keys).
     /// Mobile forms: Dvorak keeps ' , . on its top row; Colemak and Workman put ' where the
     /// desktop layouts have ;.
-    var rowStrings: [String] {
+    public var rowStrings: [String] {
         switch self {
         case .qwerty: ["qwertyuiop", "asdfghjkl", "zxcvbnm"]
         case .dvorak: ["',.pyfgcrl", "aoeuidhtns", "qjkxbmwvz"]
