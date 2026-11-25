@@ -33,10 +33,14 @@ struct LayoutLearningView: View {
                 Text("Highlighted: the two middle rows, where most of your swipes will be.")
             }
 
-            Section("Why it's laid out this way") {
-                Text(why)
-                Text("Both layouts are FUTO's, designed for swiping.")
+            Section("How it was made") {
+                Text(LayoutPractice.origin(of: layout))
+                Text(LayoutPractice.credit(of: layout))
                     .foregroundStyle(.secondary)
+            }
+
+            Section("Why use it") {
+                ForEach(LayoutPractice.benefits(of: layout), id: \.self) { Text($0) }
             }
 
             Section {
@@ -85,19 +89,6 @@ struct LayoutLearningView: View {
         .task {
             guard common == nil else { return }
             common = await Task.detached { LayoutPractice.loadCommonWords() }.value
-        }
-    }
-
-    private var why: String {
-        switch layout {
-        case .clearflow:
-            "ClearFlow puts the commonest letters in the middle, with similar-looking swipes "
-                + "pulled apart so the keyboard can tell them apart. Five short rows make the keys "
-                + "taller, and most words are short strokes near the centre."
-        default:
-            "KASROZ puts the commonest letters (a s r o over e t i u) in the two middle rows. "
-                + "Most words become short strokes around the centre instead of long sweeps along a "
-                + "wide row, and five short rows make the keys taller and easier to hit."
         }
     }
 }

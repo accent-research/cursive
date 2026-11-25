@@ -87,6 +87,53 @@ nonisolated enum LayoutPractice {
         ]
     }
 
+    // What the explainer says about each layout (sources, 2026-11-25: FUTO's post "KASROZ: An
+    // Optimal Keyboard for Swipe", June 2026; clearflowkeyboard.github.io; Smith, Bi and Zhai,
+    // "Optimizing Touchscreen Keyboards for Gesture Typing", CHI 2015). Claims are attributed;
+    // nothing here is our own measurement.
+
+    static func origin(of layout: LetterLayout) -> String {
+        switch layout {
+        case .clearflow:
+            "ClearFlow comes from research on keyboards for gesture typing (Smith, Bi and Zhai, 2015). "
+                + "Letters were arranged so that each word's swipe makes a shape unlike other words' "
+                + "shapes, while keeping swipes short."
+        default:
+            "FUTO searched about 800,000 arrangements of the letters on this five-row grid, swapping "
+                + "keys and keeping each swap that helped. Each arrangement was scored by how surely "
+                + "FUTO's swipe-reading neural network recognised ideal swipes of about 160,000 English "
+                + "words, weighted by how common each word is, with a quarter of the score for how long "
+                + "the swipes take. KASROZ scored best; it's named after its second row."
+        }
+    }
+
+    static func credit(of layout: LetterLayout) -> String {
+        switch layout {
+        case .clearflow: "ClearFlow is in the public domain; it's also in Gboard and FUTO Keyboard."
+        default: "KASROZ is FUTO's, from its FUTO Keyboard."
+        }
+    }
+
+    static func benefits(of layout: LetterLayout) -> [String] {
+        switch layout {
+        case .clearflow:
+            [
+                "Fewer misread swipes: words that trace almost the same path on QWERTY, like “bit” and "
+                    + "“but”, “our” and “or”, or “there” and “three”, make different shapes.",
+                "Its authors report 37.5 % fewer backspace corrections and 41.6 % less finger travel "
+                    + "than QWERTY.",
+            ]
+        default:
+            [
+                "Fewer misread swipes: it was chosen for how surely a swipe reader tells words apart. "
+                    + "Words that trace nearly the same path on QWERTY, like “stream” and “steam”, come "
+                    + "out clearly different.",
+                "Shorter swipes: the commonest letters sit together in the two middle rows, so most "
+                    + "words are short strokes near the centre instead of sweeps along a wide row.",
+            ]
+        }
+    }
+
     /// Short sentences of everyday words that between them use every letter.
     static let sentences = [
         "see you at home tonight",
