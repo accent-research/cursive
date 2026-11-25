@@ -363,14 +363,16 @@ extension Autocorrection {
                     logProbability = fromFrequency(reading.frequencies[0])
                 }
             }
-            for word in reading.words {
-                if userWords.contains(word) || isUserWord(word) {
-                    logProbability = max(logProbability, model.userWord)
-                }
-                let uses = learnedUses(word)
-                if uses > 0 {
-                    logProbability += min(model.useWeight * log(1 + Float(uses)), model.maximumUseBonus)
-                }
+            // The user's own words, and the use bonus, count once per reading and only as far as
+            // its least familiar word goes: a split into a much-used word and a never-used one
+            // ("to fay", "not mal") gets neither (user report 2026-11-25: "to" alone, learned
+            // and much used, lifted the split past "today").
+            if reading.words.allSatisfy({ userWords.contains($0) || isUserWord($0) }) {
+                logProbability = max(logProbability, model.userWord)
+            }
+            let uses = reading.words.map(learnedUses).min() ?? 0
+            if uses > 0 {
+                logProbability += min(model.useWeight * log(1 + Float(uses)), model.maximumUseBonus)
             }
             reading.languageModel = logProbability
             readings[index] = reading

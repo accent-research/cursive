@@ -336,3 +336,53 @@ extension ReportedCornerCaseTests {
         #expect(Autocorrection.casedLike("DONT", "don't") == "DON'T")
     }
 }
+
+extension ReportedCornerCaseTests {
+    /// 2026-11-25 (Claude app, Balanced): "tofay" became "to fay", a typo of "normal" became
+    /// "not mal", and "proxess" stayed. Each word of a split got its own learned-use bonus, so
+    /// a much-used "to" or "not" carried the split past "today" and "normal"; now a reading gets
+    /// the bonus of its least-used word. Checked as the keyboard runs: the n-gram table alone and
+    /// blended with the bundled neural model, with and without much-used short words. On a device
+    /// the keyboard's own tables are used.
+    @Test func aSplitIntoAMuchUsedWordDoesntBeatTheSlip() throws {
+        let source = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "CursiveKeyboard/Lexicon")
+        let base = FileManager.default.fileExists(atPath: source.path) ? source : (ContextModelTests.appex ?? source)
+        guard let lexicon = Lexicon(contentsOf: base.appending(path: "en-US.lexicon")),
+              let ngram = NGramModel(contentsOf: base.appending(path: "en-US.ngram"), lexicon: lexicon),
+              let encoder = TestModels.encoder()
+        else { return }
+        var models: [(String, any ContextModel)] = [("n-gram", ngram)]
+        if let appex = ContextModelTests.appex, ContextModelTests.bundled != nil,
+           let neural = NeuralContextModel(
+               compiledModelURL: appex.appending(path: "CursiveContext.mlmodelc"),
+               vocabularyURL: appex.appending(path: "CursiveContext-vocab.txt")
+           ) {
+            models.append(("blended", BlendedContextModel(
+                ngram: ngram, neural: neural, weight: KeyboardViewController.neuralContextWeight
+            )))
+        }
+        let cases: [(typed: String, expected: String)] = [
+            ("tofay ", "today "), ("see you tofay ", "see you today "), ("What are you doing tofay? ", "What are you doing today? "),
+            ("Tofay is fine. ", "Today is fine. "), ("this is notmal ", "this is normal "), ("that’s not notmal ", "that’s not normal "),
+            ("Maybe this should be made as a proxess flow ", "Maybe this should be made as a process flow "),
+        ]
+        for (name, model) in models {
+            for heavyUse in [false, true] {
+                for item in cases {
+                    var settings = KeyboardHarness.testSettings
+                    settings.autocorrectEnabled = true
+                    let keyboard = try KeyboardHarness(settings: settings, lexicon: lexicon)
+                    keyboard.controller.decoderEngine = SwipeDecoderEngine(encoder: encoder, lexicon: lexicon, contextModel: model)
+                    if heavyUse {
+                        for word in ["to", "not", "a", "the", "as", "is", "this"] {
+                            keyboard.learned.record(word, weight: 300)
+                        }
+                    }
+                    keyboard.type(item.typed)
+                    #expect(keyboard.text == item.expected, "\(name), much-used \(heavyUse): \(keyboard.text)")
+                }
+            }
+        }
+    }
+}

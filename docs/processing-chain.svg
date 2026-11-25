@@ -1,0 +1,242 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 830" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+  <title>Cursive: how a swipe or a typed word becomes text</title>
+  <style>
+    .bg { fill: #ffffff; }
+    .lane { fill: #f4f5f7; }
+    .laneTitle { fill: #1d1d1f; font-size: 20px; font-weight: 700; }
+    .laneSub { fill: #6e6e73; font-size: 13px; }
+    .box { fill: #ffffff; stroke: #3a3a3c; stroke-width: 2.2; }
+    .coreml { fill: #c4a9f5; stroke: #5a2fc2; stroke-width: 2.8; }
+    .stripeA { fill: #c4a9f5; } .stripeB { fill: #eaf4fd; }
+    .mixEdge { fill: none; stroke: #5a2fc2; stroke-width: 2.8; }
+    .plate { fill: #ffffff; opacity: 0.85; }
+    .edgeA { fill: none; stroke: #5a2fc2; stroke-width: 3.2; stroke-dasharray: 16 16; }
+    .edgeB { fill: none; stroke: #1f6fd1; stroke-width: 3.2; stroke-dasharray: 16 16; stroke-dashoffset: 16; }
+    .mlTag { fill: #5a2fc2; } .mlText { fill: #ffffff; font-size: 10.5px; font-weight: 700; }
+    .shared { fill: #eaf4fd; stroke: #1f6fd1; stroke-width: 2.4; }
+    .bgtask { stroke-dasharray: 7 5; }
+    .label { fill: #1d1d1f; font-size: 14px; font-weight: 600; }
+    .small { fill: #48484a; font-size: 11.5px; }
+    .arrow { stroke: #48484a; stroke-width: 1.8; fill: none; marker-end: url(#head); }
+    .feed { stroke: #1f6fd1; stroke-width: 1.6; fill: none; stroke-dasharray: 3 4; marker-end: url(#headBlue); }
+    .badge { fill: #ffb020; }
+    .badgeText { fill: #1d1d1f; font-size: 10.5px; font-weight: 700; }
+    .priv { fill: #8e8e93; }
+    .privText { fill: #ffffff; font-size: 10.5px; font-weight: 700; }
+    .legendText { fill: #1d1d1f; font-size: 13px; }
+    .tick { stroke: #d1460f; stroke-width: 1.6; stroke-dasharray: 5 4; }
+    .tickText { fill: #d1460f; font-size: 12px; font-weight: 700; }
+    .head { fill: #48484a; }
+    .headBlue { fill: #1f6fd1; }
+    @media (prefers-color-scheme: dark) {
+      .bg { fill: #1c1c1e; }
+      .lane { fill: #2c2c2e; }
+      .laneTitle, .label, .legendText { fill: #f2f2f7; }
+      .laneSub, .small { fill: #aeaeb2; }
+      .box { fill: #1c1c1e; stroke: #aeaeb2; }
+      .coreml { fill: #5b3fa8; stroke: #c9b5ff; }
+      .stripeA { fill: #5b3fa8; } .stripeB { fill: #0f2a44; } .mixEdge { stroke: #c9b5ff; } .plate { fill: #1c1c1e; }
+      .edgeA { stroke: #c9b5ff; } .edgeB { stroke: #64a8ff; }
+      .mlTag { fill: #c9b5ff; } .mlText { fill: #1c1c1e; }
+      .shared { fill: #0f2a44; stroke: #64a8ff; }
+      .arrow { stroke: #aeaeb2; }
+      .head { fill: #aeaeb2; }
+      .feed { stroke: #64a8ff; }
+      .headBlue { fill: #64a8ff; }
+      .badgeText { fill: #1d1d1f; }
+      .priv { fill: #636366; }
+      .tick { stroke: #ff8a50; }
+      .tickText { fill: #ff8a50; }
+    }
+  </style>
+  <defs>
+    <marker id="head" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="head" d="M0,0 L10,5 L0,10 z"/></marker>
+    <marker id="headBlue" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path class="headBlue" d="M0,0 L10,5 L0,10 z"/></marker>
+    <pattern id="mix" width="20" height="20" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <rect class="stripeB" x="0" y="0" width="20" height="20"/>
+      <rect class="stripeA" x="0" y="0" width="10" height="20"/>
+    </pattern>
+  </defs>
+
+  <rect class="bg" x="0" y="0" width="1400" height="830"/>
+
+  <!-- Swipe lane -->
+  <rect class="lane" x="20" y="20" width="1360" height="232" rx="14"/>
+  <text class="laneTitle" x="40" y="52">Swiping a word</text>
+  <text class="laneSub" x="200" y="52">time runs left to right; typical times measured on an iPhone 14 Pro Max</text>
+
+  <!-- live preview -->
+  <rect class="box bgtask" x="330" y="70" width="200" height="44" rx="9"/>
+  <text class="label" x="345" y="97">Live preview while swiping</text>
+  <rect class="badge" x="470" y="62" width="62" height="16" rx="8"/><text class="badgeText" x="478" y="74">SETTING</text>
+
+  <g>
+    <rect class="box" x="40" y="140" width="135" height="70" rx="10"/>
+    <text class="label" x="54" y="168">Touch path</text>
+    <text class="small" x="54" y="188">finger trail across</text>
+    <text class="small" x="54" y="202">the keys</text>
+
+    <rect class="box" x="200" y="140" width="135" height="70" rx="10"/>
+    <text class="label" x="214" y="168">Path prep</text>
+    <text class="small" x="214" y="188">resampled, scaled</text>
+    <text class="small" x="214" y="202">to the keyboard</text>
+
+    <rect class="coreml" x="360" y="140" width="150" height="70" rx="10"/>
+    <text class="label" x="374" y="168">Swipe encoder</text>
+    <rect class="mlTag" x="434" y="132" width="64" height="16" rx="8"/><text class="mlText" x="443" y="144">CORE ML</text>
+    <text class="small" x="374" y="188">neural network: path</text>
+    <text class="small" x="374" y="202">→ letter likelihoods</text>
+
+    <rect class="box" x="535" y="140" width="150" height="70" rx="10"/>
+    <text class="label" x="549" y="168">Dictionary search</text>
+    <text class="small" x="549" y="188">best-spelled words</text>
+    <text class="small" x="549" y="202">from the likelihoods</text>
+
+    <rect class="box" x="710" y="140" width="130" height="70" rx="10"/>
+    <text class="label" x="724" y="168">Shape match</text>
+    <text class="small" x="724" y="188">path vs each word's</text>
+    <text class="small" x="724" y="202">ideal path</text>
+
+    <rect class="box" x="865" y="140" width="140" height="70" rx="10"/>
+    <text class="label" x="879" y="168">Context scoring</text>
+    <text class="small" x="879" y="188">which word fits</text>
+    <text class="small" x="879" y="202">the sentence</text>
+
+    <rect class="box" x="1030" y="140" width="140" height="70" rx="10"/>
+    <text class="label" x="1044" y="168">Your words</text>
+    <text class="small" x="1044" y="188">learned boosts,</text>
+    <text class="small" x="1044" y="202">"suggest less"</text>
+    <rect class="badge" x="1108" y="132" width="62" height="16" rx="8"/><text class="badgeText" x="1116" y="144">SETTING</text>
+
+    <rect class="box" x="1195" y="140" width="165" height="70" rx="10"/>
+    <text class="label" x="1209" y="168">Word + suggestions</text>
+    <text class="small" x="1209" y="188">offensive-word filter;</text>
+    <text class="small" x="1209" y="202">may revise the last word</text>
+    <rect class="badge" x="1298" y="132" width="62" height="16" rx="8"/><text class="badgeText" x="1306" y="144">SETTING</text>
+
+    <path class="arrow" d="M175,175 H198"/>
+    <path class="arrow" d="M335,175 H358"/>
+    <path class="arrow" d="M510,175 H533"/>
+    <path class="arrow" d="M685,175 H708"/>
+    <path class="arrow" d="M840,175 H863"/>
+    <path class="arrow" d="M1005,175 H1028"/>
+    <path class="arrow" d="M1170,175 H1193"/>
+    <path class="arrow" d="M267,140 V92 H328"/>
+  </g>
+
+  <!-- swipe time markers -->
+  <path class="tick" d="M187.5,122 V244"/><text class="tickText" x="193" y="240">finger lifts: 0 ms</text>
+  <path class="tick" d="M522.5,122 V244"/><text class="tickText" x="528" y="240">0.2 ms</text>
+  <path class="tick" d="M852.5,122 V244"/><text class="tickText" x="858" y="240">1.1 ms</text>
+  <path class="tick" d="M1182.5,122 V244"/><text class="tickText" x="1188" y="240">1.9 ms: word shown</text>
+
+  <!-- Shared middle -->
+  <text class="laneTitle" x="40" y="292">Shared on the phone</text>
+  <text class="laneSub" x="252" y="292">used by both swiping and typing</text>
+
+  <rect class="box bgtask" x="40" y="310" width="190" height="96" rx="12"/>
+  <text class="label" x="56" y="338">Model loading</text>
+  <text class="small" x="56" y="360">once, in the background,</text>
+  <text class="small" x="56" y="377">when the keyboard</text>
+  <text class="small" x="56" y="394">opens (~0.2 s)</text>
+
+  <rect class="shared" x="255" y="310" width="270" height="96" rx="12"/>
+  <text class="label" x="271" y="338">Dictionaries</text>
+  <text class="small" x="271" y="360">main word list with how common</text>
+  <text class="small" x="271" y="377">each word is, your personal</text>
+  <text class="small" x="271" y="394">dictionary, words you've taught it</text>
+
+  <rect x="550" y="310" width="330" height="96" rx="12" fill="url(#mix)"/>
+  <rect class="edgeA" x="550" y="310" width="330" height="96" rx="12"/>
+  <rect class="edgeB" x="550" y="310" width="330" height="96" rx="12"/>
+  <rect class="plate" x="560" y="322" width="120" height="22" rx="5"/>
+  <rect class="plate" x="560" y="348" width="248" height="48" rx="5"/>
+  <rect class="mlTag" x="804" y="302" width="64" height="16" rx="8"/><text class="mlText" x="813" y="314">CORE ML</text>
+  <text class="label" x="566" y="338">Context model</text>
+  <text class="small" x="566" y="360">a small neural sentence model reading the</text>
+  <text class="small" x="566" y="377">last 16 words, blended with a word-pair and</text>
+  <text class="small" x="566" y="394">triple table; cached per sentence</text>
+
+  <rect class="shared bgtask" x="905" y="310" width="300" height="96" rx="12"/>
+  <text class="label" x="921" y="338">Learning</text>
+  <text class="small" x="921" y="360">counts words and pairs you use, saved in</text>
+  <text class="small" x="921" y="377">the keyboard's own storage in the background</text>
+  <rect class="badge" x="1143" y="302" width="62" height="16" rx="8"/><text class="badgeText" x="1151" y="314">SETTING</text>
+  <rect class="priv" x="921" y="386" width="152" height="16" rx="8"/><text class="privText" x="929" y="398">OFF IN PRIVATE FIELDS</text>
+
+  <!-- feeds up -->
+  <path class="feed" d="M500,310 V266 H600 V214"/>
+  <path class="feed" d="M860,310 V280 H935 V214"/>
+  <path class="feed" d="M1100,310 V214"/>
+
+  <!-- Typing lane -->
+  <rect class="lane" x="20" y="455" width="1360" height="205" rx="14"/>
+  <text class="laneTitle" x="40" y="487">Typing a word</text>
+  <text class="laneSub" x="40" y="510">checked when you finish it</text>
+
+  <rect class="box" x="40" y="550" width="150" height="70" rx="10"/>
+  <text class="label" x="54" y="578">Key taps</text>
+  <text class="small" x="54" y="598">letters as typed</text>
+
+  <rect class="box" x="215" y="550" width="175" height="70" rx="10"/>
+  <text class="label" x="229" y="578">Typing suggestions</text>
+  <text class="small" x="229" y="598">completions and fixes</text>
+  <text class="small" x="229" y="612">in the bar as you type</text>
+  <rect class="badge" x="328" y="542" width="62" height="16" rx="8"/><text class="badgeText" x="336" y="554">SETTING</text>
+
+  <rect class="box" x="415" y="550" width="160" height="70" rx="10"/>
+  <text class="label" x="429" y="578">Word finished</text>
+  <text class="small" x="429" y="598">space or punctuation</text>
+
+  <rect class="box" x="600" y="550" width="175" height="70" rx="10"/>
+  <text class="label" x="614" y="578">Capitalisation</text>
+  <text class="small" x="614" y="598">"i" → "I", names,</text>
+  <text class="small" x="614" y="612">sentence starts</text>
+
+  <rect class="box" x="800" y="550" width="215" height="70" rx="10"/>
+  <text class="label" x="814" y="578">Autocorrect</text>
+  <text class="small" x="814" y="598">likeliest reading given the sentence</text>
+  <text class="small" x="814" y="612">and how typos happen</text>
+  <rect class="badge" x="953" y="542" width="62" height="16" rx="8"/><text class="badgeText" x="961" y="554">SETTING</text>
+  <rect class="priv" x="814" y="626" width="152" height="16" rx="8"/><text class="privText" x="822" y="638">OFF IN PRIVATE FIELDS</text>
+
+  <rect class="box" x="1040" y="550" width="175" height="70" rx="10"/>
+  <text class="label" x="1054" y="578">Text inserted</text>
+  <text class="small" x="1054" y="598">backspace right after</text>
+  <text class="small" x="1054" y="612">undoes a correction</text>
+
+  <path class="arrow" d="M190,585 H213"/>
+  <path class="arrow" d="M390,585 H413"/>
+  <path class="arrow" d="M575,585 H598"/>
+  <path class="arrow" d="M775,585 H798"/>
+  <path class="arrow" d="M1015,585 H1038"/>
+
+  <!-- typing time markers -->
+  <path class="tick" d="M402.5,530 V656"/><text class="tickText" x="408" y="652">space typed: 0 ms</text>
+  <path class="tick" d="M1027.5,530 V656"/><text class="tickText" x="1033" y="652">~0.5 ms: text corrected</text>
+
+  <!-- feeds down -->
+  <path class="feed" d="M480,406 V446 H860 V548"/>
+  <path class="feed" d="M870,406 V430 H930 V548"/>
+  <path class="feed" d="M315,406 V548"/>
+
+  <!-- Legend -->
+  <rect class="coreml" x="40" y="690" width="34" height="22" rx="5"/>
+  <text class="legendText" x="84" y="706">Runs on Core ML (neural network)</text>
+  <rect class="shared" x="40" y="725" width="34" height="22" rx="5"/>
+  <text class="legendText" x="84" y="741">Shared data and models</text>
+  <rect x="40" y="760" width="34" height="22" rx="5" fill="url(#mix)"/><rect class="edgeA" x="40" y="760" width="34" height="22" rx="5" style="stroke-dasharray: 8 8"/><rect class="edgeB" x="40" y="760" width="34" height="22" rx="5" style="stroke-dasharray: 8 8; stroke-dashoffset: 8"/>
+  <text class="legendText" x="84" y="776">Striped: shared, partly on Core ML</text>
+  <rect class="box bgtask" x="420" y="690" width="34" height="22" rx="5"/>
+  <text class="legendText" x="464" y="706">Dashed: runs in the background, never holds up a key press</text>
+  <rect class="badge" x="420" y="728" width="62" height="16" rx="8"/><text class="badgeText" x="428" y="740">SETTING</text>
+  <text class="legendText" x="492" y="741">Can be turned off or tuned in Settings</text>
+  <rect class="priv" x="900" y="690" width="152" height="16" rx="8"/><text class="privText" x="908" y="702">OFF IN PRIVATE FIELDS</text>
+  <text class="legendText" x="1062" y="703">Skipped in private mode,</text>
+  <text class="legendText" x="1062" y="720">password and sensitive fields</text>
+  <path class="feed" d="M900,741 H950"/>
+  <text class="legendText" x="962" y="745">Feeds data into a step</text>
+  <path class="tick" d="M1250,690 V712"/><text class="legendText" x="1262" y="706">Time since the</text>
+  <text class="legendText" x="1262" y="722">finger lifts / space</text>
+  <text class="small" x="40" y="808">Everything shown runs on the phone. Timings measured on an iPhone 14 Pro Max, Cursive 0.5 development build.</text>
+</svg>
