@@ -177,3 +177,20 @@ extension LayoutPracticeTests {
         #expect(PracticeSession.limits == [8, 3.5, 2.5])
     }
 }
+
+extension LayoutPracticeTests {
+    /// 2026-11-25 (play-testing): "off" kept coming out as "of". A doubled letter is the same
+    /// key, so the two swipes are the same shape; the keyboard picks the commoner word. A word
+    /// that differs from the target only in doubled letters counts as right.
+    @Test func aDoubledLetterTheSwipeCantShowIsNoMiss() {
+        let level = PracticeLevel(kind: .top100, items: ["off"])
+        var generator = SystemRandomNumberGenerator()
+        var session = PracticeSession(level: level, using: &generator)
+        let right = session.submit("of")
+        #expect(right)
+        #expect(LayoutPractice.sameShape("to", "too"))
+        #expect(LayoutPractice.sameShape("see you", "se you"))
+        #expect(!LayoutPractice.sameShape("of", "on"))
+        #expect(!LayoutPractice.sameShape("off", "oaf"))
+    }
+}

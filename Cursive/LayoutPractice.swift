@@ -161,6 +161,19 @@ nonisolated enum LayoutPractice {
         return !(startsWord && ["a", "i"].contains(letter.lowercased()))
     }
 
+    /// The same swipe: equal once runs of a doubled letter count as one ("of" and "off": the
+    /// same key twice leaves no trace in the path, play-testing 2026-11-25).
+    static func sameShape(_ first: String, _ second: String) -> Bool {
+        func shape(_ text: String) -> String {
+            var out = ""
+            for char in normalised(text) where char != out.last {
+                out.append(char)
+            }
+            return out
+        }
+        return shape(first) == shape(second)
+    }
+
     /// What was typed, made comparable: lowercase, curly apostrophes straightened, punctuation
     /// and extra spaces dropped.
     static func normalised(_ text: String) -> String {
@@ -263,7 +276,7 @@ nonisolated struct PracticeSession {
             return false
         }
         guard let target else { return false }
-        let isRight = LayoutPractice.normalised(typed) == LayoutPractice.normalised(target)
+        let isRight = !typed.isEmpty && LayoutPractice.sameShape(typed, target)
         results.append(isRight)
         if isRight {
             streak += 1

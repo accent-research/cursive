@@ -388,7 +388,8 @@ struct PracticeView: View {
             return
         }
         let typed = LayoutPractice.normalised(new)
-        if typed == LayoutPractice.normalised(target) {
+        if LayoutPractice.sameShape(new, target) {
+            // Right, doubled letters aside ("of" for "off": the same swipe).
             submit(new)
         } else if isSentences {
             if typed.split(separator: " ").count > target.split(separator: " ").count {
