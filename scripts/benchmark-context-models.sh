@@ -4,6 +4,7 @@
 # (training/cursive_train/lm_bench.py) into CursiveTests/ContextBenchmark/ (gitignored), runs
 # ContextModelBenchmarkTests there, prints its table, then removes the copies so ordinary test runs
 # don't carry them. The phone must be unlocked. Needs uv (the training/ environment) and macOS.
+# On the user's iPhone only with their explicit permission, scope and time box first (CLAUDE.md).
 # On a phone in use: every run reinstalls the app, which kills the running keyboard (it looks like a
 # crash; say so first), and leaves the test build installed with the copies inside it: afterwards
 # delete the built Cursive.app in DerivedData, rebuild and install the normal build (never uninstall:
