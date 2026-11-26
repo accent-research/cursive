@@ -22,7 +22,7 @@ Builds expire 90 days after upload.
 - **Beta app description:**
   > Cursive is a privacy-first swipe keyboard. It works with Full Access turned off, so iOS itself keeps it off the network; it has no analytics, ads or tracking. After installing, add it in Settings → General → Keyboard → Keyboards → Add New Keyboard → Cursive, then switch to it with the globe key.
 - **What to test** (per build; edit each time):
-  > Swiping and tapping in everyday apps; the suggestions bar (live preview while swiping, corrections, next-word predictions); Settings in the Cursive app. On iPad: Keys → iPad keys (Full width, Compact, Split; on Split, try words with both thumbs). Report anything that types the wrong thing, lags, or doesn't appear.
+  > New in 0.5: Cursive's own context model, which weighs each word by the sentence around it (swipes, corrections and next-word predictions should fit the sentence better); a typed word autocorrect left alone is fixed once the next word shows what it was (backspace right after puts it back); and Practise swiping in the Cursive app: timed levels on QWERTY, KASROZ and ClearFlow, with the keys lit on the keyboard. Also try swiping and tapping in everyday apps and the suggestions bar. Report anything that types the wrong thing, lags, or doesn't appear.
 - **Feedback email:** the developer's (entered in App Store Connect, not kept here).
 - **Marketing URL:** optional.
 - **Privacy policy URL:** required for external testing. Publish `privacy.md` at a stable public URL first (the repo is private; see the open item below).
