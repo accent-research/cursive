@@ -4,7 +4,7 @@
 
 This page is written for users and kept accurate for every release. Developers: if a change touches what is stored, where, or for how long, update this page in the same commit (see `CLAUDE.md`).
 
-Last reviewed: 2026-11-25.
+Last reviewed: 2026-11-26.
 
 ## What iOS guarantees
 
@@ -51,7 +51,7 @@ The keyboard's settings open from the sliders button at the right of the bar abo
 - **Kept small:** at most 5,000 words; the least used are dropped first.
 - **Word pairs** (**Learn word pairs**, off unless you turn it on): each learned word is counted after the word before it in the same sentence. A pair only does anything once you've used it 3 times: then it's offered as your next word, and it lifts that word in swipes and corrections after the first one. At most 5,000 pairs; the least used go first. Pairs, not longer runs, so what's kept never adds up to your sentences.
 - **Off switch:** **Learn my words** in the app turns learning off and stops the keyboard using what it learned (kept until you delete it). **Private mode** in the keyboard's settings does the same until you turn it off, and the same happens automatically in sensitive fields.
-- **No export:** learned data never leaves the keyboard as a file; a file of your typing habits is too easy to leak. To carry it to a new phone, **Include in device backups** (off by default) lets your encrypted iPhone backup bring it along.
+- **No export:** learned data never leaves the keyboard as a file; a file of your typing habits is too easy to leak. To carry it to a new phone, **Include in device backups** (off by default) lets your iPhone backup bring it along. **That is a privacy risk unless your backups are end-to-end encrypted** (see **Backups and Apple** below), so the app asks you to confirm before turning it on.
 
 ### Swipes aren't stored
 
@@ -64,6 +64,17 @@ Learned words are never written in private mode or sensitive fields (see below),
 ### Personal dictionary
 
 Words you add on purpose in the app (**Personal dictionary**), or import from a word list you pick in the Files app. They're always swipeable, the keyboard never corrects them, and they're used even with learning off and in private mode, because you chose them; they aren't learned from your typing. The list is a plain text file in storage the app and keyboard share, so it's part of your normal iPhone backups like your settings. **Export to Files** saves a copy wherever you choose (a file you then control); **Import from Files** reads a file you pick and shows what it found before adding anything. Deleting a word in the app also makes the keyboard forget what it learned about that word (its uses, typo trial, pairs, turn-downs), the next time the keyboard reads the list; to notice deletions, the keyboard keeps a copy of the list with its learned words, removed with them. Cursive never sends the list anywhere and never downloads word lists for you.
+
+## Backups and Apple
+
+Apple can't see anything Cursive keeps on your iPhone: the keyboard's files are encrypted by iOS, iOS gives no one else access to an app's private storage, and the keyboard can't use the network. What can leave the phone is a backup:
+
+- **Learned words, word pairs and recent emoji** are kept out of every backup unless you turn on **Include in device backups**. With it off, they never leave your iPhone.
+- **Settings, themes, your personal dictionary and your built-in dictionary changes** are in your backups like any app's settings. Of these, only the personal dictionary holds words: the ones you added on purpose.
+- **iCloud Backup** is encrypted, but unless you turn on **Advanced Data Protection** (Settings → your name → iCloud), Apple holds the keys and can read it, for example when required by law. With Advanced Data Protection on, iCloud backups are end-to-end encrypted and only your devices can read them.
+- **A backup on a computer** (Finder or iTunes) is encrypted only if you turn on **Encrypt local backup**; otherwise anyone with that computer can read it.
+
+So turn on **Include in device backups** only if your backups are end-to-end encrypted: iCloud with Advanced Data Protection, or an encrypted computer backup. Crash reports and diagnostics you choose to share with developers through iOS contain no app files and nothing you typed.
 
 ## Sensitive fields
 

@@ -7,6 +7,27 @@ struct LearningSettingsView: View {
     @Binding var dictionary: PersonalDictionary
     @Binding var deleteRequested: Bool
     @State private var isConfirmingDelete = false
+    @State private var isConfirmingBackups = false
+
+    static let backupRisk =
+        "Your learned words, and word pairs if you learn them, say a lot about what you write. Without "
+        + "Advanced Data Protection, Apple can read iCloud backups, for example when required by law; a "
+        + "computer backup without Encrypt local backup can be read by anyone with the computer. Turn this "
+        + "on only if your backups use Advanced Data Protection or an encrypted computer backup."
+
+    /// Turning backups on asks first (`backupRisk`); turning them off doesn't.
+    private var backupsBinding: Binding<Bool> {
+        Binding(
+            get: { settings.learnedDataInBackups },
+            set: { on in
+                if on {
+                    isConfirmingBackups = true
+                } else {
+                    settings.learnedDataInBackups = false
+                }
+            }
+        )
+    }
 
     var body: some View {
         Form {
@@ -52,11 +73,22 @@ struct LearningSettingsView: View {
                 }
 
                 Section {
-                    Toggle("Include in device backups", isOn: $settings.learnedDataInBackups)
+                    Toggle("Include in device backups", isOn: backupsBinding)
+                        .accessibilityIdentifier("learnedDataInBackupsToggle")
+                        .alert("Include learned data in backups?", isPresented: $isConfirmingBackups) {
+                            Button("Include in Backups") { settings.learnedDataInBackups = true }
+                            Button("Cancel", role: .cancel) {}
+                        } message: {
+                            Text(Self.backupRisk)
+                        }
                 } footer: {
                     Text(
-                        "Off keeps learned words out of \(UIDevice.current.model) backups; on lets an "
-                            + "encrypted backup carry them to a new phone."
+                        "Off (recommended) keeps learned words, word pairs and recent emoji on this "
+                            + "\(UIDevice.current.model) only. On puts them in its backups so they move to a "
+                            + "new one. Privacy risk: iCloud Backup is end-to-end encrypted only with Advanced "
+                            + "Data Protection on (Settings → your name → iCloud). Without it, Apple holds the "
+                            + "keys and can read your backups, for example when required by law. A backup on a "
+                            + "computer is encrypted only with Encrypt local backup on."
                     )
                 }
             }
