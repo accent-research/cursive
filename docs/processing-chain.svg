@@ -13,6 +13,7 @@
     .edgeA { fill: none; stroke: #5a2fc2; stroke-width: 3; stroke-dasharray: 12 28; stroke-dashoffset: -20; }
     .edgeB { fill: none; stroke: #1f6fd1; stroke-width: 3; stroke-dasharray: 12 28; }
     .mlTag { fill: #5a2fc2; } .mlText { fill: #ffffff; font-size: 10.5px; font-weight: 700; }
+    .nnTag { fill: #ffffff; stroke: #5a2fc2; stroke-width: 1.6; } .nnText { fill: #5a2fc2; font-size: 10.5px; font-weight: 700; }
     .shared { fill: #eaf4fd; stroke: #1f6fd1; stroke-width: 2.4; }
     .bgtask { stroke-dasharray: 7 5; }
     .label { fill: #1d1d1f; font-size: 14px; font-weight: 600; }
@@ -40,6 +41,7 @@
       .stripeA { fill: #5b3fa8; } .stripeB { fill: #0f2a44; } .mixEdge { stroke: #c9b5ff; } .plate { fill: #1c1c1e; }
       .edgeA { stroke: #c9b5ff; } .edgeB { stroke: #64a8ff; }
       .mlTag { fill: #c9b5ff; } .mlText { fill: #1c1c1e; }
+      .nnTag { fill: #1c1c1e; stroke: #c9b5ff; } .nnText { fill: #c9b5ff; }
       .shared { fill: #0f2a44; stroke: #64a8ff; }
       .arrow { stroke: #aeaeb2; }
       .head { fill: #aeaeb2; }
@@ -64,7 +66,7 @@
   <rect class="bg" x="0" y="0" width="1400" height="830"/>
 
   <!-- Swipe lane -->
-  <rect class="lane" x="20" y="20" width="1360" height="232" rx="14"/>
+  <rect class="lane" x="20" y="20" width="1360" height="240" rx="14"/>
   <text class="laneTitle" x="40" y="52">Swiping a word</text>
   <text class="laneSub" x="200" y="52">time runs left to right; typical times</text>
 
@@ -132,6 +134,9 @@
   <rect class="offTag" x="530" y="121" width="352" height="17" rx="8.5"/>
   <text class="offText" x="543" y="133">OFF THE MAIN THREAD · KEYS STILL GO IN · WORD AT 1.9 MS</text>
 
+  <!-- network stats -->
+  <rect class="nnTag" x="341" y="223" width="174" height="30" rx="9"/><text class="nnText" x="428" y="235.5" text-anchor="middle">0.64 M PARAMETERS</text><text class="nnText" x="428" y="248.5" text-anchor="middle">128 WIDE · 5 BLOCKS · 16-BIT</text>
+
   <!-- swipe time markers -->
   <path class="tick" d="M187.5,140 V244"/><text class="tickText" x="193" y="240">finger lifts: 0 ms</text>
   <path class="tick" d="M522.5,140 V244"/><text class="tickText" x="528" y="240">0.2 ms</text>
@@ -164,6 +169,8 @@
   <text class="small" x="566" y="360">a small neural sentence model reading the</text>
   <text class="small" x="566" y="377">last 16 words, blended with a word-pair table;</text>
   <text class="small" x="566" y="394">scored ahead after each word, then cached</text>
+
+  <rect class="nnTag" x="560" y="412" width="174" height="30" rx="9"/><text class="nnText" x="647" y="424.5" text-anchor="middle">11.6 M PARAMETERS</text><text class="nnText" x="647" y="437.5" text-anchor="middle">256 WIDE · 4 LAYERS · 16-BIT</text>
 
   <rect class="shared bgtask" x="905" y="310" width="232" height="96" rx="12"/>
   <text class="label" x="921" y="338">Learning</text>
