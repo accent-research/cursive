@@ -32,8 +32,9 @@ struct LayoutLearningView: View {
             }
 
             Section {
-                LayoutDiagram(layout: layout)
-                    .listRowInsets(EdgeInsets(top: 12, leading: 12, bottom: 12, trailing: 12))
+                // QWERTY's ten-key row needs smaller keys to fit (2026-11-25: it was cut off).
+                LayoutDiagram(layout: layout, keySize: layout.isGrid ? 40 : 31)
+                    .listRowInsets(EdgeInsets(top: 12, leading: 8, bottom: 12, trailing: 8))
             } header: {
                 Text("The layout")
             } footer: {
