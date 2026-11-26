@@ -114,25 +114,35 @@ nonisolated enum LayoutPractice {
         }
     }
 
+    /// What sets each apart (user, 2026-11-25: "there should be unique characteristics"). Swipe
+    /// length isn't one: measured over the 2,000 commonest words (key-centre paths, frequency
+    /// weighted), KASROZ 8.6 keys, ClearFlow 8.7, QWERTY 14.3.
     static func benefits(of layout: LetterLayout) -> [String] {
         switch layout {
         case .clearflow:
             [
-                "Fewer misread swipes: words that trace almost the same path on QWERTY, like “bit” and "
-                    + "“but”, “our” and “or”, or “there” and “three”, make different shapes.",
-                "Its authors report 37.5 % fewer backspace corrections and 41.6 % less finger travel "
-                    + "than QWERTY.",
+                "Shapes you can tell apart by eye: it was designed so words that trace almost the same "
+                    + "path on QWERTY make clearly different shapes, like “bit” and “but”, “our” and “or”, "
+                    + "or “there” and “three”. That helps whatever reads the swipe.",
+                "Tested with people: its authors report 37.5 % fewer backspace corrections and 41.6 % less "
+                    + "finger travel than QWERTY.",
+                "Learn it once: it's also in Gboard and FUTO Keyboard, so the skill goes with you.",
             ]
         default:
             [
-                "Fewer misread swipes: it was chosen for how surely a swipe reader tells words apart. "
-                    + "Words that trace nearly the same path on QWERTY, like “stream” and “steam”, come "
-                    + "out clearly different.",
-                "Shorter swipes: the commonest letters sit together in the two middle rows, so most "
-                    + "words are short strokes near the centre instead of sweeps along a wide row.",
+                "Tuned to how a neural network reads swipes: it was chosen by how surely a swipe reader "
+                    + "like Cursive's own recognises each word, so it pulls apart letter sequences that "
+                    + "trip such readers on QWERTY, like “stream” and “steam”.",
+                "The newest of the two (2026), searched from about 800,000 candidate layouts.",
             ]
         }
     }
+
+    /// What both share (Cursive's own measure, 2026-11-25; `LayoutMisreadTests`): about 40 % fewer
+    /// keys crossed than QWERTY, but on Cursive's grid the keys are about 70 % wider (six columns,
+    /// not ten), so the finger travels about as far (611 against 615 points a word).
+    static let travelNote = "Both cross about 40 % fewer keys than QWERTY for everyday words. On Cursive "
+        + "their keys are larger, so your finger travels about as far, but each key is a bigger target."
 
     /// Short sentences of everyday words that between them use every letter.
     static let sentences = [

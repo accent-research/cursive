@@ -65,8 +65,12 @@ struct LayoutLearningView: View {
                     + "keyboard switches to \(layout.title) while you practise and back when you leave.")
             }
 
-            Section("Why use it") {
+            Section {
                 ForEach(LayoutPractice.benefits(of: layout), id: \.self) { Text($0) }
+            } header: {
+                Text("Why use it")
+            } footer: {
+                Text(LayoutPractice.travelNote)
             }
 
             Section("How it was made") {
