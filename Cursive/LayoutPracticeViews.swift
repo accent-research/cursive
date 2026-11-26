@@ -408,6 +408,7 @@ struct PracticeView: View {
     }
 
     private func results(_ session: PracticeSession) -> some View {
+        ScrollView {
         VStack(spacing: 16) {
             StarsView(stars: max(stars, session.stars))
                 .font(.largeTitle)
@@ -444,13 +445,25 @@ struct PracticeView: View {
                     change = .nothing
                 }
                     .buttonStyle(.bordered)
+                if records.offersNextDifficulty(after: session, layout: layout) {
+                    Button(PracticeSession.difficultyNames[session.tier + 1]) {
+                        difficulty = session.tier + 1
+                        start(level)
+                    }
+                    .buttonStyle(.bordered)
+                    .accessibilityIdentifier("practiceNextDifficulty")
+                }
                 if let next = nextLevel, records.offersNextLevel(after: session, layout: layout) {
                     Button("Next level") { start(next) }
                         .buttonStyle(.borderedProminent)
                 }
             }
             Button("Done") { dismiss() }
+            // The round's words, last (a long list goes at the bottom).
+            RoundTable(entries: session.entries)
         }
+        }
+        .scrollDismissesKeyboard(.never)
     }
 
     static func seconds(_ value: TimeInterval) -> String {
@@ -567,5 +580,45 @@ struct PracticeView: View {
         last = nil
         change = .nothing
         text = ""
+    }
+}
+
+/// Each prompted word of a round: how long it took, and right, wrong (with what came out) or out of
+/// time (user, 2026-11-25). Shown on the results only; nothing of it is kept.
+struct RoundTable: View {
+    let entries: [PracticeSession.Entry]
+
+    var body: some View {
+        Grid(alignment: .leading, horizontalSpacing: 12, verticalSpacing: 6) {
+            GridRow {
+                Text("Word")
+                Text("Time")
+                Text("Result")
+            }
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.secondary)
+            Divider()
+            ForEach(Array(entries.enumerated()), id: \.offset) { _, entry in
+                GridRow {
+                    Text(entry.word)
+                    Text(entry.seconds.formatted(.number.precision(.fractionLength(1))) + " s")
+                        .monospacedDigit()
+                        .gridColumnAlignment(.trailing)
+                    result(entry)
+                }
+            }
+        }
+        .padding(.top, 8)
+        .accessibilityIdentifier("practiceRoundTable")
+    }
+
+    @ViewBuilder private func result(_ entry: PracticeSession.Entry) -> some View {
+        if entry.isRight {
+            Label("Right", systemImage: "checkmark").foregroundStyle(.green)
+        } else if entry.timedOut {
+            Label("Out of time", systemImage: "clock").foregroundStyle(.orange)
+        } else {
+            Label("“\(entry.typed)”", systemImage: "xmark").foregroundStyle(.red)
+        }
     }
 }

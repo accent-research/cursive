@@ -259,6 +259,17 @@ nonisolated struct PracticeSession {
     /// late), which only moves on (play-testing, 2026-11-25: it was judged as the next word).
     private(set) var isWaitingAfterTimeout = false
     private(set) var results: [Bool] = []
+    /// Each prompted word's try, for the results table (user, 2026-11-25). Kept only for the round.
+    struct Entry: Equatable {
+        var word: String
+        /// What came out, as compared ("" when time ran out).
+        var typed: String
+        var seconds: TimeInterval
+        var isRight: Bool
+        var timedOut: Bool
+    }
+
+    private(set) var entries: [Entry] = []
     private(set) var streak = 0
     private(set) var bestStreak = 0
     /// Letters (and spaces) of the items got right, for the speed.
@@ -299,6 +310,9 @@ nonisolated struct PracticeSession {
         guard target != nil, !isWaitingAfterTimeout else { return }
         timeouts += 1
         submit("", now: now)
+        if let last = entries.indices.last {
+            entries[last].timedOut = true
+        }
         isWaitingAfterTimeout = !isFinished
     }
 
@@ -331,6 +345,10 @@ nonisolated struct PracticeSession {
         guard let target else { return false }
         let isRight = !typed.isEmpty && LayoutPractice.sameShape(typed, target)
         results.append(isRight)
+        entries.append(Entry(
+            word: target, typed: LayoutPractice.normalised(typed), seconds: now.timeIntervalSince(itemStarted),
+            isRight: isRight, timedOut: false
+        ))
         if isRight {
             streak += 1
             bestStreak = max(bestStreak, streak)
@@ -423,6 +441,13 @@ nonisolated struct PracticeRecords: Codable, Equatable {
 
     /// "Next level" after a round: only one that passed (play-testing, 2026-11-25), and only if the
     /// next level is open.
+    /// "Next difficulty" after a round: one that passed, when a harder one is open on the level
+    /// (user, 2026-11-25).
+    func offersNextDifficulty(after session: PracticeSession, layout: LetterLayout) -> Bool {
+        session.stars > 0 && session.tier + 1 < PracticeSession.limits.count
+            && difficulties(layout, session.level.kind).upperBound > session.tier
+    }
+
     func offersNextLevel(after session: PracticeSession, layout: LetterLayout) -> Bool {
         let kinds = PracticeLevel.Kind.allCases
         guard session.stars > 0, let index = kinds.firstIndex(of: session.level.kind), index + 1 < kinds.count

@@ -313,3 +313,36 @@ extension LayoutPracticeTests {
         #expect(short.contains("to") && short.contains("in"))
     }
 }
+
+extension LayoutPracticeTests {
+    /// 2026-11-25: the results list each prompted word with its time and outcome, and offer the
+    /// next difficulty on the same level after a pass.
+    @Test func aRoundKeepsEachTryAndOffersTheNextDifficulty() {
+        let level = PracticeLevel(kind: .top25, items: ["the"])
+        let start = Date(timeIntervalSince1970: 0)
+        var generator = SystemRandomNumberGenerator()
+        var session = PracticeSession(level: level, now: start, using: &generator)
+        session.submit("The", now: start.addingTimeInterval(1.5))
+        session.submit("thy", now: start.addingTimeInterval(3))
+        session.timeOut(now: start.addingTimeInterval(11))
+        #expect(session.entries.map(\.typed) == ["the", "thy", ""])
+        #expect(session.entries.map(\.seconds) == [1.5, 1.5, 8])
+        #expect(session.entries.map(\.isRight) == [true, false, false])
+        #expect(session.entries.map(\.timedOut) == [false, false, true])
+        session.submit("late", now: start.addingTimeInterval(12)) // moves on only
+        #expect(session.entries.count == 3)
+
+        var records = PracticeRecords()
+        var passed = PracticeSession(level: level, now: start, using: &generator)
+        for _ in 0 ..< 20 { passed.submit("the", now: start) }
+        records.note(passed, layout: .kasroz)
+        #expect(records.offersNextDifficulty(after: passed, layout: .kasroz))
+        var hard = PracticeSession(level: level, stars: 2, now: start, using: &generator)
+        for _ in 0 ..< 20 { hard.submit("the", now: start) }
+        records.note(hard, layout: .kasroz)
+        #expect(!records.offersNextDifficulty(after: hard, layout: .kasroz), "none after Hard")
+        var failed = PracticeSession(level: level, now: start, using: &generator)
+        for _ in 0 ..< 20 { failed.submit("x", now: start) }
+        #expect(!records.offersNextDifficulty(after: failed, layout: .kasroz))
+    }
+}
