@@ -59,12 +59,20 @@ nonisolated enum LayoutPractice {
         Set(layout.rowStrings.joined()).subtracting(busiestLetters)
     }
 
+    /// The words of one or two letters practice uses: everyday English ones only (user, 2026-11-25:
+    /// "questionable two letter words like et and de", which are common in the dictionary from
+    /// Latin and French phrases).
+    static let everydayShortWords: Set<String> = [
+        "a", "am", "an", "as", "at", "be", "by", "do", "go", "he", "hi", "if", "in", "is", "it", "me",
+        "my", "no", "of", "oh", "ok", "on", "or", "so", "to", "up", "us", "we",
+    ]
+
     /// The dictionary's commonest plain words, commonest first: lowercase letters only, two
-    /// letters or more (and "a"), none in `excluding`.
+    /// letters or more (and the everyday short words), none in `excluding`.
     static func commonWords(from lexicon: Lexicon, excluding: Set<String>, limit: Int) -> [String] {
         let entries = lexicon.allEntries().filter { entry in
             let word = entry.spelling
-            return (word.count >= 2 || word == "a") && word.allSatisfy { $0.isASCII && $0.isLowercase }
+            return (word.count >= 3 || everydayShortWords.contains(word)) && word.allSatisfy { $0.isASCII && $0.isLowercase }
                 && !excluding.contains(word)
         }
         var seen = Set<String>()

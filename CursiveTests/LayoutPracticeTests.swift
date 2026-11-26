@@ -302,3 +302,14 @@ extension LayoutPracticeTests {
         #expect(settings.letterLayout == .dvorak, "only once")
     }
 }
+
+extension LayoutPracticeTests {
+    /// 2026-11-25: "questionable two letter words like et and de" in the busiest keys.
+    @Test func onlyEverydayShortWords() throws {
+        guard let common = common() else { return }
+        let short = common.filter { $0.count <= 2 }
+        #expect(!short.contains("et") && !short.contains("de"))
+        #expect(short.allSatisfy(LayoutPractice.everydayShortWords.contains))
+        #expect(short.contains("to") && short.contains("in"))
+    }
+}

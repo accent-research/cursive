@@ -246,11 +246,16 @@ final class KeyCapView: UIView {
 
     private func updateFill() {
         let base = isPressed ? theme.pressedFill : isSpecial ? theme.specialKeyFill : theme.keyFill
+        // Toned down so the label keeps its contrast on every theme (user, 2026-11-25: the solid
+        // accent was unreadable on Amber): a light tint of the accent, the start key a little
+        // more and ringed in the accent.
         let fill = switch practiceMark {
         case .none: base
-        case .word: Self.blend(base, theme.swipeTrail, 0.5)
-        case .start: theme.swipeTrail
+        case .word: Self.blend(base, theme.swipeTrail, 0.22)
+        case .start: Self.blend(base, theme.swipeTrail, 0.32)
         }
+        layer.borderWidth = practiceMark == .start ? 2.5 : 0
+        layer.borderColor = practiceMark == .start ? theme.swipeTrail.cgColor : nil
         // Practice marks are drawn solid: through glass their tint washes out.
         guard theme.usesLiquidGlass, practiceMark == .none, #available(iOS 26.0, *) else {
             glassView?.removeFromSuperview()
