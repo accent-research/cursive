@@ -37,7 +37,7 @@ struct LayoutLearningView: View {
             } header: {
                 Text("The layout")
             } footer: {
-                Text("Highlighted: the two middle rows, where most of your swipes will be.")
+                Text("Highlighted: the ten letters used most in English, where most of your swipes will be.")
             }
 
             Section {
@@ -71,6 +71,15 @@ struct LayoutLearningView: View {
                 Text("Why use it")
             } footer: {
                 Text(LayoutPractice.travelNote)
+            }
+
+            Section {
+                Text(LayoutPractice.realSwipes(of: layout))
+            } header: {
+                Text("On real swipes")
+            } footer: {
+                Text("The swipes come from different volunteers and words for each layout, so this "
+                    + "compares loosely. Cursive's swipe reader never trained on either grid.")
             }
 
             Section("How it was made") {
@@ -137,7 +146,8 @@ struct LayoutDiagram: View {
                             .frame(width: 40, height: 44)
                             .background(
                                 RoundedRectangle(cornerRadius: 8)
-                                    .fill(index == 1 || index == 2 ? Color.accentColor.opacity(0.25) : Color.secondary.opacity(0.12))
+                                    .fill(LayoutPractice.busiestLetters.contains(letter)
+                                        ? Color.accentColor.opacity(0.25) : Color.secondary.opacity(0.12))
                             )
                     }
                 }

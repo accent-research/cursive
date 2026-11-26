@@ -9,7 +9,8 @@ import Foundation
 /// (`PracticeRecords`); nothing typed is stored.
 nonisolated struct PracticeLevel: Identifiable, Hashable, Sendable {
     enum Kind: String, CaseIterable, Sendable {
-        case middleRows, top25, top100, outerLetters, sentences
+        // The first level's stored name stays "middleRows" (scores already earned are kept under it).
+        case busiestKeys = "middleRows", top25, top100, outerLetters, sentences
     }
 
     let kind: Kind
@@ -21,20 +22,20 @@ nonisolated struct PracticeLevel: Identifiable, Hashable, Sendable {
 
     var title: String {
         switch kind {
-        case .middleRows: "The middle rows"
+        case .busiestKeys: "The busiest keys"
         case .top25: "The 25 commonest words"
         case .top100: "The 100 commonest words"
-        case .outerLetters: "The outer letters"
+        case .outerLetters: "The other keys"
         case .sentences: "Sentences"
         }
     }
 
     var detail: String {
         switch kind {
-        case .middleRows: "Words made only from the two middle rows, where most swipes happen."
+        case .busiestKeys: "Words made only from the ten letters used most, where most swipes happen."
         case .top25: "About a third of everyday text. Learn their shapes first."
         case .top100: "About half of everything you write."
-        case .outerLetters: "Common words that reach the top and bottom rows."
+        case .outerLetters: "Common words that reach the less-used keys."
         case .sentences: "Whole sentences, word by word, without stopping."
         }
     }
@@ -48,15 +49,14 @@ nonisolated struct PracticeLevel: Identifiable, Hashable, Sendable {
 nonisolated enum LayoutPractice {
     static let layouts: [LetterLayout] = [.kasroz, .clearflow]
 
-    /// The two middle rows' letters: the layout's busiest keys.
-    static func middleLetters(of layout: LetterLayout) -> Set<Character> {
-        let rows = layout.rowStrings
-        guard rows.count == 5 else { return [] }
-        return Set(rows[1] + rows[2])
-    }
+    /// The ten letters used most in running English text (the usual ranking, e t a o i n s h r d):
+    /// the busiest keys on any layout (2026-11-25). Not the middle rows: KASROZ has about 65 % of
+    /// letters typed there, but ClearFlow spreads them over its middle three rows (about 27 / 29 /
+    /// 29 %), with s, i and n in the fourth.
+    static let busiestLetters = Set("etaoinshrd")
 
-    static func outerLetters(of layout: LetterLayout) -> Set<Character> {
-        Set(layout.rowStrings.joined()).subtracting(middleLetters(of: layout))
+    static func otherLetters(of layout: LetterLayout) -> Set<Character> {
+        Set(layout.rowStrings.joined()).subtracting(busiestLetters)
     }
 
     /// The dictionary's commonest plain words, commonest first: lowercase letters only, two
@@ -74,12 +74,12 @@ nonisolated enum LayoutPractice {
 
     /// The five levels for `layout`, from `common` (commonest first; a few thousand words).
     static func levels(for layout: LetterLayout, common: [String]) -> [PracticeLevel] {
-        let middle = middleLetters(of: layout)
-        let outer = outerLetters(of: layout)
-        let middleWords = common.filter { $0.count >= 2 && Set($0).isSubset(of: middle) }.prefix(60)
+        let busiest = busiestLetters
+        let outer = otherLetters(of: layout)
+        let busiestWords = common.filter { $0.count >= 2 && Set($0).isSubset(of: busiest) }.prefix(60)
         let outerWords = common.prefix(1500).filter { $0.count >= 3 && $0.contains(where: outer.contains) }.prefix(60)
         return [
-            PracticeLevel(kind: .middleRows, items: Array(middleWords)),
+            PracticeLevel(kind: .busiestKeys, items: Array(busiestWords)),
             PracticeLevel(kind: .top25, items: Array(common.prefix(25))),
             PracticeLevel(kind: .top100, items: Array(common.prefix(100))),
             PracticeLevel(kind: .outerLetters, items: Array(outerWords)),
@@ -143,6 +143,20 @@ nonisolated enum LayoutPractice {
     /// not ten), so the finger travels about as far (611 against 615 points a word).
     static let travelNote = "Both cross about 40 % fewer keys than QWERTY for everyday words. On Cursive "
         + "their keys are larger, so your finger travels about as far, but each key is a bigger target."
+
+    /// How well Cursive reads real swipes on the layout (FUTO's public swipe sets, the context
+    /// model as shipped, 2026-11-25; `docs/decisions.md`).
+    static func realSwipes(of layout: LetterLayout) -> String {
+        let qwerty = "QWERTY, 49,208 swipes: 96.0 %"
+        switch layout {
+        case .clearflow:
+            return "On 11,514 real ClearFlow swipes from FUTO's public data, Cursive reads 98.4 % right "
+                + "first time (\(qwerty))."
+        default:
+            return "On 1,047 real KASROZ swipes from FUTO's public data, Cursive reads 98.9 % right first "
+                + "time (\(qwerty))."
+        }
+    }
 
     /// Short sentences of everyday words that between them use every letter.
     static let sentences = [

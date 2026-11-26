@@ -18,9 +18,9 @@ struct LayoutPracticeTests {
         #expect(common.allSatisfy { $0.allSatisfy { $0.isASCII && $0.isLowercase } })
         let levels = LayoutPractice.levels(for: layout, common: common)
         #expect(levels.map(\.kind) == PracticeLevel.Kind.allCases)
-        let middle = LayoutPractice.middleLetters(of: layout)
-        let outer = LayoutPractice.outerLetters(of: layout)
-        #expect(middle.count == 12 && outer.count == 14)
+        let middle = LayoutPractice.busiestLetters
+        let outer = LayoutPractice.otherLetters(of: layout)
+        #expect(middle.count == 10 && outer.count == 16)
         for level in levels {
             #expect(level.items.count >= level.rounds, "\(level.kind)")
         }
@@ -90,9 +90,9 @@ struct LayoutPracticeTests {
 
     @Test func aStarOpensTheNextLevelAndBestsAreKept() throws {
         var records = PracticeRecords()
-        #expect(records.isUnlocked(.kasroz, .middleRows))
+        #expect(records.isUnlocked(.kasroz, .busiestKeys))
         #expect(!records.isUnlocked(.kasroz, .top25))
-        let level = PracticeLevel(kind: .middleRows, items: ["sort"])
+        let level = PracticeLevel(kind: .busiestKeys, items: ["sort"])
         let start = Date(timeIntervalSince1970: 0)
         var generator = SystemRandomNumberGenerator()
         var good = PracticeSession(level: level, now: start, using: &generator)
@@ -155,7 +155,7 @@ extension LayoutPracticeTests {
     /// 2026-11-25 (play-testing): 12 of 20 showed "New star!" because any better score counted.
     /// Only a star earned for the first time is a new star; other bests are new bests.
     @Test func aLosingRoundIsNoNewStar() {
-        let level = PracticeLevel(kind: .middleRows, items: ["sort"])
+        let level = PracticeLevel(kind: .busiestKeys, items: ["sort"])
         let start = Date(timeIntervalSince1970: 0)
         var generator = SystemRandomNumberGenerator()
         var records = PracticeRecords()
@@ -236,7 +236,7 @@ extension LayoutPracticeTests {
     /// 2026-11-25 (play-testing): "Next level" showed after a round that missed the 90 %, because
     /// an earlier star had opened the next level. It's offered only after a round that passed.
     @Test func nextLevelIsOfferedOnlyAfterAPassingRound() {
-        let level = PracticeLevel(kind: .middleRows, items: ["sort"])
+        let level = PracticeLevel(kind: .busiestKeys, items: ["sort"])
         let start = Date(timeIntervalSince1970: 0)
         var generator = SystemRandomNumberGenerator()
         var records = PracticeRecords()
