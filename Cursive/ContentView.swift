@@ -80,11 +80,12 @@ struct ContentView: View {
                         NavigationLink {
                             LayoutLearningView(settings: $settings)
                         } label: {
-                            Label("Learn KASROZ and ClearFlow", systemImage: "graduationcap")
+                            Label("Practise swiping", systemImage: "graduationcap")
                         }
                         .accessibilityIdentifier("learnLayoutLink")
                     } footer: {
-                        Text("Layouts made for swiping, with a short explainer and practice levels.")
+                        Text("Timed practice levels on QWERTY, and on KASROZ and ClearFlow, layouts made for "
+                            + "swiping, with an explainer for each.")
                     }
 
                     // Under the settings it resets, in its own section so it isn't tapped by mistake.

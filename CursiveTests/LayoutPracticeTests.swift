@@ -328,6 +328,8 @@ extension LayoutPracticeTests {
         #expect(session.entries.map(\.timedOut) == [false, false, true])
         session.submit("late", now: start.addingTimeInterval(12)) // moves on only
         #expect(session.entries.count == 3)
+        #expect(session.entries[2].typed == "late", "the word that landed late is shown with the timeout")
+        #expect(!session.entries[2].isRight)
 
         var records = PracticeRecords()
         var passed = PracticeSession(level: level, now: start, using: &generator)
@@ -354,5 +356,27 @@ extension LayoutPracticeTests {
                 #expect(level.items.allSatisfy { $0.count >= 2 }, "\(level.kind)")
             }
         }
+    }
+}
+
+extension LayoutPracticeTests {
+    /// 2026-11-25: QWERTY too, for learning to swipe and as a benchmark; every layout has its text.
+    @Test func qwertyIsPractisedToo() {
+        #expect(LayoutPractice.layouts == [.qwerty, .kasroz, .clearflow])
+        for layout in LayoutPractice.layouts {
+            #expect(!LayoutPractice.origin(of: layout).isEmpty)
+            #expect(!LayoutPractice.benefits(of: layout).isEmpty)
+            #expect(LayoutPractice.realSwipes(of: layout).contains(layout.title))
+        }
+        var records = PracticeRecords()
+        #expect(!records.hasAny)
+        var generator = SystemRandomNumberGenerator()
+        let start = Date(timeIntervalSince1970: 0)
+        var session = PracticeSession(level: PracticeLevel(kind: .top25, items: ["the"]), now: start, using: &generator)
+        for _ in 0 ..< 20 { session.submit("the", now: start.addingTimeInterval(20)) }
+        records.note(session, layout: .qwerty)
+        #expect(records.hasAny)
+        #expect(records.record(.qwerty, .top25).bestWordsPerMinute > 0)
+        #expect(records.record(.kasroz, .top25).bestWordsPerMinute == 0, "kept per layout")
     }
 }

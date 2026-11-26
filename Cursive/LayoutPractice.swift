@@ -47,7 +47,9 @@ nonisolated struct PracticeLevel: Identifiable, Hashable, Sendable {
 }
 
 nonisolated enum LayoutPractice {
-    static let layouts: [LetterLayout] = [.kasroz, .clearflow]
+    /// QWERTY too (user, 2026-11-25): for learning to swipe, and as a personal benchmark against
+    /// the other layouts.
+    static let layouts: [LetterLayout] = [.qwerty, .kasroz, .clearflow]
 
     /// The ten letters used most in running English text (the usual ranking, e t a o i n s h r d):
     /// the busiest keys on any layout (2026-11-25). Not the middle rows: KASROZ has about 65 % of
@@ -102,6 +104,10 @@ nonisolated enum LayoutPractice {
 
     static func origin(of layout: LetterLayout) -> String {
         switch layout {
+        case .qwerty:
+            "QWERTY comes from the typewriters Christopher Latham Sholes and his colleagues built in the "
+                + "1870s, and has been the standard since. It was arranged for typing on mechanical keys, "
+                + "long before anyone swiped."
         case .clearflow:
             "ClearFlow comes from research on keyboards for gesture typing (Smith, Bi and Zhai, 2015). "
                 + "Letters were arranged so that each word's swipe makes a shape unlike other words' "
@@ -117,6 +123,7 @@ nonisolated enum LayoutPractice {
 
     static func credit(of layout: LetterLayout) -> String {
         switch layout {
+        case .qwerty: "The layout on nearly every keyboard, physical or on screen."
         case .clearflow: "ClearFlow is in the public domain; it's also in Gboard and FUTO Keyboard."
         default: "KASROZ is FUTO's, from its FUTO Keyboard."
         }
@@ -127,6 +134,13 @@ nonisolated enum LayoutPractice {
     /// weighted), KASROZ 8.6 keys, ClearFlow 8.7, QWERTY 14.3.
     static func benefits(of layout: LetterLayout) -> [String] {
         switch layout {
+        case .qwerty:
+            [
+                "Nothing new to learn: you already know where every key is, so practice here is about "
+                    + "swiping itself, the place to start.",
+                "A benchmark: play the same levels here and on KASROZ or ClearFlow to compare your own "
+                    + "speed and accuracy (Your bests).",
+            ]
         case .clearflow:
             [
                 "Shapes you can tell apart by eye: it was designed so words that trace almost the same "
@@ -146,11 +160,17 @@ nonisolated enum LayoutPractice {
         }
     }
 
-    /// What both share (Cursive's own measure, 2026-11-25; `LayoutMisreadTests`): about 40 % fewer
-    /// keys crossed than QWERTY, but on Cursive's grid the keys are about 70 % wider (six columns,
-    /// not ten), so the finger travels about as far (611 against 615 points a word).
-    static let travelNote = "Both cross about 40 % fewer keys than QWERTY for everyday words. On Cursive "
-        + "their keys are larger, so your finger travels about as far, but each key is a bigger target."
+    /// Swipe length (Cursive's own measure, 2026-11-25; `LayoutMisreadTests`): the grids cross about
+    /// 40 % fewer keys than QWERTY, but on Cursive their keys are about 70 % wider (six columns, not
+    /// ten), so the finger travels about as far (611 against 615 points a word).
+    static func travelNote(of layout: LetterLayout) -> String {
+        layout == .qwerty
+            ? "Everyday words cross about 14 keys on QWERTY and about 9 on KASROZ and ClearFlow, whose "
+                + "larger keys make the finger travel about as far."
+            : "Both KASROZ and ClearFlow cross about 40 % fewer keys than QWERTY for everyday words. On "
+                + "Cursive their keys are larger, so your finger travels about as far, but each key is a "
+                + "bigger target."
+    }
 
     /// The keys a round's drawing highlights for `word` at a difficulty (user, 2026-11-25): Easy
     /// its keys and its first key, Medium its keys only, Hard none.
@@ -176,6 +196,8 @@ nonisolated enum LayoutPractice {
     static func realSwipes(of layout: LetterLayout) -> String {
         let qwerty = "QWERTY, 49,208 swipes: 96.0 %"
         switch layout {
+        case .qwerty:
+            return "On 49,208 real QWERTY swipes from FUTO's public data, Cursive reads 96.0 % right first time."
         case .clearflow:
             return "On 11,514 real ClearFlow swipes from FUTO's public data, Cursive reads 98.4 % right "
                 + "first time (\(qwerty))."
@@ -333,7 +355,11 @@ nonisolated struct PracticeSession {
     @discardableResult
     mutating func submit(_ typed: String, now: Date = Date()) -> Bool {
         if isWaitingAfterTimeout {
-            // Whatever landed was for the missed word: the next one starts now.
+            // Whatever landed was for the missed word: kept for the results table (user,
+            // 2026-11-25), not judged; the next one starts now.
+            if let last = entries.indices.last {
+                entries[last].typed = LayoutPractice.normalised(typed)
+            }
             isWaitingAfterTimeout = false
             itemStarted = now
             return false
@@ -470,6 +496,11 @@ nonisolated struct PracticeRecords: Codable, Equatable {
 
     private static func name(_ layout: LetterLayout, _ kind: PracticeLevel.Kind) -> String {
         "\(layout.rawValue).\(kind.rawValue)"
+    }
+
+    /// Any round finished on any layout.
+    var hasAny: Bool {
+        records.values.contains { $0.bestWordsPerMinute > 0 || $0.bestAccuracy > 0 }
     }
 
     func record(_ layout: LetterLayout, _ kind: PracticeLevel.Kind) -> Record {

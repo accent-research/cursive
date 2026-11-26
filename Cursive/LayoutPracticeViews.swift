@@ -1,7 +1,7 @@
 import CursiveKeyboardKit
 import SwiftUI
 
-/// Learn KASROZ and ClearFlow: what the layout is, why, how to practise, and the levels
+/// Practise swiping on QWERTY, KASROZ or ClearFlow: what the layout is, why, how to practise, and the levels
 /// (`LayoutPractice.swift`). The level list goes last, below every other row (UI rules).
 struct LayoutLearningView: View {
     @Binding var settings: KeyboardSettings
@@ -14,7 +14,7 @@ struct LayoutLearningView: View {
     init(settings: Binding<KeyboardSettings>) {
         _settings = settings
         let current = settings.wrappedValue.letterLayout
-        _layout = State(initialValue: current.isGrid ? current : .kasroz)
+        _layout = State(initialValue: LayoutPractice.layouts.contains(current) ? current : .qwerty)
     }
 
     private var levels: [PracticeLevel] {
@@ -65,12 +65,22 @@ struct LayoutLearningView: View {
                     + "keyboard switches to \(layout.title) while you practise and back when you leave.")
             }
 
+            if records.hasAny {
+                Section {
+                    BestsTable(records: records, layouts: LayoutPractice.layouts)
+                } header: {
+                    Text("Your bests")
+                } footer: {
+                    Text("Best % right and words a minute per level and layout, for comparing your swiping.")
+                }
+            }
+
             Section {
                 ForEach(LayoutPractice.benefits(of: layout), id: \.self) { Text($0) }
             } header: {
                 Text("Why use it")
             } footer: {
-                Text(LayoutPractice.travelNote)
+                Text(LayoutPractice.travelNote(of: layout))
             }
 
             Section {
@@ -78,8 +88,10 @@ struct LayoutLearningView: View {
             } header: {
                 Text("On real swipes")
             } footer: {
-                Text("The swipes come from different volunteers and words for each layout, so this "
-                    + "compares loosely. Cursive's swipe reader never trained on either grid.")
+                Text(layout == .qwerty
+                    ? "Your own swiping will differ from FUTO's volunteers'."
+                    : "The swipes come from different volunteers and words for each layout, so this "
+                        + "compares loosely. Cursive's swipe reader never trained on KASROZ or ClearFlow.")
             }
 
             Section("How it was made") {
@@ -111,7 +123,7 @@ struct LayoutLearningView: View {
                     + "switch back in Keys.")
             }
         }
-        .navigationTitle("Learn \(layout.title)")
+        .navigationTitle("Practise \(layout.title)")
         .task {
             guard common == nil else { return }
             common = await Task.detached { LayoutPractice.loadCommonWords() }.value
@@ -488,7 +500,7 @@ struct PracticeView: View {
             // A late word (or a space) only moves on; letters tapped one by one wait for more.
             if new.last?.isWhitespace == true || new.count - old.count >= 2
                 || LayoutPractice.normalised(new) == LayoutPractice.normalised(session.shown ?? "") {
-                moveOn()
+                moveOn(new)
             }
             return
         }
@@ -520,9 +532,9 @@ struct PracticeView: View {
     }
 
     /// The late word after a timeout landed: on to the next word, unjudged.
-    private func moveOn() {
+    private func moveOn(_ typed: String) {
         guard var current = session else { return }
-        current.submit("")
+        current.submit(typed)
         session = current
         last = nil
         text = ""
@@ -618,9 +630,44 @@ struct RoundTable: View {
         if entry.isRight {
             Label("Right", systemImage: "checkmark").foregroundStyle(.green)
         } else if entry.timedOut {
-            Label("Out of time", systemImage: "clock").foregroundStyle(.orange)
+            // With the word that landed late, if one did (user, 2026-11-25).
+            Label(entry.typed.isEmpty ? "Out of time" : "Out of time: “\(entry.typed)”", systemImage: "clock")
+                .foregroundStyle(.orange)
         } else {
             Label("“\(entry.typed)”", systemImage: "xmark").foregroundStyle(.red)
         }
+    }
+}
+
+/// Each level's best accuracy and speed on each layout, side by side (user, 2026-11-25: "a personal
+/// benchmark for swipe performance compared to other layouts").
+struct BestsTable: View {
+    let records: PracticeRecords
+    let layouts: [LetterLayout]
+
+    var body: some View {
+        Grid(alignment: .leading, horizontalSpacing: 10, verticalSpacing: 6) {
+            GridRow {
+                Text("Level")
+                ForEach(layouts, id: \.self) { Text($0.title).gridColumnAlignment(.trailing) }
+            }
+            .font(.footnote.weight(.semibold))
+            .foregroundStyle(.secondary)
+            ForEach(PracticeLevel.Kind.allCases, id: \.self) { kind in
+                GridRow {
+                    Text(PracticeLevel(kind: kind, items: []).title)
+                        .font(.footnote)
+                    ForEach(layouts, id: \.self) { layout in
+                        let record = records.record(layout, kind)
+                        Text(record.bestWordsPerMinute > 0
+                            ? "\(Int((record.bestAccuracy * 100).rounded())) % · \(Int(record.bestWordsPerMinute.rounded()))"
+                            : "–")
+                            .font(.footnote)
+                            .monospacedDigit()
+                    }
+                }
+            }
+        }
+        .accessibilityIdentifier("practiceBests")
     }
 }
