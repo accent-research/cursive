@@ -107,6 +107,7 @@ final class KeyCapView: UIView {
         case .switchLayer(.numbers): "Numbers"
         case .switchLayer(.symbols): "Symbols"
         case .switchLayer(.math): "Math symbols"
+        case .switchLayer(.digits): "Number pad"
         case .nextKeyboard: "Next keyboard"
         case .tab: "Tab"
         case .capsLock: "Caps lock"
@@ -174,6 +175,7 @@ final class KeyCapView: UIView {
             case .numbers: "123"
             case .symbols: "#+="
             case .math: "π∫"
+            case .digits: "123"
             }
             label.font = .systemFont(ofSize: 16)
         case .tab:

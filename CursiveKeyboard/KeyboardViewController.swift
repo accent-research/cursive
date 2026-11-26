@@ -122,6 +122,8 @@ final class KeyboardViewController: UIInputViewController {
     var swipedWords: [SwipedWord] = []
     /// The last pair revision (see `+Pairs.swift`), for the backspace that undoes it.
     var lastPairRevision: PairRevisionRecord?
+    /// The field type the keys were last chosen for (`applyFieldLayer`).
+    var layerChosenFor: UIKeyboardType?
     /// First words whose pair revision was undone: not revised again while the keyboard is open.
     var keptPairOriginals: Set<String> = []
     /// A new word is being typed right in front of the next one (no space between): only
@@ -277,6 +279,8 @@ final class KeyboardViewController: UIInputViewController {
         super.viewWillAppear(animated)
         forgetBlindField()
         reloadSettings()
+        layerChosenFor = nil
+        applyFieldLayer()
         updatePredictions()
         showFieldReadout()
         startPracticeWatch()
@@ -318,6 +322,7 @@ final class KeyboardViewController: UIInputViewController {
         refreshSettingsIfChanged()
         // A new field may ask for a dark (or light) keyboard.
         updateTheme()
+        applyFieldLayer()
         showFieldReadout()
         isConfirmingForget = false
         updateAutoShift()

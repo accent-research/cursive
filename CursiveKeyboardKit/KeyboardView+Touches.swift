@@ -84,7 +84,8 @@ public extension KeyboardView {
             if keyboardWasIdle, holdOpensPopup(for: char) {
                 startHold(touch: id, at: point)
             }
-            if keyboardWasIdle, currentLayer == .letters {
+            // The number pad swipes too: its start, knees and end type (`DigitSwipe`).
+            if keyboardWasIdle, currentLayer == .letters || currentLayer == .digits {
                 beginSwipeTracking(touch, on: key)
             }
         default:

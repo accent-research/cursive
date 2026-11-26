@@ -118,7 +118,7 @@ extension KeyboardView {
 
     /// Live preview: the words the swipe would give now, every `previewInterval`.
     func previewIfDue(at time: TimeInterval) {
-        guard var tracking = swipeTracking, tracking.isSwiping, settings.liveSwipePreview,
+        guard var tracking = swipeTracking, tracking.isSwiping, settings.liveSwipePreview, currentLayer == .letters,
               time - tracking.lastPreview >= Self.previewInterval
         else { return }
         tracking.lastPreview = time
@@ -180,7 +180,9 @@ extension KeyboardView {
             // Two thumbs on a split keyboard: any real movement makes it a swipe.
             return distanceSquared(point, start) > Self.handoffSlop * Self.handoffSlop
         }
-        let threshold = tracking.originKey.bounds.width
+        // The number pad's keys are wide and short: a key's height up or down is a swipe there.
+        let size = tracking.originKey.bounds.size
+        let threshold = currentLayer == .digits ? min(size.width, size.height) : size.width
         guard distanceSquared(point, tracking.origin) > threshold * threshold else { return false }
         return key(at: point).map { $0 !== tracking.originKey } ?? false
     }
@@ -193,6 +195,10 @@ extension KeyboardView {
                 samples.append((end, lastTouch.timestamp))
             }
         }
+        if currentLayer == .digits {
+            finishDigitSwipe(samples.map(\.0))
+            return
+        }
         var path = normalizedPath(modelSamples(samples, hops: tracking.hops), startTime: tracking.startTime)
         path.isTwoThumbs = tracking.isTwoThumbs || !tracking.hops.isEmpty
         let keys = swipeKeys()
@@ -200,6 +206,19 @@ extension KeyboardView {
         swipeDecoder.cancelPreviews()
         outbox.steps.append(.decode(.init(path: path, keys: keys)))
         drainOutbox()
+    }
+
+    /// A swipe on the number pad types the keys at its start, knees and end, in order.
+    func finishDigitSwipe(_ points: [CGPoint]) {
+        let keySize = keyViews.joined().first { if case .character = $0.spec.action { true } else { false } }?.bounds.size
+        let radius = min(keySize?.width ?? 40, keySize?.height ?? 40) / 2
+        let typed = DigitSwipe.characters(in: points, radius: radius) { point in
+            guard case let .character(char) = key(at: point)?.spec.action else { return nil }
+            return char
+        }
+        for char in typed {
+            trigger(.character(char))
+        }
     }
 
     // MARK: - Finished swipes off the main thread

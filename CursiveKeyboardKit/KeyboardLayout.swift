@@ -28,6 +28,10 @@ public enum KeyboardLayer: Equatable, Sendable {
     case numbers
     case symbols
     case math
+    /// A number pad for fields that ask for one (number, digits-only and decimal pads; user,
+    /// 2026-11-26): iOS hands those fields to Cursive, which showed its letters there. Shown
+    /// only by the field's type, never switched to by a key.
+    case digits
 }
 
 struct KeySpec: Equatable {
@@ -135,6 +139,7 @@ enum KeyboardLayout {
         case .numbers: numberSymbols[character]
         case .symbols: symbolSecondaries[character]
         case .math: mathSecondaries[character]
+        case .digits: nil
         }
     }
 
@@ -165,13 +170,37 @@ enum KeyboardLayout {
     /// the letter rows stay as they are. `pad`: the iPad's full-width keyboard (`padRows`).
     static func rows(
         for layer: KeyboardLayer, showGlobe: Bool, mirrored: Bool = false, letters: LetterLayout = .qwerty,
-        pad: Bool = false, dismissKey: Bool = false
+        pad: Bool = false, dismissKey: Bool = false, decimal: String? = nil
     ) -> [[KeySpec]] {
+        if layer == .digits {
+            return digitRows(showGlobe: showGlobe, mirrored: mirrored, decimal: decimal)
+        }
         if pad, !(layer == .letters && letters.isGrid) {
             return padRows(for: layer, showGlobe: showGlobe, mirrored: mirrored, letters: letters)
         }
         let bottom = bottomRow(for: layer, showGlobe: showGlobe, mirrored: mirrored, dismissKey: dismissKey)
         return upperRows(for: layer, letters: letters) + [bottom]
+    }
+
+    /// The number pad: digits in a 3×3 grid with 0 below, as on Apple's number pad, and a
+    /// column of backspace, space, ABC (the letters, for a field that asks for the wrong pad)
+    /// and return beside them (on the left for the left hand). Below the grid, the globe where
+    /// one is needed and the field's decimal separator (decimal pads).
+    static func digitRows(showGlobe: Bool, mirrored: Bool, decimal: String?) -> [[KeySpec]] {
+        let side: [KeySpec] = [
+            KeySpec(.backspace, width: 2.5), KeySpec(.space, width: 2.5),
+            KeySpec(.switchLayer(.letters), width: 2.5), KeySpec(.returnKey, width: 2.5),
+        ]
+        var bottom: [KeySpec] = []
+        if showGlobe {
+            bottom.append(KeySpec(.nextKeyboard, width: 2.5))
+        }
+        if let decimal {
+            bottom.append(KeySpec(.character(decimal), width: 2.5))
+        }
+        bottom.append(KeySpec(.character("0"), width: 7.5 - bottom.reduce(0) { $0 + $1.width }))
+        let grid = ["123", "456", "789"].map { $0.map { KeySpec(.character(String($0)), width: 2.5) } } + [bottom]
+        return zip(grid, side).map { keys, extra in mirrored ? [extra] + keys : keys + [extra] }
     }
 
     /// The phone's bottom row: layer switch, globe, emoji, space, return.
@@ -182,7 +211,7 @@ enum KeyboardLayout {
         switch layer {
         case .letters:
             bottom.append(KeySpec(.switchLayer(.numbers), width: 1.25))
-        case .numbers, .symbols, .math:
+        case .numbers, .symbols, .math, .digits:
             bottom.append(KeySpec(.switchLayer(.letters), width: 1.25))
         }
         if showGlobe {
@@ -251,6 +280,8 @@ enum KeyboardLayout {
                 [KeySpec(.switchLayer(.symbols), width: 1.4)] + KeySpec.chars("∫∂√∑∞±≈→", flexible: true)
                     + [KeySpec(.backspace, width: 1.4)],
             ]
+        case .digits:
+            return Array(digitRows(showGlobe: false, mirrored: false, decimal: nil).dropLast())
         }
     }
 
@@ -330,6 +361,8 @@ enum KeyboardLayout {
                 [KeySpec(.switchLayer(.symbols), width: 2)] + KeySpec.chars("∫∂√∑∞±≈→", flexible: true)
                     + [KeySpec(.switchLayer(.symbols), width: 2)],
             ]
+        case .digits:
+            return Array(digitRows(showGlobe: false, mirrored: false, decimal: nil).dropLast())
         }
     }
 }

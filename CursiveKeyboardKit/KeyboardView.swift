@@ -336,11 +336,22 @@ public final class KeyboardView: UIView {
         rebuild()
     }
 
+    /// The number pad's decimal key (a decimal pad's separator), or none.
+    public private(set) var digitsDecimal: String?
+
+    /// Shows the number pad, with `decimal` as its decimal key (nil: none).
+    public func showDigits(decimal: String?) {
+        guard currentLayer != .digits || digitsDecimal != decimal else { return }
+        digitsDecimal = decimal
+        currentLayer = .digits
+        rebuild()
+    }
+
     private func rebuild() {
         keyViews.flatMap(\.self).forEach { $0.removeFromSuperview() }
         keyViews = KeyboardLayout.rows(
             for: currentLayer, showGlobe: showGlobe, mirrored: isMirrored, letters: letterLayout,
-            pad: padKeyWidth == .fullWidth, dismissKey: hasDismissKey
+            pad: padKeyWidth == .fullWidth, dismissKey: hasDismissKey, decimal: digitsDecimal
         ).map { row in
             row.map { spec in
                 let view = KeyCapView(spec: spec, theme: theme)

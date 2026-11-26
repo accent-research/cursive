@@ -1,0 +1,95 @@
+import XCTest
+
+/// The keys each field type gets (user, 2026-11-26: "Should any other special keyboard layouts be
+/// added such as a number pad or does the first party keyboard always take that over?"). Checked
+/// on the simulator: iOS shows its own keyboard only in phone fields (phone pad, name-phone pad);
+/// number, digits-only and decimal pads come to Cursive, which showed its letters there. Now
+/// they get a number pad, and numbers-and-punctuation fields open on the 123 keys. The Try it
+/// field takes each type from `-CursiveUITestKeyboardType`.
+@MainActor
+final class FieldTypeUITests: XCTestCase {
+    private var app: XCUIApplication!
+
+    private func open(_ type: String) {
+        app = XCUIApplication()
+        app.launchArguments = ["-CursiveUITest", "YES", "-CursiveUITestText", "", "-CursiveUITestKeyboardType", type]
+        app.launch()
+        app.bringUpKeyboard(probe: "key-backspace")
+    }
+
+    private func key(_ id: String) -> XCUIElement {
+        app.descendants(matching: .any)[id].firstMatch
+    }
+
+    private var text: String {
+        let field = app.descendants(matching: .any)["tryItField"].firstMatch
+        let value = field.value as? String ?? ""
+        return value == "Type here" ? "" : value
+    }
+
+    func testPhoneFieldsGetTheSystemKeyboard() {
+        for type in ["phonePad", "namePhonePad"] {
+            open(type)
+            XCTAssertFalse(key("key-backspace").waitForExistence(timeout: 2), type)
+            app.terminate()
+        }
+    }
+
+    func testNumberPadsShowDigits() {
+        for type in ["numberPad", "asciiCapableNumberPad"] {
+            open(type)
+            XCTAssertTrue(key("key-5").waitForExistence(timeout: 3), type)
+            XCTAssertFalse(key("key-q").exists, type)
+            XCTAssertFalse(key("key-.").exists, "\(type): no decimal key")
+            app.terminate()
+        }
+    }
+
+    func testDecimalPadTypesADecimal() {
+        open("decimalPad")
+        for id in ["key-3", "key-.", "key-5"] {
+            XCTAssertTrue(key(id).waitForExistence(timeout: 3), id)
+            key(id).tap()
+        }
+        XCTAssertEqual(text, "3.5")
+        attach("decimal-pad")
+    }
+
+    /// A swipe on the pad types its ends, not the keys it crosses (`DigitSwipeTests` has the knees).
+    func testSwipingThePadTypesItsEnds() {
+        open("numberPad")
+        XCTAssertTrue(key("key-1").waitForExistence(timeout: 3))
+        key("key-1").press(forDuration: 0.05, thenDragTo: key("key-9"))
+        XCTAssertEqual(text, "19")
+    }
+
+    /// ABC on the pad brings the letters for a field that asks for the wrong pad.
+    func testNumberPadSwitchesToLetters() {
+        open("numberPad")
+        XCTAssertTrue(key("key-layer-letters").waitForExistence(timeout: 3))
+        key("key-layer-letters").tap()
+        XCTAssertTrue(key("key-q").waitForExistence(timeout: 3))
+    }
+
+    func testNumbersAndPunctuationOpensOn123() {
+        open("numbersAndPunctuation")
+        XCTAssertTrue(key("key-1").waitForExistence(timeout: 3))
+        XCTAssertTrue(key("key-$").exists)
+        XCTAssertFalse(key("key-q").exists)
+    }
+
+    func testOrdinaryFieldsShowLetters() {
+        for type in ["default", "emailAddress", "URL", "webSearch"] {
+            open(type)
+            XCTAssertTrue(key("key-q").waitForExistence(timeout: 3), type)
+            app.terminate()
+        }
+    }
+
+    private func attach(_ name: String) {
+        let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
+        shot.name = name
+        shot.lifetime = .keepAlways
+        add(shot)
+    }
+}

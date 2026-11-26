@@ -29,6 +29,7 @@ struct ContentView: View {
                         TextField("Type here", text: $testText, axis: .vertical)
                             .lineLimit(3 ... 6)
                             .accessibilityIdentifier("tryItField")
+                            .keyboardType(UITestHook.keyboardType)
                             .focused($isTestFieldFocused)
                             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: {
                                 tryItBottom = $0
@@ -221,6 +222,21 @@ enum UITestHook {
 
     static var initialText: String? {
         isActive ? UserDefaults.standard.string(forKey: "CursiveUITestText") : nil
+    }
+
+    /// The Try it field's keyboard type (`-CursiveUITestKeyboardType numberPad`, for checking which
+    /// field types iOS gives Cursive; 2026-11-26).
+    static var keyboardType: UIKeyboardType {
+        guard isActive, let name = UserDefaults.standard.string(forKey: "CursiveUITestKeyboardType") else {
+            return .default
+        }
+        let types: [String: UIKeyboardType] = [
+            "asciiCapable": .asciiCapable, "numbersAndPunctuation": .numbersAndPunctuation, "URL": .URL,
+            "numberPad": .numberPad, "phonePad": .phonePad, "namePhonePad": .namePhonePad,
+            "emailAddress": .emailAddress, "decimalPad": .decimalPad, "twitter": .twitter,
+            "webSearch": .webSearch, "asciiCapableNumberPad": .asciiCapableNumberPad,
+        ]
+        return types[name] ?? .default
     }
 
     /// A search to start the Built-in dictionary with (`-CursiveUITestSearch "…"`, for the App
