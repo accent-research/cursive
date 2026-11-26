@@ -270,3 +270,18 @@ extension LayoutPracticeTests {
         #expect(right)
     }
 }
+
+extension LayoutPracticeTests {
+    /// 2026-11-25: the round's drawing helps by difficulty.
+    @Test func theDrawingHelpsLessAtHarderDifficulties() {
+        let easy = LayoutPractice.hint(for: "That", difficulty: 0)
+        #expect(easy.keys == Set("tha") && easy.start == "t")
+        let medium = LayoutPractice.hint(for: "that", difficulty: 1)
+        #expect(medium.keys == Set("tha") && medium.start == nil)
+        let hard = LayoutPractice.hint(for: "that", difficulty: 2)
+        #expect(hard.keys.isEmpty && hard.start == nil)
+        #expect(LayoutPractice.nextWord(of: "see you at home", after: "") == "see")
+        #expect(LayoutPractice.nextWord(of: "see you at home", after: "See you") == "at")
+        #expect(LayoutPractice.nextWord(of: "it's me", after: "it’s") == "me")
+    }
+}

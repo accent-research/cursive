@@ -144,6 +144,25 @@ nonisolated enum LayoutPractice {
     static let travelNote = "Both cross about 40 % fewer keys than QWERTY for everyday words. On Cursive "
         + "their keys are larger, so your finger travels about as far, but each key is a bigger target."
 
+    /// The keys a round's drawing highlights for `word` at a difficulty (user, 2026-11-25): Easy
+    /// its keys and its first key, Medium its keys only, Hard none.
+    static func hint(for word: String, difficulty: Int) -> (keys: Set<Character>, start: Character?) {
+        let letters = word.lowercased().filter(\.isLetter)
+        switch difficulty {
+        case 0: return (Set(letters), letters.first)
+        case 1: return (Set(letters), nil)
+        default: return ([], nil)
+        }
+    }
+
+    /// The word of `target` to swipe next, given what's in the field (a sentence goes word by word;
+    /// each swipe lands a whole word).
+    static func nextWord(of target: String, after typed: String) -> String {
+        let words = target.split(separator: " ").map(String.init)
+        let done = normalised(typed).split(separator: " ").count
+        return words.indices.contains(done) ? words[done] : words.last ?? target
+    }
+
     /// How well Cursive reads real swipes on the layout (FUTO's public swipe sets, the context
     /// model as shipped, 2026-11-25; `docs/decisions.md`).
     static func realSwipes(of layout: LetterLayout) -> String {

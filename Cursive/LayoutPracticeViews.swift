@@ -134,20 +134,27 @@ extension LayoutPractice {
 /// The layout's five rows, as on the keyboard, with the middle two highlighted.
 struct LayoutDiagram: View {
     let layout: LetterLayout
+    var highlighted: Set<Character> = LayoutPractice.busiestLetters
+    /// Shown stronger: where the word starts.
+    var start: Character?
+    var keySize: CGFloat = 40
 
     var body: some View {
         let rows = layout.rowStrings
-        VStack(spacing: 6) {
-            ForEach(Array(rows.enumerated()), id: \.offset) { index, row in
-                HStack(spacing: 6) {
+        let spacing = keySize * 0.15
+        VStack(spacing: spacing) {
+            ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
+                HStack(spacing: spacing) {
                     ForEach(Array(row), id: \.self) { letter in
                         Text(String(letter))
-                            .font(.title3.weight(.semibold))
-                            .frame(width: 40, height: 44)
+                            .font(keySize >= 36 ? .title3.weight(.semibold) : .callout.weight(.semibold))
+                            .foregroundStyle(letter == start ? Color.white : Color.primary)
+                            .frame(width: keySize, height: keySize * 1.1)
                             .background(
-                                RoundedRectangle(cornerRadius: 8)
-                                    .fill(LayoutPractice.busiestLetters.contains(letter)
-                                        ? Color.accentColor.opacity(0.25) : Color.secondary.opacity(0.12))
+                                RoundedRectangle(cornerRadius: keySize * 0.2)
+                                    .fill(letter == start ? Color.accentColor
+                                        : highlighted.contains(letter) ? Color.accentColor.opacity(0.3)
+                                        : Color.secondary.opacity(0.12))
                             )
                     }
                 }
@@ -372,10 +379,17 @@ struct PracticeView: View {
                     .animation(nil, value: left)
             }
             Text(session.shown ?? "")
-                .font(isSentences ? .title2.weight(.semibold) : .system(size: 44, weight: .bold))
+                .font(isSentences ? .title3.weight(.semibold) : .system(size: 40, weight: .bold))
                 .multilineTextAlignment(.center)
-                .frame(minHeight: 80)
+                .frame(minHeight: isSentences ? 50 : 60)
                 .accessibilityIdentifier("practiceTarget")
+            // Help by difficulty: Easy shows the word's keys and where it starts, Medium its keys,
+            // Hard none (user, 2026-11-25).
+            let hint = LayoutPractice.hint(
+                for: LayoutPractice.nextWord(of: session.shown ?? "", after: text), difficulty: session.tier
+            )
+            LayoutDiagram(layout: layout, highlighted: hint.keys, start: hint.start, keySize: 26)
+                .accessibilityHidden(true)
             if let last {
                 Label(
                     last.timedOut
