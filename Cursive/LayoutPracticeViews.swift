@@ -306,18 +306,20 @@ struct PracticeView: View {
             StarsView(stars: stars).font(.title2)
             Picker("Difficulty", selection: $difficulty) {
                 ForEach(Array(open), id: \.self) { tier in
-                    Text("\(PracticeSession.difficultyNames[tier]) · \(Self.seconds(PracticeSession.limits[tier]))")
-                        .tag(tier)
+                    // Segments don't wrap: the name only, the time in the note below (2026-11-25).
+                    Text(PracticeSession.difficultyNames[tier]).tag(tier)
                 }
             }
             .pickerStyle(.segmented)
             .accessibilityIdentifier("practiceDifficulty")
             Text(difficultyNote(open: open))
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             Text("The clock runs from when a word shows until it lands, so swipe as soon as you can.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .multilineTextAlignment(.center)
+                .fixedSize(horizontal: false, vertical: true)
             Button("Start") { start(level) }
                 .buttonStyle(.borderedProminent)
                 .accessibilityIdentifier("practiceStart")
@@ -328,7 +330,8 @@ struct PracticeView: View {
     private func difficultyNote(open: ClosedRange<Int>) -> String {
         let name = PracticeSession.difficultyNames[difficulty]
         let earned = difficulty < stars
-        var note = earned ? "\(name) is done: ★ earned. " : "90 % right at \(name) earns a star. "
+        var note = "\(name): \(Self.seconds(PracticeSession.limits[difficulty])) a word. "
+        note += earned ? "Its star is earned. " : "90 % right earns a star. "
         if open.upperBound < PracticeSession.limits.count - 1 {
             note += "A star at \(PracticeSession.difficultyNames[open.upperBound]) opens "
                 + "\(PracticeSession.difficultyNames[open.upperBound + 1])."
