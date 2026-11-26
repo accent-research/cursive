@@ -254,3 +254,19 @@ extension LayoutPracticeTests {
         #expect(!records.offersNextLevel(after: last, layout: .kasroz), "no level after the last")
     }
 }
+
+extension LayoutPracticeTests {
+    /// 2026-11-25 (play-testing): "its" swiped as "it's" was a miss. An apostrophe isn't on the
+    /// swipe's path either, so it doesn't count against it.
+    @Test func anApostropheTheSwipeCantShowIsNoMiss() {
+        #expect(LayoutPractice.sameShape("it's", "its"))
+        #expect(LayoutPractice.sameShape("its", "It’s"))
+        #expect(LayoutPractice.sameShape("well", "we'll"))
+        #expect(!LayoutPractice.sameShape("its", "is"))
+        let level = PracticeLevel(kind: .top100, items: ["its"])
+        var generator = SystemRandomNumberGenerator()
+        var session = PracticeSession(level: level, using: &generator)
+        let right = session.submit("it's")
+        #expect(right)
+    }
+}

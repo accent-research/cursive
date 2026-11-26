@@ -161,12 +161,13 @@ nonisolated enum LayoutPractice {
         return !(startsWord && ["a", "i"].contains(letter.lowercased()))
     }
 
-    /// The same swipe: equal once runs of a doubled letter count as one ("of" and "off": the
-    /// same key twice leaves no trace in the path, play-testing 2026-11-25).
+    /// The same swipe: equal once runs of a doubled letter count as one and apostrophes are left
+    /// out ("of" and "off", "its" and "it's": neither leaves a trace in the path; play-testing,
+    /// 2026-11-25).
     static func sameShape(_ first: String, _ second: String) -> Bool {
         func shape(_ text: String) -> String {
             var out = ""
-            for char in normalised(text) where char != out.last {
+            for char in normalised(text) where char != "'" && char != out.last {
                 out.append(char)
             }
             return out
