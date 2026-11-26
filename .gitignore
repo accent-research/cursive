@@ -53,3 +53,6 @@ CursiveKeyboard/OffensiveWords/
 
 # Context model benchmark copies (training/cursive_train/lm_bench.py), bundled only for the benchmark run.
 CursiveTests/ContextBenchmark/
+
+# Published papers for reference (copyrighted; downloaded locally, never committed).
+papers/
