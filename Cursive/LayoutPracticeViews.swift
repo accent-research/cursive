@@ -540,6 +540,8 @@ struct PracticeView: View {
 
     private func finishIfDone() {
         guard let session, session.isFinished else { return }
+        // The keyboard goes down for the results (user, 2026-11-25); a new round brings it back.
+        isFocused = false
         change = records.note(session, layout: layout)
         records.save()
     }

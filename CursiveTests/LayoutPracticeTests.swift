@@ -137,16 +137,13 @@ extension LayoutPracticeTests {
 }
 
 extension LayoutPracticeTests {
-    /// 2026-11-25: practice is for swiping; tapped letters are dropped ("a" and "I" can't be told
-    /// from swiped ones, so they pass).
+    /// 2026-11-25: practice is for swiping; tapped letters are dropped.
     @Test func tappedLettersAreDropped() {
         #expect(LayoutPractice.isTappedLetter(old: "", new: "t"))
         #expect(LayoutPractice.isTappedLetter(old: "th", new: "the"))
         #expect(!LayoutPractice.isTappedLetter(old: "", new: "the"), "a swipe lands whole")
         #expect(!LayoutPractice.isTappedLetter(old: "see you", new: "see you "), "a space isn't a letter")
-        #expect(!LayoutPractice.isTappedLetter(old: "", new: "a"))
-        #expect(!LayoutPractice.isTappedLetter(old: "when ", new: "when I"))
-        #expect(LayoutPractice.isTappedLetter(old: "th", new: "tha"), "only as a word of its own")
+        #expect(LayoutPractice.isTappedLetter(old: "", new: "a"), "no one-letter words to swipe")
         #expect(!LayoutPractice.isTappedLetter(old: "the", new: "th"), "deleting")
     }
 }
@@ -344,5 +341,18 @@ extension LayoutPracticeTests {
         var failed = PracticeSession(level: level, now: start, using: &generator)
         for _ in 0 ..< 20 { failed.submit("x", now: start) }
         #expect(!records.offersNextDifficulty(after: failed, layout: .kasroz))
+    }
+}
+
+extension LayoutPracticeTests {
+    /// 2026-11-25: "if there are any one letter words they should be removed".
+    @Test func noOneLetterWords() throws {
+        #expect(LayoutPractice.sentences.allSatisfy { !$0.split(separator: " ").contains { $0.count == 1 } })
+        guard let common = common() else { return }
+        for layout in LayoutPractice.layouts {
+            for level in LayoutPractice.levels(for: layout, common: common) where level.kind != .sentences {
+                #expect(level.items.allSatisfy { $0.count >= 2 }, "\(level.kind)")
+            }
+        }
     }
 }

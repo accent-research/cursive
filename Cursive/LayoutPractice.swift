@@ -59,11 +59,11 @@ nonisolated enum LayoutPractice {
         Set(layout.rowStrings.joined()).subtracting(busiestLetters)
     }
 
-    /// The words of one or two letters practice uses: everyday English ones only (user, 2026-11-25:
-    /// "questionable two letter words like et and de", which are common in the dictionary from
-    /// Latin and French phrases).
+    /// The two-letter words practice uses: everyday English ones only (user, 2026-11-25:
+    /// "questionable two letter words like et and de", from Latin and French phrases); no
+    /// one-letter words at all (user, 2026-11-25).
     static let everydayShortWords: Set<String> = [
-        "a", "am", "an", "as", "at", "be", "by", "do", "go", "he", "hi", "if", "in", "is", "it", "me",
+        "am", "an", "as", "at", "be", "by", "do", "go", "he", "hi", "if", "in", "is", "it", "me",
         "my", "no", "of", "oh", "ok", "on", "or", "so", "to", "up", "us", "we",
     ]
 
@@ -191,25 +191,21 @@ nonisolated enum LayoutPractice {
         "the quick brown fox jumps over the lazy dog",
         "can we meet for lunch next week",
         "thanks for the help this morning",
-        "I will call you when I get there",
+        "call me when you get there",
         "let me know what you think",
         "my phone is almost out of battery",
         "we should leave before the traffic gets bad",
-        "the weather looks great for a walk",
-        "just a quick question about the plan",
-        "have a good weekend and enjoy the trip",
+        "the weather looks great for walking",
+        "just one quick question about the plan",
+        "have fun this weekend and enjoy the trip",
         "the box of jam was very heavy",
     ]
 
     /// A letter tapped rather than swiped (one letter added at the end), which practice drops
-    /// (user, 2026-11-25: a swipe game). "a" and "I" starting a word pass: swiped, they also land
-    /// as one letter, and the two can't be told apart.
+    /// (user, 2026-11-25: a swipe game). Practice has no one-letter words (user, 2026-11-25), so
+    /// a single letter is never an answer.
     static func isTappedLetter(old: String, new: String) -> Bool {
-        guard new.count == old.count + 1, new.hasPrefix(old), let letter = new.last, letter.isLetter else {
-            return false
-        }
-        let startsWord = old.last.map(\.isWhitespace) ?? true
-        return !(startsWord && ["a", "i"].contains(letter.lowercased()))
+        new.count == old.count + 1 && new.hasPrefix(old) && new.last?.isLetter == true
     }
 
     /// The same swipe: equal once runs of a doubled letter count as one and apostrophes are left
