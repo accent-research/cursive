@@ -130,6 +130,8 @@ struct ContentView: View {
         .onAppear {
             // Settings saved before the shared file existed reach the keyboard too.
             KeyboardSettings.writeSharedFile()
+            // A practice the app didn't get to finish: the user's layout back, no hint left.
+            KeyboardLending.restoreLeftOver(&settings)
             // UI tests start with the cursor at the end of their preset text.
             if UITestHook.isActive {
                 isTestFieldFocused = true

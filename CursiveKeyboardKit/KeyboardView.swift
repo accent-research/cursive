@@ -99,6 +99,13 @@ public final class KeyboardView: UIView {
     /// Decode finished swipes off the main thread (the keyboard turns it on; tests that drive
     /// the view directly get their swipes at once).
     public var decodesInBackground = false
+    /// The practice game's current word, tinted on the keys (`KeyboardView+Practice.swift`).
+    public var practiceHint: PracticeHint? {
+        didSet {
+            guard practiceHint != oldValue else { return }
+            applyPracticeHint()
+        }
+    }
 
     /// Turns finished swipes into word candidates. The keyboard installs `SwipeDecoderEngine`
     /// when its model and lexicon load; the stub is the fallback.
@@ -343,6 +350,7 @@ public final class KeyboardView: UIView {
         }
         bringSubviewToFront(trailView)
         refreshLabels()
+        applyPracticeHint()
         setNeedsLayout()
     }
 

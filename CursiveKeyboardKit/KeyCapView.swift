@@ -32,6 +32,18 @@ final class KeyCapView: UIView {
         didSet { updateFill() }
     }
 
+    /// The practice game's hint on this key (`PracticeHint`): part of the word, or where it starts.
+    enum PracticeMark {
+        case none, word, start
+    }
+
+    var practiceMark = PracticeMark.none {
+        didSet {
+            guard practiceMark != oldValue else { return }
+            updateFill()
+        }
+    }
+
     /// Fades the key's label, e.g. while the space bar is moving the cursor.
     var isContentDimmed = false {
         didSet {
@@ -221,9 +233,26 @@ final class KeyCapView: UIView {
     /// How much of the key's colour tints its glass.
     static let glassTint: CGFloat = 0.45
 
+    private static func blend(_ base: UIColor, _ tint: UIColor, _ amount: CGFloat) -> UIColor {
+        var (r1, g1, b1, a1) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
+        var (r2, g2, b2, a2) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
+        base.getRed(&r1, green: &g1, blue: &b1, alpha: &a1)
+        tint.getRed(&r2, green: &g2, blue: &b2, alpha: &a2)
+        return UIColor(
+            red: r1 + (r2 - r1) * amount, green: g1 + (g2 - g1) * amount, blue: b1 + (b2 - b1) * amount,
+            alpha: max(a1, a2 * amount)
+        )
+    }
+
     private func updateFill() {
-        let fill = isPressed ? theme.pressedFill : isSpecial ? theme.specialKeyFill : theme.keyFill
-        guard theme.usesLiquidGlass, #available(iOS 26.0, *) else {
+        let base = isPressed ? theme.pressedFill : isSpecial ? theme.specialKeyFill : theme.keyFill
+        let fill = switch practiceMark {
+        case .none: base
+        case .word: Self.blend(base, theme.swipeTrail, 0.5)
+        case .start: theme.swipeTrail
+        }
+        // Practice marks are drawn solid: through glass their tint washes out.
+        guard theme.usesLiquidGlass, practiceMark == .none, #available(iOS 26.0, *) else {
             glassView?.removeFromSuperview()
             glassView = nil
             backgroundColor = fill

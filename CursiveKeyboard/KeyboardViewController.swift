@@ -28,6 +28,9 @@ final class KeyboardViewController: UIInputViewController {
     /// Next-word predictions and typing suggestions are worked out off the main thread
     /// (2026-11-25: up to ~15 ms on a first lookup); a newer key press makes older work stale.
     let barWork = BarWork()
+    /// The practice game's hint watch (`KeyboardViewController+Practice.swift`).
+    var practiceTimer: Timer?
+    var practiceHintDate: Date?
     /// The last typed word autocorrect left alone, and the retroactive correction just made.
     var uncorrectedWord: UncorrectedWord?
     var lastRetroactiveCorrection: RetroactiveCorrection?
@@ -276,6 +279,7 @@ final class KeyboardViewController: UIInputViewController {
         reloadSettings()
         updatePredictions()
         showFieldReadout()
+        startPracticeWatch()
     }
 
     override func viewWillDisappear(_ animated: Bool) {
@@ -297,6 +301,7 @@ final class KeyboardViewController: UIInputViewController {
         clearSuggestions()
         recordsSinceSave = 0
         forgetBlindField()
+        stopPracticeWatch()
     }
 
     override func textDidChange(_: UITextInput?) {

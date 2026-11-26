@@ -201,7 +201,8 @@ extension LayoutPracticeTests {
     @Test func theKeyboardIsLentAndGivenBackOnce() {
         var settings = KeyboardSettings.defaults
         settings.letterLayout = .qwerty
-        let lending = KeyboardLending()
+        let defaults = UserDefaults(suiteName: "LayoutPracticeTests.\(UUID().uuidString)")!
+        let lending = KeyboardLending(defaults: defaults)
         #expect(lending.borrow(&settings, for: .kasroz))
         #expect(!lending.borrow(&settings, for: .kasroz), "already lent")
         #expect(settings.letterLayout == .kasroz)
@@ -283,5 +284,21 @@ extension LayoutPracticeTests {
         #expect(LayoutPractice.nextWord(of: "see you at home", after: "") == "see")
         #expect(LayoutPractice.nextWord(of: "see you at home", after: "See you") == "at")
         #expect(LayoutPractice.nextWord(of: "it's me", after: "it’s") == "me")
+    }
+}
+
+extension LayoutPracticeTests {
+    /// 2026-11-25: an app closed for good during practice left the keyboard on the practised
+    /// layout. The user's own is kept on disk and goes back at the next launch.
+    @Test func aLayoutLentWhenTheAppWasClosedGoesBackAtLaunch() throws {
+        let defaults = try #require(UserDefaults(suiteName: "LayoutPracticeTests.\(UUID().uuidString)"))
+        var settings = KeyboardSettings.defaults
+        settings.letterLayout = .dvorak
+        KeyboardLending(defaults: defaults).borrow(&settings, for: .kasroz)
+        // The app is closed here; a new launch has a new lending.
+        KeyboardLending.restoreLeftOver(&settings, defaults: defaults)
+        #expect(settings.letterLayout == .dvorak)
+        KeyboardLending.restoreLeftOver(&settings, defaults: defaults)
+        #expect(settings.letterLayout == .dvorak, "only once")
     }
 }

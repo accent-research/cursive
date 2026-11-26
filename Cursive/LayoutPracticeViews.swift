@@ -287,6 +287,15 @@ struct PracticeView: View {
             isShown = true
             lending.borrow(&settings, for: layout)
         }
+        // The keyboard tints the word's keys: Easy its keys and where it starts, Medium its keys,
+        // Hard none (user, 2026-11-25; `PracticeHint`).
+        .task(id: hintSignature) {
+            // Rewritten every 30 s while the same word is up, so it never goes stale mid-round.
+            while !Task.isCancelled {
+                publishHint()
+                try? await Task.sleep(for: .seconds(30))
+            }
+        }
         .onDisappear {
             // SwiftUI can report a pushed page gone while it redraws it (it then reports it back
             // at once): the keyboard goes back only if the page is still gone a moment later.
@@ -295,6 +304,7 @@ struct PracticeView: View {
                 try? await Task.sleep(for: .milliseconds(400))
                 if !isShown {
                     lending.giveBack(&settings)
+                    PracticeHint.write(nil)
                 }
             }
         }
@@ -303,6 +313,7 @@ struct PracticeView: View {
                 lending.borrow(&settings, for: layout)
             } else if phase == .background {
                 lending.giveBack(&settings)
+                PracticeHint.write(nil)
             }
         }
         .task {
@@ -383,13 +394,7 @@ struct PracticeView: View {
                 .multilineTextAlignment(.center)
                 .frame(minHeight: isSentences ? 50 : 60)
                 .accessibilityIdentifier("practiceTarget")
-            // Help by difficulty: Easy shows the word's keys and where it starts, Medium its keys,
-            // Hard none (user, 2026-11-25).
-            let hint = LayoutPractice.hint(
-                for: LayoutPractice.nextWord(of: session.shown ?? "", after: text), difficulty: session.tier
-            )
-            LayoutDiagram(layout: layout, highlighted: hint.keys, start: hint.start, keySize: 26)
-                .accessibilityHidden(true)
+
             if let last {
                 Label(
                     last.timedOut
@@ -524,6 +529,23 @@ struct PracticeView: View {
         guard let session, session.isFinished else { return }
         change = records.note(session, layout: layout)
         records.save()
+    }
+
+    /// What the keyboard's hint depends on: changes only when a word lands or the round changes.
+    private var hintSignature: String {
+        guard let session, !session.isFinished, let shown = session.shown else { return "" }
+        return "\(round)|\(session.tier)|\(LayoutPractice.nextWord(of: shown, after: text))"
+    }
+
+    private func publishHint() {
+        guard let session, !session.isFinished, let shown = session.shown else {
+            PracticeHint.write(nil)
+            return
+        }
+        let hint = LayoutPractice.hint(for: LayoutPractice.nextWord(of: shown, after: text), difficulty: session.tier)
+        PracticeHint.write(hint.keys.isEmpty ? nil : PracticeHint(
+            keys: String(hint.keys.sorted()), start: hint.start.map(String.init)
+        ))
     }
 
     private func start(_ level: PracticeLevel) {
