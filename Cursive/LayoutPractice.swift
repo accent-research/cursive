@@ -349,6 +349,15 @@ nonisolated struct PracticeRecords: Codable, Equatable {
     /// A star on a level opens the next one.
     static let starsToUnlock = 1
 
+    /// "Next level" after a round: only one that passed (play-testing, 2026-11-25), and only if the
+    /// next level is open.
+    func offersNextLevel(after session: PracticeSession, layout: LetterLayout) -> Bool {
+        let kinds = PracticeLevel.Kind.allCases
+        guard session.stars > 0, let index = kinds.firstIndex(of: session.level.kind), index + 1 < kinds.count
+        else { return false }
+        return isUnlocked(layout, kinds[index + 1])
+    }
+
     /// The difficulties open on a level: Easy always, each next one with a star at the one
     /// before (user, 2026-11-25: "select their difficulty level as they get unlocked").
     func difficulties(_ layout: LetterLayout, _ kind: PracticeLevel.Kind) -> ClosedRange<Int> {

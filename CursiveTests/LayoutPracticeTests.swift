@@ -231,3 +231,26 @@ extension LayoutPracticeTests {
         #expect(records.difficulties(.clearflow, .top25) == 0 ... 0, "per layout")
     }
 }
+
+extension LayoutPracticeTests {
+    /// 2026-11-25 (play-testing): "Next level" showed after a round that missed the 90 %, because
+    /// an earlier star had opened the next level. It's offered only after a round that passed.
+    @Test func nextLevelIsOfferedOnlyAfterAPassingRound() {
+        let level = PracticeLevel(kind: .middleRows, items: ["sort"])
+        let start = Date(timeIntervalSince1970: 0)
+        var generator = SystemRandomNumberGenerator()
+        var records = PracticeRecords()
+        var passed = PracticeSession(level: level, now: start, using: &generator)
+        for _ in 0 ..< 20 { passed.submit("sort", now: start) }
+        records.note(passed, layout: .kasroz)
+        #expect(records.offersNextLevel(after: passed, layout: .kasroz))
+        var failed = PracticeSession(level: level, stars: 1, now: start, using: &generator)
+        for index in 0 ..< 20 { failed.submit(index < 12 ? "sort" : "x", now: start) }
+        records.note(failed, layout: .kasroz)
+        #expect(records.isUnlocked(.kasroz, .top25), "still open from the earlier star")
+        #expect(!records.offersNextLevel(after: failed, layout: .kasroz))
+        var last = PracticeSession(level: PracticeLevel(kind: .sentences, items: ["a b"]), now: start, using: &generator)
+        for _ in 0 ..< 5 { last.submit("a b", now: start) }
+        #expect(!records.offersNextLevel(after: last, layout: .kasroz), "no level after the last")
+    }
+}

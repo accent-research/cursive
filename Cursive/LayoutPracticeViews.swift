@@ -408,7 +408,7 @@ struct PracticeView: View {
                     change = .nothing
                 }
                     .buttonStyle(.bordered)
-                if let next = nextLevel, records.isUnlocked(layout, next.kind) {
+                if let next = nextLevel, records.offersNextLevel(after: session, layout: layout) {
                     Button("Next level") { start(next) }
                         .buttonStyle(.borderedProminent)
                 }
