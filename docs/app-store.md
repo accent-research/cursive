@@ -2,6 +2,19 @@
 
 What Cursive needs in App Store Connect, ready to paste (2026-11-14). The privacy wording comes from `privacy.md`; keep the two in step.
 
+## Publisher, website and email (2026-11-26)
+
+- **Publisher:** Accent Research, LLC (the App Store seller once the developer membership is converted to an organization; until then it's the individual membership).
+- **Website:** https://accentresearch.dev, a static site on Cloudflare (a Worker serving the `public/` folder of the separate public repo github.com/accent-research/accentresearch-site, pushed as the accent-research GitHub account). `www.accentresearch.dev` redirects there (301, path and query kept).
+- **Pages for App Store Connect:**
+  - Privacy policy URL: https://accentresearch.dev/cursive/privacy/ (a summary of `privacy.md`; update the site in the same change whenever `privacy.md` changes what is read, stored or backed up)
+  - Support URL: https://accentresearch.dev/support/
+  - Marketing URL: https://accentresearch.dev/cursive/
+- **Email** (Google Workspace on the domain):
+  - support@accentresearch.dev: user questions; the TestFlight feedback email and the App Store support contact
+  - privacy@accentresearch.dev: privacy questions and requests (named in the privacy policy)
+  - admin@accentresearch.dev: the account mailbox (App Store Connect, Apple's organization verification, everything else)
+
 ## One-time setup (the developer, at appstoreconnect.apple.com)
 
 1. **Bundle IDs.** Xcode's automatic signing has already registered `net.willis936.Cursive` and `net.willis936.Cursive.CursiveKeyboard` (and the App Group `group.net.willis936.cursive`) under the team when it first signed a device build. Check them under developer.apple.com → Certificates, Identifiers & Profiles → Identifiers; nothing to create by hand.
@@ -23,9 +36,9 @@ Builds expire 90 days after upload.
   > Cursive is a privacy-first swipe keyboard. It works with Full Access turned off, so iOS itself keeps it off the network; it has no analytics, ads or tracking. After installing, add it in Settings → General → Keyboard → Keyboards → Add New Keyboard → Cursive, then switch to it with the globe key.
 - **What to test** (per build; edit each time):
   > New in 0.5: Cursive's own context model, which weighs each word by the sentence around it (swipes, corrections and next-word predictions should fit the sentence better); a typed word autocorrect left alone is fixed once the next word shows what it was (backspace right after puts it back); and Practise swiping in the Cursive app: timed levels on QWERTY, KASROZ and ClearFlow, with the keys lit on the keyboard. Also try swiping and tapping in everyday apps and the suggestions bar. Report anything that types the wrong thing, lags, or doesn't appear.
-- **Feedback email:** the developer's (entered in App Store Connect, not kept here).
-- **Marketing URL:** optional.
-- **Privacy policy URL:** required for external testing. Publish `privacy.md` at a stable public URL first (the repo is private; see the open item below).
+- **Feedback email:** support@accentresearch.dev.
+- **Marketing URL:** https://accentresearch.dev/cursive/ (optional).
+- **Privacy policy URL:** https://accentresearch.dev/cursive/privacy/ (required for external testing).
 - **Sign-in required:** No.
 
 ## App Privacy
@@ -64,7 +77,7 @@ Builds expire 90 days after upload.
   > iPad
   > • Full-width, compact and split keyboards. On the split keyboard, both thumbs can swipe one word.
 - **Promotional text** (changeable without review): Swipe typing that never leaves your device. No Full Access, no network, no tracking.
-- **Support URL:** required for the App Store (not TestFlight): a page or the public repo once it's public.
+- **Support URL:** https://accentresearch.dev/support/ (required for the App Store, not TestFlight).
 
 ## Screenshots and preview (made again for every release)
 
@@ -78,4 +91,4 @@ Apple's rules that apply (App Review Guidelines 2.3): screenshots show the app i
 
 ## Open
 
-- **Hosting the privacy policy** (needed before external testing): the repo is private, so it needs a public page, e.g. GitLab or GitHub Pages, or a page on the developer's own site. The developer's choice.
+- Nothing for TestFlight. The privacy policy is hosted (above).

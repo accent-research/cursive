@@ -106,7 +106,7 @@ Deleting the Cursive app removes the keyboard and everything it stored on the iP
 These notes keep the store listing consistent with the above.
 
 - **App Privacy ("nutrition label"):** **Data Not Collected.** Apple counts data as collected only when it's sent off the device; Cursive sends nothing. Revisit this if anything ever changes, but the plan is that it never will.
-- **Privacy policy URL** (required for every app): publish this page, or a copy of it, at a stable URL.
+- **Privacy policy URL** (required for every app): https://accentresearch.dev/cursive/privacy/, a summary of this page on the publisher's site (repo accent-research/accentresearch-site). Update it in the same change as this page whenever what is read, stored or backed up changes. Contact: privacy@accentresearch.dev.
 - **Privacy manifests** (`PrivacyInfo.xcprivacy`, required): one each for the app, the keyboard and `CursiveKeyboardKit` (added 2026-11-10). All declare no tracking and no collected data, plus the "required reason" APIs that bundle's code calls: `UserDefaults` (CA92.1 own settings, 1C8F.1 App Group) everywhere; system uptime (35F9.1, timing between events) in the keyboard and the framework; file metadata (C617.1, modification dates of files in the container: settings, personal dictionary, dictionary changes) in the framework. Re-check before each submission.
 - **Listing text (draft):**
 
