@@ -13,8 +13,10 @@ final class LearningSettingsUITests: XCTestCase {
         learning.tap()
 
         let toggle = app.switches["learnedDataInBackupsToggle"].firstMatch
-        XCTAssertTrue(toggle.waitForExistence(timeout: 3))
-        for _ in 0..<5 where !toggle.isHittable { app.swipeUp() }
+        // On a small screen (iPhone SE) the row is below the fold of a lazy list: it doesn't
+        // exist until scrolled to.
+        for _ in 0..<6 where !(toggle.waitForExistence(timeout: 1) && toggle.isHittable) { app.swipeUp() }
+        XCTAssertTrue(toggle.exists)
         if toggle.value as? String == "1" {  // left on by an earlier run: off never asks
             flip(toggle)
             XCTAssertFalse(app.alerts.firstMatch.waitForExistence(timeout: 1))
