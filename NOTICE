@@ -1,4 +1,9 @@
 Cursive
 Copyright 2026 Accent Research, LLC
 
+The trained model weights (the swipe encoder and the neural context model) are Cursive's
+own, under the Apache License 2.0 like the code. The swipe encoder was trained on FUTO's
+swipe dataset (MIT, (c) 2025 FUTO); the context models were trained on C4 (ODC-By 1.0,
+Allen Institute for AI).
+
 This product includes third-party material under its own licenses; see LICENSES.md.
