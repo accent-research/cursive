@@ -63,6 +63,17 @@ final class FieldTypeUITests: XCTestCase {
         XCTAssertEqual(text, "19")
     }
 
+    /// Try it's Keys picker (user, 2026-11-26: "Add a number pad to the Try it field for testing").
+    func testTryItSwitchesToTheNumberPad() {
+        open("default")
+        XCTAssertTrue(key("key-q").waitForExistence(timeout: 3))
+        app.buttons["Number pad"].tap()
+        XCTAssertTrue(key("key-5").waitForExistence(timeout: 3))
+        XCTAssertFalse(key("key-q").exists)
+        app.buttons["Letters"].tap()
+        XCTAssertTrue(key("key-q").waitForExistence(timeout: 3))
+    }
+
     /// ABC on the pad brings the letters for a field that asks for the wrong pad.
     func testNumberPadSwitchesToLetters() {
         open("numberPad")

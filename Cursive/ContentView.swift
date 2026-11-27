@@ -7,6 +7,8 @@ struct ContentView: View {
     @State private var settings = KeyboardSettings.load()
     @State private var testText = UITestHook.initialText ?? ""
     @FocusState private var isTestFieldFocused: Bool
+    /// The keys Try it asks for, to try the number pad (user, 2026-11-26).
+    @State private var tryItKeys = UITestHook.keyboardType
     /// Where Try it ends on screen, to scroll it out from behind the keyboard.
     @State private var tryItBottom: CGFloat = 0
     private static let tryItRow = "tryIt"
@@ -29,12 +31,27 @@ struct ContentView: View {
                         TextField("Type here", text: $testText, axis: .vertical)
                             .lineLimit(3 ... 6)
                             .accessibilityIdentifier("tryItField")
-                            .keyboardType(UITestHook.keyboardType)
+                            .keyboardType(tryItKeys)
                             .focused($isTestFieldFocused)
                             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: {
                                 tryItBottom = $0
                             }
                             .id(Self.tryItRow)
+                        Picker("Keys", selection: $tryItKeys) {
+                            Text("Letters").tag(UIKeyboardType.default)
+                            Text("Number pad").tag(UIKeyboardType.numberPad)
+                            Text("Decimal").tag(UIKeyboardType.decimalPad)
+                        }
+                        .pickerStyle(.segmented)
+                        .accessibilityIdentifier("tryItKeysPicker")
+                        .onChange(of: tryItKeys) {
+                            // The keyboard picks up a field's new type when it comes up again.
+                            isTestFieldFocused = false
+                            Task { @MainActor in
+                                try? await Task.sleep(for: .milliseconds(350))
+                                isTestFieldFocused = true
+                            }
+                        }
                     }
 
                     Section {
