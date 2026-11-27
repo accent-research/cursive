@@ -56,7 +56,6 @@ sync() {
 log_env="export PYTHONUNBUFFERED=1;"
 clean="grep --line-buffered -v ^.null.:.No.such.file.or.directory"
 # Other cursive-* sessions still running (session names only; no tmux format string).
-others="tmux ls 2>/dev/null | cut -d: -f1 | grep ^cursive-"
 
 case "${1:-}" in
 sync) sync ;;
@@ -83,7 +82,7 @@ queue)
 	sync
 	wrap=""
 	[ "$REMOTE_BACKEND" = mps ] && wrap="caffeinate -i"
-	steps="while $others | grep -qvx cursive-queue; do sleep 60; done"
+	steps="sh wait-turn.sh cursive-queue"
 	for config in "$@"; do
 		name=$(basename "$config" .json)
 		steps="$steps; $wrap uv run python -m cursive_train.train $config 2>&1 | $clean > runs/$name.log"
@@ -99,7 +98,7 @@ job)
 	sync
 	wrap=""
 	[ "$REMOTE_BACKEND" = mps ] && wrap="caffeinate -i"
-	wait="while $others | grep -qvx cursive-$name; do sleep 60; done"
+	wait="sh wait-turn.sh cursive-$name"
 	remote "mkdir -p runs && tmux new-session -d -s cursive-$name sh -c '$REMOTE_ENV $log_env $wait; $wrap $* 2>&1 | $clean > runs/$name.log'"
 	echo "queued on $REMOTE_HOST in tmux session cursive-$name: $*"
 	;;
