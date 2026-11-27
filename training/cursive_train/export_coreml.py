@@ -24,7 +24,7 @@ from .data import POINTS, STEPS
 from .evalset import EVAL_DIR
 from .layouts import MAX_KEYS
 from .model import EncoderConfig, SwipeEncoder
-from .paths import DATA_DIR
+from .paths import DATA_DIR, portable
 
 MODELS_DIR = DATA_DIR / "models"
 
@@ -86,7 +86,7 @@ def export(checkpoint: Path, name: str, precision: str) -> Path:
     )
     mlmodel.short_description = "Cursive swipe encoder: CTC log probabilities over key slots, then blank."
     mlmodel.user_defined_metadata.update({
-        "checkpoint": str(checkpoint), "epoch": str(state.get("epoch")), "precision": precision,
+        "checkpoint": portable(checkpoint), "epoch": str(state.get("epoch")), "precision": precision,
         "model_config": json.dumps(model.cfg.to_dict()),
     })
     MODELS_DIR.mkdir(parents=True, exist_ok=True)

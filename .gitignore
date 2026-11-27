@@ -22,6 +22,8 @@ build/
 ThirdParty/ExecuTorch/
 # FUTO's models, used before 2026-11-13; kept locally for reference only.
 ThirdParty/FUTOSwipe/
+# Trained models from the GitHub release: fetched by scripts/fetch-models.sh, never committed.
+ThirdParty/Models/
 ThirdParty/*.version
 ThirdParty/Licenses/
 CursiveKeyboard/SwipeModels/

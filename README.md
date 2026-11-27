@@ -6,7 +6,7 @@ Status: early development, in daily testing. Swipe typing (Cursive's own on-devi
 
 ## Building
 1. Build the base dictionary (SCOWL word list weighted by Google Books Ngram and C4 counts; kept out of git): `./scripts/fetch-dictionary.sh`. Needs `git`, `python3`, `curl` and Xcode (it compiles the keyboard's lexicon with `swiftc`). The first run streams about 8 GB and takes a while; the reduced counts are cached in `ThirdParty/Dictionary/cache/`, so later runs are quick.
-2. Build the swipe models (kept out of git; see `training/README.md`): `./scripts/build-context-ngrams.sh` (the n-gram context model, from 16 pinned C4 shards, ~20 min) and `./scripts/export-cursive-encoder.sh <checkpoint>` (the swipe encoder, from a training run; trained weights aren't published yet).
+2. Install the trained models (Cursive's swipe encoder and neural context model, from the GitHub release files, checked against pinned SHA-256s): `./scripts/fetch-models.sh`. Then build the n-gram context model from 16 pinned C4 shards (~20 min): `./scripts/build-context-ngrams.sh`. The emoji list and the offensive-words list come from `./scripts/fetch-emoji.sh` and `./scripts/fetch-offensive-words.sh`. To train the models yourself instead, see `training/README.md`.
 3. Open `Cursive.xcodeproj` in Xcode (current release).
 4. Device builds are signed with the maintainer's team (`DEVELOPMENT_TEAM` in the project). If you aren't the maintainer, pick your own team in Xcode's **Signing & Capabilities** tab, and change the bundle ID prefix and App Group (`net.willis936.*` and `group.net.willis936.cursive` are registered to the maintainer's team). Simulator builds work as is.
 5. Run the `Cursive` scheme, then add the keyboard in Settings → General → Keyboard → Keyboards → Add New Keyboard. There's no Allow Full Access switch to change: Cursive doesn't ask for Full Access, so iOS doesn't offer one.
@@ -14,5 +14,8 @@ Status: early development, in daily testing. Swipe typing (Cursive's own on-devi
 ## Privacy
 Cursive never sends anything anywhere. The keyboard never asks for Full Access, so iOS blocks it from the network, and the app contains no networking code, analytics, crash reporting or third-party SDKs (a build check enforces this). What it stores stays on the device: your settings, the words it learns from your typing (words and counts only; switchable, visible and editable in the keyboard, deletable in one tap, never exported as a file, out of backups unless you opt in). Swipes themselves aren't stored. Next-word predictions and suggestions while typing can each be switched off, since words shown on screen hint at what you wrote. Details, including what's stored where and how to check it yourself: [`docs/privacy.md`](docs/privacy.md).
 
+## Contributing and security
+Cursive is published by Accent Research, LLC. Bug reports and ideas are welcome as GitHub issues; see [`CONTRIBUTING.md`](CONTRIBUTING.md) before sending a pull request. Report security or privacy problems privately, as described in [`SECURITY.md`](SECURITY.md).
+
 ## License
-Apache License 2.0, see `LICENSE`. Third-party material (fonts, models, word lists) keeps its own license; see `LICENSES.md`.
+Apache License 2.0, see `LICENSE`. The trained model weights (release files) are Cursive's own, also Apache 2.0: the swipe encoder was trained on [FUTO's swipe dataset](https://huggingface.co/datasets/futo-org/swipe.futo.org) (MIT) and the context models on [C4](https://huggingface.co/datasets/allenai/c4) (ODC-By 1.0); see `NOTICE`. Third-party material (fonts, word lists, data) keeps its own license; see `LICENSES.md`.

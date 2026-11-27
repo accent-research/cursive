@@ -22,7 +22,7 @@ import torch
 
 from .lm_eval import AUTOCORRECT_SET, Scorer
 from .lm_model import BOS, PAD, UNKNOWN, ContextLM
-from .paths import DATA_DIR
+from .paths import DATA_DIR, portable
 from . import beamsearch as bs
 
 MODELS_DIR = DATA_DIR / "models"
@@ -73,7 +73,7 @@ def export(checkpoint: Path, name: str, precision: str) -> Path:
     mlmodel = convert(scorer.model, precision)
     state = torch.load(checkpoint, map_location="cpu", weights_only=False)
     mlmodel.short_description = "Cursive context model: log P(next word | the sentence so far)."
-    mlmodel.user_defined_metadata.update({"checkpoint": str(checkpoint), "precision": precision,
+    mlmodel.user_defined_metadata.update({"checkpoint": portable(checkpoint), "precision": precision,
                                           "model_config": json.dumps(state["config"])})
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     out = MODELS_DIR / f"{name}-{precision}.mlpackage"

@@ -5,7 +5,7 @@
 # model" setting (docs/training-plan.md, phase 3).
 #
 # Our weights are trained from FUTO's MIT-licensed swipe data (training/; its MIT license is copied next to the model for About); they aren't in git
-# (see docs/training-plan.md → App integration for where they'll live). Needs uv (the
+# but in GitHub release files (scripts/fetch-models.sh installs those without training). Needs uv (the
 # training/ environment) and macOS.
 #
 # Usage: scripts/export-cursive-encoder.sh training/runs/<config>/<time>/best.pt [fp16|fp32]
