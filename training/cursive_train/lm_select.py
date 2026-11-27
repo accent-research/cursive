@@ -127,6 +127,9 @@ def score(args):
             continue
         t = time.time()
         starts, ends, s = score_shard(path, scorer, mobile, args.device)
+        # Again here: the folder sync removed the still-empty folder while the first shard ran
+        # (2026-11-26).
+        OUT.mkdir(parents=True, exist_ok=True)
         np.savez(out, starts=starts, ends=ends, scores=s)
         ok = s[~np.isnan(s)]
         print(f"{path.stem}: {len(s):,} sentences, {len(ok):,} scored, {time.time() - t:.0f} s; "
