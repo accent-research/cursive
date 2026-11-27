@@ -1,0 +1,15 @@
+{
+ "description": "Conversational fine-tune of the 0.5 context model (256x4): 70 % of each batch from the C4 sentences lm_select scored >= 0 (top ~5 %, mobile-text-like), 30 % general C4 (2026-11-27, curation step 2)",
+ "dim": 256,
+ "layers": 4,
+ "heads": 8,
+ "init": "runs/lm-256x4/20261125-050626/best.pt",
+ "selected": {"path": "selected/conversational.npy", "share": 0.7},
+ "steps": 20000,
+ "batch": 256,
+ "window": 32,
+ "lr": 0.0005,
+ "warmup": 500,
+ "eval_every": 2000,
+ "val_batches": 100
+}

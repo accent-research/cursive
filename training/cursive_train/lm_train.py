@@ -6,6 +6,12 @@ Reads the word ids `lm_data tokenize` wrote (CURSIVE_LM_DATA), the last `val_fra
 held out. Writes runs/<config name>/<UTC time>/: manifest.json (git commit, config, parameter count,
 validation log), best.pt (lowest validation loss). Loss: next-word cross-entropy at every position of
 random windows, never predicting <pad>, <s> or <unk>.
+
+Fine-tuning (2026-11-27, conversational curation step 2): `init` starts from a checkpoint's weights
+(a path relative to training/); `selected` mixes in one more token array, `{"path": …, "share": 0.7}`
+(relative to CURSIVE_LM_DATA; `lm_select build` writes it): that share of each batch comes from it,
+the rest from the general shards. Its last `val_fraction` is held out too; the log then has
+`val_loss` (general), `sel_loss` (selected) and their mean, `mix_loss`, which picks best.pt.
 """
 
 import argparse
@@ -28,6 +34,7 @@ DEFAULTS = {
     "dim": 64, "layers": 2, "heads": 4, "mlp": None, "context": 16, "dropout": 0.0,
     "window": 32, "batch": 256, "steps": 20000, "lr": 3e-3, "warmup": 500, "weight_decay": 0.01,
     "shards": 15, "val_fraction": 0.005, "val_batches": 50, "eval_every": 1000, "seed": 1,
+    "init": None, "selected": None,
 }
 
 
@@ -123,9 +130,19 @@ def main():
     sampler = Windows(train, cfg["window"], cfg["seed"])
     val_sampler = Windows(val, cfg["window"], cfg["seed"] + 1)
     val_batches = [torch.from_numpy(val_sampler.batch(cfg["batch"])).to(device) for _ in range(cfg["val_batches"])]
+    sel_sampler, sel_val, sel_rows = None, None, 0
+    if cfg["selected"]:
+        a = np.load(TOKENS_DIR / cfg["selected"]["path"], mmap_mode="r")
+        cut = int(len(a) * (1 - cfg["val_fraction"]))
+        sel_sampler = Windows([a[:cut]], cfg["window"], cfg["seed"] + 2)
+        sel_val_sampler = Windows([a[cut:]], cfg["window"], cfg["seed"] + 3)
+        sel_val = [torch.from_numpy(sel_val_sampler.batch(cfg["batch"])).to(device) for _ in range(cfg["val_batches"])]
+        sel_rows = round(cfg["batch"] * cfg["selected"]["share"])
 
     model = ContextLM(dim=cfg["dim"], layers=cfg["layers"], heads=cfg["heads"], mlp=cfg["mlp"],
                       context=cfg["context"], dropout=cfg["dropout"]).to(device)
+    if cfg["init"]:
+        model.load_state_dict(torch.load(TRAINING_DIR / cfg["init"], map_location=device)["model"])
     decay = [p for n, p in model.named_parameters() if p.dim() >= 2]
     no_decay = [p for n, p in model.named_parameters() if p.dim() < 2]
     optimizer = torch.optim.AdamW([{"params": decay, "weight_decay": cfg["weight_decay"]},
@@ -141,6 +158,11 @@ def main():
     def save_manifest():
         (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
 
+    if cfg["init"] and sel_val:
+        with torch.autocast(device_type="cuda", dtype=torch.bfloat16, enabled=amp):
+            manifest["start"] = {"val_loss": round(validate(model, val_batches), 4),
+                                 "sel_loss": round(validate(model, sel_val), 4)}
+        print("start:", json.dumps(manifest["start"]), flush=True)
     save_manifest()
     print(f"{manifest['parameters']:,} parameters, {manifest['train_tokens']:,} training tokens, {device}", flush=True)
     best = float("inf")
@@ -149,7 +171,10 @@ def main():
     for step in range(cfg["steps"]):
         for group in optimizer.param_groups:
             group["lr"] = lr_at(step, cfg)
-        batch = torch.from_numpy(sampler.batch(cfg["batch"])).to(device, non_blocking=True)
+        rows = sampler.batch(cfg["batch"] - sel_rows)
+        if sel_rows:
+            rows = np.concatenate([rows, sel_sampler.batch(sel_rows)])
+        batch = torch.from_numpy(rows).to(device, non_blocking=True)
         with torch.autocast(device_type="cuda", dtype=torch.bfloat16, enabled=amp):
             loss, _ = loss_of(model, batch)
         optimizer.zero_grad(set_to_none=True)
@@ -165,11 +190,17 @@ def main():
         if (step + 1) % cfg["eval_every"] == 0 or step + 1 == cfg["steps"]:
             with torch.autocast(device_type="cuda", dtype=torch.bfloat16, enabled=amp):
                 val_loss = validate(model, val_batches)
+                sel_loss = validate(model, sel_val) if sel_val else None
             record = {"step": step + 1, "val_loss": round(val_loss, 4), "val_ppl": round(math.exp(val_loss), 1),
                       "seconds": round(time.time() - started, 1)}
+            pick = val_loss
+            if sel_loss is not None:
+                pick = (val_loss + sel_loss) / 2
+                record |= {"sel_loss": round(sel_loss, 4), "sel_ppl": round(math.exp(sel_loss), 1),
+                           "mix_loss": round(pick, 4)}
             manifest["log"].append(record)
-            if val_loss < best:
-                best = val_loss
+            if pick < best:
+                best = pick
                 manifest["best"] = record
                 torch.save({"model": model.state_dict(), "config": cfg}, run_dir / "best.pt")
             save_manifest()

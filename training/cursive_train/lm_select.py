@@ -3,6 +3,7 @@ conversational curation").
 
     uv run python -m cursive_train.lm_select score runs/lm-256x4/<time>/best.pt [--shards 1] [--device cuda]
     uv run python -m cursive_train.lm_select sample [--per 12]
+    uv run python -m cursive_train.lm_select build [--min-score 0]
 
 Cross-entropy difference (Moore & Lewis 2010): each sentence of the tokenised C4 shards
 (`lm_data tokenize`, CURSIVE_LM_DATA) is scored by how much likelier a model of mobile text finds it
@@ -16,7 +17,10 @@ doesn't know (<unk>, or outside the 3-gram's 64K) are skipped; sentences need â‰
 words. Only the first `context` words of a sentence are scored (the neural model's window). High
 scores read like chat, low like web boilerplate. `score` writes runs/select/<shard>.npz (sentence
 start offsets in the shard and scores); `sample` prints score percentiles and sentences from each
-band, to pick a cut-off by reading.
+band, to pick a cut-off by reading. `build` copies the sentences scoring at least `--min-score`
+(0, the top ~5 %, chosen by reading the bands, 2026-11-27) into one array, `SELECTED`, for
+`lm_train`'s `selected` mix; sentences in a shard's validation tail (`lm_train`'s `val_fraction`) are
+left out, so the general validation set stays unseen.
 """
 
 import argparse
@@ -33,6 +37,7 @@ from .paths import DATA_DIR, TRAINING_DIR
 
 ARPA = DATA_DIR / "conversational" / "lm_mobile_word_3gram_small.arpa.gz"
 OUT = TRAINING_DIR / "runs" / "select"
+SELECTED = TOKENS_DIR / "selected" / "conversational.npy"
 MIN_WORDS = 4
 BATCH = 1024
 
@@ -143,7 +148,7 @@ def sample(args):
     for out in sorted(OUT.glob("*.npz"))[:1]:
         z = np.load(out)
         arr = np.load(TOKENS_DIR / f"{out.stem}.npy", mmap_mode="r")
-        s = z["scores"]
+        s, starts, ends = z["scores"], z["starts"], z["ends"]
         ok = np.flatnonzero(~np.isnan(s))
         order = ok[np.argsort(s[ok])[::-1]]
         rng = np.random.default_rng(1)
@@ -152,8 +157,32 @@ def sample(args):
             band = order[int(lo * len(order)):max(int(hi * len(order)), int(lo * len(order)) + 1)]
             print(f"\n== top {100 * lo:g}â€“{100 * hi:g} % (score {s[band[-1]]:.2f} to {s[band[0]]:.2f})")
             for i in rng.choice(band, min(args.per, len(band)), replace=False):
-                seq = arr[z["starts"][i] + 1:z["ends"][i]]
+                seq = arr[starts[i] + 1:ends[i]]
                 print("  ", " ".join(words.get(int(t), "?") if t != UNKNOWN else "<unk>" for t in seq[:30]))
+
+
+def build(args):
+    from .lm_train import DEFAULTS
+    parts, count, total = [], 0, 0
+    for out in sorted(OUT.glob("*.npz")):
+        z = np.load(out)
+        arr = np.load(TOKENS_DIR / f"{out.stem}.npy", mmap_mode="r")
+        cut = int(len(arr) * (1 - DEFAULTS["val_fraction"]))
+        starts, ends = z["starts"], z["ends"]  # read once: indexing an NpzFile reloads the array
+        s = np.nan_to_num(z["scores"], nan=-np.inf)
+        keep = np.flatnonzero((s >= args.min_score) & (ends <= cut))
+        total += len(s)
+        count += len(keep)
+        data = np.asarray(arr)
+        parts.extend(data[starts[i]:ends[i]].copy() for i in keep)
+        print(f"{out.stem}: {len(keep):,} of {len(s):,} sentences", flush=True)
+    rng = np.random.default_rng(1)
+    order = rng.permutation(len(parts))  # mixed across shards, so the held-out tail isn't one shard
+    out = np.concatenate([parts[i] for i in order]).astype(np.uint16)
+    SELECTED.parent.mkdir(parents=True, exist_ok=True)
+    np.save(SELECTED, out)
+    words = int((out != BOS).sum())
+    print(f"{count:,} of {total:,} sentences ({100 * count / total:.1f} %), {words:,} words -> {SELECTED}")
 
 
 def main():
@@ -167,8 +196,10 @@ def main():
     p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
     p = sub.add_parser("sample")
     p.add_argument("--per", type=int, default=12)
+    p = sub.add_parser("build")
+    p.add_argument("--min-score", type=float, default=0.0)
     args = parser.parse_args()
-    score(args) if args.cmd == "score" else sample(args)
+    {"score": score, "sample": sample, "build": build}[args.cmd](args)
 
 
 if __name__ == "__main__":
