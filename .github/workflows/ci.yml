@@ -1,0 +1,62 @@
+# Build and unit tests on the self-hosted runner (2026-11-27; docs/design-notes.md → CI).
+# Runs only for pushes to main and by hand, never for pull requests: a pull request from a fork
+# would run its code on the maintainer's machine.
+name: CI
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ci
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: [self-hosted, macOS, ARM64, cursive]
+    timeout-minutes: 90
+    env:
+      # The simulator plan (CLAUDE.md, user 2026-11-27): newest 6.9" and 6.3" iPhones, the Duo, an iPad,
+      # the iPad mini on iOS 26, and the SE on the oldest supported iOS. Each must exist on the runner (made once by hand); a
+      # missing one is skipped with a warning.
+      SIMULATORS: Cursive CI iPhone 18 Pro Max,Cursive CI iPhone 18 Pro,Cursive CI iPhone Duo,Cursive CI iPad Pro 13,Cursive CI iPad mini iOS26,Cursive CI iPhone SE iOS18.0
+      GH_TOKEN: ${{ github.token }}  # fetch-models.sh downloads the release files with it
+    steps:
+      - uses: actions/checkout@v4
+      - name: No-networking check (SwiftLint; required here, the build only warns without it)
+        run: |
+          command -v swiftlint >/dev/null || { echo "::error::SwiftLint isn't installed on the runner"; exit 1; }
+          swiftlint lint --quiet --strict --only-rule no_networking_imports --only-rule no_networking_apis --only-rule no_url_literals
+      - name: Fetched data (cached on the runner)
+        run: ./scripts/ci-fetch.sh
+      - name: Build and unit tests
+        shell: bash
+        run: |
+          set -o pipefail
+          dd="$HOME/cursive-ci/DerivedData"
+          # Derived data is reused between runs; start over if it has grown past 20 GB (Xcode updates
+          # leave old module caches behind).
+          [ -d "$dd" ] && [ "$(du -sk "$dd" | cut -f1)" -gt 20000000 ] && rm -rf "$dd"
+          dest=()
+          IFS=, read -ra sims <<< "$SIMULATORS"
+          for s in "${sims[@]}"; do
+            if xcrun simctl list devices | grep -q "    $s ("; then dest+=(-destination "platform=iOS Simulator,name=$s")
+            else echo "::warning::simulator \"$s\" isn't on the runner; skipped"; fi
+          done
+          xcodebuild -project Cursive.xcodeproj -scheme Cursive -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath "$dd" build-for-testing 2>&1 | tee "$RUNNER_TEMP/build.log" | grep -E 'error:|TEST BUILD (SUCCEEDED|FAILED)'
+          # The result bundle goes to the job's temp folder (emptied after each job), not derived data.
+          xcodebuild -project Cursive.xcodeproj -scheme Cursive -derivedDataPath "$dd" "${dest[@]}" \
+            -resultBundlePath "$RUNNER_TEMP/tests.xcresult" test-without-building 2>&1 \
+            | tee "$RUNNER_TEMP/test.log" | grep -E 'Test run with|failed after|TEST EXECUTE (SUCCEEDED|FAILED)'
+      - name: Tidy up (simulators reset, logs pruned, so repeated runs don't grow the disk)
+        if: always()
+        shell: bash
+        run: |
+          IFS=, read -ra sims <<< "$SIMULATORS"
+          for s in "${sims[@]}"; do xcrun simctl shutdown "$s" 2>/dev/null || true; xcrun simctl erase "$s" 2>/dev/null || true; done
+          rm -rf "$HOME/cursive-ci/DerivedData/Logs"
+          find "${RUNNER_WORKSPACE%/_work/*}/_diag" -type f -mtime +14 -delete 2>/dev/null || true
+          find "$HOME/Library/Logs/CoreSimulator" -type f -mtime +14 -delete 2>/dev/null || true
+          uv cache prune --quiet 2>/dev/null || true
+          df -h "$HOME" | tail -1
