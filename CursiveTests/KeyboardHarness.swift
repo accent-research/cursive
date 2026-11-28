@@ -231,6 +231,17 @@ final class KeyboardHarness {
         controller.viewWillDisappear(false)
     }
 
+    /// Another keyboard comes up later (the next field or app): a new controller with this
+    /// one's stores and the keyboard's own defaults.
+    func openAnotherKeyboard() -> KeyboardViewController {
+        let next = KeyboardViewController()
+        next.testEnvironment = environment
+        next.loadViewIfNeeded()
+        next.viewWillAppear(false)
+        next.textDidChange(nil)
+        return next
+    }
+
     // MARK: What happened
 
     /// The swiped word and its alternatives, as the bar shows them.
