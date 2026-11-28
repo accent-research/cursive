@@ -47,10 +47,8 @@ jobs:
           # The no-networking rules on their own first, so a failure there says so plainly.
           swiftlint lint --quiet --strict --only-rule no_networking_imports --only-rule no_networking_apis --only-rule no_url_literals
           # Then all of .swiftlint.yml (user, 2026-11-28: "add warnings and lint checks to CI so main stays tidy").
-          # .swiftlint-baseline.json holds the 13 size findings that were there then (files, types and
-          # functions over the limits; they need refactoring): only those are let through, anything
-          # new fails. Shrink it as they're refactored (swiftlint lint --strict --write-baseline).
-          swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json
+          # No baseline: every finding fails (the last 13, size limits, were refactored 2026-11-28).
+          swiftlint lint --quiet --strict
       - name: Fetched data (cached on the runner)
         if: steps.changes.outputs.build == 'true'
         run: ./scripts/ci-fetch.sh

@@ -61,21 +61,7 @@ struct ShippedModelsBenchmarkTests {
         let appex = try #require(Self.appex)
         let before = MemoryFootprint.megabytes()
         let start = ProcessInfo.processInfo.systemUptime
-        let lexicon = try #require(Lexicon(contentsOf: appex.appending(path: "en-US.lexicon")))
-        let ngram = try #require(NGramModel(contentsOf: appex.appending(path: "en-US.ngram"), lexicon: lexicon))
-        var context: any ContextModel = ngram
-        if Self.mode == "blended" {
-            let neural = try #require(NeuralContextModel(
-                compiledModelURL: appex.appending(path: "CursiveContext.mlmodelc"),
-                vocabularyURL: appex.appending(path: "CursiveContext-vocab.txt")
-            ))
-            context = BlendedContextModel(
-                ngram: ngram, neural: neural, weight: KeyboardViewController.neuralContextWeight
-            )
-        }
-        let encoderURL = appex.appending(path: "CursiveEncoder.mlmodelc")
-        let encoder = try #require(CoreMLSwipeEncoder(compiledModelURL: encoderURL))
-        let engine = SwipeDecoderEngine(encoder: encoder, lexicon: lexicon, contextModel: context)
+        let engine = try Self.shippedEngine(in: appex)
         let load = ProcessInfo.processInfo.systemUptime - start
         let loaded = MemoryFootprint.megabytes()
 
@@ -84,20 +70,6 @@ struct ShippedModelsBenchmarkTests {
         view.layoutIfNeeded()
         let keys = view.swipeKeys()
         let centres = Dictionary(keys.map { ($0.label, CGPoint(x: $0.frame.midX, y: $0.frame.midY)) }) { a, _ in a }
-        func swipe(_ word: String) -> SwipePath {
-            var points: [SwipePoint] = []
-            let letters = word.map { centres[String($0)] ?? .zero }
-            for (from, to) in zip(letters, letters.dropFirst()) {
-                for step in 0 ..< 8 {
-                    let t = Double(step) / 8
-                    points.append(SwipePoint(
-                        x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t,
-                        time: Double(points.count) * 0.012
-                    ))
-                }
-            }
-            return SwipePath(points: points, width: 430, height: 230)
-        }
         // Sentences swiped word by word: each word's context is new, as when typing.
         let sentences = [
             "i will see you there today", "thank you very much for the help", "what are you doing this weekend",
@@ -110,7 +82,7 @@ struct ShippedModelsBenchmarkTests {
         for sentence in sentences {
             var before: [String] = []
             for word in sentence.split(separator: " ").map(String.init) {
-                let out = engine.decode(swipe(word), keys: keys, context: before)
+                let out = engine.decode(Self.straightSwipe(word, centres: centres), keys: keys, context: before)
                 if let timing = engine.lastTiming {
                     // Timing is in milliseconds; percentile() takes seconds.
                     totals.append(timing.total / 1000)
@@ -131,5 +103,41 @@ struct ShippedModelsBenchmarkTests {
             + "\tcontext_p50 \(Self.percentile(contexts, 50))\tcontext_p95 \(Self.percentile(contexts, 95))"
             + "\tMB_before \(Self.mb(before))\tMB_load +\(Self.mb(loaded - before))"
             + "\tMB_decodes +\(Self.mb(after - before))")
+    }
+
+    /// The decoder as the keyboard builds it from the app's bundled files (the n-gram table,
+    /// blended with the neural context model when `mode` is "blended").
+    private static func shippedEngine(in appex: URL) throws -> SwipeDecoderEngine {
+        let lexicon = try #require(Lexicon(contentsOf: appex.appending(path: "en-US.lexicon")))
+        let ngram = try #require(NGramModel(contentsOf: appex.appending(path: "en-US.ngram"), lexicon: lexicon))
+        var context: any ContextModel = ngram
+        if mode == "blended" {
+            let neural = try #require(NeuralContextModel(
+                compiledModelURL: appex.appending(path: "CursiveContext.mlmodelc"),
+                vocabularyURL: appex.appending(path: "CursiveContext-vocab.txt")
+            ))
+            context = BlendedContextModel(
+                ngram: ngram, neural: neural, weight: KeyboardViewController.neuralContextWeight
+            )
+        }
+        let encoderURL = appex.appending(path: "CursiveEncoder.mlmodelc")
+        let encoder = try #require(CoreMLSwipeEncoder(compiledModelURL: encoderURL))
+        return SwipeDecoderEngine(encoder: encoder, lexicon: lexicon, contextModel: context)
+    }
+
+    /// A straight-line swipe through `word`'s key centres, 8 points between letters, 12 ms apart.
+    private static func straightSwipe(_ word: String, centres: [String: CGPoint]) -> SwipePath {
+        var points: [SwipePoint] = []
+        let letters = word.map { centres[String($0)] ?? .zero }
+        for (from, to) in zip(letters, letters.dropFirst()) {
+            for step in 0 ..< 8 {
+                let t = Double(step) / 8
+                points.append(SwipePoint(
+                    x: from.x + (to.x - from.x) * t, y: from.y + (to.y - from.y) * t,
+                    time: Double(points.count) * 0.012
+                ))
+            }
+        }
+        return SwipePath(points: points, width: 430, height: 230)
     }
 }

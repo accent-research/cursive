@@ -338,14 +338,7 @@ extension Autocorrection {
         func fromFrequency(_ frequency: Float) -> Float {
             model.topWordLogProbability - (255 - frequency) / model.pointsPerNat
         }
-        // The context model has no hyphenated words: "built-in" scores as "built" then "in".
-        for index in readings.indices where readings[index].words.count == 1 && readings[index].text.contains("-") {
-            let parts = readings[index].text.lowercased().split(separator: "-").map(String.init)
-            if parts.count == 2 {
-                readings[index].words = parts
-                readings[index].frequencies.append(0)
-            }
-        }
+        splitHyphenated(&readings)
         let firstWords = readings.map { $0.words[0] }
         let context = contextLogProbabilities?(firstWords).flatMap { $0.count == firstWords.count ? $0 : nil }
         for index in readings.indices {

@@ -48,4 +48,15 @@ extension Autocorrection {
         }
         return splits
     }
+
+    /// The context model has no hyphenated words: "built-in" scores as "built" then "in".
+    static func splitHyphenated(_ readings: inout [Reading]) {
+        for index in readings.indices where readings[index].words.count == 1 && readings[index].text.contains("-") {
+            let parts = readings[index].text.lowercased().split(separator: "-").map(String.init)
+            if parts.count == 2 {
+                readings[index].words = parts
+                readings[index].frequencies.append(0)
+            }
+        }
+    }
 }

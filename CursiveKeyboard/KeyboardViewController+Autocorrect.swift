@@ -98,14 +98,7 @@ extension KeyboardViewController {
         let suggestedLess = learnedWords.suggestedLess(includingAutomatic: false)
             .union(offensiveWordsToSuggestLess).union(dictionaryChanges.changes.keys)
         let penalties = isLearningActive ? learnedWords.rejectionPenalties() : [:]
-        let phrases = decoder.phraseTable
-        let scores: (([String]) -> [Float]?)? = decoder.contextModel.map { model in
-            { words in model.contextualLogProbabilities(of: words, after: context).map { phrases.blend(
-                $0,
-                of: words,
-                after: context
-            ) } }
-        }
+        let (scores, pairScore) = Self.contextScores(decoder, after: context)
         guard let replacement = Autocorrection.correction(
             for: typed,
             lexicons: decoder.lexiconsForTyping,
@@ -118,9 +111,7 @@ extension KeyboardViewController {
             learnedUses: { isLearningActive ? learned.count(of: $0) : 0 },
             atSentenceStart: finished.atSentenceStart,
             contextLogProbabilities: scores,
-            pairLogProbability: decoder.contextModel.map { model in
-                { first, second in model.contextualLogProbabilities(of: [second], after: context + [first])?.first }
-            }
+            pairLogProbability: pairScore
         ) else {
             uncorrectedWord = .init(
                 word: typed, before: String(before.dropLast(typed.count)),
@@ -133,6 +124,23 @@ extension KeyboardViewController {
         }
         proxy.insertText(replacement)
         return LastCorrection(original: typed, replacement: replacement, separator: separator)
+    }
+
+    /// The context model's scores for candidate words after `context` (blended with the phrase
+    /// table), and for a split's second word after its first. Nil without a context model.
+    private static func contextScores(
+        _ decoder: SwipeDecoderEngine, after context: [String]
+    ) -> (words: (([String]) -> [Float]?)?, pair: ((String, String) -> Float?)?) {
+        guard let model = decoder.contextModel else { return (nil, nil) }
+        let phrases = decoder.phraseTable
+        let words: ([String]) -> [Float]? = { words in
+            model.contextualLogProbabilities(of: words, after: context)
+                .map { phrases.blend($0, of: words, after: context) }
+        }
+        let pair: (String, String) -> Float? = { first, second in
+            model.contextualLogProbabilities(of: [second], after: context + [first])?.first
+        }
+        return (words, pair)
     }
 
     /// "i" → "I" (and "i'm" → "I'm", …) as the word is finished, as part of automatic
