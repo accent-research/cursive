@@ -109,6 +109,7 @@ Steps:
 ### Mac (MPS)
 
 - Remote Login on (key-only), Xcode command-line tools, `uv`, `tmux` (`brew install tmux`). Runs are wrapped in `caffeinate -i`.
+- More than one remote machine: one env file each, `training/remote.<name>.env` (gitignored, like `remote.env`), picked with `CURSIVE_REMOTE=<name>`: `CURSIVE_REMOTE=<name> training/remote.sh status`. Without it, `remote.env` (2026-11-27).
 
 ## Measured
 

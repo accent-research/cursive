@@ -221,3 +221,9 @@ Tests: the **Cursive** scheme's test action runs only `CursiveTests` (seconds). 
 Worktrees (another Claude session in a separate checkout): copy the fetched folders (`CursiveKeyboard/Lexicon`, `CursiveKeyboard/SwipeModels`, `CursiveKeyboard/Emoji`, `CursiveKeyboard/OffensiveWords`, `ThirdParty/*`) into the worktree rather than symlinking them; Xcode copies a symlinked folder into the keyboard as a subfolder, and the keyboard then finds no dictionary or models (2026-11-12; `KeyboardBundleTests` catches it).
 
 Formatting/linting: `swiftformat .`, `swiftlint`; pipe builds through `xcbeautify`. Install with `brew bundle` (see `Brewfile`). Consider `brew analytics off` (Homebrew sends anonymous install analytics by default).
+
+## CI (2026-11-27)
+- GitHub Actions (`.github/workflows/ci.yml`) on a **self-hosted macOS runner** (labels `self-hosted, macOS, ARM64, cursive`): the no-networking SwiftLint rules (required there; a build without SwiftLint only warns), then `scripts/ci-fetch.sh` and the `Cursive` scheme's unit tests on its own "Cursive CI iPhone 14 Pro Max" simulator, shut down afterwards.
+- **Triggers: pushes to `main` and by hand only, never pull requests.** A pull request from a fork would run its code on the maintainer's machine; keep it that way once the repo is public (GitHub advises against self-hosted runners on public repos for this reason).
+- `scripts/ci-fetch.sh` keeps the fetched folders between runs in `~/cursive-ci/fetched` (copied in and back, never symlinked), so a run doesn't stream the 8 GB again; derived data in `~/cursive-ci/DerivedData`. The workflow's token (`contents: read`) lets `fetch-models.sh` download the release files while the repo is private.
+- Not in CI (yet): UI tests, the iOS 18.0 simulator run, TestFlight uploads (each needs the user's OK; a manual, approved workflow is an option later).

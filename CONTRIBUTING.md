@@ -4,7 +4,7 @@ Thanks for your interest in Cursive. It's a small project, published by Accent R
 
 ## Issues
 
-Bug reports and ideas are welcome as GitHub issues. For a bug, say what you did, what you expected and what happened, with the iOS version, the device and the Cursive version (the app's About screen shows it). Please don't paste real text you've typed or your learned words: made-up examples are enough. Security and privacy problems go by email instead; see [`SECURITY.md`](SECURITY.md).
+Bug reports and ideas are welcome as GitHub issues. For a bug, say what you did, what you expected and what happened, with the iOS version, the device and the Cursive version (the app's About screen shows it). Please don't paste real text you've typed or your learned words: made-up examples are enough. Security and privacy problems go privately instead (GitHub's Report a vulnerability, or security@accentresearch.dev); see [`SECURITY.md`](SECURITY.md).
 
 ## Pull requests
 

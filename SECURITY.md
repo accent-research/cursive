@@ -4,7 +4,7 @@ Cursive's promise is that what you type stays on your device: the keyboard never
 
 ## Reporting a problem
 
-Please report security and privacy problems privately, not in a public issue: email **privacy@accentresearch.dev** with what you found, the iOS version and device, the Cursive version (the app's About screen shows it), and the steps to reproduce it if you have them. Leave out real text you've typed; made-up examples are enough.
+Please report security and privacy problems privately, not in a public issue: use GitHub's **Report a vulnerability** button (this repository's Security tab), or email **security@accentresearch.dev**, with what you found, the iOS version and device, the Cursive version (the app's About screen shows it), and the steps to reproduce it if you have them. Leave out real text you've typed; made-up examples are enough.
 
 We aim to reply within a week. Once a fix is out, the problem is described in the release notes, with credit if you'd like it.
 

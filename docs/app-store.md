@@ -13,6 +13,7 @@ What Cursive needs in App Store Connect, ready to paste (2026-11-14). The privac
 - **Email** (Google Workspace on the domain):
   - support@accentresearch.dev: user questions; the TestFlight feedback email and the App Store support contact
   - privacy@accentresearch.dev: privacy questions and requests (named in the privacy policy)
+  - security@accentresearch.dev: security and privacy vulnerability reports (`SECURITY.md`; user, 2026-11-27)
   - admin@accentresearch.dev: the account mailbox (App Store Connect, Apple's organization verification, everything else)
 
 ## One-time setup (the developer, at appstoreconnect.apple.com)

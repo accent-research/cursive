@@ -1,6 +1,7 @@
 #!/bin/sh
 # Runs training on another machine over SSH. Reads training/remote.env (gitignored; copy
-# training/remote.example.env). See training/README.md.
+# training/remote.example.env), or training/remote.<name>.env with CURSIVE_REMOTE=<name> for another
+# machine (e.g. CURSIVE_REMOTE=<name> training/remote.sh status). See training/README.md.
 #
 #   training/remote.sh sync             copy the git-tracked files of training/ over
 #   training/remote.sh setup            sync, create the uv environment, fetch and cache the data
@@ -14,13 +15,14 @@ set -eu
 
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/.." && pwd)
-[ -f "$HERE/remote.env" ] || {
-	echo "training/remote.env missing: copy training/remote.example.env and fill it in" >&2
+ENV_FILE="remote${CURSIVE_REMOTE:+.$CURSIVE_REMOTE}.env"
+[ "${CURSIVE_REMOTE:-}" != example ] && [ -f "$HERE/$ENV_FILE" ] || {
+	echo "training/$ENV_FILE missing: copy training/remote.example.env and fill it in" >&2
 	exit 1
 }
-# shellcheck disable=SC1091
-. "$HERE/remote.env"
-: "${REMOTE_HOST:?set in remote.env}" "${REMOTE_DIR:?set in remote.env}" "${REMOTE_BACKEND:?set in remote.env}"
+# shellcheck disable=SC1090
+. "$HERE/$ENV_FILE"
+: "${REMOTE_HOST:?set in $ENV_FILE}" "${REMOTE_DIR:?set in $ENV_FILE}" "${REMOTE_BACKEND:?set in $ENV_FILE}"
 REMOTE_TRAINING="$REMOTE_DIR/training"
 
 # Remote shells may not have uv on PATH when not interactive. A leading ~/ in REMOTE_VENV
@@ -114,7 +116,7 @@ pull)
 	;;
 ssh) ssh -t "$REMOTE_HOST" "sh -c '$REMOTE_ENV cd $REMOTE_TRAINING && exec \"\$SHELL\" -l'" ;;
 *)
-	sed -n '2,13p' "$0" | sed 's/^# \{0,1\}//'
+	sed -n '2,14p' "$0" | sed 's/^# \{0,1\}//'
 	exit 2
 	;;
 esac

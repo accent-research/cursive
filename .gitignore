@@ -38,6 +38,8 @@ training/data/
 training/runs/
 training/.venv/
 training/remote.env
+training/remote.*.env
+!training/remote.example.env
 
 # Machine and workspace details kept out of git but visible to every session (CLAUDE.md).
 LOCAL.md
