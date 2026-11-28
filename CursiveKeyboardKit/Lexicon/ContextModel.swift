@@ -33,6 +33,7 @@ public final nonisolated class NeuralContextModel: @unchecked Sendable {
 
     private let model: MLModel
     private let ids: [String: Int32]
+    private let vocabulary: [String]
     private let window: Int
     private let tokens: MLMultiArray
     private let lock = NSLock()
@@ -49,14 +50,18 @@ public final nonisolated class NeuralContextModel: @unchecked Sendable {
               let text = try? String(contentsOf: vocabularyURL, encoding: .utf8),
               let tokens = try? MLMultiArray(shape: [1, NSNumber(value: window)], dataType: .int32)
         else { return nil }
+        var vocabulary: [String] = []
         var ids: [String: Int32] = [:]
-        for (index, word) in text.split(separator: "\n", omittingEmptySubsequences: false).enumerated()
-            where !word.isEmpty && index > 2
-        {
-            ids[String(word)] = Int32(index)
+        for (index, line) in text.split(separator: "\n", omittingEmptySubsequences: false).enumerated() {
+            let word = String(line)
+            vocabulary.append(word)
+            if !word.isEmpty, index > 2 {
+                ids[word] = Int32(index)
+            }
         }
         self.model = model
         self.ids = ids
+        self.vocabulary = vocabulary
         self.window = window
         self.tokens = tokens
     }
@@ -70,6 +75,28 @@ public final nonisolated class NeuralContextModel: @unchecked Sendable {
     public func logProbabilities(of words: [String], after context: [String]) -> [Float?]? {
         guard let distribution = distribution(after: context) else { return nil }
         return words.map { word in id(of: word).map { distribution[Int($0)] } }
+    }
+
+    /// The likeliest next words from the neural vocabulary after a non-empty `context`.
+    public func predictions(after context: [String], limit: Int) -> [String] {
+        guard limit > 0, !context.isEmpty, let distribution = distribution(after: context) else { return [] }
+        let end = min(distribution.count, vocabulary.count)
+        guard end > 3 else { return [] }
+        var top: [(id: Int, score: Float)] = []
+        top.reserveCapacity(limit + 1)
+        var cutoff = -Float.infinity
+        for index in 3 ..< end where distribution[index] > cutoff && !vocabulary[index].isEmpty {
+            let score = distribution[index]
+            let slot = top.firstIndex { $0.score < score } ?? top.count
+            top.insert((index, score), at: slot)
+            if top.count > limit {
+                top.removeLast()
+            }
+            if top.count == limit {
+                cutoff = top[limit - 1].score
+            }
+        }
+        return top.map { vocabulary[$0.id] }
     }
 
     /// The next word's log-probabilities after `context`, from the cache or one Core ML call.
@@ -110,6 +137,11 @@ public final nonisolated class NeuralContextModel: @unchecked Sendable {
 /// model, or a stand-in in tests.
 public protocol NextWordScorer: AnyObject, Sendable {
     func logProbabilities(of words: [String], after context: [String]) -> [Float?]?
+    func predictions(after context: [String], limit: Int) -> [String]
+}
+
+public extension NextWordScorer {
+    func predictions(after _: [String], limit _: Int) -> [String] { [] }
 }
 
 extension NeuralContextModel: NextWordScorer {}
@@ -123,6 +155,9 @@ public final nonisolated class BlendedContextModel: ContextModel, @unchecked Sen
     public let neural: any NextWordScorer
     public let weight: Float
     static let floor: Float = -14
+    /// Candidates drawn from each model before reranking with the blend (2026-11-28: 16 from each
+    /// reaches the full-vocabulary blend's top-3 on Enron, Taskmaster and Tatoeba).
+    static let predictionPool = 16
 
     public init(ngram: NGramModel, neural: any NextWordScorer, weight: Float) {
         self.ngram = ngram
@@ -143,7 +178,25 @@ public final nonisolated class BlendedContextModel: ContextModel, @unchecked Sen
     }
 
     public func predictions(after context: [String], limit: Int) -> [String] {
-        ngram.predictions(after: context, limit: limit)
+        guard limit > 0, !context.isEmpty else { return [] }
+        let poolLimit = max(limit * 4, Self.predictionPool)
+        let fromNGram = ngram.predictions(after: context, limit: poolLimit)
+        let fromNeural = neural.predictions(after: context, limit: poolLimit).map(preferredSpelling)
+        var seen = Set<String>()
+        let pool = (fromNGram + fromNeural).filter { seen.insert($0.lowercased()).inserted }
+        guard !pool.isEmpty else { return [] }
+        let scores = logProbabilities(of: pool, after: context)
+        let ranked = pool.indices.sorted { lhs, rhs in
+            scores[lhs] != scores[rhs] ? scores[lhs] > scores[rhs] : lhs < rhs
+        }
+        return Array(ranked.prefix(limit).map { pool[$0] })
+    }
+
+    private func preferredSpelling(_ word: String) -> String {
+        guard let lexicon = ngram.lexicon, let index = lexicon.entryIndex(ofLowercased: word),
+              let spelling = lexicon.spelling(atEntry: index)
+        else { return word }
+        return spelling
     }
 
     /// The neural model's one call for `context`, into its cache.

@@ -6,15 +6,32 @@ import Testing
 struct ContextModelTests {
     final class StandIn: NextWordScorer, @unchecked Sendable {
         let scores: [String: Float]
-        var contexts: [[String]] = []
+        let fallback: Float?
+        private let lock = NSLock()
+        private var seenContexts: [[String]] = []
 
-        init(_ scores: [String: Float]) {
+        init(_ scores: [String: Float], fallback: Float? = nil) {
             self.scores = scores
+            self.fallback = fallback
+        }
+
+        var contexts: [[String]] {
+            lock.withLock { seenContexts }
+        }
+
+        func clearContexts() {
+            lock.withLock { seenContexts.removeAll() }
         }
 
         func logProbabilities(of words: [String], after context: [String]) -> [Float?]? {
-            contexts.append(context)
-            return words.map { scores[$0] }
+            lock.withLock { seenContexts.append(context) }
+            return words.map { scores[$0.lowercased()] ?? fallback }
+        }
+
+        func predictions(after context: [String], limit: Int) -> [String] {
+            guard limit > 0, !context.isEmpty else { return [] }
+            return scores.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
+                .prefix(limit).map(\.key)
         }
     }
 
@@ -68,5 +85,19 @@ struct ContextModelTests {
         ))
         let scores = try #require(model.logProbabilities(of: ["much", "table"], after: ["thank", "you", "very"]))
         #expect((scores[0] ?? -99) > (scores[1] ?? -99))
+        #expect(model.predictions(after: ["thank", "you", "very"], limit: 3).contains("much"))
+        #expect(model.predictions(after: [], limit: 3).isEmpty)
+    }
+
+    /// Next-word predictions rerank the union of n-gram and neural candidates, mapping lowercase
+    /// neural vocabulary words ("i", "monday") to their dictionary spellings ("I", "Monday").
+    @Test func predictionsCombineNeuralAndNGramCandidatesAndKeepDictionaryCase() throws {
+        guard let ngram = ngram() else { return }
+        let neural = StandIn(["monday": -0.05, "i": -0.1], fallback: -12)
+        let blended = BlendedContextModel(ngram: ngram, neural: neural, weight: 0.7)
+        let predicted = blended.predictions(after: ["see", "you", "on"], limit: 3)
+        #expect(predicted.first == "Monday")
+        #expect(predicted.contains("I"))
+        #expect(blended.predictions(after: [], limit: 3).isEmpty)
     }
 }

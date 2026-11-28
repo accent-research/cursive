@@ -137,6 +137,8 @@ extension KeyboardViewController {
             model.contextualLogProbabilities(of: words, after: context)
                 .map { phrases.blend($0, of: words, after: context) }
         }
+        // Learned pairs aren't blended into two-word splits (2026-11-25, `docs/decisions.md`):
+        // a wrong split learned earlier ("not mal") must not lift the split past the one word.
         let pair: (String, String) -> Float? = { first, second in
             model.contextualLogProbabilities(of: [second], after: context + [first])?.first
         }
