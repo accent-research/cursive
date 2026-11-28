@@ -97,6 +97,26 @@ final class FieldTypeUITests: XCTestCase {
         }
     }
 
+    /// Web-address, email and web-search fields get their own bottom row (user, 2026-11-28).
+    func testFieldBottomRows() {
+        open("URL")
+        XCTAssertTrue(key("key-.com").waitForExistence(timeout: 3))
+        key("key-/").tap()
+        key("key-.com").tap()
+        XCTAssertEqual(text, "/.com")
+        XCTAssertFalse(key("key-space").exists)
+        attach("url-keys")
+        app.terminate()
+        open("emailAddress")
+        XCTAssertTrue(key("key-@").waitForExistence(timeout: 3))
+        XCTAssertTrue(key("key-space").exists)
+        app.terminate()
+        open("webSearch")
+        XCTAssertTrue(key("key-.").waitForExistence(timeout: 3))
+        XCTAssertTrue(key("key-space").exists)
+        XCTAssertFalse(key("key-@").exists)
+    }
+
     private func attach(_ name: String) {
         let shot = XCTAttachment(screenshot: XCUIScreen.main.screenshot())
         shot.name = name

@@ -34,6 +34,18 @@ public enum KeyboardLayer: Equatable, Sendable {
     case digits
 }
 
+/// The bottom row a field asks for by its keyboard type (user, 2026-11-28), like Apple's keyboard:
+/// web addresses get `.` `/` `.com` in place of the space bar; email addresses `@` and `.` beside a
+/// narrower space bar; web search (Safari's address bar) `.` beside the space bar. The emoji key
+/// gives way in these rows, as on Apple's keyboard (123's rows keep it). Letters layer only, phone
+/// rows (and the iPad's Compact and Split keys); the iPad's full-width keyboard keeps its own.
+public enum FieldKeys: Equatable, Sendable {
+    case standard
+    case url
+    case email
+    case webSearch
+}
+
 struct KeySpec: Equatable {
     let action: KeyAction
     /// Width relative to a standard letter key (1.0).
@@ -88,6 +100,8 @@ enum KeyboardLayout {
         "\"": ["“", "”", "„", "«", "»"],
         "'": ["’", "‘", "`"],
         ".": ["…"],
+        // The web-address key's endings, as on Apple's keyboard.
+        ".com": [".org", ".net", ".edu", ".us"],
         "?": ["¿"],
         "!": ["¡"],
     ]
@@ -170,7 +184,7 @@ enum KeyboardLayout {
     /// the letter rows stay as they are. `pad`: the iPad's full-width keyboard (`padRows`).
     static func rows(
         for layer: KeyboardLayer, showGlobe: Bool, mirrored: Bool = false, letters: LetterLayout = .qwerty,
-        pad: Bool = false, dismissKey: Bool = false, decimal: String? = nil
+        pad: Bool = false, dismissKey: Bool = false, decimal: String? = nil, fieldKeys: FieldKeys = .standard
     ) -> [[KeySpec]] {
         if layer == .digits {
             return digitRows(showGlobe: showGlobe, mirrored: mirrored, decimal: decimal)
@@ -178,7 +192,9 @@ enum KeyboardLayout {
         if pad, !(layer == .letters && letters.isGrid) {
             return padRows(for: layer, showGlobe: showGlobe, mirrored: mirrored, letters: letters)
         }
-        let bottom = bottomRow(for: layer, showGlobe: showGlobe, mirrored: mirrored, dismissKey: dismissKey)
+        let bottom = layer == .letters && fieldKeys != .standard
+            ? fieldBottomRow(fieldKeys, showGlobe: showGlobe, mirrored: mirrored, dismissKey: dismissKey)
+            : bottomRow(for: layer, showGlobe: showGlobe, mirrored: mirrored, dismissKey: dismissKey)
         return upperRows(for: layer, letters: letters) + [bottom]
     }
 
@@ -228,6 +244,39 @@ enum KeyboardLayout {
         if dismissKey {
             bottom.append(KeySpec(.dismissKeyboard, width: 1.25))
         }
+        if mirrored {
+            bottom.reverse()
+        }
+        return bottom
+    }
+
+    /// The letters layer's bottom row in web-address, email and web-search fields (`FieldKeys`):
+    /// 123 and the globe, then the field's keys, return (and the iPad's hide key) at the end.
+    private static func fieldBottomRow(
+        _ fieldKeys: FieldKeys, showGlobe: Bool, mirrored: Bool, dismissKey: Bool
+    ) -> [KeySpec] {
+        var bottom = [KeySpec(.switchLayer(.numbers), width: 1.25)]
+        if showGlobe {
+            bottom.append(KeySpec(.nextKeyboard, width: 1.25))
+        }
+        let ends: [KeySpec] = [KeySpec(.returnKey, width: 2.5)] + (dismissKey ? [KeySpec(.dismissKeyboard, width: 1.25)] : [])
+        func rest(_ fixed: [KeySpec]) -> CGFloat {
+            10 - (bottom + fixed + ends).reduce(0) { $0 + $1.width }
+        }
+        switch fieldKeys {
+        case .url:
+            let fixed = [KeySpec(.character("."), width: 1.25), KeySpec(.character("/"), width: 1.25)]
+            bottom += fixed + [KeySpec(.character(".com"), width: rest(fixed))]
+        case .email:
+            let fixed = [KeySpec(.character("@"), width: 1.25), KeySpec(.character("."), width: 1.25)]
+            bottom += [KeySpec(.space, width: rest(fixed))] + fixed
+        case .webSearch:
+            let fixed = [KeySpec(.character("."), width: 1.25)]
+            bottom += [KeySpec(.space, width: rest(fixed))] + fixed
+        case .standard:
+            break
+        }
+        bottom += ends
         if mirrored {
             bottom.reverse()
         }

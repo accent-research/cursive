@@ -40,7 +40,6 @@ struct ContentView: View {
                         Picker("Keys", selection: $tryItKeys) {
                             Text("Letters").tag(UIKeyboardType.default)
                             Text("Number pad").tag(UIKeyboardType.numberPad)
-                            Text("Decimal").tag(UIKeyboardType.decimalPad)
                         }
                         .pickerStyle(.segmented)
                         .accessibilityIdentifier("tryItKeysPicker")
