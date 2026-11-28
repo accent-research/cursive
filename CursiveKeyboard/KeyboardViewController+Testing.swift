@@ -31,6 +31,17 @@ extension KeyboardViewController {
         return nil
     }
 
+    /// The keyboard's own defaults (not the App Group's, which it can't write without Full
+    /// Access); a unit test's own suite under test.
+    var keyboardDefaults: UserDefaults {
+        #if DEBUG
+            if let testEnvironment {
+                return testEnvironment.defaults
+            }
+        #endif
+        return .standard
+    }
+
     /// Running under unit tests: leave the App Group (the app's wipe requests) alone.
     var isTesting: Bool {
         #if DEBUG
@@ -50,6 +61,9 @@ extension KeyboardViewController {
         var lexicon: Lexicon?
         /// The keyboard asked to be put away.
         var keyboardHidden = false
+        /// The keyboard's own defaults (private mode), apart from every other test's.
+        let defaultsName = "CursiveTests.keyboard.\(UUID().uuidString)"
+        lazy var defaults = UserDefaults(suiteName: defaultsName) ?? .standard
         /// The emoji picker's recents and skin tones, apart from every other test's.
         let emojiDirectory = FileManager.default.temporaryDirectory.appending(path: "emoji-\(UUID().uuidString)")
 
@@ -57,6 +71,10 @@ extension KeyboardViewController {
             self.field = field
             self.settings = settings
             self.lexicon = lexicon
+        }
+
+        deinit {
+            UserDefaults.standard.removePersistentDomain(forName: defaultsName)
         }
     }
 
