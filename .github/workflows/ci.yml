@@ -1,18 +1,22 @@
 # Build and unit tests on the self-hosted runner (2026-11-27; docs/design-notes.md → CI).
-# Runs only for pushes to main and by hand, never for pull requests: a pull request from a fork
-# would run its code on the maintainer's machine.
 name: CI
+# The merge gate (user, 2026-11-28): changes reach main through pull requests, and this check must
+# pass first. Runs for pull requests into main from this repository's own branches (never forks: a
+# fork's code would run on the maintainer's machine), and by hand. A pull request that changes only
+# docs (docs/, top-level and training/ Markdown, LICENSE, NOTICE) passes at once without building.
 on:
-  push:
+  pull_request:
     branches: [main]
   workflow_dispatch:
 permissions:
   contents: read
 concurrency:
-  group: ci
-  cancel-in-progress: false
+  # A newer push to the same pull request cancels the run it supersedes.
+  group: ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
 jobs:
   test:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: [self-hosted, macOS, ARM64, cursive]
     timeout-minutes: 90
     env:
@@ -23,13 +27,29 @@ jobs:
       GH_TOKEN: ${{ github.token }}  # fetch-models.sh downloads the release files with it
     steps:
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: What changed
+        id: changes
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            files=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+            code=$(echo "$files" | grep -v -E '^docs/|^[^/]+\.md$|^training/.*\.md$|^LICENSE$|^NOTICE$' || true)
+          else
+            code=all
+          fi
+          if [ -n "$code" ]; then echo "build=true" >> "$GITHUB_OUTPUT"
+          else echo "build=false" >> "$GITHUB_OUTPUT"; echo "Only docs changed: nothing to build."; fi
       - name: No-networking check (SwiftLint; required here, the build only warns without it)
+        if: steps.changes.outputs.build == 'true'
         run: |
           command -v swiftlint >/dev/null || { echo "::error::SwiftLint isn't installed on the runner"; exit 1; }
           swiftlint lint --quiet --strict --only-rule no_networking_imports --only-rule no_networking_apis --only-rule no_url_literals
       - name: Fetched data (cached on the runner)
+        if: steps.changes.outputs.build == 'true'
         run: ./scripts/ci-fetch.sh
       - name: Build and unit tests
+        if: steps.changes.outputs.build == 'true'
         shell: bash
         run: |
           set -o pipefail
@@ -40,7 +60,9 @@ jobs:
           dest=()
           IFS=, read -ra sims <<< "$SIMULATORS"
           for s in "${sims[@]}"; do
-            if xcrun simctl list devices | grep -q "    $s ("; then dest+=(-destination "platform=iOS Simulator,name=$s")
+            # By ID: xcodebuild's test-without-building didn't match these names (2026-11-28).
+            udid=$(xcrun simctl list devices | grep "    $s (" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+            if [ -n "$udid" ]; then dest+=(-destination "id=$udid")
             else echo "::warning::simulator \"$s\" isn't on the runner; skipped"; fi
           done
           xcodebuild -project Cursive.xcodeproj -scheme Cursive -destination "generic/platform=iOS Simulator" \
