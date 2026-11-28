@@ -60,7 +60,9 @@ jobs:
           dest=()
           IFS=, read -ra sims <<< "$SIMULATORS"
           for s in "${sims[@]}"; do
-            if xcrun simctl list devices | grep -q "    $s ("; then dest+=(-destination "platform=iOS Simulator,name=$s")
+            # By ID: xcodebuild's test-without-building didn't match these names (2026-11-28).
+            udid=$(xcrun simctl list devices | grep "    $s (" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+            if [ -n "$udid" ]; then dest+=(-destination "id=$udid")
             else echo "::warning::simulator \"$s\" isn't on the runner; skipped"; fi
           done
           xcodebuild -project Cursive.xcodeproj -scheme Cursive -destination "generic/platform=iOS Simulator" \
