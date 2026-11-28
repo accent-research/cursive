@@ -146,7 +146,7 @@ extension KeyboardViewController {
         }
         let spacesAfter = !movesSpace && addsSpaceAfter(char, before: before)
         let shifted = view.currentLayer == .letters && view.shiftState != .off
-        proxy.insertText(shifted ? char.uppercased() : char)
+        proxy.insertText(shifted && char.count == 1 ? char.uppercased() : char)
         if movesSpace || spacesAfter {
             proxy.insertText(" ")
         }
