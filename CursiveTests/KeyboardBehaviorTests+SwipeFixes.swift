@@ -143,4 +143,37 @@ extension KeyboardBehaviorTests {
         #expect(keyboard.uses("abbott") == 1)
         #expect(!keyboard.isTurnedDown("abbott"))
     }
+
+    /// A swipe with alternatives, picking an alternative in the bar, or an autocorrected word
+    /// followed by a space still pre-warms `prepareContext` for the next word.
+    @Test func swipingWithAlternativesAndAutocorrectPrepareNextWordContext() throws {
+        guard let ngram = ContextModelTests().ngram(), let lexicon = ngram.lexicon,
+              let encoder = TestModels.encoder()
+        else { return }
+        var settings = KeyboardHarness.testSettings
+        settings.autocorrectEnabled = true
+        let keyboard = try KeyboardHarness(settings: settings, lexicon: lexicon)
+        let neural = ContextModelTests.StandIn(["the": -0.5], fallback: -12)
+        let engine = SwipeDecoderEngine(
+            encoder: encoder, lexicon: lexicon,
+            contextModel: BlendedContextModel(ngram: ngram, neural: neural, weight: 0.7)
+        )
+        keyboard.controller.decoderEngine = engine
+
+        keyboard.swipe("we")
+        keyboard.swipe("sat", "said")
+        engine.flushPreparedContext()
+        #expect(neural.contexts.contains(["we", "sat"]))
+
+        neural.clearContexts()
+        keyboard.pick("said")
+        engine.flushPreparedContext()
+        #expect(neural.contexts.contains(["we", "said"]))
+
+        neural.clearContexts()
+        keyboard.type(" teh ")
+        engine.flushPreparedContext()
+        #expect(keyboard.text == "we said the ")
+        #expect(neural.contexts.contains(["we", "said", "the"]))
+    }
 }

@@ -137,27 +137,16 @@ extension KeyboardViewController {
             showNothingInBar()
             return
         }
+        let text = textDocumentProxy.documentContextBeforeInput ?? ""
         if suggestions == nil, let correction = currentCorrection {
+            if text.last == " " {
+                prepareNextWord(before: text)
+            }
             showCorrectionBar(correction)
             return
         }
-        let text = textDocumentProxy.documentContextBeforeInput ?? ""
         let after = textDocumentProxy.documentContextAfterInput ?? ""
-        let canPredict: Bool
-        if let suggestions {
-            guard suggestions.alternatives.isEmpty, suggestions.isStillCurrent(textBeforeCursor: text) else {
-                return
-            }
-            canPredict = true
-        } else {
-            // Not with a word right after the cursor (it was put at the start of one).
-            canPredict = text.last == " " && !WordAtCursor.startsWord(after)
-        }
-        let context = SwipeContext.words(before: text)
-        // The next word's context scores, worked out now in the background (2026-11-25).
-        if canPredict {
-            decoderEngine?.prepareContext(context)
-        }
+        guard let (context, canPredict) = barContext(before: text, after: after) else { return }
         let model = canPredict && keyboardView.settings.predictionsEnabled && !hidesTypedText
             ? decoderEngine?.contextModel : nil
         let own = model == nil ? []
@@ -179,6 +168,27 @@ extension KeyboardViewController {
                 MainActor.assumeIsolated { self?.applyBarWork() }
             }
         }
+    }
+
+    /// Pre-warms the next word's context scores in the background, and returns `(context, canPredict)`
+    /// when the bar should be updated (nil when swipe alternatives stay on screen).
+    private func barContext(before text: String, after: String) -> (context: [String], canPredict: Bool)? {
+        if let suggestions {
+            guard suggestions.isStillCurrent(textBeforeCursor: text) else { return nil }
+            prepareNextWord(before: text)
+            guard suggestions.alternatives.isEmpty else { return nil }
+            return (SwipeContext.words(before: text), true)
+        }
+        let canPredict = text.last == " " && !WordAtCursor.startsWord(after)
+        if canPredict {
+            prepareNextWord(before: text)
+        }
+        return (SwipeContext.words(before: text), canPredict)
+    }
+
+    private func prepareNextWord(before text: String) {
+        guard !isFieldBlind else { return }
+        decoderEngine?.prepareContext(SwipeContext.words(before: text))
     }
 
     /// Shows what `updatePredictions` worked out, unless a newer key press has made it stale.
@@ -351,6 +361,9 @@ extension KeyboardViewController {
         let wasRecalled = isRecalled
         showSuggestions(current)
         isRecalled = wasRecalled
+        if !wasRecalled {
+            prepareNextWord(before: proxy.documentContextBeforeInput ?? "")
+        }
         updateAutoShift()
         noteOwnEdit()
     }
