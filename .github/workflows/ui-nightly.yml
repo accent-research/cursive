@@ -1,0 +1,63 @@
+# UI tests every night on the self-hosted runner (user, 2026-11-28: "a nightly UI test CI
+# cadence makes sense to not block development. Ideally this would only trigger if there has been
+# changes to code in main in the past day"). Not a merge gate: pull requests run the unit tests
+# (ci.yml); this runs CursiveUITests on the simulator plan against main, at most once a night.
+# Skipped when main has no code change in the last 24 hours (docs-only changes, as ci.yml counts
+# them, don't count). By hand (Actions → UI tests (nightly) → Run workflow) it always runs.
+# A failure shows in Actions and GitHub emails it, as for any scheduled workflow.
+name: UI tests (nightly)
+on:
+  schedule:
+    - cron: "0 8 * * *"  # 08:00 UTC: 03:00 on the US east coast, after the day's merges
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: ui-nightly
+  cancel-in-progress: false
+jobs:
+  ui:
+    runs-on: [self-hosted, macOS, ARM64, cursive]
+    timeout-minutes: 180
+    env:
+      SIMULATORS: Cursive CI iPhone 18 Pro Max,Cursive CI iPhone 18 Pro,Cursive CI iPhone Duo,Cursive CI iPad Pro 13,Cursive CI iPad mini iOS26,Cursive CI iPhone SE iOS18.0
+      GH_TOKEN: ${{ github.token }}  # fetch-models.sh downloads the release files with it
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0
+      - name: Code changed on main in the last day?
+        id: changes
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" != schedule ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; echo "Started by hand: running."; exit 0
+          fi
+          # The last commit on main from before the window; none means main is younger than a day.
+          base=$(git rev-list -1 --first-parent --before="24 hours ago" HEAD)
+          if [ -z "$base" ]; then
+            code=all
+          else
+            code=$(git diff --name-only "$base" HEAD | grep -v -E '^docs/|^[^/]+\.md$|^training/.*\.md$|^LICENSE$|^NOTICE$' || true)
+          fi
+          if [ -n "$code" ]; then
+            echo "run=true" >> "$GITHUB_OUTPUT"; echo "Code changed since ${base:-the start}:"; echo "$code" | head -20
+          else
+            echo "run=false" >> "$GITHUB_OUTPUT"; echo "No code change on main in the last 24 hours: nothing to test."
+          fi
+      - name: Fetched data (cached on the runner)
+        if: steps.changes.outputs.run == 'true'
+        run: ./scripts/ci-fetch.sh
+      - name: UI tests on the simulator plan
+        if: steps.changes.outputs.run == 'true'
+        run: ./scripts/ci-test.sh ui
+      - name: Tidy up (simulators reset, logs pruned, as in ci.yml)
+        if: always() && steps.changes.outputs.run == 'true'
+        shell: bash
+        run: |
+          IFS=, read -ra sims <<< "$SIMULATORS"
+          for s in "${sims[@]}"; do xcrun simctl shutdown "$s" 2>/dev/null || true; xcrun simctl erase "$s" 2>/dev/null || true; done
+          rm -rf "$HOME/cursive-ci/DerivedData/Logs"
+          find "$HOME/Library/Logs/CoreSimulator" -type f -mtime +14 -delete 2>/dev/null || true
+          df -h "$HOME" | tail -1
