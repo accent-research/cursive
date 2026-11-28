@@ -7,7 +7,8 @@
 # (below); if it still doesn't show, toggle it with a text field focused.
 set -eu
 device=${1:?simulator name or UDID}
-app=$(ls -dt "$HOME"/Library/Developer/Xcode/DerivedData/Cursive-*/Build/Products/Debug-iphonesimulator/Cursive.app | head -1) # newest build
+# The newest Debug build, or CURSIVE_APP (CI builds into its own derived data).
+app=${CURSIVE_APP:-$(ls -dt "$HOME"/Library/Developer/Xcode/DerivedData/Cursive-*/Build/Products/Debug-iphonesimulator/Cursive.app | head -1)}
 xcrun simctl boot "$device" 2>/dev/null || true
 xcrun simctl bootstatus "$device" -b >/dev/null
 xcrun simctl install "$device" "$app"

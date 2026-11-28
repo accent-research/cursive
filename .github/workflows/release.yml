@@ -1,0 +1,120 @@
+# Cutting a release on the CI machine (written 2026-11-28, switched on later: user, "Write the release
+# workflow now, enable it later"). It follows docs/design-notes.md → Versioning and docs/app-store.md.
+#
+# Off until the repository variable CURSIVE_RELEASES is "on" (Settings → Secrets and variables →
+# Actions → Variables), set once the runner has the signing set-up below. Started by hand only
+# (Actions → Release → Run workflow): pressing the button is the user's OK for that release.
+#
+# Before running it, on main through a merged pull request:
+#   - MARKETING_VERSION in the project is the version being cut;
+#   - docs/release-notes/<version>.md (the GitHub release notes) and
+#     docs/release-notes/<version>.what-to-test.txt (TestFlight's "What to Test") exist.
+# On the runner (once; docs/design-notes.md → CI → Releases): the Apple Distribution certificate and
+# key in the keychain, usable by codesign without a prompt, and the App Store Connect API key
+# with its env file at ~/cursive-release/appstoreconnect.env (copied in as scripts/appstoreconnect.env).
+#
+# Afterwards (not automated; a pull request): the next MARKETING_VERSION, the Versioning history line,
+# the decisions entry, and uploading the App Store media after looking at them.
+name: Release
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Version to cut (must equal MARKETING_VERSION on main), e.g. 0.5.2"
+        required: true
+      media:
+        description: "Make the App Store screenshots and previews (kept as a download for review)"
+        type: boolean
+        default: true
+permissions:
+  contents: write  # the tag and the GitHub release
+concurrency:
+  group: release
+  cancel-in-progress: false
+jobs:
+  release:
+    runs-on: [self-hosted, macOS, ARM64, cursive]
+    timeout-minutes: 300
+    env:
+      VERSION: ${{ inputs.version }}
+      GH_TOKEN: ${{ github.token }}
+      SIMULATORS: Cursive CI iPhone 18 Pro Max,Cursive CI iPhone 18 Pro,Cursive CI iPhone Duo,Cursive CI iPad Pro 13,Cursive CI iPad mini iOS26,Cursive CI iPhone SE iOS18.0
+    steps:
+      - name: Switched on?
+        run: |
+          [ "${{ vars.CURSIVE_RELEASES }}" = on ] || { echo "::error::Releases are off: set the repository variable CURSIVE_RELEASES to 'on' once the runner is set up (see the top of release.yml)."; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0  # the build number is the commit count
+      - name: Preconditions
+        shell: bash
+        run: |
+          set -eu
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::run it from main"; exit 1; }
+          [[ "$VERSION" =~ ^[0-9]+\.[0-9]+(\.[0-9]+)?$ ]] || { echo "::error::'$VERSION' isn't a version"; exit 1; }
+          grep -q "\"MARKETING_VERSION\": \"$VERSION\"" Cursive.xcodeproj/project.xcproj \
+            || { echo "::error::MARKETING_VERSION on main isn't $VERSION"; exit 1; }
+          for f in "docs/release-notes/$VERSION.md" "docs/release-notes/$VERSION.what-to-test.txt"; do
+            [ -s "$f" ] || { echo "::error::$f is missing"; exit 1; }
+          done
+          ! git rev-parse -q --verify "refs/tags/v$VERSION" >/dev/null || { echo "::error::tag v$VERSION exists"; exit 1; }
+          [ -f "$HOME/cursive-release/appstoreconnect.env" ] || { echo "::error::~/cursive-release/appstoreconnect.env missing on the runner"; exit 1; }
+          cp "$HOME/cursive-release/appstoreconnect.env" scripts/appstoreconnect.env
+          echo "Cutting $VERSION at $(git rev-parse --short HEAD), build $(git rev-list --count HEAD)"
+      - name: Fetched data (cached on the runner)
+        run: ./scripts/ci-fetch.sh
+      - name: Unit tests on the simulator plan
+        run: ./scripts/ci-test.sh unit
+      - name: UI tests on the simulator plan
+        run: ./scripts/ci-test.sh ui
+      - name: Upload to TestFlight
+        run: ./scripts/testflight.sh --upload
+      - name: What to Test
+        shell: bash
+        run: |
+          set -eu
+          build=$(git rev-list --count HEAD)
+          text=$(cat "docs/release-notes/$VERSION.what-to-test.txt")
+          # The build appears in App Store Connect only after processing (minutes to an hour).
+          for i in $(seq 1 30); do
+            if uv run --no-project --with 'pyjwt[crypto]' python scripts/asc.py what-to-test "$build" "$text"; then exit 0; fi
+            echo "build $build not ready yet; waiting ($i/30)"; sleep 120
+          done
+          echo "::error::build $build didn't show up in App Store Connect within an hour: set What to Test by hand"; exit 1
+      - name: Tag and GitHub release
+        shell: bash
+        run: |
+          set -eu
+          git tag -a "v$VERSION" -m "Cursive $VERSION"
+          git push origin "v$VERSION"
+          assets=()
+          # Minor and major versions (x.y) carry the zipped Xcode archive; patches notes only.
+          if [[ "$VERSION" =~ ^[0-9]+\.[0-9]+$ ]]; then
+            build=$(git rev-list --count HEAD)
+            (cd build/testflight && ditto -c -k --keepParent "Cursive-$build.xcarchive" "Cursive-$VERSION-$build.xcarchive.zip")
+            assets+=("build/testflight/Cursive-$VERSION-$build.xcarchive.zip")
+          fi
+          gh release create "v$VERSION" --verify-tag --title "Cursive $VERSION" \
+            --notes-file "docs/release-notes/$VERSION.md" "${assets[@]}"
+      - name: App Store media
+        if: inputs.media
+        run: ./scripts/app-store-media.sh
+      - name: Media for review
+        if: inputs.media
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-store-media-${{ inputs.version }}
+          path: build/app-store
+          retention-days: 14
+      - name: Tidy up
+        if: always()
+        shell: bash
+        run: |
+          rm -f scripts/appstoreconnect.env
+          IFS=, read -ra sims <<< "$SIMULATORS"
+          for s in "${sims[@]}"; do xcrun simctl shutdown "$s" 2>/dev/null || true; xcrun simctl erase "$s" 2>/dev/null || true; done
+          # app-store-media.sh makes its own "Cursive Media …" simulators: remove them after each run.
+          xcrun simctl list devices | sed -n 's/^    \(Cursive Media [^(]*\) (\([0-9A-F-]\{36\}\)).*/\2/p' | xargs -n1 xcrun simctl delete 2>/dev/null || true
+          rm -rf build/testflight build/dd-media "$HOME/cursive-ci/DerivedData/Logs"
+          df -h "$HOME" | tail -1
