@@ -3,7 +3,8 @@
 # checkout. The folders the fetch scripts fill are kept between runs in CURSIVE_CI_CACHE (default
 # ~/cursive-ci/fetched): copied in (never symlinked: design-notes.md → Tooling), every fetch script
 # run (each checks its pins and reuses what's there, so a run with nothing new takes a minute or
-# two), then copied back. The first run streams the full ~8 GB like a fresh clone.
+# two), then copied back (`--delete`, and only the pinned model release kept, so the cache doesn't grow
+# as pins move). The first run streams the full ~8 GB like a fresh clone.
 set -eu
 cd "$(dirname "$0")/.."
 
@@ -22,6 +23,12 @@ done
 ./scripts/build-context-ngrams.sh
 ./scripts/fetch-emoji.sh
 ./scripts/fetch-offensive-words.sh
+
+# Only the pinned model release: older ones would pile up in the cache as the pins move.
+release=$(sed -n 's/^RELEASE="\(.*\)"$/\1/p' scripts/fetch-models.sh)
+for d in ThirdParty/Models/*/; do
+    [ "$(basename "$d")" = "$release" ] || rm -rf "$d"
+done
 
 for f in $FOLDERS; do
     [ -d "$f" ] || continue
