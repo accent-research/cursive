@@ -17,6 +17,14 @@ final class FieldTypeUITests: XCTestCase {
         app.bringUpKeyboard(probe: "key-backspace")
     }
 
+    /// The iPad's full-width keyboard opens the 123 keys in number fields and keeps its own
+    /// bottom row in web-address, email and web-search fields, by design (`applyFieldLayer`;
+    /// `decisions.md`, 2026-11-28). The first nightly UI run found these tests expecting the
+    /// iPhone's keys there.
+    private var isPad: Bool {
+        UIDevice.current.userInterfaceIdiom == .pad
+    }
+
     private func key(_ id: String) -> XCUIElement {
         app.descendants(matching: .any)[id].firstMatch
     }
@@ -40,7 +48,11 @@ final class FieldTypeUITests: XCTestCase {
             open(type)
             XCTAssertTrue(key("key-5").waitForExistence(timeout: 3), type)
             XCTAssertFalse(key("key-q").exists, type)
-            XCTAssertFalse(key("key-.").exists, "\(type): no decimal key")
+            if isPad {
+                XCTAssertTrue(key("key-$").exists, "\(type): the 123 keys on the iPad")
+            } else {
+                XCTAssertFalse(key("key-.").exists, "\(type): no decimal key")
+            }
             app.terminate()
         }
     }
@@ -56,7 +68,8 @@ final class FieldTypeUITests: XCTestCase {
     }
 
     /// A swipe on the pad types its ends, not the keys it crosses (`DigitSwipeTests` has the knees).
-    func testSwipingThePadTypesItsEnds() {
+    func testSwipingThePadTypesItsEnds() throws {
+        try XCTSkipIf(isPad, "the iPad opens the 123 keys, not the number pad")
         open("numberPad")
         XCTAssertTrue(key("key-1").waitForExistence(timeout: 3))
         key("key-1").press(forDuration: 0.05, thenDragTo: key("key-9"))
@@ -98,7 +111,8 @@ final class FieldTypeUITests: XCTestCase {
     }
 
     /// Web-address, email and web-search fields get their own bottom row (user, 2026-11-28).
-    func testFieldBottomRows() {
+    func testFieldBottomRows() throws {
+        try XCTSkipIf(isPad, "the iPad's full-width keyboard keeps its own bottom row")
         open("URL")
         XCTAssertTrue(key("key-.com").waitForExistence(timeout: 3))
         key("key-/").tap()
