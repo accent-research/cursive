@@ -1,0 +1,15 @@
+{
+ "description": "Sentence ends for the 0.5 context model (256x4): fine-tuned from it with <s> as a target, so it learns P(sentence ends | words so far), for typed punctuation as evidence after a swipe (2026-11-28)",
+ "dim": 256,
+ "layers": 4,
+ "heads": 8,
+ "init": "runs/lm-256x4/20261125-050626/best.pt",
+ "end_token": true,
+ "steps": 20000,
+ "batch": 256,
+ "window": 32,
+ "lr": 0.0005,
+ "warmup": 500,
+ "eval_every": 2000,
+ "val_batches": 100
+}
