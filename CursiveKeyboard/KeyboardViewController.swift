@@ -83,9 +83,16 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     static var sharedLearnedPhrases = LearnedPhrases()
-    /// Private mode switched on in the panel, until turned off (keyboard-only, not persisted).
-    /// Sensitive fields turn it on automatically too: see `isPrivateModeOn`.
-    var isPrivateMode = false
+    /// Private mode switched on in the panel: stays on, in every keyboard that comes up, until
+    /// it's turned off there (user, 2026-11-28). Kept in the keyboard's own defaults (one flag;
+    /// `docs/privacy.md`). Sensitive fields turn it on automatically too, for that field only:
+    /// see `isPrivateModeOn`.
+    var isPrivateMode: Bool {
+        get { keyboardDefaults.bool(forKey: Self.privateModeKey) }
+        set { keyboardDefaults.set(newValue, forKey: Self.privateModeKey) }
+    }
+
+    static let privateModeKey = "privateModeOn"
     var recordsSinceSave = 0
     /// The last finished word, learned only once the next word is finished with it still in
     /// place (so a typo the user goes back and fixes isn't learned).

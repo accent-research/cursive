@@ -73,6 +73,31 @@ struct KeyboardBehaviorTests {
         #expect(!keyboard.isTurnedDown("abbott"))
     }
 
+    /// User, 2026-11-28: "private mode should stay on until a user turns it off" (it was off
+    /// again in every new keyboard).
+    @Test func privateModeStaysOnUntilTurnedOff() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.controller.setPrivateMode(true)
+        keyboard.close()
+        let next = keyboard.openAnotherKeyboard()
+        #expect(next.isPrivateMode)
+        #expect(next.isPrivateModeOn)
+        next.setPrivateMode(false)
+        next.viewWillDisappear(false)
+        #expect(!keyboard.openAnotherKeyboard().isPrivateMode)
+    }
+
+    /// A sensitive field's automatic private mode isn't remembered: it ends with the field.
+    @Test func automaticPrivateModeIsntRemembered() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.field.keyboardType = .emailAddress
+        keyboard.controller.textDidChange(nil)
+        #expect(keyboard.controller.isPrivateModeOn)
+        keyboard.close()
+        keyboard.field.keyboardType = .default
+        #expect(!keyboard.openAnotherKeyboard().isPrivateModeOn)
+    }
+
     @Test func privateModeDoesntEchoTypedWords() throws {
         let keyboard = try KeyboardHarness()
         keyboard.type("hello wo")
