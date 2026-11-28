@@ -113,11 +113,13 @@ def window_hashes(ids: np.ndarray, start: int, unk: int) -> np.ndarray:
 def eval_hashes(index: dict[str, int]) -> np.ndarray:
     sentences = set()
     for path in [DATASET_DIR / "test.jsonl", DATASET_DIR / "dev.jsonl", DATASET_DIR / "swipe-5" / "swipe5.jsonl"]:
-        if path.exists():
-            with path.open() as f:
-                for line in f:
-                    if s := json.loads(line).get("sentence"):
-                        sentences.add(s)
+        # All three, always: the counts depend on which sentences are left out.
+        if not path.exists():
+            raise SystemExit(f"{path} missing: run training/fetch-training-data.sh --eval")
+        with path.open() as f:
+            for line in f:
+                if s := json.loads(line).get("sentence"):
+                    sentences.add(s)
     start, unk = index[START], index[UNK]
     out = [window_hashes(np.array([index.get(w, unk) for w in sent], dtype=np.int64), start, unk)
            for s in sentences for sent in tokens(s)]

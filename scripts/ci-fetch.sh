@@ -10,7 +10,7 @@ cd "$(dirname "$0")/.."
 
 CACHE=${CURSIVE_CI_CACHE:-$HOME/cursive-ci/fetched}
 FOLDERS="CursiveKeyboard/Lexicon CursiveKeyboard/SwipeModels CursiveKeyboard/Emoji CursiveKeyboard/OffensiveWords
-ThirdParty/Dictionary ThirdParty/Models ThirdParty/Emoji ThirdParty/OffensiveWords"
+ThirdParty/Dictionary ThirdParty/Models ThirdParty/Emoji ThirdParty/OffensiveWords training/data/swipe.futo.org"
 
 for f in $FOLDERS; do
     [ -d "$CACHE/$f" ] || continue

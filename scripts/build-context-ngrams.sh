@@ -25,6 +25,10 @@ export CURSIVE_NGRAM_COUNTS="${CURSIVE_NGRAM_COUNTS:-$HOME/.cache/cursive-ngram-
 
 [ -f "$LEXICON" ] || { echo "error: $LEXICON missing: run scripts/fetch-dictionary.sh first" >&2; exit 1; }
 cd "$ROOT/training"
+# C4 documents that overlap FUTO's evaluation sentences are left out of the counts, so those
+# files must be here (pinned, ~0.9 GB; skipped when already present). Found by the first CI run
+# on a fresh machine, 2026-11-28.
+sh ./fetch-training-data.sh --eval | grep -v '^ok '
 uv run python -m cursive_train.ngrams count --shards "$SHARDS" --workers "${WORKERS:-4}"
 uv run python -m cursive_train.ngrams build --shards "$SHARDS" --min-bigram 3 --min-trigram 4 \
 	--compact --bits 4 --prune "$PRUNE" --lexicon "$LEXICON" --out "$OUT"

@@ -8,9 +8,11 @@
 # anything (see CLAUDE.md). Needs curl and shasum. ~6.8 GB; files already present with the
 # right SHA-256 are skipped, so re-running after an interruption only fetches what's missing.
 #
-# Usage: training/fetch-training-data.sh [--small]
+# Usage: training/fetch-training-data.sh [--small | --eval]
 #   --small  everything except swipe-1's 5.2 GB train.jsonl (enough for the data checks
 #            and a smoke test on dev)
+#   --eval   only the evaluation sentences' files (dev, test, swipe-5; ~0.9 GB): what
+#            scripts/build-context-ngrams.sh needs to keep them out of the n-gram counts
 #
 # License: MIT (dataset LICENSE is copied into training/data/swipe.futo.org/LICENSE).
 # See LICENSES.md and docs/decisions.md (2026-11-12).
@@ -50,12 +52,14 @@ SMALL=0
 case "${1:-}" in
 "") ;;
 --small) SMALL=1 ;;
+--eval) SMALL=2 ;;
 *)
 	echo "usage: $0 [--small]" >&2
 	exit 2
 	;;
 esac
-[ "$SMALL" = 1 ] || FILES="$FILES
+[ "$SMALL" = 2 ] && FILES=$(echo "$FILES" | grep -E ' (LICENSE|dev\.jsonl|test\.jsonl|swipe-5/swipe5\.jsonl)$')
+[ "$SMALL" != 0 ] || FILES="$FILES
 $TRAIN_FILE"
 
 HERE=$(cd "$(dirname "$0")" && pwd)
