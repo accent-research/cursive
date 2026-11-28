@@ -223,6 +223,13 @@ private struct LevelRow: View {
     }
 }
 
+/// The last word's result, shown under the field.
+struct LastWord {
+    let typed: String
+    let right: Bool
+    let timedOut: Bool
+}
+
 /// One round: swipe each word (or sentence) shown into the field before its bar runs out. A
 /// swiped word is checked as it lands; a tapped one when it matches or with the space bar. The
 /// field turns correction off, so the keyboard neither corrects nor learns here.
@@ -242,7 +249,7 @@ struct PracticeView: View {
     /// Changes with every round, so the timer task restarts.
     @State private var round = UUID()
     @State private var text = ""
-    @State private var last: (typed: String, right: Bool, timedOut: Bool)?
+    @State private var last: LastWord?
     @State private var change = PracticeRecords.Change.nothing
     @FocusState private var isFocused: Bool
     @Environment(\.dismiss) private var dismiss
@@ -413,7 +420,8 @@ struct PracticeView: View {
                     last.timedOut
                         ? (session.isWaitingAfterTimeout ? "Out of time. Swipe any word to go on" : "Out of time")
                         : last.right ? "Right" : "That was “\(last.typed)”",
-                    systemImage: last.right ? "checkmark.circle.fill" : last.timedOut ? "clock.badge.xmark" : "xmark.circle.fill"
+                    systemImage: last.right ? "checkmark.circle.fill"
+                        : last.timedOut ? "clock.badge.xmark" : "xmark.circle.fill"
                 )
                 .foregroundStyle(last.right ? .green : .red)
             }
@@ -440,7 +448,8 @@ struct PracticeView: View {
                 GridRow { Text("Out of time"); Text("\(session.timeouts)") }
                 GridRow {
                     Text("Difficulty")
-                    Text("\(PracticeSession.difficultyNames[session.tier]), \(Self.seconds(PracticeSession.limits[session.tier])) a word")
+                    Text("\(PracticeSession.difficultyNames[session.tier]), "
+                        + "\(Self.seconds(PracticeSession.limits[session.tier])) a word")
                 }
                 GridRow { Text("Speed"); Text("\(Int(session.wordsPerMinute().rounded())) words a minute") }
                 GridRow { Text("Longest streak"); Text("\(session.bestStreak)") }
@@ -526,7 +535,7 @@ struct PracticeView: View {
         guard var current = session, !current.isFinished else { return }
         let right = current.submit(typed)
         session = current
-        last = (LayoutPractice.normalised(typed), right, false)
+        last = LastWord(typed: LayoutPractice.normalised(typed), right: right, timedOut: false)
         text = ""
         UINotificationFeedbackGenerator().notificationOccurred(right ? .success : .error)
         finishIfDone()
@@ -545,7 +554,7 @@ struct PracticeView: View {
         guard var current = session, !current.isFinished else { return }
         current.timeOut()
         session = current
-        last = ("", false, true)
+        last = LastWord(typed: "", right: false, timedOut: true)
         text = ""
         UINotificationFeedbackGenerator().notificationOccurred(.warning)
         finishIfDone()
@@ -661,7 +670,8 @@ struct BestsTable: View {
                     ForEach(layouts, id: \.self) { layout in
                         let record = records.record(layout, kind)
                         Text(record.bestWordsPerMinute > 0
-                            ? "\(Int((record.bestAccuracy * 100).rounded())) % · \(Int(record.bestWordsPerMinute.rounded()))"
+                            ? "\(Int((record.bestAccuracy * 100).rounded())) % · "
+                                + "\(Int(record.bestWordsPerMinute.rounded()))"
                             : "–")
                             .font(.footnote)
                             .monospacedDigit()

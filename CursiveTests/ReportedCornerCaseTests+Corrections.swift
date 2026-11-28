@@ -363,8 +363,10 @@ extension ReportedCornerCaseTests {
             )))
         }
         let cases: [(typed: String, expected: String)] = [
-            ("tofay ", "today "), ("see you tofay ", "see you today "), ("What are you doing tofay? ", "What are you doing today? "),
-            ("Tofay is fine. ", "Today is fine. "), ("this is notmal ", "this is normal "), ("that’s not notmal ", "that’s not normal "),
+            ("tofay ", "today "), ("see you tofay ", "see you today "),
+            ("What are you doing tofay? ", "What are you doing today? "),
+            ("Tofay is fine. ", "Today is fine. "), ("this is notmal ", "this is normal "),
+            ("that’s not notmal ", "that’s not normal "),
             ("Maybe this should be made as a proxess flow ", "Maybe this should be made as a process flow "),
         ]
         for (name, model) in models {
@@ -373,7 +375,9 @@ extension ReportedCornerCaseTests {
                     var settings = KeyboardHarness.testSettings
                     settings.autocorrectEnabled = true
                     let keyboard = try KeyboardHarness(settings: settings, lexicon: lexicon)
-                    keyboard.controller.decoderEngine = SwipeDecoderEngine(encoder: encoder, lexicon: lexicon, contextModel: model)
+                    keyboard.controller.decoderEngine = SwipeDecoderEngine(
+                        encoder: encoder, lexicon: lexicon, contextModel: model
+                    )
                     if heavyUse {
                         for word in ["to", "not", "a", "the", "as", "is", "this"] {
                             keyboard.learned.record(word, weight: 300)
@@ -433,7 +437,9 @@ extension ReportedCornerCaseTests {
             var settings = KeyboardHarness.testSettings
             settings.autocorrectEnabled = true
             let keyboard = try KeyboardHarness(settings: settings, lexicon: lexicon)
-            keyboard.controller.decoderEngine = SwipeDecoderEngine(encoder: encoder, lexicon: lexicon, contextModel: ngram)
+            keyboard.controller.decoderEngine = SwipeDecoderEngine(
+                encoder: encoder, lexicon: lexicon, contextModel: ngram
+            )
             demote(keyboard.learned)
             keyboard.type(text)
             return keyboard.text

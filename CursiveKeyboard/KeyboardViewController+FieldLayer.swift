@@ -22,10 +22,9 @@ extension KeyboardViewController {
         }
         let wide = view.padKeyWidth == .fullWidth
         switch type {
-        case .numberPad, .asciiCapableNumberPad:
-            wide ? view.setLayer(.numbers) : view.showDigits(decimal: nil)
-        case .decimalPad:
-            wide ? view.setLayer(.numbers) : view.showDigits(decimal: Locale.current.decimalSeparator ?? ".")
+        case .numberPad, .asciiCapableNumberPad, .decimalPad:
+            let decimal = type == .decimalPad ? Locale.current.decimalSeparator ?? "." : nil
+            if wide { view.setLayer(.numbers) } else { view.showDigits(decimal: decimal) }
         case .numbersAndPunctuation:
             view.setLayer(.numbers)
         default:

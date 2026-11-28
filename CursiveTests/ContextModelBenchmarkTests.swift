@@ -16,7 +16,10 @@ struct ContextModelBenchmarkTests {
     nonisolated static let only = ProcessInfo.processInfo.environment["CURSIVE_BENCH_MODEL"]
     nonisolated static let models: [URL] = {
         let bundle = Bundle.main.builtInPlugInsURL?.appending(path: "CursiveTests.xctest")
-        let files = bundle.flatMap { try? FileManager.default.contentsOfDirectory(at: $0, includingPropertiesForKeys: [.totalFileAllocatedSizeKey]) } ?? []
+        let keys: [URLResourceKey] = [.totalFileAllocatedSizeKey]
+        let files = bundle.flatMap {
+            try? FileManager.default.contentsOfDirectory(at: $0, includingPropertiesForKeys: keys)
+        } ?? []
         return files.filter { $0.lastPathComponent.hasPrefix("Bench") && $0.pathExtension == "mlmodelc" }
             .filter { only == nil || $0.deletingPathExtension().lastPathComponent == only }
             .sorted { size(of: $0) < size(of: $1) }
@@ -31,7 +34,8 @@ struct ContextModelBenchmarkTests {
 
     @Test(.enabled(if: !models.isEmpty))
     func timeAndMemoryBySize() throws {
-        print("BENCH model\tMB_file\tload_ms\tfirst_ms\tp50_ms\tp95_ms\tMB_before\tMB_after_load\tMB_after_calls\tMB_retained")
+        print("BENCH model\tMB_file\tload_ms\tfirst_ms\tp50_ms\tp95_ms"
+            + "\tMB_before\tMB_after_load\tMB_after_calls\tMB_retained")
         for url in Self.models {
             try measure(url)
         }
@@ -54,7 +58,8 @@ struct ContextModelBenchmarkTests {
             for call in 0 ..< 201 {
                 let words = 1 + call % 16
                 for slot in 0 ..< 16 {
-                    let value: Int32 = slot < 16 - words ? 0 : slot == 16 - words ? 1 : Int32.random(in: 3 ..< 32768, using: &generator)
+                    let value: Int32 = slot < 16 - words ? 0
+                        : slot == 16 - words ? 1 : Int32.random(in: 3 ..< 32768, using: &generator)
                     tokens[slot] = NSNumber(value: value)
                 }
                 let input = try MLDictionaryFeatureProvider(dictionary: ["tokens": MLFeatureValue(multiArray: tokens)])
@@ -68,10 +73,10 @@ struct ContextModelBenchmarkTests {
         }
         let after = MemoryFootprint.megabytes()
         times.sort()
-        let ms = { (seconds: Double) in String(format: "%.2f", 1000 * seconds) }
-        let mb = { (value: Double) in String(format: "%.1f", value) }
-        print("BENCH \(name)\t\(mb(Double(Self.size(of: url)) / 1e6))\t\(ms(loadTime))\t\(ms(first))\t"
-            + "\(ms(times[times.count / 2]))\t\(ms(times[times.count * 95 / 100]))\t\(mb(before))\t"
-            + "\(mb(loaded - before))\t\(mb(called - before))\t\(mb(after - before))")
+        let millis = { (seconds: Double) in String(format: "%.2f", 1000 * seconds) }
+        let megabytes = { (value: Double) in String(format: "%.1f", value) }
+        print("BENCH \(name)\t\(megabytes(Double(Self.size(of: url)) / 1e6))\t\(millis(loadTime))\t\(millis(first))\t"
+            + "\(millis(times[times.count / 2]))\t\(millis(times[times.count * 95 / 100]))\t\(megabytes(before))\t"
+            + "\(megabytes(loaded - before))\t\(megabytes(called - before))\t\(megabytes(after - before))")
     }
 }

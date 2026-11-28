@@ -268,7 +268,7 @@ final class AppStoreMediaUITests: XCTestCase {
         }
         points = expanded
         let samples = Self.curve(through: points, spacing: 10).map(toPortrait)
-        var path = PointerPath(touchAt: samples[0], offset: 0)
+        let path = PointerPath(touchAt: samples[0], offset: 0)
         var time: TimeInterval = 0.06
         for (previous, point) in zip(samples, samples.dropFirst()) {
             time += Double(hypot(point.x - previous.x, point.y - previous.y) / speed)
@@ -282,7 +282,7 @@ final class AppStoreMediaUITests: XCTestCase {
         if let whileSwiping {
             // The touch plays out on another thread while this one takes the shot mid-hold.
             let done = DispatchSemaphore(value: 0)
-            nonisolated(unsafe) let held = path
+            let held = path
             Thread.detachNewThread {
                 PointerPath.synthesize([held], name: "swipe \(word)")
                 done.signal()

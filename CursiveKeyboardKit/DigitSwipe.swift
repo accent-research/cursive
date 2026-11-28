@@ -47,9 +47,9 @@ enum DigitSwipe {
 
     /// The angle between the directions into and out of `middle` (0 straight on, π reversing).
     private static func turn(_ before: CGPoint, _ middle: CGPoint, _ after: CGPoint) -> CGFloat {
-        let (ax, ay) = (middle.x - before.x, middle.y - before.y)
-        let (bx, by) = (after.x - middle.x, after.y - middle.y)
-        return abs(atan2(ax * by - ay * bx, ax * bx + ay * by))
+        let (inX, inY) = (middle.x - before.x, middle.y - before.y)
+        let (outX, outY) = (after.x - middle.x, after.y - middle.y)
+        return abs(atan2(inX * outY - inY * outX, inX * outX + inY * outY))
     }
 
     /// The path with points every `step` along it, so the turn is measured over distance,
@@ -62,7 +62,9 @@ enum DigitSwipe {
             var segment = hypot(point.x - previous.x, point.y - previous.y)
             while carried + segment >= step {
                 let t = (step - carried) / segment
-                previous = CGPoint(x: previous.x + (point.x - previous.x) * t, y: previous.y + (point.y - previous.y) * t)
+                previous = CGPoint(
+                    x: previous.x + (point.x - previous.x) * t, y: previous.y + (point.y - previous.y) * t
+                )
                 out.append(previous)
                 segment = hypot(point.x - previous.x, point.y - previous.y)
                 carried = 0

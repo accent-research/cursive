@@ -237,13 +237,15 @@ final class KeyCapView: UIView {
     static let glassTint: CGFloat = 0.45
 
     private static func blend(_ base: UIColor, _ tint: UIColor, _ amount: CGFloat) -> UIColor {
-        var (r1, g1, b1, a1) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
-        var (r2, g2, b2, a2) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
-        base.getRed(&r1, green: &g1, blue: &b1, alpha: &a1)
-        tint.getRed(&r2, green: &g2, blue: &b2, alpha: &a2)
+        var (baseRed, baseGreen, baseBlue, baseAlpha) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
+        var (tintRed, tintGreen, tintBlue, tintAlpha) = (CGFloat(0), CGFloat(0), CGFloat(0), CGFloat(0))
+        base.getRed(&baseRed, green: &baseGreen, blue: &baseBlue, alpha: &baseAlpha)
+        tint.getRed(&tintRed, green: &tintGreen, blue: &tintBlue, alpha: &tintAlpha)
         return UIColor(
-            red: r1 + (r2 - r1) * amount, green: g1 + (g2 - g1) * amount, blue: b1 + (b2 - b1) * amount,
-            alpha: max(a1, a2 * amount)
+            red: baseRed + (tintRed - baseRed) * amount,
+            green: baseGreen + (tintGreen - baseGreen) * amount,
+            blue: baseBlue + (tintBlue - baseBlue) * amount,
+            alpha: max(baseAlpha, tintAlpha * amount)
         )
     }
 

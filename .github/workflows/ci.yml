@@ -40,11 +40,17 @@ jobs:
           fi
           if [ -n "$code" ]; then echo "build=true" >> "$GITHUB_OUTPUT"
           else echo "build=false" >> "$GITHUB_OUTPUT"; echo "Only docs changed: nothing to build."; fi
-      - name: No-networking check (SwiftLint; required here, the build only warns without it)
+      - name: SwiftLint, every rule, warnings fail (the no-networking rules included; the build only warns)
         if: steps.changes.outputs.build == 'true'
         run: |
           command -v swiftlint >/dev/null || { echo "::error::SwiftLint isn't installed on the runner"; exit 1; }
+          # The no-networking rules on their own first, so a failure there says so plainly.
           swiftlint lint --quiet --strict --only-rule no_networking_imports --only-rule no_networking_apis --only-rule no_url_literals
+          # Then all of .swiftlint.yml (user, 2026-11-28: "add warnings and lint checks to CI so main stays tidy").
+          # .swiftlint-baseline.json holds the 13 size findings that were there then (files, types and
+          # functions over the limits; they need refactoring): only those are let through, anything
+          # new fails. Shrink it as they're refactored (swiftlint lint --strict --write-baseline).
+          swiftlint lint --quiet --strict --baseline .swiftlint-baseline.json
       - name: Fetched data (cached on the runner)
         if: steps.changes.outputs.build == 'true'
         run: ./scripts/ci-fetch.sh
@@ -65,8 +71,13 @@ jobs:
             if [ -n "$udid" ]; then dest+=(-destination "id=$udid")
             else echo "::warning::simulator \"$s\" isn't on the runner; skipped"; fi
           done
+          # Swift warnings are errors here (not in the project, so local builds aren't stopped by one): a
+          # file that warns never counts as built, so reused derived data can't hide it in a later run.
+          # All compiled code is ours (no packages). Tool notices (App Intents metadata, script phases)
+          # aren't compiler warnings and don't fail it.
           xcodebuild -project Cursive.xcodeproj -scheme Cursive -destination "generic/platform=iOS Simulator" \
-            -derivedDataPath "$dd" build-for-testing 2>&1 | tee "$RUNNER_TEMP/build.log" | grep -E 'error:|TEST BUILD (SUCCEEDED|FAILED)'
+            -derivedDataPath "$dd" SWIFT_TREAT_WARNINGS_AS_ERRORS=YES build-for-testing 2>&1 \
+            | tee "$RUNNER_TEMP/build.log" | grep -E 'error:|TEST BUILD (SUCCEEDED|FAILED)'
           # The result bundle goes to the job's temp folder (emptied after each job), not derived data.
           xcodebuild -project Cursive.xcodeproj -scheme Cursive -derivedDataPath "$dd" "${dest[@]}" \
             -resultBundlePath "$RUNNER_TEMP/tests.xcresult" test-without-building 2>&1 \

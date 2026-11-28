@@ -74,7 +74,8 @@ nonisolated enum LayoutPractice {
     static func commonWords(from lexicon: Lexicon, excluding: Set<String>, limit: Int) -> [String] {
         let entries = lexicon.allEntries().filter { entry in
             let word = entry.spelling
-            return (word.count >= 3 || everydayShortWords.contains(word)) && word.allSatisfy { $0.isASCII && $0.isLowercase }
+            return (word.count >= 3 || everydayShortWords.contains(word))
+                && word.allSatisfy { $0.isASCII && $0.isLowercase }
                 && !excluding.contains(word)
         }
         var seen = Set<String>()

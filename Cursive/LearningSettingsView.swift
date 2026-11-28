@@ -19,8 +19,8 @@ struct LearningSettingsView: View {
     private var backupsBinding: Binding<Bool> {
         Binding(
             get: { settings.learnedDataInBackups },
-            set: { on in
-                if on {
+            set: { isOn in
+                if isOn {
                     isConfirmingBackups = true
                 } else {
                     settings.learnedDataInBackups = false

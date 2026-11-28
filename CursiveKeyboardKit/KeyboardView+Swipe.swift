@@ -210,7 +210,8 @@ extension KeyboardView {
 
     /// A swipe on the number pad types the keys at its start, knees and end, in order.
     func finishDigitSwipe(_ points: [CGPoint]) {
-        let keySize = keyViews.joined().first { if case .character = $0.spec.action { true } else { false } }?.bounds.size
+        let keySize = keyViews.joined()
+            .first { if case .character = $0.spec.action { true } else { false } }?.bounds.size
         let radius = min(keySize?.width ?? 40, keySize?.height ?? 40) / 2
         let typed = DigitSwipe.characters(in: points, radius: radius) { point in
             guard case let .character(char) = key(at: point)?.spec.action else { return nil }

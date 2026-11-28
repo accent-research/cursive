@@ -12,7 +12,8 @@ extension KeyboardView {
                 continue
             }
             let letter = char.lowercased()
-            view.practiceMark = letter == start ? .start : letter.count == 1 && keys.contains(Character(letter)) ? .word : .none
+            view.practiceMark = letter == start ? .start
+                : letter.count == 1 && keys.contains(Character(letter)) ? .word : .none
         }
     }
 

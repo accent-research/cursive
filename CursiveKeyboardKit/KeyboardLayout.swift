@@ -259,7 +259,8 @@ enum KeyboardLayout {
         if showGlobe {
             bottom.append(KeySpec(.nextKeyboard, width: 1.25))
         }
-        let ends: [KeySpec] = [KeySpec(.returnKey, width: 2.5)] + (dismissKey ? [KeySpec(.dismissKeyboard, width: 1.25)] : [])
+        let ends: [KeySpec] = [KeySpec(.returnKey, width: 2.5)]
+            + (dismissKey ? [KeySpec(.dismissKeyboard, width: 1.25)] : [])
         func rest(_ fixed: [KeySpec]) -> CGFloat {
             10 - (bottom + fixed + ends).reduce(0) { $0 + $1.width }
         }
