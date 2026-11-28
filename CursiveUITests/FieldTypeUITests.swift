@@ -8,6 +8,8 @@ import XCTest
 /// field takes each type from `-CursiveUITestKeyboardType`.
 @MainActor
 final class FieldTypeUITests: XCTestCase {
+    // XCTest's usual set-up: each test assigns it in open() before using it.
+    // swiftlint:disable:next implicitly_unwrapped_optional
     private var app: XCUIApplication!
 
     private func open(_ type: String) {

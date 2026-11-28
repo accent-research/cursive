@@ -160,7 +160,8 @@ extension KeyboardViewController {
         }
         let model = canPredict && keyboardView.settings.predictionsEnabled && !hidesTypedText
             ? decoderEngine?.contextModel : nil
-        let own = model == nil ? [] : decoderEngine?.phraseTable.predictions(after: context, limit: SwipeSuggestions.slotCount) ?? []
+        let own = model == nil ? []
+            : decoderEngine?.phraseTable.predictions(after: context, limit: SwipeSuggestions.slotCount) ?? []
         let demoted = model == nil ? [] : suggestedLessWords
         let typed = suggestions == nil ? wordBeingTyped(before: text, after: textAfterCursorForWord) : nil
         let lexicons = typed == nil ? nil : decoderEngine?.lexiconsForTyping
@@ -171,7 +172,9 @@ extension KeyboardViewController {
             let found = new.isEmpty ? typed.map { typed in
                 lexicons.map { TypingSuggestions.suggestions(for: typed.word, lexicons: $0, limit: 4) } ?? []
             } : nil
-            work.store(.init(generation: generation, text: text, after: after, predictions: new, typed: typed, found: found))
+            work.store(.init(
+                generation: generation, text: text, after: after, predictions: new, typed: typed, found: found
+            ))
             DispatchQueue.main.async { [weak self] in
                 MainActor.assumeIsolated { self?.applyBarWork() }
             }

@@ -47,7 +47,8 @@ struct LayoutPracticeTests {
         #expect(session.items.count == 20, "short lists repeat to fill a round")
         for index in 0 ..< 20 {
             let target = session.target ?? ""
-            let right = session.submit(index == 7 ? "wrong" : target.capitalized, now: start.addingTimeInterval(Double(index + 1)))
+            let typed = index == 7 ? "wrong" : target.capitalized
+            let right = session.submit(typed, now: start.addingTimeInterval(Double(index + 1)))
             #expect(right == (index != 7))
         }
         #expect(session.isFinished && session.correct == 19 && session.bestStreak == 12)
@@ -195,10 +196,10 @@ extension LayoutPracticeTests {
 extension LayoutPracticeTests {
     /// 2026-11-25 (play-testing): after a star, "Faster timer" opened with QWERTY. The layout is
     /// lent for practice and given back once, to the user's own, however often it's borrowed.
-    @Test func theKeyboardIsLentAndGivenBackOnce() {
+    @Test func theKeyboardIsLentAndGivenBackOnce() throws {
         var settings = KeyboardSettings.defaults
         settings.letterLayout = .qwerty
-        let defaults = UserDefaults(suiteName: "LayoutPracticeTests.\(UUID().uuidString)")!
+        let defaults = try #require(UserDefaults(suiteName: "LayoutPracticeTests.\(UUID().uuidString)"))
         let lending = KeyboardLending(defaults: defaults)
         #expect(lending.borrow(&settings, for: .kasroz))
         #expect(!lending.borrow(&settings, for: .kasroz), "already lent")
@@ -247,7 +248,8 @@ extension LayoutPracticeTests {
         records.note(failed, layout: .kasroz)
         #expect(records.isUnlocked(.kasroz, .top25), "still open from the earlier star")
         #expect(!records.offersNextLevel(after: failed, layout: .kasroz))
-        var last = PracticeSession(level: PracticeLevel(kind: .sentences, items: ["a b"]), now: start, using: &generator)
+        let lastLevel = PracticeLevel(kind: .sentences, items: ["a b"])
+        var last = PracticeSession(level: lastLevel, now: start, using: &generator)
         for _ in 0 ..< 5 { last.submit("a b", now: start) }
         #expect(!records.offersNextLevel(after: last, layout: .kasroz), "no level after the last")
     }

@@ -198,7 +198,8 @@ extension Autocorrection {
         guard readings.count > 1 else { return nil }
         scoreLanguage(
             &readings, typedLength: typed.count, userWords: userWords, isUserWord: isUserWord,
-            demotionPenalty: demotionPenalty, learnedUses: learnedUses, contextLogProbabilities: contextLogProbabilities,
+            demotionPenalty: demotionPenalty, learnedUses: learnedUses,
+            contextLogProbabilities: contextLogProbabilities,
             pairLogProbability: pairLogProbability, model: model
         )
         return decide(
@@ -330,7 +331,8 @@ extension Autocorrection {
     /// likely as an unknown word of its length.
     private static func scoreLanguage( // swiftlint:disable:this function_parameter_count
         _ readings: inout [Reading], typedLength: Int, userWords: Set<String>, isUserWord: (String) -> Bool,
-        demotionPenalty: (String) -> Float, learnedUses: (String) -> Int, contextLogProbabilities: (([String]) -> [Float]?)?,
+        demotionPenalty: (String) -> Float, learnedUses: (String) -> Int,
+        contextLogProbabilities: (([String]) -> [Float]?)?,
         pairLogProbability: ((String, String) -> Float?)?, model: ChannelModel
     ) {
         func fromFrequency(_ frequency: Float) -> Float {

@@ -41,7 +41,8 @@ struct DigitSwipeTests {
         let centres = try keys.map { char in
             try #require(view.keyViews.joined().first { $0.spec.action == .character(String(char)) }).center
         }
-        let first = try #require(view.keyViews.joined().first { $0.spec.action == .character(String(keys.first!)) })
+        let firstKey = try #require(keys.first)
+        let first = try #require(view.keyViews.joined().first { $0.spec.action == .character(String(firstKey)) })
         view.beginSwipeTracking(id: ObjectIdentifier(finger), at: centres[0], time: 0, on: first)
         var time: TimeInterval = 0
         for (from, to) in zip(centres, centres.dropFirst()) {
@@ -95,7 +96,8 @@ struct DigitSwipeTests {
     }
 
     @Test func aRightAngleIsOneKnee() {
-        let points = (0...50).map { CGPoint(x: Double($0) * 2, y: 0) } + (1...50).map { CGPoint(x: 100, y: Double($0) * 2) }
+        let points = (0...50).map { CGPoint(x: Double($0) * 2, y: 0) }
+            + (1...50).map { CGPoint(x: 100, y: Double($0) * 2) }
         let knees = DigitSwipe.knees(in: points, radius: 25)
         #expect(knees.count == 1)
         #expect(knees.first.map { hypot($0.x - 100, $0.y) < 8 } == true)

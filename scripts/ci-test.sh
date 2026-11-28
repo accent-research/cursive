@@ -7,6 +7,7 @@
 # unit: the Cursive scheme (CursiveTests), all simulators at once.
 # ui:   the CursiveUITests scheme, one simulator after another and without parallel testing (the
 #       documented way: they share the keyboard), each prepared by prepare-ui-test-simulator.sh.
+# Swift warnings are errors in these builds, as in ci.yml (user, 2026-11-28: "so main stays tidy").
 # Derived data in CURSIVE_DERIVED_DATA (default ~/cursive-ci/DerivedData); logs and result bundles in
 # RUNNER_TEMP (or a temporary folder), so repeated runs don't grow the disk.
 set -euo pipefail
@@ -30,13 +31,13 @@ unit)
     dest=()
     for id in "${ids[@]}"; do dest+=(-destination "id=$id"); done
     xcodebuild -project Cursive.xcodeproj -scheme Cursive -destination "generic/platform=iOS Simulator" \
-        -derivedDataPath "$dd" build-for-testing 2>&1 | tee "$tmp/unit-build.log" | grep -E "$summary"
+        -derivedDataPath "$dd" SWIFT_TREAT_WARNINGS_AS_ERRORS=YES build-for-testing 2>&1 | tee "$tmp/unit-build.log" | grep -E "$summary"
     xcodebuild -project Cursive.xcodeproj -scheme Cursive -derivedDataPath "$dd" "${dest[@]}" \
         -resultBundlePath "$tmp/unit.xcresult" test-without-building 2>&1 | tee "$tmp/unit.log" | grep -E "$summary"
     ;;
 ui)
     xcodebuild -project Cursive.xcodeproj -scheme CursiveUITests -destination "generic/platform=iOS Simulator" \
-        -derivedDataPath "$dd" build-for-testing 2>&1 | tee "$tmp/ui-build.log" | grep -E "$summary"
+        -derivedDataPath "$dd" SWIFT_TREAT_WARNINGS_AS_ERRORS=YES build-for-testing 2>&1 | tee "$tmp/ui-build.log" | grep -E "$summary"
     export CURSIVE_APP="$dd/Build/Products/Debug-iphonesimulator/Cursive.app"
     for i in "${!sims[@]}"; do
         s=${sims[$i]} id=${ids[$i]}

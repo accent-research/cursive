@@ -118,10 +118,15 @@ extension KeyboardViewController {
     /// Development builds only (user, 2026-11-21: "not have it in release builds for
     /// tidiness"): in Release the label stays hidden and out of the view, and nothing updates it.
     private func setUpReadout() {
-        #if !DEBUG
+        #if DEBUG
+            setUpDebugReadout()
+        #else
             spikeLabel.isHidden = true
-            return
         #endif
+    }
+
+    #if DEBUG
+    private func setUpDebugReadout() {
         spikeLabel.isHidden = !UserDefaults.standard.bool(forKey: Self.readoutKey)
         suggestionBar.isHidden = !spikeLabel.isHidden
         spikeLabel.translatesAutoresizingMaskIntoConstraints = false
@@ -138,6 +143,7 @@ extension KeyboardViewController {
             spikeLabel.centerYAnchor.constraint(equalTo: topBar.centerYAnchor),
         ])
     }
+    #endif
 
     static let decoderReadyNotification = Notification.Name("CursiveDecoderReady")
     static let pendingDecoder = PendingSwipeDecoder()

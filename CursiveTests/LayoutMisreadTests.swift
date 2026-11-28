@@ -51,7 +51,9 @@ struct LayoutMisreadTests {
         let size = view.bounds.size
         var centres: [Character: CGPoint] = [:]
         for key in view.swipeKeys() where key.label.count == 1 {
-            centres[Character(key.label.lowercased())] = CGPoint(x: key.center.x * size.width, y: key.center.y * size.height)
+            centres[Character(key.label.lowercased())] = CGPoint(
+                x: key.center.x * size.width, y: key.center.y * size.height
+            )
         }
         return (view, centres)
     }
@@ -60,9 +62,9 @@ struct LayoutMisreadTests {
         guard points.count > 1 else { return Array(repeating: points.first ?? .zero, count: count) }
         var lengths = [CGFloat(0)]
         for (a, b) in zip(points, points.dropFirst()) {
-            lengths.append(lengths.last! + hypot(b.x - a.x, b.y - a.y))
+            lengths.append((lengths.last ?? 0) + hypot(b.x - a.x, b.y - a.y))
         }
-        let total = lengths.last!
+        let total = lengths.last ?? 0
         guard total > 0 else { return Array(repeating: points[0], count: count) }
         var out: [CGPoint] = []
         var segment = 0
@@ -95,7 +97,8 @@ struct LayoutMisreadTests {
                 for (other, otherPath) in paths.enumerated() where other != index {
                     // Cheap filter first: the ends must be near.
                     guard hypot(path[0].x - otherPath[0].x, path[0].y - otherPath[0].y) < 3 * Self.lookAlikeDistance,
-                          hypot(path[23].x - otherPath[23].x, path[23].y - otherPath[23].y) < 3 * Self.lookAlikeDistance,
+                          hypot(path[23].x - otherPath[23].x, path[23].y - otherPath[23].y)
+                              < 3 * Self.lookAlikeDistance,
                           !LayoutPractice.sameShape(word.spelling, words[other].spelling)
                     else { continue }
                     var sum: CGFloat = 0
