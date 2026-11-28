@@ -6,12 +6,17 @@ Commands:
     builds                       the app's builds, newest first, with processing state
     what-to-test <build> <text>  set a build's "What to Test" (en-US)
     groups                       beta groups (internal and external) and their testers
+    profiles <name>...           install the named, active App Store provisioning profiles where
+                                 Xcode looks (a new Mac or CI runner; read-only on the account).
+                                 Xcode's -allowProvisioningUpdates doesn't download them: it only
+                                 fetches profiles it manages (2026-11-28, on the CI machine)
     media <dir> <kind>           replace the App Store version's screenshots and preview for one
                                  device size (kind: iphone or ipad) with <dir>/*.png and preview.mp4,
                                  made by scripts/app-store-media.sh
 """
 
 from __future__ import annotations  # Python 3.9 (macOS's own python3) reads the annotations
+import base64
 import hashlib
 import json
 import os
@@ -19,6 +24,7 @@ import re
 import sys
 import time
 import urllib.error
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -95,10 +101,27 @@ def main():
             testers = call("GET", f"/betaGroups/{g['id']}/betaTesters")["data"]
             kind = "internal" if a["isInternalGroup"] else "external"
             print(f"{a['name']} ({kind}): {len(testers)} testers")
+    elif cmd == "profiles":
+        install_profiles(args)
     elif cmd == "media":
         upload_media(Path(args[0]), args[1])
     else:
         sys.exit(__doc__)
+
+
+def install_profiles(names: list[str]) -> None:
+    folder = Path.home() / "Library/Developer/Xcode/UserData/Provisioning Profiles"
+    folder.mkdir(parents=True, exist_ok=True)
+    for name in names:
+        found = [p for p in call("GET", f"/profiles?filter[name]={urllib.parse.quote(name)}&limit=20")["data"]
+                 if p["attributes"]["name"] == name]
+        active = [p for p in found if p["attributes"]["profileState"] == "ACTIVE"]
+        if not active:
+            sys.exit(f"{name}: no active profile ({', '.join(p['attributes']['profileState'] for p in found) or 'none'})")
+        for p in active:
+            a = p["attributes"]
+            (folder / f"{a['uuid']}.mobileprovision").write_bytes(base64.b64decode(a["profileContent"]))
+            print(f"{name}: installed ({a['profileType']}, expires {a['expirationDate'][:10]})")
 
 
 # Display types for the sizes App Store Connect requires; smaller devices are scaled from these.

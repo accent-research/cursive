@@ -1,0 +1,73 @@
+# An everyday TestFlight build of main from the CI machine (user, 2026-11-28: builds go through
+# TestFlight now, not installs from the Mac over the cable). Lighter than release.yml: no version
+# check, no tests (pull requests already passed CI to reach main), no tag or GitHub release. The
+# build number is main's commit count, so each upload is higher than the last; a second run on the
+# same commit is refused by App Store Connect. The version is MARKETING_VERSION as it stands.
+#
+# Started by hand only (Actions → TestFlight build → Run workflow): pressing it is the user's OK
+# for that upload. Internal testers get the build once Apple has processed it (minutes to an hour).
+#
+# On the runner (once; docs/design-notes.md → CI → Releases): the Apple Distribution certificate
+# and key in the keychain, usable by codesign without a prompt, and the App Store Connect API
+# key with its env file at ~/cursive-release/appstoreconnect.env (copied in as
+# scripts/appstoreconnect.env). The App Store profiles are installed by `asc.py profiles` each run.
+name: TestFlight build
+on:
+  workflow_dispatch:
+    inputs:
+      what_to_test:
+        description: "TestFlight's What to Test for this build (optional)"
+        required: false
+        default: ""
+permissions:
+  contents: read
+concurrency:
+  group: release  # one upload at a time, shared with release.yml
+  cancel-in-progress: false
+jobs:
+  testflight:
+    runs-on: [self-hosted, macOS, ARM64, cursive]
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+          fetch-depth: 0  # the build number is the commit count
+      - name: Preconditions
+        shell: bash
+        run: |
+          set -eu
+          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::run it from main"; exit 1; }
+          [ -f "$HOME/cursive-release/appstoreconnect.env" ] || { echo "::error::~/cursive-release/appstoreconnect.env missing on the runner"; exit 1; }
+          cp "$HOME/cursive-release/appstoreconnect.env" scripts/appstoreconnect.env
+          version=$(sed -n 's/.*"MARKETING_VERSION": "\([^"]*\)".*/\1/p' Cursive.xcodeproj/project.xcproj | head -1)
+          echo "Building $version ($(git rev-list --count HEAD)) at $(git rev-parse --short HEAD)"
+      - name: App Store profiles
+        run: uv run --no-project --with 'pyjwt[crypto]' python scripts/asc.py profiles "Cursive App Store" "Cursive Keyboard App Store"
+      - name: Fetched data (cached on the runner)
+        run: ./scripts/ci-fetch.sh
+      - name: Upload to TestFlight
+        run: ./scripts/testflight.sh --upload
+      - name: What to Test
+        if: inputs.what_to_test != ''
+        shell: bash
+        env:
+          TEXT: ${{ inputs.what_to_test }}
+        run: |
+          set -eu
+          build=$(git rev-list --count HEAD)
+          # The build appears in App Store Connect only after processing (minutes to an hour).
+          for i in $(seq 1 30); do
+            if uv run --no-project --with 'pyjwt[crypto]' python scripts/asc.py what-to-test "$build" "$TEXT"; then exit 0; fi
+            echo "build $build not ready yet; waiting ($i/30)"; sleep 120
+          done
+          echo "::error::build $build didn't show up in App Store Connect within an hour: set What to Test by hand"; exit 1
+      - name: Tidy up
+        if: always()
+        shell: bash
+        run: |
+          rm -f scripts/appstoreconnect.env
+          rm -rf build/testflight
+          df -h "$HOME" | tail -1
