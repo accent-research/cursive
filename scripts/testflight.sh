@@ -4,7 +4,8 @@
 #   scripts/testflight.sh --upload   archive and upload to App Store Connect
 # Exports with the Apple Distribution certificate in the keychain and the App Store
 # profiles "Cursive App Store" and "Cursive Keyboard App Store" (made 2026-11-14 with the API
-# key; remake them when the certificate is renewed), and uploads with the App Store Connect API
+# key; remake them when the certificate is renewed; on another Mac or the CI runner, install them with
+# `scripts/asc.py profiles`), and uploads with the App Store Connect API
 # key in scripts/appstoreconnect.env. The build number is
 # the commit count, so every commit uploads with a higher one; the version is the project's
 # MARKETING_VERSION. Build from a clean, pushed commit so a build maps to one commit.
