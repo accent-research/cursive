@@ -155,8 +155,9 @@ final class KeyCapView: UIView {
         }
         switch spec.action {
         case let .character(char):
-            label.text = heldText ?? (shift == .off ? char : char.uppercased())
-            label.font = .systemFont(ofSize: 23)
+            // Keys that type more than one character (".com") stay as they are with shift, smaller.
+            label.text = heldText ?? (shift == .off || char.count > 1 ? char : char.uppercased())
+            label.font = .systemFont(ofSize: char.count > 1 ? 18 : 23)
         case .space:
             label.text = "space"
             label.font = .systemFont(ofSize: 16)

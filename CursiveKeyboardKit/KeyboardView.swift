@@ -336,6 +336,15 @@ public final class KeyboardView: UIView {
         rebuild()
     }
 
+    /// The bottom row the field asks for (`FieldKeys`: web address, email, web search).
+    public var fieldKeys: FieldKeys = .standard {
+        didSet {
+            if fieldKeys != oldValue {
+                rebuild()
+            }
+        }
+    }
+
     /// The number pad's decimal key (a decimal pad's separator), or none.
     public private(set) var digitsDecimal: String?
 
@@ -351,7 +360,8 @@ public final class KeyboardView: UIView {
         keyViews.flatMap(\.self).forEach { $0.removeFromSuperview() }
         keyViews = KeyboardLayout.rows(
             for: currentLayer, showGlobe: showGlobe, mirrored: isMirrored, letters: letterLayout,
-            pad: padKeyWidth == .fullWidth, dismissKey: hasDismissKey, decimal: digitsDecimal
+            pad: padKeyWidth == .fullWidth, dismissKey: hasDismissKey, decimal: digitsDecimal,
+            fieldKeys: fieldKeys
         ).map { row in
             row.map { spec in
                 let view = KeyCapView(spec: spec, theme: theme)
