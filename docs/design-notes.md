@@ -1,7 +1,7 @@
 # Cursive — design notes (2026-11-09)
 
 ## Name
-**Cursive** — swiping is handwriting on glass. Repo: github.com/accent-research/cursive, private until the user makes it public, with history rewritten for publication (`decisions.md` 2026-11-27). Local checkout: see `LOCAL.md` (gitignored).
+**Cursive** — swiping is handwriting on glass. Repo: github.com/accent-research/cursive (HTTPS remote), private until the user makes it public, with history rewritten for publication (`decisions.md` 2026-11-27); commits are authored "Accent Research, LLC <admin@accentresearch.dev>" (local git config). The old self-hosted GitLab repo is deprecated and read-only since 2026-11-27. Local checkout: see `LOCAL.md` (gitignored).
 
 ## Goal
 Personal-use iOS swipe-to-text keyboard for an iPhone 14 Pro Max. Zero telemetry. Uncensored vocabulary (Apple's keyboard filters some words/combinations; that was a motivator).
@@ -202,7 +202,7 @@ Wiring: `scripts/fetch-swipe-deps.sh` downloads the binaries (pinned versions an
   - **Minor** (`0.x`): a milestone in the swipe engine, or one the user names. `0.1` was the last FUTO engine; `0.2` the first model we trained from FUTO's data; `0.3` is the next release (user, 2026-11-18): pair decoding with the template term (item 23) and the performance work (item 19); the size sweep and re-ranking decoder planned for it earlier didn't ship.
   - **Patch** (`0.x.y`): every release between minor versions, i.e. every TestFlight upload with user-facing changes after a minor cut: `0.2.1`, `0.2.2`, … A rebuild of the same changes keeps the number.
   - **The version in the project is the next release to go out.** After cutting `0.2`, it's `0.2.1` until that's uploaded, then `0.2.2`, and so on; when the `0.3` milestone is reached, it becomes `0.3`.
-  - **Every version gets a git tag (`v0.2.1`) and a GitHub release** with notes (`gh release create -R accent-research/cursive`; until the switch-over above, a GitLab release with `glab release create`, and the GitHub release once its tag is there). **A release that ships new model weights carries them as files** (`scripts/fetch-models.sh` pins them; `training-plan.md` → App integration). **Archives** (the zipped Xcode archive as a release asset) **only for minor and major versions**; patch releases carry notes only (their debug symbols go to App Store Connect with the upload).
+  - **Every version gets a git tag (`v0.2.1`) and a GitHub release** with notes (`gh release create -R accent-research/cursive`). **A release that ships new model weights carries them as files** (`scripts/fetch-models.sh` pins them; `training-plan.md` → App integration). **Archives** (the zipped Xcode archive as a release asset) **only for minor and major versions**; patch releases carry notes only (their debug symbols go to App Store Connect with the upload).
   - **Cutting any version:** set `MARKETING_VERSION`, upload it to TestFlight (`scripts/testflight.sh --upload`), tag the commit, make the GitHub release, make the App Store screenshots and preview again (`scripts/app-store-media.sh`, `docs/app-store.md` → Screenshots and preview; look at them, upload when they changed; user, 2026-11-15), add a dated entry to `docs/decisions.md`.
   - **Build number** (`CURRENT_PROJECT_VERSION`): the git commit count, set by `scripts/testflight.sh` at archive time.
   - **Major**: **1.0 is the first App Store release**, the point where the app is ready for other people's thumbs. The user decides when.
