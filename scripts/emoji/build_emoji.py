@@ -13,6 +13,8 @@ their own; hair styles ("man: red hair") are emoji of their own, as on Apple's k
     python3 build_emoji.py <emoji-test.txt> <annotations.json> <annotationsDerived.json> <out.tsv>
 """
 
+from __future__ import annotations  # Python 3.9 (macOS's own python3) reads the annotations
+
 import json
 import re
 import sys

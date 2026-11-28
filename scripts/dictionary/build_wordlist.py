@@ -36,6 +36,8 @@ supplies weights, not vocabulary (book OCR has too much junk to add words from i
 unchecked). Standard library only.
 """
 
+from __future__ import annotations  # Python 3.9 (macOS's own python3) reads the annotations
+
 import argparse
 import hashlib
 import statistics

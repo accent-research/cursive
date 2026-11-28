@@ -10,6 +10,8 @@ Commands:
                                  device size (kind: iphone or ipad) with <dir>/*.png and preview.mp4,
                                  made by scripts/app-store-media.sh
 """
+
+from __future__ import annotations  # Python 3.9 (macOS's own python3) reads the annotations
 import hashlib
 import json
 import os

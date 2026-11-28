@@ -7,6 +7,8 @@ Output lines: "<dictionary spelling>\t<slur|profanity>". Only words the dictiona
 Slurs: dictionary words whose lowercase SHA-256 is in slurs.sha256. Profanity: LDNOOBW's other
 single words, but those in everyday.txt.
 """
+
+from __future__ import annotations  # Python 3.9 (macOS's own python3) reads the annotations
 import hashlib
 import sys
 

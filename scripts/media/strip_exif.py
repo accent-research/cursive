@@ -1,4 +1,6 @@
 """Drops a PNG's eXIf chunk (its EXIF tags, such as orientation): strip_exif.py <file.png>."""
+
+from __future__ import annotations  # Python 3.9 (macOS's own python3) reads the annotations
 import struct
 import sys
 

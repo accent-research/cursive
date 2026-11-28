@@ -23,6 +23,8 @@ Usage: c4_count.py MIN_COUNT OUT_TSV SHA_OUT CONTEXT_TSV < c4-train.NNNNN-of-010
 Standard library only. Part of scripts/fetch-dictionary.sh.
 """
 
+from __future__ import annotations  # Python 3.9 (macOS's own python3) reads the annotations
+
 import hashlib
 import json
 import re

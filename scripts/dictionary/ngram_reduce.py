@@ -11,6 +11,8 @@ The SHA-256 of the compressed input goes to SHA_OUT so the caller can check it
 against the pinned value. Standard library only. Part of scripts/fetch-dictionary.sh.
 """
 
+from __future__ import annotations  # Python 3.9 (macOS's own python3) reads the annotations
+
 import hashlib
 import re
 import sys
