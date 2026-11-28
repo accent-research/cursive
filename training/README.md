@@ -110,6 +110,7 @@ Steps:
 
 - Remote Login on (key-only), Xcode command-line tools, `uv`, `tmux` (`brew install tmux`). Runs are wrapped in `caffeinate -i`.
 - More than one remote machine: one env file each, `training/remote.<name>.env` (gitignored, like `remote.env`), picked with `CURSIVE_REMOTE=<name>`: `CURSIVE_REMOTE=<name> training/remote.sh status`. Without it, `remote.env` (2026-11-27).
+- Context-model runs on the CI machine (2026-11-28): the C4 word ids live outside the synced folder (`CURSIVE_LM_DATA=~/cursive-train/lm-tokens`, 16 shards, ~4.4 GB, `lm_data tokenize --shards 16 --workers 4` in ~10 min); the 256×4 model fine-tunes at ~3.7 steps/s on MPS (20,000 steps ≈ 1.5 h). `lm_train` empties MPS's allocator cache every 20 steps: without it the varying loss shapes ran it out of memory within 100 steps.
 
 ## Measured
 
