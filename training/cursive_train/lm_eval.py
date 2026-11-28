@@ -3,6 +3,7 @@
     uv run python -m cursive_train.lm_eval rank runs/lm-64/<time>/best.pt
     uv run python -m cursive_train.lm_eval swipes runs/lm-64/<time>/best.pt [--model multilayout] [--sets swipe1-dev]
     uv run python -m cursive_train.lm_eval queries runs/lm-64/<time>/best.pt <queries.jsonl> <scores.tsv>
+    uv run python -m cursive_train.lm_eval ends runs/lm-256x4-end/<time>/best.pt [--cases 5000]
 
 Each takes `--int8`: the weights rounded as the 8-bit Core ML export stores them.
 
@@ -10,7 +11,12 @@ Each takes `--int8`: the weights rounded as the 8-bit Core ML export stores them
 ranks the right word above its one-edit dictionary neighbours from the context alone (strict wins),
 and log-linear blends. `swipes`: top-1 in context with the Python beam search (`beamsearch.py`),
 the n-gram score blended with ours. `queries`: scores the autocorrect evaluation's context queries
-(`AutocorrectTuningTests.dumpContextQueries`) for `blendASecondContextModel`. The yardstick numbers
+(`AutocorrectTuningTests.dumpContextQueries`) for `blendASecondContextModel`. `ends` (2026-11-28):
+for a model trained with `end_token`, on the held-out tails of the token shards (`lm_train`'s
+validation split), how often the last word of a sentence beats its one-edit neighbours from the
+context alone, then with the evidence that the sentence ends after it, log P(w | context) +
+log P(end | context, w), as typed punctuation would give the keyboard ("the." → "three."); and the
+same evidence against the middle of sentences, log P(not end | context, w), as a guard. The yardstick numbers
 (FUTO's model, 2026-11-24, `docs/decisions.md`): rank 79.0 → 82.9 %, swipes +0.1, autocorrect +1.
 """
 
@@ -143,6 +149,89 @@ def rank(checkpoint: Path, limit: int | None, int8: bool = False):
           + ", ".join(f"{k} {100 * v / n:.1f} %" for k, v in wins.items()), flush=True)
 
 
+@torch.no_grad()
+def ends(checkpoint: Path, cases: int, shards: int = 15, val_fraction: float = 0.005, seed: int = 1):
+    from .lm_data import TOKENS_DIR
+    state = torch.load(checkpoint, map_location="cpu", weights_only=False)
+    cfg = state["config"]
+    model = ContextLM(dim=cfg["dim"], layers=cfg["layers"], heads=cfg["heads"], mlp=cfg["mlp"], context=cfg["context"])
+    model.load_state_dict(state["model"])
+    model.eval()
+    n_ctx = cfg["context"]
+    words = [w for w in (DATA_DIR / "lm" / "vocab.txt").read_text().split("\n")]
+    ids = {w: i for i, w in enumerate(words) if w}
+
+    def neighbours(w):
+        out = set()
+        for i in range(len(w) + 1):
+            for c in string.ascii_lowercase:
+                out.add(w[:i] + c + w[i:])
+            if i < len(w):
+                out.add(w[:i] + w[i + 1:])
+                for c in string.ascii_lowercase:
+                    out.add(w[:i] + c + w[i + 1:])
+                if i + 1 < len(w):
+                    out.add(w[:i] + w[i + 1] + w[i] + w[i + 2:])
+        out.discard(w)
+        return [ids[x] for x in out if x in ids]
+
+    def batch_logits(contexts: list[list[int]]) -> torch.Tensor:
+        tokens = torch.full((len(contexts), n_ctx), PAD, dtype=torch.long)
+        for r, c in enumerate(contexts):
+            c = c[-n_ctx:]
+            tokens[r, n_ctx - len(c):] = torch.tensor(c)
+        return model(tokens)[:, -1].float()
+
+    def word_scores(logits):
+        masked = logits.clone()
+        masked[[PAD, BOS, UNKNOWN]] = -1e9
+        return torch.log_softmax(masked, 0)
+
+    def end_scores(logits):
+        masked = logits.clone()
+        masked[..., [PAD, UNKNOWN]] = -1e9
+        full = torch.log_softmax(masked, -1)
+        return full[..., BOS], torch.log1p(-full[..., BOS].exp().clamp(max=1 - 1e-6))
+
+    rng = np.random.default_rng(seed)
+    files = sorted(TOKENS_DIR.glob("*.npy"))[:shards]
+    tails = [np.load(f, mmap_mode="r") for f in files]
+    tails = [a[int(len(a) * (1 - val_fraction)):] for a in tails]
+    tallies = {"final": [0, 0, 0], "middle": [0, 0, 0]}  # cases, words only, with end evidence
+    started = time.time()
+    while min(t[0] for t in tallies.values()) < cases:
+        a = tails[rng.integers(len(tails))]
+        i = int(rng.integers(1, len(a) - 1))
+        target = int(a[i])
+        if target < 3 or len(words[target]) < 3 or not words[target].isalpha():
+            continue
+        start = i
+        while start > 0 and a[start] != BOS:
+            start -= 1
+        if a[start] != BOS or i - start < 2:
+            continue  # at least one word of context after <s>
+        kind = "final" if a[i + 1] == BOS else "middle"
+        if tallies[kind][0] >= cases:
+            continue
+        cands = [target] + neighbours(words[target])
+        if len(cands) < 2:
+            continue
+        ctx = [int(x) for x in a[start:i]]
+        if UNKNOWN in ctx:
+            continue
+        ws = word_scores(batch_logits([ctx])[0])[cands]
+        end, not_end = end_scores(batch_logits([ctx + [c] for c in cands]))
+        evidence = ws + (end if kind == "final" else not_end)
+        t = tallies[kind]
+        t[0] += 1
+        t[1] += bool((ws[0] > ws[1:]).all())
+        t[2] += bool((evidence[0] > evidence[1:]).all())
+    for kind, (n, plain, with_end) in tallies.items():
+        what = "end" if kind == "final" else "not end"
+        print(f"ends {kind}: {n} words with near misses ({time.time() - started:.0f} s); right word ranked first: "
+              f"words only {100 * plain / n:.2f} %, with '{what}' {100 * with_end / n:.2f} %", flush=True)
+
+
 _W: dict = {}
 
 
@@ -233,13 +322,18 @@ def main():
     q.add_argument("checkpoint", type=Path)
     q.add_argument("dump", type=Path)
     q.add_argument("out", type=Path)
-    for command in (r, s, q):
+    e = sub.add_parser("ends")
+    e.add_argument("checkpoint", type=Path)
+    e.add_argument("--cases", type=int, default=5000)
+    for command in (r, s, q, e):
         command.add_argument("--int8", action="store_true", help="the 8-bit export's weights")
     args = parser.parse_args()
     if args.command == "rank":
         rank(args.checkpoint, args.limit, args.int8)
     elif args.command == "swipes":
         swipes(args.checkpoint, args.model, args.sets, args.workers, int8=args.int8)
+    elif args.command == "ends":
+        ends(args.checkpoint, args.cases)
     else:
         queries(args.checkpoint, args.dump, args.out, args.int8)
 

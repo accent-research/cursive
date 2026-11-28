@@ -7,6 +7,13 @@ held out. Writes runs/<config name>/<UTC time>/: manifest.json (git commit, conf
 validation log), best.pt (lowest validation loss). Loss: next-word cross-entropy at every position of
 random windows, never predicting <pad>, <s> or <unk>.
 
+Sentence ends (2026-11-28, user: punctuation typed after a swiped word as evidence, "the." → "three."):
+with `"end_token": true` the <s> that starts the next sentence is a target too, so the model learns
+P(the sentence ends | the words so far). Word probabilities are still read renormalised without it
+(the keyboard and `lm_eval` mask <s>), so `val_loss` stays the words-only loss, comparable with
+earlier runs; `end_loss` is the cross-entropy at the sentence ends, and their token-weighted mean,
+`all_loss`, picks best.pt.
+
 Fine-tuning (2026-11-27, conversational curation step 2): `init` starts from a checkpoint's weights
 (a path relative to training/); `selected` mixes in one more token array, `{"path": …, "share": 0.7}`
 (relative to CURSIVE_LM_DATA; `lm_select build` writes it): that share of each batch comes from it,
@@ -34,7 +41,7 @@ DEFAULTS = {
     "dim": 64, "layers": 2, "heads": 4, "mlp": None, "context": 16, "dropout": 0.0,
     "window": 32, "batch": 256, "steps": 20000, "lr": 3e-3, "warmup": 500, "weight_decay": 0.01,
     "shards": 15, "val_fraction": 0.005, "val_batches": 50, "eval_every": 1000, "seed": 1,
-    "init": None, "selected": None,
+    "init": None, "selected": None, "end_token": False,
 }
 
 
@@ -81,24 +88,40 @@ def load_shards(count: int, val_fraction: float) -> tuple[list[np.ndarray], list
     return train, val
 
 
-def loss_of(model: ContextLM, batch: torch.Tensor) -> tuple[torch.Tensor, int]:
+def loss_of(model: ContextLM, batch: torch.Tensor, end_token: bool = False) -> tuple[torch.Tensor, int]:
     inputs, targets = batch[:, :-1], batch[:, 1:]
-    keep = (targets != PAD) & (targets != BOS) & (targets != UNKNOWN)
+    keep = (targets != PAD) & (targets != UNKNOWN)
+    if not end_token:
+        keep &= targets != BOS
     hidden = model.hidden(inputs)[keep]
     logits = model.logits(hidden).float()
     return F.cross_entropy(logits, targets[keep]), int(keep.sum())
 
 
 @torch.no_grad()
-def validate(model: ContextLM, batches: list[torch.Tensor]) -> float:
+def validate_split(model: ContextLM, batches: list[torch.Tensor]) -> tuple[float, float, int, int]:
+    """Words-only loss (as without end tokens: <s> left out of the softmax) and the cross-entropy at
+    sentence ends (<s> in the softmax), with their target counts."""
     model.eval()
-    total, count = 0.0, 0
+    word_total, word_count, end_total, end_count = 0.0, 0, 0.0, 0
     for batch in batches:
-        loss, n = loss_of(model, batch)
-        total += float(loss) * n
-        count += n
+        inputs, targets = batch[:, :-1], batch[:, 1:]
+        hidden = model.hidden(inputs)  # logits only where scored, as in loss_of (full logits are 1 GB a batch)
+        words = (targets != PAD) & (targets != BOS) & (targets != UNKNOWN)
+        logits = model.logits(hidden[words]).float()
+        logits[:, BOS] = -1e9
+        word_total += float(F.cross_entropy(logits, targets[words], reduction="sum"))
+        word_count += int(words.sum())
+        ends = targets == BOS
+        if ends.any():
+            end_total += float(F.cross_entropy(model.logits(hidden[ends]).float(), targets[ends], reduction="sum"))
+            end_count += int(ends.sum())
     model.train()
-    return total / max(count, 1)
+    return word_total / max(word_count, 1), end_total / max(end_count, 1), word_count, end_count
+
+
+def validate(model: ContextLM, batches: list[torch.Tensor]) -> float:
+    return validate_split(model, batches)[0]
 
 
 def lr_at(step: int, cfg: dict) -> float:
@@ -158,10 +181,12 @@ def main():
     def save_manifest():
         (run_dir / "manifest.json").write_text(json.dumps(manifest, indent=1) + "\n")
 
-    if cfg["init"] and sel_val:
+    if cfg["init"] and (sel_val or cfg["end_token"]):
         with torch.autocast(device_type="cuda", dtype=torch.bfloat16, enabled=amp):
-            manifest["start"] = {"val_loss": round(validate(model, val_batches), 4),
-                                 "sel_loss": round(validate(model, sel_val), 4)}
+            val_loss, end_loss, _, _ = validate_split(model, val_batches)
+            manifest["start"] = {"val_loss": round(val_loss, 4), "end_loss": round(end_loss, 4)}
+            if sel_val:
+                manifest["start"]["sel_loss"] = round(validate(model, sel_val), 4)
         print("start:", json.dumps(manifest["start"]), flush=True)
     save_manifest()
     print(f"{manifest['parameters']:,} parameters, {manifest['train_tokens']:,} training tokens, {device}", flush=True)
@@ -176,12 +201,16 @@ def main():
             rows = np.concatenate([rows, sel_sampler.batch(sel_rows)])
         batch = torch.from_numpy(rows).to(device, non_blocking=True)
         with torch.autocast(device_type="cuda", dtype=torch.bfloat16, enabled=amp):
-            loss, _ = loss_of(model, batch)
+            loss, _ = loss_of(model, batch, cfg["end_token"])
         optimizer.zero_grad(set_to_none=True)
         loss.backward()
         torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
         optimizer.step()
         running += float(loss)
+        if device.type == "mps" and (step + 1) % 20 == 0:
+            # The loss's row count changes every batch, and MPS's allocator keeps a block per size until
+            # it runs out (2026-11-28, the CI machine: out of memory within 100 steps); CUDA's reuses them.
+            torch.mps.empty_cache()
         if (step + 1) % 100 == 0:
             rate = (step + 1) / (time.time() - started)
             print(f"step {step + 1}/{cfg['steps']} loss {running / 100:.3f} lr {lr_at(step, cfg):.2e} "
@@ -189,11 +218,14 @@ def main():
             running = 0.0
         if (step + 1) % cfg["eval_every"] == 0 or step + 1 == cfg["steps"]:
             with torch.autocast(device_type="cuda", dtype=torch.bfloat16, enabled=amp):
-                val_loss = validate(model, val_batches)
+                val_loss, end_loss, words_n, ends_n = validate_split(model, val_batches)
                 sel_loss = validate(model, sel_val) if sel_val else None
             record = {"step": step + 1, "val_loss": round(val_loss, 4), "val_ppl": round(math.exp(val_loss), 1),
                       "seconds": round(time.time() - started, 1)}
             pick = val_loss
+            if cfg["end_token"]:
+                pick = (val_loss * words_n + end_loss * ends_n) / max(words_n + ends_n, 1)
+                record |= {"end_loss": round(end_loss, 4), "all_loss": round(pick, 4)}
             if sel_loss is not None:
                 pick = (val_loss + sel_loss) / 2
                 record |= {"sel_loss": round(sel_loss, 4), "sel_ppl": round(math.exp(sel_loss), 1),
