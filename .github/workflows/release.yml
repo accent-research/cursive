@@ -62,6 +62,8 @@ jobs:
           [ -f "$HOME/cursive-release/appstoreconnect.env" ] || { echo "::error::~/cursive-release/appstoreconnect.env missing on the runner"; exit 1; }
           cp "$HOME/cursive-release/appstoreconnect.env" scripts/appstoreconnect.env
           echo "Cutting $VERSION at $(git rev-parse --short HEAD), build $(git rev-list --count HEAD)"
+      - name: App Store profiles
+        run: uv run --no-project --with 'pyjwt[crypto]' python scripts/asc.py profiles "Cursive App Store" "Cursive Keyboard App Store"
       - name: Fetched data (cached on the runner)
         run: ./scripts/ci-fetch.sh
       - name: Unit tests on the simulator plan
