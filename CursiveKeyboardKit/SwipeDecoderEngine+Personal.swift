@@ -3,16 +3,45 @@ import Foundation
 /// Learned-word boosts and demotions in swipe ranking, and the encoder call, split from
 /// `SwipeDecoderEngine.swift`.
 extension SwipeDecoderEngine {
-    /// Learned-word boosts and demotion penalties.
+    static let personalUnigramPool = 12
+    static let personalPairPool = 8
+
+    /// Learned-word boosts and demotion penalties. When the context model supplies background
+    /// unigram priors, in-dictionary words get their calibrated prior-ratio tilt in
+    /// `addContextTerms` instead of an unconditional `ln(1 + uses)` boost (which otherwise
+    /// lifts "the" everywhere); out-of-dictionary and personal-dictionary words still receive
+    /// the search-stage boost.
     func applyPersonalAdjustments(to candidates: inout [CTCBeamSearch.Candidate]) {
+        let usesMarginalUnigrams = (contextModel?.unigramLogProbabilities(of: ["the"]).first ?? nil) != nil
         for index in candidates.indices {
-            let uses = boostUses(of: candidates[index].spelling)
+            let spelling = candidates[index].spelling
+            let isExtraWord = personalWords.contains(spelling)
+                || (!LearnedWords.isKnown(spelling, in: lexicon)
+                    && !LearnedWords.isKnown(spelling.lowercased(), in: lexicon))
+            let uses = (!usesMarginalUnigrams || isExtraWord) ? boostUses(of: spelling) : 0
             if uses > 0 {
                 candidates[index].score += Self.learnedBoost * log1p(Double(uses))
             }
-            if let penalty = queueDemotionPenalties[candidates[index].spelling] {
+            if let penalty = queueDemotionPenalties[spelling] {
                 candidates[index].score -= penalty
             }
+        }
+    }
+
+    static func blendPersonalContext(
+        model: any ContextModel,
+        unigrams: UserUnigramTable,
+        phrases: PhraseTable,
+        candidates: [String],
+        after context: [String]
+    ) -> [Float] {
+        guard !candidates.isEmpty else { return [] }
+        let base = model.logProbabilities(of: candidates, after: context)
+        guard !unigrams.isEmpty || !phrases.isEmpty else { return base }
+        let priors = model.unigramLogProbabilities(of: candidates)
+        let withUnigrams = unigrams.blend(base, of: candidates, unigramLogProbabilities: priors)
+        return phrases.blend(withUnigrams, of: candidates, after: context) { index in
+            priors[index] == nil && !unigrams.contains(candidates[index])
         }
     }
 
@@ -46,6 +75,9 @@ public extension SwipeDecoderEngine {
 
     internal func rebuildPersonalLexicon(_ words: [String]) {
         personalWords = Set(words)
+        let table = UserUnigramTable(learnedCounts: queueLearnedCounts, personalWords: personalWords, lexicon: lexicon)
+        queueUnigramTable = table
+        unigramTable = table
         // Words the main lexicon already has are boosted there (`boostUses`); searching them
         // twice filled candidate slots with duplicates (device data, 2026-11-11).
         let missing = words.filter { !LearnedWords.isKnown($0, in: lexicon) }
@@ -64,6 +96,9 @@ public extension SwipeDecoderEngine {
         let words = storedLearnedWords?.newWords(notIn: lexicon) ?? []
         queue.async { [self] in
             queueLearnedCounts = counts
+            let table = UserUnigramTable(learnedCounts: counts, personalWords: personalWords, lexicon: lexicon)
+            queueUnigramTable = table
+            unigramTable = table
             buildLearnedLexicon(words)
         }
     }
@@ -71,7 +106,49 @@ public extension SwipeDecoderEngine {
     /// Main thread, after a word is learned: the decoder's boosts follow (a copy, cheap).
     func refreshLearnedCounts() {
         let counts = storedLearnedWords?.counts ?? [:]
-        queue.async { [self] in queueLearnedCounts = counts }
+        queue.async { [self] in
+            queueLearnedCounts = counts
+            let table = UserUnigramTable(learnedCounts: counts, personalWords: personalWords, lexicon: lexicon)
+            queueUnigramTable = table
+            unigramTable = table
+        }
+    }
+
+    /// Personalized log P(candidate | context) for tap-typing completions and suggestions, safe to
+    /// call from `barWork.queue`.
+    func personalizedLogProbabilities(of candidates: [String], after context: [String]) -> [Float]? {
+        guard let model = contextModel else { return nil }
+        return Self.blendPersonalContext(
+            model: model, unigrams: unigramTable, phrases: phraseTable, candidates: candidates, after: context
+        )
+    }
+
+    /// Next-word predictions after `context`: reranks the union of the context model's candidates,
+    /// the user's active pairs, and the user's non-function words by their blended score.
+    func personalizedPredictions(after context: [String], demoted: Set<String>, limit: Int) -> [String] {
+        guard limit > 0, !context.isEmpty, let model = contextModel else { return [] }
+        let unigrams = unigramTable
+        let phrases = phraseTable
+        let fromPairs = phrases.predictions(after: context, limit: Self.personalPairPool)
+        let fromUnigrams = unigrams.predictions(
+            unigramLogProbabilities: { model.unigramLogProbabilities(of: $0) }, limit: Self.personalUnigramPool
+        )
+        let fromModel = model.predictions(after: context, limit: max(limit * 4, Self.searchLimit) + demoted.count)
+        var seen = Set<String>()
+        // Put user spellings ahead in deduplication so a learned casing ("iPhone", "John") wins
+        // when the same word also appears in lowercase in the model's pool, then rerank all by score.
+        let pool = (fromPairs + fromUnigrams + fromModel).filter { word in
+            !demoted.contains(word) && !demoted.contains(word.lowercased())
+                && seen.insert(UserUnigramTable.key(for: word)).inserted
+        }
+        guard !pool.isEmpty else { return [] }
+        let scores = Self.blendPersonalContext(
+            model: model, unigrams: unigrams, phrases: phrases, candidates: pool, after: context
+        )
+        let ranked = pool.indices.sorted { lhs, rhs in
+            scores[lhs] != scores[rhs] ? scores[lhs] > scores[rhs] : lhs < rhs
+        }
+        return Array(ranked.prefix(limit).map { pool[$0] })
     }
 
     /// Waits for what was handed to the decoder's queue (tests).

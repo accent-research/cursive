@@ -134,18 +134,25 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     private var storedDemotionPenalties: [String: Double] = [:]
     var queueDemotionPenalties: [String: Double] = [:]
     /// The user's word pairs in use (empty unless Learn word pairs is on and learning is
-    /// active), mixed into the context model's scores.
-    /// Main thread (pair decoding reads it there); the decoder's copy is `queuePhraseTable`.
+    /// active), mixed into the context model's scores. Locked so `barWork` can read it off main.
     public var phraseTable: PhraseTable {
-        get { storedPhraseTable }
+        get { phraseTableLock.withLock { $0 } }
         set {
-            storedPhraseTable = newValue
+            phraseTableLock.withLock { $0 = newValue }
             queue.async { [self] in queuePhraseTable = newValue }
         }
     }
 
-    private var storedPhraseTable = PhraseTable.empty
+    private let phraseTableLock = OSAllocatedUnfairLock<PhraseTable>(initialState: .empty)
     var queuePhraseTable = PhraseTable.empty
+    /// Marginal unigram table built from active learned words and the personal dictionary.
+    public internal(set) var unigramTable: UserUnigramTable {
+        get { unigramTableLock.withLock { $0 } }
+        set { unigramTableLock.withLock { $0 = newValue } }
+    }
+
+    private let unigramTableLock = OSAllocatedUnfairLock<UserUnigramTable>(initialState: .empty)
+    var queueUnigramTable = UserUnigramTable.empty
     /// About a factor of 20 in likelihood: a demoted word still wins when the swipe clearly
     /// spells it, but loses close calls.
     public static let demotedPenalty = 3.0
@@ -297,13 +304,14 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         }
     }
 
-    /// Adds the context model's term (blended with the user's own pairs) to each candidate's
-    /// score.
+    /// Adds the context model's term (blended with the user's unigram and pair tables) to each
+    /// candidate's score.
     private func addContextTerms(to candidates: inout [CTCBeamSearch.Candidate], context: [String]) {
         guard let contextModel, !candidates.isEmpty else { return }
         let spellings = candidates.map(\.spelling)
-        let scores = queuePhraseTable.blend(
-            contextModel.logProbabilities(of: spellings, after: context), of: spellings, after: context
+        let scores = Self.blendPersonalContext(
+            model: contextModel, unigrams: queueUnigramTable, phrases: queuePhraseTable,
+            candidates: spellings, after: context
         )
         for index in candidates.indices {
             candidates[index].score += search.parameters.alpha * ContextScore.swipeScore(Double(scores[index]))

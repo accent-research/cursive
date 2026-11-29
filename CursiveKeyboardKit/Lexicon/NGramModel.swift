@@ -35,6 +35,8 @@ public final nonisolated class NGramModel: @unchecked Sendable {
     /// Ids of `<s>` and `<unk>`, ordinary entries of the sorted vocabulary.
     private(set) var startID = 0
     private(set) var unknownID = 0
+    /// log ∑_{w ∉ {<s>, <unk>}} exp(-q[w] · step), so `unigramLogProbability(of:)` is normalized.
+    private(set) var unigramNormalizer: Float = 0
 
     /// `lexicon`: the dictionary a format-3 table shares its word ids with (must be the one it
     /// was built against: checked by entry count). Ignored for formats 1 and 2.
@@ -66,11 +68,24 @@ public final nonisolated class NGramModel: @unchecked Sendable {
             // Format 3: `<s>` and `<unk>` come after the dictionary's entries.
             startID = layout.words - 2
             unknownID = layout.words - 1
+            unigramNormalizer = computeUnigramNormalizer()
             return
         }
         guard let start = id(exactly: "<s>"), let unknown = id(exactly: "<unk>") else { return nil }
         startID = start
         unknownID = unknown
+        unigramNormalizer = computeUnigramNormalizer()
+    }
+
+    private func computeUnigramNormalizer() -> Float {
+        let weights = (0 ..< 256).map { exp(-Double($0) * Double(step)) }
+        var total = 0.0
+        data.withUnsafeBytes { raw in
+            for index in 0 ..< vocabularySize where index != startID && index != unknownID {
+                total += weights[Int(raw[unigrams + index])]
+            }
+        }
+        return total > 0 ? Float(log(total)) : 0
     }
 
     func u32(_ offset: Int) -> Int {
