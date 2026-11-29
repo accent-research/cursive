@@ -106,7 +106,7 @@ extension KeyboardViewController {
         let isKnown = decoderEngine.map { engine in
             // "Hello" at a sentence start is the word "hello".
             let spellings = Set([word, word.lowercased()])
-            return engine.lexiconsForTyping.contains { lexicon in
+            return engine.permanentLexicons.contains { lexicon in
                 spellings.contains { LearnedWords.isKnown($0, in: lexicon) }
             }
         } ?? true

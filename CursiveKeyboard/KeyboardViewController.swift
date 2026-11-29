@@ -56,6 +56,9 @@ final class KeyboardViewController: UIInputViewController {
     /// The text field the settings were last read for, and the settings file's date then.
     var settingsDocument: UUID?
     var settingsStamp: Date?
+    /// Ephemeral RAM-only words and pairs confirmed in `sessionDocument` (`+SessionCache.swift`).
+    var sessionCache = SessionCache.empty
+    var sessionDocument: UUID?
     /// The personal dictionary file's date when it was last read (`.some(nil)`: no file).
     /// Process-wide, like the decoder that holds it, so a new controller doesn't rebuild it.
     var personalDictionaryStamp: Date?? {
@@ -285,6 +288,7 @@ final class KeyboardViewController: UIInputViewController {
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
         forgetBlindField()
+        beginSessionTracking()
         reloadSettings()
         layerChosenFor = nil
         applyFieldLayer()
@@ -305,6 +309,7 @@ final class KeyboardViewController: UIInputViewController {
         commitPendingWord(ifLastWordIn: textDocumentProxy.documentContextBeforeInput ?? "")
         learnedWords.save()
         learnedPhrases.save()
+        clearSessionCache()
         recentSwipes = []
         keptOriginals = []
         keptLowercaseAt = nil
@@ -326,6 +331,7 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     private func contextDidChange() {
+        syncSessionDocument()
         refreshSettingsIfChanged()
         // A new field may ask for a dark (or light) keyboard.
         updateTheme()
