@@ -68,6 +68,7 @@ extension KeyboardViewController {
         guard let record = swipedWords.last(where: { $0.position == position && $0.swipe.current == old }) else {
             if assumeCounted {
                 learnedWords.unlearn(spelling)
+                unrecordSessionWord(spelling, weight: 1)
             }
             return assumeCounted
         }
@@ -75,6 +76,7 @@ extension KeyboardViewController {
         let weight = (counted ? 1 : 0) + (record.promoted ? 2 : 0)
         if weight > 0 {
             learnedWords.unlearn(spelling, weight: weight)
+            unrecordSessionWord(spelling, weight: weight)
         }
         return counted
     }
@@ -117,6 +119,7 @@ extension KeyboardViewController {
         if let pending = pendingPrevious, pending.previous.lowercased() == old.lowercased() {
             pendingPrevious = (pending.word, new)
         }
+        moveSessionPairs(fix, newSpelling: newSpelling, oldCounted: oldCounted)
         if changed {
             updatePersonalization()
         }

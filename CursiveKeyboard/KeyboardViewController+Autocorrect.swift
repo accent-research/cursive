@@ -133,9 +133,19 @@ extension KeyboardViewController {
     ) -> (words: (([String]) -> [Float]?)?, pair: ((String, String) -> Float?)?) {
         guard let model = decoder.contextModel else { return (nil, nil) }
         let phrases = decoder.phraseTable
+        let session = decoder.sessionCache
+        let unigrams = decoder.unigramTable
         let words: ([String]) -> [Float]? = { words in
-            model.contextualLogProbabilities(of: words, after: context)
-                .map { phrases.blend($0, of: words, after: context) }
+            guard let base = model.contextualLogProbabilities(of: words, after: context) else { return nil }
+            guard !phrases.isEmpty || !session.isEmpty else { return base }
+            let priors = model.unigramLogProbabilities(of: words)
+            let withPhrases = phrases.blend(base, of: words, after: context) { index in
+                priors[index] == nil && !unigrams.contains(words[index]) && !session.contains(words[index])
+            }
+            return session.blend(
+                withPhrases, of: words, after: context, unigramLogProbabilities: priors,
+                knownInUnigrams: { unigrams.contains($0) }
+            )
         }
         // Learned pairs aren't blended into two-word splits (2026-11-25, `docs/decisions.md`):
         // a wrong split learned earlier ("not mal") must not lift the split past the one word.
