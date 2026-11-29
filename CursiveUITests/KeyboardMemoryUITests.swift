@@ -8,6 +8,11 @@ import XCTest
 ///
 /// Requirements as in `KeyboardBehaviorUITests` (iPhone 14 Pro Max simulator, Cursive
 /// selected, software keyboard showing).
+///
+/// A measuring tool, run by hand: it's skipped unless `CURSIVE_SESSIONS` is set (pass it to the
+/// test runner as `TEST_RUNNER_CURSIVE_SESSIONS=30 xcodebuild test …`). In the nightly UI run its
+/// 30 launches crashed XCTest's own support library inside the app on iOS 18.0 (logging
+/// throttled, then a null string in its log callback; 2026-11-29), and it checks nothing.
 @MainActor
 final class KeyboardMemoryUITests: XCTestCase {
     /// Keys by their accessibility identifiers (`KeyCapView.identifier`): any iPhone.
@@ -19,8 +24,10 @@ final class KeyboardMemoryUITests: XCTestCase {
         static let space = "key-space"
     }
 
-    func testManySessions() {
-        let sessions = Int(ProcessInfo.processInfo.environment["CURSIVE_SESSIONS"] ?? "") ?? 30
+    func testManySessions() throws {
+        guard let sessions = Int(ProcessInfo.processInfo.environment["CURSIVE_SESSIONS"] ?? "") else {
+            throw XCTSkip("A measuring tool: set CURSIVE_SESSIONS to run it")
+        }
         for index in 1 ... sessions {
             let app = XCUIApplication()
             app.launchArguments = ["-CursiveUITest", "YES", "-CursiveUITestText", ""]
