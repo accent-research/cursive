@@ -2,6 +2,8 @@ import CursiveKeyboardKit
 import UIKit
 
 final class KeyboardViewController: UIInputViewController {
+    /// The first thing the controller's init does (stored properties start in order): `StartupSignposts`.
+    private let initStarted: Void = StartupSignposts.mark("controller init")
     /// The colors in use: the app's Light or Dark Mode theme (see `updateTheme`).
     var theme = KeyboardTheme.amber {
         didSet {
@@ -219,14 +221,17 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     override func viewDidLoad() {
+        StartupSignposts.mark("viewDidLoad")
         super.viewDidLoad()
         guard let inputView else { return }
         applyTheme()
+        StartupSignposts.mark("theme")
 
         topBar.translatesAutoresizingMaskIntoConstraints = false
         setUpSettingsButton()
         setUpSuggestionBar()
         setUpDecoder()
+        StartupSignposts.mark("decoder set up")
 
         keyboardView.delegate = self
         keyboardView.popupHeadroom = KeyboardView.topBarHeight
@@ -239,6 +244,7 @@ final class KeyboardViewController: UIInputViewController {
         inputView.addSubview(topBar)
         inputView.addSubview(keyboardView)
         setUpPanel(in: inputView)
+        StartupSignposts.mark("panel")
         setUpHandedness()
 
         let height = inputView.heightAnchor
@@ -265,6 +271,7 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     override func viewDidAppear(_ animated: Bool) {
+        StartupSignposts.mark("viewDidAppear")
         super.viewDidAppear(animated)
         allowTouchesAtScreenEdges()
     }
@@ -283,14 +290,17 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     override func viewWillAppear(_ animated: Bool) {
+        StartupSignposts.mark("viewWillAppear")
         super.viewWillAppear(animated)
         forgetBlindField()
         reloadSettings()
+        StartupSignposts.mark("settings loaded")
         layerChosenFor = nil
         applyFieldLayer()
         updatePredictions()
         showFieldReadout()
         startPracticeWatch()
+        StartupSignposts.mark("viewWillAppear done")
     }
 
     override func viewWillDisappear(_ animated: Bool) {

@@ -12,6 +12,7 @@ extension KeyboardView {
         let sideInset: CGFloat = 3
         let rowCount = CGFloat(keyViews.count)
         guard rowCount > 0 else { return }
+        if bounds.width > 0 { StartupSignposts.mark("keys laid out") }
         let rowHeight = (bounds.height - vGap * rowCount) / rowCount
         // Unit width is set by the widest row (the 10-key top row).
         // Rows with flexible keys fit themselves to the others, so they don't count.

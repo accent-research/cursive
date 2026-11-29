@@ -38,7 +38,9 @@ extension KeyboardViewController {
         Self.isLoadingDecoder = true
         let pending = Self.pendingDecoder
         Task.detached(priority: .userInitiated) {
+            StartupSignposts.mark("models loading")
             let (engine, readout) = Self.loadModels()
+            StartupSignposts.mark("models loaded")
             pending.finish(with: engine)
             await MainActor.run {
                 if let engine {
@@ -51,6 +53,7 @@ extension KeyboardViewController {
             // The keyboard works with the n-gram table from here; the neural model joins when
             // it has loaded (~0.2 s on the phone; 2026-11-25).
             if let engine, let note = Self.addNeuralModel(to: engine) {
+                StartupSignposts.mark("neural model loaded")
                 await MainActor.run {
                     let full = readout + note
                     if let shared = Self.sharedDecoder, shared.decoder === engine {
