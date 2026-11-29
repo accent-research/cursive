@@ -79,15 +79,20 @@ final class FieldTypeUITests: XCTestCase {
     }
 
     /// Try it's Keys picker (user, 2026-11-26: "Add a number pad to the Try it field for testing").
+    /// The picker puts the keyboard away and brings it back (`ContentView`), which took longer
+    /// than 3 s late in the nightly run on the iPhone SE (iOS 18.0) and passed alone (2026-11-29).
     func testTryItSwitchesToTheNumberPad() {
         open("default")
         XCTAssertTrue(key("key-q").waitForExistence(timeout: 3))
         app.buttons["Number pad"].tap()
-        XCTAssertTrue(key("key-5").waitForExistence(timeout: 3))
+        XCTAssertTrue(key("key-5").waitForExistence(timeout: Self.keyboardComesBack))
         XCTAssertFalse(key("key-q").exists)
         app.buttons["Letters"].tap()
-        XCTAssertTrue(key("key-q").waitForExistence(timeout: 3))
+        XCTAssertTrue(key("key-q").waitForExistence(timeout: Self.keyboardComesBack))
     }
+
+    /// How long the keyboard may take to go away and come back up.
+    private static let keyboardComesBack: TimeInterval = 10
 
     /// ABC on the pad brings the letters for a field that asks for the wrong pad.
     func testNumberPadSwitchesToLetters() {
