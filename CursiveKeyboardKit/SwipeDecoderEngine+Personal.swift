@@ -5,6 +5,7 @@ import Foundation
 extension SwipeDecoderEngine {
     static let personalUnigramPool = 12
     static let personalPairPool = 8
+    static let personalSessionPool = 8
 
     /// Learned-word boosts and demotion penalties. When the context model supplies background
     /// unigram priors, in-dictionary words get their calibrated prior-ratio tilt in
@@ -32,23 +33,28 @@ extension SwipeDecoderEngine {
         model: any ContextModel,
         unigrams: UserUnigramTable,
         phrases: PhraseTable,
+        session: SessionCache = .empty,
         candidates: [String],
         after context: [String]
     ) -> [Float] {
         guard !candidates.isEmpty else { return [] }
         let base = model.logProbabilities(of: candidates, after: context)
-        guard !unigrams.isEmpty || !phrases.isEmpty else { return base }
+        guard !unigrams.isEmpty || !phrases.isEmpty || !session.isEmpty else { return base }
         let priors = model.unigramLogProbabilities(of: candidates)
         let withUnigrams = unigrams.blend(base, of: candidates, unigramLogProbabilities: priors)
-        return phrases.blend(withUnigrams, of: candidates, after: context) { index in
-            priors[index] == nil && !unigrams.contains(candidates[index])
+        let withPhrases = phrases.blend(withUnigrams, of: candidates, after: context) { index in
+            priors[index] == nil && !unigrams.contains(candidates[index]) && !session.contains(candidates[index])
         }
+        return session.blend(
+            withPhrases, of: candidates, after: context, unigramLogProbabilities: priors,
+            knownInUnigrams: { unigrams.contains($0) }
+        )
     }
 
-    /// Uses that boost a candidate: its learned count (while learning is in use), and at
+    /// Uses that boost a candidate: its learned/session count (while learning is in use), and at
     /// least the new-word threshold for a personal-dictionary word.
     func boostUses(of spelling: String) -> Int {
-        let learned = queueLearnedCounts[spelling] ?? 0
+        let learned = max(queueLearnedCounts[spelling] ?? 0, queueSessionCache.count(of: spelling))
         return personalWords.contains(spelling) ? max(learned, LearnedWords.newWordThreshold) : learned
     }
 
@@ -86,6 +92,7 @@ public extension SwipeDecoderEngine {
             fixedFrequency: Self.personalWordFrequency
         ))
         .flatMap { Lexicon(data: $0) }
+        buildSessionLexicon()
     }
 
     /// Rebuilds the small lexicon of learned new words. Call after learning changes which
@@ -100,7 +107,31 @@ public extension SwipeDecoderEngine {
             queueUnigramTable = table
             unigramTable = table
             buildLearnedLexicon(words)
+            buildSessionLexicon()
         }
+    }
+
+    internal func refreshSessionLexicon(_ cache: SessionCache) {
+        queue.async { [self] in
+            queueSessionCache = cache
+            buildSessionLexicon()
+        }
+    }
+
+    internal func buildSessionLexicon() {
+        let swipeable = Set(queueLearnedCounts.compactMap { $0.value >= LearnedWords.newWordThreshold ? $0.key : nil })
+        let userLexicons = [personalLexicon, learnedLexicon].compactMap(\.self)
+        let spellings = queueSessionCache.newWords(
+            notIn: lexicon, personalWords: personalWords, alreadySwipeable: swipeable
+        ).filter { spelling in
+            guard !userLexicons.isEmpty, let key = LexiconFormat.key(for: spelling) else { return true }
+            return TypingSuggestions.correctionCandidates(for: key, lexicons: userLexicons).isEmpty
+        }
+        let words = spellings.map { LexiconBuilder.Word(spelling: $0, count: 1) }
+        sessionLexicon = words.isEmpty ? nil : (try? LexiconBuilder.build(
+            words, fixedFrequency: Self.learnedWordFrequency
+        ))
+        .flatMap { Lexicon(data: $0) }
     }
 
     /// Main thread, after a word is learned: the decoder's boosts follow (a copy, cheap).
@@ -119,16 +150,23 @@ public extension SwipeDecoderEngine {
     func personalizedLogProbabilities(of candidates: [String], after context: [String]) -> [Float]? {
         guard let model = contextModel else { return nil }
         return Self.blendPersonalContext(
-            model: model, unigrams: unigramTable, phrases: phraseTable, candidates: candidates, after: context
+            model: model, unigrams: unigramTable, phrases: phraseTable, session: sessionCache,
+            candidates: candidates, after: context
         )
     }
 
     /// Next-word predictions after `context`: reranks the union of the context model's candidates,
-    /// the user's active pairs, and the user's non-function words by their blended score.
+    /// the user's active pairs, the user's non-function words, and the current field's session cache.
     func personalizedPredictions(after context: [String], demoted: Set<String>, limit: Int) -> [String] {
         guard limit > 0, !context.isEmpty, let model = contextModel else { return [] }
         let unigrams = unigramTable
         let phrases = phraseTable
+        let session = sessionCache
+        let fromSession = session.predictions(
+            after: context,
+            unigramLogProbabilities: { model.unigramLogProbabilities(of: $0) },
+            limit: Self.personalSessionPool
+        )
         let fromPairs = phrases.predictions(after: context, limit: Self.personalPairPool)
         let fromUnigrams = unigrams.predictions(
             unigramLogProbabilities: { model.unigramLogProbabilities(of: $0) }, limit: Self.personalUnigramPool
@@ -137,13 +175,13 @@ public extension SwipeDecoderEngine {
         var seen = Set<String>()
         // Put user spellings ahead in deduplication so a learned casing ("iPhone", "John") wins
         // when the same word also appears in lowercase in the model's pool, then rerank all by score.
-        let pool = (fromPairs + fromUnigrams + fromModel).filter { word in
+        let pool = (fromSession + fromPairs + fromUnigrams + fromModel).filter { word in
             !demoted.contains(word) && !demoted.contains(word.lowercased())
                 && seen.insert(UserUnigramTable.key(for: word)).inserted
         }
         guard !pool.isEmpty else { return [] }
         let scores = Self.blendPersonalContext(
-            model: model, unigrams: unigrams, phrases: phrases, candidates: pool, after: context
+            model: model, unigrams: unigrams, phrases: phrases, session: session, candidates: pool, after: context
         )
         let ranked = pool.indices.sorted { lhs, rhs in
             scores[lhs] != scores[rhs] ? scores[lhs] > scores[rhs] : lhs < rhs

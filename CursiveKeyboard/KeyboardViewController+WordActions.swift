@@ -48,6 +48,7 @@ extension KeyboardViewController {
                 guard let self else { return }
                 learnedWords.forget(learned)
                 learnedPhrases.forget(learned)
+                forgetInSession(learned)
                 updatePersonalization()
                 decoderEngine?.refreshLearnedWords()
                 restoreBar()

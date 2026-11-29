@@ -153,20 +153,44 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
 
     private let unigramTableLock = OSAllocatedUnfairLock<UserUnigramTable>(initialState: .empty)
     var queueUnigramTable = UserUnigramTable.empty
+    /// Ephemeral RAM-only words and pairs from the current field's session (`SessionCache`).
+    public var sessionCache: SessionCache {
+        get { sessionCacheLock.withLock { $0 } }
+        set {
+            sessionCacheLock.withLock { $0 = newValue }
+            refreshSessionLexicon(newValue)
+        }
+    }
+
+    private let sessionCacheLock = OSAllocatedUnfairLock<SessionCache>(initialState: .empty)
+    var queueSessionCache = SessionCache.empty
+    var sessionLexicon: Lexicon? {
+        get { sessionLexiconLock.withLock { $0 } }
+        set { sessionLexiconLock.withLock { $0 = newValue } }
+    }
+
+    private let sessionLexiconLock = OSAllocatedUnfairLock<Lexicon?>(initialState: nil)
     /// About a factor of 20 in likelihood: a demoted word still wins when the swipe clearly
     /// spells it, but loses close calls.
     public static let demotedPenalty = 3.0
     var personalLexicon: Lexicon?
 
-    /// The dictionaries tap-typing suggestions and corrections search: the main one, the
-    /// personal dictionary, and learned words while they're in use.
-    public var lexiconsForTyping: [Lexicon] {
+    /// Dictionaries of permanently known words (main dictionary, personal dictionary, and
+    /// learned words that reached `LearnedWords.newWordThreshold`), used to decide whether a
+    /// word at the cursor is already permanently known or should be shown in quotes to add.
+    public var permanentLexicons: [Lexicon] {
         [lexicon] + [personalLexicon, learnedLexicon].compactMap(\.self)
+    }
+
+    /// The dictionaries tap-typing suggestions and corrections search: the permanent ones plus
+    /// the current field's ephemeral session words.
+    public var lexiconsForTyping: [Lexicon] {
+        permanentLexicons + [sessionLexicon].compactMap(\.self)
     }
 
     /// The extra lexicons a swipe is searched in, next to the main one.
     private var extraLexicons: [Lexicon] {
-        [personalLexicon, learnedLexicon].compactMap(\.self)
+        [personalLexicon, learnedLexicon, sessionLexicon].compactMap(\.self)
     }
 
     /// Score bonus per learned use, on a log scale: weight · ln(1 + uses).
@@ -311,7 +335,7 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         let spellings = candidates.map(\.spelling)
         let scores = Self.blendPersonalContext(
             model: contextModel, unigrams: queueUnigramTable, phrases: queuePhraseTable,
-            candidates: spellings, after: context
+            session: queueSessionCache, candidates: spellings, after: context
         )
         for index in candidates.indices {
             candidates[index].score += search.parameters.alpha * ContextScore.swipeScore(Double(scores[index]))
