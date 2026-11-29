@@ -38,6 +38,7 @@ extension KeyboardViewController {
             learnedWords.wipe()
             learnedPhrases.wipe()
             emojiHistory.clear()
+            clearSessionCache()
             // The decoder's learned-word lexicon is built from the store: rebuild it too.
             decoderEngine?.refreshLearnedWords()
             UserDefaults.standard.set(request.timeIntervalSince1970, forKey: Self.handledWipeKey)
@@ -62,6 +63,7 @@ extension KeyboardViewController {
         // Words deleted in the app are forgotten here too, with their pairs.
         for word in learnedWords.notePersonalWords(words) {
             learnedPhrases.forget(word)
+            forgetInSession(word)
         }
         decoderEngine?.setPersonalWords(words)
         decoderEngine?.refreshLearnedWords()
@@ -102,6 +104,7 @@ extension KeyboardViewController {
                 decoderEngine.phraseTable = phrases
             }
         }
+        applySessionPersonalization()
         updateSettingsButton()
     }
 
@@ -150,6 +153,9 @@ extension KeyboardViewController {
         )
         let before = learnedPhrases.count(of: spelling, after: pair.previous)
         learnedPhrases.record(spelling, after: pair.previous)
+        if learnedWords.count(of: spelling) > 0 {
+            recordSessionPair(spelling, after: pair.previous)
+        }
         if before + 1 >= LearnedPhrases.minimumUses
             || decoderEngine?.phraseTable.hasPairs(after: pair.previous) == true
         {
@@ -204,6 +210,9 @@ extension KeyboardViewController {
             decoderEngine?.refreshLearnedCounts()
         }
         let after = learnedWords.count(of: spelling)
+        if after > before {
+            recordSessionWord(spelling, weight: weight)
+        }
         // A new word just became swipeable.
         if before < LearnedWords.newWordThreshold, after >= LearnedWords.newWordThreshold {
             decoderEngine?.refreshLearnedWords()
@@ -310,6 +319,7 @@ extension KeyboardViewController {
         case let .forget(word):
             learnedWords.forget(word)
             learnedPhrases.forget(word)
+            forgetInSession(word)
             updatePersonalization()
             decoderEngine?.refreshLearnedWords()
         case .deleteAllLearned:
@@ -317,6 +327,7 @@ extension KeyboardViewController {
             learnedWords.wipe()
             learnedPhrases.wipe()
             emojiHistory.clear()
+            clearSessionCache()
             updatePersonalization()
             decoderEngine?.refreshLearnedWords()
         case let .restore(word):

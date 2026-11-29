@@ -45,9 +45,11 @@ public extension SwipeDecoderEngine {
         else { return nil }
         let unigrams = unigramTable
         let phrases = phraseTable
+        let session = sessionCache
         func context(_ words: [String], after: [String]) -> [Double] {
             Self.blendPersonalContext(
-                model: contextModel, unigrams: unigrams, phrases: phrases, candidates: words, after: after
+                model: contextModel, unigrams: unigrams, phrases: phrases, session: session,
+                candidates: words, after: after
             ).map { alpha * ContextScore.swipeScore(Double($0)) }
         }
         let firstWords = Array(first.keys)
