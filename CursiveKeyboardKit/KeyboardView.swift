@@ -207,8 +207,11 @@ public final class KeyboardView: UIView {
         }
     }
 
-    public init(theme: KeyboardTheme) {
+    /// `showGlobe`: the controller's `needsInputModeSwitchKey`, so the keys are built once with
+    /// it rather than rebuilt at the first layout (2026-11-29: ~8 ms of a cold start).
+    public init(theme: KeyboardTheme, showGlobe: Bool = true) {
         self.theme = theme
+        self.showGlobe = showGlobe
         super.init(frame: .zero)
         backgroundColor = theme.surface
         isMultipleTouchEnabled = true

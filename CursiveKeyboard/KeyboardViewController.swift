@@ -15,7 +15,7 @@ final class KeyboardViewController: UIInputViewController {
 
     /// The app's themes, read with the settings.
     var themeLibrary = ThemeLibrary()
-    lazy var keyboardView = KeyboardView(theme: theme)
+    lazy var keyboardView = KeyboardView(theme: theme, showGlobe: needsInputModeSwitchKey)
     /// Top bar: the suggestions bar, plus the button for the keyboard's settings panel.
     let topBar = UIView()
     /// The keyboard's solid background, under everything else: painted here rather than as the

@@ -367,3 +367,25 @@ extension KeyboardBehaviorTests {
         #expect(controller.settingsButton.image(for: .normal)?.size.width == plain.size.width)
     }
 }
+
+extension KeyboardBehaviorTests {
+    /// 2026-11-29 (start-up timing): a sensitive field's automatic private mode still shows the
+    /// eye once the keyboard is up, now that the settings button isn't set before it appears.
+    @Test func aSensitiveFieldShowsTheEyeOnceTheKeyboardIsUp() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.close()
+        keyboard.field.keyboardType = .emailAddress
+        let next = keyboard.openAnotherKeyboard()
+        #expect(next.settingsButton.accessibilityValue == "Private mode on")
+    }
+
+    /// 2026-11-29 (start-up timing): built with the controller's globe setting, the keys are right
+    /// from the start, without a rebuild at the first layout.
+    @Test func theKeysAreBuiltWithTheGlobeSetting() {
+        for showGlobe in [false, true] {
+            let view = KeyboardView(theme: .amber, showGlobe: showGlobe)
+            let hasGlobe = view.keyViews.joined().contains { $0.spec.action == .nextKeyboard }
+            #expect(hasGlobe == showGlobe)
+        }
+    }
+}

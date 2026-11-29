@@ -13,6 +13,7 @@ extension KeyboardViewController {
                 applyHand()
                 applyLetterLayout()
                 applyLearningSettings()
+                updateSettingsButton()
                 return
             }
         #endif
@@ -25,6 +26,7 @@ extension KeyboardViewController {
         updateTheme()
         reloadPersonalDictionaryIfChanged()
         applyLearningSettings()
+        updateSettingsButton() // private mode's eye, now that the field is known
     }
 
     /// The text field's identifier, or nil when the host gives none. UIKit declares
