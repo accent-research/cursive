@@ -150,7 +150,9 @@ extension KeyboardViewController {
         )
         let before = learnedPhrases.count(of: spelling, after: pair.previous)
         learnedPhrases.record(spelling, after: pair.previous)
-        if before < LearnedPhrases.minimumUses, before + 1 >= LearnedPhrases.minimumUses {
+        if before + 1 >= LearnedPhrases.minimumUses
+            || decoderEngine?.phraseTable.hasPairs(after: pair.previous) == true
+        {
             updatePersonalization()
         }
     }

@@ -58,6 +58,17 @@ public extension NGramModel {
         let (first, second) = contextIDs(context)
         return candidates.map { logScore(id(for: $0) ?? unknownID, first: first, second: second) }
     }
+
+    /// Normalized background unigram log-probability of `word` in the n-gram table, or nil when
+    /// `word` is outside the vocabulary (so callers can distinguish known words from `<unk>`).
+    func unigramLogProbability(of word: String) -> Float? {
+        guard let wordID = id(for: word), wordID != startID, wordID != unknownID else { return nil }
+        return -byte(unigrams + wordID) * step - unigramNormalizer
+    }
+
+    func unigramLogProbabilities(of candidates: [String]) -> [Float?] {
+        candidates.map(unigramLogProbability(of:))
+    }
 }
 
 extension NGramModel {

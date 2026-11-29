@@ -43,9 +43,12 @@ public extension SwipeDecoderEngine {
         guard let kept = first.keys.first(where: { $0 == firstWord })
             ?? first.keys.first(where: { $0.lowercased() == firstWord.lowercased() })
         else { return nil }
+        let unigrams = unigramTable
+        let phrases = phraseTable
         func context(_ words: [String], after: [String]) -> [Double] {
-            phraseTable.blend(contextModel.logProbabilities(of: words, after: after), of: words, after: after)
-                .map { alpha * ContextScore.swipeScore(Double($0)) }
+            Self.blendPersonalContext(
+                model: contextModel, unigrams: unigrams, phrases: phrases, candidates: words, after: after
+            ).map { alpha * ContextScore.swipeScore(Double($0)) }
         }
         let firstWords = Array(first.keys)
         let secondWords = Array(second.keys)

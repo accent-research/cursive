@@ -92,18 +92,6 @@ extension KeyboardViewController {
 
     // MARK: - Next-word predictions
 
-    /// The likeliest next words after `text`: the user's own pairs first (Learn word pairs),
-    /// then the context model's, without words asked to see less of.
-    /// The next words after `context`: the user's own pairs first, then the context model's.
-    nonisolated private static func nextWords(
-        context: [String], own: [String], model: any ContextModel, demoted: Set<String>
-    ) -> [String] {
-        var seen = Set<String>()
-        return Array((own + model.predictions(after: context, limit: SwipeSuggestions.slotCount + demoted.count))
-            .filter { !demoted.contains($0) && seen.insert($0.lowercased()).inserted }
-            .prefix(SwipeSuggestions.slotCount))
-    }
-
     /// Shows the word being typed with the completions and corrections found for it.
     private func showTypingSuggestions(for word: String, tail: Int, found: [String]) {
         typedWord = word
@@ -147,19 +135,27 @@ extension KeyboardViewController {
         }
         let after = textDocumentProxy.documentContextAfterInput ?? ""
         guard let (context, canPredict) = barContext(before: text, after: after) else { return }
-        let model = canPredict && keyboardView.settings.predictionsEnabled && !hidesTypedText
-            ? decoderEngine?.contextModel : nil
-        let own = model == nil ? []
-            : decoderEngine?.phraseTable.predictions(after: context, limit: SwipeSuggestions.slotCount) ?? []
-        let demoted = model == nil ? [] : suggestedLessWords
+        let engine = hidesTypedText ? nil : decoderEngine
+        let predictsNext = canPredict && keyboardView.settings.predictionsEnabled && engine?.contextModel != nil
+        let demoted = predictsNext ? suggestedLessWords : []
         let typed = suggestions == nil ? wordBeingTyped(before: text, after: textAfterCursorForWord) : nil
-        let lexicons = typed == nil ? nil : decoderEngine?.lexiconsForTyping
+        let lexicons = typed == nil ? nil : engine?.lexiconsForTyping
+        let typedContext = typed != nil && !isFieldBlind
+            ? SwipeContext.words(before: String(text.dropLast(typed?.head.count ?? 0))) : nil
         let generation = barGeneration
         let work = barWork
         work.queue.async { [weak self] in
-            let new = model.map { Self.nextWords(context: context, own: own, model: $0, demoted: demoted) } ?? []
+            let slotLimit = SwipeSuggestions.slotCount
+            let new = predictsNext
+                ? (engine?.personalizedPredictions(after: context, demoted: demoted, limit: slotLimit) ?? [])
+                : []
             let found = new.isEmpty ? typed.map { typed in
-                lexicons.map { TypingSuggestions.suggestions(for: typed.word, lexicons: $0, limit: 4) } ?? []
+                let scorer: (([String]) -> [Float]?)? = typedContext.map { ctx in
+                    { candidates in engine?.personalizedLogProbabilities(of: candidates, after: ctx) }
+                }
+                return lexicons.map {
+                    TypingSuggestions.suggestions(for: typed.word, lexicons: $0, limit: 4, contextScores: scorer)
+                } ?? []
             } : nil
             work.store(.init(
                 generation: generation, text: text, after: after, predictions: new, typed: typed, found: found

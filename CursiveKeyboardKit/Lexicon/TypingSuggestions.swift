@@ -18,11 +18,31 @@ public nonisolated enum TypingSuggestions {
     /// A correction of a word that's already in the dictionary must beat it clearly.
     static let knownWordPenalty = 40
     static let maxCorrectedLength = 14
+    /// Candidate pool per lexicon and noisy-channel conversion when scoring with a context model
+    /// (two independent slips pay roughly twice one slip's log-likelihood, so "cadrt" stays
+    /// "cadet" ahead of "cart" and "carry" unless context strongly demands otherwise).
+    static let contextualCompletionPool = 64
+    static let contextualTypoPrior: Float = -1.2
+    static let contextualNatsPerPoint: Float = 0.13
 
     /// Up to `limit` suggestions for `typed` (best first), cased like `typed`, excluding
-    /// `typed` itself.
-    public static func suggestions(for typed: String, lexicons: [Lexicon], limit: Int = 2) -> [String] {
+    /// `typed` itself. When `contextScores` is supplied and returns log-probabilities for the
+    /// candidate pool, completions and typo corrections are ranked in context (`docs/decisions.md`,
+    /// 2026-11-28: +9.6 points of keystroke savings on `EnronPersonalizationValidation`).
+    public static func suggestions(
+        for typed: String,
+        lexicons: [Lexicon],
+        limit: Int = 2,
+        contextScores: (([String]) -> [Float]?)? = nil
+    ) -> [String] {
         guard limit > 0, let key = LexiconFormat.key(for: typed), !lexicons.isEmpty else { return [] }
+        if let contextScores,
+           let contextual = contextualSuggestions(
+               for: typed, key: key, lexicons: lexicons, limit: limit, contextScores: contextScores
+           )
+        {
+            return contextual
+        }
         var scores: [String: Int] = [:]
         func offer(_ spelling: String, _ score: Int) {
             guard spelling != typed else { return }

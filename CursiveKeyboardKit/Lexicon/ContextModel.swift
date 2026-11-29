@@ -12,12 +12,19 @@ public protocol ContextModel: AnyObject, Sendable {
     /// Nil where the model can't use the context.
     func contextualLogProbabilities(of candidates: [String], after context: [String]) -> [Float]?
     func predictions(after context: [String], limit: Int) -> [String]
+    /// Normalized background unigram log-probability per candidate, or nil where unknown to the
+    /// background vocabulary (used by `UserUnigramTable` marginal adaptation).
+    func unigramLogProbabilities(of candidates: [String]) -> [Float?]
     /// Does the costly part for `context` ahead of time, so the next swipe or typed word after
     /// it finds its scores ready (off the main thread; 2026-11-25). Nothing for the n-gram table.
     func prepare(after context: [String])
 }
 
 public extension ContextModel {
+    func unigramLogProbabilities(of candidates: [String]) -> [Float?] {
+        candidates.map { _ in nil }
+    }
+
     func prepare(after _: [String]) {}
 }
 
@@ -175,6 +182,10 @@ public final nonisolated class BlendedContextModel: ContextModel, @unchecked Sen
 
     public func contextualLogProbabilities(of candidates: [String], after context: [String]) -> [Float]? {
         logProbabilities(of: candidates, after: context)
+    }
+
+    public func unigramLogProbabilities(of candidates: [String]) -> [Float?] {
+        ngram.unigramLogProbabilities(of: candidates)
     }
 
     public func predictions(after context: [String], limit: Int) -> [String] {

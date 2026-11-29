@@ -96,12 +96,19 @@ public final class LearnedPhrases {
         counts = kept
     }
 
-    /// The pairs in use: those used at least `minimumUses` times.
+    /// The pairs in use: those used at least `minimumUses` times, alongside each previous word's
+    /// total outgoing count (including pairs below `minimumUses`, so rare followers after common
+    /// words like "the" aren't treated as 100 % of its traffic; 2026-11-28, `docs/decisions.md`).
     public var table: PhraseTable {
-        PhraseTable(counts: counts.compactMapValues { next in
+        var usedCounts: [String: [String: Int]] = [:]
+        var totals: [String: Int] = [:]
+        for (previous, next) in counts {
             let used = next.filter { $0.value >= Self.minimumUses }
-            return used.isEmpty ? nil : used
-        })
+            guard !used.isEmpty else { continue }
+            usedCounts[previous] = used
+            totals[previous] = next.values.reduce(0, +)
+        }
+        return PhraseTable(counts: usedCounts, totals: totals)
     }
 
     public func wipe() {
@@ -138,11 +145,21 @@ public final class LearnedPhrases {
 /// the keyboard keeps learning.
 public nonisolated struct PhraseTable: Equatable, Sendable {
     let counts: [String: [String: Int]]
+    let totals: [String: Int]
+
+    public init(counts: [String: [String: Int]], totals: [String: Int] = [:]) {
+        self.counts = counts
+        self.totals = totals
+    }
 
     public static let empty = PhraseTable(counts: [:])
 
     public var isEmpty: Bool {
         counts.isEmpty
+    }
+
+    public func hasPairs(after previous: String) -> Bool {
+        counts[previous.lowercased().replacingOccurrences(of: "’", with: "'")] != nil
     }
 
     /// The share of the next-word probability given to the user's pairs after a word with
@@ -153,26 +170,38 @@ public nonisolated struct PhraseTable: Equatable, Sendable {
 
     /// Mixes the user's pairs into the model's log probabilities of `candidates` after
     /// `context` (the sentence so far): P = (1 − w) · P_model + w · P_user, where P_user is
-    /// each word's share of the pairs after the last word of the context.
-    public func blend(_ logProbabilities: [Float], of candidates: [String], after context: [String]) -> [Float] {
-        guard let previous = context.last?.lowercased(), let next = counts[previous],
-              logProbabilities.count == candidates.count
+    /// each word's share of all recorded uses after the last word of the context.
+    public func blend(
+        _ logProbabilities: [Float],
+        of candidates: [String],
+        after context: [String],
+        isUnknownToModel: ((Int) -> Bool)? = nil
+    ) -> [Float] {
+        guard let previous = context.last?.lowercased().replacingOccurrences(of: "’", with: "'"),
+              let next = counts[previous], logProbabilities.count == candidates.count
         else { return logProbabilities }
         var byWord: [String: Int] = [:]
         for (word, uses) in next {
-            byWord[word.lowercased(), default: 0] += uses
+            byWord[word.lowercased().replacingOccurrences(of: "’", with: "'"), default: 0] += uses
         }
-        let total = byWord.values.reduce(0, +)
+        let filteredTotal = byWord.values.reduce(0, +)
+        let total = max(totals[previous] ?? 0, filteredTotal)
+        guard total > 0 else { return logProbabilities }
         let weight = Self.weight(uses: total)
-        return zip(logProbabilities, candidates).map { logProbability, candidate in
-            let user = Double(byWord[candidate.lowercased()] ?? 0) / Double(total)
-            return Float(log((1 - weight) * exp(Double(logProbability)) + weight * user))
+        return candidates.indices.map { index in
+            let key = candidates[index].lowercased().replacingOccurrences(of: "’", with: "'")
+            let user = Double(byWord[key] ?? 0) / Double(total)
+            let model = isUnknownToModel?(index) == true ? 0.0 : exp(min(Double(logProbabilities[index]), 0.0))
+            return Float(log(max((1 - weight) * model + weight * user, 1e-12)))
         }
     }
 
     /// The user's likeliest next words after the context, most used first.
     public func predictions(after context: [String], limit: Int) -> [String] {
-        guard let previous = context.last?.lowercased(), let next = counts[previous] else { return [] }
+        guard limit > 0,
+              let previous = context.last?.lowercased().replacingOccurrences(of: "’", with: "'"),
+              let next = counts[previous]
+        else { return [] }
         return next.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
             .prefix(limit).map(\.key)
     }
