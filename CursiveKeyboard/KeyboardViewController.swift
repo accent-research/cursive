@@ -2,6 +2,8 @@ import CursiveKeyboardKit
 import UIKit
 
 final class KeyboardViewController: UIInputViewController {
+    /// The first thing the controller's init does (stored properties start in order): `StartupSignposts`.
+    private let initStarted: Void = StartupSignposts.mark("controller init")
     /// The colors in use: the app's Light or Dark Mode theme (see `updateTheme`).
     var theme = KeyboardTheme.amber {
         didSet {
@@ -13,7 +15,7 @@ final class KeyboardViewController: UIInputViewController {
 
     /// The app's themes, read with the settings.
     var themeLibrary = ThemeLibrary()
-    lazy var keyboardView = KeyboardView(theme: theme)
+    lazy var keyboardView = KeyboardView(theme: theme, showGlobe: needsInputModeSwitchKey)
     /// Top bar: the suggestions bar, plus the button for the keyboard's settings panel.
     let topBar = UIView()
     /// The keyboard's solid background, under everything else: painted here rather than as the
@@ -222,6 +224,7 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     override func viewDidLoad() {
+        StartupSignposts.mark("viewDidLoad")
         super.viewDidLoad()
         guard let inputView else { return }
         applyTheme()
@@ -268,6 +271,7 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     override func viewDidAppear(_ animated: Bool) {
+        StartupSignposts.mark("viewDidAppear")
         super.viewDidAppear(animated)
         allowTouchesAtScreenEdges()
     }
@@ -286,6 +290,7 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     override func viewWillAppear(_ animated: Bool) {
+        StartupSignposts.mark("viewWillAppear")
         super.viewWillAppear(animated)
         forgetBlindField()
         beginSessionTracking()

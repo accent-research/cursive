@@ -22,7 +22,11 @@ extension KeyboardViewController {
         emojiPicker?.theme = theme
         emojiSearchView?.theme = theme
         spikeLabel.textColor = theme.barText
-        updateSettingsButton()
+        // Not before the keyboard is on screen: the button asks the field whether it's
+        // sensitive (calls into the app), and `reloadSettings` sets it as the keyboard appears.
+        if viewIfLoaded?.window != nil {
+            updateSettingsButton()
+        }
         updateOneHandedButton()
         // System parts (scroll bars, swipe-action text, switches) match the theme, not the
         // iPhone. Set on the subviews: the controller's own traits must keep reporting the
@@ -31,6 +35,7 @@ extension KeyboardViewController {
         for view in [topBar, keyboardView, panel] as [UIView] {
             view.overrideUserInterfaceStyle = style
         }
+        StartupSignposts.mark("theme applied")
     }
 
     /// Hides what the settings panel or the emoji picker covers: with the system background
