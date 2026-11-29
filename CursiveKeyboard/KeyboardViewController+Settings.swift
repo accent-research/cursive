@@ -27,6 +27,7 @@ extension KeyboardViewController {
         reloadPersonalDictionaryIfChanged()
         applyLearningSettings()
         updateSettingsButton() // private mode's eye, now that the field is known
+        StartupSignposts.mark("settings loaded")
     }
 
     /// The text field's identifier, or nil when the host gives none. UIKit declares

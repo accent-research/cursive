@@ -228,13 +228,11 @@ final class KeyboardViewController: UIInputViewController {
         super.viewDidLoad()
         guard let inputView else { return }
         applyTheme()
-        StartupSignposts.mark("theme")
 
         topBar.translatesAutoresizingMaskIntoConstraints = false
         setUpSettingsButton()
         setUpSuggestionBar()
         setUpDecoder()
-        StartupSignposts.mark("decoder set up")
 
         keyboardView.delegate = self
         keyboardView.popupHeadroom = KeyboardView.topBarHeight
@@ -247,7 +245,6 @@ final class KeyboardViewController: UIInputViewController {
         inputView.addSubview(topBar)
         inputView.addSubview(keyboardView)
         setUpPanel(in: inputView)
-        StartupSignposts.mark("panel")
         setUpHandedness()
 
         let height = inputView.heightAnchor
@@ -298,13 +295,11 @@ final class KeyboardViewController: UIInputViewController {
         forgetBlindField()
         beginSessionTracking()
         reloadSettings()
-        StartupSignposts.mark("settings loaded")
         layerChosenFor = nil
         applyFieldLayer()
         updatePredictions()
         showFieldReadout()
         startPracticeWatch()
-        StartupSignposts.mark("viewWillAppear done")
     }
 
     override func viewWillDisappear(_ animated: Bool) {

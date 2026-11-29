@@ -35,6 +35,7 @@ extension KeyboardViewController {
         for view in [topBar, keyboardView, panel] as [UIView] {
             view.overrideUserInterfaceStyle = style
         }
+        StartupSignposts.mark("theme applied")
     }
 
     /// Hides what the settings panel or the emoji picker covers: with the system background
