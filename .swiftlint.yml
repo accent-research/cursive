@@ -57,3 +57,12 @@ custom_rules:
     excluded: 'Cursive/ExternalLinks\.swift$'
     message: "Cursive has no networking code: no web URLs in code (see CLAUDE.md). Links the user opens in Safari go in Cursive/ExternalLinks.swift only."
     severity: error
+  ui_tests_launch_quietly:
+    name: "UI tests launch quietly"
+    regex: '\.launch\(\)'
+    match_kinds: [identifier]
+    # XCTest's logging crashes the app late in long iOS 18 runs (2026-11-29/30); launchQuietly()
+    # turns the app's logging off. See `quietLogs` in CursiveUITests/KeyboardShowing.swift.
+    included: 'CursiveUITests/.*\.swift$'
+    message: "Launch with launchQuietly() in UI tests (see quietLogs in KeyboardShowing.swift)."
+    severity: error

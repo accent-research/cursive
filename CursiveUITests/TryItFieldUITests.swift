@@ -9,7 +9,7 @@ final class TryItFieldUITests: XCTestCase {
     func testTryItStaysAboveTheKeyboard() throws {
         let app = XCUIApplication()
         app.launchArguments = ["-CursiveUITest", "YES", "-CursiveUITestText", "Cursive is your keyboard"]
-        app.launch()
+        app.launchQuietly()
         let key = app.descendants(matching: .any)["key-q"].firstMatch
         guard key.waitForExistence(timeout: 10) else {
             throw XCTSkip("Cursive isn't the keyboard on this simulator (run prepare-ui-test-simulator.sh)")

@@ -15,7 +15,7 @@ final class FieldTypeUITests: XCTestCase {
     private func open(_ type: String) {
         app = XCUIApplication()
         app.launchArguments = ["-CursiveUITest", "YES", "-CursiveUITestText", "", "-CursiveUITestKeyboardType", type]
-        app.launch()
+        app.launchQuietly()
         app.bringUpKeyboard(probe: "key-backspace")
     }
 
@@ -79,8 +79,9 @@ final class FieldTypeUITests: XCTestCase {
     }
 
     /// Try it's Keys picker (user, 2026-11-26: "Add a number pad to the Try it field for testing").
-    /// The picker puts the keyboard away and brings it back (`ContentView`), which took longer
-    /// than 3 s late in the nightly run on the iPhone SE (iOS 18.0) and passed alone (2026-11-29).
+    /// The picker puts the keyboard away and brings it back (`ContentView`). Its failures in the
+    /// nightly iPhone SE (iOS 18.0) runs of 2026-11-29 and -30 were the app crashing in XCTest's
+    /// logging (`quietLogs`), not the keyboard being slow; the 10 s wait stays as slack.
     func testTryItSwitchesToTheNumberPad() {
         open("default")
         XCTAssertTrue(key("key-q").waitForExistence(timeout: 3))

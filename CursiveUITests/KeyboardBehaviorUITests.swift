@@ -119,8 +119,7 @@ final class KeyboardBehaviorUITests: XCTestCase {
             arguments += ["-\(key)", value]
         }
         app.launchArguments = arguments
-        app.launchEnvironment["OS_ACTIVITY_MODE"] = "disable" // see `quietLogs`
-        app.launch()
+        app.launchQuietly()
         let field = app.descendants(matching: .any)["tryItField"].firstMatch
         XCTAssertTrue(field.waitForExistence(timeout: 5), "Test field not found")
         // The app focuses the field itself (cursor at the end); wait for the keyboard.

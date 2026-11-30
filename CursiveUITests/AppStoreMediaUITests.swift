@@ -24,7 +24,7 @@ final class AppStoreMediaUITests: XCTestCase {
     func testFullScreenApps() throws {
         guard UIDevice.current.userInterfaceIdiom == .pad else { return }
         let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
-        settings.launch()
+        settings.launchQuietly()
         let row = settings.staticTexts["Multitasking & Gestures"].firstMatch
         if !row.waitForExistence(timeout: 5) {
             let search = settings.searchFields.firstMatch
@@ -142,7 +142,7 @@ final class AppStoreMediaUITests: XCTestCase {
         app.terminate()
         centres = [:]
         app.launchArguments = ["-CursiveUITest", "YES", "-CursiveUITestText", ""] + extra
-        app.launch()
+        app.launchQuietly()
         _ = app.descendants(matching: .any)["tryItField"].firstMatch.waitForExistence(timeout: 5)
     }
 
