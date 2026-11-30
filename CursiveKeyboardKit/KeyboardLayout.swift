@@ -36,9 +36,9 @@ public enum KeyboardLayer: Equatable, Sendable {
 
 /// The bottom row a field asks for by its keyboard type (user, 2026-11-28), like Apple's keyboard:
 /// web addresses get `.` `/` `.com` in place of the space bar; email addresses `@` and `.` beside a
-/// narrower space bar; web search (Safari's address bar) `.` beside the space bar, sized like
-/// Safari's own keys (`.` one letter key, return 1.75; measured 2026-11-29). The emoji key
-/// gives way in these rows, as on Apple's keyboard (123's rows keep it). Letters layer only, phone
+/// narrower space bar; web search (Safari's address bar) `.` beside the space bar. Keys sized and
+/// placed as on Apple's keyboard, emoji key included (measured 2026-11-29; user: "It should just
+/// look and feel like the first party keyboard"). Letters layer only, phone
 /// rows (and the iPad's Compact and Split keys); the iPad's full-width keyboard keeps its own.
 public enum FieldKeys: Equatable, Sendable {
     case standard
@@ -251,37 +251,47 @@ enum KeyboardLayout {
         return bottom
     }
 
-    /// The letters layer's bottom row in web-address, email and web-search fields (`FieldKeys`):
-    /// 123 and the globe, then the field's keys, return (and the iPad's hide key) at the end.
+    /// The letters layer's bottom row in web-address, email and web-search fields (`FieldKeys`),
+    /// sized like Apple's keyboard (measured 2026-11-29, letter-key widths): 123, the globe and the
+    /// emoji key, then the field's keys, return (and the iPad's hide key) at the end. Web address:
+    /// `.` `/` `.com` sharing the room equally (1.67 each); email: space, `@` 1.25, `.` 1.25; web
+    /// search (Safari's address bar): space, `.` 1.0, and a 1.75 Go key. Where the globe and the hide
+    /// key leave the field's keys less than 1.25 each, the emoji key gives way.
     private static func fieldBottomRow(
         _ fieldKeys: FieldKeys, showGlobe: Bool, mirrored: Bool, dismissKey: Bool
     ) -> [KeySpec] {
-        var bottom = [KeySpec(.switchLayer(.numbers), width: 1.25)]
+        var lead = [KeySpec(.switchLayer(.numbers), width: 1.25)]
         if showGlobe {
-            bottom.append(KeySpec(.nextKeyboard, width: 1.25))
+            lead.append(KeySpec(.nextKeyboard, width: 1.25))
         }
-        // Safari's address bar (web search) has Apple's narrower Go key and a one-key `.`, measured
-        // on its keyboard (2026-11-29); the other field rows keep the usual return key.
         let returnWidth: CGFloat = fieldKeys == .webSearch ? 1.75 : 2.5
         let ends: [KeySpec] = [KeySpec(.returnKey, width: returnWidth)]
             + (dismissKey ? [KeySpec(.dismissKeyboard, width: 1.25)] : [])
-        func rest(_ fixed: [KeySpec]) -> CGFloat {
-            10 - (bottom + fixed + ends).reduce(0) { $0 + $1.width }
+        // The field's keys: those of fixed width, and the flexible ones that share the rest.
+        func middle(room: CGFloat) -> (keys: [KeySpec], flexibleWidth: CGFloat) {
+            switch fieldKeys {
+            case .url:
+                let w = room / 3
+                return ([".", "/", ".com"].map { KeySpec(.character($0), width: w) }, w)
+            case .email:
+                let w = room - 2.5
+                return ([KeySpec(.space, width: w), KeySpec(.character("@"), width: 1.25),
+                         KeySpec(.character("."), width: 1.25)], w)
+            case .webSearch:
+                let w = room - 1
+                return ([KeySpec(.space, width: w), KeySpec(.character("."), width: 1)], w)
+            case .standard:
+                return ([], .infinity)
+            }
         }
-        switch fieldKeys {
-        case .url:
-            let fixed = [KeySpec(.character("."), width: 1.25), KeySpec(.character("/"), width: 1.25)]
-            bottom += fixed + [KeySpec(.character(".com"), width: rest(fixed))]
-        case .email:
-            let fixed = [KeySpec(.character("@"), width: 1.25), KeySpec(.character("."), width: 1.25)]
-            bottom += [KeySpec(.space, width: rest(fixed))] + fixed
-        case .webSearch:
-            let fixed = [KeySpec(.character("."), width: 1)]
-            bottom += [KeySpec(.space, width: rest(fixed))] + fixed
-        case .standard:
-            break
+        let fixed = (lead + ends).reduce(0) { $0 + $1.width }
+        var bottom = lead + [KeySpec(.emoji, width: 1.25)]
+        var fill = middle(room: 10 - fixed - 1.25)
+        if fill.flexibleWidth < 1.25 {
+            bottom = lead
+            fill = middle(room: 10 - fixed)
         }
-        bottom += ends
+        bottom += fill.keys + ends
         if mirrored {
             bottom.reverse()
         }

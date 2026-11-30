@@ -16,34 +16,42 @@ extension KeyboardLayoutTests {
     @Test func webAddressesGetDotSlashAndDotCom() {
         let row = bottom(.url)
         #expect(row.map(\.action) == [
-            .switchLayer(.numbers), .character("."), .character("/"), .character(".com"), .returnKey,
+            .switchLayer(.numbers), .emoji, .character("."), .character("/"), .character(".com"), .returnKey,
         ])
         #expect(!row.contains { $0.action == .space })
     }
 
     @Test func emailGetsAtAndDotRightOfTheSpaceBar() {
         #expect(bottom(.email).map(\.action) == [
-            .switchLayer(.numbers), .space, .character("@"), .character("."), .returnKey,
+            .switchLayer(.numbers), .emoji, .space, .character("@"), .character("."), .returnKey,
         ])
     }
 
     @Test func webSearchGetsADotRightOfTheSpaceBar() {
         #expect(bottom(.webSearch, globe: true).map(\.action) == [
-            .switchLayer(.numbers), .nextKeyboard, .space, .character("."), .returnKey,
+            .switchLayer(.numbers), .nextKeyboard, .emoji, .space, .character("."), .returnKey,
         ])
     }
 
-    /// Measured on Apple's keyboard in Safari's address bar (iPhone 18 Pro Max simulator, iOS 27.2,
+    /// Apple's keyboard, measured in letter-key widths (iPhone 18 Pro Max simulator, iOS 27.2,
     /// 2026-11-29; user: "The spacebar and period spacing feels very off in the web browser address
-    /// field"): 123 and emoji 1.25 letter keys each, space 4.75, `.` one letter key, Go 1.75. Cursive
-    /// had `.` at 1.25 and return at 2.5. The emoji key still gives way, so the space bar takes its width.
-    @Test func webSearchMatchesSafarisAddressBarKeys() {
-        let row = bottom(.webSearch)
-        let width = { (action: KeyAction) in row.first { $0.action == action }?.width ?? 0 }
-        #expect(width(.switchLayer(.numbers)) == 1.25)
-        #expect(width(.character(".")) == 1)
-        #expect(width(.returnKey) == 1.75)
-        #expect(width(.space) == 6)
+    /// field", then "It should just look and feel like the first party keyboard"). Every field row
+    /// keeps the emoji key; Cursive had dropped it and sized `.` and return differently.
+    @Test func fieldRowsMatchApplesKeyWidths() {
+        func widths(_ keys: FieldKeys) -> [CGFloat] {
+            bottom(keys).map { ($0.width * 100).rounded() / 100 }
+        }
+        #expect(widths(.webSearch) == [1.25, 1.25, 4.75, 1, 1.75])
+        #expect(widths(.email) == [1.25, 1.25, 2.5, 1.25, 1.25, 2.5])
+        #expect(widths(.url) == [1.25, 1.25, 1.67, 1.67, 1.67, 2.5])
+    }
+
+    /// Where the globe and the iPad's hide key leave too little room, the emoji key gives way
+    /// rather than squeezing the field's keys below a key and a quarter.
+    @Test func crowdedFieldRowsDropTheEmojiKey() {
+        #expect(!bottom(.email, globe: true, dismissKey: true).contains { $0.action == .emoji })
+        #expect(!bottom(.url, globe: true, dismissKey: true).contains { $0.action == .emoji })
+        #expect(bottom(.webSearch, globe: true, dismissKey: true).contains { $0.action == .emoji })
     }
 
     @Test func fieldRowsFillTheWidth() {
@@ -60,11 +68,11 @@ extension KeyboardLayoutTests {
 
     @Test func leftHandMirrorsTheFieldRow() {
         #expect(bottom(.email, mirrored: true).map(\.action) == [
-            .returnKey, .character("."), .character("@"), .space, .switchLayer(.numbers),
+            .returnKey, .character("."), .character("@"), .space, .emoji, .switchLayer(.numbers),
         ])
     }
 
-    /// Only the letters: 123 and #+= keep their space bar and emoji key.
+    /// Only the letters: 123 and #+= keep their usual bottom row.
     @Test func otherLayersKeepTheirBottomRow() {
         #expect(bottom(.url, layer: .numbers) == bottom(.standard, layer: .numbers))
         #expect(bottom(.standard).contains { $0.action == .emoji })
