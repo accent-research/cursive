@@ -31,7 +31,7 @@ final class KeyboardMemoryUITests: XCTestCase {
         for index in 1 ... sessions {
             let app = XCUIApplication()
             app.launchArguments = ["-CursiveUITest", "YES", "-CursiveUITestText", ""]
-            app.launch()
+            app.launchQuietly()
             XCTAssertTrue(app.descendants(matching: .any)["tryItField"].firstMatch.waitForExistence(timeout: 5))
             Thread.sleep(forTimeInterval: 1.0)
             app.bringUpKeyboard()

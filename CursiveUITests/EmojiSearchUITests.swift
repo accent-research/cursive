@@ -9,7 +9,7 @@ final class EmojiSearchUITests: XCTestCase {
     func testTypedLettersOfferWordsFromTheEmojiNames() {
         let app = XCUIApplication()
         app.launchArguments = ["-CursiveUITest", "YES", "-CursiveUITestText", ""]
-        app.launch()
+        app.launchQuietly()
         XCTAssertTrue(app.descendants(matching: .any)["tryItField"].firstMatch.waitForExistence(timeout: 5))
         app.bringUpKeyboard()
         let onboarding = app.buttons["Continue"]
@@ -35,7 +35,7 @@ final class EmojiSearchUITests: XCTestCase {
     func testPrivateModeShowsTheEyeBesideTheSettingsIcon() {
         let app = XCUIApplication()
         app.launchArguments = ["-CursiveUITest", "YES", "-CursiveUITestText", ""]
-        app.launch()
+        app.launchQuietly()
         XCTAssertTrue(app.descendants(matching: .any)["tryItField"].firstMatch.waitForExistence(timeout: 5))
         app.bringUpKeyboard()
         let settings = element("keyboardSettings")
