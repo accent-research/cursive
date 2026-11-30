@@ -271,15 +271,15 @@ enum KeyboardLayout {
         func middle(room: CGFloat) -> (keys: [KeySpec], flexibleWidth: CGFloat) {
             switch fieldKeys {
             case .url:
-                let w = room / 3
-                return ([".", "/", ".com"].map { KeySpec(.character($0), width: w) }, w)
+                let width = room / 3
+                return ([".", "/", ".com"].map { KeySpec(.character($0), width: width) }, width)
             case .email:
-                let w = room - 2.5
-                return ([KeySpec(.space, width: w), KeySpec(.character("@"), width: 1.25),
-                         KeySpec(.character("."), width: 1.25)], w)
+                let width = room - 2.5
+                return ([KeySpec(.space, width: width), KeySpec(.character("@"), width: 1.25),
+                         KeySpec(.character("."), width: 1.25)], width)
             case .webSearch:
-                let w = room - 1
-                return ([KeySpec(.space, width: w), KeySpec(.character("."), width: 1)], w)
+                let width = room - 1
+                return ([KeySpec(.space, width: width), KeySpec(.character("."), width: 1)], width)
             case .standard:
                 return ([], .infinity)
             }
