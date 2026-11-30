@@ -33,13 +33,26 @@ extension KeyboardLayoutTests {
         ])
     }
 
+    /// Measured on Apple's keyboard in Safari's address bar (iPhone 18 Pro Max simulator, iOS 27.2,
+    /// 2026-11-29; user: "The spacebar and period spacing feels very off in the web browser address
+    /// field"): 123 and emoji 1.25 letter keys each, space 4.75, `.` one letter key, Go 1.75. Cursive
+    /// had `.` at 1.25 and return at 2.5. The emoji key still gives way, so the space bar takes its width.
+    @Test func webSearchMatchesSafarisAddressBarKeys() {
+        let row = bottom(.webSearch)
+        let width = { (action: KeyAction) in row.first { $0.action == action }?.width ?? 0 }
+        #expect(width(.switchLayer(.numbers)) == 1.25)
+        #expect(width(.character(".")) == 1)
+        #expect(width(.returnKey) == 1.75)
+        #expect(width(.space) == 6)
+    }
+
     @Test func fieldRowsFillTheWidth() {
         for keys in [FieldKeys.url, .email, .webSearch] {
             for globe in [false, true] {
                 for dismissKey in [false, true] {
                     let row = bottom(keys, globe: globe, dismissKey: dismissKey)
                     #expect(abs(row.reduce(0) { $0 + $1.width } - 10) < 0.001, "\(keys) \(globe) \(dismissKey)")
-                    #expect(row.allSatisfy { $0.width >= 1.25 }, "\(keys) \(globe) \(dismissKey)")
+                    #expect(row.allSatisfy { $0.width >= 1 }, "\(keys) \(globe) \(dismissKey)")
                 }
             }
         }

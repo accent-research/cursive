@@ -36,7 +36,8 @@ public enum KeyboardLayer: Equatable, Sendable {
 
 /// The bottom row a field asks for by its keyboard type (user, 2026-11-28), like Apple's keyboard:
 /// web addresses get `.` `/` `.com` in place of the space bar; email addresses `@` and `.` beside a
-/// narrower space bar; web search (Safari's address bar) `.` beside the space bar. The emoji key
+/// narrower space bar; web search (Safari's address bar) `.` beside the space bar, sized like
+/// Safari's own keys (`.` one letter key, return 1.75; measured 2026-11-29). The emoji key
 /// gives way in these rows, as on Apple's keyboard (123's rows keep it). Letters layer only, phone
 /// rows (and the iPad's Compact and Split keys); the iPad's full-width keyboard keeps its own.
 public enum FieldKeys: Equatable, Sendable {
@@ -259,7 +260,10 @@ enum KeyboardLayout {
         if showGlobe {
             bottom.append(KeySpec(.nextKeyboard, width: 1.25))
         }
-        let ends: [KeySpec] = [KeySpec(.returnKey, width: 2.5)]
+        // Safari's address bar (web search) has Apple's narrower Go key and a one-key `.`, measured
+        // on its keyboard (2026-11-29); the other field rows keep the usual return key.
+        let returnWidth: CGFloat = fieldKeys == .webSearch ? 1.75 : 2.5
+        let ends: [KeySpec] = [KeySpec(.returnKey, width: returnWidth)]
             + (dismissKey ? [KeySpec(.dismissKeyboard, width: 1.25)] : [])
         func rest(_ fixed: [KeySpec]) -> CGFloat {
             10 - (bottom + fixed + ends).reduce(0) { $0 + $1.width }
@@ -272,7 +276,7 @@ enum KeyboardLayout {
             let fixed = [KeySpec(.character("@"), width: 1.25), KeySpec(.character("."), width: 1.25)]
             bottom += [KeySpec(.space, width: rest(fixed))] + fixed
         case .webSearch:
-            let fixed = [KeySpec(.character("."), width: 1.25)]
+            let fixed = [KeySpec(.character("."), width: 1)]
             bottom += [KeySpec(.space, width: rest(fixed))] + fixed
         case .standard:
             break
