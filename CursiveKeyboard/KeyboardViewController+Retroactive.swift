@@ -68,7 +68,7 @@ extension KeyboardViewController {
     /// Puts in a correction worked out by `scheduleRetroactiveCorrection`, if the text still
     /// ends with the word, the next word and at most the separator.
     func applyRetroactiveCorrection() {
-        guard let found = retroWork.take(), isAutocorrectActive else { return }
+        guard let found = retroWork.take(), isOnScreen, isAutocorrectActive else { return }
         let proxy = textDocumentProxy
         let text = proxy.documentContextBeforeInput ?? ""
         let separator = String(text.reversed().prefix { !$0.isLetter && !$0.isNumber }.reversed())

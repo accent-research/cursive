@@ -3,7 +3,8 @@
 # changes to code in main in the past day"). Not a merge gate: pull requests run the unit tests
 # (ci.yml); this runs CursiveUITests on the simulator plan against main, at most once a night.
 # Skipped when main has no code change in the last 24 hours (docs-only changes, as ci.yml counts
-# them, don't count). By hand (Actions → UI tests (nightly) → Run workflow) it always runs.
+# them, don't count). By hand (Actions → UI tests (nightly) → Run workflow) it always runs, on the
+# branch chosen there.
 # A failure shows in Actions and GitHub emails it, as for any scheduled workflow.
 name: UI tests (nightly)
 on:
@@ -25,7 +26,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          # The schedule tests main; a run started by hand tests the branch it's started on
+          # (gh workflow run ui-nightly.yml --ref <branch>), so a fix can be checked before merging.
+          ref: ${{ github.event_name == 'schedule' && 'main' || github.ref }}
           fetch-depth: 0
       - name: Code changed on main in the last day?
         id: changes
