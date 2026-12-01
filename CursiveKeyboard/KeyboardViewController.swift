@@ -38,6 +38,10 @@ final class KeyboardViewController: UIInputViewController {
     var lastRetroactiveCorrection: RetroactiveCorrection?
     let retroWork = RetroWork()
     var barGeneration = 0
+    /// Between `viewWillAppear` and `viewWillDisappear`. Work from the background queues that
+    /// lands outside it is dropped: UIKit's text proxy has let go of the field by then, and
+    /// reading its settings crashed the keyboard (nightly UI run, 2026-12-01).
+    var isOnScreen = false
     /// Tap-typing suggestions shown for `typedWord` (the word at the cursor), and how many of
     /// its characters are after the cursor.
     var typingSuggestions: [String] = []
@@ -292,6 +296,7 @@ final class KeyboardViewController: UIInputViewController {
     override func viewWillAppear(_ animated: Bool) {
         StartupSignposts.mark("viewWillAppear")
         super.viewWillAppear(animated)
+        isOnScreen = true
         forgetBlindField()
         beginSessionTracking()
         reloadSettings()
@@ -304,25 +309,7 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewWillDisappear(_ animated: Bool) {
         super.viewWillDisappear(animated)
-        endPanelSearch()
-        hideEmojiPicker()
-        finishSwipeCorrection()
-        swipedWords = []
-        lastPairRevision = nil
-        keptPairOriginals = []
-        typingBeforeNextWord = false
-        commitPendingWord(ifLastWordIn: textDocumentProxy.documentContextBeforeInput ?? "")
-        learnedWords.save()
-        learnedPhrases.save()
-        clearSessionCache()
-        recentSwipes = []
-        keptOriginals = []
-        keptLowercaseAt = nil
-        lastCorrection = nil
-        clearSuggestions()
-        recordsSinceSave = 0
-        forgetBlindField()
-        stopPracticeWatch()
+        endSession()
     }
 
     override func textDidChange(_: UITextInput?) {

@@ -6,9 +6,11 @@ import UIKit
 extension KeyboardViewController {
     /// The word just finished (only spaces or punctuation after it), if it can't be swiped
     /// yet and learning is on. A capital from the start of a sentence is dropped, as in
-    /// learning.
-    func addableWord(before text: String) -> String? {
-        guard learnsInThisField, let last = text.last, !(last.isLetter || last.isNumber) else { return nil }
+    /// learning. `learnsHere`: `learnsInThisField`, if already read (work that lands
+    /// later mustn't read the field; see `isOnScreen`).
+    func addableWord(before text: String, learnsHere: Bool? = nil) -> String? {
+        guard learnsHere ?? learnsInThisField, let last = text.last, !(last.isLetter || last.isNumber)
+        else { return nil }
         let trimmed = String(text.reversed().drop { !($0.isLetter || $0.isNumber) }.reversed())
         guard let finished = FinishedWord(textBeforeCursor: trimmed), finished.word.count >= 2,
               !isForeign(finished.word)

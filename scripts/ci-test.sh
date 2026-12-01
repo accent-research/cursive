@@ -39,16 +39,26 @@ ui)
     xcodebuild -project Cursive.xcodeproj -scheme CursiveUITests -destination "generic/platform=iOS Simulator" \
         -derivedDataPath "$dd" SWIFT_TREAT_WARNINGS_AS_ERRORS=YES build-for-testing 2>&1 | tee "$tmp/ui-build.log" | grep -E "$summary"
     export CURSIVE_APP="$dd/Build/Products/Debug-iphonesimulator/Cursive.app"
+    # Every simulator runs even after one fails, so one night shows every failure (2026-12-01:
+    # a failure on the Duo had stopped the run before the iPhone SE).
+    failed=()
     for i in "${!sims[@]}"; do
         s=${sims[$i]} id=${ids[$i]}
         echo "== UI tests on $s"
         sh scripts/prepare-ui-test-simulator.sh "$id" >/dev/null
-        xcodebuild -project Cursive.xcodeproj -scheme CursiveUITests -derivedDataPath "$dd" \
+        if ! xcodebuild -project Cursive.xcodeproj -scheme CursiveUITests -derivedDataPath "$dd" \
             -destination "id=$id" -parallel-testing-enabled NO \
             -resultBundlePath "$tmp/ui-${s// /-}.xcresult" test-without-building 2>&1 \
             | tee "$tmp/ui-${s// /-}.log" | grep -E "$summary"
+        then
+            failed+=("$s")
+        fi
         xcrun simctl shutdown "$id" 2>/dev/null || true
     done
+    if [ ${#failed[@]} -gt 0 ]; then
+        printf '::error::UI tests failed on: %s\n' "$(IFS=,; echo "${failed[*]}")"
+        exit 1
+    fi
     ;;
 *) echo "usage: scripts/ci-test.sh unit|ui" >&2; exit 2 ;;
 esac

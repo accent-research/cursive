@@ -14,9 +14,29 @@ final class FakeTextField: NSObject, UITextDocumentProxy {
     var selectionLength = 0
     let identifier = UUID()
 
-    @objc var keyboardType: UIKeyboardType = .default
+    @objc var keyboardType: UIKeyboardType {
+        get { noteTraitRead(); return storedKeyboardType }
+        set { storedKeyboardType = newValue }
+    }
+
     @objc var autocapitalizationType: UITextAutocapitalizationType = .none
-    @objc var autocorrectionType: UITextAutocorrectionType = .default
+    @objc var autocorrectionType: UITextAutocorrectionType {
+        get { noteTraitRead(); return storedAutocorrectionType }
+        set { storedAutocorrectionType = newValue }
+    }
+
+    private var storedKeyboardType: UIKeyboardType = .default
+    private var storedAutocorrectionType: UITextAutocorrectionType = .default
+    /// The keyboard has gone away: UIKit's real proxy then hands back freed traits, and reading
+    /// them crashed the keyboard (nightly UI run, 2026-12-01). Reads from then on are counted.
+    var isDetached = false
+    private(set) var traitReadsWhileDetached = 0
+
+    private func noteTraitRead() {
+        if isDetached {
+            traitReadsWhileDetached += 1
+        }
+    }
     @objc var keyboardAppearance: UIKeyboardAppearance = .default
     @objc var isSecureTextEntry = false
     @objc var smartDashesType: UITextSmartDashesType = .default

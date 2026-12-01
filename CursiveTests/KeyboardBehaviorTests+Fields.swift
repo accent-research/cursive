@@ -4,6 +4,32 @@ import Testing
 import UIKit
 
 extension KeyboardBehaviorTests {
+    // MARK: - Work that finishes after the keyboard has gone (nightly UI run, 2026-12-01)
+
+    // The bar's lookups run off the main thread and land on it later. The keyboard crashed in
+    // the iPhone Duo's nightly run when one landed and read the field's autocorrection setting
+    // through UIKit's proxy, which had already let go of it (`_UITextDocumentInterface
+    // _textInputTraits`, EXC_BAD_ACCESS). Work that lands after the keyboard goes away is
+    // dropped, and the bar's result carries what it needs from the field.
+
+    @Test func barWorkThatLandsAfterTheKeyboardClosesDoesNotReadTheField() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.type("zqxw")
+        // The space starts the bar's lookup; the keyboard goes away before it lands.
+        keyboard.controller.keyboardView(keyboard.controller.keyboardView, didTrigger: .space)
+        keyboard.controller.textDidChange(nil)
+        keyboard.close()
+        keyboard.field.isDetached = true
+        keyboard.controller.flushBarWork()
+        #expect(keyboard.field.traitReadsWhileDetached == 0)
+    }
+
+    @Test func barWorkStillOffersToAddAWordWhileTheKeyboardIsUp() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.type("zqxw ")
+        #expect(keyboard.offersAdd)
+    }
+
     // MARK: - Fields that don't show their text (user report, 2026-11-16: Termius)
 
     // A terminal view takes what the keyboard types but never reports the screen's text back

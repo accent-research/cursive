@@ -143,6 +143,8 @@ extension KeyboardViewController {
         let typedContext = typed != nil && !isFieldBlind
             ? SwipeContext.words(before: String(text.dropLast(typed?.head.count ?? 0))) : nil
         let generation = barGeneration
+        // Read from the field now, while UIKit's proxy is sure to be valid, not when the work lands.
+        let learnsHere = learnsInThisField
         let work = barWork
         work.queue.async { [weak self] in
             let slotLimit = SwipeSuggestions.slotCount
@@ -158,7 +160,8 @@ extension KeyboardViewController {
                 } ?? []
             } : nil
             work.store(.init(
-                generation: generation, text: text, after: after, predictions: new, typed: typed, found: found
+                generation: generation, text: text, after: after, predictions: new, typed: typed, found: found,
+                learnsHere: learnsHere
             ))
             DispatchQueue.main.async { [weak self] in
                 MainActor.assumeIsolated { self?.applyBarWork() }
@@ -189,7 +192,7 @@ extension KeyboardViewController {
 
     /// Shows what `updatePredictions` worked out, unless a newer key press has made it stale.
     func applyBarWork() {
-        guard let result = barWork.take(), result.generation == barGeneration else { return }
+        guard let result = barWork.take(), isOnScreen, result.generation == barGeneration else { return }
         let new = result.predictions
         predictions = new
         typingSuggestions = []
@@ -200,7 +203,7 @@ extension KeyboardViewController {
         } else if new.isEmpty, suggestions == nil, let typed = result.typed {
             showTypingSuggestions(for: typed.word, tail: typed.tail.count, found: result.found ?? [])
         } else if new.isEmpty, suggestions == nil, !WordAtCursor.startsWord(result.after),
-                  let word = addableWord(before: result.text)
+                  let word = addableWord(before: result.text, learnsHere: result.learnsHere)
         {
             // Nothing to predict after a word the dictionary doesn't know: offer to add it.
             suggestionBar.showActions([nil, .init(title: "Add “\(word)”") { [weak self] in self?.addWord(word) }, nil])
@@ -374,6 +377,8 @@ final class BarWork: @unchecked Sendable {
         var predictions: [String]
         var typed: WordAtCursor?
         var found: [String]?
+        /// `learnsInThisField` when the work started.
+        var learnsHere: Bool
     }
 
     let queue = DispatchQueue(label: "net.willis936.cursive.bar", qos: .userInitiated)
