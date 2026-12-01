@@ -159,4 +159,58 @@ extension KeyboardBehaviorTests {
         keyboard.swipe("abbott", "about")
         #expect(keyboard.bar == ["abbott", "about"], "a swipe's alternatives stay")
     }
+
+    // MARK: - No spaces added in address fields (user, 2026-12-01: "Get rid of injected spaces in
+    // the address bar")
+
+    // In Safari's address bar (web search), web-address and email fields the keyboard adds no
+    // space by itself: not between swiped words, not after a swiped word when a letter follows,
+    // and the double space doesn't become ". ". A space goes in only when the space bar is tapped.
+
+    private func addressField(_ type: UIKeyboardType) throws -> KeyboardHarness {
+        let keyboard = try KeyboardHarness()
+        keyboard.field.keyboardType = type
+        keyboard.controller.textDidChange(nil)
+        return keyboard
+    }
+
+    @Test(arguments: [UIKeyboardType.webSearch, .URL, .emailAddress])
+    func swipedWordsInAnAddressFieldGetNoSpaceBetweenThem(type: UIKeyboardType) throws {
+        let keyboard = try addressField(type)
+        keyboard.swipe("hello")
+        keyboard.swipe("world")
+        #expect(keyboard.text == "helloworld")
+    }
+
+    @Test(arguments: [UIKeyboardType.webSearch, .URL, .emailAddress])
+    func aLetterAfterASwipeInAnAddressFieldGetsNoSpace(type: UIKeyboardType) throws {
+        let keyboard = try addressField(type)
+        keyboard.swipe("hello")
+        keyboard.type("x")
+        #expect(keyboard.text == "hellox")
+    }
+
+    @Test(arguments: [UIKeyboardType.webSearch, .URL, .emailAddress])
+    func aDoubleSpaceInAnAddressFieldStaysTwoSpaces(type: UIKeyboardType) throws {
+        let keyboard = try addressField(type)
+        keyboard.type("hello  ")
+        #expect(keyboard.text == "hello  ")
+    }
+
+    @Test func theSpaceBarStillTypesASpaceInAnAddressField() throws {
+        let keyboard = try addressField(.webSearch)
+        keyboard.swipe("hello")
+        keyboard.type(" ")
+        keyboard.swipe("world")
+        #expect(keyboard.text == "hello world")
+    }
+
+    @Test func ordinaryFieldsKeepTheirAutomaticSpaces() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.swipe("hello")
+        keyboard.swipe("world")
+        #expect(keyboard.text == "hello world")
+        keyboard.type("  ")
+        #expect(keyboard.text == "hello world. ")
+    }
 }

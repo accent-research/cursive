@@ -19,6 +19,17 @@ extension KeyboardViewController {
         return after.first.map(\.isNewline) ?? true
     }
 
+    /// Safari's address bar (web search), web-address and email fields: the keyboard adds no
+    /// space there by itself, only the space bar types one (user, 2026-12-01: "Get rid of
+    /// injected spaces in the address bar"). No space between swiped words or after a swiped
+    /// word, and no double-space period.
+    var isAddressField: Bool {
+        switch textDocumentProxy.keyboardType ?? .default {
+        case .webSearch, .URL, .emailAddress: true
+        default: false
+        }
+    }
+
     /// Call right after inserting a trailing space automatically.
     func noteAutomaticSpace() {
         automaticSpaceContext = textDocumentProxy.documentContextBeforeInput
@@ -62,7 +73,7 @@ extension KeyboardViewController {
     func insertSpace() {
         let proxy = textDocumentProxy
         // Double-space inserts a period, like the system keyboard.
-        if keyboardView.settings.doubleSpacePeriodEnabled,
+        if keyboardView.settings.doubleSpacePeriodEnabled, !isAddressField,
            let before = proxy.documentContextBeforeInput, before.hasSuffix(" "),
            before.count >= 2
         {
@@ -140,7 +151,7 @@ extension KeyboardViewController {
         let startsWord = char.first.map { $0.isLetter || $0.isNumber } ?? false
         // A letter, or an opening quote or bracket, right after a swiped word starts a new
         // word: 'name' + '"' → 'name "'.
-        if followsSwipe, startsWord || role == .opening {
+        if followsSwipe, startsWord || role == .opening, !isAddressField {
             learnFinishedWord()
             proxy.insertText(" ")
         }

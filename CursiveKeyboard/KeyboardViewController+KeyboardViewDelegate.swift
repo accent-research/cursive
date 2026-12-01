@@ -199,7 +199,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         // after an opening quote or bracket.
         // A field that doesn't show its text: going by what the keyboard typed there, so
         // swiped words don't run together.
-        let spaced = PunctuationSpacing.needsSpaceBeforeWord(after: textBeforeForSpacing)
+        let spaced = !isAddressField && PunctuationSpacing.needsSpaceBeforeWord(after: textBeforeForSpacing)
         if spaced {
             // "i" then a swiped word: capitalise it as the space does.
             _ = capitalizePronoun(before: " ")
