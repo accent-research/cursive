@@ -4,6 +4,50 @@ import Testing
 import UIKit
 
 extension ReportedCornerCaseTests {
+    /// 2026-12-01: "bars" was autocorrected to "bar's" ("The horizontal bars need tuning").
+    /// A real word may take an apostrophe the sentence wants ("cant" → "can't"), but a plural
+    /// never becomes a possessive: the same letters with "'s" are almost always the plural.
+    @Test(arguments: [CorrectionStrength.balanced, .eager])
+    func pluralsDontBecomePossessives(strength: CorrectionStrength) {
+        let base = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "CursiveKeyboard/Lexicon")
+        guard let lexicon = Lexicon(contentsOf: base.appending(path: "en-US.lexicon")),
+              let model = NGramModel(contentsOf: base.appending(path: "en-US.ngram"), lexicon: lexicon)
+        else { return }
+        func correct(_ typed: String, after context: [String]) -> String? {
+            Autocorrection.correction(
+                for: typed, lexicons: [lexicon], strength: strength, atSentenceStart: false,
+                contextLogProbabilities: { model.contextualLogProbabilities(of: $0, after: context) },
+                pairLogProbability: { model.contextualLogProbabilities(of: [$1], after: context + [$0])?.first }
+            )
+        }
+        for (typed, context) in [
+            ("bars", ["the", "horizontal"]), ("bars", ["the"]), ("cars", ["the", "red"]), ("dogs", ["the"]),
+            ("years", ["two"]), ("friends", ["my"]), ("players", ["the"]), ("users", ["the"]),
+        ] {
+            let out = correct(typed, after: context)
+            #expect(out == nil || !(out ?? "").contains(where: { $0 == "'" || $0 == "’" }),
+                    "\(typed) after \(context): \(out ?? "nil")")
+        }
+        // The mechanism, whatever the sentence model says: with a stand-in that strongly prefers
+        // the possessive (as the keyboard's blended, personalised context can), it's still refused.
+        let keen: [String: Float] = ["bar's": -2, "bars": -9, "don't": -2, "dont": -12]
+        func keenly(_ typed: String) -> String? {
+            Autocorrection.correction(
+                for: typed, lexicons: [lexicon], strength: strength, atSentenceStart: false,
+                contextLogProbabilities: { words in
+                    words.map { keen[$0.replacingOccurrences(of: "’", with: "'")] ?? -14 }
+                },
+                pairLogProbability: { _, _ in nil }
+            )
+        }
+        #expect(keenly("bars") == nil, "bars: \(keenly("bars") ?? "nil")")
+        #expect(keenly("dont")?.replacingOccurrences(of: "’", with: "'") == "don't")
+        // Contractions still get their apostrophe.
+        #expect(correct("dont", after: ["i"])?.replacingOccurrences(of: "’", with: "'") == "don't")
+        #expect(correct("cant", after: ["i"])?.replacingOccurrences(of: "’", with: "'") == "can't")
+    }
+
     /// 2026-11-14: "builtin" became "built in" and "buiktin" wasn't corrected; the dictionary
     /// has "built-in". "abd" wasn't corrected to "and" (the dictionary has the acronym "ABD").
     @Test func compoundsKeepTheirHyphenAndAcronymsDontBlockCorrections() {
