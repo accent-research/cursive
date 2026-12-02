@@ -123,7 +123,9 @@ public final class EmojiSearchView: UIView {
         let readings = readings.map { $0.lowercased() }
         guard let word = readings.first else { return }
         let separator = query.isEmpty || query.last?.isWhitespace == true ? "" : " "
-        show(query + separator + word)
+        // The results are for every reading, not only the first (user, 2026-12-01): a swipe
+        // that read "hears" for "heart" still shows hearts.
+        show(query + separator + word, readings: readings.map { query + separator + $0 })
         swipeReadings = readings
         showReadings(current: word)
     }
@@ -164,15 +166,15 @@ public final class EmojiSearchView: UIView {
         wordBar.showWords(new)
     }
 
-    /// Shows what matches `query`.
-    private func show(_ query: String) {
+    /// Shows what matches `query` (or any of `readings`, the queries a swipe could mean).
+    private func show(_ query: String, readings: [String] = []) {
         self.query = query
         let trimmed = query.trimmingCharacters(in: .whitespaces)
         let shown = { (emoji: EmojiCatalog.Emoji) in
             self.usesHistory ? self.history.shown(emoji.character) : emoji.character
         }
         if !trimmed.isEmpty {
-            results = catalog.search(trimmed).map(shown)
+            results = (readings.isEmpty ? catalog.search(trimmed) : catalog.search(anyOf: readings)).map(shown)
         } else if usesHistory, !history.recents.isEmpty {
             results = history.recents
         } else {

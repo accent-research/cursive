@@ -61,6 +61,9 @@ public struct EmojiCatalog: Sendable {
     private let searchWords: [(name: [String], all: [String])]
     /// Every name and keyword word, most emoji first (then shorter, then A–Z), for completions.
     private let completionWords: [String]
+    /// How many emoji each name or keyword word belongs to: a word one letter off from what was
+    /// typed is more likely meant the more emoji use it ("hart" is "heart", not "harp").
+    private let wordCounts: [String: Int]
 
     public init(tsv: String) {
         var list: [Emoji] = []
@@ -93,6 +96,7 @@ public struct EmojiCatalog: Sendable {
                 counts[word, default: 0] += 1
             }
         }
+        wordCounts = counts
         completionWords = counts.sorted {
             ($1.value, $0.key.count, $0.key) < ($0.value, $1.key.count, $1.key)
         }.map(\.key)
@@ -114,31 +118,105 @@ public struct EmojiCatalog: Sendable {
 
     /// Emoji whose name or keywords start with every word of `query` (case and accents
     /// ignored), best first: the whole name, then names with every word whole, then names
-    /// with every word started, then keywords. Within each: names ending in the last word
-    /// first (English puts the thing last: "broken heart" is a heart, "heart hands" isn't),
-    /// then fewer other words, then Unicode's order.
+    /// with every word started, then keywords, then (for words of four letters or more) words
+    /// one letter off: missing, extra, wrong or two swapped (user, 2026-12-01). Within each:
+    /// names ending in the last word first (English puts the thing last: "broken heart" is a
+    /// heart, "heart hands" isn't), then fewer other words, then Unicode's order.
     public func search(_ query: String, limit: Int = 60) -> [Emoji] {
-        let words = Self.words(query)
-        guard let last = words.last else { return [] }
-        var ranked: [(key: [Int], index: Int)] = []
-        for (index, (name, all)) in searchWords.enumerated() {
-            let tier: Int
-            if name == words {
-                tier = 0
-            } else if words.allSatisfy(name.contains) {
-                tier = 1
-            } else if words.allSatisfy({ word in name.contains { $0.hasPrefix(word) } }) {
-                tier = 2
-            } else if words.allSatisfy({ word in all.contains { $0.hasPrefix(word) } }) {
-                tier = 3
-            } else {
-                continue
+        search(anyOf: [query], limit: limit)
+    }
+
+    /// `search` for several readings of a query at once (a swipe's readings, best first):
+    /// each emoji ranked by its best match, an exact match of any reading before a looser one,
+    /// and the earlier reading first where the match is as good.
+    public func search(anyOf queries: [String], limit: Int = 60) -> [Emoji] {
+        var best: [Int: [Int]] = [:]
+        for (reading, query) in queries.enumerated() {
+            let words = Self.words(query)
+            guard let last = words.last else { continue }
+            for (index, (name, all)) in searchWords.enumerated() {
+                guard let tier = Self.tier(of: words, name: name, all: all) else { continue }
+                let loose = tier == Self.looseTier
+                let endsWithIt = name.last.map {
+                    loose ? Self.startsLoosely($0, with: last) : $0.hasPrefix(last)
+                } == true
+                // Near misses: the likelier the words they stand for, the earlier.
+                let likelihood = loose ? -looseLikelihood(of: words, in: all) : 0
+                let key = [tier, reading, likelihood, endsWithIt ? 0 : 1, name.count - words.count]
+                if best[index].map({ key.lexicographicallyPrecedes($0) }) ?? true {
+                    best[index] = key
+                }
             }
-            let endsWithIt = name.last?.hasPrefix(last) == true ? 0 : 1
-            ranked.append(([tier, endsWithIt, name.count - words.count], index))
         }
-        return ranked.sorted { $0.key == $1.key ? $0.index < $1.index : $0.key.lexicographicallyPrecedes($1.key) }
-            .prefix(limit).map { emoji[$0.index] }
+        return best.sorted { $0.value == $1.value ? $0.key < $1.key : $0.value.lexicographicallyPrecedes($1.value) }
+            .prefix(limit).map { emoji[$0.key] }
+    }
+
+    static let looseTier = 4
+
+    /// For a near miss: how many emoji use the least common of the words `words` stand for.
+    private func looseLikelihood(of words: [String], in all: [String]) -> Int {
+        words.map { word in
+            all.filter { Self.startsLoosely($0, with: word) }.map { wordCounts[$0] ?? 0 }.max() ?? 0
+        }.min() ?? 0
+    }
+
+    /// How well `words` match an emoji (lower is better), or nil if they don't.
+    private static func tier(of words: [String], name: [String], all: [String]) -> Int? {
+        if name == words {
+            return 0
+        } else if words.allSatisfy(name.contains) {
+            return 1
+        } else if words.allSatisfy({ word in name.contains { $0.hasPrefix(word) } }) {
+            return 2
+        } else if words.allSatisfy({ word in all.contains { $0.hasPrefix(word) } }) {
+            return 3
+        } else if words.allSatisfy({ word in all.contains { Self.startsLoosely($0, with: word) } }) {
+            return looseTier
+        }
+        return nil
+    }
+
+    /// `word` starts with `typed`, or with something one letter off from it (missing, extra,
+    /// wrong, or two neighbours swapped). Only for `typed` of four letters or more: shorter, too
+    /// many words are one letter away to guess usefully.
+    static func startsLoosely(_ word: String, with typed: String) -> Bool {
+        if word.hasPrefix(typed) {
+            return true
+        }
+        guard typed.count >= 4 else { return false }
+        let typedLetters = Array(typed), wordLetters = Array(word)
+        for length in max(1, typedLetters.count - 1) ... typedLetters.count + 1 where length <= wordLetters.count {
+            if Self.isOneEditAway(typedLetters, Array(wordLetters.prefix(length))) {
+                return true
+            }
+        }
+        return false
+    }
+
+    /// At most one insertion, deletion, substitution or swap of neighbours apart.
+    static func isOneEditAway(_ a: [Character], _ b: [Character]) -> Bool {
+        if abs(a.count - b.count) > 1 {
+            return false
+        }
+        var i = 0
+        while i < min(a.count, b.count), a[i] == b[i] {
+            i += 1
+        }
+        if i == a.count, i == b.count {
+            return true
+        }
+        let (restA, restB) = (a.dropFirst(i), b.dropFirst(i))
+        if a.count == b.count {
+            // Substitution, or neighbours swapped.
+            if restA.dropFirst() == restB.dropFirst() {
+                return true
+            }
+            return restA.count >= 2 && restA.first == restB.dropFirst().first
+                && restB.first == restA.dropFirst().first && restA.dropFirst(2) == restB.dropFirst(2)
+        }
+        // One letter more in the longer one.
+        return a.count > b.count ? restA.dropFirst() == restB : restA == restB.dropFirst()
     }
 
     /// Words from the names and keywords that finish `prefix` (the word being typed), in the
