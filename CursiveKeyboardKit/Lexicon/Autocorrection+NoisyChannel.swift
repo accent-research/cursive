@@ -186,6 +186,11 @@ extension Autocorrection {
             // A real word is only replaced through one slip or swap, or its apostrophe (2026-11-17,
             // "inly" → "only"; "inky" stays).
             let isApostrophe = reading.channel == model.apostropheCost || reading.channel == model.hyphenCost
+            // Never a real word's "'s" ("bars" → "bar's", user report 2026-12-01): a plural
+            // almost always meant itself. Contractions with "'s" keep it ("lets" → "let's").
+            if typedIsWord, isApostrophe, isPossessiveOfPlural(reading.text, typed: normalised) {
+                return false
+            }
             guard typedIsWord, !isApostrophe else { return true }
             return slipsAllowed && reading.channel >= model.typoPrior
                 - Float(TypingSuggestions.neighbourSlipPenalty) * model.natsPerPenaltyPoint
