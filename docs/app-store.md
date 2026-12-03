@@ -4,7 +4,7 @@ What Cursive needs in App Store Connect, ready to paste (2026-11-14). The privac
 
 ## Publisher, website and email (2026-11-26)
 
-- **Publisher:** Accent Research, LLC (the App Store seller once the developer membership is converted to an organization; until then it's the individual membership).
+- **Publisher and seller:** Accent Research, LLC. The developer membership is being converted from an individual to an organization membership (requested in November 2026; user, 2026-12-02: assume it comes through), so the App Store shows Accent Research, LLC as the seller, not a personal name. The app's first App Store release waits for the conversion; TestFlight doesn't. Once it's through, check under developer.apple.com → Membership that the team and Team ID are unchanged (a new Team ID would mean new certificates and profiles for the CI machine) and that the EU trader details (Digital Services Act) are the LLC's address, phone and email, not personal ones.
 - **Website:** https://accentresearch.dev, a static site on Cloudflare (a Worker serving the `public/` folder of the separate public repo github.com/accent-research/accentresearch-site, pushed as the accent-research GitHub account). `www.accentresearch.dev` redirects there (301, path and query kept).
 - **Pages for App Store Connect:**
   - Privacy policy URL: https://accentresearch.dev/cursive/privacy/ (a summary of `privacy.md`; update the site in the same change whenever `privacy.md` changes what is read, stored or backed up)
