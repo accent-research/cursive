@@ -90,6 +90,7 @@ jobs:
           set -eu
           git tag -a "v$VERSION" -m "Cursive $VERSION"
           git push origin "v$VERSION"
+          # macOS's bash 3.2 calls an empty "${assets[@]}" unbound under set -u: expand it guarded.
           assets=()
           # Minor and major versions (x.y) carry the zipped Xcode archive; patches notes only.
           if [[ "$VERSION" =~ ^[0-9]+\.[0-9]+$ ]]; then
@@ -98,7 +99,7 @@ jobs:
             assets+=("build/testflight/Cursive-$VERSION-$build.xcarchive.zip")
           fi
           gh release create "v$VERSION" --verify-tag --title "Cursive $VERSION" \
-            --notes-file "docs/release-notes/$VERSION.md" "${assets[@]}"
+            --notes-file "docs/release-notes/$VERSION.md" ${assets[@]+"${assets[@]}"}
       - name: App Store media
         if: inputs.media
         run: ./scripts/app-store-media.sh
