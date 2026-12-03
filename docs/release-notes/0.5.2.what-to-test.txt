@@ -1,0 +1,6 @@
+Cursive 0.5.2:
+- Safari's address bar, web-address and email fields: the bottom row should look and feel like Apple's keyboard (the period, slash, .com and @ keys, the space bar, the emoji key).
+- Next-word predictions after a space: are they more useful, and do they pick up words you use often?
+- Private mode (keyboard settings): it should stay on in other fields and apps until you turn it off.
+- Emoji search: swipe or type a word, including one with a typo ("hart"); the right emoji should still show.
+- Autocorrect: plurals like "bars" should stay plurals.
