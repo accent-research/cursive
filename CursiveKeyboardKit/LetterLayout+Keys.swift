@@ -1,6 +1,29 @@
 import Foundation
 import Synchronization
 
+/// Normalized 2D coordinates in key-pitch units (1.0 horizontally = one key pitch, 1.0 vertically = one row pitch).
+public nonisolated struct TapPoint: Equatable, Sendable {
+    public var x: Float
+    public var y: Float
+
+    public init(x: Float, y: Float) {
+        self.x = x
+        self.y = y
+    }
+}
+
+/// Ephemeral touch locations for the single word currently being tapped, paired with the 26 letter
+/// key centres (`a`–`z`) in the same key-pitch frame. Exists only in RAM for the current word.
+public nonisolated struct TapContext: Equatable, Sendable {
+    public var points: [TapPoint]
+    public var keyCentres: [TapPoint]
+
+    public init(points: [TapPoint], keyCentres: [TapPoint]) {
+        self.points = points
+        self.keyCentres = keyCentres
+    }
+}
+
 /// The letters layer's keys for each `LetterLayout`, and what typing needs from its geometry.
 extension LetterLayout {
     /// QWERTY-shaped layouts: the three rows as typed (punctuation in them is ordinary keys).
@@ -48,6 +71,59 @@ extension LetterLayout {
         }
     }
 
+    /// Pitch-normalized 2D centres for `a`–`z` matching `KeyboardLayout.upperRows` and
+    /// `KeyboardView.layoutSubviews` (7-key bottom rows sit between 1.4-unit shift and backspace,
+    /// so `z`–`m` align directly beneath `s`–`k` at `x = 1.5 ... 7.5`).
+    public var keyCentres: [TapPoint] {
+        let rows = rowStrings.map(Array.init)
+        var centres = [TapPoint](repeating: TapPoint(x: 0, y: 0), count: 26)
+        if isGrid {
+            for (rowIndex, row) in rows.enumerated() {
+                let startX: Float = row.count == 4 ? 1 : 0
+                for (i, char) in row.enumerated() {
+                    if char.isLetter, let ascii = char.asciiValue, ascii >= 97, ascii <= 122 {
+                        centres[Int(ascii - 97)] = TapPoint(x: startX + Float(i), y: Float(rowIndex))
+                    }
+                }
+            }
+            return centres
+        }
+        let maxColumns: Float = rows[2].count > 7 ? 11 : 10
+        for (rowIndex, row) in rows.enumerated() {
+            let startX: Float = if rowIndex == 2 {
+                rows[2].count > 7 ? 1.0 : 1.5
+            } else {
+                (maxColumns - Float(row.count)) * 0.5
+            }
+            for (i, char) in row.enumerated() {
+                if char.isLetter, let ascii = char.asciiValue, ascii >= 97, ascii <= 122 {
+                    centres[Int(ascii - 97)] = TapPoint(x: startX + Float(i), y: Float(rowIndex))
+                }
+            }
+        }
+        return centres
+    }
+
+    /// Physical phone neighbours (`|dx| <= 1.01, |dy| <= 1.01` in `keyCentres`) beyond the
+    /// historical half-stagger `neighbourTable` (e.g. `l`↔`m`, `k`↔`n`, `x`↔`f` on QWERTY).
+    var diagonalNeighbours: [[UInt8]] {
+        let standard = neighbourTable
+        let centres = keyCentres
+        var extra = [[UInt8]](repeating: [], count: 26)
+        guard !isGrid else { return extra }
+        for lhs in 0 ..< 26 {
+            let known = Set(standard[lhs])
+            var row: [UInt8] = []
+            for rhs in 0 ..< 26 where rhs != lhs && !known.contains(UInt8(rhs)) {
+                if abs(centres[lhs].y - centres[rhs].y) <= 1.01, abs(centres[lhs].x - centres[rhs].x) <= 1.01 {
+                    row.append(UInt8(rhs))
+                }
+            }
+            extra[lhs] = row
+        }
+        return extra
+    }
+
     /// Each letter's neighbouring keys (letters as 0–25): those touching it.
     /// QWERTY-shaped rows are taken as offset by about half a key, so a key touches keys i and
     /// i+1 in the row above and i-1 and i below (QWERTY's table since 2026-11-10, unchanged).
@@ -60,25 +136,7 @@ extension LetterLayout {
         }
         var table = [[UInt8]](repeating: [], count: 26)
         if isGrid {
-            // Columns: the 4-key rows sit one column in.
-            func column(_ row: Int, _ index: Int) -> Int {
-                index + (rows[row].count == 4 ? 1 : 0)
-            }
-            for (rowIndex, row) in rows.enumerated() {
-                for (i, char) in row.enumerated() {
-                    guard let here = letter(char) else { continue }
-                    var near: [UInt8] = []
-                    for (otherRow, row2) in rows.enumerated() where abs(otherRow - rowIndex) <= 1 {
-                        for (otherIndex, other) in row2.enumerated() where other != char {
-                            if abs(column(otherRow, otherIndex) - column(rowIndex, i)) <= 1, let them = letter(other) {
-                                near.append(them)
-                            }
-                        }
-                    }
-                    table[Int(here)] = near.sorted()
-                }
-            }
-            return table
+            return gridNeighbours(rows: rows, letter: letter)
         }
         for (rowIndex, row) in rows.enumerated() {
             for (i, char) in row.enumerated() {
@@ -104,14 +162,48 @@ extension LetterLayout {
         }
         return table
     }
+
+    private func gridNeighbours(rows: [[Character]], letter: (Character) -> UInt8?) -> [[UInt8]] {
+        var table = [[UInt8]](repeating: [], count: 26)
+        func column(_ row: Int, _ index: Int) -> Int {
+            index + (rows[row].count == 4 ? 1 : 0)
+        }
+        for (rowIndex, row) in rows.enumerated() {
+            for (i, char) in row.enumerated() {
+                guard let here = letter(char) else { continue }
+                var near: [UInt8] = []
+                for (otherRow, row2) in rows.enumerated() where abs(otherRow - rowIndex) <= 1 {
+                    for (otherIndex, other) in row2.enumerated() where other != char {
+                        if abs(column(otherRow, otherIndex) - column(rowIndex, i)) <= 1, let them = letter(other) {
+                            near.append(them)
+                        }
+                    }
+                }
+                table[Int(here)] = near.sorted()
+            }
+        }
+        return table
+    }
 }
 
 /// The layout in use for typing corrections (neighbouring keys, the keys above the space bar).
 /// The keyboard sets it from the settings; everything else reads it.
 public nonisolated enum TypingLayout {
-    private static let state = Mutex<(layout: LetterLayout, neighbours: [[UInt8]])>(
-        (.qwerty, LetterLayout.qwerty.neighbourTable)
-    )
+    private struct Snapshot: Sendable {
+        var layout: LetterLayout
+        var neighbours: [[UInt8]]
+        var diagonalNeighbours: [[UInt8]]
+        var keyCentres: [TapPoint]
+
+        init(_ layout: LetterLayout) {
+            self.layout = layout
+            neighbours = layout.neighbourTable
+            diagonalNeighbours = layout.diagonalNeighbours
+            keyCentres = layout.keyCentres
+        }
+    }
+
+    private static let state = Mutex<Snapshot>(Snapshot(.qwerty))
 
     public static var current: LetterLayout {
         state.withLock { $0.layout }
@@ -120,11 +212,19 @@ public nonisolated enum TypingLayout {
     public static func set(_ layout: LetterLayout) {
         state.withLock { value in
             guard value.layout != layout else { return }
-            value = (layout, layout.neighbourTable)
+            value = Snapshot(layout)
         }
     }
 
     static var neighbours: [[UInt8]] {
         state.withLock { $0.neighbours }
+    }
+
+    static var diagonalNeighbours: [[UInt8]] {
+        state.withLock { $0.diagonalNeighbours }
+    }
+
+    public static var keyCentres: [TapPoint] {
+        state.withLock { $0.keyCentres }
     }
 }

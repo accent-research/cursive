@@ -21,6 +21,7 @@ public extension Autocorrection {
         before context: [String],
         next: String,
         model: any ContextModel,
+        tapContext: TapContext? = nil,
         channel: ChannelModel = .standard
     ) -> String? {
         let lower = typed.lowercased().replacingOccurrences(of: "’", with: "'")
@@ -40,7 +41,7 @@ public extension Autocorrection {
         guard let decision = noisyChannelDecision(
             for: typed, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
             demotionPenalty: demotionPenalty, learnedUses: learnedUses, atSentenceStart: atSentenceStart,
-            contextLogProbabilities: scores, pairLogProbability: nil, model: channel
+            contextLogProbabilities: scores, pairLogProbability: nil, tapContext: tapContext, model: channel
         ), !decision.text.contains(" "),
         decision.logOdds >= channel.threshold(
             strength, typedIsWord: decision.typedIsWord, isContraction: decision.isContraction

@@ -86,12 +86,14 @@ public nonisolated enum Autocorrection {
         atSentenceStart: Bool,
         contextLogProbabilities: (([String]) -> [Float]?)? = nil,
         pairLogProbability: ((String, String) -> Float?)? = nil,
+        tapContext: TapContext? = nil,
         model: ChannelModel = .standard
     ) -> String? {
         noisyChannelCorrection(
             for: typed, lexicons: lexicons, strength: strength, isUserWord: isUserWord, isDemoted: isDemoted,
             demotionPenalty: demotionPenalty, learnedUses: learnedUses, atSentenceStart: atSentenceStart,
-            contextLogProbabilities: contextLogProbabilities, pairLogProbability: pairLogProbability, model: model
+            contextLogProbabilities: contextLogProbabilities, pairLogProbability: pairLogProbability,
+            tapContext: tapContext, model: model
         )
     }
 

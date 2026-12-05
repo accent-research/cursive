@@ -73,12 +73,13 @@ extension KeyboardViewController {
     /// the cursor with a confident correction. Returns what was done, to be recorded as
     /// `lastCorrection` once the separator is in.
     func autocorrectWord(before separator: String) -> LastCorrection? {
-        if let pronoun = capitalizePronoun(before: separator) {
-            return pronoun
+        if let early = preAutocorrectFix(before: separator) {
+            keyboardView.clearWordTaps()
+            return early
         }
-        guard isAutocorrectActive, let decoder = decoderEngine else { return nil }
-        if let capitals = fixCapitals(before: separator, lexicons: decoder.lexiconsForTyping) {
-            return capitals
+        guard isAutocorrectActive, let decoder = decoderEngine else {
+            keyboardView.clearWordTaps()
+            return nil
         }
         let proxy = textDocumentProxy
         let before = proxy.documentContextBeforeInput ?? ""
@@ -87,35 +88,30 @@ extension KeyboardViewController {
               !wordContinuesPastCursor,
               let finished = FinishedWord(textBeforeCursor: before), before.hasSuffix(finished.word),
               !keptOriginals.contains(finished.word.lowercased())
-        else { return nil }
+        else {
+            keyboardView.clearWordTaps()
+            return nil
+        }
         let typed = finished.word
+        let tapContext = keyboardView.takeWordTapContext(for: typed)
         let context = SwipeContext.words(before: String(before.dropLast(typed.count)))
         let learned = learnedWords
         let isLearningActive = isLearningActive
-        // Words turned down on purpose (by the user, the dictionary page or the offensive-word
-        // setting) are never a correction; ones the keyboard turned down by itself only count
-        // less (2026-11-25: "process", auto-demoted after swipes, blocked "proxess").
         let suggestedLess = learnedWords.suggestedLess(includingAutomatic: false)
             .union(offensiveWordsToSuggestLess).union(dictionaryChanges.changes.keys)
         let penalties = isLearningActive ? learnedWords.rejectionPenalties() : [:]
         let (scores, pairScore) = Self.contextScores(decoder, after: context)
         guard let replacement = Autocorrection.correction(
-            for: typed,
-            lexicons: decoder.lexiconsForTyping,
-            strength: keyboardView.settings.correctionStrength,
-            // Learned (used enough to swipe), not merely seen once: a typo typed once before
-            // its word was added used to be protected for good (user report 2026-11-14).
+            for: typed, lexicons: decoder.lexiconsForTyping, strength: keyboardView.settings.correctionStrength,
             isUserWord: { learned.count(of: $0) >= LearnedWords.newWordThreshold },
-            isDemoted: { suggestedLess.contains($0) },
-            demotionPenalty: { Float(penalties[$0] ?? 0) },
+            isDemoted: { suggestedLess.contains($0) }, demotionPenalty: { Float(penalties[$0] ?? 0) },
             learnedUses: { isLearningActive ? learned.count(of: $0) : 0 },
-            atSentenceStart: finished.atSentenceStart,
-            contextLogProbabilities: scores,
-            pairLogProbability: pairScore
+            atSentenceStart: finished.atSentenceStart, contextLogProbabilities: scores,
+            pairLogProbability: pairScore, tapContext: tapContext
         ) else {
             uncorrectedWord = .init(
                 word: typed, before: String(before.dropLast(typed.count)),
-                atSentenceStart: finished.atSentenceStart, context: context
+                atSentenceStart: finished.atSentenceStart, context: context, tapContext: tapContext
             )
             return nil
         }
@@ -124,6 +120,14 @@ extension KeyboardViewController {
         }
         proxy.insertText(replacement)
         return LastCorrection(original: typed, replacement: replacement, separator: separator)
+    }
+
+    private func preAutocorrectFix(before separator: String) -> LastCorrection? {
+        if let pronoun = capitalizePronoun(before: separator) {
+            return pronoun
+        }
+        guard isAutocorrectActive, let decoder = decoderEngine else { return nil }
+        return fixCapitals(before: separator, lexicons: decoder.lexiconsForTyping)
     }
 
     /// The context model's scores for candidate words after `context` (blended with the phrase
@@ -235,6 +239,7 @@ extension KeyboardViewController {
     /// editing the word); picking the original in the bar keeps it. Either way the original
     /// isn't corrected again while the keyboard is open, and is learned as a word, not a typo.
     func undoCorrection(_ correction: LastCorrection, keepSeparator: Bool) {
+        keyboardView.clearWordTaps()
         let proxy = textDocumentProxy
         let before = proxy.documentContextBeforeInput ?? ""
         for _ in 0 ..< correction.replacement.count + correction.separator.count {

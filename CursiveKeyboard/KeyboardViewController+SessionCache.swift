@@ -19,6 +19,8 @@ extension KeyboardViewController {
             sessionDocument = now
             pendingWord = nil
             pendingPrevious = nil
+            uncorrectedWord = nil
+            keyboardView.clearWordTaps()
             clearSessionCache()
         }
     }
@@ -30,6 +32,10 @@ extension KeyboardViewController {
     }
 
     func applySessionPersonalization() {
+        if isPrivateModeOn || isFieldBlind {
+            uncorrectedWord = nil
+            keyboardView.clearWordTaps()
+        }
         if !isLearningActive || isFieldBlind {
             sessionCache = .empty
         } else if !keyboardView.settings.learnPhrases {
