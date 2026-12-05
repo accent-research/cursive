@@ -75,7 +75,9 @@ jobs:
       - name: Fetch what the cache didn't have
         if: steps.changes.outputs.build == 'true' && steps.cache.outputs.cache-hit != 'true'
         run: |
-          # The offensive-words list first: the dictionary build reads it.
+          # Dictionary, offensive words, dictionary again: the dictionary build reads LDNOOBW's list
+          # and the offensive-words build reads the dictionary; the second build reuses the cached counts.
+          ./scripts/fetch-dictionary.sh
           ./scripts/fetch-offensive-words.sh
           ./scripts/fetch-dictionary.sh
           ./scripts/fetch-models.sh
