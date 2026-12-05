@@ -81,7 +81,7 @@ jobs:
           ./scripts/fetch-offensive-words.sh
           ./scripts/fetch-dictionary.sh
           ./scripts/fetch-models.sh
-          ./scripts/build-context-ngrams.sh
+          WORKERS=2 ./scripts/build-context-ngrams.sh  # the runner: 3 cores, 7 GB
           ./scripts/fetch-emoji.sh
       - name: Save the cache (main only; forks can't write it)
         if: steps.changes.outputs.build == 'true' && steps.cache.outputs.cache-hit != 'true' && github.event_name != 'pull_request'
