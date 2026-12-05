@@ -40,7 +40,12 @@ jobs:
           fi
           if [ -n "$code" ]; then echo "build=true" >> "$GITHUB_OUTPUT"
           else echo "build=false" >> "$GITHUB_OUTPUT"; echo "Only docs changed: nothing to build."; fi
-      - name: Tools (the image's default Xcode, SwiftLint, uv)
+      - name: Xcode (the newest stable release on the image; the project builds against the current one)
+        if: steps.changes.outputs.build == 'true'
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90  # v1.7.0, MIT
+        with:
+          xcode-version: latest-stable
+      - name: Tools (SwiftLint, uv)
         if: steps.changes.outputs.build == 'true'
         run: |
           xcodebuild -version
@@ -70,11 +75,12 @@ jobs:
       - name: Fetch what the cache didn't have
         if: steps.changes.outputs.build == 'true' && steps.cache.outputs.cache-hit != 'true'
         run: |
+          # The offensive-words list first: the dictionary build reads it.
+          ./scripts/fetch-offensive-words.sh
           ./scripts/fetch-dictionary.sh
           ./scripts/fetch-models.sh
           ./scripts/build-context-ngrams.sh
           ./scripts/fetch-emoji.sh
-          ./scripts/fetch-offensive-words.sh
       - name: Save the cache (main only; forks can't write it)
         if: steps.changes.outputs.build == 'true' && steps.cache.outputs.cache-hit != 'true' && github.event_name != 'pull_request'
         uses: actions/cache/save@v4
