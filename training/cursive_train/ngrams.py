@@ -1,9 +1,9 @@
 """N-gram context model from C4 web text (phase 6, step c of `docs/training-plan.md`).
 
-    uv run python -m cursive_train.ngrams count --shards 4 [--workers 4]   # stream, count, cache
+    uv run python -m cursive_train.ngrams count --shards 4 [--workers 4]   # download, count, cache
     uv run python -m cursive_train.ngrams build --shards 4 [--min-bigram 2 --min-trigram 3]
 
-`count` streams pinned C4 shards (`c4-shards.txt`: commit and SHA-256 per shard; ODC-By 1.0),
+`count` downloads pinned C4 shards (`c4-shards.txt`: commit and SHA-256 per shard; ODC-By 1.0),
 checks each against its SHA-256, and caches per-shard counts in `data/ngrams/counts/`. Text is
 split into sentences and words the way the keyboard reads the text before the cursor
 (`SwipeContext`: letters, digits and inner apostrophes; lowercased here), mapped to the
@@ -173,10 +173,15 @@ class Counter:
 def count_shard(args) -> str:
     shard, sha, commit = args
     out = COUNTS_DIR / f"{shard}.npz"
-    if out.exists():
-        return f"{shard}: cached"
-    started = time.time()
     vocab = vocabulary()
+    if out.exists():
+        with np.load(out) as z:
+            stored = str(z["vocab"]) if "vocab" in z.files else "none"
+        if stored == vocabulary_digest(vocab):
+            return f"{shard}: cached"
+        # Counted with an older dictionary (its word ids no longer match): count it again.
+        print(f"{shard}: counted with another word list ({stored}), counting again", flush=True)
+    started = time.time()
     index = {w: i for i, w in enumerate(vocab)}
     start, unk = index[START], index[UNK]
     contaminated = eval_hashes(index)
@@ -213,9 +218,21 @@ def count_shard(args) -> str:
             flush()
 
     url = C4_URL.format(commit=commit, shard=shard)
-    # curl (with retries) streams the shard; the SHA-256 is checked at the end.
-    with subprocess.Popen(["curl", "-sSfL", "--retry", "5", url], stdout=subprocess.PIPE) as curl:
-        response = curl.stdout
+    # The shard (~300 MB) is downloaded whole, then counted and deleted. Streaming it straight
+    # into the counter failed on GitHub's smaller macOS runners: counting was slower than the
+    # download, and the server cut the stalled streams (curl 92), 2026-12-05.
+    part = COUNTS_DIR / f"{shard}.json.gz.part"
+    COUNTS_DIR.mkdir(parents=True, exist_ok=True)
+    part.unlink(missing_ok=True)  # a leftover from a stopped run; resuming applies only within this loop
+    for attempt in range(5):
+        curl = subprocess.run(["curl", "-sSfL", "--retry", "5", "--retry-all-errors", "-C", "-", "-o", part, url])
+        if curl.returncode == 0:
+            break
+        time.sleep(10 * (attempt + 1))
+    else:
+        part.unlink(missing_ok=True)
+        raise SystemExit(f"{shard}: download failed (curl exit {curl.returncode})")
+    with open(part, "rb") as response:
         while chunk := response.read(1 << 20):
             digest.update(chunk)
             data = pending + inflate.decompress(chunk)
@@ -228,8 +245,9 @@ def count_shard(args) -> str:
             for line in lines:
                 if line:
                     handle(line)
-    if curl.returncode or not inflate.eof:
-        raise SystemExit(f"{shard}: download failed or ended early (curl exit {curl.returncode})")
+    part.unlink()
+    if not inflate.eof:
+        raise SystemExit(f"{shard}: download ended early")
     for line in (pending + inflate.flush()).split(b"\n"):
         if line:
             handle(line)
@@ -294,11 +312,20 @@ def count_tatoeba():
           f"{counter.uni.sum():,} tokens, {len(bi_keys):,} pairs, {len(tri_keys):,} triples")
 
 
+def count_shard_or_raise(args) -> str:
+    # A worker that raises SystemExit dies without reporting back, and the pool then waits
+    # forever (a CI run sat for two hours, 2026-12-05): turn it into an error the pool passes on.
+    try:
+        return count_shard(args)
+    except SystemExit as e:
+        raise RuntimeError(str(e)) from None
+
+
 def count(n: int, workers: int):
     commit, pinned = shards()
     jobs = [(shard, sha, commit) for shard, sha in pinned[:n]]
     with mp.Pool(workers) as pool:
-        for message in pool.imap_unordered(count_shard, jobs):
+        for message in pool.imap_unordered(count_shard_or_raise, jobs):
             print(message, flush=True)
 
 

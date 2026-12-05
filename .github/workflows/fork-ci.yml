@@ -1,0 +1,107 @@
+# Pull requests from forks: SwiftLint, build and unit tests on one of GitHub's own macOS runners
+# (2026-12-04; docs/design-notes.md → CI). A fork's code never runs on the self-hosted runner
+# (ci.yml skips forks), so it runs here instead: a fresh machine each time, no secrets, a read-only
+# token. Outside contributors' runs wait for a maintainer's approval (Settings → Actions).
+# The fetched data (dictionary, n-gram table, models, emoji, offensive words: ~50 MB, but ~30 min to
+# build from scratch) is cached under a key made from the fetch scripts and their pins. A fork's
+# pull request can only read caches made on `main`, so `main` keeps it warm: weekly, and by hand.
+name: Fork CI
+on:
+  pull_request:
+    branches: [main]
+  schedule:
+    - cron: "17 6 * * 1"  # Mondays: refresh the cache before GitHub drops it (unused for 7 days)
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: fork-ci-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+jobs:
+  fork-test:
+    # Forks only on pull requests; this repository's own branches go through ci.yml.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    runs-on: xcode-27  # GitHub's macOS 27 image with Xcode 27.x (macos-latest stops at Xcode 26.6)
+    timeout-minutes: 120
+    env:
+      GH_TOKEN: ${{ github.token }}  # fetch-models.sh downloads the release files with it
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: What changed
+        id: changes
+        run: |
+          if [ "${{ github.event_name }}" = pull_request ]; then
+            files=$(git diff --name-only "origin/${{ github.base_ref }}...HEAD")
+            code=$(echo "$files" | grep -v -E '^docs/|^[^/]+\.md$|^training/.*\.md$|^LICENSE$|^NOTICE$' || true)
+          else
+            code=all
+          fi
+          if [ -n "$code" ]; then echo "build=true" >> "$GITHUB_OUTPUT"
+          else echo "build=false" >> "$GITHUB_OUTPUT"; echo "Only docs changed: nothing to build."; fi
+      - name: Xcode (the newest stable release on the image; the project builds against the current one)
+        if: steps.changes.outputs.build == 'true'
+        uses: maxim-lobanov/setup-xcode@ed7a3b1fda3918c0306d1b724322adc0b8cc0a90  # v1.7.0, MIT
+        with:
+          xcode-version: latest-stable
+      - name: Tools (SwiftLint, uv)
+        if: steps.changes.outputs.build == 'true'
+        run: |
+          xcodebuild -version
+          command -v swiftlint >/dev/null || brew install swiftlint
+          command -v uv >/dev/null || brew install uv
+      - name: SwiftLint, every rule, warnings fail (as ci.yml)
+        if: steps.changes.outputs.build == 'true'
+        run: |
+          swiftlint lint --quiet --strict --only-rule no_networking_imports --only-rule no_networking_apis --only-rule no_url_literals
+          swiftlint lint --quiet --strict
+      - name: Cache key (the fetch scripts and their pins)
+        if: steps.changes.outputs.build == 'true'
+        id: key
+        run: |
+          echo "key=fetched-${{ hashFiles('scripts/fetch-*.sh', 'scripts/build-context-ngrams.sh', 'training/c4-shards.txt') }}" >> "$GITHUB_OUTPUT"
+      - name: Fetched data from the cache
+        if: steps.changes.outputs.build == 'true'
+        id: cache
+        uses: actions/cache/restore@v4
+        with:
+          key: ${{ steps.key.outputs.key }}
+          path: |
+            CursiveKeyboard/Lexicon
+            CursiveKeyboard/SwipeModels
+            CursiveKeyboard/Emoji
+            CursiveKeyboard/OffensiveWords
+      - name: Fetch what the cache didn't have
+        if: steps.changes.outputs.build == 'true' && steps.cache.outputs.cache-hit != 'true'
+        run: |
+          # Dictionary, offensive words, then both again: the dictionary build reads LDNOOBW's list
+          # and the offensive-words build reads the dictionary; the second builds reuse the cached counts.
+          ./scripts/fetch-dictionary.sh
+          ./scripts/fetch-offensive-words.sh
+          ./scripts/fetch-dictionary.sh
+          ./scripts/fetch-offensive-words.sh
+          ./scripts/fetch-models.sh
+          WORKERS=2 ./scripts/build-context-ngrams.sh  # the runner: 3 cores, 7 GB
+          ./scripts/fetch-emoji.sh
+      - name: Save the cache (main only; forks can't write it)
+        if: steps.changes.outputs.build == 'true' && steps.cache.outputs.cache-hit != 'true' && github.event_name != 'pull_request'
+        uses: actions/cache/save@v4
+        with:
+          key: ${{ steps.key.outputs.key }}
+          path: |
+            CursiveKeyboard/Lexicon
+            CursiveKeyboard/SwipeModels
+            CursiveKeyboard/Emoji
+            CursiveKeyboard/OffensiveWords
+      - name: Build and unit tests (one iPhone simulator)
+        if: steps.changes.outputs.build == 'true'
+        shell: bash
+        run: |
+          set -o pipefail
+          udid=$(xcrun simctl list devices available | grep -E '^    iPhone [0-9]+ Pro \(' | tail -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          [ -n "$udid" ] || { echo "::error::no iPhone simulator on the image"; xcrun simctl list devices available; exit 1; }
+          xcrun simctl list devices available | grep "$udid"
+          xcodebuild -project Cursive.xcodeproj -scheme Cursive -destination "id=$udid" \
+            -derivedDataPath "$RUNNER_TEMP/dd" SWIFT_TREAT_WARNINGS_AS_ERRORS=YES test 2>&1 \
+            | tee "$RUNNER_TEMP/test.log" | grep -E 'error:|Test run with|failed after|TEST (EXECUTE )?(SUCCEEDED|FAILED)'

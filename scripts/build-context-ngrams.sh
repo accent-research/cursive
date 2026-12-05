@@ -2,7 +2,7 @@
 # Builds the keyboard's experimental n-gram context model, CursiveKeyboard/Lexicon/en-US.ngram
 # (gitignored, like the lexicon), from C4 web text:
 #   - C4 (allenai/c4 `en`, ODC-By 1.0, plus the Common Crawl terms of use for the underlying
-#     text): the shards pinned by SHA-256 in training/c4-shards.txt, streamed, never stored
+#     text): the shards pinned by SHA-256 in training/c4-shards.txt, each downloaded, counted and deleted
 #   - word ids shared with CursiveKeyboard/Lexicon/en-US.lexicon (format CNG3), so run this
 #     again after scripts/fetch-dictionary.sh changes the dictionary; the keyboard ignores a
 #     table built against another dictionary
