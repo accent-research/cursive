@@ -173,10 +173,15 @@ class Counter:
 def count_shard(args) -> str:
     shard, sha, commit = args
     out = COUNTS_DIR / f"{shard}.npz"
-    if out.exists():
-        return f"{shard}: cached"
-    started = time.time()
     vocab = vocabulary()
+    if out.exists():
+        with np.load(out) as z:
+            stored = str(z["vocab"]) if "vocab" in z.files else "none"
+        if stored == vocabulary_digest(vocab):
+            return f"{shard}: cached"
+        # Counted with an older dictionary (its word ids no longer match): count it again.
+        print(f"{shard}: counted with another word list ({stored}), counting again", flush=True)
+    started = time.time()
     index = {w: i for i, w in enumerate(vocab)}
     start, unk = index[START], index[UNK]
     contaminated = eval_hashes(index)
