@@ -90,7 +90,9 @@ C4_CACHE="$OUT_DIR/cache/c4-en-${C4_COMMIT%"${C4_COMMIT#????????}"}-min$C4_MIN_C
 C4_SHARD_LIST=$(echo "$C4_SHARDS" | awk 'NF {print $1}' | tr '\n' ' ')
 LEXICON_DIR="$ROOT/CursiveKeyboard/Lexicon"
 LEXICON_SOURCES="$ROOT/CursiveKeyboardKit/Lexicon/LexiconFormat.swift $ROOT/CursiveKeyboardKit/Lexicon/LexiconBuilder.swift $ROOT/CursiveKeyboardKit/Lexicon/Lexicon.swift $TOOLS/BuildLexicon.swift"
-STAMP="lexicon-$LEXICON_MAX_SIZE-$LEXICON_EXTRA_SIZE-$LEXICON_EXTRA_MIN_COUNT-$(cat $LEXICON_SOURCES | shasum -a 256 | cut -c1-12) scowl-$SCOWL_COMMIT-$SCOWL_SPELLING$SCOWL_VARIANT-$(echo $SCOWL_SIZES | tr ' ' ,) ngram-$(basename "$NGRAM_CACHE") $(basename "$C4_CACHE")-$(echo $C4_SHARD_LIST | tr ' ' ,) $(cat "$TOOLS"/*.py "$TOOLS"/abbreviations.txt "$TOOLS"/web-exclusions.txt | shasum -a 256 | cut -c1-12)"
+# The LDNOOBW list (scripts/fetch-offensive-words.sh) is part of the stamp: it keeps offensive words out
+# of the web words, and that script needs this dictionary first, so a fresh checkout builds this twice.
+STAMP="lexicon-$LEXICON_MAX_SIZE-$LEXICON_EXTRA_SIZE-$LEXICON_EXTRA_MIN_COUNT-$(cat $LEXICON_SOURCES | shasum -a 256 | cut -c1-12) scowl-$SCOWL_COMMIT-$SCOWL_SPELLING$SCOWL_VARIANT-$(echo $SCOWL_SIZES | tr ' ' ,) ngram-$(basename "$NGRAM_CACHE") $(basename "$C4_CACHE")-$(echo $C4_SHARD_LIST | tr ' ' ,) $(cat "$TOOLS"/*.py "$TOOLS"/abbreviations.txt "$TOOLS"/web-exclusions.txt | shasum -a 256 | cut -c1-12) ldnoobw-$(cat "$ROOT/ThirdParty/OffensiveWords/en" 2>/dev/null | shasum -a 256 | cut -c1-12)"
 
 if [ "$(cat "$OUT_DIR/.version" 2>/dev/null || true)" = "$STAMP" ] && [ -f "$LEXICON_DIR/en-US.lexicon" ] &&
     [ "${1:-}" != "--force" ]; then

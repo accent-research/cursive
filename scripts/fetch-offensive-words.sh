@@ -7,7 +7,8 @@
 # (scripts/offensive/slurs.sha256) and everyday words left alone (scripts/offensive/everyday.txt);
 # and the license text ThirdParty/OffensiveWords/LDNOOBW-LICENSE.txt for the app's About screen.
 #
-# Run after cloning and whenever a pin below changes. Developer build step only: the app
+# Run after cloning and whenever a pin below changes, after scripts/fetch-dictionary.sh; then run that
+# again (it leaves LDNOOBW's words out of the web words) and this once more. Developer build step only: the app
 # never downloads anything (see CLAUDE.md). Needs curl, shasum and python3.
 #
 # License: CC BY 4.0 (attribution in About; our changes: only single words the dictionary has,

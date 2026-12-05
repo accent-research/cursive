@@ -18,11 +18,15 @@ for f in $FOLDERS; do
     rsync -a --delete "$CACHE/$f/" "$f/"
 done
 
+# Dictionary, offensive words, then both again: the dictionary reads LDNOOBW's list, the
+# offensive-words build reads the dictionary (each second run is quick, or a no-op when nothing changed).
 ./scripts/fetch-dictionary.sh
+./scripts/fetch-offensive-words.sh
+./scripts/fetch-dictionary.sh
+./scripts/fetch-offensive-words.sh
 ./scripts/fetch-models.sh
 ./scripts/build-context-ngrams.sh
 ./scripts/fetch-emoji.sh
-./scripts/fetch-offensive-words.sh
 
 # Only the pinned model release: older ones would pile up in the cache as the pins move.
 release=$(sed -n 's/^RELEASE="\(.*\)"$/\1/p' scripts/fetch-models.sh)

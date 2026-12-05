@@ -75,11 +75,12 @@ jobs:
       - name: Fetch what the cache didn't have
         if: steps.changes.outputs.build == 'true' && steps.cache.outputs.cache-hit != 'true'
         run: |
-          # Dictionary, offensive words, dictionary again: the dictionary build reads LDNOOBW's list
-          # and the offensive-words build reads the dictionary; the second build reuses the cached counts.
+          # Dictionary, offensive words, then both again: the dictionary build reads LDNOOBW's list
+          # and the offensive-words build reads the dictionary; the second builds reuse the cached counts.
           ./scripts/fetch-dictionary.sh
           ./scripts/fetch-offensive-words.sh
           ./scripts/fetch-dictionary.sh
+          ./scripts/fetch-offensive-words.sh
           ./scripts/fetch-models.sh
           WORKERS=2 ./scripts/build-context-ngrams.sh  # the runner: 3 cores, 7 GB
           ./scripts/fetch-emoji.sh
