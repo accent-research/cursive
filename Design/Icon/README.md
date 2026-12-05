@@ -22,5 +22,8 @@ The arguments after the output file are the fill colour, the glyph size relative
 ```
 Renditions: `Default`, `Dark`, `ClearLight`, `ClearDark`, `TintedLight`, `TintedDark`.
 
+## README icon
+`icon.svg` is the icon flattened for the README: the dark gradient, the glow and the C from `Cursive/AppIcon.icon` in one SVG, on a rounded square (no Liquid Glass). Remake it if the icon changes.
+
 ## Font licence
 Great Vibes © 2010 The Great Vibes Pro Project Authors, SIL Open Font License 1.1 (`Design/Fonts/GreatVibes/OFL.txt`). The font is only used to generate the icon artwork; it isn't shipped in the app.

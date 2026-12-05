@@ -193,7 +193,7 @@ mv "$WORK/en-US.tsv" "$OUT_DIR/en-US.tsv"
 cp "$WORK/scowl/Copyright" "$OUT_DIR/SCOWL-Copyright.txt"
 cat >"$OUT_DIR/GoogleBooksNgram-NOTICE.txt" <<EOF
 Word frequencies derived from the Google Books Ngram Viewer dataset, version
-$NGRAM_VERSION (English 1-grams, years $NGRAM_FIRST_YEAR–$NGRAM_LAST_YEAR), © Google,
+$NGRAM_VERSION (English 1-grams, years ${NGRAM_FIRST_YEAR}–${NGRAM_LAST_YEAR}), © Google,
 licensed under the Creative Commons Attribution 3.0 Unported License
 (creativecommons.org/licenses/by/3.0/). Changes: counts summed over those years,
 matched to SCOWL words, case-folded, and reduced to a frequency per word.

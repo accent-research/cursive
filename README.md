@@ -1,3 +1,5 @@
+<img src="Design/Icon/icon.svg" width="96" height="96" alt="Cursive's app icon: a gold script C on a dark rounded square">
+
 # Cursive
 
 A privacy-first swipe-to-text keyboard for iOS. Runs entirely on-device with Full Access off, so iOS itself prevents the keyboard from using the network.
