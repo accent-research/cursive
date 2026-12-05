@@ -1,0 +1,4 @@
+Cursive 0.5.3:
+- Fast, sloppy thumb tap-typing: try typing quickly without aiming carefully — words with multiple neighbour or diagonal slips ("vondidrr"), boundary slips that land on another real word ("wad" for "was", "yk" for "to"), and missed spaces with a typo ("withbthr" for "with the").
+- Clean taps on uncommon words and slang ("skrrt", "srsly", "rizz"): tapping cleanly near key centres should leave them alone, and backspace right after any autocorrection should undo it.
+- Portrait, landscape, one-handed and iPad layouts: tap-typing and swiping should feel natural across sizes.
