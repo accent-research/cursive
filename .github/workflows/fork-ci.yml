@@ -21,7 +21,7 @@ jobs:
   fork-test:
     # Forks only on pull requests; this repository's own branches go through ci.yml.
     if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository || github.head_ref == 'ci/fork-cloud'
-    runs-on: macos-latest
+    runs-on: xcode-27  # GitHub's macOS 27 image with Xcode 27.x (macos-latest stops at Xcode 26.6)
     timeout-minutes: 120
     env:
       GH_TOKEN: ${{ github.token }}  # fetch-models.sh downloads the release files with it
