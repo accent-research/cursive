@@ -20,7 +20,7 @@ concurrency:
 jobs:
   fork-test:
     # Forks only on pull requests; this repository's own branches go through ci.yml.
-    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name != github.repository || github.head_ref == 'ci/fork-cloud'
     runs-on: macos-latest
     timeout-minutes: 120
     env:
