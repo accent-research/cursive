@@ -145,7 +145,7 @@ extension Autocorrection {
                 }
                 if i < tapCount {
                     let isBrush = typedLogLikes[i] < offCentreThreshold && isAdjacentBrush(
-                        tapIndex: i, candIndex: j, candidateKey: candidateKey, typedKey: typedKey,
+                        at: (tap: i, cand: j), keys: (candidate: candidateKey, typed: typedKey),
                         tapContext: tapContext, model: model
                     )
                     let penalty = isBrush ? model.motorBrushPenalty : model.motorInsertPenalty
@@ -160,33 +160,158 @@ extension Autocorrection {
     }
 
     private static func isAdjacentBrush(
-        tapIndex: Int,
-        candIndex: Int,
-        candidateKey: [UInt8],
-        typedKey: [UInt8],
+        at indices: (tap: Int, cand: Int),
+        keys: (candidate: [UInt8], typed: [UInt8]),
         tapContext: TapContext,
         model: ChannelModel
     ) -> Bool {
-        let point = tapContext.points[tapIndex]
+        let point = tapContext.points[indices.tap]
         let centres = tapContext.keyCentres
         let inv2SX2 = 0.5 / (model.motorSigmaX * model.motorSigmaX)
         let inv2SY2 = 0.5 / (model.motorSigmaY * model.motorSigmaY)
-        if candIndex > 0, typedKey[tapIndex] != candidateKey[candIndex - 1],
+        let typedLetter = keys.typed[indices.tap]
+        if indices.cand > 0, typedLetter != keys.candidate[indices.cand - 1],
            tapLogLikelihood(
-               point, centre: centres[Int(candidateKey[candIndex - 1])],
+               point, centre: centres[Int(keys.candidate[indices.cand - 1])],
                inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: model.motorMuY
            ) > -2.2
         {
             return true
         }
-        if candIndex < candidateKey.count, typedKey[tapIndex] != candidateKey[candIndex],
+        if indices.cand < keys.candidate.count, typedLetter != keys.candidate[indices.cand],
            tapLogLikelihood(
-               point, centre: centres[Int(candidateKey[candIndex])],
+               point, centre: centres[Int(keys.candidate[indices.cand])],
                inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: model.motorMuY
            ) > -2.2
         {
             return true
         }
         return false
+    }
+
+    static func editReadings( // swiftlint:disable:this function_parameter_count
+        _ typed: String,
+        key: [UInt8],
+        normalised: String,
+        lexicons: [Lexicon],
+        flags: EditFlags,
+        isDemoted: (String) -> Bool,
+        tapContext: TapContext?,
+        model: ChannelModel
+    ) -> (readings: [Reading], hasStrongSingleSlip: Bool) {
+        let isShort = typed.count <= shortLength
+        var found = TypingSuggestions.correctionCandidates(for: key, lexicons: lexicons, slipsOnly: isShort)
+        let hasTier1 = found.contains { $0.value.penalty > 0 && $0.key.lowercased() != normalised }
+        if !isShort, !hasTier1 {
+            found.merge(
+                TypingSuggestions.correctionCandidates(for: key, lexicons: lexicons, addsSlipToEdit: true)
+            ) { old, _ in old }
+            let isPlainCase = typed == typed.lowercased() || isCapitalized(typed) || typed == typed.uppercased()
+            if isPlainCase, !flags.properOnly, !flags.typedIsWord, !flags.hasExactSplits, key.count >= 4 {
+                for (spelling, item) in discreteSloppyCandidates(for: key, lexicons: lexicons) {
+                    let old = found[spelling]
+                    found[spelling] = (
+                        max(old?.frequency ?? 0, item.frequency), min(old?.penalty ?? .max, item.penalty)
+                    )
+                }
+            }
+        }
+        if let tapContext {
+            for (spelling, item) in spatialPlausibleCandidates(
+                for: key, tapContext: tapContext, lexicons: lexicons, model: model
+            ) {
+                let old = found[spelling]
+                found[spelling] = (max(old?.frequency ?? 0, item.frequency), min(old?.penalty ?? .max, item.penalty))
+            }
+        }
+        let hasStrongSingleSlip = found.contains {
+            $0.key.lowercased() != normalised && $0.value.penalty <= TypingSuggestions.neighbourSlipPenalty
+                && $0.value.frequency >= 140
+        }
+        let readings = found.compactMap { spelling, value in
+            makeEditReading(
+                spelling: spelling, value: value, key: key, normalised: normalised,
+                isShort: isShort, lexicons: lexicons, flags: flags, isDemoted: isDemoted,
+                tapContext: tapContext, model: model
+            )
+        }
+        return (readings, hasStrongSingleSlip)
+    }
+
+    private static func makeEditReading( // swiftlint:disable:this function_parameter_count
+        spelling: String,
+        value: (frequency: Int, penalty: Int),
+        key: [UInt8],
+        normalised: String,
+        isShort: Bool,
+        lexicons: [Lexicon],
+        flags: EditFlags,
+        isDemoted: (String) -> Bool,
+        tapContext: TapContext?,
+        model: ChannelModel
+    ) -> Reading? {
+        let plain = spelling.replacingOccurrences(of: "’", with: "'")
+        guard plain != normalised, !isDemoted(spelling), let candKey = LexiconFormat.key(for: spelling) else {
+            return nil
+        }
+        let proper = isProperNoun(spelling, in: lexicons)
+        let isSameLetters = candKey == key
+        if flags.properOnly ? !proper : !(spelling == spelling.lowercased() || proper || isSameLetters) {
+            return nil
+        }
+        if value.penalty == 0, !spelling.contains(where: { $0 == "'" || $0 == "’" || $0 == "-" }) {
+            return nil
+        }
+        if isShort, value.frequency < Int(shortMinimumScore) {
+            return nil
+        }
+        if flags.typedIsWord, isSameLetters, isPossessiveOfPlural(spelling, typed: normalised) {
+            return nil
+        }
+        let orthChannel = model.typoPrior - Float(value.penalty) * model.natsPerPenaltyPoint
+        let spatial = isSameLetters ? nil : tapContext.map {
+            motorChannelScore(candidateKey: candKey, typedKey: key, tapContext: $0, model: model)
+        }
+        let channel: Float = if isSameLetters {
+            spelling.contains("-") ? model.hyphenCost : model.apostropheCost
+        } else if let spatial {
+            max(orthChannel, spatial.channel)
+        } else {
+            orthChannel
+        }
+        guard let override = realWordOverride(
+            candKey: candKey, typedKey: key, value: value, channel: channel,
+            isSameLetters: isSameLetters, flags: flags, spatial: spatial, tapContext: tapContext, model: model
+        ) else { return nil }
+        return Reading(
+            text: spelling, words: [spelling], channel: channel,
+            frequencies: [Float(value.frequency)], commonRealOverride: override
+        )
+    }
+
+    private static func realWordOverride( // swiftlint:disable:this function_parameter_count
+        candKey: [UInt8],
+        typedKey: [UInt8],
+        value: (frequency: Int, penalty: Int),
+        channel: Float,
+        isSameLetters: Bool,
+        flags: EditFlags,
+        spatial: SpatialScore?,
+        tapContext: TapContext?,
+        model: ChannelModel
+    ) -> Bool? {
+        guard flags.typedIsWord, !isSameLetters else { return false }
+        let singleSlipFloor = model.typoPrior
+            - Float(TypingSuggestions.neighbourSlipPenalty) * model.natsPerPenaltyPoint
+        if flags.rareReal {
+            let validLength = tapContext == nil || candKey.count == typedKey.count
+                || value.penalty <= TypingSuggestions.neighbourSlipPenalty
+            return (channel >= singleSlipFloor && validLength) ? false : nil
+        }
+        let diffs = zip(candKey, typedKey).count { $0 != $1 }
+        guard let spatial, flags.hasContext, candKey.count == typedKey.count,
+              value.frequency >= 155, diffs <= 2, spatial.rawDeltaPerDiff >= model.realWordSpatialGate
+        else { return nil }
+        return true
     }
 }

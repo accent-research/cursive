@@ -188,7 +188,7 @@ public extension KeyboardView {
                 delegate?.keyboardViewNextKeyboard(self, from: self, with: event)
             }
         default:
-            trigger(key.spec.action)
+            trigger(key.spec.action, at: touch.location(in: self))
         }
     }
 

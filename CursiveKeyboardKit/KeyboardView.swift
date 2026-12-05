@@ -96,6 +96,8 @@ public final class KeyboardView: UIView {
     var previews = PreviewQueue()
     /// Key actions and finished swipes on their way to the delegate (`send`, `drainOutbox`).
     var outbox = Outbox()
+    /// Ephemeral pitch-normalized tap positions for the word currently being typed (`+TapContext.swift`).
+    var wordTaps = WordTapBuffer()
     /// Decode finished swipes off the main thread (the keyboard turns it on; tests that drive
     /// the view directly get their swipes at once).
     public var decodesInBackground = false

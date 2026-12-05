@@ -75,11 +75,20 @@ extension Autocorrection {
                 visit(node: exact, index: index + 1, penalty: penalty, slips: slips, edits: edits)
             }
             guard edits == 0 || slips == 0 else { return }
-            let slipCost = (slips == 0 && edits == 0) ? 25 : ((slips == 1 && edits == 0) ? 45 : (edits == 1 ? 25 : 30))
+            let slipCost: Int = if slips == 0, edits == 0 {
+                25
+            } else if slips == 1, edits == 0 {
+                45
+            } else {
+                edits == 1 ? 25 : 30
+            }
             if penalty + slipCost <= maxPenalty {
                 for near in standardNeighbours[Int(current)] {
                     if let child = lexicon.child(of: node, letter: near) {
-                        visit(node: child, index: index + 1, penalty: penalty + slipCost, slips: slips + 1, edits: edits)
+                        visit(
+                            node: child, index: index + 1,
+                            penalty: penalty + slipCost, slips: slips + 1, edits: edits
+                        )
                     }
                 }
             }

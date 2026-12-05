@@ -16,6 +16,8 @@ extension KeyboardViewController {
         lastPairRevision = nil
         keptPairOriginals = []
         typingBeforeNextWord = false
+        uncorrectedWord = nil
+        keyboardView.clearWordTaps()
         commitPendingWord(ifLastWordIn: textDocumentProxy.documentContextBeforeInput ?? "")
         learnedWords.save()
         learnedPhrases.save()

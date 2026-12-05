@@ -1,0 +1,156 @@
+import UIKit
+
+/// Ephemeral per-word touch coordinate capture for spatial `Autocorrection` (`2026-11-29`).
+///
+/// Records pitch-normalized `(x, y)` lift points alongside each tapped ASCII letter on the letters
+/// layer, and clears them as soon as a separator, swipe, layer switch, cursor move or session end
+/// happens. Verified against the finished word's letter key so stale or mixed edits never match.
+extension KeyboardView {
+    struct WordTapBuffer {
+        var letters: [UInt8] = []
+        var points: [TapPoint] = []
+        var keyCentres: [TapPoint] = []
+        var isValid = true
+
+        mutating func reset() {
+            letters.removeAll(keepingCapacity: false)
+            points.removeAll(keepingCapacity: false)
+            keyCentres.removeAll(keepingCapacity: false)
+            isValid = true
+        }
+
+        mutating func invalidate() {
+            letters.removeAll(keepingCapacity: false)
+            points.removeAll(keepingCapacity: false)
+            keyCentres.removeAll(keepingCapacity: false)
+            isValid = false
+        }
+    }
+
+    public func clearWordTaps() {
+        wordTaps.reset()
+    }
+
+    /// Reads and clears the current word's tap coordinates when they match `word` letter-for-letter.
+    public func takeWordTapContext(for word: String) -> TapContext? {
+        defer { wordTaps.reset() }
+        guard wordTaps.isValid,
+              word.allSatisfy(\.isLetter),
+              let key = LexiconFormat.key(for: word),
+              key.count == word.count,
+              key.count >= 2,
+              wordTaps.letters == key,
+              wordTaps.points.count == key.count,
+              wordTaps.keyCentres.count == 26
+        else { return nil }
+        return TapContext(points: wordTaps.points, keyCentres: wordTaps.keyCentres)
+    }
+
+    /// Simulates a finger tap lifting at `point` in `KeyboardView` coordinates (used by tests).
+    public func tap(at point: CGPoint) {
+        guard let target = key(at: point) else { return }
+        trigger(target.spec.action, at: point)
+    }
+
+    func recordTapBeforeTrigger(_ action: KeyAction, at point: CGPoint?) {
+        switch action {
+        case .shift, .capsLock:
+            return
+        case .backspace:
+            if wordTaps.isValid, !wordTaps.points.isEmpty {
+                wordTaps.letters.removeLast()
+                wordTaps.points.removeLast()
+            } else {
+                wordTaps.reset()
+            }
+        case let .character(char):
+            guard let letter = singleASCIILetterIndex(char) else { return }
+            guard currentLayer == .letters, let point, wordTaps.isValid,
+                  wordTaps.points.count < TypingSuggestions.maxCorrectedLength,
+                  let frame = currentPitchFrame()
+            else {
+                wordTaps.invalidate()
+                return
+            }
+            let mapped = TapPoint(
+                x: Float((point.x - frame.origin.x) / frame.pitchX),
+                y: Float((point.y - frame.origin.y) / frame.pitchY)
+            )
+            wordTaps.keyCentres = frame.centres
+            wordTaps.letters.append(letter)
+            wordTaps.points.append(mapped)
+        default:
+            return
+        }
+    }
+
+    func recordTapAfterTrigger(_ action: KeyAction) {
+        switch action {
+        case .shift, .capsLock, .backspace:
+            return
+        case let .character(char) where singleASCIILetterIndex(char) != nil:
+            return
+        default:
+            wordTaps.reset()
+        }
+    }
+
+    private func singleASCIILetterIndex(_ text: String) -> UInt8? {
+        guard text.count == 1, let ascii = text.lowercased().first?.asciiValue,
+              ascii >= 97, ascii <= 122
+        else { return nil }
+        return ascii - 97
+    }
+
+    private struct PitchFrame {
+        var origin: CGPoint
+        var pitchX: CGFloat
+        var pitchY: CGFloat
+        var centres: [TapPoint]
+    }
+
+    private func currentPitchFrame() -> PitchFrame? {
+        var rawCentres = [CGPoint?](repeating: nil, count: 26)
+        var rowYs: [CGFloat] = []
+        var xSpacings: [CGFloat] = []
+        for row in keyViews {
+            var prevLetterX: CGFloat?
+            var rowLetterY: CGFloat?
+            for view in row where view.bounds.width > 0 && view.bounds.height > 0 {
+                guard case let .character(label) = view.spec.action,
+                      let index = singleASCIILetterIndex(label)
+                else {
+                    prevLetterX = nil
+                    continue
+                }
+                let centre = view.center
+                rawCentres[Int(index)] = centre
+                rowLetterY = rowLetterY ?? centre.y
+                if let prev = prevLetterX, centre.x > prev {
+                    xSpacings.append(centre.x - prev)
+                }
+                prevLetterX = centre.x
+            }
+            if let rowY = rowLetterY {
+                rowYs.append(rowY)
+            }
+        }
+        let unwrapped = rawCentres.compactMap(\.self)
+        guard unwrapped.count == 26, !xSpacings.isEmpty, rowYs.count >= 3 else { return nil }
+        xSpacings.sort()
+        let ySpacings = zip(rowYs, rowYs.dropFirst()).map { $1 - $0 }.filter { $0 > 0 }.sorted()
+        guard let pitchX = median(of: xSpacings), pitchX > 1,
+              let pitchY = median(of: ySpacings), pitchY > 1
+        else { return nil }
+        let origin = unwrapped[0]
+        let normalized = unwrapped.map {
+            TapPoint(x: Float(($0.x - origin.x) / pitchX), y: Float(($0.y - origin.y) / pitchY))
+        }
+        return PitchFrame(origin: origin, pitchX: pitchX, pitchY: pitchY, centres: normalized)
+    }
+
+    private func median(of sorted: [CGFloat]) -> CGFloat? {
+        guard !sorted.isEmpty else { return nil }
+        return sorted[sorted.count / 2]
+    }
+}

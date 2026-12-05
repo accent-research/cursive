@@ -11,6 +11,7 @@ extension KeyboardViewController {
         var before: String
         var atSentenceStart: Bool
         var context: [String]
+        var tapContext: TapContext?
     }
 
     struct RetroactiveCorrection {
@@ -55,7 +56,8 @@ extension KeyboardViewController {
                 demotionPenalty: { Float(penalties[$0] ?? 0) },
                 learnedUses: { counts[$0] ?? 0 },
                 atSentenceStart: previous.atSentenceStart,
-                before: previous.context, next: nextWord, model: model
+                before: previous.context, next: nextWord, model: model,
+                tapContext: previous.tapContext
             )
             guard let replacement else { return }
             work.store(.init(original: previous.word, replacement: replacement, middle: middle))

@@ -345,6 +345,7 @@ final class KeyboardViewController: UIInputViewController {
         if userMoved {
             typingBeforeNextWord = false
             ownEditContext = nil
+            keyboardView.clearWordTaps()
         }
         refreshSwipeCorrection(before: before, after: after)
         noteTextChangedForLearning(before: before)

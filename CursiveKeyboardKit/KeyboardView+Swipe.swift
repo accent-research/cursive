@@ -252,10 +252,12 @@ extension KeyboardView {
         drainOutbox()
     }
 
-    func trigger(_ action: KeyAction) {
+    func trigger(_ action: KeyAction, at tapPoint: CGPoint? = nil) {
         send { [weak self] in
             guard let self else { return }
+            recordTapBeforeTrigger(action, at: tapPoint)
             delegate?.keyboardView(self, didTrigger: action)
+            recordTapAfterTrigger(action)
         }
     }
 
@@ -286,6 +288,7 @@ extension KeyboardView {
     }
 
     private func finishDecode(_ job: OutboxDecode, candidates: [String]) {
+        clearWordTaps()
         delegate?.keyboardView(self, didSwipe: job.path, candidates: candidates)
     }
 }
