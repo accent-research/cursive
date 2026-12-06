@@ -1,0 +1,105 @@
+# Cursive — Refactor, Performance & Research Roadmap (2026-12-05)
+
+Post-`0.5.3` engineering and research plan derived from a full audit of `CursiveTests/` (83 unit-test files), `CursiveUITests/` (9 UI-test files), `CursiveKeyboard/` (30 controller files), `CursiveKeyboardKit/` (58 framework files), and `training/`.
+
+All work remains subject to Cursive's core invariants (`CLAUDE.md`, `docs/requirements.md`, `docs/privacy.md`): `RequestsOpenAccess = NO`, zero networking, App Store privacy label **Data Not Collected**, and evaluation strictly separated between `dev` (tuning) and `test` (held-out reporting).
+
+---
+
+## 1. Test Suite Speed, Isolation & Behavioral Fidelity (`CursiveTests/`)
+
+### 1.1 Recurring Bug Patterns in Test History
+Regressions across `ReportedCornerCaseTests*`, `KeyboardBehaviorTests*`, `AutocorrectBehaviorTests`, `RetroactiveCorrectionTests`, `PairDecodingTests`, and `SplitKeyboardTests` cluster around four boundaries:
+1. **Host `UITextDocumentProxy` desynchronization and lifecycle:** non-echoing or lagging host views (`BlindField`), sliding/blank context reports during held word-delete (`BackspaceRepeat`), detached proxy trait reads after `viewWillDisappear`, Safari Private Browsing returning Objective-C `nil` for non-optional `documentIdentifier`, and distinguishing keyboard edits from user cursor taps at the same offset (`ownEditContext`).
+2. **Post-word & automatic-space state collisions:** interactions across automatic trailing spaces, manual spaces, smart punctuation (`...` → `…`, `--` → `—`), `Return`, bar picks, and word separators other than space.
+3. **Multi-visit accounting & user-model self-poisoning:** repeated revisits to a swiped word (`pick → pick`, `retype → pick`) drifting promotion counts or bigrams, and mistaken splits or correction-off lowercase words (`"i"`) polluting `LearnedWords` / `LearnedPhrases`.
+4. **Toy-dictionary vs. real-lexicon skew:** `KeyboardHarness.dictionary` holds 18 words at uniform maximum weight (`count: 1000`), masking frequency skew, plural/possessive collisions, acronyms, and common-word split gravity until tested against `en-US.lexicon` and `en-US.ngram`.
+
+### 1.2 Planned Test Refactors
+1. **Gate device benchmarks and exhaustive synthetic sweeps out of PR runs:**
+   - Every PR runs `CursiveTests` across all six simulators in the simulator plan and erases them afterward (clearing Core ML's compiled model cache).
+   - Keep a fast (~100-decode) smoke check in `TwoThumbSwipeTests.syntheticTwoThumbExperiment` (`CursiveTests/TwoThumbSwipeTests+Hunting.swift`) and gate the full 4,746-decode sweep behind `CURSIVE_TWOTHUMB_BENCH`, matching all other corpus benchmarks.
+   - Gate the assertion-free device timing harness in `CoreMLSwipeEncoderTests.swift` (`CoreMLComputeUnitTimingTests` / `CoreMLComputePlanTests`, 8 uncached `MLModel` compilations + 2,400 predictions per simulator) behind `CURSIVE_COREML_BENCH`.
+   - Deduplicate scale-invariant `VariantPopupView` checks in `LayoutExtremesTests.swift` (~66 % fewer popup allocations with identical geometry coverage).
+2. **Process-wide cached `RealAssets` & encoder-optional typing engine:**
+   - Replace per-test re-mappings of `en-US.lexicon`, `en-US.ngram` (and its 174K-word `computeUnigramNormalizer()` loop), `Emoji.tsv`, and ~110 `CoreMLSwipeEncoder` loads in `CursiveTests/TestModels.swift` with cached process-wide singletons loaded from `CursiveKeyboard.appex` (with an internal lock on `CoreMLSwipeEncoder.run` and an optional encoder on `SwipeDecoderEngine` for typing-only tests), replacing silent `#filePath` `guard let ... return` skips with `#require`.
+3. **Higher-fidelity `KeyboardHarness` & full `KeyboardTestEnvironment` isolation:**
+   - Lay out `controller.inputView` at a non-zero frame by default in `KeyboardHarness.init` and route standard typing through `KeyboardView.tap(at:)` key centres (with automatic `.shift` and `123` layer transitions) so `WordTapBuffer` (`TapContext`), `Outbox`, and shift consumption are exercised end-to-end.
+   - Upgrade `FakeTextField`: selection-aware `deleteBackward()`, default `.sentences` autocapitalization option, configurable `textContentType` and nullable `documentIdentifier`, bounded `contextWindow`, `lagSteps` (simulating 1-turn XPC proxy lag), and `typeWithoutFlushing` (exposing async races when typing ahead while `retroWork` or `barWork` is still in flight).
+   - Move `learnedPhrases` and `dictionaryChanges` into `KeyboardTestEnvironment` (and route view-controller `UserDefaults.standard` keys through `keyboardDefaults`) so suites run in parallel without shared-state races.
+4. **Seeded stateful invariant testing (`KeyboardStateInvariantsTests`):**
+   - Switch `PairDecodingTests` to deterministic `SplitMix(seed:)` and run seeded action sequences (taps, swipes, bar picks, backspaces, word deletes, cursor moves, lagged/windowed proxy reports, `endSession`) checking universal invariants: 1-backspace undo idempotence, non-negative learning/session counts, zero learning or session retention in Private Mode / sensitive / blind fields, and zero proxy trait reads after `endSession()`.
+
+---
+
+## 2. Controller State-Machine Consolidation & Bug Fixes (`CursiveKeyboard/`)
+
+### 2.1 Targeted Bug Fixes
+1. **Preserve `lastPairRevision` across non-mutating keys (`CursiveKeyboard/KeyboardViewController+KeyboardViewDelegate.swift`):** `resetEditingState(for:)` clears `lastPairRevision` even when `action.keepsTextUnchanged` is true (`.shift`, `.switchLayer`, `.capsLock`, `.emoji`), unlike the other undo records; also clear `lastRetroactiveCorrection`, `deletedSwipe`, `automaticSpaceContext`, `doubleSpacePeriodContext`, `wordDeleteContext`, and `isDeletingWords` in `endSession()` (`+EndSession.swift`).
+2. **Clean up `SessionCache` and `pendingPrevious` on retroactive correction (`CursiveKeyboard/KeyboardViewController+Retroactive.swift`):** When word $W_1$ is left uncorrected and word $W_2$ finishes, `learnFinishedWord()` records $W_1$ into `learnedWords`, `sessionCache`, and `pendingPrevious` before async `applyRetroactiveCorrection` lands; when $W_1$ is retroactively replaced, unrecord $W_1$ from `sessionCache` and update `pendingPrevious` (and `learnedPhrases`) to the corrected word. Also allow `applyRetroactiveCorrection` to succeed when the user has already typed the first letter(s) of word $W_3$ by stepping back across the in-progress prefix.
+3. **Run 1-word look-back across tap → swipe boundaries (`CursiveKeyboard/KeyboardViewController+KeyboardViewDelegate.swift`):** Trigger `takeUncorrectedWord()` and `scheduleRetroactiveCorrection` when a swiped word follows an uncorrected tapped word, not only when a tapped separator finishes a tapped word.
+4. **Full-width iPad key centres (`CursiveKeyboardKit/LetterLayout+Keys.swift`, `KeyboardLayout+Pad.swift`):** Derive `TapContext.keyCentres` directly from `KeyboardView`'s laid-out key positions (and add iPad row stagger awareness to discrete neighbour tables) so full-width iPad layouts (`1.5`-unit Tab, `1.8`-unit Caps Lock, `2.0`-unit Shift) use exact physical centres rather than phone staggers.
+
+### 2.2 Consolidating `KeyboardViewController` into `TypingSession`
+Replace ~25 parallel properties scattered across extensions with three explicit value-typed state machines:
+- **`FieldSnapshot`:** Snapshot `(documentID, before, after, selectedText, traits)` once per event instead of 12–16 separate XPC `textDocumentProxy` reads per spacebar tap, invalidating `before`/`after` only through a single mutating edit wrapper, and throttling App Group file `stat()` checks (`0.5 s` / `viewWillAppear` / `documentID` change).
+- **`BarState` enum:** Replace the 9 coupled suggestion-bar properties (`suggestions`, `isRecalled`, `recalledAfterCount`, `predictions`, `typingSuggestions`, `typedWord`, `typedWordTail`, `selectionSuggestions`, `isConfirmingForget`) with a single sum type and exhaustive `switch` dispatch in `suggestionBar.onSelect`.
+- **`UndoableEdit` enum + `TurnHistory` ring buffer:** Unify `pendingWord`, `pendingPrevious`, `uncorrectedWord`, `wordTaps`, `recentSwipes`, and `swipedWords` into `[CommittedTurn]` keyed by `WordPosition`. Committing turn $N$ (tapped or swiped) uniformly drives turn $N-1$ confirmation and look-back, and any replacement runs one shared ledger transaction across `LearnedWords`, `LearnedPhrases`, and `SessionCache`.
+
+---
+
+## 3. Hot-Path Performance, Cold-Start Latency & Idle Memory
+
+### 3.1 Cold-Start & Background-Jetsam Resilience
+When the keyboard extension sits suspended in the background, iOS places it in an idle jetsam band where ~30–40 MB of dirty pages makes eviction likely; if evicted, resuming a backgrounded app with an active text field can hit UIKit's tight remote-keyboard attach deadline (falling back to the system keyboard), and switching back via the Globe key incurs a full cold process start.
+1. **Zero-I/O first frame on cold launch (`KeyboardViewController.swift`, `+Settings.swift`, `+Learning.swift`):**
+   - Load lightweight `KeyboardSettings` and active `KeyboardTheme` *before* constructing `KeyboardView` so keys are built and themed once (avoiding building default QWERTY + `.amber` in `viewDidLoad` and rebuilding/re-theming in `viewWillAppear`).
+   - Keep `KeyboardPanelView` truly lazy — construct and attach it only when the settings button is tapped, rather than unconditionally in `viewDidLoad`.
+   - Defer `LearnedWords`, `LearnedPhrases`, `PersonalDictionary`, `DictionaryChanges`, `EmojiHistory`, `OffensiveWordList`, and `setResourceValue(.isExcludedFromBackupKey)` disk I/O off the main thread until after the first frame commits.
+   - Start `loadModels()` after `viewDidAppear` (or at `.utility` QoS until first frame commits, promoting to `.userInitiated` afterward or on touch-down) so Core ML load/warm-up and vocabulary setup never contend with drawing the keys.
+2. **Shrink idle dirty heap so iOS keeps the suspended process resident longer:**
+   - Binary-pack `CursiveContext-vocab` into an `mmap`-able offset/byte table (like `Lexicon`) instead of allocating 32,768 heap `String`s and a 32,768-entry `[String: Int32]` dictionary (~3–4 MB dirty heap saved).
+   - Store `NGramModel`'s scalar `unigramNormalizer` in the `CNG3` header at build time instead of scanning 174K vocabulary entries on every cold process start.
+   - Drop `NeuralContextModel.cache` (~1.05 MB), `sharedEmojiCatalog`, and `sharedOffensiveWords` in `endSession()` / on `UIApplication.didReceiveMemoryWarningNotification`.
+
+### 3.2 Keystroke & Decode Hot Paths (`CursiveKeyboardKit/`)
+1. **Shared zero-allocation Trie-DFS edit walker (`TypingSuggestions.swift`, `LearnedWords+NearMiss.swift`):** Replace `TypingSuggestions.corrections`, `slipAfterEdit` (which allocates ~16,500 `[UInt8]` arrays and performs 40,000+ root-to-leaf trie walks on a 10-letter Tier-2 miss), and `LearnedWords.isNearMiss` with a bounded Trie-DFS cursor walker (as in `Autocorrection+SloppySearch.swift`), plus sorted early-exit in `Lexicon.child(of:letter:)`.
+2. **Upper-bound pruning of neural LM calls in `retroactiveCorrection` & `splitReadings` (`Autocorrection+Retroactive.swift`, `Autocorrection+NoisyChannel.swift`):** Rank candidate readings by `P(w_1 | context) + channel + P_ngram(w_2 | w_1)` upper bound first and invoke `NeuralContextModel` only on candidates within margin of the leader (cutting sequential Core ML calls from 80–200 down to 1–5 and halving `NeuralContextModel.cacheSize`).
+3. **Eliminate per-word $O(|V|)$ scans & redundant rebuilds:**
+   - Replace `Set(userWordBoosts(lexicons).keys)` in `Autocorrection+NoisyChannel.swift` (up to 10,000 `CFStringFold` + trie lookups per spacebar tap) with an $O(1)$ membership check.
+   - Update `UserUnigramTable` incrementally instead of rebuilding over all learned and personal words on every confirmed word; rebuild `sessionLexicon` only when `SessionCache`'s OOV spelling list actually changes; cache `suggestedLessWords` across keystrokes.
+   - Add an ASCII byte fast path to `LexiconFormat.key(for:)` (skipping `CFStringFold` for ordinary ASCII words), raw UTF-8 slice comparison in `Lexicon.entryIndex(ofLowercased:)`, single-scope `withUnsafeBytes` in `NGramModel`, cached `PitchFrame` / `SwipeLayoutCache` in `KeyboardView.layoutSubviews()`, incremental Catmull-Rom segment caching in `SwipeTrailView`, and stride/float16-safe `MLMultiArray` reading in `NeuralContextModel.distribution`.
+
+---
+
+## 4. Next Research Directions (`0.6` Candidates)
+
+### Priority 1 — Spatial Space-Bar & Multi-Slip Split Scoring (`Autocorrection+Splits.swift`)
+- **Gap:** On `noisy_typing_eval`, isolated phone word WER is `11.03 %` while sentence WER is `18.85 %`, driven largely by missed-space run-ons (`"withbthe"`, `"wuthbthr"`). `Autocorrection+Splits.swift` currently ignores `TapContext`, applying flat discrete penalties regardless of whether `'c'`/`'v'`/`'b'`/`'n'`/`'m'` was tapped near the space-bar seam or squarely in the bottom letter row.
+- **Plan:** Score index $k$ against the space-bar top-edge motor density $p_{\text{space}}(x_k, y_k)$ and score left/right tap slices with `motorChannelScore` + `spatialPlausibleCandidates`, tuned on `noisy_typing_eval` `dev` + `c4-00063`.
+
+### Priority 2 — Ephemeral RAM-Only Online Touch Calibration (`SessionTouchCalibration`)
+- **Gap:** Hand posture (one-handed thumb reach, two-thumb portrait, landscape, small keys) shifts systematic tap centres by $\pm 0.25$ key pitches within 20–50 taps (Weir et al., CHI 2014; Mott & Wobbrock, CHI 2019).
+- **Plan:** Maintain an ephemeral, in-memory conjugate Gaussian/Kalman spatial adapter ($\kappa_0 = 20$ prior anchored at $\mu_0 = (0, +0.14), \sigma = (0.40, 0.34)$) per keyboard half from high-posterior confirmed taps — cleared on field switch, Private Mode, sensitive/blind fields, and `endSession()` with zero disk persistence — feeding both `Autocorrection+Spatial` and `SwipeTemplate` start/end centres.
+
+### Priority 3 — Unified 2-Turn Marginalized Lattice Rescoring
+- **Gap:** `SwipeDecoderEngine+Pairs.swift` only handles `swipe → swipe`, and `Autocorrection+Retroactive.swift` skips known words and contractions (`!isKnown`), missing `its/it's`, `well/we'll`, `your/you're`, `their/they're`, `form/from`, `in/on`, and mixed `tap ↔ swipe` sequences.
+- **Plan:** Unify `Pairs` and `Retroactive` into a pruned 2-turn lattice over `(Turn_{t-1} top-8 candidates) × (Turn_t noisy-channel posterior)` so $Turn_{t-1}$ can be revised even when $Turn_t$ is itself sloppily typed or swiped.
+
+### Priority 4 — Sentence-End LM (`lm-256x4-end`) & Conversational WiSE-FT Blend
+- **Gap:** `runs/lm-256x4-end` is already trained and raises sentence-final near-miss accuracy from `85.50 %` to `88.88 %` (+3.38 points, `docs/decisions.md` 2026-11-28), while `lm-256x4-chat` lowers Enron Mobile perplexity from `139.4` to `124.1`.
+- **Plan:** Sweep weight-space checkpoint interpolation $\theta(\tau) = (1-\tau)\theta_{\text{base}} + \tau\theta_{\text{chat}}$ with end-of-sentence scoring across all four benchmarks simultaneously (`swipe-1`, `c4-00063`, `noisy_typing_eval`, `EnronPersonalizationValidation`), and wire $\log P(\text{end} \mid c, w)$ into punctuation-terminated autocorrect and swipe revision.
+
+### Priority 5 — Anisotropic Swipe Endpoints, Dwell Kinematics & Look-Ahead Beam Pruning
+- **Gap:** Over half of residual `swipe-1` errors (`2.14 %` of `3.98 %`) are rank 2–3 short neighbours (`has/had`, `in/on`) and doubled letters (`to/too`, `of/off`), while `0.40 %` are long words pruned mid-beam.
+- **Plan:**
+  1. Replace isotropic `SwipeTemplate.endWeight` with longitudinal-vs-lateral endpoint scoring (penalizing lateral key misses while tolerating lift-off overshoot along the stroke heading).
+  2. Add repeated-letter dwell-density features and continuous $(\cos\Delta\theta, \sin\Delta\theta)$ turning features to the next encoder training run.
+  3. Include `lexicon.bestFrequency(below:)` upper-bound look-ahead in `CTCBeamSearch.pruneScore` (`CTCBeamSearch.swift`), and evaluate soft 2-key tap-vs-short-swipe boundary decoding (`0.6–1.4` key widths).
+
+### Priority 6 — `UILexicon`, C4 Lexicon Re-Weighting & Morphological `<unk>` Buckets
+- **Gap:** Contact names and system text replacements (`UILexicon`, available without Full Access per `docs/requirements.md`), book-skewed SCOWL weights (`docs/dictionary-plan.md`), and the 6.1 % of tokens outside the 32K neural vocabulary (`<unk>` masked out in `ContextLM`).
+- **Plan:**
+  1. Integrate `requestSupplementaryLexicon` in extension memory for contact names and text-replacement shortcuts.
+  2. Blend cached C4 unigram counts into `en-US.tsv` weights (`dictionary-plan.md` Step 2).
+  3. Train `ContextLM` with morphological/casing `<unk>` buckets (`<unk-ing>`, `<unk-ed>`, `<unk-ly>`, `<unk-s>`, `<unk-cap>`) so out-of-32K words receive syntactic Transformer expectations, and complete app-compiled `.lexicon` Files dictionary packs (`docs/design-notes.md` item 10).
