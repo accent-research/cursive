@@ -30,5 +30,8 @@ extension KeyboardViewController {
         recordsSinceSave = 0
         forgetBlindField()
         stopPracticeWatch()
+        decoderEngine?.contextModel?.clearCache()
+        Self.sharedEmojiCatalog = nil
+        Self.sharedOffensiveWords = nil
     }
 }

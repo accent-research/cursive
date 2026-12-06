@@ -38,7 +38,7 @@ extension KeyboardViewController {
             inputView.layer.masksToBounds = true
         }
         keyboardView.hasDismissKey = isPad
-        panel.showsHideKeyboardButton = !isPad
+        panelIfLoaded?.showsHideKeyboardButton = !isPad
         isSplitSlot = isPad || isWideScreen
         keyboardView
             .padKeyWidth = isPad ? padKeyWidth(app: keyboardView.settings.padKeyWidth) : (wideSplit ? .split : nil)
@@ -57,7 +57,7 @@ extension KeyboardViewController {
         }
         // One-handed doesn't apply in landscape, on the iPad, or on the Duo's inner screen; on
         // the iPad and the Duo's inner screen the same button splits the keys instead.
-        panel.oneHandedButton.isHidden = !isSplitSlot && (isLandscape || isWideScreen)
+        panelIfLoaded?.oneHandedButton.isHidden = !isSplitSlot && (isLandscape || isWideScreen)
         updateOneHandedButton()
         super.viewWillLayoutSubviews()
     }

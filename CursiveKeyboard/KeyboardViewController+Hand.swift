@@ -10,16 +10,6 @@ extension KeyboardViewController {
     // MARK: - Hand and one-handed keyboard
 
     func setUpHandedness() {
-        // In the panel next to its hide button; tapping it closes the panel so the change shows.
-        panel.oneHandedButton.addAction(UIAction { [weak self] _ in
-            guard let self else { return }
-            if isSplitSlot {
-                toggleSplit()
-            } else {
-                setOneHanded(keyboardView.oneHandedSide == nil)
-            }
-            panel.isHidden = true
-        }, for: .touchUpInside)
         // Right hand: [suggestions][settings]; left hand the mirror image.
         rightHandedTopBar = [
             settingsButton.trailingAnchor.constraint(equalTo: topBar.trailingAnchor, constant: -Self.settingsInset),
@@ -54,6 +44,7 @@ extension KeyboardViewController {
     /// The button shows the side the keys go to (or would go to), in the accent color while
     /// one-handed is on.
     func updateOneHandedButton() {
+        guard let panel = panelIfLoaded else { return }
         let config = UIImage.SymbolConfiguration(pointSize: 18, weight: .regular)
         if isSplitSlot {
             let isSplit = keyboardView.padKeyWidth == .split
@@ -82,9 +73,10 @@ extension KeyboardViewController {
     /// The app's hand: the settings button, the panel's buttons and return move to its side.
     func applyHand() {
         let isLeft = keyboardView.settings.hand == .left
-        guard keyboardView.isMirrored != isLeft || panel.isMirrored != isLeft else { return }
+        let panelNeedsUpdate = panelIfLoaded.map { $0.isMirrored != isLeft } ?? false
+        guard keyboardView.isMirrored != isLeft || panelNeedsUpdate else { return }
         keyboardView.isMirrored = isLeft
-        panel.isMirrored = isLeft
+        panelIfLoaded?.isMirrored = isLeft
         NSLayoutConstraint.deactivate(isLeft ? rightHandedTopBar : leftHandedTopBar)
         NSLayoutConstraint.activate(isLeft ? leftHandedTopBar : rightHandedTopBar)
         updateOneHandedButton()

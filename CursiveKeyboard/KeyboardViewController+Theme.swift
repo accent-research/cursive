@@ -18,7 +18,7 @@ extension KeyboardViewController {
         view.setNeedsLayout() // the corners follow the background (`+Layout.swift`)
         keyboardView.theme = theme
         suggestionBar.theme = theme
-        panel.theme = theme
+        panelIfLoaded?.theme = theme
         emojiPicker?.theme = theme
         emojiSearchView?.theme = theme
         spikeLabel.textColor = theme.barText
@@ -32,7 +32,7 @@ extension KeyboardViewController {
         // iPhone. Set on the subviews: the controller's own traits must keep reporting the
         // iPhone's appearance for `updateTheme`.
         let style: UIUserInterfaceStyle = theme.isDark ? .dark : .light
-        for view in [topBar, keyboardView, panel] as [UIView] {
+        for view in [topBar, keyboardView] + (panelIfLoaded.map { [$0] } ?? []) {
             view.overrideUserInterfaceStyle = style
         }
         StartupSignposts.mark("theme applied")
@@ -42,7 +42,7 @@ extension KeyboardViewController {
     /// they have no opaque fill, so the keys would show through. The panel covers the bar
     /// (and the keys, unless its list is being searched); the picker covers both.
     func updateCoveredViews() {
-        let panelShown = !panel.isHidden
+        let panelShown = panelIfLoaded?.isHidden == false
         keyboardView.isHidden = (panelShown && !isPanelSearching) || isEmojiPickerShown
         // Emoji search takes the bar's row (its settings button moves into the results row).
         topBar.isHidden = panelShown || isEmojiPickerShown || isEmojiSearching

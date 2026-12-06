@@ -27,7 +27,7 @@ extension KeyboardViewController {
     func showEmojiPicker() {
         guard let catalog = emojiCatalog, let inputView else { return }
         endPanelSearch()
-        panel.isHidden = true
+        panelIfLoaded?.isHidden = true
         clearSuggestions()
         if emojiPicker == nil {
             let picker = EmojiPickerView(theme: theme, catalog: catalog, history: emojiHistory)
@@ -39,7 +39,11 @@ extension KeyboardViewController {
             picker.onSearch = { [weak self] in self?.beginEmojiSearch() }
             picker.onVisibilityChange = { [weak self] in self?.updateCoveredViews() }
             picker.settingsButton.addAction(UIAction { [weak self] _ in self?.showPanel() }, for: .touchUpInside)
-            inputView.insertSubview(picker, belowSubview: panel)
+            if let panelIfLoaded {
+                inputView.insertSubview(picker, belowSubview: panelIfLoaded)
+            } else {
+                inputView.addSubview(picker)
+            }
             NSLayoutConstraint.activate([
                 picker.topAnchor.constraint(equalTo: topBar.topAnchor),
                 picker.leadingAnchor.constraint(equalTo: inputView.leadingAnchor),

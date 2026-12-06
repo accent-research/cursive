@@ -17,17 +17,43 @@ extension KeyboardViewController {
                 return
             }
         #endif
-        settingsDocument = currentDocumentIdentifier
-        settingsStamp = KeyboardSettings.sharedFileModificationDate()
-        keyboardView.settings = KeyboardSettings.loadShared()
+        let document = currentDocumentIdentifier
+        let stamp = KeyboardSettings.sharedFileModificationDate()
+        let consumedInitial = document == settingsDocument && stamp == settingsStamp && initialSettings != nil
+        if let initialSettings, consumedInitial {
+            self.initialSettings = nil
+            keyboardView.settings = initialSettings
+        } else {
+            initialSettings = nil
+            settingsDocument = document
+            settingsStamp = stamp
+            keyboardView.settings = KeyboardSettings.loadShared()
+            themeLibrary = ThemeLibrary.loadShared()
+        }
         applyHand()
         applyLetterLayout()
-        themeLibrary = ThemeLibrary.loadShared()
         updateTheme()
         reloadPersonalDictionaryIfChanged()
         applyLearningSettings()
         updateSettingsButton() // private mode's eye, now that the field is known
         StartupSignposts.mark("settings loaded")
+    }
+
+    /// Cold start: the app's themes and settings once, before the first styling, so the keys
+    /// don't come up in the default theme and layout only to be rebuilt a moment later
+    /// (`viewWillAppear`'s `reloadSettings`). Unit tests keep their own settings.
+    func loadInitialSettings() {
+        #if DEBUG
+            guard testEnvironment == nil else { return }
+        #endif
+        themeLibrary = ThemeLibrary.loadShared()
+        theme = themeLibrary.theme(isDark: traitCollection.userInterfaceStyle == .dark)
+        let settings = KeyboardSettings.loadShared()
+        initialSettings = settings
+        keyboardView.settings = settings
+        keyboardView.letterLayout = settings.letterLayout
+        settingsDocument = currentDocumentIdentifier
+        settingsStamp = KeyboardSettings.sharedFileModificationDate()
     }
 
     /// The text field's identifier, or nil when the host gives none. UIKit declares
