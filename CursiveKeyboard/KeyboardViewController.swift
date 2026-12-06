@@ -150,7 +150,9 @@ final class KeyboardViewController: UIInputViewController {
     var blindField: BlindField?
     /// A word the app itself added to while it was being typed (see `+BlindField.swift`).
     var foreignWord: String?
-    lazy var panel = KeyboardPanelView(theme: theme)
+    /// The settings panel, made the first time it's needed (cold start doesn't build it;
+    /// see `panel` and `showPanel` in `+Learning.swift`).
+    var panelIfLoaded: KeyboardPanelView?
     /// The swipe decoder (see `SwipeDecoderEngine`) and a debug readout of its cost, shown in
     /// place of the suggestions bar when turned on (long-press the settings button).
     var decoderEngine: SwipeDecoderEngine?
@@ -173,6 +175,10 @@ final class KeyboardViewController: UIInputViewController {
     var isPanelSearching = false
     /// The first keyboard's wait for the shared decoder (see `+Decoder.swift`).
     var decoderObserver: NSObjectProtocol?
+    /// The wait for a memory warning (clears the idle caches; see `handleMemoryWarning`).
+    var memoryWarningObserver: NSObjectProtocol?
+    /// The app's settings read at cold start, before the first styling (`loadInitialSettings`).
+    var initialSettings: KeyboardSettings?
     /// What the bar shows for a selected word (see `+Selection.swift`), while it's selected.
     var selectionSuggestions: SwipeSuggestions?
     /// The emoji picker and its search (see `+Emoji.swift`), made each time they open and
@@ -181,7 +187,15 @@ final class KeyboardViewController: UIInputViewController {
     var emojiSearchView: EmojiSearchView?
     /// Emoji are being searched with the keyboard's keys.
     var isEmojiSearching = false
-    lazy var emojiHistory = EmojiHistory(directory: emojiDirectory)
+    /// The emoji picker's recents, read from disk the first time they're needed (cold start
+    /// doesn't; `applyLearningSettings` only touches a history already loaded).
+    var emojiHistoryLoaded: EmojiHistory?
+    lazy var emojiHistory: EmojiHistory = {
+        let history = EmojiHistory(directory: emojiDirectory)
+        history.includedInBackups = keyboardView.settings.learnedDataInBackups
+        emojiHistoryLoaded = history
+        return history
+    }()
     /// The top bar's horizontal layout for each hand (settings button at that hand's side).
     var rightHandedTopBar: [NSLayoutConstraint] = []
     var leftHandedTopBar: [NSLayoutConstraint] = []
@@ -225,12 +239,16 @@ final class KeyboardViewController: UIInputViewController {
         if let decoderObserver {
             NotificationCenter.default.removeObserver(decoderObserver)
         }
+        if let memoryWarningObserver {
+            NotificationCenter.default.removeObserver(memoryWarningObserver)
+        }
     }
 
     override func viewDidLoad() {
         StartupSignposts.mark("viewDidLoad")
         super.viewDidLoad()
         guard let inputView else { return }
+        loadInitialSettings()
         applyTheme()
 
         topBar.translatesAutoresizingMaskIntoConstraints = false
@@ -248,7 +266,6 @@ final class KeyboardViewController: UIInputViewController {
         inputView.addSubview(backgroundView)
         inputView.addSubview(topBar)
         inputView.addSubview(keyboardView)
-        setUpPanel(in: inputView)
         setUpHandedness()
 
         let height = inputView.heightAnchor
@@ -278,6 +295,7 @@ final class KeyboardViewController: UIInputViewController {
         StartupSignposts.mark("viewDidAppear")
         super.viewDidAppear(animated)
         allowTouchesAtScreenEdges()
+        startDecoderLoad()
     }
 
     /// iOS holds back touches that start near the screen's left and right edges (its window

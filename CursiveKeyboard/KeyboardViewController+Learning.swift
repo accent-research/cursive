@@ -45,7 +45,7 @@ extension KeyboardViewController {
         }
         learnedWords.includedInBackups = settings.learnedDataInBackups
         learnedPhrases.includedInBackups = settings.learnedDataInBackups
-        emojiHistory.includedInBackups = settings.learnedDataInBackups
+        emojiHistoryLoaded?.includedInBackups = settings.learnedDataInBackups
         learnedWords.requiredTrialUses = Int(settings.typoUsesPerDay)
         updatePersonalization()
     }
@@ -229,11 +229,43 @@ extension KeyboardViewController {
 
     // MARK: - Panel
 
+    /// The panel, made and wired on first access (cold start never touches it).
+    var panel: KeyboardPanelView {
+        if let panelIfLoaded { return panelIfLoaded }
+        let made = KeyboardPanelView(theme: theme)
+        made.isHidden = true
+        made.overrideUserInterfaceStyle = theme.isDark ? .dark : .light
+        made.onAction = { [weak self] action in self?.handlePanel(action) }
+        made.onVisibilityChange = { [weak self] in self?.updateCoveredViews() }
+        panelIfLoaded = made
+        if let inputView {
+            setUpPanel(in: inputView)
+        }
+        return made
+    }
+
     func setUpPanel(in container: UIView) {
+        guard panelBottomFull == nil else { return }
+        let panel = panelIfLoaded ?? self.panel
         panel.translatesAutoresizingMaskIntoConstraints = false
         panel.isHidden = true
-        panel.onAction = { [weak self] action in self?.handlePanel(action) }
-        panel.onVisibilityChange = { [weak self] in self?.updateCoveredViews() }
+        panel.theme = theme
+        panel.overrideUserInterfaceStyle = theme.isDark ? .dark : .light
+        // In the panel next to its hide button; tapping it closes the panel so the change shows.
+        panel.oneHandedButton.addAction(UIAction { [weak self] _ in
+            guard let self else { return }
+            if isSplitSlot {
+                toggleSplit()
+            } else {
+                setOneHanded(keyboardView.oneHandedSide == nil)
+            }
+            panel.isHidden = true
+        }, for: .touchUpInside)
+        panel.showsHideKeyboardButton = !(traitCollection.userInterfaceIdiom == .pad
+            && traitCollection.horizontalSizeClass == .regular)
+        panel.oneHandedButton.isHidden = !isSplitSlot
+            && (traitCollection.verticalSizeClass == .compact || isWideLandscape)
+        panel.isMirrored = keyboardView.settings.hand == .left
         container.addSubview(panel)
         NSLayoutConstraint.activate([
             panel.topAnchor.constraint(equalTo: container.topAnchor),
@@ -254,11 +286,15 @@ extension KeyboardViewController {
         // search first, back to the letters (user report, 2026-11-19: opening and closing
         // the panel from emoji search left things in a muddle).
         hideEmojiPicker()
+        if let inputView {
+            setUpPanel(in: inputView)
+        }
         panel.sortsByUse = UserDefaults.standard.bool(forKey: Self.sortByUseKey)
         clearSuggestions()
         panel.showMainPage()
         refreshPanel()
         panel.isHidden = false
+        updateOneHandedButton()
     }
 
     private func refreshPanel() {

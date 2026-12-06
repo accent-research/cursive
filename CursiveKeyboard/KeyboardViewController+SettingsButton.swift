@@ -48,7 +48,7 @@ extension KeyboardViewController {
 
     /// Puts the keyboard away (the hide button in the settings panel).
     func hideKeyboard() {
-        panel.isHidden = true
+        panelIfLoaded?.isHidden = true
         #if DEBUG
             if let testEnvironment {
                 testEnvironment.keyboardHidden = true

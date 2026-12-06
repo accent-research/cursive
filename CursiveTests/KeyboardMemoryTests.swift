@@ -105,6 +105,18 @@ struct KeyboardMemoryTests {
         }
         #expect(box.isFreed, "still alive: \(box.survivors)")
     }
+
+    @Test func coldStartLeavesPanelAndEmojiHistoryUnbuiltUntilOpened() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.controller.inputView?.frame = CGRect(x: 0, y: 0, width: 393, height: 270)
+        keyboard.controller.inputView?.layoutIfNeeded()
+        #expect(keyboard.controller.panelIfLoaded == nil)
+        #expect(keyboard.controller.emojiHistoryLoaded == nil)
+        keyboard.controller.showPanel()
+        #expect(keyboard.controller.panelIfLoaded != nil)
+        #expect(keyboard.controller.emojiHistoryLoaded != nil)
+        keyboard.close()
+    }
 }
 
 @MainActor

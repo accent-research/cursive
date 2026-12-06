@@ -14,6 +14,11 @@ extension KeyboardViewController {
 
     func setUpDecoder() {
         setUpReadout()
+        memoryWarningObserver = NotificationCenter.default.addObserver(
+            forName: UIApplication.didReceiveMemoryWarningNotification, object: nil, queue: .main
+        ) { [weak self] _ in
+            MainActor.assumeIsolated { self?.handleMemoryWarning() }
+        }
         // iOS creates a new keyboard controller at many app and field switches while the
         // process (and the models it loaded) stays alive: reuse them, so the keys appear
         // at once instead of after model loading (device, 2026-11-11).
@@ -24,8 +29,8 @@ extension KeyboardViewController {
             spikeLabel.text = shared.readout + " · reused"
             return
         }
-        // First keyboard in this process: load in the background (Core ML compiles the encoder
-        // after a reboot, ~800 ms), with `PendingSwipeDecoder` holding any swipe meanwhile.
+        // First keyboard in this process: hold any immediate swipe in `PendingSwipeDecoder`
+        // until `startDecoderLoad()` runs after the keys appear.
         decoderObserver = NotificationCenter.default.addObserver(
             forName: Self.decoderReadyNotification, object: nil, queue: .main
         ) { [weak self] _ in
@@ -34,7 +39,17 @@ extension KeyboardViewController {
         keyboardView.swipeDecoder = Self.pendingDecoder
         keyboardView.decodesInBackground = true
         spikeLabel.text = "loading models…"
-        guard !Self.isLoadingDecoder else { return }
+    }
+
+    /// Starts loading the bundled models off the main thread once the first frame has appeared
+    /// (roadmap 3.1: avoids Core ML warm-up and vocabulary allocation contending with layout).
+    func startDecoderLoad() {
+        #if DEBUG
+            if testEnvironment != nil {
+                return
+            }
+        #endif
+        guard Self.sharedDecoder == nil, !Self.isLoadingDecoder else { return }
         Self.isLoadingDecoder = true
         let pending = Self.pendingDecoder
         Task.detached(priority: .userInitiated) {
@@ -63,6 +78,17 @@ extension KeyboardViewController {
                 }
             }
         }
+    }
+
+    /// Drops transient caches under memory pressure so iOS is less likely to jetsam the
+    /// keyboard process (roadmap 3.1).
+    func handleMemoryWarning() {
+        decoderEngine?.contextModel?.clearCache()
+        Self.sharedDecoder?.decoder.contextModel?.clearCache()
+        if !isEmojiPickerShown, !isEmojiSearching {
+            Self.sharedEmojiCatalog = nil
+        }
+        Self.sharedOffensiveWords = nil
     }
 
     /// The neural context model's share of the blend, fitted on the evaluations (2026-11-24,

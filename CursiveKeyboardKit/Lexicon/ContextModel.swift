@@ -18,6 +18,8 @@ public protocol ContextModel: AnyObject, Sendable {
     /// Does the costly part for `context` ahead of time, so the next swipe or typed word after
     /// it finds its scores ready (off the main thread; 2026-11-25). Nothing for the n-gram table.
     func prepare(after context: [String])
+    /// Releases the model's cached scores (the keyboard's idle memory; see `endSession`).
+    func clearCache()
 }
 
 public extension ContextModel {
@@ -26,6 +28,8 @@ public extension ContextModel {
     }
 
     func prepare(after _: [String]) {}
+
+    func clearCache() {}
 }
 
 extension NGramModel: ContextModel {}
@@ -138,6 +142,15 @@ public final nonisolated class NeuralContextModel: @unchecked Sendable {
         }
         return distribution
     }
+
+    /// Releases the cached distributions (up to eight full-vocabulary rows, ~1 MB), so an
+    /// idle keyboard doesn't hold them (a memory warning, or the session ending).
+    public func clearCache() {
+        lock.lock()
+        defer { lock.unlock() }
+        cache = [:]
+        order = []
+    }
 }
 
 /// A source of next-word scores that can fail per word (outside its vocabulary): the neural
@@ -145,10 +158,14 @@ public final nonisolated class NeuralContextModel: @unchecked Sendable {
 public protocol NextWordScorer: AnyObject, Sendable {
     func logProbabilities(of words: [String], after context: [String]) -> [Float?]?
     func predictions(after context: [String], limit: Int) -> [String]
+    /// Releases the scorer's cached scores (the keyboard's idle memory).
+    func clearCache()
 }
 
 public extension NextWordScorer {
     func predictions(after _: [String], limit _: Int) -> [String] { [] }
+
+    func clearCache() {}
 }
 
 extension NeuralContextModel: NextWordScorer {}
@@ -213,5 +230,10 @@ public final nonisolated class BlendedContextModel: ContextModel, @unchecked Sen
     /// The neural model's one call for `context`, into its cache.
     public func prepare(after context: [String]) {
         _ = neural.logProbabilities(of: [], after: context)
+    }
+
+    /// The neural model's cache goes too (the n-gram table holds none).
+    public func clearCache() {
+        neural.clearCache()
     }
 }
