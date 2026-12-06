@@ -107,22 +107,19 @@ extension TwoThumbSwipeTests {
     /// fails only well below the measured rate.
     /// Also on the full-width iPhone keyboard (440 pt) and the Duo's outer screen (466 pt),
     /// two-thumb swiping on (2026-11-16); floors apply to the split keyboard only.
+    /// PR runs get a fast smoke (roadmap 1.2.1): the split keyboard, the first 30 words and
+    /// the two asserted variants; the full sweep runs with `CURSIVE_TWOTHUMB_BENCH` set.
     @Test(.enabled(if: TestModels.encoderURL != nil), arguments: [nil, 440, 466] as [CGFloat?])
     func syntheticTwoThumbExperiment(fullWidth: CGFloat?) throws {
+        let bench = ProcessInfo.processInfo.environment["CURSIVE_TWOTHUMB_BENCH"] != nil
+        guard bench || fullWidth == nil else { return }
         let (view, recorder) = try fullWidth.map { setUpFullWidth(width: $0) } ?? setUp()
-        let appex = try #require(TestModels.appex)
-        let lexicon = try #require(Lexicon(contentsOf: appex.appending(path: "en-US.lexicon")))
+        let lexicon = try #require(TestModels.sharedLexicon)
         view.swipeDecoder = try #require(TestModels.engine(lexicon: lexicon))
-        let words = Self.twoThumbWords(lexicon, view: view)
+        let allWords = Self.twoThumbWords(lexicon, view: view)
+        let words = bench ? allWords : allWords.prefix(30)
         defer { SwipeHunts.isOn = true }
-        let variants = [
-            ThumbVariant(name: "clean", jitter: 0), ThumbVariant(name: "wobble 6 pt", jitter: 6),
-            ThumbVariant(name: "wobble 10 pt", jitter: 10), ThumbVariant(name: "hunt", jitter: 3, hunt: true),
-            ThumbVariant(name: "hunt, not collapsed", jitter: 3, hunt: true, collapse: false),
-            ThumbVariant(name: "wobble 10 pt + hunt", jitter: 10, hunt: true),
-            ThumbVariant(name: "wobble 10 pt + hunt, not collapsed", jitter: 10, hunt: true, collapse: false),
-        ]
-        for variant in variants {
+        for variant in Self.variants(bench: bench) {
             let name = variant.name
             SwipeHunts.isOn = variant.collapse
             let result = run(variant, words: words, view: view, recorder: recorder)
@@ -131,11 +128,25 @@ extension TwoThumbSwipeTests {
             let layout = fullWidth.map { "full width \(Int($0)) pt" } ?? "split"
             print("TWO-THUMB \(layout) \(name): \(counts); \(misses.joined(separator: " "))")
             // Floors a little under the rates measured on 2026-11-17 (209 clean, 218 with
-            // wobble and hunts; 204 and 184 before the takeover hysteresis).
+            // wobble and hunts; 204 and 184 before the takeover hysteresis); the smoke's
+            // 30-word sample gets a little more slack.
             if name == "clean" || name == "wobble 10 pt + hunt" {
-                #expect(top1 >= words.count * 88 / 100, "\(name)")
+                #expect(top1 >= words.count * (bench ? 88 : 85) / 100, "\(name)")
             }
         }
+    }
+
+    /// The experiment's ways of swiping: all seven on the full bench, the two asserted ones
+    /// for the fast PR smoke.
+    static func variants(bench: Bool) -> [ThumbVariant] {
+        let all = [
+            ThumbVariant(name: "clean", jitter: 0), ThumbVariant(name: "wobble 6 pt", jitter: 6),
+            ThumbVariant(name: "wobble 10 pt", jitter: 10), ThumbVariant(name: "hunt", jitter: 3, hunt: true),
+            ThumbVariant(name: "hunt, not collapsed", jitter: 3, hunt: true, collapse: false),
+            ThumbVariant(name: "wobble 10 pt + hunt", jitter: 10, hunt: true),
+            ThumbVariant(name: "wobble 10 pt + hunt, not collapsed", jitter: 10, hunt: true, collapse: false),
+        ]
+        return bench ? all : all.filter { $0.name == "clean" || $0.name == "wobble 10 pt + hunt" }
     }
 
     /// One way of swiping in the synthetic two-thumb experiment.

@@ -112,6 +112,12 @@ final class KeyboardHarness {
         "good", "we", "said", "word", "dog", "ran",
     ]
 
+    /// The default dictionary's trie, built once per process (roadmap 1.2.2) instead of on
+    /// every harness init.
+    private static let defaultBuiltLexicon: Lexicon? = try? Lexicon(
+        data: LexiconBuilder.build(dictionary.map { .init(spelling: $0, count: 1000) })
+    )
+
     static var testSettings: KeyboardSettings {
         KeyboardSettings.defaults
     }
@@ -133,8 +139,7 @@ final class KeyboardHarness {
         defaultsName = "CursiveTests.harness.\(UUID().uuidString)"
         learned = LearnedWords(directory: directory.appending(path: "learned"))
         KeyboardViewController.resetSharedState(learnedWords: learned)
-        let data = try LexiconBuilder.build(Self.dictionary.map { .init(spelling: $0, count: 1000) })
-        let lexicon = try real ?? #require(Lexicon(data: data))
+        let lexicon = try real ?? #require(Self.defaultBuiltLexicon)
         field = FakeTextField(text: text)
         environment = KeyboardTestEnvironment(field: field, settings: settings, lexicon: lexicon)
         controller = KeyboardViewController()

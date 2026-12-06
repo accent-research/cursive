@@ -156,15 +156,22 @@ struct LayoutExtremesTests {
         for key in keys {
             #expect(view.key(at: key.center) === key, "centre of \(key.spec.action) hits another key")
         }
-        // Pop-ups stay on screen and under the suggestions bar's top.
-        for key in keys {
-            guard case let .character(char) = key.spec.action, view.holdOpensPopup(for: char) else { continue }
-            view.showPopup(for: key, character: char, touch: ObjectIdentifier(view), fingerX: key.frame.midX)
-            if let popup = view.popup {
-                #expect(popup.frame.minX >= 0 && popup.frame.maxX <= view.bounds.maxX, "\(char) pop-up off screen")
-                #expect(popup.frame.minY >= -view.popupHeadroom, "\(char) pop-up above the bar")
+        // Pop-ups stay on screen and under the suggestions bar's top. The horizontal clamping
+        // and the headroom check are scale-invariant, so only the middle scale pays for them
+        // (roadmap 1.2.1); every scale keeps the key-frame, overlap and hit checks above.
+        if item.scale == Self.scales[1] {
+            for key in keys {
+                guard case let .character(char) = key.spec.action, view.holdOpensPopup(for: char) else { continue }
+                view.showPopup(for: key, character: char, touch: ObjectIdentifier(view), fingerX: key.frame.midX)
+                if let popup = view.popup {
+                    #expect(
+                        popup.frame.minX >= 0 && popup.frame.maxX <= view.bounds.maxX,
+                        "\(char) pop-up off screen"
+                    )
+                    #expect(popup.frame.minY >= -view.popupHeadroom, "\(char) pop-up above the bar")
+                }
+                view.dismissPopup()
             }
-            view.dismissPopup()
         }
     }
 
