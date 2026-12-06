@@ -9,8 +9,25 @@ nonisolated enum TestModels {
         withExtension: "mlmodelc"
     ) }
 
+    /// Where the real lexicon files live: the appex when installed, else the sources'
+    /// `CursiveKeyboard/Lexicon` (fetched by scripts).
+    private static let lexiconBase = appex ?? URL(filePath: #filePath)
+        .deletingLastPathComponent().deletingLastPathComponent()
+        .appending(path: "CursiveKeyboard/Lexicon")
+
+    /// Loaded once per process (roadmap 1.2.2): the encoder's Core ML load and the lexicon's
+    /// mapping were the slow part of every test that decodes real swipes.
+    static let sharedEncoder: CoreMLSwipeEncoder? = encoderURL.flatMap {
+        CoreMLSwipeEncoder(compiledModelURL: $0)
+    }
+
+    static let sharedLexicon: Lexicon? = Lexicon(contentsOf: lexiconBase.appending(path: "en-US.lexicon"))
+    static let sharedNGram: NGramModel? = sharedLexicon.flatMap {
+        NGramModel(contentsOf: lexiconBase.appending(path: "en-US.ngram"), lexicon: $0)
+    }
+
     static func encoder() -> CoreMLSwipeEncoder? {
-        encoderURL.flatMap { CoreMLSwipeEncoder(compiledModelURL: $0) }
+        sharedEncoder
     }
 
     static func engine(lexicon: Lexicon, contextModel: NGramModel? = nil) -> SwipeDecoderEngine? {

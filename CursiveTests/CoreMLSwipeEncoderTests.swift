@@ -13,6 +13,9 @@ struct CoreMLSwipeEncoderTests {
         forResource: "CursiveEncoder",
         withExtension: "mlmodelc"
     ) }
+    /// The device timing/plan harnesses (roadmap 1.2.1): off in PR runs, on with
+    /// `CURSIVE_COREML_BENCH` set.
+    nonisolated static let coreMLBench = ProcessInfo.processInfo.environment["CURSIVE_COREML_BENCH"] != nil
 
     @Test(.enabled(if: modelURL != nil))
     func decoderReadsSwipesWithTheCoreMLEncoder() throws {
@@ -49,7 +52,10 @@ struct CoreMLSwipeEncoderTests {
 /// Which compute unit Core ML plans for each operation of our encoder (`MLComputePlan`), weighted
 /// by its cost estimate. Meaningful on the device: run with `-destination id=<device>`.
 struct CoreMLComputePlanTests {
-    @Test(.enabled(if: CoreMLSwipeEncoderTests.modelURL != nil), arguments: ["all", "cpuAndGPU"])
+    @Test(
+        .enabled(if: CoreMLSwipeEncoderTests.modelURL != nil && CoreMLSwipeEncoderTests.coreMLBench),
+        arguments: ["all", "cpuAndGPU"]
+    )
     func reportComputeUnits(setting: String) async throws {
         let url = try #require(CoreMLSwipeEncoderTests.modelURL)
         let configuration = MLModelConfiguration()
@@ -106,7 +112,7 @@ struct CoreMLComputePlanTests {
 /// Load and prediction times of our encoder per compute-unit setting, each from a fresh copy of
 /// the model (a new path, so Core ML can't reuse a compiled cache). Meaningful on the device.
 struct CoreMLComputeUnitTimingTests {
-    @Test(.enabled(if: CoreMLSwipeEncoderTests.modelURL != nil))
+    @Test(.enabled(if: CoreMLSwipeEncoderTests.modelURL != nil && CoreMLSwipeEncoderTests.coreMLBench))
     func timeEachComputeUnitSetting() throws {
         let source = try #require(CoreMLSwipeEncoderTests.modelURL)
         let settings: [(String, MLComputeUnits)] = [
@@ -153,7 +159,7 @@ struct CoreMLComputeUnitTimingTests {
     }
 
     /// The one operation the Neural Engine can't run.
-    @Test(.enabled(if: CoreMLSwipeEncoderTests.modelURL != nil))
+    @Test(.enabled(if: CoreMLSwipeEncoderTests.modelURL != nil && CoreMLSwipeEncoderTests.coreMLBench))
     func listOperationsTheNeuralEngineCantRun() async throws {
         let url = try #require(CoreMLSwipeEncoderTests.modelURL)
         let plan = try await MLComputePlan.load(contentsOf: url, configuration: MLModelConfiguration())

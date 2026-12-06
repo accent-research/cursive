@@ -7,9 +7,12 @@ import Foundation
 /// `mask` [1, 64] (1 for a key slot in use) → `log_probs` [1, 32, 65] (key slots, then blank).
 /// Experimental: used by `SwipeDecoderEngine` when `KeyboardSettings.coreMLEncoderEnabled` is on.
 ///
-/// Not thread-safe by itself: `SwipeDecoderEngine` calls it with `encoderLock` held.
+/// Serialised by `runLock`, so one shared instance is safely reusable across tests
+/// (roadmap 1.2.2); `SwipeDecoderEngine` also calls it with `encoderLock` held.
 public final nonisolated class CoreMLSwipeEncoder: @unchecked Sendable {
     private let model: MLModel
+    /// Guards the shared input arrays across `run` calls.
+    private let runLock = NSLock()
     /// Where Core ML may run it (`.cpuOnly` or `.all`).
     public let computeUnits: MLComputeUnits
     private let path: MLMultiArray
@@ -46,6 +49,8 @@ public final nonisolated class CoreMLSwipeEncoder: @unchecked Sendable {
 
     /// One swipe: `features` 64 x then 64 y, `centres` 64 × (x, y), `used` per key slot.
     func run(features: [Float], centres: [Float], used: [Bool]) -> EncoderOutput? {
+        runLock.lock()
+        defer { runLock.unlock() }
         guard features.count == 128, centres.count == 128, used.count == 64 else { return nil }
         fill(path, features)
         fill(keys, centres)
