@@ -19,6 +19,13 @@ extension KeyboardViewController {
         typingBeforeNextWord = WordAtCursor.startsWord(proxy.documentContextAfterInput ?? "")
     }
 
+    /// The keyboard's single mutating edit wrapper (roadmap §2.2): every change to the text
+    /// field goes through here, so the cached `FieldSnapshot` never goes stale after an edit.
+    func editField(_ edit: (UITextDocumentProxy) -> Void) {
+        edit(textDocumentProxy)
+        fieldSnapshot.invalidate()
+    }
+
     /// The text after the cursor that counts as part of the word at the cursor.
     var textAfterCursorForWord: String {
         typingBeforeNextWord ? "" : textDocumentProxy.documentContextAfterInput ?? ""

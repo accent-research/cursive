@@ -61,6 +61,10 @@ final class KeyboardViewController: UIInputViewController {
     /// The text field the settings were last read for, and the settings file's date then.
     var settingsDocument: UUID?
     var settingsStamp: Date?
+    /// The text around the cursor, read from the field once per event cycle (roadmap §2.2),
+    /// and the settings file's `stat()` throttle.
+    var fieldSnapshot = FieldSnapshot()
+    var settingsStatThrottle = SettingsStatThrottle()
     /// Ephemeral RAM-only words and pairs confirmed in `sessionDocument` (`+SessionCache.swift`).
     var sessionCache = SessionCache.empty
     var sessionDocument: UUID?
@@ -338,20 +342,10 @@ final class KeyboardViewController: UIInputViewController {
         endSession()
     }
 
-    override func textDidChange(_: UITextInput?) {
-        contextDidChange()
-    }
-
-    /// The user moving the cursor arrives here (not in `textDidChange`).
-    override func selectionDidChange(_: UITextInput?) {
-        isDeletingWords = false
-        contextDidChange()
-    }
-
 }
 
 extension KeyboardViewController {
-    private func contextDidChange() {
+    func contextDidChange() {
         syncSessionDocument()
         refreshSettingsIfChanged()
         // A new field may ask for a dark (or light) keyboard.
