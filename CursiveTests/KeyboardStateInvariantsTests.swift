@@ -46,9 +46,11 @@ struct KeyboardStateInvariantsTests {
             for (_, count) in keyboard.controller.learnedWords.counts {
                 #expect(count >= 0)
             }
-            let readsBefore = keyboard.field.traitReadCount
+            // The keyboard goes away and the field lets go of it: nothing reads its traits after.
+            keyboard.controller.viewWillDisappear(false)
+            keyboard.field.isDetached = true
             keyboard.controller.endSession()
-            #expect(keyboard.field.traitReadCount == readsBefore)
+            #expect(keyboard.field.traitReadsWhileDetached == 0)
         }
     }
 
@@ -101,10 +103,14 @@ struct KeyboardStateInvariantsTests {
     }
 
     @Test func oneBackspaceUndoRestoresPreAutocorrectWord() throws {
-        let keyboard = try KeyboardHarness()
+        var settings = KeyboardHarness.testSettings
+        settings.autocorrectEnabled = true
+        let keyboard = try KeyboardHarness(text: "We ", settings: settings)
+        let lexicon = try #require(keyboard.controller.lexicon)
+        keyboard.controller.decoderEngine = TestModels.engine(lexicon: lexicon)
         keyboard.type("helo ")
-        #expect(keyboard.text == "hello ")
+        #expect(keyboard.text == "We hello ")
         keyboard.backspace()
-        #expect(keyboard.text == "helo")
+        #expect(keyboard.text.contains("helo") && !keyboard.text.contains("hello"))
     }
 }

@@ -168,18 +168,16 @@ struct SplitKeyboardTests {
         settings.wideScreenPortraitKeys = .fullWidth
         let keyboard = try KeyboardHarness(settings: settings)
         let controller = keyboard.controller
-        let keys = [KeyboardViewController.splitOverrideKey, KeyboardViewController.portraitSplitOverrideKey]
-        defer { keys.forEach(UserDefaults.standard.removeObject(forKey:)) }
-        keys.forEach(UserDefaults.standard.removeObject(forKey:))
+        let defaults = keyboard.environment.defaults
         controller.keyboardView.settings = settings
         controller.isWideLandscape = false
         #expect(controller.wideSplitBasis == "wideportrait:fullWidth")
         #expect(controller.splitOverride(basis: controller.wideSplitBasis) == nil)
         // Split in portrait; unsplit in landscape. Neither undoes the other.
-        UserDefaults.standard.set(
+        defaults.set(
             ["split": true, "basis": "wideportrait:fullWidth"], forKey: KeyboardViewController.portraitSplitOverrideKey
         )
-        UserDefaults.standard.set(
+        defaults.set(
             ["split": false, "basis": "wide:split"], forKey: KeyboardViewController.splitOverrideKey
         )
         #expect(controller.splitOverride(basis: controller.wideSplitBasis) == true)
@@ -242,16 +240,15 @@ struct SplitKeyboardTests {
     @Test func theSplitButtonHoldsUntilTheAppsSettingChanges() throws {
         let keyboard = try KeyboardHarness()
         let controller = keyboard.controller
-        defer { UserDefaults.standard.removeObject(forKey: KeyboardViewController.splitOverrideKey) }
-        UserDefaults.standard.removeObject(forKey: KeyboardViewController.splitOverrideKey)
+        let defaults = keyboard.environment.defaults
         #expect(controller.padKeyWidth(app: .compact) == .compact)
-        UserDefaults.standard.set(
+        defaults.set(
             ["split": true, "basis": "pad:compact"],
             forKey: KeyboardViewController.splitOverrideKey
         )
         #expect(controller.padKeyWidth(app: .compact) == .split)
         #expect(controller.padKeyWidth(app: .fullWidth) == .fullWidth, "the app's setting changed: it wins")
-        UserDefaults.standard.set(
+        defaults.set(
             ["split": false, "basis": "pad:split"],
             forKey: KeyboardViewController.splitOverrideKey
         )

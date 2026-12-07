@@ -39,7 +39,7 @@ struct DictionaryChangesTests {
         for (word, change) in changes {
             stored.set(change, for: word)
         }
-        KeyboardViewController.sharedDictionaryChanges = stored
+        keyboard.environment.dictionaryChanges = stored
         keyboard.controller.updatePersonalization()
         return keyboard
     }
