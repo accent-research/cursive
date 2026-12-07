@@ -68,7 +68,11 @@ public final nonisolated class NGramModel: @unchecked Sendable {
             // Format 3: `<s>` and `<unk>` come after the dictionary's entries.
             startID = layout.words - 2
             unknownID = layout.words - 1
-            unigramNormalizer = computeUnigramNormalizer()
+            if let precomputed = layout.unigramNormalizer, precomputed.isFinite, precomputed > 0 {
+                unigramNormalizer = precomputed
+            } else {
+                unigramNormalizer = computeUnigramNormalizer()
+            }
             return
         }
         guard let start = id(exactly: "<s>"), let unknown = id(exactly: "<unk>") else { return nil }
@@ -233,6 +237,8 @@ private extension NGramModel {
         var bigramBook: [Float] = [], trigramBook: [Float] = []
         var contextStart = 0, contextWord = 0
         var lexicon: Lexicon?
+        /// Format 3 version 4: the unigram normalizer packed in the header (nil for version 3).
+        var unigramNormalizer: Float?
     }
 
     static func u32(_ data: Data, _ offset: Int) -> Int {
@@ -243,17 +249,18 @@ private extension NGramModel {
         (count + 3) / 4 * 4
     }
 
+    private static func loadFloats(_ data: Data, _ offset: Int, _ count: Int) -> [Float] {
+        (0 ..< count).map { index in
+            data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset + 4 * index, as: Float.self) }
+        }
+    }
+
     /// Formats 2 and 3 (compact; format 3 shares word ids with `lexicon`). Nil for another
     /// format or a file that doesn't fit.
     static func compactLayout(of data: Data, lexicon: Lexicon?) -> Layout? {
-        let shared = data.prefix(4) == Data("CNG3".utf8) && u32(data, 4) == 3
-        guard shared || (data.prefix(4) == Data("CNG2".utf8) && u32(data, 4) == 2) else { return nil }
-        func floats(_ offset: Int, _ count: Int) -> [Float] {
-            (0 ..< count).map { index in data.withUnsafeBytes { $0.loadUnaligned(
-                fromByteOffset: offset + 4 * index,
-                as: Float.self
-            ) } }
-        }
+        let version = u32(data, 4)
+        let shared = data.prefix(4) == Data("CNG3".utf8) && (version == 3 || version == 4)
+        guard shared || (data.prefix(4) == Data("CNG2".utf8) && version == 2) else { return nil }
         var layout = Layout()
         let words = u32(data, 8), bigrams = u32(data, 12), contexts = u32(data, 16), trigrams = u32(data, 20)
         let levels = u32(data, 24)
@@ -265,7 +272,15 @@ private extension NGramModel {
         if shared {
             guard let lexicon, lexicon.entryCount == u32(data, 32), words == lexicon.entryCount + 2 else { return nil }
             layout.lexicon = lexicon
-            offset = 40
+            if version == 4 {
+                guard data.count >= 44 else { return nil }
+                layout.unigramNormalizer = data.withUnsafeBytes {
+                    $0.loadUnaligned(fromByteOffset: 40, as: Float.self)
+                }
+                offset = 44
+            } else {
+                offset = 40
+            }
         } else {
             let blobBytes = u32(data, 32)
             offset = 36
@@ -276,8 +291,8 @@ private extension NGramModel {
         }
         layout.unigrams = offset
         offset += padded(words)
-        layout.bigramBook = floats(offset, levels)
-        layout.trigramBook = floats(offset + 4 * levels, levels)
+        layout.bigramBook = loadFloats(data, offset, levels)
+        layout.trigramBook = loadFloats(data, offset + 4 * levels, levels)
         offset += 8 * levels
         layout.bigramStart = offset
         offset += 4 * (words + 1)

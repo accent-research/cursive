@@ -555,10 +555,14 @@ def build_compact(n: int, min_bigram: int, min_trigram: int, prune: float, bits:
     contexts, first = np.unique(t_ctx, return_index=True)
     c_u, c_v = contexts >> BITS, contexts & mask
 
+    uni_q = quantise(uni_logp)
+    unigram_norm = float(np.log(np.exp(-uni_q[:-2].astype(np.float64) * float(STEP)).sum()))
+
     if lexicon:
         # CNG3: no word list; ids are the dictionary's entries (checked by entry count and pool size).
-        header = b"CNG3" + struct.pack("<IIIIIIfII", 3, V, len(b_w), len(contexts), len(t_w), levels, STEP,
-                                       lex_entries, lex_pool)
+        # Version 4 packs the unigram normalizer in the header so the app needn't recompute it.
+        header = b"CNG3" + struct.pack("<IIIIIIfIIf", 4, V, len(b_w), len(contexts), len(t_w), levels, STEP,
+                                       lex_entries, lex_pool, unigram_norm)
         vocab_part = [pad(header)]
     else:
         blob = b"".join(w.encode() for w in vocab)
@@ -566,7 +570,7 @@ def build_compact(n: int, min_bigram: int, min_trigram: int, prune: float, bits:
         header = b"CNG2" + struct.pack("<IIIIIIfI", 2, V, len(b_w), len(contexts), len(t_w), levels, STEP, len(blob))
         vocab_part = [pad(header), offsets.tobytes(), pad(blob)]
     body = vocab_part + [
-        pad(quantise(uni_logp).tobytes()),
+        pad(uni_q.tobytes()),
         b_book.astype("<f4").tobytes(), t_book.astype("<f4").tobytes(),
         np.searchsorted(b_u, np.arange(V + 1)).astype("<u4").tobytes(), pad(entries3(b_w, encode(b_score, b_book))),
         np.searchsorted(c_u, np.arange(V + 1)).astype("<u4").tobytes(), pad(entries3(c_v, np.zeros(len(c_v)))),
