@@ -31,7 +31,7 @@ extension KeyboardViewController {
     /// whether the decoder may use what's been learned.
     func applyLearningSettings() {
         let settings = keyboardView.settings
-        let handled = UserDefaults.standard.double(forKey: Self.handledWipeKey)
+        let handled = keyboardDefaults.double(forKey: Self.handledWipeKey)
         if !isTesting, let request = KeyboardSettings.sharedLearnedDataWipeRequest(),
            request.timeIntervalSince1970 > handled
         {
@@ -41,7 +41,7 @@ extension KeyboardViewController {
             clearSessionCache()
             // The decoder's learned-word lexicon is built from the store: rebuild it too.
             decoderEngine?.refreshLearnedWords()
-            UserDefaults.standard.set(request.timeIntervalSince1970, forKey: Self.handledWipeKey)
+            keyboardDefaults.set(request.timeIntervalSince1970, forKey: Self.handledWipeKey)
         }
         learnedWords.includedInBackups = settings.learnedDataInBackups
         learnedPhrases.includedInBackups = settings.learnedDataInBackups
@@ -290,7 +290,7 @@ extension KeyboardViewController {
         if let inputView {
             setUpPanel(in: inputView)
         }
-        panel.sortsByUse = UserDefaults.standard.bool(forKey: Self.sortByUseKey)
+        panel.sortsByUse = keyboardDefaults.bool(forKey: Self.sortByUseKey)
         clearSuggestions()
         panel.showMainPage()
         refreshPanel()
@@ -339,7 +339,7 @@ extension KeyboardViewController {
             panel.isHidden = true
             return
         case let .setSortByUse(byUse):
-            UserDefaults.standard.set(byUse, forKey: Self.sortByUseKey)
+            keyboardDefaults.set(byUse, forKey: Self.sortByUseKey)
             return
         case .beginSearch:
             beginPanelSearch()

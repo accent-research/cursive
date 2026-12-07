@@ -38,9 +38,8 @@ final class KeyboardViewController: UIInputViewController {
     var lastRetroactiveCorrection: RetroactiveCorrection?
     let retroWork = RetroWork()
     var barGeneration = 0
-    /// Between `viewWillAppear` and `viewWillDisappear`. Work from the background queues that
-    /// lands outside it is dropped: UIKit's text proxy has let go of the field by then, and
-    /// reading its settings crashed the keyboard (nightly UI run, 2026-12-01).
+    /// Between `viewWillAppear` and `viewWillDisappear`. Work landing outside it is dropped:
+    /// the text proxy has let go of the field, and reading its settings crashed the keyboard.
     var isOnScreen = false
     /// Tap-typing suggestions shown for `typedWord` (the word at the cursor), and how many of
     /// its characters are after the cursor.
@@ -78,7 +77,19 @@ final class KeyboardViewController: UIInputViewController {
     static var sharedDictionaryChangesVersion: UInt64 = 0
     static var sharedDictionaryChanges = DictionaryChanges() { didSet { sharedDictionaryChangesVersion &+= 1 } }
     static var sharedDictionaryChangesStamp: Date??
-    var dictionaryChanges: DictionaryChanges { Self.sharedDictionaryChanges }
+    var dictionaryChanges: DictionaryChanges {
+        #if DEBUG
+            if let testEnvironment { return testEnvironment.dictionaryChanges }
+        #endif
+        return Self.sharedDictionaryChanges
+    }
+
+    var dictionaryChangesVersion: UInt64 {
+        #if DEBUG
+            if let testEnvironment { return testEnvironment.dictionaryChangesVersion }
+        #endif
+        return Self.sharedDictionaryChangesVersion
+    }
     var suggestedLessCache = SuggestedLessCache()
 
     let settingsButton = UIButton(type: .system)
@@ -88,7 +99,10 @@ final class KeyboardViewController: UIInputViewController {
     let learnedWords = KeyboardViewController.sharedLearnedWords
     static var sharedLearnedWords = LearnedWords()
     var learnedPhrases: LearnedPhrases {
-        Self.sharedLearnedPhrases
+        #if DEBUG
+            if let testEnvironment { return testEnvironment.learnedPhrases }
+        #endif
+        return Self.sharedLearnedPhrases
     }
 
     static var sharedLearnedPhrases = LearnedPhrases()
@@ -218,17 +232,13 @@ final class KeyboardViewController: UIInputViewController {
     #endif
 
     override func loadView() {
-        // A custom root view so the system key click can play (see `KeyboardInputView`).
-        // `.keyboard`, as before: `.default` (08:58 build, 2026-11-19) didn't stop memory growing
-        // across sessions on the phone, and swipes then sometimes did nothing until the finger
-        // lifted (user report).
+        // A custom root view so the system key click can play (see `KeyboardInputView`),
+        // `.keyboard` style: `.default` didn't stop memory growing across sessions (2026-11-19).
         inputView = KeyboardInputView(frame: .zero, inputViewStyle: .keyboard)
     }
 
-    /// UIKit never frees a `UIInputView` (even a bare one, outside any controller), so each
-    /// keyboard session's root view outlives its controller, and with it everything inside:
-    /// iOS makes a new controller at every app switch while the process lives on, so memory
-    /// grew ~1.2 MB a switch until the 77 MB limit killed the keyboard (device, 2026-11-12).
+    /// UIKit never frees a `UIInputView`, so each session's root view outlives its controller
+    /// (memory grew ~1.2 MB a switch until the 77 MB limit killed the keyboard, 2026-11-12).
     /// Empty the root as the controller goes, so what's left behind is a bare shell.
     isolated deinit {
         inputView?.subviews.forEach { $0.removeFromSuperview() }
@@ -286,9 +296,7 @@ final class KeyboardViewController: UIInputViewController {
             keyboardView.bottomAnchor.constraint(equalTo: inputView.bottomAnchor),
         ])
         // Light/Dark Mode switched while the keyboard is open.
-        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (controller: Self, _) in
-            controller.updateTheme()
-        }
+        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (controller: Self, _) in controller.updateTheme() }
     }
 
     override func viewDidAppear(_ animated: Bool) {
@@ -340,6 +348,9 @@ final class KeyboardViewController: UIInputViewController {
         contextDidChange()
     }
 
+}
+
+extension KeyboardViewController {
     private func contextDidChange() {
         syncSessionDocument()
         refreshSettingsIfChanged()
@@ -355,9 +366,7 @@ final class KeyboardViewController: UIInputViewController {
         let before = textDocumentProxy.documentContextBeforeInput ?? ""
         let after = textDocumentProxy.documentContextAfterInput ?? ""
         // The user moved the cursor or the app changed the text (not our own edit): a word
-        // started there begins afresh. The record of our last edit goes too, so tapping back to
-        // exactly where we last typed still counts as a move (2026-11-12: it didn't, and going
-        // back to a corrected word brought no alternatives).
+        // started there begins afresh, and the record of our last edit goes too (2026-11-12).
         let userMoved = ownEditContext.map { $0.before != before || $0.after != after } ?? true
         noteFieldChange(before: before, after: after)
         if userMoved {
@@ -370,9 +379,7 @@ final class KeyboardViewController: UIInputViewController {
         if currentCorrection == nil {
             lastCorrection = nil
         }
-        if let suggestions,
-           !suggestions.isStillCurrent(textBeforeCursor: before + after.prefix(recalledAfterCount))
-        {
+        if let suggestions, !suggestions.isStillCurrent(textBeforeCursor: before + after.prefix(recalledAfterCount)) {
             clearSuggestions()
         }
         // A selected word: its replacements, not predictions (`+Selection.swift`).

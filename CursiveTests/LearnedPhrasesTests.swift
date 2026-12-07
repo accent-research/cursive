@@ -65,7 +65,7 @@ struct LearnedPhrasesTests {
             let keyboard = try keyboard(learnPhrases: isOn)
             keyboard.type("the cat sat. the cat sat. the cat sat. the dog ")
             keyboard.close()
-            let phrases = KeyboardViewController.sharedLearnedPhrases
+            let phrases = keyboard.controller.learnedPhrases
             #expect(phrases.count(of: "cat", after: "the") == (isOn ? 3 : 0))
             #expect(phrases.count(of: "the", after: "sat") == 0, "not across a sentence end")
             #expect((keyboard.controller.decoderEngine?.phraseTable.isEmpty ?? true) == !isOn)
@@ -77,7 +77,7 @@ struct LearnedPhrasesTests {
         keyboard.controller.setPrivateMode(true)
         keyboard.type("the cat sat the cat sat the cat sat ")
         keyboard.close()
-        #expect(KeyboardViewController.sharedLearnedPhrases.pairCount == 0)
+        #expect(keyboard.controller.learnedPhrases.pairCount == 0)
     }
 }
 
@@ -91,7 +91,7 @@ extension LearnedPhrasesTests {
         keyboard.swipe("the")
         keyboard.swipe("cat")
         keyboard.swipe("sat")
-        let phrases = KeyboardViewController.sharedLearnedPhrases
+        let phrases = keyboard.controller.learnedPhrases
         #expect(phrases.count(of: "abbott", after: "know") == 1)
         #expect(phrases.count(of: "the", after: "abbott") == 1)
         try keyboard.moveCursor(after: "abbott")
@@ -104,7 +104,7 @@ extension LearnedPhrasesTests {
         keyboard.type("about")
         keyboard.moveCursorToEnd()
         #expect(keyboard.text.hasPrefix("we know about the cat"))
-        let phrases = KeyboardViewController.sharedLearnedPhrases
+        let phrases = keyboard.controller.learnedPhrases
         #expect(phrases.count(of: "abbott", after: "know") == 0)
         #expect(phrases.count(of: "the", after: "abbott") == 0)
         #expect(phrases.count(of: "about", after: "know") == 1)
@@ -115,7 +115,7 @@ extension LearnedPhrasesTests {
         let keyboard = try swipedKnowAbbottTheCat()
         keyboard.pick("about")
         keyboard.moveCursorToEnd()
-        let phrases = KeyboardViewController.sharedLearnedPhrases
+        let phrases = keyboard.controller.learnedPhrases
         #expect(phrases.count(of: "abbott", after: "know") == 0)
         #expect(phrases.count(of: "the", after: "abbott") == 0)
         #expect(phrases.count(of: "about", after: "know") == 1)

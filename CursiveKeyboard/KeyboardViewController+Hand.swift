@@ -33,9 +33,10 @@ extension KeyboardViewController {
             ]
         #endif
         NSLayoutConstraint.activate(rightHandedTopBar)
-        keyboardView.oneHandedSide = UserDefaults.standard.string(forKey: Self.oneHandedKey).flatMap(Hand.init)
+        let defaults = keyboardDefaults
+        keyboardView.oneHandedSide = defaults.string(forKey: Self.oneHandedKey).flatMap(Hand.init)
         keyboardView.onOneHandedChange = { [weak self] side in
-            UserDefaults.standard.set(side?.rawValue, forKey: Self.oneHandedKey)
+            defaults.set(side?.rawValue, forKey: Self.oneHandedKey)
             self?.updateOneHandedButton()
         }
         updateOneHandedButton()
@@ -111,7 +112,7 @@ extension KeyboardViewController {
 
     /// The split button's choice, if it was made against the app's current `basis` setting.
     func splitOverride(basis: String) -> Bool? {
-        guard let stored = UserDefaults.standard.dictionary(forKey: Self.splitOverrideKey(basis: basis)),
+        guard let stored = keyboardDefaults.dictionary(forKey: Self.splitOverrideKey(basis: basis)),
               stored["basis"] as? String == basis
         else { return nil }
         return stored["split"] as? Bool
@@ -127,7 +128,7 @@ extension KeyboardViewController {
     func toggleSplit() {
         let isPad = keyboardView.hasDismissKey
         let basis = isPad ? "pad:" + keyboardView.settings.padKeyWidth.rawValue : wideSplitBasis
-        UserDefaults.standard.set(
+        keyboardDefaults.set(
             ["split": keyboardView.padKeyWidth != .split, "basis": basis], forKey: Self.splitOverrideKey(basis: basis)
         )
         view.setNeedsLayout()
@@ -139,7 +140,7 @@ extension KeyboardViewController {
     func setOneHanded(_ isOn: Bool) {
         let side = isOn ? keyboardView.settings.hand : nil
         keyboardView.oneHandedSide = side
-        UserDefaults.standard.set(side?.rawValue, forKey: Self.oneHandedKey)
+        keyboardDefaults.set(side?.rawValue, forKey: Self.oneHandedKey)
         updateOneHandedButton()
     }
 }

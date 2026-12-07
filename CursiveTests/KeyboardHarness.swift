@@ -19,26 +19,44 @@ final class FakeTextField: NSObject, UITextDocumentProxy {
         set { storedKeyboardType = newValue }
     }
 
-    @objc var autocapitalizationType: UITextAutocapitalizationType = .none
+    @objc var autocapitalizationType: UITextAutocapitalizationType {
+        get { noteTraitRead(); return storedAutocapitalizationType }
+        set { storedAutocapitalizationType = newValue }
+    }
     @objc var autocorrectionType: UITextAutocorrectionType {
         get { noteTraitRead(); return storedAutocorrectionType }
         set { storedAutocorrectionType = newValue }
     }
 
     private var storedKeyboardType: UIKeyboardType = .default
+    private var storedAutocapitalizationType: UITextAutocapitalizationType = .none
     private var storedAutocorrectionType: UITextAutocorrectionType = .default
     /// The keyboard has gone away: UIKit's real proxy then hands back freed traits, and reading
     /// them crashed the keyboard (nightly UI run, 2026-12-01). Reads from then on are counted.
     var isDetached = false
     private(set) var traitReadsWhileDetached = 0
+    /// How many times the keyboard has read the field's traits.
+    var traitReadCount = 0
 
     private func noteTraitRead() {
+        traitReadCount += 1
         if isDetached {
             traitReadsWhileDetached += 1
         }
     }
     @objc var keyboardAppearance: UIKeyboardAppearance = .default
-    @objc var isSecureTextEntry = false
+    @objc var isSecureTextEntry: Bool {
+        get { noteTraitRead(); return storedIsSecureTextEntry }
+        set { storedIsSecureTextEntry = newValue }
+    }
+
+    @objc var textContentType: UITextContentType? {
+        get { noteTraitRead(); return storedTextContentType }
+        set { storedTextContentType = newValue }
+    }
+
+    private var storedIsSecureTextEntry = false
+    private var storedTextContentType: UITextContentType?
     @objc var smartDashesType: UITextSmartDashesType = .default
     @objc var smartQuotesType: UITextSmartQuotesType = .default
 
@@ -46,6 +64,11 @@ final class FakeTextField: NSObject, UITextDocumentProxy {
     /// screen to the keyboard ("") or one whose report is stale (nil: the real text).
     var reportedBefore: String?
     var reportedAfter: String?
+    /// When set, the context getters report at most this many characters around the cursor.
+    var contextWindow: Int?
+    /// When set, the context getters report the state from this many edits ago.
+    var lagSteps: Int = 0
+    private var snapshots: [(String, String)] = []
 
     init(text: String = "") {
         self.text = text
@@ -53,11 +76,31 @@ final class FakeTextField: NSObject, UITextDocumentProxy {
     }
 
     var documentContextBeforeInput: String? {
-        reportedBefore ?? String(text.prefix(cursor))
+        if let lagged = laggedSnapshot() {
+            return windowed(lagged.0, trailing: true)
+        }
+        return windowed(reportedBefore ?? String(text.prefix(cursor)), trailing: true)
     }
 
     var documentContextAfterInput: String? {
-        reportedAfter ?? String(text.dropFirst(cursor + selectionLength))
+        if let lagged = laggedSnapshot() {
+            return windowed(lagged.1, trailing: false)
+        }
+        return windowed(reportedAfter ?? String(text.dropFirst(cursor + selectionLength)), trailing: false)
+    }
+
+    private func laggedSnapshot() -> (String, String)? {
+        guard lagSteps > 0, snapshots.count > lagSteps else { return nil }
+        return snapshots[snapshots.count - 1 - lagSteps]
+    }
+
+    private func windowed(_ value: String, trailing: Bool) -> String? {
+        guard let window = contextWindow else { return value }
+        return trailing ? String(value.suffix(window)) : String(value.prefix(window))
+    }
+
+    private func noteMutation() {
+        snapshots.append((String(text.prefix(cursor)), String(text.dropFirst(cursor + selectionLength))))
     }
 
     var selectedText: String? {
@@ -84,13 +127,20 @@ final class FakeTextField: NSObject, UITextDocumentProxy {
         }
         text.insert(contentsOf: inserted, at: text.index(text.startIndex, offsetBy: cursor))
         cursor += inserted.count
+        noteMutation()
     }
 
     func deleteBackward() {
+        if selectedText != nil {
+            selectionLength = 0
+            noteMutation()
+            return
+        }
         guard cursor > 0 else { return }
         let index = text.index(text.startIndex, offsetBy: cursor - 1)
         text.remove(at: index)
         cursor -= 1
+        noteMutation()
     }
 
     func adjustTextPosition(byCharacterOffset offset: Int) {
@@ -143,9 +193,14 @@ final class KeyboardHarness {
         field = FakeTextField(text: text)
         environment = KeyboardTestEnvironment(field: field, settings: settings, lexicon: lexicon)
         controller = KeyboardViewController()
+        controller.traitOverrides.userInterfaceIdiom = .phone
+        controller.traitOverrides.horizontalSizeClass = .compact
+        controller.traitOverrides.verticalSizeClass = .regular
         controller.testEnvironment = environment
         controller.loadViewIfNeeded()
         controller.viewWillAppear(false)
+        controller.inputView?.frame = CGRect(x: 0, y: 0, width: 393, height: 260)
+        controller.inputView?.layoutIfNeeded()
         // iOS reports the field once the keyboard is up (auto-shift follows the field).
         controller.textDidChange(nil)
         controller.flushBarWork()
@@ -172,6 +227,15 @@ final class KeyboardHarness {
     func type(_ text: String) {
         for char in text {
             tap(char == " " ? .space : .character(String(char)))
+        }
+    }
+
+    /// Types out `text` letter by letter without flushing the bar's work.
+    func typeWithoutFlushing(_ text: String) {
+        for char in text {
+            controller.keyboardView(
+                controller.keyboardView, didTrigger: char == " " ? .space : .character(String(char))
+            )
         }
     }
 

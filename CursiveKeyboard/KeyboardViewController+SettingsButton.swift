@@ -40,7 +40,7 @@ extension KeyboardViewController {
     /// settings button or the readout itself switches (the readout's long press was missing,
     /// user report 2026-11-12).
     func setDecoderReadoutShown(_ show: Bool) {
-        UserDefaults.standard.set(show, forKey: Self.readoutKey)
+        keyboardDefaults.set(show, forKey: Self.readoutKey)
         spikeLabel.isHidden = !show
         suggestionBar.isHidden = show
         showFieldReadout()

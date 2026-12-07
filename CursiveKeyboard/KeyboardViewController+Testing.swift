@@ -66,6 +66,13 @@ extension KeyboardViewController {
         lazy var defaults = UserDefaults(suiteName: defaultsName) ?? .standard
         /// The emoji picker's recents and skin tones, apart from every other test's.
         let emojiDirectory = FileManager.default.temporaryDirectory.appending(path: "emoji-\(UUID().uuidString)")
+        /// The learned phrases, apart from every other test's.
+        var learnedPhrases = LearnedPhrases(
+            directory: FileManager.default.temporaryDirectory.appending(path: "phrases-\(UUID().uuidString)")
+        )
+        /// The Built-in dictionary changes, apart from every other test's.
+        var dictionaryChanges = DictionaryChanges() { didSet { dictionaryChangesVersion &+= 1 } }
+        var dictionaryChangesVersion: UInt64 = 0
 
         init(field: UITextDocumentProxy, settings: KeyboardSettings, lexicon: Lexicon?) {
             self.field = field

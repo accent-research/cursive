@@ -160,13 +160,12 @@ struct SwipeSuggestionsTests {
 
     /// The keyboard remembers the hint was shown, in its own defaults.
     @Test @MainActor func theKeyboardShowsTheHintOnlyOnce() throws {
-        UserDefaults.standard.removeObject(forKey: KeyboardViewController.scrollHintShownKey)
-        defer { UserDefaults.standard.removeObject(forKey: KeyboardViewController.scrollHintShownKey) }
         let first = try KeyboardHarness(text: "")
         #expect(first.controller.suggestionBar.wantsScrollHint)
         first.swipe("poor", "pour", "pure", "pie")
-        #expect(UserDefaults.standard.bool(forKey: KeyboardViewController.scrollHintShownKey))
-        let later = try KeyboardHarness(text: "")
-        #expect(!later.controller.suggestionBar.wantsScrollHint)
+        #expect(first.environment.defaults.bool(forKey: KeyboardViewController.scrollHintShownKey))
+        // The next keyboard shares the first's isolated defaults, so it sees the flag.
+        let later = first.openAnotherKeyboard()
+        #expect(!later.suggestionBar.wantsScrollHint)
     }
 }

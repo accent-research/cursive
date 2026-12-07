@@ -199,19 +199,20 @@ struct PairDecodingTests {
         let ngram = NGramModel(contentsOf: appex.appending(path: "en-US.ngram"), lexicon: lexicon)
         let engine = try #require(TestModels.engine(lexicon: lexicon, contextModel: ngram))
         let words = Self.pruningWords
-        var random = SystemRandomNumberGenerator()
+        var random = SplitMix64(seed: 2_026_119)
         var revised = 0
         for _ in 0 ..< 400 {
             func scores() -> [String: Double] {
                 Dictionary(uniqueKeysWithValues: words.shuffled(using: &random).prefix(16).map {
-                    ($0, Double.random(in: -12 ... 0, using: &random))
+                    ($0, -12.0 * Double(random.next() % 1_000_001) / 1_000_000)
                 })
             }
             let first = scores(), second = scores()
             let kept = try #require(first.max { $0.value < $1.value }?.key)
-            let before: [String] = [["we", "are"], ["thank", "you"], [], ["I", "am"]]
-                .randomElement(using: &random) ?? []
-            let margin: Double = [0.5, 1.0, 2.0].randomElement(using: &random) ?? 1
+            let contexts: [[String]] = [["we", "are"], ["thank", "you"], [], ["I", "am"]]
+            let before = contexts[random.nextInt(upperBound: contexts.count)]
+            let margins: [Double] = [0.5, 1.0, 2.0]
+            let margin = margins[random.nextInt(upperBound: margins.count)]
             let pruned = engine.revisePair(
                 first: first,
                 firstWord: kept,

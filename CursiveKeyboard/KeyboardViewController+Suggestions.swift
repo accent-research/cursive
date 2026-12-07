@@ -28,8 +28,9 @@ extension KeyboardViewController {
         }
         suggestionBar.onLongPress = { [weak self] word in self?.offerWordActions(word) }
         // The bar's nudge, once per install (user, 2026-11-19: not every time).
-        suggestionBar.wantsScrollHint = !UserDefaults.standard.bool(forKey: Self.scrollHintShownKey)
-        suggestionBar.onScrollHintShown = { UserDefaults.standard.set(true, forKey: Self.scrollHintShownKey) }
+        let defaults = keyboardDefaults
+        suggestionBar.wantsScrollHint = !defaults.bool(forKey: Self.scrollHintShownKey)
+        suggestionBar.onScrollHintShown = { defaults.set(true, forKey: Self.scrollHintShownKey) }
         topBar.addSubview(suggestionBar)
         NSLayoutConstraint.activate([
             suggestionBar.topAnchor.constraint(equalTo: topBar.topAnchor),
