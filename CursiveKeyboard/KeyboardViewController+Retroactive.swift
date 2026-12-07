@@ -60,7 +60,10 @@ extension KeyboardViewController {
                 tapContext: previous.tapContext
             )
             guard let replacement else { return }
-            work.store(.init(original: previous.word, replacement: replacement, middle: middle))
+            work.store(.init(
+                original: previous.word, replacement: replacement, middle: middle,
+                atSentenceStart: previous.atSentenceStart
+            ))
             DispatchQueue.main.async { [weak self] in
                 MainActor.assumeIsolated { self?.applyRetroactiveCorrection() }
             }
@@ -68,23 +71,62 @@ extension KeyboardViewController {
     }
 
     /// Puts in a correction worked out by `scheduleRetroactiveCorrection`, if the text still
-    /// ends with the word, the next word and at most the separator.
+    /// ends with the word, the next word, an optional separator, and (if the user already started
+    /// typing the word after) an in-progress prefix of that third word.
     func applyRetroactiveCorrection() {
-        guard let found = retroWork.take(), isOnScreen, isAutocorrectActive else { return }
+        guard let found = retroWork.take(), isOnScreen, isAutocorrectActive, !wordContinuesPastCursor else { return }
         let proxy = textDocumentProxy
         let text = proxy.documentContextBeforeInput ?? ""
-        let separator = String(text.reversed().prefix { !$0.isLetter && !$0.isNumber }.reversed())
-        guard separator.count <= 3, text.dropLast(separator.count).hasSuffix(found.original + found.middle)
-        else { return }
-        let tail = found.middle + separator
+        guard let tail = Self.retroactiveTail(in: text, for: found) else { return }
+        let stem = String(text.dropLast(found.original.count + tail.count))
+        guard stem.last.map({ !FinishedWord.isWordCharacter($0) }) ?? true else { return }
         for _ in 0 ..< tail.count + found.original.count {
             proxy.deleteBackward()
         }
         proxy.insertText(found.replacement + tail)
-        // It was learned as the next word went in: that use is taken back.
-        learnedWords.unlearn(found.original)
+        // It was learned as the next word went in: take that use back from persistent and session
+        // stores, and move learned pairs / `pendingPrevious` to the corrected word.
+        let oldSpelling = learnedWords.knows(found.original) ? found.original : found.original.lowercased()
+        learnedWords.unlearn(oldSpelling)
+        unrecordSessionWord(oldSpelling, weight: 1)
+        decoderEngine?.refreshLearnedCounts()
+        movePairs(.init(
+            old: found.original, new: found.replacement,
+            casing: found.atSentenceStart ? .capitalized : .asIs,
+            textBefore: stem, textAfter: tail
+        ), oldCounted: learnsInThisField)
+        if let pending = pendingPrevious, pending.previous.lowercased() == found.original.lowercased() {
+            let newPrevious = SwipeContext.words(before: found.replacement).last ?? found.replacement
+            pendingPrevious = (pending.word, newPrevious)
+        }
+        if pendingWord?.word == found.original {
+            pendingWord = nil
+        }
+        let oldSwipePos = WordPosition.before(stem + found.original + " ")
+        if let index = swipedWords.lastIndex(where: { $0.position == oldSwipePos }) {
+            swipedWords[index].position = WordPosition.before(stem + found.replacement + " ")
+        }
         lastRetroactiveCorrection = .init(original: found.original, replacement: found.replacement, tail: tail)
         noteOwnEdit()
+    }
+
+    /// The text after `found.original` up to the cursor, if `text` still ends with
+    /// `found.original + found.middle` plus an optional separator (≤ 3 chars) and optional
+    /// in-progress prefix of the following word.
+    private static func retroactiveTail(in text: String, for found: RetroWork.Found) -> String? {
+        let target = found.original + found.middle
+        let separator = String(text.reversed().prefix { !$0.isLetter && !$0.isNumber }.reversed())
+        if separator.count <= 3, text.dropLast(separator.count).hasSuffix(target) {
+            return found.middle + separator
+        }
+        let prefix = String(text.reversed().prefix(while: FinishedWord.isWordCharacter).reversed())
+        guard !prefix.isEmpty else { return nil }
+        let beforePrefix = text.dropLast(prefix.count)
+        let sepBeforePrefix = String(beforePrefix.reversed().prefix { !$0.isLetter && !$0.isNumber }.reversed())
+        guard !sepBeforePrefix.isEmpty, sepBeforePrefix.count <= 3,
+              beforePrefix.dropLast(sepBeforePrefix.count).hasSuffix(target)
+        else { return nil }
+        return found.middle + sepBeforePrefix + prefix
     }
 
     /// A backspace right after a retroactive correction puts the word back as typed and keeps
@@ -101,6 +143,10 @@ extension KeyboardViewController {
         }
         proxy.insertText(correction.original + correction.tail)
         keptOriginals.insert(correction.original.lowercased())
+        let replacedPrev = SwipeContext.words(before: correction.replacement).last ?? correction.replacement
+        if let pending = pendingPrevious, pending.previous.lowercased() == replacedPrev.lowercased() {
+            pendingPrevious = (pending.word, correction.original)
+        }
         noteOwnEdit()
         return true
     }
@@ -112,6 +158,7 @@ final class RetroWork: @unchecked Sendable {
         var original: String
         var replacement: String
         var middle: String
+        var atSentenceStart: Bool
     }
 
     let queue = DispatchQueue(label: "net.willis936.cursive.retroactive", qos: .userInitiated)

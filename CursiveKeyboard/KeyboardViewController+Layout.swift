@@ -62,6 +62,16 @@ extension KeyboardViewController {
         super.viewWillLayoutSubviews()
     }
 
+    override func viewDidLayoutSubviews() {
+        super.viewDidLayoutSubviews()
+        let laidOutCentres = keyboardView.padKeyWidth == .split ? nil : keyboardView.laidOutKeyCentres()
+        TypingLayout.set(
+            keyboardView.letterLayout,
+            isPadFullWidth: keyboardView.usesPadFullWidthLayout,
+            keyCentres: laidOutCentres
+        )
+    }
+
     /// The floating keyboard's corner radius (estimated; not published by Apple).
     static let cornerRadius: CGFloat = 20
 

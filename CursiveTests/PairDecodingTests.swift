@@ -97,6 +97,21 @@ struct PairDecodingTests {
         #expect(keyboard.controller.keptPairOriginals.contains("in"))
     }
 
+    @Test func nonMutatingKeysPreserveLastPairRevision() throws {
+        guard let keyboard = try keyboard() else { return }
+        swipe(keyboard, Self.first)
+        swipe(keyboard, Self.second)
+        #expect(keyboard.text == "I'm sorry")
+        keyboard.tap(.shift)
+        keyboard.tap(.switchLayer(.numbers))
+        keyboard.tap(.switchLayer(.letters))
+        keyboard.tap(.capsLock)
+        keyboard.tap(.capsLock)
+        #expect(keyboard.controller.lastPairRevision != nil, "non-mutating keys must not clear lastPairRevision")
+        keyboard.backspace()
+        #expect(keyboard.text == "in sorry", "backspace still undoes the pair revision after non-mutating keys")
+    }
+
     @Test func goingBackIntoARevisedWordOffersTheOriginal() throws {
         guard let keyboard = try keyboard() else { return }
         swipe(keyboard, Self.first)
