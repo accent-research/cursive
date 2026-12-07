@@ -156,7 +156,7 @@ extension KeyboardViewController {
 
     #if DEBUG
     private func setUpDebugReadout() {
-        spikeLabel.isHidden = !UserDefaults.standard.bool(forKey: Self.readoutKey)
+        spikeLabel.isHidden = !keyboardDefaults.bool(forKey: Self.readoutKey)
         suggestionBar.isHidden = !spikeLabel.isHidden
         spikeLabel.translatesAutoresizingMaskIntoConstraints = false
         spikeLabel.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)

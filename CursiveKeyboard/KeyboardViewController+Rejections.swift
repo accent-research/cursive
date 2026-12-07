@@ -24,7 +24,7 @@ extension KeyboardViewController {
             learnedVersion: learnedWords.mutationVersion,
             offensiveSetting: keyboardView.settings.offensiveWords,
             offensiveVersion: Self.sharedOffensiveWordsVersion,
-            dictionaryChangesVersion: Self.sharedDictionaryChangesVersion
+            dictionaryChangesVersion: dictionaryChangesVersion
         )
     }
 
