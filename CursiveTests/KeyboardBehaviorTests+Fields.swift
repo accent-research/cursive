@@ -159,4 +159,24 @@ extension KeyboardBehaviorTests {
         keyboard.swipe("abbott", "about")
         #expect(keyboard.bar == ["abbott", "about"], "a swipe's alternatives stay")
     }
+
+    @Test func endSessionClearsTransientUndoAndDeleteState() throws {
+        let keyboard = try KeyboardHarness()
+        let controller = keyboard.controller
+        controller.lastRetroactiveCorrection = .init(original: "sned", replacement: "send", tail: " me ")
+        controller.deletedSwipe = ("about", "")
+        controller.automaticSpaceContext = "hello "
+        controller.doubleSpacePeriodContext = "hello. "
+        controller.wordDeleteContext = .init(reported: "hello ", expected: "", deleted: "hello ")
+        controller.isDeletingWords = true
+        controller.pendingPrevious = ("world", "hello")
+        keyboard.close()
+        #expect(controller.lastRetroactiveCorrection == nil)
+        #expect(controller.deletedSwipe == nil)
+        #expect(controller.automaticSpaceContext == nil)
+        #expect(controller.doubleSpacePeriodContext == nil)
+        #expect(controller.wordDeleteContext == nil)
+        #expect(!controller.isDeletingWords)
+        #expect(controller.pendingPrevious == nil)
+    }
 }

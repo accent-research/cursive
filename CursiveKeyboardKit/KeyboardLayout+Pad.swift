@@ -4,7 +4,37 @@ import Foundation
 /// (2026-11-28).
 extension KeyboardLayout {
     /// Every iPad row is this many letter widths wide, so the rows' ends line up.
-    static let padRowUnits: CGFloat = 13
+    nonisolated static let padRowUnits: CGFloat = 13
+
+    /// Left-key share of the spare width on the iPad's three letter rows (Tab, Caps Lock, Shift).
+    nonisolated static let padLetterLeftShares: [CGFloat] = [0.5, 0.45, 0.5]
+
+    /// Comma and period added after the bottom letters on the iPad, unless the layout already has them
+    /// (Dvorak's top row).
+    nonisolated static func padExtraPunctuation(for letters: LetterLayout) -> [String] {
+        let all = letters.rowStrings.joined()
+        return [",", "."].filter { !all.contains($0) }
+    }
+
+    /// Pitch-normalized 2D centres for `a`–`z` on the iPad's full-width keyboard (`1.5`-unit Tab,
+    /// `1.8`-unit Caps Lock, `2.0`-unit Shift on QWERTY), using the same row framing as `padUpperRows`.
+    nonisolated static func padKeyCentres(for letters: LetterLayout) -> [TapPoint] {
+        guard !letters.isGrid else { return letters.keyCentres }
+        let rows = letters.rowStrings.map(Array.init)
+        let extraCount = padExtraPunctuation(for: letters).count
+        var centres = [TapPoint](repeating: TapPoint(x: 0, y: 0), count: 26)
+        for (rowIndex, row) in rows.enumerated() {
+            let keyCount = CGFloat(row.count + (rowIndex == 2 ? extraCount : 0))
+            let leftWidth = (padRowUnits - keyCount) * padLetterLeftShares[rowIndex]
+            let startX = Float(leftWidth + 0.5)
+            for (i, char) in row.enumerated() {
+                if char.isLetter, let ascii = char.asciiValue, ascii >= 97, ascii <= 122 {
+                    centres[Int(ascii - 97)] = TapPoint(x: startX + Float(i), y: Float(rowIndex))
+                }
+            }
+        }
+        return centres
+    }
 
     /// The iPad's full-width keyboard, like the system one (user, 2026-11-13): tab and
     /// backspace beside the top row, caps lock and return beside the middle one, a shift at
@@ -50,13 +80,16 @@ extension KeyboardLayout {
         switch layer {
         case .letters:
             let rows = letters.rowStrings
-            // Comma and period after the bottom letters, unless the layout has them already
-            // (Dvorak's top row).
-            let punctuation = [",", "."].filter { !rows.joined().contains($0) }
+            let punctuation = padExtraPunctuation(for: letters)
             return [
-                framed(.tab, KeySpec.chars(rows[0]), .backspace),
-                framed(.capsLock, KeySpec.chars(rows[1]), .returnKey, leftShare: 0.45),
-                framed(.shift, KeySpec.chars(rows[2]) + punctuation.map { KeySpec(.character($0)) }, .shift),
+                framed(.tab, KeySpec.chars(rows[0]), .backspace, leftShare: padLetterLeftShares[0]),
+                framed(.capsLock, KeySpec.chars(rows[1]), .returnKey, leftShare: padLetterLeftShares[1]),
+                framed(
+                    .shift,
+                    KeySpec.chars(rows[2]) + punctuation.map { KeySpec(.character($0)) },
+                    .shift,
+                    leftShare: padLetterLeftShares[2]
+                ),
             ]
         case .numbers:
             return [

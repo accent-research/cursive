@@ -164,4 +164,51 @@ struct LetterLayoutTests {
         let span = (letters.map(\.frame.maxX).max() ?? 0) - (letters.map(\.frame.minX).min() ?? 0)
         #expect(span <= KeyboardView.landscapeGridMaxWidth)
     }
+
+    @Test func fullWidthPadUsesPhysicalKeyCentresAndRowStagger() throws {
+        defer { TypingLayout.set(.qwerty) }
+        let view = KeyboardView(theme: .light)
+        view.showGlobe = false
+        view.letterLayout = .qwerty
+        view.padKeyWidth = .fullWidth
+        view.frame = CGRect(
+            x: 0, y: 0, width: 1024,
+            height: KeyboardView.preferredHeight(isLandscape: false, layout: .qwerty, isPad: true)
+                - KeyboardView.topBarHeight
+        )
+        view.layoutIfNeeded()
+        #expect(view.usesPadFullWidthLayout)
+
+        let laidOut = try #require(view.laidOutKeyCentres())
+        let analytic = LetterLayout.qwerty.keyCentres(padFullWidth: true)
+        func idx(_ char: Character) -> Int { Int((char.asciiValue ?? 97) - 97) }
+        // On full-width iPad (1.5 Tab, 1.8 Caps Lock, 2.0 Shift), z sits ~0.2 right of a (not 1.0 as on phone),
+        // and m sits ~1.8 left of l (not 1.0 as on phone).
+        #expect(abs((analytic[idx("z")].x - analytic[idx("a")].x) - 0.2) < 0.05)
+        #expect(abs((laidOut[idx("z")].x - laidOut[idx("a")].x) - 0.2) < 0.15)
+        #expect(abs((laidOut[idx("a")].x - laidOut[idx("q")].x) - 0.3) < 0.15)
+        #expect(abs((laidOut[idx("l")].x - laidOut[idx("m")].x) - 1.8) < 0.2)
+
+        // TapContext derives keyCentres directly from KeyboardView's laid-out keys.
+        let keys = view.keyViews.joined()
+        for letter in ["s", "n", "e", "d"] {
+            let key = try #require(keys.first { $0.spec.action == .character(letter) })
+            view.tap(at: key.center)
+        }
+        let tapContext = try #require(view.takeWordTapContext(for: "sned"))
+        #expect(tapContext.keyCentres == laidOut)
+
+        // Discrete neighbour tables on full-width iPad reflect iPad stagger (l is not near m; d is not near z).
+        let padNeighbours = LetterLayout.qwerty.neighbourTable(padFullWidth: true)
+        let padDiagonals = LetterLayout.qwerty.diagonalNeighbours(padFullWidth: true)
+        #expect(padNeighbours[idx("z")].contains(UInt8(idx("a"))))
+        #expect(padNeighbours[idx("z")].contains(UInt8(idx("s"))))
+        #expect(!padNeighbours[idx("m")].contains(UInt8(idx("l"))))
+        #expect(!padDiagonals[idx("m")].contains(UInt8(idx("l"))))
+        #expect(!padDiagonals[idx("z")].contains(UInt8(idx("d"))))
+
+        TypingLayout.set(.qwerty, isPadFullWidth: true, keyCentres: laidOut)
+        #expect(TypingLayout.isPadFullWidth)
+        #expect(TypingLayout.keyCentres == laidOut)
+    }
 }

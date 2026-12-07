@@ -27,6 +27,18 @@ extension KeyboardView {
         }
     }
 
+    /// Whether the letters layer uses the iPad's full-width staggered rows (`1.5`-unit Tab,
+    /// `1.8`-unit Caps Lock, `2.0`-unit Shift).
+    public var usesPadFullWidthLayout: Bool {
+        padKeyWidth == .fullWidth && !letterLayout.isGrid
+    }
+
+    /// Pitch-normalized 2D centres (`a`–`z`) derived directly from the laid-out letter keys, or
+    /// `nil` if the letters layer hasn't been laid out yet.
+    public func laidOutKeyCentres() -> [TapPoint]? {
+        currentPitchFrame()?.centres
+    }
+
     public func clearWordTaps() {
         wordTaps.reset()
     }

@@ -74,7 +74,9 @@ extension KeyboardViewController: KeyboardViewDelegate {
     /// A key press ends pair revisions, selection suggestions, word deletes and the armed
     /// forget row.
     private func resetEditingState(for action: KeyAction) {
-        lastPairRevision = nil
+        if !action.keepsTextUnchanged {
+            lastPairRevision = nil
+        }
         selectionSuggestions = nil
         noteActionForSwipeCorrection(action)
         wordDeleteContext = nil
@@ -267,9 +269,11 @@ extension KeyboardViewController: KeyboardViewDelegate {
         }
         var new = noteReswipe(swiped, textBefore: textBefore)
         new.swipeScores = decoderEngine?.lastSwipeScores ?? [:]
+        let previousUncorrected = takeUncorrectedWord()
         revisePreviousSwipe(previousSwipe, new: &new, textBefore: textBefore)
         insertSwipedWord(new.current)
         noteSwipedWord(new)
+        scheduleRetroactiveCorrection(of: previousUncorrected)
         showSuggestions(new)
         updatePredictions()
         if view.shiftState == .once {

@@ -17,8 +17,15 @@ extension KeyboardViewController {
         keptPairOriginals = []
         typingBeforeNextWord = false
         uncorrectedWord = nil
+        lastRetroactiveCorrection = nil
+        deletedSwipe = nil
+        automaticSpaceContext = nil
+        doubleSpacePeriodContext = nil
+        wordDeleteContext = nil
+        isDeletingWords = false
         keyboardView.clearWordTaps()
         commitPendingWord(ifLastWordIn: textDocumentProxy.documentContextBeforeInput ?? "")
+        pendingPrevious = nil
         learnedWords.save()
         learnedPhrases.save()
         clearSessionCache()

@@ -86,7 +86,10 @@ extension KeyboardViewController {
     /// The app's letter layout: the keys, and the neighbours typo correction uses.
     func applyLetterLayout() {
         let layout = keyboardView.settings.letterLayout
-        TypingLayout.set(layout)
+        let isPadFullWidth = keyboardView.padKeyWidth == .fullWidth && !layout.isGrid
+        let laidOutCentres = keyboardView.letterLayout == layout && keyboardView.padKeyWidth != .split
+            ? keyboardView.laidOutKeyCentres() : nil
+        TypingLayout.set(layout, isPadFullWidth: isPadFullWidth, keyCentres: laidOutCentres)
         Self.removeSwipeLearningData()
         view.setNeedsLayout() // the keyboard height setting may have changed
         guard keyboardView.letterLayout != layout else { return }

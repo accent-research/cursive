@@ -104,11 +104,23 @@ extension LetterLayout {
         return centres
     }
 
-    /// Physical phone neighbours (`|dx| <= 1.01, |dy| <= 1.01` in `keyCentres`) beyond the
-    /// historical half-stagger `neighbourTable` (e.g. `l`↔`m`, `k`↔`n`, `x`↔`f` on QWERTY).
+    /// Pitch-normalized 2D centres for `a`–`z`: phone layout by default, or the iPad's full-width
+    /// layout when `padFullWidth` is true (`1.5`-unit Tab, `1.8`-unit Caps Lock, `2.0`-unit Shift).
+    public func keyCentres(padFullWidth: Bool) -> [TapPoint] {
+        if padFullWidth, !isGrid {
+            return KeyboardLayout.padKeyCentres(for: self)
+        }
+        return keyCentres
+    }
+
+    /// Physical neighbours (`|dx| <= 1.01, |dy| <= 1.01` in `keyCentres`) beyond `neighbourTable`.
     var diagonalNeighbours: [[UInt8]] {
-        let standard = neighbourTable
-        let centres = keyCentres
+        diagonalNeighbours(padFullWidth: false)
+    }
+
+    func diagonalNeighbours(padFullWidth: Bool) -> [[UInt8]] {
+        let standard = neighbourTable(padFullWidth: padFullWidth)
+        let centres = keyCentres(padFullWidth: padFullWidth)
         var extra = [[UInt8]](repeating: [], count: 26)
         guard !isGrid else { return extra }
         for lhs in 0 ..< 26 {
@@ -122,6 +134,27 @@ extension LetterLayout {
             extra[lhs] = row
         }
         return extra
+    }
+
+    /// Each letter's neighbouring keys (letters as 0–25): those touching it.
+    /// Phone QWERTY-shaped rows use the historical half-stagger table; full-width iPad rows use
+    /// physical overlap from `padKeyCentres` (accounting for Tab, Caps Lock, and Shift staggers).
+    func neighbourTable(padFullWidth: Bool) -> [[UInt8]] {
+        guard padFullWidth, !isGrid else { return neighbourTable }
+        let centres = keyCentres(padFullWidth: true)
+        var table = [[UInt8]](repeating: [], count: 26)
+        for lhs in 0 ..< 26 {
+            var near: [UInt8] = []
+            for rhs in 0 ..< 26 where rhs != lhs {
+                let dx = abs(centres[lhs].x - centres[rhs].x)
+                let dy = abs(centres[lhs].y - centres[rhs].y)
+                if (dy < 0.5 && dx <= 1.05) || (dy >= 0.5 && dy <= 1.05 && dx < 1.0) {
+                    near.append(UInt8(rhs))
+                }
+            }
+            table[lhs] = near
+        }
+        return table
     }
 
     /// Each letter's neighbouring keys (letters as 0–25): those touching it.
@@ -191,15 +224,19 @@ extension LetterLayout {
 public nonisolated enum TypingLayout {
     private struct Snapshot: Sendable {
         var layout: LetterLayout
+        var isPadFullWidth: Bool
+        var customKeyCentres: [TapPoint]?
         var neighbours: [[UInt8]]
         var diagonalNeighbours: [[UInt8]]
         var keyCentres: [TapPoint]
 
-        init(_ layout: LetterLayout) {
+        init(_ layout: LetterLayout, isPadFullWidth: Bool = false, customKeyCentres: [TapPoint]? = nil) {
             self.layout = layout
-            neighbours = layout.neighbourTable
-            diagonalNeighbours = layout.diagonalNeighbours
-            keyCentres = layout.keyCentres
+            self.isPadFullWidth = isPadFullWidth
+            self.customKeyCentres = customKeyCentres
+            neighbours = layout.neighbourTable(padFullWidth: isPadFullWidth)
+            diagonalNeighbours = layout.diagonalNeighbours(padFullWidth: isPadFullWidth)
+            keyCentres = customKeyCentres ?? layout.keyCentres(padFullWidth: isPadFullWidth)
         }
     }
 
@@ -209,10 +246,22 @@ public nonisolated enum TypingLayout {
         state.withLock { $0.layout }
     }
 
-    public static func set(_ layout: LetterLayout) {
+    public static var isPadFullWidth: Bool {
+        state.withLock { $0.isPadFullWidth }
+    }
+
+    public static func set(
+        _ layout: LetterLayout,
+        isPadFullWidth: Bool = false,
+        keyCentres: [TapPoint]? = nil
+    ) {
+        let resolvedCentres = keyCentres?.count == 26 ? keyCentres : nil
         state.withLock { value in
-            guard value.layout != layout else { return }
-            value = Snapshot(layout)
+            guard value.layout != layout
+                || value.isPadFullWidth != isPadFullWidth
+                || value.customKeyCentres != resolvedCentres
+            else { return }
+            value = Snapshot(layout, isPadFullWidth: isPadFullWidth, customKeyCentres: resolvedCentres)
         }
     }
 
