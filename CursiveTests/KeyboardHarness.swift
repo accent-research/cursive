@@ -193,6 +193,9 @@ final class KeyboardHarness {
         field = FakeTextField(text: text)
         environment = KeyboardTestEnvironment(field: field, settings: settings, lexicon: lexicon)
         controller = KeyboardViewController()
+        controller.traitOverrides.userInterfaceIdiom = .phone
+        controller.traitOverrides.horizontalSizeClass = .compact
+        controller.traitOverrides.verticalSizeClass = .regular
         controller.testEnvironment = environment
         controller.loadViewIfNeeded()
         controller.viewWillAppear(false)
