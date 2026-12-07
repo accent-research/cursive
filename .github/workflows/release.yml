@@ -116,7 +116,16 @@ jobs:
         run: |
           rm -f scripts/appstoreconnect.env
           IFS=, read -ra sims <<< "$SIMULATORS"
-          for s in "${sims[@]}"; do xcrun simctl shutdown "$s" 2>/dev/null || true; xcrun simctl erase "$s" 2>/dev/null || true; done
+          for s in "${sims[@]}"; do
+            xcrun simctl shutdown "$s" 2>/dev/null || true
+            udid=$(xcrun simctl list devices | grep "    $s (" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+            if [ -n "$udid" ]; then
+              data="$HOME/Library/Developer/CoreSimulator/Devices/$udid/data"
+              rm -rf "$data/tmp/"* "$data/Library/Logs/"* \
+                "$data/Containers/Data/Application/"*/tmp/* \
+                "$data/Containers/Shared/AppGroup/"*/tmp/* 2>/dev/null || true
+            fi
+          done
           # app-store-media.sh makes its own "Cursive Media …" simulators: remove them after each run.
           xcrun simctl list devices | sed -n 's/^    \(Cursive Media [^(]*\) (\([0-9A-F-]\{36\}\)).*/\2/p' | xargs -n1 xcrun simctl delete 2>/dev/null || true
           rm -rf build/testflight build/dd-media "$HOME/cursive-ci/DerivedData/Logs"
