@@ -30,12 +30,20 @@ public nonisolated struct UserUnigramTable: Equatable, Sendable {
     /// own candidate pool and are excluded from the personal unigram candidate supplement.
     static let commonPriorLogCeiling = Float(log(0.002))
 
-    let counts: [String: Int]
-    let spellings: [String: String]
-    let oovKeys: Set<String>
-    let totalUses: Int
+    private struct VariantEntry: Equatable, Sendable {
+        var uses: Int
+        var isKnown: Bool
+    }
 
-    public static let empty = UserUnigramTable(counts: [:], spellings: [:], oovKeys: [], totalUses: 0)
+    private(set) var counts: [String: Int]
+    private(set) var spellings: [String: String]
+    private(set) var oovKeys: Set<String>
+    private(set) var totalUses: Int
+    private var variantsByKey: [String: [String: VariantEntry]]
+
+    public static let empty = UserUnigramTable(
+        counts: [:], spellings: [:], oovKeys: [], totalUses: 0, variantsByKey: [:]
+    )
 
     public var isEmpty: Bool {
         counts.isEmpty || totalUses == 0
@@ -49,6 +57,7 @@ public nonisolated struct UserUnigramTable: Equatable, Sendable {
         var byKey: [String: Int] = [:]
         var bestSpelling: [String: (spelling: String, uses: Int)] = [:]
         var oov = Set<String>()
+        var variants: [String: [String: VariantEntry]] = [:]
         var total = 0
         for (spelling, uses) in merged where uses > 0 {
             let key = Self.key(for: spelling)
@@ -57,6 +66,7 @@ public nonisolated struct UserUnigramTable: Equatable, Sendable {
             guard isKnown || uses >= LearnedWords.newWordThreshold || personalWords.contains(spelling) else {
                 continue
             }
+            variants[key, default: [:]][spelling] = VariantEntry(uses: uses, isKnown: isKnown)
             byKey[key, default: 0] += uses
             total += uses
             if !isKnown {
@@ -74,13 +84,75 @@ public nonisolated struct UserUnigramTable: Equatable, Sendable {
         spellings = bestSpelling.mapValues(\.spelling)
         oovKeys = oov
         totalUses = total
+        variantsByKey = variants
     }
 
-    private init(counts: [String: Int], spellings: [String: String], oovKeys: Set<String>, totalUses: Int) {
+    private init(
+        counts: [String: Int],
+        spellings: [String: String],
+        oovKeys: Set<String>,
+        totalUses: Int,
+        variantsByKey: [String: [String: VariantEntry]]
+    ) {
         self.counts = counts
         self.spellings = spellings
         self.oovKeys = oovKeys
         self.totalUses = totalUses
+        self.variantsByKey = variantsByKey
+    }
+
+    /// Incrementally updates one spelling's count without rescanning the rest of the table.
+    /// Produces a table identical to rebuilding from scratch with the updated count.
+    public mutating func update(
+        spelling: String, learnedCount: Int, isPersonal: Bool, lexicon: Lexicon?
+    ) {
+        let effectiveUses = isPersonal && LearnedWords.isLearnable(spelling)
+            ? max(learnedCount, LearnedWords.newWordThreshold) : learnedCount
+        let key = Self.key(for: spelling)
+        var variants = variantsByKey[key] ?? [:]
+        let isKnown = variants[spelling]?.isKnown
+            ?? (LearnedWords.isKnown(spelling, in: lexicon)
+                || LearnedWords.isKnown(spelling.lowercased(), in: lexicon))
+        let eligible = effectiveUses > 0
+            && (isKnown || effectiveUses >= LearnedWords.newWordThreshold || isPersonal)
+        if eligible {
+            variants[spelling] = VariantEntry(uses: effectiveUses, isKnown: isKnown)
+        } else {
+            variants.removeValue(forKey: spelling)
+        }
+        totalUses -= counts[key] ?? 0
+        if variants.isEmpty {
+            variantsByKey.removeValue(forKey: key)
+            counts.removeValue(forKey: key)
+            spellings.removeValue(forKey: key)
+            oovKeys.remove(key)
+            return
+        }
+        variantsByKey[key] = variants
+        var keyTotal = 0
+        var best: (spelling: String, uses: Int)?
+        var hasOOV = false
+        for (variantSpelling, entry) in variants {
+            keyTotal += entry.uses
+            if !entry.isKnown { hasOOV = true }
+            if let existing = best {
+                if entry.uses > existing.uses
+                    || (entry.uses == existing.uses && variantSpelling < existing.spelling)
+                {
+                    best = (variantSpelling, entry.uses)
+                }
+            } else {
+                best = (variantSpelling, entry.uses)
+            }
+        }
+        counts[key] = keyTotal
+        totalUses += keyTotal
+        spellings[key] = best?.spelling
+        if hasOOV {
+            oovKeys.insert(key)
+        } else {
+            oovKeys.remove(key)
+        }
     }
 
     static func key(for word: String) -> String {

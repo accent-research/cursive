@@ -309,10 +309,14 @@ extension KeyboardView {
     }
 
     /// The letter keys of the current layer, frames normalised like `SwipePath`.
+    /// Cached for the laid-out geometry (invalidated in `rebuild()` and `layoutSubviews()`).
     func swipeKeys() -> [SwipeKey] {
+        if let cache = swipeLayoutCache, cache.bounds == bounds {
+            return cache.keys
+        }
         let width = max(bounds.width, 1)
         let height = max(bounds.height, 1)
-        return keyViews.joined().compactMap { view in
+        let keys = keyViews.joined().compactMap { view -> SwipeKey? in
             guard case let .character(char) = view.spec.action else { return nil }
             var frame = view.frame
             if let shift = splitShift {
@@ -327,5 +331,7 @@ extension KeyboardView {
                 )
             )
         }
+        swipeLayoutCache = (bounds, keys)
+        return keys
     }
 }

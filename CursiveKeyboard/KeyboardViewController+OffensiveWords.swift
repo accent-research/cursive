@@ -7,7 +7,10 @@ import UIKit
 extension KeyboardViewController {
     /// Loaded once per keyboard process, the first time the setting asks for it (nothing is
     /// loaded with it off). Tests set it directly.
-    nonisolated(unsafe) static var sharedOffensiveWords: OffensiveWordList?
+    nonisolated(unsafe) static var sharedOffensiveWordsVersion: UInt64 = 0
+    nonisolated(unsafe) static var sharedOffensiveWords: OffensiveWordList? {
+        didSet { sharedOffensiveWordsVersion &+= 1 }
+    }
 
     private var offensiveWordList: OffensiveWordList {
         if let list = Self.sharedOffensiveWords {

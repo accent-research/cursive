@@ -68,25 +68,28 @@ public nonisolated enum TypingSuggestions {
         return ranked.map { cased($0, like: typed) }.filter { seen.insert($0).inserted }.prefix(limit).map(\.self)
     }
 
-    /// Dictionary spellings one correction from `key` (see `corrections(of:)`), each scored
-    /// by its frequency less the correction's penalty (best score per spelling, over all
-    /// `lexicons`). Includes spellings with `key`'s own letters, e.g. "don't" for "dont".
+    /// Dictionary spellings one correction from `key`, each scored by its frequency less the
+    /// correction's penalty (best score per spelling, over all `lexicons`). Includes spellings
+    /// with `key`'s own letters, e.g. "don't" for "dont".
     /// With `slipsOnly`, just same-length corrections: one neighbouring-key slip or a swap.
-    /// With `addsSlipToEdit`, also a letter added or dropped plus a slip (`slipAfterEdit`).
+    /// With `addsSlipToEdit`, also a letter added or dropped plus a slip.
     static func correctionScores(
         for key: [UInt8], lexicons: [Lexicon], slipsOnly: Bool = false, addsSlipToEdit: Bool = false
     ) -> [String: Int] {
         guard key.count <= maxCorrectedLength else { return [:] }
-        var candidates = corrections(of: key)
-        if slipsOnly {
-            candidates = candidates.filter { $0.0.count == key.count && $0.1 <= neighbourSlipPenalty }
-        } else if addsSlipToEdit, key.count >= slipAfterEditMinimumLength {
-            candidates += slipAfterEdit(of: key)
-        }
+        let allowSlipAfterEdit = !slipsOnly && addsSlipToEdit && key.count >= slipAfterEditMinimumLength
+        let neighbours = LearnedWords.neighbours
         var scores: [String: Int] = [:]
         for lexicon in lexicons {
-            for (candidate, penalty) in candidates {
-                guard let node = lexicon.node(forKey: candidate) else { continue }
+            var foundNodes: [Lexicon.NodeID: Int] = [:]
+            TrieEditWalker.walk(
+                key: key, in: lexicon, neighbours: neighbours,
+                slipsOnly: slipsOnly, allowSlipAfterEdit: allowSlipAfterEdit
+            ) { node, penalty in
+                foundNodes[node] = min(foundNodes[node] ?? .max, penalty)
+                return false
+            }
+            for (node, penalty) in foundNodes {
                 for entry in lexicon.entries(of: node) {
                     scores[entry.spelling] = max(scores[entry.spelling] ?? .min, Int(entry.frequency) - penalty)
                 }
@@ -102,16 +105,19 @@ public nonisolated enum TypingSuggestions {
         for key: [UInt8], lexicons: [Lexicon], slipsOnly: Bool = false, addsSlipToEdit: Bool = false
     ) -> [String: (frequency: Int, penalty: Int)] {
         guard key.count <= maxCorrectedLength else { return [:] }
-        var candidates = corrections(of: key)
-        if slipsOnly {
-            candidates = candidates.filter { $0.0.count == key.count && $0.1 <= neighbourSlipPenalty }
-        } else if addsSlipToEdit, key.count >= slipAfterEditMinimumLength {
-            candidates += slipAfterEdit(of: key)
-        }
+        let allowSlipAfterEdit = !slipsOnly && addsSlipToEdit && key.count >= slipAfterEditMinimumLength
+        let neighbours = LearnedWords.neighbours
         var found: [String: (frequency: Int, penalty: Int)] = [:]
         for lexicon in lexicons {
-            for (candidate, penalty) in candidates {
-                guard let node = lexicon.node(forKey: candidate) else { continue }
+            var foundNodes: [Lexicon.NodeID: Int] = [:]
+            TrieEditWalker.walk(
+                key: key, in: lexicon, neighbours: neighbours,
+                slipsOnly: slipsOnly, allowSlipAfterEdit: allowSlipAfterEdit
+            ) { node, penalty in
+                foundNodes[node] = min(foundNodes[node] ?? .max, penalty)
+                return false
+            }
+            for (node, penalty) in foundNodes {
                 for entry in lexicon.entries(of: node) {
                     let old = found[entry.spelling]
                     found[entry.spelling] = (
@@ -154,86 +160,8 @@ public nonisolated enum TypingSuggestions {
         return best
     }
 
-    /// Words this long get `slipAfterEdit` corrections when finished.
+    /// Words this long get edit+slip corrections when finished.
     static let slipAfterEditMinimumLength = 6
-
-    /// Keys a letter added or dropped from `key` and then one neighbouring-key slip away
-    /// ("mispellibgs" for "misspellings"; user, 2026-11-17), at the cost of both. Only for a
-    /// finished word (there are thousands), never while typing.
-    static func slipAfterEdit(of key: [UInt8]) -> [([UInt8], Int)] {
-        let neighbours = LearnedWords.neighbours
-        var edited: Set<[UInt8]> = []
-        for index in 0 ... key.count {
-            if index < key.count {
-                var deleted = key
-                deleted.remove(at: index)
-                edited.insert(deleted)
-            }
-            for letter in UInt8(0) ..< 26 {
-                var inserted = key
-                inserted.insert(letter, at: index)
-                edited.insert(inserted)
-            }
-        }
-        var result: [[UInt8]: Int] = [:]
-        let penalty = editPenalty + neighbourSlipPenalty
-        for base in edited {
-            for index in base.indices {
-                for letter in neighbours[Int(base[index])] {
-                    var slipped = base
-                    slipped[index] = letter
-                    result[slipped] = penalty
-                }
-            }
-        }
-        return result.map { ($0.key, $0.value) }
-    }
-
-    /// Keys one edit from `key`, and two neighbouring-key substitutions from it, each with
-    /// its penalty. Includes `key` itself (same letters, different punctuation).
-    static func corrections(of key: [UInt8]) -> [([UInt8], Int)] {
-        var result: [([UInt8], Int)] = [(key, punctuationPenalty)]
-        let neighbours = LearnedWords.neighbours
-        for index in 0 ... key.count {
-            if index < key.count {
-                var deleted = key
-                deleted.remove(at: index)
-                if !deleted.isEmpty {
-                    result.append((deleted, editPenalty))
-                }
-                for letter in UInt8(0) ..< 26 where letter != key[index] {
-                    var changed = key
-                    changed[index] = letter
-                    let isNeighbour = neighbours[Int(key[index])].contains(letter)
-                    result.append((changed, isNeighbour ? neighbourSlipPenalty : editPenalty))
-                }
-            }
-            if index + 1 < key.count, key[index] != key[index + 1] {
-                var swapped = key
-                swapped.swapAt(index, index + 1)
-                result.append((swapped, neighbourSlipPenalty))
-            }
-            for letter in UInt8(0) ..< 26 {
-                var inserted = key
-                inserted.insert(letter, at: index)
-                result.append((inserted, editPenalty))
-            }
-        }
-        // Two slips onto neighbouring keys ("spaxr" for "space").
-        for first in key.indices {
-            for firstLetter in neighbours[Int(key[first])] {
-                for second in key.indices where second > first {
-                    for secondLetter in neighbours[Int(key[second])] {
-                        var twice = key
-                        twice[first] = firstLetter
-                        twice[second] = secondLetter
-                        result.append((twice, twoSlipPenalty))
-                    }
-                }
-            }
-        }
-        return result
-    }
 
     /// Applies the typed word's capitalisation: "Hel" → "Hello", "HEL" → "HELLO".
     static func cased(_ word: String, like typed: String) -> String {

@@ -195,6 +195,9 @@ public final class KeyboardView: UIView {
     }
 
     var splitShift: SplitShift?
+    /// Cached normalised `SwipeKey` frames for the current laid-out geometry, invalidated on
+    /// `rebuild()` and `layoutSubviews()`.
+    var swipeLayoutCache: (bounds: CGRect, keys: [SwipeKey])?
 
     /// Tests stand in for the fold (the simulator's poses are set in Xcode's Device Hub).
     var testFoldGap: CGRect?
@@ -272,6 +275,7 @@ public final class KeyboardView: UIView {
             }
         }
         bringSubviewToFront(trailView)
+        swipeLayoutCache = nil
         refreshLabels()
         applyPracticeHint()
         setNeedsLayout()

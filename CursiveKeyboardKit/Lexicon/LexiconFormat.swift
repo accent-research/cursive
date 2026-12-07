@@ -39,6 +39,27 @@ nonisolated enum LexiconFormat {
     static func key(for word: String) -> [UInt8]? {
         var result: [UInt8] = []
         result.reserveCapacity(word.utf8.count)
+        // Fast path for ordinary ASCII words: skips NSString/CFStringFold bridging.
+        for byte in word.utf8 {
+            if byte >= 0x80 {
+                return foldedKey(for: word)
+            }
+            if byte >= 97, byte <= 122 {
+                result.append(byte - 97)
+            } else if byte >= 65, byte <= 90 {
+                result.append(byte - 65)
+            } else if byte == 39 || byte == 45 || byte == 46 { // ', -, .
+                continue
+            } else {
+                return nil
+            }
+        }
+        return result.isEmpty ? nil : result
+    }
+
+    private static func foldedKey(for word: String) -> [UInt8]? {
+        var result: [UInt8] = []
+        result.reserveCapacity(word.utf8.count)
         let folded = word.folding(options: [.diacriticInsensitive, .caseInsensitive, .widthInsensitive], locale: nil)
         for scalar in folded.unicodeScalars {
             switch scalar {

@@ -31,17 +31,24 @@ public extension Autocorrection {
         // the word as typed (unknown to the models) is scored without context, so the gain is
         // what's added, not the raw log-probability.
         let baseline = max(model.contextualLogProbabilities(of: [next], after: context)?.first ?? floor, floor)
-        let scores: ([String]) -> [Float]? = { words in
-            guard let here = model.contextualLogProbabilities(of: words, after: context) else { return nil }
-            return zip(words, here).map { word, score in
-                let following = model.contextualLogProbabilities(of: [next], after: context + [word])?.first ?? floor
-                return score + max(following, floor) - baseline
-            }
+        let hereScores: ([String]) -> [Float]? = { words in
+            model.contextualLogProbabilities(of: words, after: context)
         }
+        let retroactive = RetroactiveScoring(
+            floor: floor,
+            baseline: baseline,
+            score: { word in
+                model.contextualLogProbabilities(of: [next], after: context + [word])?.first
+            },
+            upperBound: { word in
+                model.fastUpperBoundLogProbability(of: next, after: context + [word])
+            }
+        )
         guard let decision = noisyChannelDecision(
             for: typed, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
             demotionPenalty: demotionPenalty, learnedUses: learnedUses, atSentenceStart: atSentenceStart,
-            contextLogProbabilities: scores, pairLogProbability: nil, tapContext: tapContext, model: channel
+            contextLogProbabilities: hereScores, pairLogProbability: nil,
+            retroactive: retroactive, tapContext: tapContext, model: channel
         ), !decision.text.contains(" "),
         decision.logOdds >= channel.threshold(
             strength, typedIsWord: decision.typedIsWord, isContraction: decision.isContraction

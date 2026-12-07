@@ -15,6 +15,10 @@ public protocol ContextModel: AnyObject, Sendable {
     /// Normalized background unigram log-probability per candidate, or nil where unknown to the
     /// background vocabulary (used by `UserUnigramTable` marginal adaptation).
     func unigramLogProbabilities(of candidates: [String]) -> [Float?]
+    /// Fast upper bound and fallback for `contextualLogProbabilities(of: [word], after: context)?.first`,
+    /// avoiding a neural forward pass when the model blends an n-gram table with a neural scorer.
+    /// Nil when no cheaper upper bound is available.
+    func fastUpperBoundLogProbability(of word: String, after context: [String]) -> (upper: Float, fallback: Float)?
     /// Does the costly part for `context` ahead of time, so the next swipe or typed word after
     /// it finds its scores ready (off the main thread; 2026-11-25). Nothing for the n-gram table.
     func prepare(after context: [String])
@@ -25,6 +29,10 @@ public protocol ContextModel: AnyObject, Sendable {
 public extension ContextModel {
     func unigramLogProbabilities(of candidates: [String]) -> [Float?] {
         candidates.map { _ in nil }
+    }
+
+    func fastUpperBoundLogProbability(of _: String, after _: [String]) -> (upper: Float, fallback: Float)? {
+        nil
     }
 
     func prepare(after _: [String]) {}
@@ -50,7 +58,7 @@ public final nonisolated class NeuralContextModel: @unchecked Sendable {
     private let lock = NSLock()
     private var cache: [[String]: [Float]] = [:]
     private var order: [[String]] = []
-    private static let cacheSize = 8
+    private static let cacheSize = 4
 
     /// `compiledModelURL`: the `.mlmodelc`; `vocabularyURL`: its word list, one per line. Nil if
     /// either is missing or doesn't load.
@@ -128,19 +136,83 @@ public final nonisolated class NeuralContextModel: @unchecked Sendable {
               let output = try? model.prediction(from: input),
               let values = output.featureValue(for: "log_probs")?.multiArrayValue
         else { return nil }
-        let count = values.count
-        var distribution = [Float](repeating: 0, count: count)
-        values.withUnsafeBufferPointer(ofType: Float.self) { buffer in
-            for index in 0 ..< count {
-                distribution[index] = buffer[index]
-            }
-        }
+        let distribution = Self.readFloats(from: values)
         cache[key] = distribution
         order.append(key)
         if order.count > Self.cacheSize {
             cache[order.removeFirst()] = nil
         }
         return distribution
+    }
+
+    /// Reads an `MLMultiArray` into a contiguous `[Float]` safely across float32, float16,
+    /// double, and non-contiguous (strided) layouts.
+    static func readFloats(from array: MLMultiArray) -> [Float] {
+        let count = array.count
+        guard count > 0 else { return [] }
+        if isContiguousRowMajor(array) {
+            switch array.dataType {
+            case .float32:
+                return array.withUnsafeBufferPointer(ofType: Float.self) { Array($0.prefix(count)) }
+            case .float16:
+                return array.withUnsafeBufferPointer(ofType: Float16.self) { buffer in
+                    (0 ..< count).map { Float(buffer[$0]) }
+                }
+            case .double:
+                return array.withUnsafeBufferPointer(ofType: Double.self) { buffer in
+                    (0 ..< count).map { Float(buffer[$0]) }
+                }
+            default:
+                break
+            }
+        }
+        return readStridedFloats(from: array)
+    }
+
+    private static func isContiguousRowMajor(_ array: MLMultiArray) -> Bool {
+        let shape = array.shape
+        let strides = array.strides
+        guard shape.count == strides.count else { return false }
+        var expected = 1
+        for axis in stride(from: shape.count - 1, through: 0, by: -1) {
+            let dim = shape[axis].intValue
+            if dim > 1, strides[axis].intValue != expected {
+                return false
+            }
+            expected *= dim
+        }
+        return true
+    }
+
+    private static func readStridedFloats(from array: MLMultiArray) -> [Float] {
+        let dims = array.shape.map(\.intValue)
+        let strides = array.strides.map(\.intValue)
+        let count = array.count
+        var result = [Float](repeating: 0, count: count)
+        var coords = [Int](repeating: 0, count: dims.count)
+        let pointer = array.dataPointer
+        for outputIndex in 0 ..< count {
+            var offset = 0
+            for axis in 0 ..< dims.count {
+                offset += coords[axis] * strides[axis]
+            }
+            switch array.dataType {
+            case .float32:
+                result[outputIndex] = pointer.assumingMemoryBound(to: Float.self)[offset]
+            case .float16:
+                result[outputIndex] = Float(pointer.assumingMemoryBound(to: Float16.self)[offset])
+            case .double:
+                result[outputIndex] = Float(pointer.assumingMemoryBound(to: Double.self)[offset])
+            default:
+                result[outputIndex] = array[outputIndex].floatValue
+            }
+            for axis in stride(from: dims.count - 1, through: 0, by: -1) {
+                coords[axis] += 1
+                if coords[axis] < dims[axis] { break }
+                coords[axis] = 0
+            }
+        }
+        return result
     }
 
     /// Releases the cached distributions (up to eight full-vocabulary rows, ~1 MB), so an
@@ -203,6 +275,16 @@ public final nonisolated class BlendedContextModel: ContextModel, @unchecked Sen
 
     public func unigramLogProbabilities(of candidates: [String]) -> [Float?] {
         ngram.unigramLogProbabilities(of: candidates)
+    }
+
+    public func fastUpperBoundLogProbability(
+        of word: String, after context: [String]
+    ) -> (upper: Float, fallback: Float)? {
+        let ngramScore = ngram.logProbabilities(of: [word], after: context)[0]
+        // Neural log-probabilities are <= 0, so the blended score is bounded above by
+        // max(ngramScore, (1 - weight) * ngramScore).
+        let upper = max(ngramScore, (1 - weight) * ngramScore)
+        return (upper: upper, fallback: ngramScore)
     }
 
     public func predictions(after context: [String], limit: Int) -> [String] {

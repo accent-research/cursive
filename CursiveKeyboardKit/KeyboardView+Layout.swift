@@ -56,6 +56,7 @@ extension KeyboardView {
             }
         }
         splitKeys(area: area)
+        swipeLayoutCache = nil
     }
 
     /// Pulls the split keyboard's halves to the screen's edges: each key by its centre, the

@@ -133,6 +133,7 @@ extension Autocorrection {
         atSentenceStart: Bool,
         contextLogProbabilities: (([String]) -> [Float]?)?,
         pairLogProbability: ((String, String) -> Float?)?,
+        pairUpperBound: ((String, String) -> (upper: Float, fallback: Float)?)? = nil,
         tapContext: TapContext? = nil,
         model: ChannelModel = .standard
     ) -> String? {
@@ -144,7 +145,8 @@ extension Autocorrection {
             for: typed, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
             demotionPenalty: demotionPenalty, learnedUses: learnedUses,
             atSentenceStart: atSentenceStart, contextLogProbabilities: contextLogProbabilities,
-            pairLogProbability: pairLogProbability, tapContext: tapContext, model: model
+            pairLogProbability: pairLogProbability, pairUpperBound: pairUpperBound,
+            tapContext: tapContext, model: model
         ), decision.logOdds >= model.threshold(
             strength, typedIsWord: decision.typedIsWord,
             isContraction: decision.isContraction, commonRealOverride: decision.commonRealOverride
@@ -174,6 +176,8 @@ extension Autocorrection {
         atSentenceStart: Bool,
         contextLogProbabilities: (([String]) -> [Float]?)?,
         pairLogProbability: ((String, String) -> Float?)?,
+        pairUpperBound: ((String, String) -> (upper: Float, fallback: Float)?)? = nil,
+        retroactive: RetroactiveScoring? = nil,
         tapContext: TapContext? = nil,
         model: ChannelModel = .standard
     ) -> Decision? {
@@ -187,7 +191,6 @@ extension Autocorrection {
         else { return nil }
         let typedIsWord = isKnown(normalised, in: lexicons)
         let rareReal = !typedIsWord || isRareRealWord(normalised, lexicons: lexicons)
-        let userWords = Set(userWordBoosts(lexicons).keys)
         let activeTaps = tapContext.flatMap { $0.points.count == key.count && $0.keyCentres.count == 26 ? $0 : nil }
 
         var readings = [typedReading(typed, normalised: normalised, isWord: typedIsWord, lexicons: lexicons)]
@@ -213,10 +216,11 @@ extension Autocorrection {
         }
         guard readings.count > 1 else { return nil }
         scoreLanguage(
-            &readings, typedLength: typed.count, userWords: userWords, isUserWord: isUserWord,
+            &readings, typedLength: typed.count, lexicons: lexicons, isUserWord: isUserWord,
             demotionPenalty: demotionPenalty, learnedUses: learnedUses,
             contextLogProbabilities: contextLogProbabilities,
-            pairLogProbability: pairLogProbability, model: model
+            pairLogProbability: pairLogProbability, pairUpperBound: pairUpperBound,
+            retroactive: retroactive, model: model
         )
         return decide(
             readings, typed: typed, key: key, typedIsWord: typedIsWord,
@@ -273,55 +277,6 @@ extension Autocorrection {
             text: normalised, words: [normalised], channel: 0,
             frequencies: [isWord ? frequency ?? 0 : -1], isTyped: true
         )
-    }
-
-    private static func scoreLanguage( // swiftlint:disable:this function_parameter_count
-        _ readings: inout [Reading], typedLength: Int, userWords: Set<String>, isUserWord: (String) -> Bool,
-        demotionPenalty: (String) -> Float, learnedUses: (String) -> Int,
-        contextLogProbabilities: (([String]) -> [Float]?)?,
-        pairLogProbability: ((String, String) -> Float?)?, model: ChannelModel
-    ) {
-        func fromFrequency(_ frequency: Float) -> Float {
-            model.topWordLogProbability - (255 - frequency) / model.pointsPerNat
-        }
-        splitHyphenated(&readings)
-        let firstWords = readings.map { $0.words[0] }
-        let context = contextLogProbabilities?(firstWords).flatMap { $0.count == firstWords.count ? $0 : nil }
-        for index in readings.indices {
-            var reading = readings[index]
-            if reading.isTyped, reading.frequencies[0] < 0 {
-                let extra = Float(max(typedLength - 4, 0)) * model.unknownWordPerLetter
-                reading.languageModel = typedLength <= 2 ? model.unknownTwoLetterWord : model.unknownWord + extra
-                readings[index] = reading
-                continue
-            }
-            var logProbability = context?[index] ?? fromFrequency(reading.frequencies[0])
-            if reading.words.count == 2 {
-                let isCompound = reading.text.contains("-")
-                if let second = pairLogProbability?(reading.words[0], reading.words[1]), context != nil {
-                    logProbability += second
-                } else if !isCompound {
-                    logProbability += fromFrequency(reading.frequencies[1])
-                } else {
-                    logProbability = fromFrequency(reading.frequencies[0])
-                }
-            }
-            let isSplit = reading.words.count == 2 && !reading.text.contains("-")
-            if !isSplit {
-                if reading.words.allSatisfy({ userWords.contains($0) || isUserWord($0) }) {
-                    logProbability = max(logProbability, model.userWord)
-                }
-                let uses = reading.words.map(learnedUses).min() ?? 0
-                if uses > 0 {
-                    logProbability += min(model.useWeight * log(1 + Float(uses)), model.maximumUseBonus)
-                }
-            }
-            if !reading.isTyped {
-                logProbability -= reading.words.map(demotionPenalty).reduce(0, +)
-            }
-            reading.languageModel = logProbability
-            readings[index] = reading
-        }
     }
 
     static func logSumExp(_ values: [Float]) -> Float {

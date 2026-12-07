@@ -204,12 +204,13 @@ extension KeyboardViewController {
         // never put on trial as a typo.
         if keptOriginals.contains(spelling.lowercased()) {
             learnedWords.record(spelling, weight: max(weight, LearnedWords.newWordThreshold))
-            decoderEngine?.refreshLearnedCounts()
         } else {
             learnedWords.record(spelling, weight: weight, lexicon: lexicon)
-            decoderEngine?.refreshLearnedCounts()
         }
         let after = learnedWords.count(of: spelling)
+        if after != before {
+            decoderEngine?.updateLearnedCount(for: spelling, to: after)
+        }
         if after > before {
             recordSessionWord(spelling, weight: weight)
         }

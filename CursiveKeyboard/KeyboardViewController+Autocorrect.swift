@@ -97,17 +97,16 @@ extension KeyboardViewController {
         let context = SwipeContext.words(before: String(before.dropLast(typed.count)))
         let learned = learnedWords
         let isLearningActive = isLearningActive
-        let suggestedLess = learnedWords.suggestedLess(includingAutomatic: false)
-            .union(offensiveWordsToSuggestLess).union(dictionaryChanges.changes.keys)
+        let suggestedLess = manualSuggestedLessWords
         let penalties = isLearningActive ? learnedWords.rejectionPenalties() : [:]
-        let (scores, pairScore) = Self.contextScores(decoder, after: context)
+        let scorers = Self.contextScores(decoder, after: context)
         guard let replacement = Autocorrection.correction(
             for: typed, lexicons: decoder.lexiconsForTyping, strength: keyboardView.settings.correctionStrength,
             isUserWord: { learned.count(of: $0) >= LearnedWords.newWordThreshold },
             isDemoted: { suggestedLess.contains($0) }, demotionPenalty: { Float(penalties[$0] ?? 0) },
             learnedUses: { isLearningActive ? learned.count(of: $0) : 0 },
-            atSentenceStart: finished.atSentenceStart, contextLogProbabilities: scores,
-            pairLogProbability: pairScore, tapContext: tapContext
+            atSentenceStart: finished.atSentenceStart, contextLogProbabilities: scorers.words,
+            pairLogProbability: scorers.pair, pairUpperBound: scorers.pairBound, tapContext: tapContext
         ) else {
             uncorrectedWord = .init(
                 word: typed, before: String(before.dropLast(typed.count)),
@@ -130,12 +129,18 @@ extension KeyboardViewController {
         return fixCapitals(before: separator, lexicons: decoder.lexiconsForTyping)
     }
 
+    private struct ContextScorers {
+        var words: (([String]) -> [Float]?)?
+        var pair: ((String, String) -> Float?)?
+        var pairBound: ((String, String) -> (upper: Float, fallback: Float)?)?
+    }
+
     /// The context model's scores for candidate words after `context` (blended with the phrase
     /// table), and for a split's second word after its first. Nil without a context model.
     private static func contextScores(
         _ decoder: SwipeDecoderEngine, after context: [String]
-    ) -> (words: (([String]) -> [Float]?)?, pair: ((String, String) -> Float?)?) {
-        guard let model = decoder.contextModel else { return (nil, nil) }
+    ) -> ContextScorers {
+        guard let model = decoder.contextModel else { return ContextScorers() }
         let phrases = decoder.phraseTable
         let session = decoder.sessionCache
         let unigrams = decoder.unigramTable
@@ -156,7 +161,10 @@ extension KeyboardViewController {
         let pair: (String, String) -> Float? = { first, second in
             model.contextualLogProbabilities(of: [second], after: context + [first])?.first
         }
-        return (words, pair)
+        let pairBound: (String, String) -> (upper: Float, fallback: Float)? = { first, second in
+            model.fastUpperBoundLogProbability(of: second, after: context + [first])
+        }
+        return ContextScorers(words: words, pair: pair, pairBound: pairBound)
     }
 
     /// "i" → "I" (and "i'm" → "I'm", …) as the word is finished, as part of automatic
