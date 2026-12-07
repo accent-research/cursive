@@ -19,14 +19,6 @@ final class SwipeTrailView: UIView {
         layer as! CAShapeLayer
     }
 
-    private struct Sample {
-        let point: CGPoint
-        let time: TimeInterval
-        /// The first point of a swipe: no segment joins it to the point before, which belongs
-        /// to the previous swipe's fading trail.
-        let startsStroke: Bool
-    }
-
     /// Seconds a point stays visible.
     var fadeDuration: TimeInterval = KeyboardSettings.trailFadeDurationSpec.defaultValue
     /// Width at the finger, in points; it tapers to nothing.
@@ -46,7 +38,7 @@ final class SwipeTrailView: UIView {
         opacity = settings.trailOpacity
     }
 
-    private var samples: [Sample] = []
+    private var strokes: [TrailStroke] = []
     private var displayLink: CADisplayLink?
 
     init(color: UIColor) {
@@ -78,14 +70,19 @@ final class SwipeTrailView: UIView {
     /// Adds points (in this view's coordinates) with their touch timestamps. `newStroke`: the
     /// first points of a swipe, not to be joined to an earlier swipe still fading.
     func add(_ points: [(CGPoint, TimeInterval)], newStroke: Bool = false) {
-        samples.append(contentsOf: points.enumerated().map { index, point in
-            Sample(point: point.0, time: point.1, startsStroke: newStroke && index == 0)
-        })
+        guard !points.isEmpty else { return }
+        if newStroke || strokes.isEmpty {
+            strokes.append(TrailStroke())
+        }
+        let strokeIndex = strokes.count - 1
+        for (point, time) in points {
+            strokes[strokeIndex].append(point, time: time, step: Self.curveStep)
+        }
         startAnimating()
     }
 
     func clear() {
-        samples.removeAll()
+        strokes.removeAll()
         stopAnimating()
         redraw()
     }
@@ -104,18 +101,19 @@ final class SwipeTrailView: UIView {
 
     @objc private func tick() {
         let cutoff = ProcessInfo.processInfo.systemUptime - fadeDuration
-        // Keep one expired point so the oldest visible segment still has a start.
-        if let firstAlive = samples.firstIndex(where: { $0.time >= cutoff }), firstAlive > 1 {
-            samples.removeFirst(firstAlive - 1)
-        } else if samples.last.map({ $0.time < cutoff }) ?? true {
-            samples.removeAll()
+        strokes.removeAll { ($0.unique.last?.1 ?? -.infinity) < cutoff }
+        for index in strokes.indices {
+            strokes[index].trimExpired(before: cutoff)
+        }
+        if strokes.isEmpty {
             stopAnimating()
         }
         redraw()
     }
 
     private func redraw() {
-        let path = samples.count > 1
+        let hasVisibleStroke = strokes.contains { $0.unique.count > 1 }
+        let path = hasVisibleStroke
             ? Self.outline(segments(at: ProcessInfo.processInfo.systemUptime), maxWidth: maxWidth) : nil
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -187,20 +185,41 @@ final class SwipeTrailView: UIView {
     /// swipes report points far apart; straight lines between them looked chunky), cut into
     /// short pieces aged by their newer end. Swipes are never joined to each other.
     func segments(at now: TimeInterval) -> [Segment] {
-        var strokes: [[(CGPoint, TimeInterval)]] = []
-        for sample in samples {
-            if sample.startsStroke || strokes.isEmpty {
-                strokes.append([])
+        var result: [Segment] = []
+        for stroke in strokes where stroke.unique.count > 1 {
+            if stroke.unique.count <= 2 {
+                appendSegments(from: stroke.unique, at: now, into: &result)
+                continue
             }
-            strokes[strokes.count - 1].append((sample.point, sample.time))
+            var previous: (CGPoint, TimeInterval)?
+            for span in stroke.spans {
+                for point in span {
+                    if let prev = previous {
+                        let life = 1 - (now - point.1) / fadeDuration
+                        if life > 0 {
+                            result.append(Segment(start: prev.0, end: point.0, life: CGFloat(min(life, 1))))
+                        }
+                    }
+                    previous = point
+                }
+            }
+            if let prev = previous, let last = stroke.unique.last {
+                let life = 1 - (now - last.1) / fadeDuration
+                if life > 0 {
+                    result.append(Segment(start: prev.0, end: last.0, life: CGFloat(min(life, 1))))
+                }
+            }
         }
-        return strokes.flatMap { stroke -> [Segment] in
-            let points = Self.smoothed(stroke, step: Self.curveStep)
-            guard points.count > 1 else { return [] }
-            return (1 ..< points.count).compactMap { index in
-                let life = 1 - (now - points[index].1) / fadeDuration
-                guard life > 0 else { return nil }
-                return Segment(start: points[index - 1].0, end: points[index].0, life: CGFloat(min(life, 1)))
+        return result
+    }
+
+    private func appendSegments(
+        from points: [(CGPoint, TimeInterval)], at now: TimeInterval, into result: inout [Segment]
+    ) {
+        for index in 1 ..< points.count {
+            let life = 1 - (now - points[index].1) / fadeDuration
+            if life > 0 {
+                result.append(Segment(start: points[index - 1].0, end: points[index].0, life: CGFloat(min(life, 1))))
             }
         }
     }
@@ -219,20 +238,29 @@ final class SwipeTrailView: UIView {
         guard unique.count > 2 else { return unique }
         var result: [(CGPoint, TimeInterval)] = []
         for index in 0 ..< unique.count - 1 {
-            let p1 = unique[index].0
-            let p2 = unique[index + 1].0
-            // Past the ends, reflect the neighbour so the curve starts and ends straight.
-            let p0 = index > 0 ? unique[index - 1].0 : CGPoint(x: 2 * p1.x - p2.x, y: 2 * p1.y - p2.y)
-            let p3 = index + 2 < unique.count ? unique[index + 2].0 : CGPoint(x: 2 * p2.x - p1.x, y: 2 * p2.y - p1.y)
-            let steps = min(max(Int((distance(p1, p2) / step).rounded(.up)), 1), 40)
-            for part in 0 ..< steps {
-                let fraction = CGFloat(part) / CGFloat(steps)
-                let time = unique[index].1 + (unique[index + 1].1 - unique[index].1) * Double(fraction)
-                result.append((catmullRom(p0, p1, p2, p3, fraction), time))
-            }
+            result.append(contentsOf: sampleSpan(at: index, in: unique, step: step))
         }
         result.append(unique[unique.count - 1])
         return result
+    }
+
+    fileprivate static func sampleSpan(
+        at index: Int, in unique: [(CGPoint, TimeInterval)], step: CGFloat
+    ) -> [(CGPoint, TimeInterval)] {
+        let p1 = unique[index].0
+        let p2 = unique[index + 1].0
+        // Past the ends, reflect the neighbour so the curve starts and ends straight.
+        let p0 = index > 0 ? unique[index - 1].0 : CGPoint(x: 2 * p1.x - p2.x, y: 2 * p1.y - p2.y)
+        let p3 = index + 2 < unique.count ? unique[index + 2].0 : CGPoint(x: 2 * p2.x - p1.x, y: 2 * p2.y - p1.y)
+        let steps = min(max(Int((distance(p1, p2) / step).rounded(.up)), 1), 40)
+        var span: [(CGPoint, TimeInterval)] = []
+        span.reserveCapacity(steps)
+        for part in 0 ..< steps {
+            let fraction = CGFloat(part) / CGFloat(steps)
+            let time = unique[index].1 + (unique[index + 1].1 - unique[index].1) * Double(fraction)
+            span.append((catmullRom(p0, p1, p2, p3, fraction), time))
+        }
+        return span
     }
 
     /// The point `fraction` of the way from `p1` to `p2` (Barry–Goldman, alpha 0.5).
@@ -259,7 +287,7 @@ final class SwipeTrailView: UIView {
         return mix(b1, b2, t1, t2, t)
     }
 
-    private static func distance(_ a: CGPoint, _ b: CGPoint) -> CGFloat {
+    fileprivate static func distance(_ a: CGPoint, _ b: CGPoint) -> CGFloat {
         hypot(b.x - a.x, b.y - a.y)
     }
 
@@ -268,5 +296,42 @@ final class SwipeTrailView: UIView {
     override func removeFromSuperview() {
         stopAnimating()
         super.removeFromSuperview()
+    }
+}
+
+/// One continuous swipe stroke with incrementally cached Catmull–Rom spans so `tick()`
+/// never recomputes interior curve segments on every display frame.
+private struct TrailStroke {
+    /// Deduplicated control points (`distance >= 0.5`).
+    var unique: [(CGPoint, TimeInterval)] = []
+    /// Sampled curve points for each span `i` (`0 ..< unique.count - 1`) when `unique.count > 2`.
+    /// Spans `0 ..< unique.count - 3` are immutable once computed.
+    var spans: [[(CGPoint, TimeInterval)]] = []
+
+    mutating func append(_ point: CGPoint, time: TimeInterval, step: CGFloat) {
+        if let last = unique.last, SwipeTrailView.distance(last.0, point) < 0.5 {
+            return
+        }
+        unique.append((point, time))
+        let count = unique.count
+        guard count > 2 else { return }
+        if count == 3 {
+            spans = [
+                SwipeTrailView.sampleSpan(at: 0, in: unique, step: step),
+                SwipeTrailView.sampleSpan(at: 1, in: unique, step: step),
+            ]
+        } else {
+            // Recompute only the span whose `p3` just changed from reflected to the new point,
+            // plus the new final span.
+            spans[count - 3] = SwipeTrailView.sampleSpan(at: count - 3, in: unique, step: step)
+            spans.append(SwipeTrailView.sampleSpan(at: count - 2, in: unique, step: step))
+        }
+    }
+
+    mutating func trimExpired(before cutoff: TimeInterval) {
+        while unique.count > 3, unique[1].1 < cutoff {
+            unique.removeFirst()
+            spans.removeFirst()
+        }
     }
 }

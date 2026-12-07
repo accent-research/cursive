@@ -5,14 +5,58 @@ import UIKit
 /// `LearnedWords+Rejections.swift`). Same rules as learning: nothing is recorded with
 /// learning off, in private mode or in sensitive fields.
 extension KeyboardViewController {
+    struct SuggestedLessCache {
+        var all: (key: SuggestedLessCacheKey, words: Set<String>)?
+        var manual: (key: SuggestedLessCacheKey, words: Set<String>)?
+    }
+
+    struct SuggestedLessCacheKey: Equatable {
+        var includingAutomatic: Bool
+        var learnedVersion: UInt64
+        var offensiveSetting: OffensiveWordSetting
+        var offensiveVersion: UInt64
+        var dictionaryChangesVersion: UInt64
+    }
+
+    private func suggestedLessCacheKey(includingAutomatic: Bool) -> SuggestedLessCacheKey {
+        SuggestedLessCacheKey(
+            includingAutomatic: includingAutomatic,
+            learnedVersion: learnedWords.mutationVersion,
+            offensiveSetting: keyboardView.settings.offensiveWords,
+            offensiveVersion: Self.sharedOffensiveWordsVersion,
+            dictionaryChangesVersion: Self.sharedDictionaryChangesVersion
+        )
+    }
+
     /// Manually demoted words, plus auto-demoted ones while learning is in use.
     /// Also the words ranked down or turned off in the app's Built-in dictionary page (turned-off
     /// ones are dropped entirely where the bar shows words; ranking them last is the fallback).
     /// And offensive words, with Learning → Offensive words set (2026-11-20).
+    /// Cached across keystrokes until `learnedWords`, settings, offensive words, or dictionary changes mutate.
     var suggestedLessWords: Set<String> {
+        let key = suggestedLessCacheKey(includingAutomatic: isLearningActive)
+        if let cached = suggestedLessCache.all, cached.key == key {
+            return cached.words
+        }
         let changes = dictionaryChanges
         let own = learnedWords.suggestedLess(includingAutomatic: isLearningActive).union(offensiveWordsToSuggestLess)
-        return changes.isEmpty ? own : own.union(changes.changes.keys)
+        let result = changes.isEmpty ? own : own.union(changes.changes.keys)
+        suggestedLessCache.all = (key, result)
+        return result
+    }
+
+    /// Manually demoted words (excluding automatic rejection demotions), offensive words, and
+    /// dictionary changes; cached across keystrokes for autocorrect.
+    var manualSuggestedLessWords: Set<String> {
+        let key = suggestedLessCacheKey(includingAutomatic: false)
+        if let cached = suggestedLessCache.manual, cached.key == key {
+            return cached.words
+        }
+        let changes = dictionaryChanges
+        let own = learnedWords.suggestedLess(includingAutomatic: false).union(offensiveWordsToSuggestLess)
+        let result = changes.isEmpty ? own : own.union(changes.changes.keys)
+        suggestedLessCache.manual = (key, result)
+        return result
     }
 
     /// Records that the user turned `word` down for another, and updates the decoder.

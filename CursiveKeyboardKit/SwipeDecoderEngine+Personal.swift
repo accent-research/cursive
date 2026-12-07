@@ -102,10 +102,12 @@ public extension SwipeDecoderEngine {
         let counts = storedLearnedWords?.counts ?? [:]
         let words = storedLearnedWords?.newWords(notIn: lexicon) ?? []
         queue.async { [self] in
-            queueLearnedCounts = counts
-            let table = UserUnigramTable(learnedCounts: counts, personalWords: personalWords, lexicon: lexicon)
-            queueUnigramTable = table
-            unigramTable = table
+            if counts != queueLearnedCounts {
+                queueLearnedCounts = counts
+                let table = UserUnigramTable(learnedCounts: counts, personalWords: personalWords, lexicon: lexicon)
+                queueUnigramTable = table
+                unigramTable = table
+            }
             buildLearnedLexicon(words)
             buildSessionLexicon()
         }
@@ -113,12 +115,22 @@ public extension SwipeDecoderEngine {
 
     internal func refreshSessionLexicon(_ cache: SessionCache) {
         queue.async { [self] in
+            let spellingsChanged = cache.spellings != queueSessionCache.spellings
             queueSessionCache = cache
-            buildSessionLexicon()
+            if spellingsChanged {
+                buildSessionLexicon()
+            }
         }
     }
 
     internal func buildSessionLexicon() {
+        guard queueSessionCache.totalWords > 0 else {
+            if !sessionLexiconSpellings.isEmpty || sessionLexicon != nil {
+                sessionLexiconSpellings = []
+                sessionLexicon = nil
+            }
+            return
+        }
         let swipeable = Set(queueLearnedCounts.compactMap { $0.value >= LearnedWords.newWordThreshold ? $0.key : nil })
         let userLexicons = [personalLexicon, learnedLexicon].compactMap(\.self)
         let spellings = queueSessionCache.newWords(
@@ -127,6 +139,8 @@ public extension SwipeDecoderEngine {
             guard !userLexicons.isEmpty, let key = LexiconFormat.key(for: spelling) else { return true }
             return TypingSuggestions.correctionCandidates(for: key, lexicons: userLexicons).isEmpty
         }
+        guard spellings != sessionLexiconSpellings else { return }
+        sessionLexiconSpellings = spellings
         let words = spellings.map { LexiconBuilder.Word(spelling: $0, count: 1) }
         sessionLexicon = words.isEmpty ? nil : (try? LexiconBuilder.build(
             words, fixedFrequency: Self.learnedWordFrequency
@@ -134,14 +148,58 @@ public extension SwipeDecoderEngine {
         .flatMap { Lexicon(data: $0) }
     }
 
-    /// Main thread, after a word is learned: the decoder's boosts follow (a copy, cheap).
+    /// Incrementally updates one word's learned count on `queue` without copying the whole counts
+    /// dictionary or rescanning `UserUnigramTable`.
+    func updateLearnedCount(for spelling: String, to count: Int) {
+        queue.async { [self] in
+            if count > 0 {
+                queueLearnedCounts[spelling] = count
+            } else {
+                queueLearnedCounts.removeValue(forKey: spelling)
+            }
+            var table = queueUnigramTable
+            table.update(
+                spelling: spelling,
+                learnedCount: count,
+                isPersonal: personalWords.contains(spelling),
+                lexicon: lexicon
+            )
+            queueUnigramTable = table
+            unigramTable = table
+        }
+    }
+
+    /// Main thread, after bulk count changes: updates the decoder's boosts and unigram table
+    /// incrementally when only a few words changed, skipping no-ops.
     func refreshLearnedCounts() {
         let counts = storedLearnedWords?.counts ?? [:]
         queue.async { [self] in
+            guard counts != queueLearnedCounts else { return }
+            var changed: [String] = []
+            for (word, value) in counts where queueLearnedCounts[word] != value {
+                changed.append(word)
+            }
+            for word in queueLearnedCounts.keys where counts[word] == nil {
+                changed.append(word)
+            }
             queueLearnedCounts = counts
-            let table = UserUnigramTable(learnedCounts: counts, personalWords: personalWords, lexicon: lexicon)
-            queueUnigramTable = table
-            unigramTable = table
+            if changed.count <= 8 {
+                var table = queueUnigramTable
+                for word in changed {
+                    table.update(
+                        spelling: word,
+                        learnedCount: counts[word] ?? 0,
+                        isPersonal: personalWords.contains(word),
+                        lexicon: lexicon
+                    )
+                }
+                queueUnigramTable = table
+                unigramTable = table
+            } else {
+                let table = UserUnigramTable(learnedCounts: counts, personalWords: personalWords, lexicon: lexicon)
+                queueUnigramTable = table
+                unigramTable = table
+            }
         }
     }
 

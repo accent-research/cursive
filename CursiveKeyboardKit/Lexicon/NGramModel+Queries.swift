@@ -22,24 +22,26 @@ public extension NGramModel {
         // None at a sentence start, as before (the bar would offer "The", "I" everywhere).
         guard compact, let lexicon, limit > 0, !context.isEmpty else { return [] }
         let (first, second) = contextIDs(context)
-        var candidates = Set<Int>()
-        if let first {
-            let from = u32(contextStart + 4 * first), to = u32(contextStart + 4 * first + 4)
-            if let ctx = findEntry(second, in: contextWord, from: from, to: to) {
-                let start = u32(trigramStart + 4 * ctx.index), end = u32(trigramStart + 4 * ctx.index + 4)
-                for index in start ..< end {
-                    candidates.insert(entry(trigramWord, index).word)
+        let ranked: [(Int, Float)] = data.withUnsafeBytes { raw in
+            var candidates = Set<Int>()
+            if let first {
+                let from = u32(raw, contextStart + 4 * first), to = u32(raw, contextStart + 4 * first + 4)
+                if let ctx = findEntry(raw, second, in: contextWord, from: from, to: to) {
+                    let start = u32(raw, trigramStart + 4 * ctx.index), end = u32(raw, trigramStart + 4 * ctx.index + 4)
+                    for index in start ..< end {
+                        candidates.insert(entry(raw, trigramWord, index).word)
+                    }
                 }
             }
+            let from = u32(raw, bigramStart + 4 * second), to = u32(raw, bigramStart + 4 * second + 4)
+            for index in from ..< to {
+                candidates.insert(entry(raw, bigramWord, index).word)
+            }
+            candidates.remove(startID)
+            candidates.remove(unknownID)
+            return candidates.map { ($0, logScore(raw, $0, first: first, second: second)) }
+                .sorted { $0.1 > $1.1 }
         }
-        let from = u32(bigramStart + 4 * second), to = u32(bigramStart + 4 * second + 4)
-        for index in from ..< to {
-            candidates.insert(entry(bigramWord, index).word)
-        }
-        candidates.remove(startID)
-        candidates.remove(unknownID)
-        let ranked = candidates.map { ($0, logScore($0, first: first, second: second)) }
-            .sorted { $0.1 > $1.1 }
         var seen = Set<String>()
         var result: [String] = []
         for (id, _) in ranked {
@@ -56,18 +58,27 @@ public extension NGramModel {
     /// at a sentence start). Candidates outside the vocabulary score as `<unk>`.
     func logProbabilities(of candidates: [String], after context: [String]) -> [Float] {
         let (first, second) = contextIDs(context)
-        return candidates.map { logScore(id(for: $0) ?? unknownID, first: first, second: second) }
+        return data.withUnsafeBytes { raw in
+            candidates.map { logScore(raw, id(for: $0) ?? unknownID, first: first, second: second) }
+        }
     }
 
     /// Normalized background unigram log-probability of `word` in the n-gram table, or nil when
     /// `word` is outside the vocabulary (so callers can distinguish known words from `<unk>`).
     func unigramLogProbability(of word: String) -> Float? {
         guard let wordID = id(for: word), wordID != startID, wordID != unknownID else { return nil }
-        return -byte(unigrams + wordID) * step - unigramNormalizer
+        return data.withUnsafeBytes { raw in
+            -byte(raw, unigrams + wordID) * step - unigramNormalizer
+        }
     }
 
     func unigramLogProbabilities(of candidates: [String]) -> [Float?] {
-        candidates.map(unigramLogProbability(of:))
+        data.withUnsafeBytes { raw in
+            candidates.map { word in
+                guard let wordID = id(for: word), wordID != startID, wordID != unknownID else { return nil }
+                return -byte(raw, unigrams + wordID) * step - unigramNormalizer
+            }
+        }
     }
 }
 

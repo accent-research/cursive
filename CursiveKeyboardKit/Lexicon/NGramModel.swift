@@ -88,16 +88,19 @@ public final nonisolated class NGramModel: @unchecked Sendable {
         return total > 0 ? Float(log(total)) : 0
     }
 
-    func u32(_ offset: Int) -> Int {
-        Int(data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset, as: UInt32.self) })
+    @inline(__always)
+    func u32(_ raw: UnsafeRawBufferPointer, _ offset: Int) -> Int {
+        Int(raw.loadUnaligned(fromByteOffset: offset, as: UInt32.self))
     }
 
-    func u64(_ offset: Int) -> UInt64 {
-        data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset, as: UInt64.self) }
+    @inline(__always)
+    func u64(_ raw: UnsafeRawBufferPointer, _ offset: Int) -> UInt64 {
+        raw.loadUnaligned(fromByteOffset: offset, as: UInt64.self)
     }
 
-    func byte(_ offset: Int) -> Float {
-        Float(data[data.startIndex + offset])
+    @inline(__always)
+    func byte(_ raw: UnsafeRawBufferPointer, _ offset: Int) -> Float {
+        Float(raw[offset])
     }
 
     func compare(_ raw: UnsafeRawBufferPointer, from offset: Int, count: Int, with key: [UInt8]) -> Int {
@@ -111,11 +114,11 @@ public final nonisolated class NGramModel: @unchecked Sendable {
     }
 
     /// Index of `word` in the sorted u32 run [from, to), or nil.
-    func find(_ word: Int, in base: Int, from: Int, to: Int) -> Int? {
+    func find(_ raw: UnsafeRawBufferPointer, _ word: Int, in base: Int, from: Int, to: Int) -> Int? {
         var low = from, high = to
         while low < high {
             let mid = (low + high) / 2
-            let value = u32(base + 4 * mid)
+            let value = u32(raw, base + 4 * mid)
             if value == word {
                 return mid
             }
@@ -128,12 +131,12 @@ public final nonisolated class NGramModel: @unchecked Sendable {
         return nil
     }
 
-    func trigramContext(_ first: Int, _ second: Int) -> Int? {
+    func trigramContext(_ raw: UnsafeRawBufferPointer, _ first: Int, _ second: Int) -> Int? {
         let key = UInt64(first) << 32 | UInt64(second)
         var low = 0, high = trigramContextCount
         while low < high {
             let mid = (low + high) / 2
-            let value = u64(trigramContexts + 8 * mid)
+            let value = u64(raw, trigramContexts + 8 * mid)
             if value == key {
                 return mid
             }
@@ -147,18 +150,21 @@ public final nonisolated class NGramModel: @unchecked Sendable {
     }
 
     /// A 3-byte entry: (word id, score code).
-    func entry(_ base: Int, _ index: Int) -> (word: Int, code: Int) {
-        let offset = data.startIndex + base + 3 * index
-        let value = Int(data[offset]) | Int(data[offset + 1]) << 8 | Int(data[offset + 2]) << 16
+    @inline(__always)
+    func entry(_ raw: UnsafeRawBufferPointer, _ base: Int, _ index: Int) -> (word: Int, code: Int) {
+        let offset = base + 3 * index
+        let value = Int(raw[offset]) | Int(raw[offset + 1]) << 8 | Int(raw[offset + 2]) << 16
         return (value & 0x3FFFF, value >> 18)
     }
 
     /// Index of `word` in the sorted 3-byte entries [from, to), with its code.
-    func findEntry(_ word: Int, in base: Int, from: Int, to: Int) -> (index: Int, code: Int)? {
+    func findEntry(
+        _ raw: UnsafeRawBufferPointer, _ word: Int, in base: Int, from: Int, to: Int
+    ) -> (index: Int, code: Int)? {
         var low = from, high = to
         while low < high {
             let mid = (low + high) / 2
-            let found = entry(base, mid)
+            let found = entry(raw, base, mid)
             if found.word == word {
                 return (mid, found.code)
             }
@@ -171,39 +177,46 @@ public final nonisolated class NGramModel: @unchecked Sendable {
         return nil
     }
 
-    func compactLogScore(_ word: Int, first: Int?, second: Int) -> Float {
+    func compactLogScore(_ raw: UnsafeRawBufferPointer, _ word: Int, first: Int?, second: Int) -> Float {
         if let first {
-            let from = u32(contextStart + 4 * first), to = u32(contextStart + 4 * first + 4)
-            if let context = findEntry(second, in: contextWord, from: from, to: to) {
-                let start = u32(trigramStart + 4 * context.index), end = u32(trigramStart + 4 * context.index + 4)
-                if let found = findEntry(word, in: trigramWord, from: start, to: end) {
+            let from = u32(raw, contextStart + 4 * first), to = u32(raw, contextStart + 4 * first + 4)
+            if let context = findEntry(raw, second, in: contextWord, from: from, to: to) {
+                let start = u32(raw, trigramStart + 4 * context.index)
+                let end = u32(raw, trigramStart + 4 * context.index + 4)
+                if let found = findEntry(raw, word, in: trigramWord, from: start, to: end) {
                     return trigramBook[found.code]
                 }
             }
         }
-        let from = u32(bigramStart + 4 * second), to = u32(bigramStart + 4 * second + 4)
-        if let found = findEntry(word, in: bigramWord, from: from, to: to) {
+        let from = u32(raw, bigramStart + 4 * second), to = u32(raw, bigramStart + 4 * second + 4)
+        if let found = findEntry(raw, word, in: bigramWord, from: from, to: to) {
             return Self.backoff + bigramBook[found.code]
         }
-        return 2 * Self.backoff - byte(unigrams + word) * step
+        return 2 * Self.backoff - byte(raw, unigrams + word) * step
+    }
+
+    /// Stupid-backoff log score of `word` after `first second` (ids; `first` may be nil),
+    /// reading from a single `withUnsafeBytes` scope.
+    func logScore(_ raw: UnsafeRawBufferPointer, _ word: Int, first: Int?, second: Int) -> Float {
+        if compact {
+            return compactLogScore(raw, word, first: first, second: second)
+        }
+        if let first, let context = trigramContext(raw, first, second) {
+            let from = u32(raw, trigramStart + 4 * context), to = u32(raw, trigramStart + 4 * context + 4)
+            if let index = find(raw, word, in: trigramWord, from: from, to: to) {
+                return -byte(raw, trigramScore + index) * step
+            }
+        }
+        let from = u32(raw, bigramStart + 4 * second), to = u32(raw, bigramStart + 4 * second + 4)
+        if let index = find(raw, word, in: bigramWord, from: from, to: to) {
+            return Self.backoff - byte(raw, bigramScore + index) * step
+        }
+        return 2 * Self.backoff - byte(raw, unigrams + word) * step
     }
 
     /// Stupid-backoff log score of `word` after `first second` (ids; `first` may be nil).
     func logScore(_ word: Int, first: Int?, second: Int) -> Float {
-        if compact {
-            return compactLogScore(word, first: first, second: second)
-        }
-        if let first, let context = trigramContext(first, second) {
-            let from = u32(trigramStart + 4 * context), to = u32(trigramStart + 4 * context + 4)
-            if let index = find(word, in: trigramWord, from: from, to: to) {
-                return -byte(trigramScore + index) * step
-            }
-        }
-        let from = u32(bigramStart + 4 * second), to = u32(bigramStart + 4 * second + 4)
-        if let index = find(word, in: bigramWord, from: from, to: to) {
-            return Self.backoff - byte(bigramScore + index) * step
-        }
-        return 2 * Self.backoff - byte(unigrams + word) * step
+        data.withUnsafeBytes { logScore($0, word, first: first, second: second) }
     }
 }
 

@@ -45,16 +45,24 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     }
 
     public let fileURL: URL
-    public private(set) var counts: [String: Int] = [:]
+    /// Incremented whenever `counts`, `demoted`, or `rejections` mutates (for O(1) cache invalidation).
+    public private(set) var mutationVersion: UInt64 = 0
+    public private(set) var counts: [String: Int] = [:] {
+        didSet { mutationVersion &+= 1 }
+    }
     public private(set) var trials: [String: Trial] = [:]
     /// Words the user added on purpose (the bar's Add button): swipeable at once, never on
     /// trial, never pruned.
     public private(set) var added: Set<String> = []
     /// Dictionary words the user asked to see less of (long-press → Suggest less): ranked
     /// below others when swiping and typing, never an autocorrection or a prediction.
-    public internal(set) var demoted: Set<String> = []
+    public internal(set) var demoted: Set<String> = [] {
+        didSet { mutationVersion &+= 1 }
+    }
     /// Words turned down for another (decaying; see `LearnedWords+Rejections.swift`).
-    public internal(set) var rejections: [String: Rejection] = [:]
+    public internal(set) var rejections: [String: Rejection] = [:] {
+        didSet { mutationVersion &+= 1 }
+    }
     /// How many times the user put a capital back down on purpose ("I" → "i"), per spelling.
     /// Only these, not ordinary uses, make the keyboard leave that casing alone (user report,
     /// 2026-11-14: a lowercase "i" typed where "I" isn't fixed was learned, and "I" stopped

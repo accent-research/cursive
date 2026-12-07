@@ -86,6 +86,7 @@ public nonisolated enum Autocorrection {
         atSentenceStart: Bool,
         contextLogProbabilities: (([String]) -> [Float]?)? = nil,
         pairLogProbability: ((String, String) -> Float?)? = nil,
+        pairUpperBound: ((String, String) -> (upper: Float, fallback: Float)?)? = nil,
         tapContext: TapContext? = nil,
         model: ChannelModel = .standard
     ) -> String? {
@@ -93,7 +94,7 @@ public nonisolated enum Autocorrection {
             for: typed, lexicons: lexicons, strength: strength, isUserWord: isUserWord, isDemoted: isDemoted,
             demotionPenalty: demotionPenalty, learnedUses: learnedUses, atSentenceStart: atSentenceStart,
             contextLogProbabilities: contextLogProbabilities, pairLogProbability: pairLogProbability,
-            tapContext: tapContext, model: model
+            pairUpperBound: pairUpperBound, tapContext: tapContext, model: model
         )
     }
 

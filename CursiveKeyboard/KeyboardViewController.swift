@@ -75,11 +75,11 @@ final class KeyboardViewController: UIInputViewController {
     static var sharedPersonalDictionaryStamp: Date??
     /// The app's Built-in dictionary changes (words ranked down or turned off) and the
     /// file's date when last read. Process-wide, like the personal dictionary.
-    static var sharedDictionaryChanges = DictionaryChanges()
+    static var sharedDictionaryChangesVersion: UInt64 = 0
+    static var sharedDictionaryChanges = DictionaryChanges() { didSet { sharedDictionaryChangesVersion &+= 1 } }
     static var sharedDictionaryChangesStamp: Date??
-    var dictionaryChanges: DictionaryChanges {
-        Self.sharedDictionaryChanges
-    }
+    var dictionaryChanges: DictionaryChanges { Self.sharedDictionaryChanges }
+    var suggestedLessCache = SuggestedLessCache()
 
     let settingsButton = UIButton(type: .system)
     /// What the keyboard has learned (keyboard container only; see `docs/privacy.md`).

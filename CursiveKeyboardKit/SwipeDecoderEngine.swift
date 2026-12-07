@@ -164,6 +164,8 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
 
     private let sessionCacheLock = OSAllocatedUnfairLock<SessionCache>(initialState: .empty)
     var queueSessionCache = SessionCache.empty
+    /// Sorted OOV spellings currently built into `sessionLexicon` (read/written on `queue` only).
+    var sessionLexiconSpellings: [String] = []
     var sessionLexicon: Lexicon? {
         get { sessionLexiconLock.withLock { $0 } }
         set { sessionLexiconLock.withLock { $0 = newValue } }

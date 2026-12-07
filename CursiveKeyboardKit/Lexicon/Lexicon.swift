@@ -135,9 +135,15 @@ public final nonisolated class Lexicon: @unchecked Sendable {
         return Entry(spelling: spelling, frequency: bytes[base + 5])
     }
 
-    /// The child for a letter (0–25), if any.
+    /// The child for a letter (0–25), if any. Children are stored in ascending letter order.
+    @inline(__always)
     public func child(of node: NodeID, letter: UInt8) -> NodeID? {
-        children(of: node).first { self.letter(of: $0) == letter }
+        for child in children(of: node) {
+            let childLetter = self.letter(of: child)
+            if childLetter == letter { return child }
+            if childLetter > letter { return nil }
+        }
+        return nil
     }
 
     /// The node reached by a whole key, if it exists.
@@ -160,16 +166,64 @@ public final nonisolated class Lexicon: @unchecked Sendable {
     /// straight apostrophes, is `word` lowercased: the word's id in an n-gram table that shares
     /// this lexicon's vocabulary (`NGramModel`, format CNG3). "Hill" and "hill" share one id.
     public func entryIndex(ofLowercased word: String) -> Int? {
-        let wanted = word.lowercased().replacingOccurrences(of: "’", with: "'")
-        guard let key = LexiconFormat.key(for: wanted), let node = node(forKey: key) else { return nil }
+        guard let key = LexiconFormat.key(for: word), let node = node(forKey: key) else { return nil }
         let base = nodeBase(node)
         let first = Int(u32(base + 4))
-        for index in first ..< first + Int(bytes[base + 10])
+        let count = Int(bytes[base + 10])
+        guard count > 0 else { return nil }
+        if word.utf8.allSatisfy({ $0 < 0x80 }) {
+            let wordUTF8 = word.utf8
+            let wordLen = wordUTF8.count
+            var wanted: String?
+            for index in first ..< first + count {
+                let entryBase = entriesOffset + index * LexiconFormat.entrySize
+                let start = poolOffset + Int(u32(entryBase))
+                let length = Int(bytes[entryBase + 4])
+                if let asciiMatch = asciiCaseInsensitiveEquals(
+                    poolStart: start, length: length, wordUTF8: wordUTF8, wordLen: wordLen
+                ) {
+                    if asciiMatch { return index }
+                    continue
+                }
+                let normalizedWanted = wanted ?? word.lowercased()
+                wanted = normalizedWanted
+                if entry(at: index).spelling.lowercased().replacingOccurrences(of: "’", with: "'") == normalizedWanted {
+                    return index
+                }
+            }
+            return nil
+        }
+        let wanted = word.lowercased().replacingOccurrences(of: "’", with: "'")
+        for index in first ..< first + count
             where entry(at: index).spelling.lowercased().replacingOccurrences(of: "’", with: "'") == wanted
         {
             return index
         }
         return nil
+    }
+
+    /// Compares a pool UTF-8 slice against an all-ASCII `wordUTF8` case-insensitively without
+    /// allocating a `String`. Returns `nil` if the pool slice contains non-ASCII bytes.
+    @inline(__always)
+    private func asciiCaseInsensitiveEquals(
+        poolStart: Int, length: Int, wordUTF8: String.UTF8View, wordLen: Int
+    ) -> Bool? {
+        var allASCII = true
+        for offset in 0 ..< length where bytes[poolStart + offset] >= 0x80 {
+            allASCII = false
+            break
+        }
+        guard allASCII else { return nil }
+        guard length == wordLen else { return false }
+        var poolIndex = poolStart
+        for byte in wordUTF8 {
+            let lhs = byte >= 65 && byte <= 90 ? byte &+ 32 : byte
+            let raw = bytes[poolIndex]
+            let rhs = raw >= 65 && raw <= 90 ? raw &+ 32 : raw
+            if lhs != rhs { return false }
+            poolIndex += 1
+        }
+        return true
     }
 
     /// Spellings for a word as typed (e.g. "dont" → ["don't", "dont"?]), most frequent first.
