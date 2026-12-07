@@ -51,8 +51,7 @@ public final nonisolated class NeuralContextModel: @unchecked Sendable {
     static let pad: Int32 = 0, start: Int32 = 1, unknown: Int32 = 2
 
     private let model: MLModel
-    private let ids: [String: Int32]
-    private let vocabulary: [String]
+    private let vocab: ContextVocab
     private let window: Int
     private let tokens: MLMultiArray
     private let lock = NSLock()
@@ -60,33 +59,32 @@ public final nonisolated class NeuralContextModel: @unchecked Sendable {
     private var order: [[String]] = []
     private static let cacheSize = 4
 
-    /// `compiledModelURL`: the `.mlmodelc`; `vocabularyURL`: its word list, one per line. Nil if
-    /// either is missing or doesn't load.
+    /// `compiledModelURL`: the `.mlmodelc`; `vocabularyURL`: its word list, one per line (or a
+    /// packed `.cvoc` beside it, same words). Nil if either is missing or doesn't load.
     public init?(compiledModelURL url: URL, vocabularyURL: URL, window: Int = 16) {
         let configuration = MLModelConfiguration()
         configuration.computeUnits = .cpuOnly
         guard let model = try? MLModel(contentsOf: url, configuration: configuration),
-              let text = try? String(contentsOf: vocabularyURL, encoding: .utf8),
-              let tokens = try? MLMultiArray(shape: [1, NSNumber(value: window)], dataType: .int32)
+              let tokens = try? MLMultiArray(shape: [1, NSNumber(value: window)], dataType: .int32),
+              let vocab = Self.vocabulary(at: vocabularyURL)
         else { return nil }
-        var vocabulary: [String] = []
-        var ids: [String: Int32] = [:]
-        for (index, line) in text.split(separator: "\n", omittingEmptySubsequences: false).enumerated() {
-            let word = String(line)
-            vocabulary.append(word)
-            if !word.isEmpty, index > 2 {
-                ids[word] = Int32(index)
-            }
-        }
         self.model = model
-        self.ids = ids
-        self.vocabulary = vocabulary
+        self.vocab = vocab
         self.window = window
         self.tokens = tokens
     }
 
+    /// The packed `.cvoc` beside `vocabularyURL` when it's there, else the text word list.
+    private static func vocabulary(at url: URL) -> ContextVocab? {
+        let packed = url.deletingPathExtension().appendingPathExtension("cvoc")
+        if FileManager.default.fileExists(atPath: packed.path), let vocab = ContextVocab(contentsOf: packed) {
+            return vocab
+        }
+        return ContextVocab(contentsOf: url)
+    }
+
     func id(of word: String) -> Int32? {
-        ids[word.lowercased().replacingOccurrences(of: "’", with: "'")]
+        vocab.id(of: word)
     }
 
     /// log P(word | context) for each word, nil for words outside the vocabulary; nil overall if
@@ -99,12 +97,12 @@ public final nonisolated class NeuralContextModel: @unchecked Sendable {
     /// The likeliest next words from the neural vocabulary after a non-empty `context`.
     public func predictions(after context: [String], limit: Int) -> [String] {
         guard limit > 0, !context.isEmpty, let distribution = distribution(after: context) else { return [] }
-        let end = min(distribution.count, vocabulary.count)
+        let end = min(distribution.count, vocab.count)
         guard end > 3 else { return [] }
         var top: [(id: Int, score: Float)] = []
         top.reserveCapacity(limit + 1)
         var cutoff = -Float.infinity
-        for index in 3 ..< end where distribution[index] > cutoff && !vocabulary[index].isEmpty {
+        for index in 3 ..< end where distribution[index] > cutoff && !vocab.isEmptyWord(at: index) {
             let score = distribution[index]
             let slot = top.firstIndex { $0.score < score } ?? top.count
             top.insert((index, score), at: slot)
@@ -115,7 +113,7 @@ public final nonisolated class NeuralContextModel: @unchecked Sendable {
                 cutoff = top[limit - 1].score
             }
         }
-        return top.map { vocabulary[$0.id] }
+        return top.map { vocab.word(at: $0.id) }
     }
 
     /// The next word's log-probabilities after `context`, from the cache or one Core ML call.
