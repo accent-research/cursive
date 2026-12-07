@@ -203,7 +203,7 @@ struct PairDecodingTests {
         var revised = 0
         for _ in 0 ..< 400 {
             func scores() -> [String: Double] {
-                Dictionary(uniqueKeysWithValues: Self.shuffled(words, using: &random).prefix(16).map {
+                Dictionary(uniqueKeysWithValues: words.shuffled(using: &random).prefix(16).map {
                     ($0, -12.0 * Double(random.next() % 1_000_001) / 1_000_000)
                 })
             }
