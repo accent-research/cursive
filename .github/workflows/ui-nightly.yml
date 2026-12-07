@@ -55,12 +55,21 @@ jobs:
       - name: UI tests on the simulator plan
         if: steps.changes.outputs.run == 'true'
         run: ./scripts/ci-test.sh ui
-      - name: Tidy up (simulators reset, logs pruned, as in ci.yml)
+      - name: Tidy up (simulators shut down and kept disk-warm, temp dirs and logs pruned, as in ci.yml)
         if: always() && steps.changes.outputs.run == 'true'
         shell: bash
         run: |
           IFS=, read -ra sims <<< "$SIMULATORS"
-          for s in "${sims[@]}"; do xcrun simctl shutdown "$s" 2>/dev/null || true; xcrun simctl erase "$s" 2>/dev/null || true; done
+          for s in "${sims[@]}"; do
+            xcrun simctl shutdown "$s" 2>/dev/null || true
+            udid=$(xcrun simctl list devices | grep "    $s (" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+            if [ -n "$udid" ]; then
+              data="$HOME/Library/Developer/CoreSimulator/Devices/$udid/data"
+              rm -rf "$data/tmp/"* "$data/Library/Logs/"* \
+                "$data/Containers/Data/Application/"*/tmp/* \
+                "$data/Containers/Shared/AppGroup/"*/tmp/* 2>/dev/null || true
+            fi
+          done
           rm -rf "$HOME/cursive-ci/DerivedData/Logs"
           find "$HOME/Library/Logs/CoreSimulator" -type f -mtime +14 -delete 2>/dev/null || true
           df -h "$HOME" | tail -1

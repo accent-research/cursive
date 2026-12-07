@@ -80,12 +80,21 @@ jobs:
           xcodebuild -project Cursive.xcodeproj -scheme Cursive -derivedDataPath "$dd" "${dest[@]}" \
             -resultBundlePath "$RUNNER_TEMP/tests.xcresult" test-without-building 2>&1 \
             | tee "$RUNNER_TEMP/test.log" | grep -E 'Test run with|failed after|TEST EXECUTE (SUCCEEDED|FAILED)'
-      - name: Tidy up (simulators reset, logs pruned, so repeated runs don't grow the disk)
+      - name: Tidy up (simulators shut down and kept disk-warm, temp dirs and logs pruned)
         if: always()
         shell: bash
         run: |
           IFS=, read -ra sims <<< "$SIMULATORS"
-          for s in "${sims[@]}"; do xcrun simctl shutdown "$s" 2>/dev/null || true; xcrun simctl erase "$s" 2>/dev/null || true; done
+          for s in "${sims[@]}"; do
+            xcrun simctl shutdown "$s" 2>/dev/null || true
+            udid=$(xcrun simctl list devices | grep "    $s (" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+            if [ -n "$udid" ]; then
+              data="$HOME/Library/Developer/CoreSimulator/Devices/$udid/data"
+              rm -rf "$data/tmp/"* "$data/Library/Logs/"* \
+                "$data/Containers/Data/Application/"*/tmp/* \
+                "$data/Containers/Shared/AppGroup/"*/tmp/* 2>/dev/null || true
+            fi
+          done
           rm -rf "$HOME/cursive-ci/DerivedData/Logs"
           find "${RUNNER_WORKSPACE%/_work/*}/_diag" -type f -mtime +14 -delete 2>/dev/null || true
           find "$HOME/Library/Logs/CoreSimulator" -type f -mtime +14 -delete 2>/dev/null || true

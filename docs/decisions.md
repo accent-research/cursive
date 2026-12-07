@@ -597,3 +597,6 @@ Append-only. Newest at the bottom. One dated entry per decision or finding; link
 
 ## 2026-12-06
 - **0.5.3 released; post-0.5.3 roadmap added** (user, 2026-12-05/06: "queue up 0.5.3 release", "document it in a markdown file in the repo"). `.github/workflows/release.yml` passed unit and UI tests across all six simulators, uploaded build 522 (`fa329b3`) to TestFlight with What to Test, pushed tag `v0.5.3` with its GitHub release notes (the first open-source release), and built the App Store media artifact (`app-store-media-0.5.3`). `docs/roadmap.md` (#6) documents the post-`0.5.3` test-suite speed and fidelity refactors, `TypingSession` controller consolidation, cold-start and idle-memory improvements, and `0.6` research tracks. The project is now `0.5.4`.
+
+## 2026-12-07
+- **CI simulators kept disk-warm between runs** (user, 2026-12-07: "switch to disk warm"). `.github/workflows/ci.yml`, `ui-nightly.yml` and `release.yml` still shut down all six planned simulators after each run (zero idle RAM) and prune each simulator's `tmp/`, `Library/Logs/`, and app-container `tmp/` folders, instead of running `simctl erase` after every job. Keeping the simulators provisioned avoids repeating iOS first-boot setup and Core ML model cache rebuilds on every pull request and reduces filesystem churn.
