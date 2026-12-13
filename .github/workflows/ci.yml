@@ -92,6 +92,7 @@ jobs:
             if [ -n "$udid" ]; then
               data="$HOME/Library/Developer/CoreSimulator/Devices/$udid/data"
               rm -rf "$data/tmp/"* "$data/Library/Logs/"* \
+                "$data/Library/Application Support/PRBPosterExtensionDataStore/"* \
                 "$data/private/var/MobileAsset/"* \
                 "$data/Library/Caches/com.apple.mobileassetd/"* \
                 "$data/Containers/Data/Application/"*/tmp/* \
