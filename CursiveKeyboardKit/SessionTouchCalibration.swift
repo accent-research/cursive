@@ -4,8 +4,9 @@ import Foundation
 /// offsets from confirmed words, shrunk toward a conjugate prior and clamped to `maxOffset` key
 /// pitches. No disk I/O, no persistence — it lives only for the current session.
 public nonisolated struct SessionTouchCalibration: Equatable, Sendable {
-    /// Conjugate prior strength: the learned mean is `sum / (priorCount + count)`.
-    public static let priorCount: Float = 20.0
+    /// Conjugate prior strength (tuned on noisy_typing dev, 2026-12-13): the learned mean is
+    /// `sum / (priorCount + count)`.
+    public static let priorCount: Float = 5.0
     /// Default downward thumb offset, matching `Autocorrection.ChannelModel.standard.motorMuY`.
     public static let priorMuY: Float = 0.14
     /// Clamps the learned offset to `[-maxOffset, maxOffset]` key pitches.
