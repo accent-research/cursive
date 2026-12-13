@@ -194,6 +194,13 @@ struct BarState: Equatable {
     }
 }
 
+/// One tap-typed word awaiting confirmation, so its taps can be folded into the session's
+/// online touch calibration once the word is actually committed to the field.
+struct PendingTouchTurn: Equatable {
+    var word: String
+    var tapContext: TapContext
+}
+
 /// Value-typed container consolidating `KeyboardViewController`'s per-session editing, undo,
 /// suggestion-bar, and field-snapshot state (roadmap §2.2).
 struct TypingSession {
@@ -223,6 +230,13 @@ struct TypingSession {
     var typingBeforeNextWord = false
     var ownEditContext: (before: String, after: String)?
     var swipeCorrection: KeyboardViewController.SwipeCorrection?
+    var touchCalibration = SessionTouchCalibration()
+    var pendingTouchTurn: PendingTouchTurn?
+
+    mutating func resetTouchCalibration() {
+        touchCalibration.reset()
+        pendingTouchTurn = nil
+    }
 
     mutating func clearTransientEditingState() {
         bar.resetAll()
@@ -248,5 +262,6 @@ struct TypingSession {
         typingBeforeNextWord = false
         ownEditContext = nil
         swipeCorrection = nil
+        resetTouchCalibration()
     }
 }

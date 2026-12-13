@@ -8,8 +8,26 @@ import UIKit
 /// keyboard closes, Private Mode or a sensitive/blind field is active, learning is turned off, or
 /// learned data is wiped.
 extension KeyboardViewController {
+    var isTouchCalibrationActive: Bool {
+        !isPrivateModeOn && !isFieldBlind && textDocumentProxy.autocorrectionType != .no
+    }
+
+    func resetTouchCalibration() { typingSession.resetTouchCalibration() }
+
+    func confirmPendingTouchTurn(stemBeforeCurrentWord stem: String) {
+        guard isTouchCalibrationActive, let pending = pendingTouchTurn else {
+            pendingTouchTurn = nil
+            return
+        }
+        if FinishedWord.lastWords(in: stem, count: 1) == [pending.word] {
+            touchCalibration.recordConfirmedWord(pending.word, tapContext: pending.tapContext)
+        }
+        pendingTouchTurn = nil
+    }
+
     func beginSessionTracking() {
         sessionDocument = currentDocumentIdentifier
+        resetTouchCalibration()
         clearSessionCache()
     }
 
@@ -21,11 +39,13 @@ extension KeyboardViewController {
             pendingPrevious = nil
             uncorrectedWord = nil
             keyboardView.clearWordTaps()
+            resetTouchCalibration()
             clearSessionCache()
         }
     }
 
     func clearSessionCache() {
+        resetTouchCalibration()
         guard !sessionCache.isEmpty || decoderEngine?.sessionCache.isEmpty == false else { return }
         sessionCache = .empty
         decoderEngine?.sessionCache = .empty
@@ -40,6 +60,9 @@ extension KeyboardViewController {
             sessionCache = .empty
         } else if !keyboardView.settings.learnPhrases {
             sessionCache.clearPairs()
+        }
+        if !isTouchCalibrationActive {
+            resetTouchCalibration()
         }
         if let decoderEngine, decoderEngine.sessionCache != sessionCache {
             decoderEngine.sessionCache = sessionCache
