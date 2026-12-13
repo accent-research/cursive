@@ -19,7 +19,7 @@ extension Autocorrection {
         model: ChannelModel
     ) -> SpatialScore {
         let points = tapContext.points
-        let centres = tapContext.keyCentres
+        let centres = tapContext.effectiveCentres
         guard points.count == typedKey.count, centres.count == 26, !typedKey.isEmpty else {
             return SpatialScore(channel: -.infinity, rawDeltaPerDiff: -99)
         }
@@ -68,7 +68,7 @@ extension Autocorrection {
     ) -> SpatialScore {
         let count = typedKey.count
         let points = tapContext.points
-        let centres = tapContext.keyCentres
+        let centres = tapContext.effectiveCentres
         let inv2SX2 = 0.5 / (model.motorSigmaX * model.motorSigmaX)
         let inv2SY2 = 0.5 / (model.motorSigmaY * model.motorSigmaY)
         let muY = model.motorMuY
@@ -121,7 +121,7 @@ extension Autocorrection {
         let tapCount = typedKey.count
         let candCount = candidateKey.count
         let points = tapContext.points
-        let centres = tapContext.keyCentres
+        let centres = tapContext.effectiveCentres
         let inv2SX2 = 0.5 / (model.motorSigmaX * model.motorSigmaX)
         let inv2SY2 = 0.5 / (model.motorSigmaY * model.motorSigmaY)
         let muY = model.motorMuY
@@ -166,7 +166,7 @@ extension Autocorrection {
         model: ChannelModel
     ) -> Bool {
         let point = tapContext.points[indices.tap]
-        let centres = tapContext.keyCentres
+        let centres = tapContext.effectiveCentres
         let inv2SX2 = 0.5 / (model.motorSigmaX * model.motorSigmaX)
         let inv2SY2 = 0.5 / (model.motorSigmaY * model.motorSigmaY)
         let typedLetter = keys.typed[indices.tap]

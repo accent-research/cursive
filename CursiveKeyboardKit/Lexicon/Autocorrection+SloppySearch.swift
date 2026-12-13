@@ -224,7 +224,7 @@ extension Autocorrection {
     ) -> [String: (frequency: Int, penalty: Int)] {
         let count = tapContext.points.count
         guard count == typedKey.count, count >= 2, count <= TypingSuggestions.maxCorrectedLength,
-              tapContext.keyCentres.count == 26,
+              tapContext.effectiveCentres.count == 26,
               let perTap = plausibleLettersPerTap(typedKey: typedKey, tapContext: tapContext, model: model)
         else { return [:] }
         if count == 2 {
@@ -258,13 +258,14 @@ extension Autocorrection {
         let inv2SY2 = 0.5 / (model.motorSigmaY * model.motorSigmaY)
         let muY = model.motorMuY
         let offCentreLimit = -(muY * muY * inv2SY2) - 0.20
+        let centres = tapContext.effectiveCentres
         var anyOffCentre = false
         var perTap: [[(cost: Float, letter: UInt8)]] = []
         perTap.reserveCapacity(typedKey.count)
         for (idx, point) in tapContext.points.enumerated() {
             let typedLetter = typedKey[idx]
             let typedLL = tapLogLikelihood(
-                point, centre: tapContext.keyCentres[Int(typedLetter)],
+                point, centre: centres[Int(typedLetter)],
                 inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: muY
             )
             if typedLL < offCentreLimit {
@@ -273,7 +274,7 @@ extension Autocorrection {
             var options: [(cost: Float, letter: UInt8)] = [(0, typedLetter)]
             for candidate in UInt8(0) ..< 26 where candidate != typedLetter {
                 let candLL = tapLogLikelihood(
-                    point, centre: tapContext.keyCentres[Int(candidate)],
+                    point, centre: centres[Int(candidate)],
                     inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: muY
                 )
                 let relative = max(0, typedLL - candLL)
