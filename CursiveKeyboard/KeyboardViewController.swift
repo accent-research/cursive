@@ -23,48 +23,22 @@ final class KeyboardViewController: UIInputViewController {
     /// #3B3B3E, 2026-11-19).
     let backgroundView = UIView()
     lazy var suggestionBar = SuggestionBarView(theme: theme)
-    /// The bar's state after a swipe; nil once the user moves on.
-    var suggestions: SwipeSuggestions?
-    /// Next-word predictions shown while no swipe suggestions are (best first).
-    var predictions: [String] = []
+    /// Consolidated per-session bar, snapshot, throttle, turn, and undo state (`TypingSession.swift`).
+    var typingSession = TypingSession()
     /// Next-word predictions and typing suggestions are worked out off the main thread
     /// (2026-11-25: up to ~15 ms on a first lookup); a newer key press makes older work stale.
     let barWork = BarWork()
     /// The practice game's hint watch (`KeyboardViewController+Practice.swift`).
     var practiceTimer: Timer?
     var practiceHintDate: Date?
-    /// The last typed word autocorrect left alone, and the retroactive correction just made.
-    var uncorrectedWord: UncorrectedWord?
-    var lastRetroactiveCorrection: RetroactiveCorrection?
     let retroWork = RetroWork()
     var barGeneration = 0
     /// Between `viewWillAppear` and `viewWillDisappear`. Work landing outside it is dropped:
     /// the text proxy has let go of the field, and reading its settings crashed the keyboard.
     var isOnScreen = false
-    /// Tap-typing suggestions shown for `typedWord` (the word at the cursor), and how many of
-    /// its characters are after the cursor.
-    var typingSuggestions: [String] = []
-    var typedWord: String?
-    var typedWordTail = 0
-    /// A "Forget" prompt is showing in the bar (long-press on a learned word).
-    var isConfirmingForget = false
-    /// Recent swipes and their alternatives, so tapping back into a swiped word brings them
-    /// back. Memory only, cleared when the keyboard closes.
-    var recentSwipes: [SwipeSuggestions] = []
-    /// `suggestions` came back from `recentSwipes`, and this many of its characters are after
-    /// the cursor.
-    var isRecalled = false
-    var recalledAfterCount = 0
-    /// The text around the cursor after our own last edit, to tell the user's cursor moves
-    /// from our edits in `textDidChange`.
-    var ownEditContext: (before: String, after: String)?
     /// The text field the settings were last read for, and the settings file's date then.
     var settingsDocument: UUID?
     var settingsStamp: Date?
-    /// The text around the cursor, read from the field once per event cycle (roadmap §2.2),
-    /// and the settings file's `stat()` throttle.
-    var fieldSnapshot = FieldSnapshot()
-    var settingsStatThrottle = SettingsStatThrottle()
     /// Ephemeral RAM-only words and pairs confirmed in `sessionDocument` (`+SessionCache.swift`).
     var sessionCache = SessionCache.empty
     var sessionDocument: UUID?
@@ -121,48 +95,8 @@ final class KeyboardViewController: UIInputViewController {
 
     static let privateModeKey = "privateModeOn"
     var recordsSinceSave = 0
-    /// The last finished word, learned only once the next word is finished with it still in
-    /// place (so a typo the user goes back and fixes isn't learned).
-    var pendingWord: (word: String, capitalizedByShift: Bool)? {
-        didSet { pendingWordIsCorrection = false }
-    }
-    /// The pending word is the keyboard's own: put in by an automatic correction, so it isn't
-    /// learned (user report 2026-11-25: a wrong "not mal" was learned as "mal" and "not mal").
-    var pendingWordIsCorrection = false
-    /// The correction the key being handled made, while its word is finished.
-    var correctionBeingFinished: LastCorrection?
-    /// The word before `pendingWord` in its sentence, for Learn word pairs.
-    var pendingPrevious: (word: String, previous: String)?
-    /// The last automatic correction (see `KeyboardViewController+Autocorrect.swift`).
-    var lastCorrection: LastCorrection?
-    /// The text before the cursor right after the keyboard added a trailing space itself
-    /// (see `KeyboardViewController+Spacing.swift`).
-    var automaticSpaceContext: String?
-    /// The text before the cursor right after a double space put in a period, so a backspace
-    /// tap right after can put the two spaces back (`undoDoubleSpacePeriod`).
-    var doubleSpacePeriodContext: String?
-    /// Words (lowercased) whose correction the user undid. Memory only, cleared when the
-    /// keyboard closes: they aren't corrected again, and are learned as words, not typos.
-    var keptOriginals: Set<String> = []
-    /// The text before the cursor where a capital was just put back down ("I" → "i"): that
-    /// one stays lowercase, the next one is capitalised again (user, 2026-11-14).
-    var keptLowercaseAt: String?
-    /// A swiped word just deleted with one backspace tap, and the text left before the
-    /// cursor: a different word swiped straight back in rejects it.
-    var deletedSwipe: (spelling: String, textBefore: String)?
-    /// A recalled swiped word being fixed by typing (see `+SwipeCorrection.swift`).
-    var swipeCorrection: SwipeCorrection?
-    /// Recently swiped words and where they are, for corrections (memory only).
-    var swipedWords: [SwipedWord] = []
-    /// The last pair revision (see `+Pairs.swift`), for the backspace that undoes it.
-    var lastPairRevision: PairRevisionRecord?
     /// The field type the keys were last chosen for (`applyFieldLayer`).
     var layerChosenFor: UIKeyboardType?
-    /// First words whose pair revision was undone: not revised again while the keyboard is open.
-    var keptPairOriginals: Set<String> = []
-    /// A new word is being typed right in front of the next one (no space between): only
-    /// the text before the cursor is the word (see `+Insertion.swift`).
-    var typingBeforeNextWord = false
     /// The field doesn't show the keyboard what's typed into it, like a terminal (see
     /// `+BlindField.swift`).
     var blindField: BlindField?
@@ -176,12 +110,6 @@ final class KeyboardViewController: UIInputViewController {
     var decoderEngine: SwipeDecoderEngine?
     let spikeLabel = UILabel()
     var lastShiftTap: Date?
-    /// What the proxy reported, and what we expect after our deletes, during word delete.
-    var wordDeleteContext: BackspaceRepeat.WordDeleteRecord?
-    /// A held backspace is deleting whole words: the bar shows nothing until the next key or a
-    /// cursor move (user report, 2026-11-18: rebuilt from the app's lagging report of the
-    /// text, it showed part of the word just deleted).
-    var isDeletingWords = false
     var heightConstraint: NSLayoutConstraint?
     /// The top bar's distance from the top: 0, or while searching the panel's list the room
     /// the panel takes above the keys (see `KeyboardViewController+Search.swift`).
@@ -197,8 +125,6 @@ final class KeyboardViewController: UIInputViewController {
     var memoryWarningObserver: NSObjectProtocol?
     /// The app's settings read at cold start, before the first styling (`loadInitialSettings`).
     var initialSettings: KeyboardSettings?
-    /// What the bar shows for a selected word (see `+Selection.swift`), while it's selected.
-    var selectionSuggestions: SwipeSuggestions?
     /// The emoji picker and its search (see `+Emoji.swift`), made each time they open and
     /// let go when they close.
     var emojiPicker: EmojiPickerView?
@@ -357,8 +283,8 @@ extension KeyboardViewController {
         // The field may have changed (a sensitive field turns personalisation off).
         updatePersonalization()
         // The user moved the cursor or the app changed the text: the bar no longer applies.
-        let before = textDocumentProxy.documentContextBeforeInput ?? ""
-        let after = textDocumentProxy.documentContextAfterInput ?? ""
+        let before = cachedTextBefore
+        let after = cachedTextAfter
         // The user moved the cursor or the app changed the text (not our own edit): a word
         // started there begins afresh, and the record of our last edit goes too (2026-11-12).
         let userMoved = ownEditContext.map { $0.before != before || $0.after != after } ?? true

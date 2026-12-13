@@ -2,7 +2,7 @@ import CursiveKeyboardKit
 import UIKit
 
 /// What the keyboard does as it goes away (moved out of `KeyboardViewController.swift` for
-/// SwiftLint's size limits, 2026-12-01).
+/// SwiftLint's size limits, 2026-12-01; consolidated through `TypingSession`, roadmap §2.2).
 extension KeyboardViewController {
     func endSession() {
         isOnScreen = false
@@ -12,28 +12,13 @@ extension KeyboardViewController {
         endPanelSearch()
         hideEmojiPicker()
         finishSwipeCorrection()
-        swipedWords = []
-        lastPairRevision = nil
-        keptPairOriginals = []
-        typingBeforeNextWord = false
-        uncorrectedWord = nil
-        lastRetroactiveCorrection = nil
-        deletedSwipe = nil
-        automaticSpaceContext = nil
-        doubleSpacePeriodContext = nil
-        wordDeleteContext = nil
-        isDeletingWords = false
         keyboardView.clearWordTaps()
-        commitPendingWord(ifLastWordIn: textDocumentProxy.documentContextBeforeInput ?? "")
-        pendingPrevious = nil
+        commitPendingWord(ifLastWordIn: cachedTextBefore)
         learnedWords.save()
         learnedPhrases.save()
         clearSessionCache()
-        recentSwipes = []
-        keptOriginals = []
-        keptLowercaseAt = nil
-        lastCorrection = nil
         clearSuggestions()
+        typingSession.clearTransientEditingState()
         recordsSinceSave = 0
         forgetBlindField()
         stopPracticeWatch()
