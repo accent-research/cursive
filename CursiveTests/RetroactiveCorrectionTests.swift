@@ -100,4 +100,73 @@ struct RetroactiveCorrectionTests {
         keyboard.tap(.backspace)
         #expect(keyboard.text == "sned me", "backspace right after puts the tapped word back")
     }
+
+    @Test func spatialKnownWordSlipIsFixedRetroactivelyOutsideCautious() throws {
+        guard let keyboard = try keyboard() else { return }
+        let lexicon = try #require(keyboard.controller.decoderEngine?.lexicon)
+        let model = try #require(keyboard.controller.decoderEngine?.contextModel)
+        let qwerty = LetterLayout.qwerty.keyCentres
+        let oIndex = try #require(Character("o").asciiValue).advanced(by: 0)
+        let oPoint = qwerty[Int(oIndex - 97)]
+        let livePoints = "live".compactMap { char -> TapPoint? in
+            guard let ascii = char.asciiValue else { return nil }
+            let index = Int(ascii - 97)
+            if char == "i" {
+                return TapPoint(x: oPoint.x - 0.15, y: oPoint.y + 0.14)
+            }
+            return TapPoint(x: qwerty[index].x, y: qwerty[index].y + 0.14)
+        }
+        let shifted = TapContext(points: livePoints, keyCentres: qwerty)
+        let exact = TapContext(
+            points: "live".compactMap { char -> TapPoint? in
+                guard let ascii = char.asciiValue else { return nil }
+                let point = qwerty[Int(ascii - 97)]
+                return TapPoint(x: point.x, y: point.y + 0.14)
+            },
+            keyCentres: qwerty
+        )
+        let fixed = Autocorrection.retroactiveCorrection(
+            for: "live", lexicons: [lexicon], strength: .balanced,
+            isUserWord: { _ in false }, isDemoted: { _ in false }, demotionPenalty: { _ in 0 },
+            learnedUses: { _ in 0 }, atSentenceStart: false,
+            before: ["i"], next: "you", model: model, tapContext: shifted
+        )
+        #expect(fixed == "love")
+        let keptExact = Autocorrection.retroactiveCorrection(
+            for: "live", lexicons: [lexicon], strength: .balanced,
+            isUserWord: { _ in false }, isDemoted: { _ in false }, demotionPenalty: { _ in 0 },
+            learnedUses: { _ in 0 }, atSentenceStart: false,
+            before: ["i"], next: "you", model: model, tapContext: exact
+        )
+        #expect(keptExact == nil)
+        let keptCautious = Autocorrection.retroactiveCorrection(
+            for: "live", lexicons: [lexicon], strength: .cautious,
+            isUserWord: { _ in false }, isDemoted: { _ in false }, demotionPenalty: { _ in 0 },
+            learnedUses: { _ in 0 }, atSentenceStart: false,
+            before: ["i"], next: "you", model: model, tapContext: shifted
+        )
+        #expect(keptCautious == nil)
+    }
+
+    @Test func marginalizedNextWordReadingsRecoverTypoAtTurnT() throws {
+        guard let keyboard = try keyboard() else { return }
+        let lexicon = try #require(keyboard.controller.decoderEngine?.lexicon)
+        let model = try #require(keyboard.controller.decoderEngine?.contextModel)
+        let qwerty = LetterLayout.qwerty.keyCentres
+        let ePoint = qwerty[Int(try #require(Character("e").asciiValue) - 97)]
+        let nextPoints = "mw".compactMap { char -> TapPoint? in
+            guard let ascii = char.asciiValue else { return nil }
+            let target = char == "w" ? ePoint : qwerty[Int(ascii - 97)]
+            return TapPoint(x: target.x, y: target.y + 0.14)
+        }
+        let nextTaps = TapContext(points: nextPoints, keyCentres: qwerty)
+        let fixed = Autocorrection.retroactiveCorrection(
+            for: "sned", lexicons: [lexicon], strength: .balanced,
+            isUserWord: { _ in false }, isDemoted: { _ in false }, demotionPenalty: { _ in 0 },
+            learnedUses: { _ in 0 }, atSentenceStart: true,
+            before: [], next: "mw", nextAtSentenceStart: false, nextTapContext: nextTaps,
+            model: model
+        )
+        #expect(fixed == "send")
+    }
 }

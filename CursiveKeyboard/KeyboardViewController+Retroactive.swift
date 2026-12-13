@@ -29,7 +29,11 @@ extension KeyboardViewController {
 
     /// Called as a separator finishes the word after `previous` (after that word's own
     /// correction, before the separator goes in).
-    func scheduleRetroactiveCorrection(of previous: UncorrectedWord?) {
+    func scheduleRetroactiveCorrection(
+        of previous: UncorrectedWord?,
+        nextTapContext: TapContext? = nil,
+        nextAtSentenceStart: Bool = false
+    ) {
         guard let previous, isAutocorrectActive, let decoder = decoderEngine, let model = decoder.contextModel
         else { return }
         let text = textDocumentProxy.documentContextBeforeInput ?? ""
@@ -46,7 +50,7 @@ extension KeyboardViewController {
         let suggestedLess = learnedWords.suggestedLess(includingAutomatic: false)
             .union(offensiveWordsToSuggestLess).union(dictionaryChanges.changes.keys)
         let penalties = isLearningActive ? learnedWords.rejectionPenalties() : [:]
-        let nextWord = next.word.lowercased()
+        let nextWord = next.word
         let work = retroWork
         work.queue.async { [weak self] in
             let replacement = Autocorrection.retroactiveCorrection(
@@ -56,8 +60,9 @@ extension KeyboardViewController {
                 demotionPenalty: { Float(penalties[$0] ?? 0) },
                 learnedUses: { counts[$0] ?? 0 },
                 atSentenceStart: previous.atSentenceStart,
-                before: previous.context, next: nextWord, model: model,
-                tapContext: previous.tapContext
+                before: previous.context, next: nextWord,
+                nextAtSentenceStart: nextAtSentenceStart, nextTapContext: nextTapContext,
+                model: model, tapContext: previous.tapContext
             )
             guard let replacement else { return }
             work.store(.init(
