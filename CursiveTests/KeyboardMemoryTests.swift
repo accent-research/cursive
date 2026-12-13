@@ -117,6 +117,25 @@ struct KeyboardMemoryTests {
         #expect(keyboard.controller.emojiHistoryLoaded != nil)
         keyboard.close()
     }
+
+    @Test func lazyPanelOneHandedButtonTogglesOncePerTap() throws {
+        let keyboard = try KeyboardHarness()
+        let controller = keyboard.controller
+        controller.inputView?.frame = CGRect(x: 0, y: 0, width: 393, height: 270)
+        controller.inputView?.layoutIfNeeded()
+        #expect(controller.panelIfLoaded == nil)
+        #expect(controller.keyboardView.oneHandedSide == nil)
+
+        controller.showPanel()
+        controller.panel.oneHandedButton.sendActions(for: .touchUpInside)
+        #expect(controller.keyboardView.oneHandedSide != nil, "one tap should turn one-handed on")
+        #expect(controller.panel.isHidden)
+
+        controller.showPanel()
+        controller.panel.oneHandedButton.sendActions(for: .touchUpInside)
+        #expect(controller.keyboardView.oneHandedSide == nil, "a second tap should turn it back off")
+        keyboard.close()
+    }
 }
 
 @MainActor

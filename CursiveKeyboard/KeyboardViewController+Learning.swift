@@ -234,8 +234,7 @@ extension KeyboardViewController {
 
     // MARK: - Panel
 
-    /// The panel, made and wired on first access (cold start never touches it).
-    var panel: KeyboardPanelView {
+    private func makePanelIfNeeded() -> KeyboardPanelView {
         if let panelIfLoaded { return panelIfLoaded }
         let made = KeyboardPanelView(theme: theme)
         made.isHidden = true
@@ -243,6 +242,12 @@ extension KeyboardViewController {
         made.onAction = { [weak self] action in self?.handlePanel(action) }
         made.onVisibilityChange = { [weak self] in self?.updateCoveredViews() }
         panelIfLoaded = made
+        return made
+    }
+
+    /// The panel, made and wired on first access (cold start never touches it).
+    var panel: KeyboardPanelView {
+        let made = makePanelIfNeeded()
         if let inputView {
             setUpPanel(in: inputView)
         }
@@ -250,8 +255,8 @@ extension KeyboardViewController {
     }
 
     func setUpPanel(in container: UIView) {
+        let panel = makePanelIfNeeded()
         guard panelBottomFull == nil else { return }
-        let panel = panelIfLoaded ?? self.panel
         panel.translatesAutoresizingMaskIntoConstraints = false
         panel.isHidden = true
         panel.theme = theme
