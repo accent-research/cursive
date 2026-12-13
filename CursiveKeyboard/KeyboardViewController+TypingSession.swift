@@ -164,6 +164,16 @@ extension KeyboardViewController {
         set { typingSession.swipeCorrection = newValue }
     }
 
+    var touchCalibration: SessionTouchCalibration {
+        get { typingSession.touchCalibration }
+        set { typingSession.touchCalibration = newValue }
+    }
+
+    var pendingTouchTurn: PendingTouchTurn? {
+        get { typingSession.pendingTouchTurn }
+        set { typingSession.pendingTouchTurn = newValue }
+    }
+
     var cachedTextBefore: String { typingSession.fieldSnapshot.context(from: textDocumentProxy).before }
     var cachedTextAfter: String { typingSession.fieldSnapshot.context(from: textDocumentProxy).after }
     var cachedSelectedText: String { typingSession.fieldSnapshot.context(from: textDocumentProxy).selected }

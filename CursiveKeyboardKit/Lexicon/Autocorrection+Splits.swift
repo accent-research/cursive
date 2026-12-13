@@ -247,18 +247,19 @@ extension Autocorrection {
         let seamLL = tapLogLikelihood(
             point, centre: seamCentre, inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: model.motorMuY
         )
+        let effective = tapContext.effectiveCentres
         let keyLL = tapLogLikelihood(
-            point, centre: tapContext.keyCentres[Int(typedAscii - 97)],
+            point, centre: effective[Int(typedAscii - 97)],
             inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: model.motorMuY
         )
         let seamTerm = min(0, seamLL - keyLL + 0.35)
         let leftDelta = sliceMotorDelta(
             candidate: split.left, typedSlice: Array(typedChars[..<idx]),
-            points: Array(tapContext.points[..<idx]), centres: tapContext.keyCentres, model: model
+            points: Array(tapContext.points[..<idx]), centres: effective, model: model
         )
         let rightDelta = sliceMotorDelta(
             candidate: split.right, typedSlice: Array(typedChars[(idx + 1)...]),
-            points: Array(tapContext.points[(idx + 1)...]), centres: tapContext.keyCentres, model: model
+            points: Array(tapContext.points[(idx + 1)...]), centres: effective, model: model
         )
         let spatial = min(model.joinCost, model.joinCost + seamTerm + leftDelta + rightDelta)
         return max(discrete, spatial)

@@ -17,11 +17,18 @@ public nonisolated struct TapPoint: Equatable, Sendable {
 public nonisolated struct TapContext: Equatable, Sendable {
     public var points: [TapPoint]
     public var keyCentres: [TapPoint]
+    /// Session-learned calibration offsets applied to `keyCentres` (roadmap §4 Priority 2),
+    /// nil when no calibration is available.
+    public var calibratedCentres: [TapPoint]?
 
-    public init(points: [TapPoint], keyCentres: [TapPoint]) {
+    public init(points: [TapPoint], keyCentres: [TapPoint], calibratedCentres: [TapPoint]? = nil) {
         self.points = points
         self.keyCentres = keyCentres
+        self.calibratedCentres = calibratedCentres
     }
+
+    /// The centres spatial scoring should use: calibrated when present, physical otherwise.
+    public var effectiveCentres: [TapPoint] { calibratedCentres ?? keyCentres }
 }
 
 /// The letters layer's keys for each `LetterLayout`, and what typing needs from its geometry.
