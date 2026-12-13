@@ -12,9 +12,11 @@ import XCTest
 final class KeyboardOneHandedUITests: XCTestCase {
     private var app = XCUIApplication()
     private let width: CGFloat = 0.65
+    private var restoredFullWidth = false
 
     override func setUp() {
         continueAfterFailure = false
+        restoredFullWidth = false
     }
 
     func testNarrowestOneHandedKeyboard() throws {
@@ -22,6 +24,7 @@ final class KeyboardOneHandedUITests: XCTestCase {
         let field = launch(text: "test ")
         // Leave the keyboard full width for the other UI tests whatever happens below.
         addTeardownBlock { @MainActor [self] in
+            guard !restoredFullWidth else { return }
             let expand = element("oneHandedExpand")
             if app.state == .runningForeground, expand.exists, expand.isHittable {
                 expand.tap()
@@ -62,6 +65,7 @@ final class KeyboardOneHandedUITests: XCTestCase {
         tap("key-p")
         XCTAssertEqual(contents(of: field), "test eqp", "full-width keyboard after the full-width button")
         XCTAssertFalse(element("oneHandedExpand").isHittable, "the strip should be gone")
+        restoredFullWidth = true
     }
 
     // MARK: - Helpers
