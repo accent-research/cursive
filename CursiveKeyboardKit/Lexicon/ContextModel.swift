@@ -19,6 +19,8 @@ public protocol ContextModel: AnyObject, Sendable {
     /// avoiding a neural forward pass when the model blends an n-gram table with a neural scorer.
     /// Nil when no cheaper upper bound is available.
     func fastUpperBoundLogProbability(of word: String, after context: [String]) -> (upper: Float, fallback: Float)?
+    /// Sentence-end log-probability log P(end | context), or nil when unavailable.
+    func endOfSentenceLogProbability(after context: [String]) -> Float?
     /// Does the costly part for `context` ahead of time, so the next swipe or typed word after
     /// it finds its scores ready (off the main thread; 2026-11-25). Nothing for the n-gram table.
     func prepare(after context: [String])
@@ -32,6 +34,10 @@ public extension ContextModel {
     }
 
     func fastUpperBoundLogProbability(of _: String, after _: [String]) -> (upper: Float, fallback: Float)? {
+        nil
+    }
+
+    func endOfSentenceLogProbability(after _: [String]) -> Float? {
         nil
     }
 
@@ -92,6 +98,15 @@ public final nonisolated class NeuralContextModel: @unchecked Sendable {
     public func logProbabilities(of words: [String], after context: [String]) -> [Float?]? {
         guard let distribution = distribution(after: context) else { return nil }
         return words.map { word in id(of: word).map { distribution[Int($0)] } }
+    }
+
+    /// log P(sentence ends | context) when exported with `end_token` (stored in slot `<s>`).
+    public func endOfSentenceLogProbability(after context: [String]) -> Float? {
+        guard !context.isEmpty, let distribution = distribution(after: context),
+              distribution.count > Int(Self.start)
+        else { return nil }
+        let score = distribution[Int(Self.start)]
+        return score > -50 ? score : nil
     }
 
     /// The likeliest next words from the neural vocabulary after a non-empty `context`.
@@ -228,12 +243,16 @@ public final nonisolated class NeuralContextModel: @unchecked Sendable {
 public protocol NextWordScorer: AnyObject, Sendable {
     func logProbabilities(of words: [String], after context: [String]) -> [Float?]?
     func predictions(after context: [String], limit: Int) -> [String]
+    /// log P(sentence ends | context), or nil when the scorer lacks sentence-end probabilities.
+    func endOfSentenceLogProbability(after context: [String]) -> Float?
     /// Releases the scorer's cached scores (the keyboard's idle memory).
     func clearCache()
 }
 
 public extension NextWordScorer {
     func predictions(after _: [String], limit _: Int) -> [String] { [] }
+
+    func endOfSentenceLogProbability(after _: [String]) -> Float? { nil }
 
     func clearCache() {}
 }
@@ -283,6 +302,10 @@ public final nonisolated class BlendedContextModel: ContextModel, @unchecked Sen
         // max(ngramScore, (1 - weight) * ngramScore).
         let upper = max(ngramScore, (1 - weight) * ngramScore)
         return (upper: upper, fallback: ngramScore)
+    }
+
+    public func endOfSentenceLogProbability(after context: [String]) -> Float? {
+        neural.endOfSentenceLogProbability(after: context)
     }
 
     public func predictions(after context: [String], limit: Int) -> [String] {

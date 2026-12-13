@@ -14,6 +14,13 @@ public extension SwipeDecoderEngine {
         public var gain: Double
     }
 
+    struct SentenceEndRevision: Equatable, Sendable {
+        /// The revised spelling for the just-swiped word.
+        public var word: String
+        /// Score improvement over keeping `currentWord`, in nats.
+        public var gain: Double
+    }
+
     /// The margin a pair must win by, from Correction strength (proposed from the measured
     /// trade-off, 2026-11-17: Cautious 2.0, Balanced 1.0, Eager 0.5).
     static func pairMargin(for strength: CorrectionStrength) -> Double {
@@ -82,6 +89,47 @@ public extension SwipeDecoderEngine {
             if total > bestTotal {
                 bestTotal = total
                 best = PairRevision(first: word, second: next.0, gain: total - keep)
+            }
+        }
+        guard let best, best.gain > margin else { return nil }
+        return best
+    }
+
+    /// Rescores `candidates` of a just-swiped word when sentence-ending punctuation is typed after
+    /// it, adding `log P(end | before, word)` when the context model provides it.
+    func reviseForSentenceEnd(
+        candidates: [String: Double],
+        currentWord: String,
+        before: [String],
+        margin: Double
+    ) -> SentenceEndRevision? {
+        guard let contextModel, !candidates.isEmpty,
+              let kept = candidates.keys.first(where: { $0 == currentWord })
+              ?? candidates.keys.first(where: { $0.lowercased() == currentWord.lowercased() }),
+              contextModel.endOfSentenceLogProbability(after: before + [kept]) != nil
+        else { return nil }
+        let alpha = CTCBeamSearch.Parameters.withContextModel.alpha
+        let words = Array(candidates.keys)
+        let contextTerms = Self.blendPersonalContext(
+            model: contextModel, unigrams: unigramTable, phrases: phraseTable, session: sessionCache,
+            candidates: words, after: before
+        )
+        func score(at index: Int, word: String) -> Double {
+            let wordScore = alpha * ContextScore.swipeScore(Double(contextTerms[index]))
+            let endLP = contextModel.endOfSentenceLogProbability(after: before + [word]).map(Double.init)
+                ?? ContextScore.swipeFloor
+            let endScore = alpha * ContextScore.swipeScore(endLP)
+            return (candidates[word] ?? -.infinity) + wordScore + endScore
+        }
+        guard let keptIndex = words.firstIndex(of: kept) else { return nil }
+        let keep = score(at: keptIndex, word: kept)
+        var best: SentenceEndRevision?
+        var bestTotal = keep
+        for (index, word) in words.enumerated() where word.lowercased() != kept.lowercased() {
+            let total = score(at: index, word: word)
+            if total > bestTotal || (total == bestTotal && best.map { word < $0.word } ?? false) {
+                bestTotal = total
+                best = SentenceEndRevision(word: word, gain: total - keep)
             }
         }
         guard let best, best.gain > margin else { return nil }

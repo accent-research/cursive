@@ -228,4 +228,70 @@ struct PairDecodingTests {
         }
         #expect(revised > 0, "some cases revise, so the comparison means something")
     }
+
+    // MARK: - Sentence-end punctuation rescoring
+
+    private final class MockSentenceEndScorer: NextWordScorer, @unchecked Sendable {
+        let endScores: [String: Float]
+
+        init(endScores: [String: Float]) {
+            self.endScores = endScores
+        }
+
+        func logProbabilities(of words: [String], after context: [String]) -> [Float?]? {
+            words.map { _ in Float(-3.0) }
+        }
+
+        func endOfSentenceLogProbability(after context: [String]) -> Float? {
+            guard let last = context.last?.lowercased() else { return nil }
+            return endScores[last]
+        }
+    }
+
+    @Test func sentenceEndPunctuationRevisesAndUndoRestores() throws {
+        guard let keyboard = try keyboard() else { return }
+        let engine = try #require(keyboard.controller.decoderEngine)
+        let ngram = try #require(engine.contextModel as? NGramModel)
+        let scorer = MockSentenceEndScorer(endScores: ["the": -10.0, "three": -0.5, "mr": -10.0, "my": -0.5])
+        let blended = BlendedContextModel(ngram: ngram, neural: scorer, weight: 0.7)
+        engine.contextModel = blended
+
+        let scores = ["the": -1.0, "three": -1.2]
+        let revision = try #require(engine.reviseForSentenceEnd(
+            candidates: scores, currentWord: "the", before: ["we", "saw"], margin: 0.5
+        ))
+        #expect(revision.word == "three")
+        #expect(revision.gain > 0.5)
+        #expect(engine.reviseForSentenceEnd(
+            candidates: scores, currentWord: "the", before: ["we", "saw"], margin: revision.gain + 0.01
+        ) == nil)
+
+        swipe(keyboard, scores)
+        #expect(keyboard.text == "the")
+        keyboard.type(".")
+        #expect(keyboard.text == "three. ", "period evidence should revise to the sentence-final word")
+        keyboard.backspace()
+        #expect(keyboard.text == "the", "backspace right after should restore the original swiped word")
+
+        swipe(keyboard, ["Mr": -1.0, "my": -1.2])
+        keyboard.type(".")
+        #expect(keyboard.text == "the Mr. ", "abbreviations do not trigger sentence-end revision")
+    }
+
+    @Test func legacyContextModelWithoutEndTokenReturnsNilEndProbability() throws {
+        guard let keyboard = try keyboard() else { return }
+        let ngram = try #require(keyboard.controller.decoderEngine?.contextModel as? NGramModel)
+        #expect(ngram.endOfSentenceLogProbability(after: ["we", "saw", "the"]) == nil)
+        if let appex = TestModels.appex,
+           let modelURL = Bundle(url: appex)?.url(forResource: "CursiveContext", withExtension: "mlmodelc"),
+           let vocabURL = Bundle(url: appex)?.url(forResource: "CursiveContext-vocab", withExtension: "txt"),
+           let neural = NeuralContextModel(compiledModelURL: modelURL, vocabularyURL: vocabURL)
+        {
+            #expect(neural.endOfSentenceLogProbability(after: ["we", "saw", "the"]) == nil)
+        }
+        let engine = try #require(keyboard.controller.decoderEngine)
+        #expect(engine.reviseForSentenceEnd(
+            candidates: ["the": -1.0, "three": -1.2], currentWord: "the", before: ["we", "saw"], margin: 0.5
+        ) == nil)
+    }
 }

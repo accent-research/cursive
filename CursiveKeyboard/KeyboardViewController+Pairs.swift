@@ -85,6 +85,42 @@ extension KeyboardViewController {
         return true
     }
 
+    /// Called as `punctuation` (`.`, `!`, `?`) is about to be typed after a swiped word: rescores
+    /// the swipe with `P(end | context, word)` when the context model supports it.
+    func reviseSwipeForSentenceEnd(for action: KeyAction, afterSwipe: Bool) -> LastCorrection? {
+        guard afterSwipe, case let .character(punctuation) = action,
+              punctuation == "." || punctuation == "!" || punctuation == "?",
+              isAutocorrectActive, !isSensitiveField, !isRecalled,
+              let current = suggestions, let engine = decoderEngine,
+              !current.swipeScores.isEmpty,
+              let first = current.candidates.first,
+              current.current == current.casing.apply(to: first),
+              !keptPairOriginals.contains(first.lowercased())
+        else { return nil }
+        let proxy = textDocumentProxy
+        let textBefore = proxy.documentContextBeforeInput ?? ""
+        guard current.isStillCurrent(textBeforeCursor: textBefore),
+              PunctuationSpacing.endsSentence(textBefore + punctuation)
+        else { return nil }
+        let start = String(textBefore.dropLast(current.current.count))
+        guard let revision = engine.reviseForSentenceEnd(
+            candidates: current.swipeScores,
+            currentWord: first,
+            before: SwipeContext.words(before: start),
+            margin: SwipeDecoderEngine.pairMargin(for: keyboardView.settings.correctionStrength)
+        ) else { return nil }
+        let revisedText = current.casing.apply(to: revision.word)
+        var updated = current
+        updated.didReplace(with: revisedText)
+        for _ in 0 ..< current.current.count {
+            proxy.deleteBackward()
+        }
+        proxy.insertText(revisedText)
+        replaceSwipeRecord(at: WordPosition.before(start), with: updated)
+        suggestions = updated
+        return LastCorrection(original: current.current, replacement: revisedText, separator: punctuation)
+    }
+
     /// The swipe record for the word at `position`, now `swipe`.
     private func replaceSwipeRecord(at position: String, with swipe: SwipeSuggestions) {
         guard let index = swipedWords.lastIndex(where: { $0.position == position }) else { return }

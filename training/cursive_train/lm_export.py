@@ -29,19 +29,20 @@ MODELS_DIR = DATA_DIR / "models"
 
 
 class Wrapped(torch.nn.Module):
-    def __init__(self, model: ContextLM):
+    def __init__(self, model: ContextLM, end_token: bool = False):
         super().__init__()
         self.model = model
+        self.end_token = end_token
 
     def forward(self, tokens):
-        return self.model.keyboard_log_probs(tokens.long())
+        return self.model.keyboard_log_probs(tokens.long(), end_token=self.end_token)
 
 
-def convert(model: ContextLM, precision: str):
+def convert(model: ContextLM, precision: str, end_token: bool = False):
     """The Core ML program for `model` (fp16, fp32, or fp16 with int8 weights)."""
     import coremltools as ct
 
-    wrapped = Wrapped(model).eval()
+    wrapped = Wrapped(model, end_token=end_token).eval()
     example = torch.zeros(1, model.context, dtype=torch.int32)
     example[0, -3:] = torch.tensor([BOS, 10, 20])
     with torch.no_grad():
@@ -69,12 +70,17 @@ def package_size(path: Path) -> int:
 
 def export(checkpoint: Path, name: str, precision: str) -> Path:
     scorer = Scorer(checkpoint)
-    started = time.time()
-    mlmodel = convert(scorer.model, precision)
     state = torch.load(checkpoint, map_location="cpu", weights_only=False)
+    end_token = bool(state["config"].get("end_token", False))
+    started = time.time()
+    mlmodel = convert(scorer.model, precision, end_token=end_token)
     mlmodel.short_description = "Cursive context model: log P(next word | the sentence so far)."
-    mlmodel.user_defined_metadata.update({"checkpoint": portable(checkpoint), "precision": precision,
-                                          "model_config": json.dumps(state["config"])})
+    mlmodel.user_defined_metadata.update({
+        "checkpoint": portable(checkpoint),
+        "precision": precision,
+        "end_token": str(end_token).lower(),
+        "model_config": json.dumps(state["config"]),
+    })
     MODELS_DIR.mkdir(parents=True, exist_ok=True)
     out = MODELS_DIR / f"{name}-{precision}.mlpackage"
     mlmodel.save(str(out))
@@ -85,6 +91,8 @@ def export(checkpoint: Path, name: str, precision: str) -> Path:
 def check(checkpoint: Path, package: Path, count: int, int8: bool = False):
     import coremltools as ct
 
+    state = torch.load(checkpoint, map_location="cpu", weights_only=False)
+    end_token = bool(state["config"].get("end_token", False))
     scorer = Scorer(checkpoint, int8)
     mlmodel = ct.models.MLModel(str(package), compute_units=ct.ComputeUnit.CPU_ONLY)
     contexts = []
@@ -93,7 +101,7 @@ def check(checkpoint: Path, package: Path, count: int, int8: bool = False):
             contexts.append(bs.context_words(line.split("\t", 1)[0]))
         if len(contexts) >= count:
             break
-    worst, differ, times = 0.0, 0, []
+    worst, end_worst, differ, times = 0.0, 0.0, 0, []
     for ctx in contexts:
         ids = [BOS] + [scorer.word_id(w) or UNKNOWN for w in ctx]
         ids = ids[-scorer.context:]
@@ -106,9 +114,14 @@ def check(checkpoint: Path, package: Path, count: int, int8: bool = False):
         top = ref > -20  # compare where it matters
         worst = max(worst, float(np.abs(ref[top] - got[top]).max()))
         differ += int(ref.argmax() != got.argmax())
+        if end_token:
+            with torch.no_grad():
+                ref_end = float(scorer.model.keyboard_log_probs(torch.from_numpy(tokens), end_token=True)[0, BOS])
+            end_worst = max(end_worst, abs(ref_end - float(got[BOS])))
     times.sort()
+    end_note = f", max end_token diff {end_worst:.4f}" if end_token else ""
     print(f"check: {len(contexts)} sentences, largest log-probability difference {worst:.4f}, top word differs on "
-          f"{differ}; Core ML CPU {1000 * times[len(times) // 2]:.2f} ms median, "
+          f"{differ}{end_note}; Core ML CPU {1000 * times[len(times) // 2]:.2f} ms median, "
           f"{1000 * times[int(len(times) * 0.95)]:.2f} ms 95th percentile")
 
 
