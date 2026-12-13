@@ -34,6 +34,9 @@ nonisolated struct CTCBeamSearch {
         /// word, and sentence starts are capitalised by shift anyway.
         var capitalizedPenalty = 1.5
         var usesFrequencyLookahead = true
+        /// Admissible subtree frequency look-ahead weight for beam pruning (1.5×λ, tuned on
+        /// swipe-1 dev, 2026-12-13).
+        var lookaheadLambda = 0.0264
 
         /// FUTO's tuned values for its encoder alone (`scoring.json`), which also suit Cursive's
         /// (checked on swipe-1 dev, 2026-11-12).
@@ -224,7 +227,7 @@ nonisolated struct CTCBeamSearch {
         let depth = Double(beam.scoringLength)
         let base = Double(beam.total) / pow(max(depth, 1), parameters.gammaPrune) + parameters.betaPrune * depth
         guard parameters.usesFrequencyLookahead else { return base }
-        return base + parameters.lambda * Double(lexicon.bestFrequency(below: beam.node))
+        return base + parameters.lookaheadLambda * Double(lexicon.bestFrequency(below: beam.node))
     }
 }
 

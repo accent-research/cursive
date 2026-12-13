@@ -10,9 +10,6 @@ nonisolated enum SwipeTemplate {
     static let locWeight = -0.731
     static let startWeight = -0.797
     static let endWeight = -0.286
-    static let endOvershootWeight = -0.18
-    static let endUndershootWeight = -0.32
-    static let endLateralWeight = -0.44
     /// Points both paths are resampled to, by arc length.
     static let pointCount = 32
 
@@ -60,30 +57,13 @@ nonisolated enum SwipeTemplate {
                     ideal.append(centre)
                 }
             }
-            guard let first = ideal.first, let start = path.first, let end = path.last else { return nil }
+            guard let first = ideal.first, let last = ideal.last, let start = path.first, let end = path.last
+            else { return nil }
             let template = SwipeTemplate.resample(ideal)
             let loc = zip(resampled, template).map { $0.distance(to: $1) }.reduce(0, +) / Double(template.count) / unit
             return locWeight * loc + startWeight * start.distance(to: first) / unit
-                + SwipeTemplate.endpointTerm(end: end, ideal: ideal, unit: unit)
+                + endWeight * end.distance(to: last) / unit
         }
-    }
-
-    /// The endpoint term: anisotropic around the ideal path's last segment when there is one,
-    /// plain distance otherwise.
-    static func endpointTerm(end: Point, ideal: [Point], unit: Double) -> Double {
-        guard let last = ideal.last, unit > 0 else { return 0 }
-        guard ideal.count >= 2 else { return endWeight * end.distance(to: last) / unit }
-        let prev = ideal[ideal.count - 2]
-        let headX = last.x - prev.x, headY = last.y - prev.y
-        let hLen = (headX * headX + headY * headY).squareRoot()
-        guard hLen > 1e-6 else { return endWeight * end.distance(to: last) / unit }
-        let unitX = headX / hLen, unitY = headY / hLen
-        let dx = (end.x - last.x) / unit, dy = (end.y - last.y) / unit
-        let along = dx * unitX + dy * unitY
-        let lateral = abs(-dx * unitY + dy * unitX)
-        let longTerm = (along >= 0 ? endOvershootWeight : endUndershootWeight) * abs(along)
-        let latTerm = endLateralWeight * lateral
-        return -(longTerm * longTerm + latTerm * latTerm).squareRoot()
     }
 
     /// `pointCount` points evenly spaced along the polyline.

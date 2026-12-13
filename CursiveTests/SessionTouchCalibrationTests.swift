@@ -38,13 +38,13 @@ struct SessionTouchCalibrationTests {
     @Test func conjugatePosteriorAdaptsIndependentlyPerHalfAndClampsOutliers() {
         var calibration = SessionTouchCalibration.empty
         // 20 confirmed right-half taps ("hill" x5), each shifted (+0.24, +0.16) on top of the
-        // (0, +0.14) prior: mean = 20 * shift / (20 prior + 20 taps) = half of (+0.24, +0.16).
+        // (0, +0.14) prior: mean = 20 * shift / (5 prior + 20 taps) = 0.80 of (+0.24, +0.16).
         for _ in 0 ..< 5 {
             calibration.recordConfirmedWord("hill", tapContext: tapContext(for: "hill", dx: 0.24, dy: 0.16))
         }
         let right = calibration.rightOffset()
-        #expect(abs(right.x - 0.12) < 0.005)
-        #expect(abs(right.y - 0.08) < 0.005)
+        #expect(abs(right.x - 0.192) < 0.005)
+        #expect(abs(right.y - 0.128) < 0.005)
         #expect(calibration.leftOffset() == TapPoint(x: 0, y: 0))
 
         // Wild outliers (rx = 1.2 > maxObservationResidual) are ignored entirely.
