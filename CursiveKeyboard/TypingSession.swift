@@ -14,6 +14,7 @@ struct FieldSnapshot: Equatable {
 
     private var cached: Context?
 
+    @MainActor
     mutating func context(from proxy: UITextDocumentProxy) -> Context {
         if let cached {
             return cached

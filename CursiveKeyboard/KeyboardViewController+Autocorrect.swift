@@ -132,9 +132,7 @@ extension KeyboardViewController {
     private func stagePendingTouchTurn(
         word: String, raw: TapContext?, lexicons: [Lexicon], corrected: Bool
     ) {
-        guard isTouchCalibrationActive, let raw, !word.contains(" "),
-              LexiconFormat.key(for: word)?.count == raw.points.count
-        else {
+        guard isTouchCalibrationActive, let raw, !word.isEmpty, !word.contains(" ") else {
             pendingTouchTurn = nil
             return
         }
