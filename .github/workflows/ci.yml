@@ -80,10 +80,11 @@ jobs:
           xcodebuild -project Cursive.xcodeproj -scheme Cursive -derivedDataPath "$dd" "${dest[@]}" \
             -resultBundlePath "$RUNNER_TEMP/tests.xcresult" test-without-building 2>&1 \
             | tee "$RUNNER_TEMP/test.log" | grep -E 'Test run with|failed after|TEST EXECUTE (SUCCEEDED|FAILED)'
-      - name: Tidy up (simulators shut down and kept disk-warm, temp dirs and logs pruned)
+      - name: Tidy up (simulators shut down and kept disk-warm, temp dirs, logs and MobileAsset downloads pruned)
         if: always()
         shell: bash
         run: |
+          shopt -s nullglob
           IFS=, read -ra sims <<< "$SIMULATORS"
           for s in "${sims[@]}"; do
             xcrun simctl shutdown "$s" 2>/dev/null || true
@@ -91,6 +92,8 @@ jobs:
             if [ -n "$udid" ]; then
               data="$HOME/Library/Developer/CoreSimulator/Devices/$udid/data"
               rm -rf "$data/tmp/"* "$data/Library/Logs/"* \
+                "$data/private/var/MobileAsset/"* \
+                "$data/Library/Caches/com.apple.mobileassetd/"* \
                 "$data/Containers/Data/Application/"*/tmp/* \
                 "$data/Containers/Shared/AppGroup/"*/tmp/* 2>/dev/null || true
             fi

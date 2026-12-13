@@ -55,10 +55,11 @@ jobs:
       - name: UI tests on the simulator plan
         if: steps.changes.outputs.run == 'true'
         run: ./scripts/ci-test.sh ui
-      - name: Tidy up (simulators shut down and kept disk-warm, temp dirs and logs pruned, as in ci.yml)
+      - name: Tidy up (simulators shut down and kept disk-warm, temp dirs, logs and MobileAsset downloads pruned, as in ci.yml)
         if: always() && steps.changes.outputs.run == 'true'
         shell: bash
         run: |
+          shopt -s nullglob
           IFS=, read -ra sims <<< "$SIMULATORS"
           for s in "${sims[@]}"; do
             xcrun simctl shutdown "$s" 2>/dev/null || true
@@ -66,6 +67,8 @@ jobs:
             if [ -n "$udid" ]; then
               data="$HOME/Library/Developer/CoreSimulator/Devices/$udid/data"
               rm -rf "$data/tmp/"* "$data/Library/Logs/"* \
+                "$data/private/var/MobileAsset/"* \
+                "$data/Library/Caches/com.apple.mobileassetd/"* \
                 "$data/Containers/Data/Application/"*/tmp/* \
                 "$data/Containers/Shared/AppGroup/"*/tmp/* 2>/dev/null || true
             fi
