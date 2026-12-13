@@ -196,7 +196,7 @@ extension Autocorrection {
         var readings = [typedReading(typed, normalised: normalised, isWord: typedIsWord, lexicons: lexicons)]
         let exactSplitReadings = (!properOnly && !typedIsWord) ? splitReadings(
             lower, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
-            allowSloppySplit: false, model: model
+            allowSloppySplit: false, tapContext: activeTaps, model: model
         ) : []
         let candidates = editReadings(
             typed, key: key, normalised: normalised, lexicons: lexicons,
@@ -211,7 +211,7 @@ extension Autocorrection {
             let allowSloppy = contextLogProbabilities != nil && !candidates.hasStrongSingleSlip
             readings += allowSloppy ? splitReadings(
                 lower, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
-                allowSloppySplit: true, model: model
+                allowSloppySplit: true, tapContext: activeTaps, model: model
             ) : exactSplitReadings
         }
         guard readings.count > 1 else { return nil }
