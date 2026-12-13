@@ -33,6 +33,7 @@ nonisolated struct CTCBeamSearch {
         /// ("Hill" vs "hill"): book counts favour names, but typing mostly wants the plain
         /// word, and sentence starts are capitalised by shift anyway.
         var capitalizedPenalty = 1.5
+        var usesFrequencyLookahead = true
 
         /// FUTO's tuned values for its encoder alone (`scoring.json`), which also suit Cursive's
         /// (checked on swipe-1 dev, 2026-11-12).
@@ -221,7 +222,9 @@ nonisolated struct CTCBeamSearch {
 
     private func pruneScore(_ beam: Beam) -> Double {
         let depth = Double(beam.scoringLength)
-        return Double(beam.total) / pow(max(depth, 1), parameters.gammaPrune) + parameters.betaPrune * depth
+        let base = Double(beam.total) / pow(max(depth, 1), parameters.gammaPrune) + parameters.betaPrune * depth
+        guard parameters.usesFrequencyLookahead else { return base }
+        return base + parameters.lambda * Double(lexicon.bestFrequency(below: beam.node))
     }
 }
 
