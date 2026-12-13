@@ -114,6 +114,7 @@ jobs:
         if: always()
         shell: bash
         run: |
+          shopt -s nullglob
           rm -f scripts/appstoreconnect.env
           IFS=, read -ra sims <<< "$SIMULATORS"
           for s in "${sims[@]}"; do
@@ -122,6 +123,8 @@ jobs:
             if [ -n "$udid" ]; then
               data="$HOME/Library/Developer/CoreSimulator/Devices/$udid/data"
               rm -rf "$data/tmp/"* "$data/Library/Logs/"* \
+                "$data/private/var/MobileAsset/"* \
+                "$data/Library/Caches/com.apple.mobileassetd/"* \
                 "$data/Containers/Data/Application/"*/tmp/* \
                 "$data/Containers/Shared/AppGroup/"*/tmp/* 2>/dev/null || true
             fi
