@@ -92,33 +92,60 @@ extension KeyboardViewController {
             keyboardView.clearWordTaps()
             return nil
         }
-        let typed = finished.word
-        let tapContext = keyboardView.takeWordTapContext(for: typed)
-        let context = SwipeContext.words(before: String(before.dropLast(typed.count)))
-        let learned = learnedWords
-        let isLearningActive = isLearningActive
-        let suggestedLess = manualSuggestedLessWords
-        let penalties = isLearningActive ? learnedWords.rejectionPenalties() : [:]
+        let typed = finished.word, stem = String(before.dropLast(typed.count))
+        let taps = takeCalibratedTapContext(for: typed, stem: stem), context = SwipeContext.words(before: stem)
+        let learned = learnedWords, active = isLearningActive, suggestedLess = manualSuggestedLessWords
+        let penalties = active ? learnedWords.rejectionPenalties() : [:]
         let scorers = Self.contextScores(decoder, after: context)
         guard let replacement = Autocorrection.correction(
             for: typed, lexicons: decoder.lexiconsForTyping, strength: keyboardView.settings.correctionStrength,
             isUserWord: { learned.count(of: $0) >= LearnedWords.newWordThreshold },
             isDemoted: { suggestedLess.contains($0) }, demotionPenalty: { Float(penalties[$0] ?? 0) },
-            learnedUses: { isLearningActive ? learned.count(of: $0) : 0 },
+            learnedUses: { active ? learned.count(of: $0) : 0 },
             atSentenceStart: finished.atSentenceStart, contextLogProbabilities: scorers.words,
-            pairLogProbability: scorers.pair, pairUpperBound: scorers.pairBound, tapContext: tapContext
+            pairLogProbability: scorers.pair, pairUpperBound: scorers.pairBound, tapContext: taps.calibrated
         ) else {
+            stagePendingTouchTurn(word: typed, raw: taps.raw, lexicons: decoder.lexiconsForTyping, corrected: false)
             uncorrectedWord = .init(
-                word: typed, before: String(before.dropLast(typed.count)),
-                atSentenceStart: finished.atSentenceStart, context: context, tapContext: tapContext
+                word: typed, before: stem, atSentenceStart: finished.atSentenceStart, context: context,
+                tapContext: taps.calibrated
             )
             return nil
         }
+        stagePendingTouchTurn(word: replacement, raw: taps.raw, lexicons: decoder.lexiconsForTyping, corrected: true)
         for _ in 0 ..< typed.count {
             proxy.deleteBackward()
         }
         proxy.insertText(replacement)
         return LastCorrection(original: typed, replacement: replacement, separator: separator)
+    }
+
+    private func takeCalibratedTapContext(
+        for typed: String, stem: String
+    ) -> (raw: TapContext?, calibrated: TapContext?) {
+        confirmPendingTouchTurn(stemBeforeCurrentWord: stem)
+        let raw = keyboardView.takeWordTapContext(for: typed)
+        let calibrated = raw.map { isTouchCalibrationActive ? touchCalibration.calibrated($0) : $0 }
+        return (raw, calibrated)
+    }
+
+    private func stagePendingTouchTurn(
+        word: String, raw: TapContext?, lexicons: [Lexicon], corrected: Bool
+    ) {
+        guard isTouchCalibrationActive, let raw, !word.contains(" "),
+              LexiconFormat.key(for: word)?.count == raw.points.count
+        else {
+            pendingTouchTurn = nil
+            return
+        }
+        if !corrected {
+            let known = lexicons.contains { LearnedWords.isKnown(word, in: $0) } || learnedWords.count(of: word) > 0
+            guard known else {
+                pendingTouchTurn = nil
+                return
+            }
+        }
+        pendingTouchTurn = PendingTouchTurn(word: word, tapContext: raw)
     }
 
     private func preAutocorrectFix(before separator: String) -> LastCorrection? {
@@ -248,6 +275,7 @@ extension KeyboardViewController {
     /// isn't corrected again while the keyboard is open, and is learned as a word, not a typo.
     func undoCorrection(_ correction: LastCorrection, keepSeparator: Bool) {
         keyboardView.clearWordTaps()
+        pendingTouchTurn = nil
         let proxy = textDocumentProxy
         let before = proxy.documentContextBeforeInput ?? ""
         for _ in 0 ..< correction.replacement.count + correction.separator.count {

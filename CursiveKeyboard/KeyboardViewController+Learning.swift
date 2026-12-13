@@ -113,6 +113,10 @@ extension KeyboardViewController {
     /// dropped if the user edited it.
     func learnFinishedWord() {
         let text = textDocumentProxy.documentContextBeforeInput ?? ""
+        if let now = FinishedWord(textBeforeCursor: text), text.hasSuffix(now.word),
+           pendingTouchTurn?.word != now.word {
+            confirmPendingTouchTurn(stemBeforeCurrentWord: String(text.dropLast(now.word.count)))
+        }
         // No word right before the cursor (e.g. a comma after a space): nothing new finished.
         guard learnsInThisField, let finished = FinishedWord(textBeforeCursor: text) else { return }
         // A word the app added to by itself isn't the user's word (see `+BlindField.swift`).
