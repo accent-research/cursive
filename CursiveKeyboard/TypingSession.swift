@@ -202,6 +202,34 @@ struct PendingTouchTurn: Equatable {
     var tapContext: TapContext
 }
 
+/// An automatic trailing space inserted by the keyboard (after punctuation, double-space
+/// period, autocorrection, or a bar pick). Tracks the expected post-space context as well as
+/// the reported proxy context at insertion (to tolerate 1-step XPC proxy lag) and whether a
+/// reflexive space-bar tap already swallowed it.
+struct AutomaticSpace: Equatable {
+    var context: String
+    var reportedAtInsert: String = ""
+    var swallowedSpace = false
+
+    var isLaggedAtInsert: Bool {
+        reportedAtInsert != context
+    }
+}
+
+/// A smart-punctuation replacement (`--` → `—`, `...` → `…`) that one backspace can revert.
+struct SmartPunctuationUndo: Equatable {
+    var expectedBefore: String
+    var replacement: String
+    var original: String
+    var hadAutomaticSpace = false
+}
+
+/// A recent tap autocorrection so tapping back into that word later can offer the original.
+struct CorrectionRecord: Equatable {
+    var original: String
+    var replacement: String
+}
+
 /// Value-typed container consolidating `KeyboardViewController`'s per-session editing, undo,
 /// suggestion-bar, and field-snapshot state (roadmap §2.2).
 struct TypingSession {
@@ -216,14 +244,19 @@ struct TypingSession {
     var pendingPrevious: (word: String, previous: String)?
     var uncorrectedWord: KeyboardViewController.UncorrectedWord?
     var lastRetroactiveCorrection: KeyboardViewController.RetroactiveCorrection?
+    var retroactiveUndoBar: KeyboardViewController.RetroactiveCorrection?
     var lastCorrection: KeyboardViewController.LastCorrection?
     var lastPairRevision: KeyboardViewController.PairRevisionRecord?
     var deletedSwipe: (spelling: String, textBefore: String)?
-    var automaticSpaceContext: String?
+    var automaticSpace: AutomaticSpace?
     var doubleSpacePeriodContext: String?
+    var smartPunctuationUndo: SmartPunctuationUndo?
     var wordDeleteContext: BackspaceRepeat.WordDeleteRecord?
     var isDeletingWords = false
+    var deletedWordsBuffer = ""
+    var pendingWordDeleteUndo: String?
     var recentSwipes: [SwipeSuggestions] = []
+    var recentCorrections: [CorrectionRecord] = []
     var swipedWords: [KeyboardViewController.SwipedWord] = []
     var keptOriginals: Set<String> = []
     var keptPairOriginals: Set<String> = []
@@ -248,14 +281,19 @@ struct TypingSession {
         pendingPrevious = nil
         uncorrectedWord = nil
         lastRetroactiveCorrection = nil
+        retroactiveUndoBar = nil
         lastCorrection = nil
         lastPairRevision = nil
         deletedSwipe = nil
-        automaticSpaceContext = nil
+        automaticSpace = nil
         doubleSpacePeriodContext = nil
+        smartPunctuationUndo = nil
         wordDeleteContext = nil
         isDeletingWords = false
+        deletedWordsBuffer = ""
+        pendingWordDeleteUndo = nil
         recentSwipes = []
+        recentCorrections = []
         swipedWords = []
         keptOriginals = []
         keptPairOriginals = []

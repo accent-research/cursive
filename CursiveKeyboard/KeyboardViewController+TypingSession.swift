@@ -89,6 +89,11 @@ extension KeyboardViewController {
         set { typingSession.lastRetroactiveCorrection = newValue }
     }
 
+    var retroactiveUndoBar: RetroactiveCorrection? {
+        get { typingSession.retroactiveUndoBar }
+        set { typingSession.retroactiveUndoBar = newValue }
+    }
+
     var lastCorrection: LastCorrection? {
         get { typingSession.lastCorrection }
         set { typingSession.lastCorrection = newValue }
@@ -104,14 +109,26 @@ extension KeyboardViewController {
         set { typingSession.deletedSwipe = newValue }
     }
 
+    var automaticSpace: AutomaticSpace? {
+        get { typingSession.automaticSpace }
+        set { typingSession.automaticSpace = newValue }
+    }
+
     var automaticSpaceContext: String? {
-        get { typingSession.automaticSpaceContext }
-        set { typingSession.automaticSpaceContext = newValue }
+        get { typingSession.automaticSpace?.context }
+        set {
+            typingSession.automaticSpace = newValue.map { AutomaticSpace(context: $0, reportedAtInsert: $0) }
+        }
     }
 
     var doubleSpacePeriodContext: String? {
         get { typingSession.doubleSpacePeriodContext }
         set { typingSession.doubleSpacePeriodContext = newValue }
+    }
+
+    var smartPunctuationUndo: SmartPunctuationUndo? {
+        get { typingSession.smartPunctuationUndo }
+        set { typingSession.smartPunctuationUndo = newValue }
     }
 
     var wordDeleteContext: BackspaceRepeat.WordDeleteRecord? {
@@ -124,9 +141,24 @@ extension KeyboardViewController {
         set { typingSession.isDeletingWords = newValue }
     }
 
+    var deletedWordsBuffer: String {
+        get { typingSession.deletedWordsBuffer }
+        set { typingSession.deletedWordsBuffer = newValue }
+    }
+
+    var pendingWordDeleteUndo: String? {
+        get { typingSession.pendingWordDeleteUndo }
+        set { typingSession.pendingWordDeleteUndo = newValue }
+    }
+
     var recentSwipes: [SwipeSuggestions] {
         get { typingSession.recentSwipes }
         set { typingSession.recentSwipes = newValue }
+    }
+
+    var recentCorrections: [CorrectionRecord] {
+        get { typingSession.recentCorrections }
+        set { typingSession.recentCorrections = newValue }
     }
 
     var swipedWords: [SwipedWord] {

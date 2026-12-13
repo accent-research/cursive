@@ -292,6 +292,13 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
         }
     }
 
+    @discardableResult
+    func tapAction(at index: Int) -> Bool {
+        guard actions.indices.contains(index), let action = actions[index], action.style != .done else { return false }
+        action.handler()
+        return true
+    }
+
     @objc private func longPressed(_ gesture: UILongPressGestureRecognizer) {
         guard gesture.state == .began, let button = gesture.view as? UIButton,
               let index = buttons.firstIndex(of: button), let word = words[index]
