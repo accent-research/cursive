@@ -105,11 +105,12 @@ class ContextLM(nn.Module):
         """Next-word logits at every position: [batch, n, vocab]."""
         return self.logits(self.hidden(tokens))
 
-    def keyboard_log_probs(self, tokens: torch.Tensor) -> torch.Tensor:
+    def keyboard_log_probs(self, tokens: torch.Tensor, end_token: bool = False) -> torch.Tensor:
         """The keyboard's call (Core ML export): one sentence, right-aligned with <pad> before it
         (<s> first unless it's longer than the window), so the mask is just causal and not <pad>,
         without `attention_mask`'s running max. Log-probabilities of the next word: [batch, vocab],
-        never <pad>, <s> or <unk>."""
+        never <pad>, <s> or <unk>. When `end_token` is set, slot 1 (<s>) carries
+        log P(sentence ends | context) over {<s>} ∪ words while word slots stay exact."""
         n = self.context  # a fixed shape for Core ML: tokens are [batch, context]
         pos = torch.arange(n, device=tokens.device)
         causal = pos[None, :] <= pos[:, None]
@@ -121,7 +122,14 @@ class ContextLM(nn.Module):
         logits = self.logits(self.norm(x)[:, -1])
         special = torch.zeros_like(self.bias)
         special[:3] = -1e4
-        return torch.log_softmax(logits + special, dim=-1)
+        word_lp = torch.log_softmax(logits + special, dim=-1)
+        if not end_token:
+            return word_lp
+        end_special = torch.zeros_like(self.bias)
+        end_special[PAD] = -1e4
+        end_special[UNKNOWN] = -1e4
+        end_lp = torch.log_softmax(logits + end_special, dim=-1)[:, BOS:BOS + 1]
+        return torch.cat((word_lp[:, :1], end_lp, word_lp[:, 2:]), dim=-1)
 
 
 def parameter_count(model: nn.Module) -> int:

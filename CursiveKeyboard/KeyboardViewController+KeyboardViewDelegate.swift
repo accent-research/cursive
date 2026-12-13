@@ -30,25 +30,15 @@ extension KeyboardViewController: KeyboardViewDelegate {
         }
         var (undid, newCorrection) = handleCorrection(for: action)
         guard !undid, !undoDoubleSpacePeriod(for: action) else { return }
-        // A backspace tap right after a swipe deletes the whole swiped word (before it's
-        // learned, so a wrong swipe isn't learned either); a letter starts a new word.
-        let followsSwipe = !isRecalled
-            && suggestions?.isStillCurrent(textBeforeCursor: textDocumentProxy.documentContextBeforeInput ?? "") == true
-        var backspaceCount = 1
-        if case .backspace = action, followsSwipe, let swiped = suggestions?.current {
-            backspaceCount = swiped.count
-        }
         let afterAutomaticSpace = isAfterAutomaticSpace
         if !action.keepsTextUnchanged {
             automaticSpaceContext = nil
         }
+        let typed = keyPressState(for: action, afterAutomaticSpace: afterAutomaticSpace,
+                                  swipeBeingDeleted: swipeBeingDeleted, correction: &newCorrection)
         correctionBeingFinished = newCorrection
         finishWord(before: action)
         correctionBeingFinished = nil
-        let typed = KeyPress(
-            followsSwipe: followsSwipe, afterAutomaticSpace: afterAutomaticSpace,
-            backspaceCount: backspaceCount, swipeBeingDeleted: swipeBeingDeleted
-        )
         guard perform(action, in: view, typed, correction: &newCorrection) else { return }
         // The space that finished an automatic correction counts as the keyboard's own, like
         // one after a picked suggestion: "helo" + space + "." gives "hello. " (user, 2026-11-25).
@@ -56,11 +46,32 @@ extension KeyboardViewController: KeyboardViewDelegate {
             noteAutomaticSpace()
         }
         lastCorrection = newCorrection
-        noteBlindFieldTyping(action, backspaceCount: backspaceCount)
+        noteBlindFieldTyping(action, backspaceCount: typed.backspaceCount)
         updateAutoShift()
         // After a space this offers next words; after a letter it clears them.
         updatePredictions()
         noteOwnEdit()
+    }
+
+    private func keyPressState(
+        for action: KeyAction,
+        afterAutomaticSpace: Bool,
+        swipeBeingDeleted: String?,
+        correction: inout LastCorrection?
+    ) -> KeyPress {
+        // A backspace tap right after a swipe deletes the whole swiped word (before it's
+        // learned, so a wrong swipe isn't learned either); a letter starts a new word.
+        let followsSwipe = !isRecalled
+            && suggestions?.isStillCurrent(textBeforeCursor: textDocumentProxy.documentContextBeforeInput ?? "") == true
+        correction = correction ?? reviseSwipeForSentenceEnd(for: action, afterSwipe: followsSwipe)
+        var backspaceCount = 1
+        if case .backspace = action, followsSwipe, let swiped = suggestions?.current {
+            backspaceCount = swiped.count
+        }
+        return KeyPress(
+            followsSwipe: followsSwipe, afterAutomaticSpace: afterAutomaticSpace,
+            backspaceCount: backspaceCount, swipeBeingDeleted: swipeBeingDeleted
+        )
     }
 
     /// What a key press found before it acted.
