@@ -236,7 +236,7 @@ extension Autocorrection {
         var hasContext: Bool
     }
 
-    private static func isRareRealWord(_ normalised: String, lexicons: [Lexicon]) -> Bool {
+    static func isRareRealWord(_ normalised: String, lexicons: [Lexicon]) -> Bool {
         let limit = normalised.count == 2 ? twoLetterRealWordMaximumFrequency : realWordMaximumFrequency
         let frequency = lexicons.first?.lookup(normalised)
             .filter { $0.spelling.replacingOccurrences(of: "’", with: "'") == normalised }
@@ -267,7 +267,7 @@ extension Autocorrection {
         )
     }
 
-    private static func typedReading(
+    static func typedReading(
         _: String, normalised: String, isWord: Bool, lexicons: [Lexicon]
     ) -> Reading {
         let frequency = lexicons.flatMap { $0.lookup(normalised) }

@@ -64,22 +64,36 @@ extension KeyboardViewController {
     /// before it, if that one was left as typed.
     private func correctFinishedWord(before separator: String) -> LastCorrection? {
         let previous = takeUncorrectedWord()
-        let correction = autocorrectWord(before: separator)
-        scheduleRetroactiveCorrection(of: previous)
-        return correction
+        let result = autocorrectWordResult(before: separator)
+        scheduleRetroactiveCorrection(
+            of: previous,
+            nextTapContext: result.nextTapContext,
+            nextAtSentenceStart: result.nextAtSentenceStart
+        )
+        return result.correction
+    }
+
+    private struct AutocorrectTurn {
+        var correction: LastCorrection?
+        var nextTapContext: TapContext?
+        var nextAtSentenceStart: Bool = false
     }
 
     /// Called as `separator` is typed, before it's inserted: replaces the tapped word before
     /// the cursor with a confident correction. Returns what was done, to be recorded as
     /// `lastCorrection` once the separator is in.
     func autocorrectWord(before separator: String) -> LastCorrection? {
+        autocorrectWordResult(before: separator).correction
+    }
+
+    private func autocorrectWordResult(before separator: String) -> AutocorrectTurn {
         if let early = preAutocorrectFix(before: separator) {
             keyboardView.clearWordTaps()
-            return early
+            return AutocorrectTurn(correction: early)
         }
         guard isAutocorrectActive, let decoder = decoderEngine else {
             keyboardView.clearWordTaps()
-            return nil
+            return AutocorrectTurn()
         }
         let proxy = textDocumentProxy
         let before = proxy.documentContextBeforeInput ?? ""
@@ -90,7 +104,7 @@ extension KeyboardViewController {
               !keptOriginals.contains(finished.word.lowercased())
         else {
             keyboardView.clearWordTaps()
-            return nil
+            return AutocorrectTurn()
         }
         let typed = finished.word, stem = String(before.dropLast(typed.count))
         let taps = takeCalibratedTapContext(for: typed, stem: stem), context = SwipeContext.words(before: stem)
@@ -110,14 +124,18 @@ extension KeyboardViewController {
                 word: typed, before: stem, atSentenceStart: finished.atSentenceStart, context: context,
                 tapContext: taps.calibrated
             )
-            return nil
+            return AutocorrectTurn(nextTapContext: taps.calibrated, nextAtSentenceStart: finished.atSentenceStart)
         }
         stagePendingTouchTurn(word: replacement, raw: taps.raw, lexicons: decoder.lexiconsForTyping, corrected: true)
         for _ in 0 ..< typed.count {
             proxy.deleteBackward()
         }
         proxy.insertText(replacement)
-        return LastCorrection(original: typed, replacement: replacement, separator: separator)
+        return AutocorrectTurn(
+            correction: LastCorrection(original: typed, replacement: replacement, separator: separator),
+            nextTapContext: taps.calibrated,
+            nextAtSentenceStart: finished.atSentenceStart
+        )
     }
 
     private func takeCalibratedTapContext(
