@@ -231,23 +231,6 @@ struct PairDecodingTests {
 
     // MARK: - Sentence-end punctuation rescoring
 
-    private final class MockSentenceEndScorer: NextWordScorer, @unchecked Sendable {
-        let endScores: [String: Float]
-
-        init(endScores: [String: Float]) {
-            self.endScores = endScores
-        }
-
-        func logProbabilities(of words: [String], after context: [String]) -> [Float?]? {
-            words.map { _ in Float(-3.0) }
-        }
-
-        func endOfSentenceLogProbability(after context: [String]) -> Float? {
-            guard let last = context.last?.lowercased() else { return nil }
-            return endScores[last]
-        }
-    }
-
     @Test func sentenceEndPunctuationRevisesAndUndoRestores() throws {
         guard let keyboard = try keyboard() else { return }
         let engine = try #require(keyboard.controller.decoderEngine)
@@ -282,16 +265,39 @@ struct PairDecodingTests {
         guard let keyboard = try keyboard() else { return }
         let ngram = try #require(keyboard.controller.decoderEngine?.contextModel as? NGramModel)
         #expect(ngram.endOfSentenceLogProbability(after: ["we", "saw", "the"]) == nil)
-        if let appex = TestModels.appex,
-           let modelURL = Bundle(url: appex)?.url(forResource: "CursiveContext", withExtension: "mlmodelc"),
-           let vocabURL = Bundle(url: appex)?.url(forResource: "CursiveContext-vocab", withExtension: "txt"),
-           let neural = NeuralContextModel(compiledModelURL: modelURL, vocabularyURL: vocabURL)
-        {
-            #expect(neural.endOfSentenceLogProbability(after: ["we", "saw", "the"]) == nil)
-        }
         let engine = try #require(keyboard.controller.decoderEngine)
         #expect(engine.reviseForSentenceEnd(
             candidates: ["the": -1.0, "three": -1.2], currentWord: "the", before: ["we", "saw"], margin: 0.5
         ) == nil)
+    }
+
+    @Test func bundledContextModelScoresSentenceEnd() throws {
+        guard let appex = TestModels.appex,
+              let modelURL = Bundle(url: appex)?.url(forResource: "CursiveContext", withExtension: "mlmodelc"),
+              let vocabURL = Bundle(url: appex)?.url(forResource: "CursiveContext-vocab", withExtension: "txt"),
+              let neural = NeuralContextModel(compiledModelURL: modelURL, vocabularyURL: vocabURL)
+        else { return }
+        let themEnd = try #require(neural.endOfSentenceLogProbability(after: ["we", "saw", "them"]))
+        let theEnd = try #require(neural.endOfSentenceLogProbability(after: ["we", "saw", "the"]))
+        #expect(themEnd.isFinite && themEnd < 0)
+        #expect(theEnd.isFinite && theEnd < 0)
+        #expect(themEnd > theEnd, "completed sentence end should score higher than trailing article")
+    }
+}
+
+private final class MockSentenceEndScorer: NextWordScorer, @unchecked Sendable {
+    let endScores: [String: Float]
+
+    init(endScores: [String: Float]) {
+        self.endScores = endScores
+    }
+
+    func logProbabilities(of words: [String], after context: [String]) -> [Float?]? {
+        words.map { _ in Float(-3.0) }
+    }
+
+    func endOfSentenceLogProbability(after context: [String]) -> Float? {
+        guard let last = context.last?.lowercased() else { return nil }
+        return endScores[last]
     }
 }

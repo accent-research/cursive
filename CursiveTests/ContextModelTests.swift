@@ -87,6 +87,15 @@ struct ContextModelTests {
         #expect((scores[0] ?? -99) > (scores[1] ?? -99))
         #expect(model.predictions(after: ["thank", "you", "very"], limit: 3).contains("much"))
         #expect(model.predictions(after: [], limit: 3).isEmpty)
+
+        let cvocURL = appex.appending(path: "CursiveContext-vocab.cvoc")
+        let txtURL = appex.appending(path: "CursiveContext-vocab.txt")
+        #expect(FileManager.default.fileExists(atPath: cvocURL.path))
+        let packedData = try Data(contentsOf: cvocURL)
+        let textData = try Data(contentsOf: txtURL)
+        #expect(packedData == ContextVocab.build(fromTextData: textData))
+        let cvoc = try #require(ContextVocab(contentsOf: cvocURL))
+        #expect(cvoc.id(of: "much") != nil)
     }
 
     /// Next-word predictions rerank the union of n-gram and neural candidates, mapping lowercase

@@ -1,0 +1,5 @@
+Cursive 0.6:
+- Sloppy thumb typing & missed spaces: try typing fast one-handed or with both thumbs — Cursive adapts to your touch offsets within a few words, splits missed space-bar taps ("withbthr" → "with the"), and revises real-word slips after the next word ("form" → "from", "well" → "we'll").
+- Swiping into sentence-ending punctuation: swipe a word and type `.`, `!`, or `?` to check sentence-end revisions, and hit backspace right after to make sure it restores your original swipe; abbreviations like "Mr." should stay untouched.
+- Long swiped words & keyboard responsiveness: check cold keyboard open/dismiss speed across apps, switching away and back, and opening the keyboard's settings panel (one tap should open it cleanly).
+- iPad & compact layouts: tap-typing, swiping, and backspace-undo across full-width iPad and one-handed phone layouts.
