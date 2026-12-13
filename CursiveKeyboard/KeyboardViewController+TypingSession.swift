@@ -1,0 +1,185 @@
+import CursiveKeyboardKit
+import UIKit
+
+/// Forwarding accessors and `UITextInputDelegate` hooks connecting `KeyboardViewController` to
+/// `TypingSession` (`TypingSession.swift`, roadmap §2.2).
+extension KeyboardViewController {
+    var fieldSnapshot: FieldSnapshot {
+        get { typingSession.fieldSnapshot }
+        set { typingSession.fieldSnapshot = newValue }
+    }
+
+    var settingsStatThrottle: SettingsStatThrottle {
+        get { typingSession.settingsStatThrottle }
+        set { typingSession.settingsStatThrottle = newValue }
+    }
+
+    var suggestions: SwipeSuggestions? {
+        get { typingSession.bar.suggestions }
+        set { typingSession.bar.suggestions = newValue }
+    }
+
+    var isRecalled: Bool {
+        get { typingSession.bar.isRecalled }
+        set { typingSession.bar.isRecalled = newValue }
+    }
+
+    var recalledAfterCount: Int {
+        get { typingSession.bar.recalledAfterCount }
+        set { typingSession.bar.recalledAfterCount = newValue }
+    }
+
+    var predictions: [String] {
+        get { typingSession.bar.predictions }
+        set { typingSession.bar.predictions = newValue }
+    }
+
+    var typingSuggestions: [String] {
+        get { typingSession.bar.typingSuggestions }
+        set { typingSession.bar.typingSuggestions = newValue }
+    }
+
+    var typedWord: String? {
+        get { typingSession.bar.typedWord }
+        set { typingSession.bar.typedWord = newValue }
+    }
+
+    var typedWordTail: Int {
+        get { typingSession.bar.typedWordTail }
+        set { typingSession.bar.typedWordTail = newValue }
+    }
+
+    var selectionSuggestions: SwipeSuggestions? {
+        get { typingSession.bar.selectionSuggestions }
+        set { typingSession.bar.selectionSuggestions = newValue }
+    }
+
+    var isConfirmingForget: Bool {
+        get { typingSession.bar.isConfirmingForget }
+        set { typingSession.bar.isConfirmingForget = newValue }
+    }
+
+    var pendingWord: (word: String, capitalizedByShift: Bool)? {
+        get { typingSession.pendingWord }
+        set { typingSession.pendingWord = newValue }
+    }
+
+    var pendingWordIsCorrection: Bool {
+        get { typingSession.pendingWordIsCorrection }
+        set { typingSession.pendingWordIsCorrection = newValue }
+    }
+
+    var correctionBeingFinished: LastCorrection? {
+        get { typingSession.correctionBeingFinished }
+        set { typingSession.correctionBeingFinished = newValue }
+    }
+
+    var pendingPrevious: (word: String, previous: String)? {
+        get { typingSession.pendingPrevious }
+        set { typingSession.pendingPrevious = newValue }
+    }
+
+    var uncorrectedWord: UncorrectedWord? {
+        get { typingSession.uncorrectedWord }
+        set { typingSession.uncorrectedWord = newValue }
+    }
+
+    var lastRetroactiveCorrection: RetroactiveCorrection? {
+        get { typingSession.lastRetroactiveCorrection }
+        set { typingSession.lastRetroactiveCorrection = newValue }
+    }
+
+    var lastCorrection: LastCorrection? {
+        get { typingSession.lastCorrection }
+        set { typingSession.lastCorrection = newValue }
+    }
+
+    var lastPairRevision: PairRevisionRecord? {
+        get { typingSession.lastPairRevision }
+        set { typingSession.lastPairRevision = newValue }
+    }
+
+    var deletedSwipe: (spelling: String, textBefore: String)? {
+        get { typingSession.deletedSwipe }
+        set { typingSession.deletedSwipe = newValue }
+    }
+
+    var automaticSpaceContext: String? {
+        get { typingSession.automaticSpaceContext }
+        set { typingSession.automaticSpaceContext = newValue }
+    }
+
+    var doubleSpacePeriodContext: String? {
+        get { typingSession.doubleSpacePeriodContext }
+        set { typingSession.doubleSpacePeriodContext = newValue }
+    }
+
+    var wordDeleteContext: BackspaceRepeat.WordDeleteRecord? {
+        get { typingSession.wordDeleteContext }
+        set { typingSession.wordDeleteContext = newValue }
+    }
+
+    var isDeletingWords: Bool {
+        get { typingSession.isDeletingWords }
+        set { typingSession.isDeletingWords = newValue }
+    }
+
+    var recentSwipes: [SwipeSuggestions] {
+        get { typingSession.recentSwipes }
+        set { typingSession.recentSwipes = newValue }
+    }
+
+    var swipedWords: [SwipedWord] {
+        get { typingSession.swipedWords }
+        set { typingSession.swipedWords = newValue }
+    }
+
+    var keptOriginals: Set<String> {
+        get { typingSession.keptOriginals }
+        set { typingSession.keptOriginals = newValue }
+    }
+
+    var keptPairOriginals: Set<String> {
+        get { typingSession.keptPairOriginals }
+        set { typingSession.keptPairOriginals = newValue }
+    }
+
+    var keptLowercaseAt: String? {
+        get { typingSession.keptLowercaseAt }
+        set { typingSession.keptLowercaseAt = newValue }
+    }
+
+    var typingBeforeNextWord: Bool {
+        get { typingSession.typingBeforeNextWord }
+        set { typingSession.typingBeforeNextWord = newValue }
+    }
+
+    var ownEditContext: (before: String, after: String)? {
+        get { typingSession.ownEditContext }
+        set { typingSession.ownEditContext = newValue }
+    }
+
+    var swipeCorrection: SwipeCorrection? {
+        get { typingSession.swipeCorrection }
+        set { typingSession.swipeCorrection = newValue }
+    }
+
+    var cachedTextBefore: String { typingSession.fieldSnapshot.context(from: textDocumentProxy).before }
+    var cachedTextAfter: String { typingSession.fieldSnapshot.context(from: textDocumentProxy).after }
+    var cachedSelectedText: String { typingSession.fieldSnapshot.context(from: textDocumentProxy).selected }
+
+    override func textWillChange(_: UITextInput?) {
+        typingSession.fieldSnapshot.invalidate()
+    }
+
+    override func textDidChange(_: UITextInput?) {
+        typingSession.fieldSnapshot.invalidate()
+        contextDidChange()
+    }
+
+    override func selectionDidChange(_: UITextInput?) {
+        typingSession.fieldSnapshot.invalidate()
+        typingSession.isDeletingWords = false
+        contextDidChange()
+    }
+}

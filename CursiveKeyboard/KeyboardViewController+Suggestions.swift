@@ -14,16 +14,23 @@ extension KeyboardViewController {
             guard let self else { return }
             // What the bar shows is what's acted on, not an update still on its way.
             flushBarWork()
-            if selectionSuggestions != nil {
+            if typingSession.bar.selectionSuggestions != nil {
                 replaceSelection(with: word)
             } else if selectInCorrectionBar(word) {
                 return
-            } else if predictions.contains(word) {
-                insertPrediction(word)
-            } else if let typed = typedWord, suggestions == nil, typingSuggestions.contains(word) || word == typed {
-                replaceTypedWord(typed, with: word)
-            } else if suggestions != nil {
-                replaceSwipedWord(with: word)
+            } else {
+                switch typingSession.bar.action(for: word) {
+                case .selection:
+                    replaceSelection(with: word)
+                case .prediction:
+                    insertPrediction(word)
+                case let .typing(typed):
+                    replaceTypedWord(typed, with: word)
+                case .swipe:
+                    replaceSwipedWord(with: word)
+                case .none:
+                    break
+                }
             }
         }
         suggestionBar.onLongPress = { [weak self] word in self?.offerWordActions(word) }
@@ -42,15 +49,7 @@ extension KeyboardViewController {
         if let old = suggestions, old.candidates != new?.candidates {
             rememberSwipe(old)
         }
-        if new?.candidates != suggestions?.candidates {
-            isRecalled = false
-            recalledAfterCount = 0
-        }
-        suggestions = new
-        predictions = []
-        typingSuggestions = []
-        typedWord = nil
-        typedWordTail = 0
+        typingSession.bar.setSwipe(new)
         suggestionBar.show(new)
     }
 
@@ -82,10 +81,8 @@ extension KeyboardViewController {
 
     /// Records the text around the cursor after one of our own edits (see `ownEditContext`).
     func noteOwnEdit() {
-        ownEditContext = (
-            textDocumentProxy.documentContextBeforeInput ?? "",
-            textDocumentProxy.documentContextAfterInput ?? ""
-        )
+        fieldSnapshot.invalidate()
+        ownEditContext = (cachedTextBefore, cachedTextAfter)
         if let context = ownEditContext {
             refreshSwipeCorrection(before: context.before, after: context.after)
         }
@@ -95,15 +92,14 @@ extension KeyboardViewController {
 
     /// Shows the word being typed with the completions and corrections found for it.
     private func showTypingSuggestions(for word: String, tail: Int, found: [String]) {
-        typedWord = word
-        typedWordTail = tail
         // Words the user asked to see less of go last.
         let demoted = suggestedLessWords
         let isDemoted = { (word: String) in demoted.contains(word) || demoted.contains(word.lowercased()) }
         let changes = dictionaryChanges
         let shown = found.filter { !changes.isTurnedOff($0) }
         let ranked = shown.filter { !isDemoted($0) } + shown.filter(isDemoted)
-        typingSuggestions = Array(SwipeSuggestions.withoutAbbreviationVariants(ranked, shown: [word]).prefix(2))
+        let top = Array(SwipeSuggestions.withoutAbbreviationVariants(ranked, shown: [word]).prefix(2))
+        typingSession.bar.showTyping(word: word, tail: tail, suggestions: top)
         let isKnown = decoderEngine.map { engine in
             // "Hello" at a sentence start is the word "hello".
             let spellings = Set([word, word.lowercased()])
@@ -111,7 +107,7 @@ extension KeyboardViewController {
                 spellings.contains { LearnedWords.isKnown($0, in: lexicon) }
             }
         } ?? true
-        suggestionBar.showTyping(word, suggestions: typingSuggestions, isKnown: isKnown)
+        suggestionBar.showTyping(word, suggestions: top, isKnown: isKnown)
     }
 
     /// Fills the bar with the context model's likeliest next words: after a finished word and
@@ -121,12 +117,13 @@ extension KeyboardViewController {
     /// suggestions. The lookups run on `barWork`'s queue; the bar changes when they're back.
     func updatePredictions() {
         guard !isConfirmingForget else { return }
+        fieldSnapshot.invalidate()
         barGeneration += 1
         guard !isDeletingWords else {
             showNothingInBar()
             return
         }
-        let text = textDocumentProxy.documentContextBeforeInput ?? ""
+        let text = cachedTextBefore
         if suggestions == nil, let correction = currentCorrection {
             if text.last == " " {
                 prepareNextWord(before: text)
@@ -134,7 +131,7 @@ extension KeyboardViewController {
             showCorrectionBar(correction)
             return
         }
-        let after = textDocumentProxy.documentContextAfterInput ?? ""
+        let after = cachedTextAfter
         guard let (context, canPredict) = barContext(before: text, after: after) else { return }
         let engine = hidesTypedText ? nil : decoderEngine
         let predictsNext = canPredict && keyboardView.settings.predictionsEnabled && engine?.contextModel != nil
@@ -195,10 +192,7 @@ extension KeyboardViewController {
     func applyBarWork() {
         guard let result = barWork.take(), isOnScreen, result.generation == barGeneration else { return }
         let new = result.predictions
-        predictions = new
-        typingSuggestions = []
-        typedWord = nil
-        typedWordTail = 0
+        typingSession.bar.showPredictions(new)
         if new.isEmpty, let suggestions {
             suggestionBar.show(suggestions)
         } else if new.isEmpty, suggestions == nil, let typed = result.typed {
@@ -308,18 +302,13 @@ extension KeyboardViewController {
 
     /// An empty bar (while a held backspace deletes words).
     func showNothingInBar() {
-        predictions = []
-        typingSuggestions = []
-        typedWord = nil
-        typedWordTail = 0
+        typingSession.bar.clearOverlay()
         suggestionBar.show(nil)
     }
 
     func clearSuggestions() {
         guard suggestions != nil || !predictions.isEmpty else { return }
         showSuggestions(nil)
-        isRecalled = false
-        recalledAfterCount = 0
     }
 
     /// Swaps the swiped word for the tapped alternative.

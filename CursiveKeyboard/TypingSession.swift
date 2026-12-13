@@ -1,0 +1,252 @@
+import CursiveKeyboardKit
+import UIKit
+
+/// The text around the cursor, read from the text field once per event cycle and cached, so
+/// one key press doesn't make a dozen separate XPC `textDocumentProxy` reads (roadmap §2.2).
+/// Invalidated whenever the keyboard mutates the field, and when `textDidChange`,
+/// `selectionDidChange` or `endSession` fires.
+struct FieldSnapshot: Equatable {
+    struct Context: Equatable {
+        var before: String
+        var after: String
+        var selected: String
+    }
+
+    private var cached: Context?
+
+    mutating func context(from proxy: UITextDocumentProxy) -> Context {
+        if let cached {
+            return cached
+        }
+        let context = Context(
+            before: proxy.documentContextBeforeInput ?? "",
+            after: proxy.documentContextAfterInput ?? "",
+            selected: proxy.selectedText ?? ""
+        )
+        cached = context
+        return context
+    }
+
+    mutating func invalidate() {
+        cached = nil
+    }
+}
+
+/// Throttles App Group settings `stat()` checks to at most one per `minimumInterval` (roadmap §2.2).
+struct SettingsStatThrottle: Equatable {
+    var lastCheckTime: TimeInterval = -.infinity
+    static let minimumInterval: TimeInterval = 0.5
+
+    mutating func shouldCheck(
+        now: TimeInterval = ProcessInfo.processInfo.systemUptime,
+        force: Bool = false
+    ) -> Bool {
+        guard force || now - lastCheckTime >= Self.minimumInterval else { return false }
+        lastCheckTime = now
+        return true
+    }
+
+    mutating func reset() {
+        lastCheckTime = -.infinity
+    }
+}
+
+/// Consolidated suggestion-bar state machine (roadmap §2.2), replacing 9 coupled properties on
+/// `KeyboardViewController` so predictions and tap-typing state are mutually exclusive while a
+/// 1-candidate active swipe can coexist with next-word predictions.
+struct BarState: Equatable {
+    struct ActiveSwipe: Equatable {
+        var suggestions: SwipeSuggestions
+        var isRecalled = false
+        var recalledAfterCount = 0
+    }
+
+    enum Overlay: Equatable {
+        case none
+        case predictions([String])
+        case typing(word: String, tail: Int, suggestions: [String])
+    }
+
+    enum SelectionAction: Equatable {
+        case selection
+        case prediction
+        case typing(typed: String)
+        case swipe
+        case none
+    }
+
+    var activeSwipe: ActiveSwipe?
+    var overlay: Overlay = .none
+    var selectionSuggestions: SwipeSuggestions?
+    var isConfirmingForget = false
+
+    var suggestions: SwipeSuggestions? {
+        get { activeSwipe?.suggestions }
+        set { setSwipe(newValue) }
+    }
+
+    var isRecalled: Bool {
+        get { activeSwipe?.isRecalled ?? false }
+        set {
+            guard activeSwipe != nil else { return }
+            activeSwipe?.isRecalled = newValue
+        }
+    }
+
+    var recalledAfterCount: Int {
+        get { activeSwipe?.recalledAfterCount ?? 0 }
+        set {
+            guard activeSwipe != nil else { return }
+            activeSwipe?.recalledAfterCount = newValue
+        }
+    }
+
+    var predictions: [String] {
+        get {
+            if case let .predictions(list) = overlay { return list }
+            return []
+        }
+        set { showPredictions(newValue) }
+    }
+
+    var typingSuggestions: [String] {
+        get {
+            if case let .typing(_, _, list) = overlay { return list }
+            return []
+        }
+        set {
+            if case let .typing(word, tail, _) = overlay {
+                overlay = .typing(word: word, tail: tail, suggestions: newValue)
+            }
+        }
+    }
+
+    var typedWord: String? {
+        get {
+            if case let .typing(word, _, _) = overlay { return word }
+            return nil
+        }
+        set {
+            guard let newValue else {
+                if case .typing = overlay { overlay = .none }
+                return
+            }
+            if case let .typing(_, tail, list) = overlay {
+                overlay = .typing(word: newValue, tail: tail, suggestions: list)
+            } else {
+                overlay = .typing(word: newValue, tail: 0, suggestions: [])
+            }
+        }
+    }
+
+    var typedWordTail: Int {
+        get {
+            if case let .typing(_, tail, _) = overlay { return tail }
+            return 0
+        }
+        set {
+            if case let .typing(word, _, list) = overlay {
+                overlay = .typing(word: word, tail: newValue, suggestions: list)
+            }
+        }
+    }
+
+    mutating func setSwipe(_ new: SwipeSuggestions?) {
+        let keepRecall = new?.candidates == activeSwipe?.suggestions.candidates
+        let recalled = keepRecall ? (activeSwipe?.isRecalled ?? false) : false
+        let afterCount = keepRecall ? (activeSwipe?.recalledAfterCount ?? 0) : 0
+        activeSwipe = new.map { ActiveSwipe(suggestions: $0, isRecalled: recalled, recalledAfterCount: afterCount) }
+        overlay = .none
+    }
+
+    mutating func showPredictions(_ new: [String]) {
+        overlay = new.isEmpty ? .none : .predictions(new)
+    }
+
+    mutating func showTyping(word: String, tail: Int, suggestions: [String]) {
+        activeSwipe = nil
+        overlay = .typing(word: word, tail: tail, suggestions: suggestions)
+    }
+
+    mutating func clearOverlay() {
+        overlay = .none
+    }
+
+    mutating func resetAll() {
+        activeSwipe = nil
+        overlay = .none
+        selectionSuggestions = nil
+        isConfirmingForget = false
+    }
+
+    func action(for word: String) -> SelectionAction {
+        if selectionSuggestions != nil {
+            return .selection
+        }
+        switch overlay {
+        case let .predictions(list) where list.contains(word):
+            return .prediction
+        case let .typing(typed, _, list) where activeSwipe == nil && (list.contains(word) || word == typed):
+            return .typing(typed: typed)
+        default:
+            return activeSwipe != nil ? .swipe : .none
+        }
+    }
+}
+
+/// Value-typed container consolidating `KeyboardViewController`'s per-session editing, undo,
+/// suggestion-bar, and field-snapshot state (roadmap §2.2).
+struct TypingSession {
+    var bar = BarState()
+    var fieldSnapshot = FieldSnapshot()
+    var settingsStatThrottle = SettingsStatThrottle()
+    var pendingWord: (word: String, capitalizedByShift: Bool)? {
+        didSet { pendingWordIsCorrection = false }
+    }
+    var pendingWordIsCorrection = false
+    var correctionBeingFinished: KeyboardViewController.LastCorrection?
+    var pendingPrevious: (word: String, previous: String)?
+    var uncorrectedWord: KeyboardViewController.UncorrectedWord?
+    var lastRetroactiveCorrection: KeyboardViewController.RetroactiveCorrection?
+    var lastCorrection: KeyboardViewController.LastCorrection?
+    var lastPairRevision: KeyboardViewController.PairRevisionRecord?
+    var deletedSwipe: (spelling: String, textBefore: String)?
+    var automaticSpaceContext: String?
+    var doubleSpacePeriodContext: String?
+    var wordDeleteContext: BackspaceRepeat.WordDeleteRecord?
+    var isDeletingWords = false
+    var recentSwipes: [SwipeSuggestions] = []
+    var swipedWords: [KeyboardViewController.SwipedWord] = []
+    var keptOriginals: Set<String> = []
+    var keptPairOriginals: Set<String> = []
+    var keptLowercaseAt: String?
+    var typingBeforeNextWord = false
+    var ownEditContext: (before: String, after: String)?
+    var swipeCorrection: KeyboardViewController.SwipeCorrection?
+
+    mutating func clearTransientEditingState() {
+        bar.resetAll()
+        fieldSnapshot.invalidate()
+        pendingWord = nil
+        pendingWordIsCorrection = false
+        correctionBeingFinished = nil
+        pendingPrevious = nil
+        uncorrectedWord = nil
+        lastRetroactiveCorrection = nil
+        lastCorrection = nil
+        lastPairRevision = nil
+        deletedSwipe = nil
+        automaticSpaceContext = nil
+        doubleSpacePeriodContext = nil
+        wordDeleteContext = nil
+        isDeletingWords = false
+        recentSwipes = []
+        swipedWords = []
+        keptOriginals = []
+        keptPairOriginals = []
+        keptLowercaseAt = nil
+        typingBeforeNextWord = false
+        ownEditContext = nil
+        swipeCorrection = nil
+    }
+}

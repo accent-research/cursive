@@ -7,6 +7,7 @@ extension KeyboardViewController {
     /// Reads the app's settings (read-only: the keyboard can't write to the App Group with
     /// Full Access off) from the shared file, which is never stale.
     func reloadSettings() {
+        settingsStatThrottle.reset()
         #if DEBUG
             if let testEnvironment {
                 keyboardView.settings = testEnvironment.settings
@@ -75,9 +76,11 @@ extension KeyboardViewController {
                 return
             }
         #endif
-        if currentDocumentIdentifier != settingsDocument
-            || KeyboardSettings.sharedFileModificationDate() != settingsStamp
-        {
+        let documentChanged = currentDocumentIdentifier != settingsDocument
+        // The file's `stat()` is throttled (roadmap §2.2): keystrokes in the same field don't
+        // hit the disk, but a new field forces a check (and records it).
+        guard settingsStatThrottle.shouldCheck(force: documentChanged) else { return }
+        if documentChanged || KeyboardSettings.sharedFileModificationDate() != settingsStamp {
             reloadSettings()
         } else {
             reloadPersonalDictionaryIfChanged()
