@@ -1,8 +1,9 @@
 #!/bin/sh
-# Installs Cursive's trained models in the keyboard (2026-11-27), from the files of a GitHub release:
+# Installs Cursive's trained models in the keyboard (2026-12-13), from the files of a GitHub release:
 #   - CursiveEncoder.mlpackage: the swipe encoder (training/configs/multilayout.json)
-#   - CursiveContext.mlpackage and CursiveContext-vocab.txt: the neural context model
-#     (training/configs/lm-256x4.json)
+#   - CursiveContext.mlpackage, CursiveContext-vocab.txt, and CursiveContext-vocab.cvoc: the
+#     sentence-end neural context model (training/configs/lm-256x4-end.json), its word list, and
+#     its binary-packed mmap vocabulary
 #   - FUTO-Swipe-Dataset-LICENSE.txt: the license of the encoder's training data, shown in About
 # into CursiveKeyboard/SwipeModels/ (gitignored). With --checkpoints it also fetches the PyTorch
 # checkpoints they were exported from (for training; the app doesn't use them).
@@ -18,17 +19,18 @@ set -eu
 cd "$(dirname "$0")/.."
 
 REPO="accent-research/cursive"
-RELEASE="v0.5.1"
-# sha256 file (uploaded 2026-11-27)
+RELEASE="models-0.6"
+# sha256 file (uploaded 2026-12-13)
 FILES="
 a1b65131e628f82adee359a3dc0c59575d384c0980a08f0c9e1769128d36dab2 CursiveEncoder.mlpackage.zip
-790a4cf5e664db4fac4d7217c3f1f4b6d14d7122d28c555d1535db51e783508f CursiveContext.mlpackage.zip
+12846fe11092746fe86039c069d354cb2a88d66f255d0b6121cabf66a585f923 CursiveContext.mlpackage.zip
 a28b160a0fbdaef6e9435a116ea18b8f664be1580bf135b1596b344acaef5f32 CursiveContext-vocab.txt
+dfc637c93edea119644587814f82f605ce879756084cb37bacfddcc3bb27f8cf CursiveContext-vocab.cvoc
 60968505ce2909b45997d104b678eb42474d47174924338cd0fa652abe0fff60 FUTO-Swipe-Dataset-LICENSE.txt
 "
 CHECKPOINTS="
 efb989c1e61ff4a83fd6bec0d06e2f9d558e95cb35f9f78d49c5ecadad50e436 cursive-encoder-multilayout.pt
-14a9670a8c7d8995b13c048d932732fd75376edf23e3e5b1dafd90cb96a0d34e cursive-context-256x4.pt
+c06d56630ecbeb9e3061c163791d908c837ff0de52da3fdc6b8d5230f20bf2d3 cursive-context-256x4-end.pt
 "
 [ "${1:-}" = "--checkpoints" ] && FILES="$FILES$CHECKPOINTS"
 
