@@ -19,7 +19,9 @@ extension KeyboardViewController {
             finished.word, capitalizedByShift: finished.atSentenceStart, lexicon: lexicon
         )
         guard !learnedWords.isSwipeable(word, lexicon: lexicon),
-              !learnedWords.isSwipeable(finished.word, lexicon: lexicon)
+              !learnedWords.isSwipeable(finished.word, lexicon: lexicon),
+              !supplementaryLexicon.containsWord(word),
+              !supplementaryLexicon.containsWord(finished.word)
         else { return nil }
         return word
     }
@@ -82,5 +84,38 @@ extension KeyboardViewController {
             suggestionBar.show(suggestions)
         }
         updatePredictions()
+    }
+
+    func applyBarReplacement(
+        _ word: String, for typed: String, preReplaceBefore: String, isTextReplacement: Bool
+    ) {
+        let proxy = textDocumentProxy
+        restoreRecentCorrectionIfNeeded(replaced: typed, with: word)
+        if !isTextReplacement, typingSuggestions.count > 1, let best = typingSuggestions.first, word != best,
+           typingSuggestions.contains(word)
+        {
+            rejectWord(dictionarySpelling(of: best), weight: LearnedWords.weakRejection)
+        }
+        for _ in 0 ..< typed.count {
+            proxy.deleteBackward()
+        }
+        proxy.insertText(word)
+        if !isTextReplacement {
+            learnPickedSuggestion(word, casing: .asIs)
+        }
+    }
+
+    func finishTypedBarReplacementSpace(
+        _ word: String, typed: String, preReplaceBefore: String, isTextReplacement: Bool
+    ) {
+        let proxy = textDocumentProxy
+        let pronoun = isTextReplacement ? nil : capitalizePronoun(before: " ")
+        if !isTextReplacement {
+            learnFinishedWord()
+        }
+        proxy.insertText(" ")
+        let insertedWord = pronoun?.replacement ?? word
+        let expected = String(preReplaceBefore.dropLast(typed.count)) + insertedWord + " "
+        noteAutomaticSpace(expectedBefore: expected)
     }
 }

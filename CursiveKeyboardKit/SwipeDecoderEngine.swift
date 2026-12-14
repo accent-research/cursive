@@ -172,16 +172,20 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     }
 
     private let sessionLexiconLock = OSAllocatedUnfairLock<Lexicon?>(initialState: nil)
+    private let supplementaryLexiconLock = OSAllocatedUnfairLock<Lexicon?>(initialState: nil)
+    var supplementaryLexicon: Lexicon? {
+        get { supplementaryLexiconLock.withLock { $0 } }
+        set { supplementaryLexiconLock.withLock { $0 = newValue } }
+    }
     /// About a factor of 20 in likelihood: a demoted word still wins when the swipe clearly
     /// spells it, but loses close calls.
     public static let demotedPenalty = 3.0
     var personalLexicon: Lexicon?
 
-    /// Dictionaries of permanently known words (main dictionary, personal dictionary, and
-    /// learned words that reached `LearnedWords.newWordThreshold`), used to decide whether a
-    /// word at the cursor is already permanently known or should be shown in quotes to add.
+    /// Dictionaries of permanently known words (main, personal, supplementary, and learned words
+    /// past `newWordThreshold`), used to tell permanent words apart from unlearned spellings.
     public var permanentLexicons: [Lexicon] {
-        [lexicon] + [personalLexicon, learnedLexicon].compactMap(\.self)
+        [lexicon] + [personalLexicon, supplementaryLexicon, learnedLexicon].compactMap(\.self)
     }
 
     /// The dictionaries tap-typing suggestions and corrections search: the permanent ones plus
@@ -192,7 +196,7 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
 
     /// The extra lexicons a swipe is searched in, next to the main one.
     private var extraLexicons: [Lexicon] {
-        [personalLexicon, learnedLexicon, sessionLexicon].compactMap(\.self)
+        [personalLexicon, supplementaryLexicon, learnedLexicon, sessionLexicon].compactMap(\.self)
     }
 
     /// Score bonus per learned use, on a log scale: weight · ln(1 + uses).

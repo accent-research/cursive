@@ -19,6 +19,9 @@ final class BackgroundIOState {
         didSet { dictionaryChangesVersion &+= 1 }
     }
     var dictionaryChangesStamp: Date??
+    var supplementaryLexicon = SupplementaryLexicon.empty
+    var didLoadSupplementaryLexicon = false
+    var isLoadingSupplementaryLexicon = false
     var personalDictionaryURL: @Sendable () -> URL?
     var dictionaryChangesURL: @Sendable () -> URL?
     #if DEBUG
@@ -26,6 +29,7 @@ final class BackgroundIOState {
         var onAfterLearningLoad: (@Sendable () async -> Void)?
         var onBeforeAppGroupReload: (@Sendable () async -> Void)?
         var onAfterAppGroupReload: (@Sendable () async -> Void)?
+        var supplementaryLexiconLoader: (@Sendable () async -> [SupplementaryLexicon.Entry])?
     #endif
 
     init(

@@ -73,6 +73,8 @@ extension KeyboardViewController {
         /// The Built-in dictionary changes, apart from every other test's.
         var dictionaryChanges = DictionaryChanges() { didSet { dictionaryChangesVersion &+= 1 } }
         var dictionaryChangesVersion: UInt64 = 0
+        /// Optional in-memory `UILexicon` stand-in for controller tests.
+        var supplementaryLexicon = SupplementaryLexicon.empty
         /// Optional isolated background I/O state for async controller tests.
         var backgroundIO: BackgroundIOState?
 

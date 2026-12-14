@@ -4,7 +4,7 @@
 
 This page is written for users and kept accurate for every release. Developers: if a change touches what is stored, where, or for how long, update this page in the same commit (see `CLAUDE.md`).
 
-Last reviewed: 2026-12-05.
+Last reviewed: 2026-12-13.
 
 ## What iOS guarantees
 
@@ -20,6 +20,8 @@ In fields marked as passwords, iOS swaps in Apple's own keyboard, so Cursive nev
 To rank swipe candidates ("its" or "it's"?), complete the word you're typing, and suggest the next word, the keyboard reads the words of the current sentence before the cursor. This happens in memory, at that moment, and isn't stored. While **Learn my words** is on (outside private mode and sensitive fields), the keyboard also keeps an in-memory count of up to 256 words you've finished in the current text field — and, if **Learn word pairs** is also on, up to 256 word pairs — so a name or term you type in one sentence can already be swiped, completed or corrected to in the next without lowering the two-use bar for saving words permanently; that list is never written anywhere and is cleared as soon as you switch text fields, turn on private mode, delete learned data, or close the keyboard. What can be saved across sessions is **Learn my words** and **Learn word pairs** (below, pairs off unless you turn them on; pairs keep which word you used right after which, never more than two words together). Next-word predictions can be turned off in the app (**Predict the next word**), since words shown on screen hint at what you wrote; so can suggestions for the word you're typing (**Suggest words while typing**). Likewise, while the keyboard is open it keeps your last 30 swiped words and their alternatives in memory, so tapping back into one brings its alternatives back; that list is never written anywhere and is gone when the keyboard closes.
 
 **Automatic correction** (**Correct typos automatically**, off by default; when on, it looks at each word you tap out — including where on the keys its taps landed — when you finish it, and at the sentence before it, in memory, to pick a fix when one is clearly likelier; **Correction strength**, Balanced by default, only sets how sure that fix must be). Tap positions are never written anywhere and are dropped as soon as that word (and any one-word-later look-back) finishes, or when you move the cursor, switch fields, turn on private mode, or close the keyboard. Automatic correction never runs in private mode or sensitive fields, or in fields where the app turns autocorrection off. If you undo a correction, the keyboard remembers that word in memory so it doesn't change it again; that list is gone when the keyboard closes. With automatic correction on, two swiped words in a row are also read together, so the second can change the first ("in sorry" → "I'm sorry"); this uses the scores the keyboard already keeps in memory for the last swipes, and the same in-memory list of words you put back.
+
+While active, the keyboard also asks iOS (`UILexicon`) for your Contacts' names and your iOS System Text Replacement shortcuts (Settings → General → Keyboard → Text Replacement), without Full Access. Both stay strictly in memory for the current keyboard process and are never written to disk: contact names help Cursive recognize names while typing, swiping, and autocorrecting without offering to save them or "correcting" them away, and Text Replacements let your shortcuts expand as you type or tap them in the suggestions bar.
 
 ## What Cursive stores
 

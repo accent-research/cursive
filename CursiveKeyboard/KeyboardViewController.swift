@@ -95,6 +95,13 @@ final class KeyboardViewController: UIInputViewController {
         #endif
         return Self.sharedBackgroundIO.learnedPhrases
     }
+    var supplementaryLexicon: SupplementaryLexicon {
+        #if DEBUG
+            if let background = testEnvironment?.backgroundIO { return background.supplementaryLexicon }
+            if let testEnvironment { return testEnvironment.supplementaryLexicon }
+        #endif
+        return Self.sharedBackgroundIO.supplementaryLexicon
+    }
     /// Private mode switched on in the panel: stays on, in every keyboard that comes up, until
     /// it's turned off there (user, 2026-11-28). Kept in the keyboard's own defaults (one flag;
     /// `docs/privacy.md`). Sensitive fields turn it on automatically too, for that field only:
@@ -245,6 +252,7 @@ final class KeyboardViewController: UIInputViewController {
         super.viewDidAppear(animated)
         allowTouchesAtScreenEdges()
         startLearningLoadIfNeeded()
+        startSupplementaryLexiconLoadIfNeeded()
         startDecoderLoad()
     }
 

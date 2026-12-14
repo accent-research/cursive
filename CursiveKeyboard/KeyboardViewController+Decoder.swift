@@ -63,6 +63,10 @@ extension KeyboardViewController {
                     if !personal.isEmpty {
                         engine.setPersonalWords(personal)
                     }
+                    let supplementary = Self.sharedBackgroundIO.supplementaryLexicon.words
+                    if !supplementary.isEmpty {
+                        engine.setSupplementaryWords(supplementary)
+                    }
                     Self.sharedDecoder = (engine, readout)
                 }
                 Self.isLoadingDecoder = false
@@ -194,6 +198,10 @@ extension KeyboardViewController {
             let personal = Array(backgroundIO.learnedWords.personalWords)
             if !personal.isEmpty {
                 shared.decoder.setPersonalWords(personal)
+            }
+            let supplementary = backgroundIO.supplementaryLexicon.words
+            if !supplementary.isEmpty {
+                shared.decoder.setSupplementaryWords(supplementary)
             }
             applyLearningSettings()
             reloadPersonalDictionaryIfChanged()
