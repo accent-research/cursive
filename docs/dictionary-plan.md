@@ -6,6 +6,7 @@ Tuesday 2026-11-24. Read `docs/decisions.md` (2026-11-22 entries) and `LICENSES.
 ## Progress
 
 - **2026-11-24:** steps 1 and 2 done (`docs/decisions.md`, 2026-11-24): 2,293 web words, swipe accuracy unchanged, the user's review found no exclusions (the top of the sample is chemistry and medicine: SCOWL size-80 words weighted by Google Books; weighting them by C4 instead was offered, not done). Shipped in 0.3.4 (TestFlight build 336). Left: real use; step 3 only if the words still fall short.
+- **2026-12-13:** Priority 6.2 C4 lexicon re-weighting evaluated across geometric and linear blends and **not shipped** (`docs/decisions.md`, 2026-12-13). Best `dev` candidate (`geo_w025`) gave negligible held-out `test` differences under the shipped `BlendedContextModel` (`swipe1-test` `+0.016` pts, `ClearFlow` `-0.026` pts, `c4-00063` Balanced `+0.26` pts fixed at `+0.04` wrong), while C4's bad-word filter demoted profanity 22–27 points, lifted HTML entity noise (`quot`), and flipped `297` multi-spelling trie nodes (`apple`/`Apple`), requiring an `en-US.ngram` rebuild.
 
 ## Where it stood (2026-11-22)
 
