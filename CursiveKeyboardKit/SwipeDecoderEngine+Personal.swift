@@ -95,6 +95,29 @@ public extension SwipeDecoderEngine {
         buildSessionLexicon()
     }
 
+    /// Replaces the in-memory `UILexicon` contact lexicon asynchronously, indexing only words not
+    /// already in the main or personal lexicon so common English words keep their normal weights.
+    func setSupplementaryWords(_ words: [String]) {
+        queue.async { [self] in rebuildSupplementaryLexicon(words) }
+    }
+
+    internal func rebuildSupplementaryLexicon(_ words: [String]) {
+        var seen = Set<String>()
+        let missing = words.filter { word in
+            guard !personalWords.contains(word),
+                  !LearnedWords.isKnown(word, in: lexicon),
+                  !LearnedWords.isKnown(word.lowercased(), in: lexicon)
+            else { return false }
+            return seen.insert(word).inserted
+        }
+        supplementaryLexicon = missing.isEmpty ? nil : (try? LexiconBuilder.build(
+            missing.map { LexiconBuilder.Word(spelling: $0, count: 1) },
+            fixedFrequency: Self.personalWordFrequency
+        ))
+        .flatMap { Lexicon(data: $0) }
+        buildSessionLexicon()
+    }
+
     /// Rebuilds the small lexicon of learned new words. Call after learning changes which
     /// words pass `LearnedWords.newWordThreshold` (cheap: a few hundred words at most).
     /// Main thread: the words and counts are copied here, the lexicon built on `queue`.
@@ -132,7 +155,7 @@ public extension SwipeDecoderEngine {
             return
         }
         let swipeable = Set(queueLearnedCounts.compactMap { $0.value >= LearnedWords.newWordThreshold ? $0.key : nil })
-        let userLexicons = [personalLexicon, learnedLexicon].compactMap(\.self)
+        let userLexicons = [personalLexicon, supplementaryLexicon, learnedLexicon].compactMap(\.self)
         let spellings = queueSessionCache.newWords(
             notIn: lexicon, personalWords: personalWords, alreadySwipeable: swipeable
         ).filter { spelling in

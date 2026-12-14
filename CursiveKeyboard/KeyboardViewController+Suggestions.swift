@@ -103,6 +103,12 @@ extension KeyboardViewController {
             ranked.removeAll { $0 == recalled.original }
             ranked.insert(recalled.original, at: 0)
         }
+        if tail == 0, let hit = supplementaryReplacement(for: cachedTextBefore),
+           hit.shortcut.lowercased() == word.lowercased(), hit.replacement != word
+        {
+            ranked.removeAll { $0 == hit.replacement }
+            ranked.insert(hit.replacement, at: 0)
+        }
         let top = Array(SwipeSuggestions.withoutAbbreviationVariants(ranked, shown: [word]).prefix(2))
         typingSession.bar.showTyping(word: word, tail: tail, suggestions: top)
         let isKnown = decoderEngine.map { engine in
@@ -205,6 +211,10 @@ extension KeyboardViewController {
         } else if new.isEmpty, suggestions == nil, let typed = result.typed {
             showTypingSuggestions(for: typed.word, tail: typed.tail.count, found: result.found ?? [])
         } else if new.isEmpty, suggestions == nil, !WordAtCursor.startsWord(result.after),
+                  let hit = supplementaryReplacement(for: result.text)
+        {
+            showTextReplacementChip(hit)
+        } else if new.isEmpty, suggestions == nil, !WordAtCursor.startsWord(result.after),
                   let word = addableWord(before: result.text, learnsHere: result.learnsHere)
         {
             // Nothing to predict after a word the dictionary doesn't know: offer to add it.
@@ -255,36 +265,31 @@ extension KeyboardViewController {
         // The word itself tapped while it's shown in quotes (not a known word): keep it as a
         // word, wherever it is (user report, 2026-11-14: tapping "USB-C" after going back to it
         // did nothing; only a word just finished got Add).
+        let isTextReplacement = word != typed
+            && supplementaryReplacement(for: preReplaceBefore)?.replacement == word
         let adds = word == typed && learnsInThisField && typed.count >= 2 && !isForeign(typed)
             && !learnedWords.isSwipeable(typed, lexicon: lexicon)
             && !learnedWords.isSwipeable(typed.lowercased(), lexicon: lexicon)
+            && !supplementaryLexicon.containsWord(typed)
+            && !supplementaryLexicon.containsWord(typed.lowercased())
         if word != typed {
-            restoreRecentCorrectionIfNeeded(replaced: typed, with: word)
-            // Passing over the best suggestion for the other is a weak rejection.
-            if typingSuggestions.count > 1, let best = typingSuggestions.first, word != best,
-               typingSuggestions.contains(word)
-            {
-                rejectWord(dictionarySpelling(of: best), weight: LearnedWords.weakRejection)
-            }
-            for _ in 0 ..< typed.count {
-                proxy.deleteBackward()
-            }
-            proxy.insertText(word)
-            learnPickedSuggestion(word, casing: .asIs)
+            applyBarReplacement(
+                word, for: typed, preReplaceBefore: preReplaceBefore, isTextReplacement: isTextReplacement
+            )
         }
         // At the end of the text, or in front of the next word: a space follows.
-        if rest.isEmpty || typingBeforeNextWord {
-            // "i" tapped in the bar: capitalise it as the space does.
-            let pronoun = capitalizePronoun(before: " ")
-            learnFinishedWord()
-            proxy.insertText(" ")
-            let insertedWord = pronoun?.replacement ?? word
-            let expected = String(preReplaceBefore.dropLast(typed.count)) + insertedWord + " "
-            noteAutomaticSpace(expectedBefore: expected)
+        let appendsSpace = rest.isEmpty || typingBeforeNextWord
+        if appendsSpace {
+            finishTypedBarReplacementSpace(
+                word, typed: typed, preReplaceBefore: preReplaceBefore, isTextReplacement: isTextReplacement
+            )
         }
         typedWord = nil
         typedWordTail = 0
         typingSuggestions = []
+        lastCorrection = isTextReplacement
+            ? LastCorrection(original: typed, replacement: word, separator: appendsSpace ? " " : "")
+            : nil
         updateAutoShift()
         updatePredictions()
         if adds {

@@ -109,11 +109,12 @@ extension KeyboardViewController {
         let typed = finished.word, stem = String(before.dropLast(typed.count))
         let taps = takeCalibratedTapContext(for: typed, stem: stem), context = SwipeContext.words(before: stem)
         let learned = learnedWords, active = isLearningActive, suggestedLess = manualSuggestedLessWords
+        let supplementary = supplementaryLexicon
         let penalties = active ? learnedWords.rejectionPenalties() : [:]
         let scorers = Self.contextScores(decoder, after: context)
         guard let replacement = Autocorrection.correction(
             for: typed, lexicons: decoder.lexiconsForTyping, strength: keyboardView.settings.correctionStrength,
-            isUserWord: { learned.count(of: $0) >= LearnedWords.newWordThreshold },
+            isUserWord: { learned.count(of: $0) >= LearnedWords.newWordThreshold || supplementary.containsWord($0) },
             isDemoted: { suggestedLess.contains($0) }, demotionPenalty: { Float(penalties[$0] ?? 0) },
             learnedUses: { active ? learned.count(of: $0) : 0 },
             atSentenceStart: finished.atSentenceStart, contextLogProbabilities: scorers.words,
@@ -165,6 +166,9 @@ extension KeyboardViewController {
     }
 
     private func preAutocorrectFix(before separator: String) -> LastCorrection? {
+        if let expansion = expandTextReplacement(before: separator) {
+            return expansion
+        }
         if let pronoun = capitalizePronoun(before: separator) {
             return pronoun
         }
