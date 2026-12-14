@@ -7,18 +7,13 @@ extension KeyboardViewController {
     func endSession() {
         isOnScreen = false
         // Drop the bar's and retroactive correction's work still under way (see `isOnScreen`).
-        barGeneration += 1
-        _ = retroWork.take()
+        discardPendingBarWork()
         endPanelSearch()
         hideEmojiPicker()
         finishSwipeCorrection()
         keyboardView.clearWordTaps()
         commitPendingWord(ifLastWordIn: cachedTextBefore)
-        #if DEBUG
-            let saveInBackground = testEnvironment == nil
-        #else
-            let saveInBackground = true
-        #endif
+        let saveInBackground = usesAsyncBackgroundIO
         learnedWords.save(inBackground: saveInBackground)
         learnedPhrases.save(inBackground: saveInBackground)
         clearSessionCache()

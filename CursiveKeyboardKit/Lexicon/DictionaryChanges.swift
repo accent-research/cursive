@@ -86,6 +86,6 @@ public nonisolated struct DictionaryChanges: Equatable, Sendable {
 
     public static func modificationDate(at url: URL? = sharedFileURL()) -> Date? {
         guard let url else { return nil }
-        return (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+        return (try? FileManager.default.attributesOfItem(atPath: url.path)[.modificationDate]) as? Date
     }
 }

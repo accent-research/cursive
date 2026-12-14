@@ -21,6 +21,9 @@ public final nonisolated class LearnedPhrases {
     /// Previous word (lowercased) → next word (as learned) → uses.
     public private(set) var counts: [String: [String: Int]] = [:]
     public let fileURL: URL
+    public private(set) var hasLoadedFromDisk = false
+    private var pendingSaveAfterLoad = false
+    private var forgottenBeforeLoad: Set<String> = []
     private var isDirty = false
     private static let saveQueue = DispatchQueue(label: "net.willis936.cursive.learned-phrases", qos: .utility)
 
@@ -44,16 +47,43 @@ public final nonisolated class LearnedPhrases {
         let base = directory
             ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         fileURL = base.appending(path: "Learning/phrases.json")
-        if loadFromDisk, let stored = Self.loadCounts(from: fileURL) {
-            counts = stored
+        if loadFromDisk {
+            finishLoadingCounts(Self.loadCounts(from: fileURL), flushPendingSave: false)
         }
     }
 
     /// Folds background-loaded counts underneath any pairs recorded before loading finished.
     public func mergeLoadedCounts(_ loaded: [String: [String: Int]]) {
-        for (previous, next) in loaded where LearnedWords.isLearnable(previous) {
+        finishLoadingCounts(loaded, flushPendingSave: true)
+    }
+
+    /// Marks the phrase store loaded from disk, merging `loaded` underneath any pre-load
+    /// in-memory writes once per process lifecycle, then flushes any deferred background save.
+    public func finishLoadingCounts(_ loaded: [String: [String: Int]]?) {
+        finishLoadingCounts(loaded, flushPendingSave: true)
+    }
+
+    private func finishLoadingCounts(_ loaded: [String: [String: Int]]?, flushPendingSave: Bool) {
+        guard !hasLoadedFromDisk else { return }
+        if let loaded {
+            mergeLoadedCountsPayload(loaded)
+        }
+        forgottenBeforeLoad.removeAll()
+        hasLoadedFromDisk = true
+        let shouldFlush = flushPendingSave && pendingSaveAfterLoad
+        pendingSaveAfterLoad = false
+        if shouldFlush {
+            save(inBackground: true)
+        }
+    }
+
+    private func mergeLoadedCountsPayload(_ loaded: [String: [String: Int]]) {
+        for (previous, next) in loaded {
+            let lowerPrev = previous.lowercased()
+            guard LearnedWords.isLearnable(previous), !forgottenBeforeLoad.contains(lowerPrev) else { continue }
             for (word, uses) in next where uses > 0 && LearnedWords.isLearnable(word) {
-                counts[previous.lowercased(), default: [:]][word, default: 0] += uses
+                guard !forgottenBeforeLoad.contains(word.lowercased()) else { continue }
+                counts[lowerPrev, default: [:]][word, default: 0] += uses
             }
         }
         if pairCount > Self.capacity {
@@ -94,6 +124,10 @@ public final nonisolated class LearnedPhrases {
     /// Drops every pair with `word` (forgotten in the keyboard's settings).
     public func forget(_ word: String) {
         let lower = word.lowercased()
+        if !hasLoadedFromDisk {
+            forgottenBeforeLoad.insert(lower)
+            isDirty = true
+        }
         let before = pairCount
         counts[lower] = nil
         for key in counts.keys {
@@ -135,6 +169,9 @@ public final nonisolated class LearnedPhrases {
 
     public func wipe() {
         counts = [:]
+        hasLoadedFromDisk = true
+        pendingSaveAfterLoad = false
+        forgottenBeforeLoad = []
         isDirty = false
         let url = fileURL
         Self.saveQueue.sync {
@@ -148,6 +185,13 @@ public final nonisolated class LearnedPhrases {
         guard isDirty else {
             if !inBackground { Self.saveQueue.sync {} }
             return
+        }
+        if !hasLoadedFromDisk {
+            if inBackground {
+                pendingSaveAfterLoad = true
+                return
+            }
+            finishLoadingCounts(Self.loadCounts(from: fileURL), flushPendingSave: false)
         }
         let snapshot = counts
         let url = fileURL

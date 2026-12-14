@@ -34,10 +34,10 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     }
 
     public struct DiskSnapshot: Sendable {
-        fileprivate let snapshot: Snapshot
+        let snapshot: Snapshot
     }
 
-    fileprivate struct Snapshot: Codable, Sendable {
+    struct Snapshot: Codable, Sendable {
         var version = 4
         var counts: [String: Int]
         var trials: [String: Trial]?
@@ -51,13 +51,13 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     public let fileURL: URL
     /// Incremented whenever `counts`, `demoted`, or `rejections` mutates (for O(1) cache invalidation).
     public private(set) var mutationVersion: UInt64 = 0
-    public private(set) var counts: [String: Int] = [:] {
+    public internal(set) var counts: [String: Int] = [:] {
         didSet { mutationVersion &+= 1 }
     }
-    public private(set) var trials: [String: Trial] = [:]
+    public internal(set) var trials: [String: Trial] = [:]
     /// Words the user added on purpose (the bar's Add button): swipeable at once, never on
     /// trial, never pruned.
-    public private(set) var added: Set<String> = []
+    public internal(set) var added: Set<String> = []
     /// Dictionary words the user asked to see less of (long-press → Suggest less): ranked
     /// below others when swiping and typing, never an autocorrection or a prediction.
     public internal(set) var demoted: Set<String> = [] {
@@ -71,7 +71,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     /// Only these, not ordinary uses, make the keyboard leave that casing alone (user report,
     /// 2026-11-14: a lowercase "i" typed where "I" isn't fixed was learned, and "I" stopped
     /// being capitalised everywhere).
-    public private(set) var keptCasings: [String: Int] = [:]
+    public internal(set) var keptCasings: [String: Int] = [:]
     /// Uses within the window a typo-like word needs (the app's setting).
     public var requiredTrialUses = LearnedWords.nearMissUses
     /// The personal dictionary's words (see `PersonalDictionary`): known words, like the
@@ -80,8 +80,11 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     public var personalWords: Set<String> = []
     /// The personal dictionary as the keyboard last read it, to notice words the user
     /// deleted in the app (`notePersonalWords`); nil until the first read.
-    public private(set) var personalWordsSeen: Set<String>?
-    private var isDirty = false
+    public internal(set) var personalWordsSeen: Set<String>?
+    public internal(set) var hasLoadedFromDisk = false
+    var pendingSaveAfterLoad = false
+    var forgottenBeforeLoad: Set<String> = []
+    var isDirty = false
 
     /// For changes made in extensions (`LearnedWords+Preferences.swift`).
     func markDirtyAndSave() {
@@ -112,13 +115,13 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     }
 
     /// `directory` is for tests; `loadFromDisk: false` lets the controller defer JSON decoding off
-    /// the main thread during cold start and merge it afterward via `mergeLoadedSnapshot`.
+    /// the main thread during cold start and merge it afterward via `finishLoadingSnapshot`.
     public init(directory: URL? = nil, loadFromDisk: Bool = true, now: Date = Date()) {
         let base = directory
             ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         fileURL = base.appending(path: "Learning/words.json")
-        if loadFromDisk, let loaded = Self.loadSnapshot(from: fileURL) {
-            mergeLoadedSnapshot(loaded, now: now)
+        if loadFromDisk {
+            finishLoadingSnapshot(Self.loadSnapshot(from: fileURL), now: now, flushPendingSave: false)
         }
     }
 
@@ -183,7 +186,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     }
 
     /// Drops trials whose window has passed (so no time is kept for more than a day).
-    private func expireTrials(now: Date) {
+    func expireTrials(now: Date) {
         let before = trials.count
         trials = trials.filter { now.timeIntervalSince($0.value.start) <= Self.nearMissWindow }
         if trials.count != before {
@@ -222,12 +225,15 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     }
 
     public func forget(_ word: String, inBackground: Bool = false) {
+        if !hasLoadedFromDisk {
+            forgottenBeforeLoad.insert(word)
+        }
         added.remove(word)
         let removedCount = counts.removeValue(forKey: word) != nil
         let removedTrial = trials.removeValue(forKey: word) != nil
         let removedRejection = rejections.removeValue(forKey: word) != nil
         let removedCasing = keptCasings.removeValue(forKey: word) != nil
-        guard removedCount || removedTrial || removedRejection || removedCasing else { return }
+        guard removedCount || removedTrial || removedRejection || removedCasing || !hasLoadedFromDisk else { return }
         isDirty = true
         save(inBackground: inBackground)
     }
@@ -259,6 +265,9 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         rejections = [:]
         keptCasings = [:]
         personalWordsSeen = nil
+        hasLoadedFromDisk = true
+        pendingSaveAfterLoad = false
+        forgottenBeforeLoad = []
         isDirty = false
         let folder = fileURL.deletingLastPathComponent()
         Self.saveQueue.sync {
@@ -278,6 +287,13 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         guard isDirty else {
             if !inBackground { Self.saveQueue.sync {} }
             return
+        }
+        if !hasLoadedFromDisk {
+            if inBackground {
+                pendingSaveAfterLoad = true
+                return
+            }
+            finishLoadingSnapshot(Self.loadSnapshot(from: fileURL), now: now, flushPendingSave: false)
         }
         let snapshot = Snapshot(
             counts: counts, trials: trials, added: added.sorted(), demoted: demoted.sorted(),
@@ -316,45 +332,5 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         var values = URLResourceValues()
         values.isExcludedFromBackup = !includedInBackups
         try? folder.setResourceValues(values)
-    }
-}
-
-public nonisolated extension LearnedWords {
-    /// Folds a background-loaded snapshot underneath any in-memory entries already recorded.
-    func mergeLoadedSnapshot(_ loaded: DiskSnapshot, now: Date = Date()) {
-        let wasDirty = isDirty
-        let snapshot = loaded.snapshot
-        for (word, uses) in snapshot.counts where Self.isLearnable(word) && uses > 0 {
-            counts[word, default: 0] += uses
-        }
-        for (word, trial) in snapshot.trials ?? [:] where Self.isLearnable(word) && trial.uses > 0 {
-            if let existing = trials[word] {
-                trials[word] = Trial(start: max(existing.start, trial.start), uses: existing.uses + trial.uses)
-            } else if counts[word] == nil {
-                trials[word] = trial
-            }
-        }
-        let diskAdded = Set((snapshot.added ?? []).filter { Self.isLearnable($0) && snapshot.counts[$0] != nil })
-        added.formUnion(diskAdded)
-        demoted.formUnion((snapshot.demoted ?? []).filter(Self.isLearnable))
-        for (word, rejection) in snapshot.rejections ?? [:] where Self.isLearnable(word) && rejection.score > 0 {
-            if let existing = rejections[word] {
-                rejections[word] = Rejection(
-                    score: max(existing.score, rejection.score),
-                    date: max(existing.date, rejection.date)
-                )
-            } else {
-                rejections[word] = rejection
-            }
-        }
-        for (word, uses) in snapshot.keptCasings ?? [:] where Self.isLearnable(word) && uses > 0 {
-            keptCasings[word, default: 0] += uses
-        }
-        if personalWordsSeen == nil, let seen = snapshot.personalWordsSeen {
-            personalWordsSeen = Set(seen)
-        }
-        isDirty = wasDirty
-        expireTrials(now: now)
-        expireRejections(now: now)
     }
 }

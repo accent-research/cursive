@@ -214,10 +214,12 @@ extension KeyboardViewController {
         }
     }
 
-    /// Drops any unapplied background bar lookup so stale results don't overwrite a user tap.
+    /// Drops any unapplied background bar or retroactive lookup so stale results don't overwrite a user tap.
     func discardPendingBarWork() {
         barGeneration += 1
+        retroGeneration += 1
         _ = barWork.take()
+        _ = retroWork.take()
     }
 
     /// Waits for the bar's lookups and shows them (tests).

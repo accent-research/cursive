@@ -33,6 +33,7 @@ final class KeyboardViewController: UIInputViewController {
     var practiceHintDate: Date?
     let retroWork = RetroWork()
     var barGeneration = 0
+    var retroGeneration = 0
     /// Between `viewWillAppear` and `viewWillDisappear`. Work landing outside it is dropped:
     /// the text proxy has let go of the field, and reading its settings crashed the keyboard.
     var isOnScreen = false
@@ -42,31 +43,37 @@ final class KeyboardViewController: UIInputViewController {
     /// Ephemeral RAM-only words and pairs confirmed in `sessionDocument` (`+SessionCache.swift`).
     var sessionCache = SessionCache.empty
     var sessionDocument: UUID?
+    /// Process-wide (or per-test) background I/O state for learned stores and App Group dictionaries.
+    static var sharedBackgroundIO = BackgroundIOState()
+    var backgroundIO: BackgroundIOState {
+        #if DEBUG
+            if let background = testEnvironment?.backgroundIO { return background }
+        #endif
+        return Self.sharedBackgroundIO
+    }
+
     /// The personal dictionary file's date when it was last read (`.some(nil)`: no file).
     /// Process-wide, like the decoder that holds it, so a new controller doesn't rebuild it.
     var personalDictionaryStamp: Date?? {
-        get { Self.sharedPersonalDictionaryStamp }
-        set { Self.sharedPersonalDictionaryStamp = newValue }
+        get { backgroundIO.personalDictionaryStamp }
+        set { backgroundIO.personalDictionaryStamp = newValue }
     }
 
-    static var sharedPersonalDictionaryStamp: Date??
-    /// The app's Built-in dictionary changes (words ranked down or turned off) and the
-    /// file's date when last read. Process-wide, like the personal dictionary.
-    static var sharedDictionaryChangesVersion: UInt64 = 0
-    static var sharedDictionaryChanges = DictionaryChanges() { didSet { sharedDictionaryChangesVersion &+= 1 } }
-    static var sharedDictionaryChangesStamp: Date??
+    /// The app's Built-in dictionary changes (words ranked down or turned off).
     var dictionaryChanges: DictionaryChanges {
         #if DEBUG
+            if let background = testEnvironment?.backgroundIO { return background.dictionaryChanges }
             if let testEnvironment { return testEnvironment.dictionaryChanges }
         #endif
-        return Self.sharedDictionaryChanges
+        return Self.sharedBackgroundIO.dictionaryChanges
     }
 
     var dictionaryChangesVersion: UInt64 {
         #if DEBUG
+            if let background = testEnvironment?.backgroundIO { return background.dictionaryChangesVersion }
             if let testEnvironment { return testEnvironment.dictionaryChangesVersion }
         #endif
-        return Self.sharedDictionaryChangesVersion
+        return Self.sharedBackgroundIO.dictionaryChangesVersion
     }
     var suggestedLessCache = SuggestedLessCache()
 
@@ -74,21 +81,20 @@ final class KeyboardViewController: UIInputViewController {
     /// What the keyboard has learned (keyboard container only; see `docs/privacy.md`).
     /// Shared by every keyboard controller in the process (see `sharedDecoder`), so a new
     /// controller sees what the last one learned before it saved.
-    let learnedWords = KeyboardViewController.sharedLearnedWords
-    static var sharedLearnedWords = LearnedWords(loadFromDisk: false)
+    private let initialLearnedWords = KeyboardViewController.sharedBackgroundIO.learnedWords
+    var learnedWords: LearnedWords {
+        #if DEBUG
+            if let background = testEnvironment?.backgroundIO { return background.learnedWords }
+        #endif
+        return initialLearnedWords
+    }
     var learnedPhrases: LearnedPhrases {
         #if DEBUG
+            if let background = testEnvironment?.backgroundIO { return background.learnedPhrases }
             if let testEnvironment { return testEnvironment.learnedPhrases }
         #endif
-        return Self.sharedLearnedPhrases
+        return Self.sharedBackgroundIO.learnedPhrases
     }
-
-    static var sharedLearnedPhrases = LearnedPhrases(loadFromDisk: false)
-    static var didLoadLearningStores = false
-    static var isLoadingLearningStores = false
-    static var learningWipeGeneration: UInt64 = 0
-    static var isReloadingAppGroupDictionaries = false
-    static var needsAppGroupReload = false
     /// Private mode switched on in the panel: stays on, in every keyboard that comes up, until
     /// it's turned off there (user, 2026-11-28). Kept in the keyboard's own defaults (one flag;
     /// `docs/privacy.md`). Sensitive fields turn it on automatically too, for that field only:

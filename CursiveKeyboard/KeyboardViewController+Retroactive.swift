@@ -52,6 +52,7 @@ extension KeyboardViewController {
         let penalties = isLearningActive ? learnedWords.rejectionPenalties() : [:]
         let nextWord = next.word
         let work = retroWork
+        let generation = retroGeneration
         work.queue.async { [weak self] in
             let replacement = Autocorrection.retroactiveCorrection(
                 for: previous.word, lexicons: lexicons, strength: strength,
@@ -67,7 +68,7 @@ extension KeyboardViewController {
             guard let replacement else { return }
             work.store(.init(
                 original: previous.word, replacement: replacement, middle: middle,
-                atSentenceStart: previous.atSentenceStart
+                atSentenceStart: previous.atSentenceStart, generation: generation
             ))
             DispatchQueue.main.async { [weak self] in
                 MainActor.assumeIsolated { self?.applyRetroactiveCorrection() }
@@ -79,7 +80,12 @@ extension KeyboardViewController {
     /// ends with the word, the next word, an optional separator, and (if the user already started
     /// typing the word after) an in-progress prefix of that third word.
     func applyRetroactiveCorrection() {
-        guard let found = retroWork.take(), isOnScreen, isAutocorrectActive, !wordContinuesPastCursor else { return }
+        guard let found = retroWork.take(),
+              found.generation == retroGeneration,
+              isOnScreen,
+              isAutocorrectActive,
+              !wordContinuesPastCursor
+        else { return }
         let proxy = textDocumentProxy
         let text = proxy.documentContextBeforeInput ?? ""
         guard let tail = Self.retroactiveTail(in: text, for: found) else { return }
@@ -171,6 +177,7 @@ final class RetroWork: @unchecked Sendable {
         var replacement: String
         var middle: String
         var atSentenceStart: Bool
+        var generation: Int = 0
     }
 
     let queue = DispatchQueue(label: "net.willis936.cursive.retroactive", qos: .userInitiated)
