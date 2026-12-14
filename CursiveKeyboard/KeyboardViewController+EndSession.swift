@@ -14,8 +14,13 @@ extension KeyboardViewController {
         finishSwipeCorrection()
         keyboardView.clearWordTaps()
         commitPendingWord(ifLastWordIn: cachedTextBefore)
-        learnedWords.save()
-        learnedPhrases.save()
+        #if DEBUG
+            let saveInBackground = testEnvironment == nil
+        #else
+            let saveInBackground = true
+        #endif
+        learnedWords.save(inBackground: saveInBackground)
+        learnedPhrases.save(inBackground: saveInBackground)
         clearSessionCache()
         clearSuggestions()
         typingSession.clearTransientEditingState()

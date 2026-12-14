@@ -12,8 +12,9 @@ extension KeyboardViewController {
         suggestionBar.translatesAutoresizingMaskIntoConstraints = false
         suggestionBar.onSelect = { [weak self] word in
             guard let self else { return }
-            // What the bar shows is what's acted on, not an update still on its way.
-            flushBarWork()
+            // Act immediately on what the bar currently shows without blocking the main thread
+            // on queued background work; bump the generation so stale results are dropped.
+            discardPendingBarWork()
             if typingSession.bar.selectionSuggestions != nil {
                 replaceSelection(with: word)
             } else if selectInCorrectionBar(word) {
@@ -213,7 +214,13 @@ extension KeyboardViewController {
         }
     }
 
-    /// Waits for the bar's lookups and shows them (tests; a tap on the bar).
+    /// Drops any unapplied background bar lookup so stale results don't overwrite a user tap.
+    func discardPendingBarWork() {
+        barGeneration += 1
+        _ = barWork.take()
+    }
+
+    /// Waits for the bar's lookups and shows them (tests).
     func flushBarWork() {
         retroWork.queue.sync {}
         applyRetroactiveCorrection()
@@ -367,34 +374,5 @@ extension KeyboardViewController {
         }
         updateAutoShift()
         noteOwnEdit()
-    }
-}
-
-/// The bar's lookups off the main thread, and their latest result.
-final class BarWork: @unchecked Sendable {
-    struct Result: Sendable {
-        var generation: Int
-        var text: String
-        var after: String
-        var predictions: [String]
-        var typed: WordAtCursor?
-        var found: [String]?
-        /// `learnsInThisField` when the work started.
-        var learnsHere: Bool
-    }
-
-    let queue = DispatchQueue(label: "net.willis936.cursive.bar", qos: .userInitiated)
-    private let lock = NSLock()
-    private var latest: Result?
-
-    func store(_ result: Result) {
-        lock.withLock { latest = result }
-    }
-
-    func take() -> Result? {
-        lock.withLock {
-            defer { latest = nil }
-            return latest
-        }
     }
 }

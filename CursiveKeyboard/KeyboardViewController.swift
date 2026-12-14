@@ -75,7 +75,7 @@ final class KeyboardViewController: UIInputViewController {
     /// Shared by every keyboard controller in the process (see `sharedDecoder`), so a new
     /// controller sees what the last one learned before it saved.
     let learnedWords = KeyboardViewController.sharedLearnedWords
-    static var sharedLearnedWords = LearnedWords()
+    static var sharedLearnedWords = LearnedWords(loadFromDisk: false)
     var learnedPhrases: LearnedPhrases {
         #if DEBUG
             if let testEnvironment { return testEnvironment.learnedPhrases }
@@ -83,7 +83,12 @@ final class KeyboardViewController: UIInputViewController {
         return Self.sharedLearnedPhrases
     }
 
-    static var sharedLearnedPhrases = LearnedPhrases()
+    static var sharedLearnedPhrases = LearnedPhrases(loadFromDisk: false)
+    static var didLoadLearningStores = false
+    static var isLoadingLearningStores = false
+    static var learningWipeGeneration: UInt64 = 0
+    static var isReloadingAppGroupDictionaries = false
+    static var needsAppGroupReload = false
     /// Private mode switched on in the panel: stays on, in every keyboard that comes up, until
     /// it's turned off there (user, 2026-11-28). Kept in the keyboard's own defaults (one flag;
     /// `docs/privacy.md`). Sensitive fields turn it on automatically too, for that field only:
@@ -233,6 +238,7 @@ final class KeyboardViewController: UIInputViewController {
         StartupSignposts.mark("viewDidAppear")
         super.viewDidAppear(animated)
         allowTouchesAtScreenEdges()
+        startLearningLoadIfNeeded()
         startDecoderLoad()
     }
 

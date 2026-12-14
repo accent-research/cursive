@@ -93,6 +93,11 @@ extension KeyboardViewController {
             sharedLearnedPhrases = LearnedPhrases(
                 directory: FileManager.default.temporaryDirectory.appending(path: "phrases-\(UUID().uuidString)")
             )
+            didLoadLearningStores = true
+            isLoadingLearningStores = false
+            learningWipeGeneration &+= 1
+            isReloadingAppGroupDictionaries = false
+            needsAppGroupReload = false
             sharedDecoder = nil
             sharedPersonalDictionaryStamp = nil
             sharedDictionaryChanges = DictionaryChanges()

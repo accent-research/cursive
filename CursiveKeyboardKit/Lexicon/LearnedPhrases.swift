@@ -7,7 +7,7 @@ import Foundation
 /// used `minimumUses` times; then it lifts predictions, swipe ranking and corrections after
 /// that word. Stored next to the learned words, inside the keyboard, under the same rules
 /// (`docs/privacy.md`).
-public final class LearnedPhrases {
+public final nonisolated class LearnedPhrases {
     /// Most pairs kept; past it, the least used are dropped.
     public static let capacity = 5000
     /// Uses before a pair has any effect.
@@ -20,22 +20,44 @@ public final class LearnedPhrases {
 
     /// Previous word (lowercased) → next word (as learned) → uses.
     public private(set) var counts: [String: [String: Int]] = [:]
-    private let fileURL: URL
+    public let fileURL: URL
     private var isDirty = false
+    private static let saveQueue = DispatchQueue(label: "net.willis936.cursive.learned-phrases", qos: .utility)
 
     public var includedInBackups = false {
-        didSet { applyBackupSetting() }
+        didSet {
+            guard includedInBackups != oldValue else { return }
+            applyBackupSetting()
+        }
     }
 
-    /// `directory` is for tests; the keyboard uses its own Application Support folder.
-    public init(directory: URL? = nil) {
+    /// Reads persisted pair counts from `fileURL` on any thread.
+    public static func loadCounts(from fileURL: URL) -> [String: [String: Int]]? {
+        guard let data = try? Data(contentsOf: fileURL),
+              let stored = try? JSONDecoder().decode([String: [String: Int]].self, from: data)
+        else { return nil }
+        return stored
+    }
+
+    /// `directory` is for tests; `loadFromDisk: false` defers JSON decoding off the main thread.
+    public init(directory: URL? = nil, loadFromDisk: Bool = true) {
         let base = directory
             ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         fileURL = base.appending(path: "Learning/phrases.json")
-        if let data = try? Data(contentsOf: fileURL),
-           let stored = try? JSONDecoder().decode([String: [String: Int]].self, from: data)
-        {
+        if loadFromDisk, let stored = Self.loadCounts(from: fileURL) {
             counts = stored
+        }
+    }
+
+    /// Folds background-loaded counts underneath any pairs recorded before loading finished.
+    public func mergeLoadedCounts(_ loaded: [String: [String: Int]]) {
+        for (previous, next) in loaded where LearnedWords.isLearnable(previous) {
+            for (word, uses) in next where uses > 0 && LearnedWords.isLearnable(word) {
+                counts[previous.lowercased(), default: [:]][word, default: 0] += uses
+            }
+        }
+        if pairCount > Self.capacity {
+            prune()
         }
     }
 
@@ -114,21 +136,40 @@ public final class LearnedPhrases {
     public func wipe() {
         counts = [:]
         isDirty = false
-        try? FileManager.default.removeItem(at: fileURL)
+        let url = fileURL
+        Self.saveQueue.sync {
+            try? FileManager.default.removeItem(at: url)
+        }
     }
 
-    /// Writes changes, if any. Errors are swallowed: learning must never get in the way.
-    public func save() {
-        guard isDirty else { return }
-        let folder = fileURL.deletingLastPathComponent()
-        do {
-            try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
-            applyBackupSetting()
-            let data = try JSONEncoder().encode(counts)
-            try data.write(to: fileURL, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
-            isDirty = false
-        } catch {
+    /// Writes changes, if any (`inBackground` encodes and writes asynchronously on `saveQueue`).
+    /// Errors are swallowed: learning must never get in the way.
+    public func save(inBackground: Bool = false) {
+        guard isDirty else {
+            if !inBackground { Self.saveQueue.sync {} }
             return
+        }
+        let snapshot = counts
+        let url = fileURL
+        let included = includedInBackups
+        isDirty = false
+        let write: @Sendable () -> Void = {
+            var folder = url.deletingLastPathComponent()
+            do {
+                try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
+                var values = URLResourceValues()
+                values.isExcludedFromBackup = !included
+                try? folder.setResourceValues(values)
+                let data = try JSONEncoder().encode(snapshot)
+                try data.write(to: url, options: [.atomic, .completeFileProtectionUntilFirstUserAuthentication])
+            } catch {
+                return
+            }
+        }
+        if inBackground {
+            Self.saveQueue.async(execute: write)
+        } else {
+            Self.saveQueue.sync(execute: write)
         }
     }
 

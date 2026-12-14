@@ -35,6 +35,8 @@ extension KeyboardViewController {
         if !isTesting, let request = KeyboardSettings.sharedLearnedDataWipeRequest(),
            request.timeIntervalSince1970 > handled
         {
+            Self.learningWipeGeneration &+= 1
+            Self.didLoadLearningStores = true
             learnedWords.wipe()
             learnedPhrases.wipe()
             emojiHistory.clear()
@@ -54,29 +56,22 @@ extension KeyboardViewController {
     /// It's used even with learning off or in private mode: it's part of the dictionary,
     /// not learned.
     func reloadPersonalDictionaryIfChanged() {
-        reloadDictionaryChangesIfChanged()
-        let stamp = PersonalDictionary.modificationDate()
-        guard personalDictionaryStamp != .some(stamp) else { return }
-        personalDictionaryStamp = .some(stamp)
-        let words = PersonalDictionary.load().words
-        learnedWords.personalWords = Set(words)
-        // Words deleted in the app are forgotten here too, with their pairs.
-        for word in learnedWords.notePersonalWords(words) {
-            learnedPhrases.forget(word)
-            forgetInSession(word)
-        }
-        decoderEngine?.setPersonalWords(words)
-        decoderEngine?.refreshLearnedWords()
+        #if DEBUG
+            if testEnvironment == nil {
+                reloadAppGroupDictionariesAsync()
+                return
+            }
+        #else
+            reloadAppGroupDictionariesAsync()
+            return
+        #endif
+        reloadAppGroupDictionariesForTests()
     }
 
     /// Re-reads the app's Built-in dictionary changes when the file has changed. Used even
     /// with learning off or in private mode: the user chose them.
     func reloadDictionaryChangesIfChanged() {
-        let stamp = DictionaryChanges.modificationDate()
-        guard Self.sharedDictionaryChangesStamp != .some(stamp) else { return }
-        Self.sharedDictionaryChangesStamp = .some(stamp)
-        Self.sharedDictionaryChanges = DictionaryChanges.load()
-        updatePersonalization()
+        reloadPersonalDictionaryIfChanged()
     }
 
     /// The decoder uses learned words only while learning is active.
