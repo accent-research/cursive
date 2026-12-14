@@ -35,14 +35,7 @@ extension KeyboardViewController {
         if !isTesting, let request = KeyboardSettings.sharedLearnedDataWipeRequest(),
            request.timeIntervalSince1970 > handled
         {
-            Self.learningWipeGeneration &+= 1
-            Self.didLoadLearningStores = true
-            learnedWords.wipe()
-            learnedPhrases.wipe()
-            emojiHistory.clear()
-            clearSessionCache()
-            // The decoder's learned-word lexicon is built from the store: rebuild it too.
-            decoderEngine?.refreshLearnedWords()
+            wipeAllLearningStores()
             keyboardDefaults.set(request.timeIntervalSince1970, forKey: Self.handledWipeKey)
         }
         learnedWords.includedInBackups = settings.learnedDataInBackups
@@ -52,19 +45,27 @@ extension KeyboardViewController {
         updatePersonalization()
     }
 
+    func wipeAllLearningStores() {
+        let state = backgroundIO
+        state.learningWipeGeneration &+= 1
+        state.didLoadLearningStores = true
+        state.pendingPersonalWordsForDiff = nil
+        learnedWords.wipe()
+        learnedPhrases.wipe()
+        emojiHistory.clear()
+        clearSessionCache()
+        // The decoder's learned-word lexicon is built from the store: rebuild it too.
+        decoderEngine?.refreshLearnedWords()
+    }
+
     /// Re-reads the app's personal dictionary when the file has changed (or on first use).
     /// It's used even with learning off or in private mode: it's part of the dictionary,
     /// not learned.
     func reloadPersonalDictionaryIfChanged() {
-        #if DEBUG
-            if testEnvironment == nil {
-                reloadAppGroupDictionariesAsync()
-                return
-            }
-        #else
+        if usesAsyncBackgroundIO {
             reloadAppGroupDictionariesAsync()
             return
-        #endif
+        }
         reloadAppGroupDictionariesForTests()
     }
 
@@ -365,12 +366,8 @@ extension KeyboardViewController {
             decoderEngine?.refreshLearnedWords()
         case .deleteAllLearned:
             pendingWord = nil
-            learnedWords.wipe()
-            learnedPhrases.wipe()
-            emojiHistory.clear()
-            clearSessionCache()
+            wipeAllLearningStores()
             updatePersonalization()
-            decoderEngine?.refreshLearnedWords()
         case let .restore(word):
             learnedWords.restore(word)
             updatePersonalization()

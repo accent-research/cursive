@@ -2,6 +2,7 @@
 import Foundation
 import Testing
 
+@Suite(.serialized)
 @MainActor
 struct BackgroundIOAndThreadingTests {
     @Test func deferredLearnedWordsMergeKeepsWordsRecordedBeforeLoadFinishes() throws {

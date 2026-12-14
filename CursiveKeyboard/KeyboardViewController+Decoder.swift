@@ -59,6 +59,10 @@ extension KeyboardViewController {
             pending.finish(with: engine)
             await MainActor.run {
                 if let engine {
+                    let personal = Array(Self.sharedBackgroundIO.learnedWords.personalWords)
+                    if !personal.isEmpty {
+                        engine.setPersonalWords(personal)
+                    }
                     Self.sharedDecoder = (engine, readout)
                 }
                 Self.isLoadingDecoder = false
@@ -187,6 +191,10 @@ extension KeyboardViewController {
             decoderEngine = shared.decoder
             keyboardView.swipeDecoder = shared.decoder
             keyboardView.decodesInBackground = true
+            let personal = Array(backgroundIO.learnedWords.personalWords)
+            if !personal.isEmpty {
+                shared.decoder.setPersonalWords(personal)
+            }
             applyLearningSettings()
             reloadPersonalDictionaryIfChanged()
         }

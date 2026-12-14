@@ -73,6 +73,8 @@ extension KeyboardViewController {
         /// The Built-in dictionary changes, apart from every other test's.
         var dictionaryChanges = DictionaryChanges() { didSet { dictionaryChangesVersion &+= 1 } }
         var dictionaryChangesVersion: UInt64 = 0
+        /// Optional isolated background I/O state for async controller tests.
+        var backgroundIO: BackgroundIOState?
 
         init(field: UITextDocumentProxy, settings: KeyboardSettings, lexicon: Lexicon?) {
             self.field = field
@@ -89,19 +91,17 @@ extension KeyboardViewController {
         /// Clears what keyboard controllers share across the process, so each test starts as
         /// a freshly launched keyboard with its own stores.
         static func resetSharedState(learnedWords: LearnedWords) {
-            sharedLearnedWords = learnedWords
-            sharedLearnedPhrases = LearnedPhrases(
+            let phrases = LearnedPhrases(
                 directory: FileManager.default.temporaryDirectory.appending(path: "phrases-\(UUID().uuidString)")
             )
-            didLoadLearningStores = true
-            isLoadingLearningStores = false
-            learningWipeGeneration &+= 1
-            isReloadingAppGroupDictionaries = false
-            needsAppGroupReload = false
+            let state = BackgroundIOState(
+                learnedWords: learnedWords,
+                learnedPhrases: phrases,
+                didLoadLearningStores: true
+            )
+            state.dictionaryChangesStamp = .some(DictionaryChanges.modificationDate())
+            sharedBackgroundIO = state
             sharedDecoder = nil
-            sharedPersonalDictionaryStamp = nil
-            sharedDictionaryChanges = DictionaryChanges()
-            sharedDictionaryChangesStamp = .some(DictionaryChanges.modificationDate())
             removedSwipeData = true // tests use their own folders
         }
     }

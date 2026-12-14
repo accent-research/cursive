@@ -182,9 +182,10 @@ public nonisolated struct PersonalDictionary: Equatable, Sendable {
         try Data(text.utf8).write(to: url, options: .atomic)
     }
 
-    /// When the app last wrote the file (cheap enough to check on every key press).
+    /// When the app last wrote the file (cheap enough to check on every key press; uses
+    /// `FileManager` attributes to avoid stale `URL` resource-value caches across threads).
     public static func modificationDate(at url: URL? = sharedFileURL()) -> Date? {
         guard let url else { return nil }
-        return (try? url.resourceValues(forKeys: [.contentModificationDateKey]))?.contentModificationDate
+        return (try? FileManager.default.attributesOfItem(atPath: url.path)[.modificationDate]) as? Date
     }
 }
