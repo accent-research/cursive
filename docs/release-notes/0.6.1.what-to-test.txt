@@ -1,0 +1,4 @@
+Cursive 0.6.1:
+- Punctuation, double-space period, & Return: type punctuation or double-space into a period, then tap Return right away — any trailing auto-space should clear cleanly without leaving an extra blank space.
+- Smart punctuation & Undo chips: type `--` (em dash) or `...` (ellipsis) and hit backspace once to revert; test Undo chips in the suggestion bar after a retroactive correction, a word split, or deleting a swiped word; tap back into a recently autocorrected word to check recalling your original word.
+- Cold starts & personal dictionary sync: open the keyboard cold across apps, edit personal dictionary words in the app, switch back, and dismiss quickly — typing and suggestions should stay smooth and learned words should persist reliably.
