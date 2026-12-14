@@ -15,6 +15,7 @@ struct ContentView: View {
     @State private var deleteRequested = false
     @State private var isConfirmingReset = false
     @State private var dictionary = PersonalDictionary.load()
+    @State private var dictionaryPacks = DictionaryPackStore.loadPacks()
     @State private var themes = ThemeLibrary.load()
 
     var body: some View {
@@ -77,7 +78,8 @@ struct ContentView: View {
                         }
                         NavigationLink {
                             LearningSettingsView(
-                                settings: $settings, dictionary: $dictionary, deleteRequested: $deleteRequested
+                                settings: $settings, dictionary: $dictionary,
+                                dictionaryPacks: $dictionaryPacks, deleteRequested: $deleteRequested
                             )
                         } label: {
                             LabeledContent {

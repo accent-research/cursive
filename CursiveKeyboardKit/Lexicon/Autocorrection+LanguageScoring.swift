@@ -28,14 +28,15 @@ extension Autocorrection {
     }
 
     /// O(1) membership check replacing `Set(userWordBoosts(lexicons).keys)`: true when `word`
-    /// appears in a user lexicon (after the main dictionary) and is not known in the main one.
+    /// appears in a user lexicon and is not known in the main or pack reference dictionaries.
     private static func isUserLexiconOnlyWord(_ word: String, lexicons: [Lexicon]) -> Bool {
-        guard lexicons.count > 1 else { return false }
-        let inUser = lexicons.dropFirst().contains { lexicon in
+        let user = userLexicons(in: lexicons)
+        guard !user.isEmpty else { return false }
+        let inUser = user.contains { lexicon in
             lexicon.lookup(word).contains { $0.spelling == word }
         }
         guard inUser else { return false }
-        return !isKnown(word.lowercased(), in: [lexicons[0]])
+        return !isKnown(word.lowercased(), in: referenceLexicons(in: lexicons))
     }
 
     static func scoreLanguage( // swiftlint:disable:this function_parameter_count

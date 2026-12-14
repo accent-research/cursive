@@ -13,6 +13,7 @@ public final nonisolated class Lexicon: @unchecked Sendable {
 
     public let nodeCount: Int
     public let entryCount: Int
+    public let isDictionaryPack: Bool
     private let bytes: UnsafeRawBufferPointer
     private let release: () -> Void
     private let nodesOffset: Int
@@ -22,7 +23,7 @@ public final nonisolated class Lexicon: @unchecked Sendable {
     public static let root: NodeID = 0
 
     /// Maps the file read-only. Nil if it's missing or not a valid lexicon.
-    public convenience init?(contentsOf url: URL) {
+    public convenience init?(contentsOf url: URL, isDictionaryPack: Bool = false) {
         let descriptor = open(url.path, O_RDONLY)
         guard descriptor >= 0 else { return nil }
         defer { close(descriptor) }
@@ -33,17 +34,17 @@ public final nonisolated class Lexicon: @unchecked Sendable {
             return nil
         }
         let buffer = UnsafeRawBufferPointer(start: address, count: size)
-        self.init(bytes: buffer) { munmap(address, size) }
+        self.init(bytes: buffer, isDictionaryPack: isDictionaryPack) { munmap(address, size) }
     }
 
     /// Copies the data (tests, freshly built lexicons).
-    public convenience init?(data: Data) {
+    public convenience init?(data: Data, isDictionaryPack: Bool = false) {
         let buffer = UnsafeMutableRawBufferPointer.allocate(byteCount: max(data.count, 1), alignment: 16)
         data.copyBytes(to: buffer)
-        self.init(bytes: UnsafeRawBufferPointer(buffer)) { buffer.deallocate() }
+        self.init(bytes: UnsafeRawBufferPointer(buffer), isDictionaryPack: isDictionaryPack) { buffer.deallocate() }
     }
 
-    private init?(bytes: UnsafeRawBufferPointer, release: @escaping () -> Void) {
+    private init?(bytes: UnsafeRawBufferPointer, isDictionaryPack: Bool, release: @escaping () -> Void) {
         func header(_ index: Int) -> Int {
             Int(UInt32(littleEndian: bytes.loadUnaligned(fromByteOffset: index * 4, as: UInt32.self)))
         }
@@ -64,6 +65,7 @@ public final nonisolated class Lexicon: @unchecked Sendable {
             return nil
         }
         self.bytes = bytes
+        self.isDictionaryPack = isDictionaryPack
         self.release = release
         self.nodeCount = nodeCount
         self.entryCount = entryCount

@@ -5,6 +5,7 @@ import SwiftUI
 struct LearningSettingsView: View {
     @Binding var settings: KeyboardSettings
     @Binding var dictionary: PersonalDictionary
+    @Binding var dictionaryPacks: [DictionaryPack]
     @Binding var deleteRequested: Bool
     @State private var isConfirmingDelete = false
     @State private var isConfirmingBackups = false
@@ -117,10 +118,21 @@ struct LearningSettingsView: View {
                     LabeledContent("Personal dictionary", value: dictionary.words.count.formatted())
                 }
                 .accessibilityIdentifier("personalDictionaryLink")
+                NavigationLink {
+                    DictionaryPacksView(packs: $dictionaryPacks)
+                } label: {
+                    let active = dictionaryPacks.count { $0.isEnabled }
+                    LabeledContent(
+                        "Dictionary packs",
+                        value: dictionaryPacks.isEmpty ? "0" : "\(active)/\(dictionaryPacks.count)"
+                    )
+                }
+                .accessibilityIdentifier("dictionaryPacksLink")
             } footer: {
                 Text(
                     "Words you add on purpose, or import from a file: always swipeable, never "
-                        + "corrected. Export them to move them to another phone."
+                        + "corrected. Dictionary packs compile large word lists from Files with no "
+                        + "10,000-word limit. Export personal words to move them to another phone."
                 )
             }
 

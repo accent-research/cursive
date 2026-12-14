@@ -173,6 +173,11 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
 
     private let sessionLexiconLock = OSAllocatedUnfairLock<Lexicon?>(initialState: nil)
     private let supplementaryLexiconLock = OSAllocatedUnfairLock<Lexicon?>(initialState: nil)
+    private let packLexiconsLock = OSAllocatedUnfairLock<[Lexicon]>(initialState: [])
+    var packLexicons: [Lexicon] {
+        get { packLexiconsLock.withLock { $0 } }
+        set { packLexiconsLock.withLock { $0 = newValue } }
+    }
     var supplementaryLexicon: Lexicon? {
         get { supplementaryLexiconLock.withLock { $0 } }
         set { supplementaryLexiconLock.withLock { $0 = newValue } }
@@ -182,10 +187,11 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     public static let demotedPenalty = 3.0
     var personalLexicon: Lexicon?
 
-    /// Dictionaries of permanently known words (main, personal, supplementary, and learned words
-    /// past `newWordThreshold`), used to tell permanent words apart from unlearned spellings.
+    /// Dictionaries of permanently known words (main, enabled dictionary packs, personal,
+    /// supplementary, and learned words past `newWordThreshold`), used to tell permanent
+    /// words apart from unlearned spellings.
     public var permanentLexicons: [Lexicon] {
-        [lexicon] + [personalLexicon, supplementaryLexicon, learnedLexicon].compactMap(\.self)
+        [lexicon] + packLexicons + [personalLexicon, supplementaryLexicon, learnedLexicon].compactMap(\.self)
     }
 
     /// The dictionaries tap-typing suggestions and corrections search: the permanent ones plus
@@ -196,7 +202,7 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
 
     /// The extra lexicons a swipe is searched in, next to the main one.
     private var extraLexicons: [Lexicon] {
-        [personalLexicon, supplementaryLexicon, learnedLexicon, sessionLexicon].compactMap(\.self)
+        packLexicons + [personalLexicon, supplementaryLexicon, learnedLexicon, sessionLexicon].compactMap(\.self)
     }
 
     /// Score bonus per learned use, on a log scale: weight · ln(1 + uses).
