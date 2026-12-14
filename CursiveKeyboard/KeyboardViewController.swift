@@ -292,6 +292,12 @@ extension KeyboardViewController {
         if userMoved {
             typingBeforeNextWord = false
             ownEditContext = nil
+            automaticSpace = nil
+            doubleSpacePeriodContext = nil
+            smartPunctuationUndo = nil
+            deletedWordsBuffer = ""
+            pendingWordDeleteUndo = nil
+            retroactiveUndoBar = nil
             keyboardView.clearWordTaps()
         }
         refreshSwipeCorrection(before: before, after: after)

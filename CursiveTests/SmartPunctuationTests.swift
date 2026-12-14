@@ -109,7 +109,7 @@ extension KeyboardBehaviorTests {
         let keyboard = try KeyboardHarness()
         keyboard.swipe("Mr.", "Mr")
         keyboard.type(".")
-        #expect(keyboard.text == "Mr.")
+        #expect(keyboard.text == "Mr. ", "duplicate period is swallowed while still adding a trailing space")
         let plain = try KeyboardHarness()
         plain.swipe("hello")
         plain.type(".")

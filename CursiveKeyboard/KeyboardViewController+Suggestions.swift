@@ -97,7 +97,11 @@ extension KeyboardViewController {
         let isDemoted = { (word: String) in demoted.contains(word) || demoted.contains(word.lowercased()) }
         let changes = dictionaryChanges
         let shown = found.filter { !changes.isTurnedOff($0) }
-        let ranked = shown.filter { !isDemoted($0) } + shown.filter(isDemoted)
+        var ranked = shown.filter { !isDemoted($0) } + shown.filter(isDemoted)
+        if let recalled = recentCorrection(for: word), recalled.original != word {
+            ranked.removeAll { $0 == recalled.original }
+            ranked.insert(recalled.original, at: 0)
+        }
         let top = Array(SwipeSuggestions.withoutAbbreviationVariants(ranked, shown: [word]).prefix(2))
         typingSession.bar.showTyping(word: word, tail: tail, suggestions: top)
         let isKnown = decoderEngine.map { engine in
@@ -119,6 +123,7 @@ extension KeyboardViewController {
         guard !isConfirmingForget else { return }
         fieldSnapshot.invalidate()
         barGeneration += 1
+        guard !hasActiveUndoChip else { return }
         guard !isDeletingWords else {
             showNothingInBar()
             return
@@ -190,7 +195,8 @@ extension KeyboardViewController {
 
     /// Shows what `updatePredictions` worked out, unless a newer key press has made it stale.
     func applyBarWork() {
-        guard let result = barWork.take(), isOnScreen, result.generation == barGeneration else { return }
+        guard let result = barWork.take(), isOnScreen, !hasActiveUndoChip, result.generation == barGeneration
+        else { return }
         let new = result.predictions
         typingSession.bar.showPredictions(new)
         if new.isEmpty, let suggestions {
@@ -231,7 +237,8 @@ extension KeyboardViewController {
         let proxy = textDocumentProxy
         let after = proxy.documentContextAfterInput ?? ""
         let tail = String(after.prefix(typedWordTail))
-        guard ((proxy.documentContextBeforeInput ?? "") + tail).hasSuffix(typed) else { return }
+        let preReplaceBefore = (proxy.documentContextBeforeInput ?? "") + tail
+        guard preReplaceBefore.hasSuffix(typed) else { return }
         let rest = after.dropFirst(tail.count)
         if !tail.isEmpty {
             proxy.adjustTextPosition(byCharacterOffset: tail.count)
@@ -243,6 +250,7 @@ extension KeyboardViewController {
             && !learnedWords.isSwipeable(typed, lexicon: lexicon)
             && !learnedWords.isSwipeable(typed.lowercased(), lexicon: lexicon)
         if word != typed {
+            restoreRecentCorrectionIfNeeded(replaced: typed, with: word)
             // Passing over the best suggestion for the other is a weak rejection.
             if typingSuggestions.count > 1, let best = typingSuggestions.first, word != best,
                typingSuggestions.contains(word)
@@ -258,10 +266,12 @@ extension KeyboardViewController {
         // At the end of the text, or in front of the next word: a space follows.
         if rest.isEmpty || typingBeforeNextWord {
             // "i" tapped in the bar: capitalise it as the space does.
-            _ = capitalizePronoun(before: " ")
+            let pronoun = capitalizePronoun(before: " ")
             learnFinishedWord()
             proxy.insertText(" ")
-            noteAutomaticSpace()
+            let insertedWord = pronoun?.replacement ?? word
+            let expected = String(preReplaceBefore.dropLast(typed.count)) + insertedWord + " "
+            noteAutomaticSpace(expectedBefore: expected)
         }
         typedWord = nil
         typedWordTail = 0
@@ -289,11 +299,13 @@ extension KeyboardViewController {
         isRecalled = false
         recalledAfterCount = 0
         let proxy = textDocumentProxy
-        if let previous = proxy.documentContextBeforeInput?.last, previous.isLetter || previous.isNumber {
+        let preBefore = proxy.documentContextBeforeInput ?? ""
+        let needsLeadSpace = preBefore.last.map { $0.isLetter || $0.isNumber } == true
+        if needsLeadSpace {
             proxy.insertText(" ")
         }
         proxy.insertText(word + " ")
-        noteAutomaticSpace()
+        noteAutomaticSpace(expectedBefore: preBefore + (needsLeadSpace ? " " : "") + word + " ")
         learnPickedSuggestion(word, casing: .asIs)
         updateAutoShift()
         updatePredictions()

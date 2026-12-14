@@ -17,12 +17,24 @@ extension KeyboardViewController {
 
     /// Shows replacements for the selected `word`; false if there are none.
     func showSelectionSuggestions(for word: String) -> Bool {
-        let shown: SwipeSuggestions? = if let swiped = recentSwipes.last(where: { $0.current == word }) {
-            swiped
-        } else {
-            SwipeSuggestions(candidates: [word] + spellingSuggestions(for: word), casing: .asIs)
+        if let swiped = recentSwipes.last(where: { $0.current == word }) {
+            guard !swiped.alternatives.isEmpty else { return false }
+            selectionSuggestions = swiped
+            suggestionBar.show(swiped)
+            return true
         }
-        guard let shown, !shown.alternatives.isEmpty else { return false }
+        var list = spellingSuggestions(for: word)
+        if let recalled = recentCorrection(for: word), recalled.original != word {
+            list.removeAll { $0 == recalled.original }
+            list.insert(recalled.original, at: 0)
+        }
+        return showSelectionList([word] + list)
+    }
+
+    private func showSelectionList(_ candidates: [String]) -> Bool {
+        guard let shown = SwipeSuggestions(candidates: candidates, casing: .asIs),
+              !shown.alternatives.isEmpty
+        else { return false }
         selectionSuggestions = shown
         suggestionBar.show(shown)
         return true
@@ -41,6 +53,9 @@ extension KeyboardViewController {
 
     /// A word tapped in the bar while a word is selected: it replaces the selection.
     func replaceSelection(with word: String) {
+        if let current = selectionSuggestions?.current {
+            restoreRecentCorrectionIfNeeded(replaced: current, with: word)
+        }
         selectionSuggestions = nil
         textDocumentProxy.insertText(word)
         noteOwnEdit()

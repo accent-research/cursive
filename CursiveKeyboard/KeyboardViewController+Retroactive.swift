@@ -111,7 +111,13 @@ extension KeyboardViewController {
         if let index = swipedWords.lastIndex(where: { $0.position == oldSwipePos }) {
             swipedWords[index].position = WordPosition.before(stem + found.replacement + " ")
         }
-        lastRetroactiveCorrection = .init(original: found.original, replacement: found.replacement, tail: tail)
+        let correction = RetroactiveCorrection(
+            original: found.original, replacement: found.replacement, tail: tail
+        )
+        lastRetroactiveCorrection = correction
+        retroactiveUndoBar = correction
+        noteRecentCorrection(original: found.original, replacement: found.replacement)
+        showRetroactiveUndoChip(correction)
         noteOwnEdit()
     }
 
@@ -140,6 +146,7 @@ extension KeyboardViewController {
         if action.keepsTextUnchanged { return false }
         defer { lastRetroactiveCorrection = nil }
         guard case .backspace = action, let correction = lastRetroactiveCorrection else { return false }
+        retroactiveUndoBar = nil
         let proxy = textDocumentProxy
         let text = proxy.documentContextBeforeInput ?? ""
         guard text.hasSuffix(correction.replacement + correction.tail) else { return false }

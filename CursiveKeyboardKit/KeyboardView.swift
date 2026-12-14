@@ -12,6 +12,7 @@ public protocol KeyboardViewDelegate: AnyObject {
     func keyboardView(_ view: KeyboardView, didTrigger action: KeyAction)
     func keyboardViewNextKeyboard(_ view: KeyboardView, from: UIView, with event: UIEvent)
     func keyboardViewDeleteWord(_ view: KeyboardView)
+    func keyboardViewDidEndDeletingWords(_ view: KeyboardView)
     func keyboardView(_ view: KeyboardView, moveCursorBy offset: Int)
     /// A finished swipe and the decoder's candidates for it, best first (may be empty).
     func keyboardView(_ view: KeyboardView, didSwipe path: SwipePath, candidates: [String])
@@ -30,6 +31,7 @@ struct TouchRecord {
 
 public extension KeyboardViewDelegate {
     func keyboardView(_: KeyboardView, previewSwipe _: [String]?) {}
+    func keyboardViewDidEndDeletingWords(_: KeyboardView) {}
 }
 
 /// Lays out the keys and does its own touch handling (instead of one UIButton per key).
@@ -63,6 +65,7 @@ public final class KeyboardView: UIView {
 
     var repeatStart: TimeInterval = 0
     var repeatNextTick: TimeInterval = 0
+    var didDeleteWordInHold = false
 
     /// Settings from the container app (see `KeyboardSettings`), read on `viewWillAppear`.
     public var settings = KeyboardSettings.defaults {

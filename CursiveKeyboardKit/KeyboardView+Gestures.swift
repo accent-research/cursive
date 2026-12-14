@@ -226,6 +226,7 @@ extension KeyboardView {
                 case .character:
                     self.trigger(.backspace)
                 case .word:
+                    self.didDeleteWordInHold = true
                     self.send { [weak self] in
                         // Named, so SwiftFormat leaves the receiver alone (Swift needs it here).
                         guard let view = self else { return }
@@ -255,6 +256,10 @@ extension KeyboardView {
     func stopRepeat() {
         repeatTimer?.invalidate()
         repeatTimer = nil
+        if didDeleteWordInHold {
+            didDeleteWordInHold = false
+            delegate?.keyboardViewDidEndDeletingWords(self)
+        }
     }
 
     /// A backspace outside the keys (the emoji picker's) held down: the same as the key, one

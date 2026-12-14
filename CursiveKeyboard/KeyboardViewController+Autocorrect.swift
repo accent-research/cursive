@@ -320,7 +320,7 @@ extension KeyboardViewController {
         // Picked in the bar, the space after it counts as the keyboard's own, like after any
         // picked word: punctuation goes before it ("teh" picked, then "." → "teh. ").
         if keepSeparator, correction.separator == " " {
-            noteAutomaticSpace()
+            noteAutomaticSpace(expectedBefore: restored + " ")
         }
         updateAutoShift()
         updatePredictions()
