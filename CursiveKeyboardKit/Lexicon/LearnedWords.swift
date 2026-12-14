@@ -33,7 +33,11 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         public var uses: Int
     }
 
-    private struct Snapshot: Codable, Sendable {
+    public struct DiskSnapshot: Sendable {
+        fileprivate let snapshot: Snapshot
+    }
+
+    fileprivate struct Snapshot: Codable, Sendable {
         var version = 4
         var counts: [String: Int]
         var trials: [String: Trial]?
@@ -91,28 +95,30 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     }
 
     /// Whether iOS backups may include the learned data (the user's opt-in; off by default).
-    /// Applied to the folder now and whenever it's recreated.
+    /// Applied to the folder when the setting changes and whenever it's recreated.
     public var includedInBackups = false {
-        didSet { applyBackupSetting() }
+        didSet {
+            guard includedInBackups != oldValue else { return }
+            applyBackupSetting()
+        }
     }
 
-    /// `directory` is for tests; the keyboard uses its own Application Support folder.
-    public init(directory: URL? = nil, now: Date = Date()) {
+    /// Reads the persisted snapshot from `fileURL` on any thread.
+    public static func loadSnapshot(from fileURL: URL) -> DiskSnapshot? {
+        guard let data = try? Data(contentsOf: fileURL),
+              let snapshot = try? JSONDecoder().decode(Snapshot.self, from: data)
+        else { return nil }
+        return DiskSnapshot(snapshot: snapshot)
+    }
+
+    /// `directory` is for tests; `loadFromDisk: false` lets the controller defer JSON decoding off
+    /// the main thread during cold start and merge it afterward via `mergeLoadedSnapshot`.
+    public init(directory: URL? = nil, loadFromDisk: Bool = true, now: Date = Date()) {
         let base = directory
             ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
         fileURL = base.appending(path: "Learning/words.json")
-        if let data = try? Data(contentsOf: fileURL),
-           let snapshot = try? JSONDecoder().decode(Snapshot.self, from: data)
-        {
-            counts = snapshot.counts.filter { Self.isLearnable($0.key) && $0.value > 0 }
-            trials = (snapshot.trials ?? [:]).filter { Self.isLearnable($0.key) && $0.value.uses > 0 }
-            added = Set((snapshot.added ?? []).filter { Self.isLearnable($0) && snapshot.counts[$0] != nil })
-            demoted = Set((snapshot.demoted ?? []).filter(Self.isLearnable))
-            rejections = (snapshot.rejections ?? [:]).filter { Self.isLearnable($0.key) && $0.value.score > 0 }
-            keptCasings = (snapshot.keptCasings ?? [:]).filter { Self.isLearnable($0.key) && $0.value > 0 }
-            personalWordsSeen = snapshot.personalWordsSeen.map(Set.init)
-            expireTrials(now: now)
-            expireRejections(now: now)
+        if loadFromDisk, let loaded = Self.loadSnapshot(from: fileURL) {
+            mergeLoadedSnapshot(loaded, now: now)
         }
     }
 
@@ -215,7 +221,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         isDirty = true
     }
 
-    public func forget(_ word: String) {
+    public func forget(_ word: String, inBackground: Bool = false) {
         added.remove(word)
         let removedCount = counts.removeValue(forKey: word) != nil
         let removedTrial = trials.removeValue(forKey: word) != nil
@@ -223,7 +229,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         let removedCasing = keptCasings.removeValue(forKey: word) != nil
         guard removedCount || removedTrial || removedRejection || removedCasing else { return }
         isDirty = true
-        save()
+        save(inBackground: inBackground)
     }
 
     /// The app's personal dictionary was read: words that were in it last time and aren't now
@@ -231,16 +237,16 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     /// 2026-11-17: "uo" stayed under "Not swipeable yet" after deleting it in the app).
     /// Returns them (the caller forgets their pairs). The first read only notes the list.
     @discardableResult
-    public func notePersonalWords(_ words: [String]) -> [String] {
+    public func notePersonalWords(_ words: [String], inBackground: Bool = false) -> [String] {
         let now = Set(words)
         guard now != personalWordsSeen else { return [] }
         let removed = personalWordsSeen.map { $0.subtracting(now).sorted() } ?? []
         personalWordsSeen = now
         for word in removed {
-            forget(word)
+            forget(word, inBackground: inBackground)
         }
         isDirty = true
-        save()
+        save(inBackground: inBackground)
         return removed
     }
 
@@ -254,7 +260,10 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         keptCasings = [:]
         personalWordsSeen = nil
         isDirty = false
-        try? FileManager.default.removeItem(at: fileURL.deletingLastPathComponent())
+        let folder = fileURL.deletingLastPathComponent()
+        Self.saveQueue.sync {
+            try? FileManager.default.removeItem(at: folder)
+        }
     }
 
     /// Writes changes, if any. Errors are swallowed: learning must never get in the way of
@@ -266,7 +275,10 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     public func save(now: Date = Date(), inBackground: Bool = false) {
         expireTrials(now: now)
         expireRejections(now: now)
-        guard isDirty else { return }
+        guard isDirty else {
+            if !inBackground { Self.saveQueue.sync {} }
+            return
+        }
         let snapshot = Snapshot(
             counts: counts, trials: trials, added: added.sorted(), demoted: demoted.sorted(),
             rejections: rejections, keptCasings: keptCasings.isEmpty ? nil : keptCasings,
@@ -304,5 +316,45 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         var values = URLResourceValues()
         values.isExcludedFromBackup = !includedInBackups
         try? folder.setResourceValues(values)
+    }
+}
+
+public nonisolated extension LearnedWords {
+    /// Folds a background-loaded snapshot underneath any in-memory entries already recorded.
+    func mergeLoadedSnapshot(_ loaded: DiskSnapshot, now: Date = Date()) {
+        let wasDirty = isDirty
+        let snapshot = loaded.snapshot
+        for (word, uses) in snapshot.counts where Self.isLearnable(word) && uses > 0 {
+            counts[word, default: 0] += uses
+        }
+        for (word, trial) in snapshot.trials ?? [:] where Self.isLearnable(word) && trial.uses > 0 {
+            if let existing = trials[word] {
+                trials[word] = Trial(start: max(existing.start, trial.start), uses: existing.uses + trial.uses)
+            } else if counts[word] == nil {
+                trials[word] = trial
+            }
+        }
+        let diskAdded = Set((snapshot.added ?? []).filter { Self.isLearnable($0) && snapshot.counts[$0] != nil })
+        added.formUnion(diskAdded)
+        demoted.formUnion((snapshot.demoted ?? []).filter(Self.isLearnable))
+        for (word, rejection) in snapshot.rejections ?? [:] where Self.isLearnable(word) && rejection.score > 0 {
+            if let existing = rejections[word] {
+                rejections[word] = Rejection(
+                    score: max(existing.score, rejection.score),
+                    date: max(existing.date, rejection.date)
+                )
+            } else {
+                rejections[word] = rejection
+            }
+        }
+        for (word, uses) in snapshot.keptCasings ?? [:] where Self.isLearnable(word) && uses > 0 {
+            keptCasings[word, default: 0] += uses
+        }
+        if personalWordsSeen == nil, let seen = snapshot.personalWordsSeen {
+            personalWordsSeen = Set(seen)
+        }
+        isDirty = wasDirty
+        expireTrials(now: now)
+        expireRejections(now: now)
     }
 }

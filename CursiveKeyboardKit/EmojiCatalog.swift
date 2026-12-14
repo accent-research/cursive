@@ -262,7 +262,10 @@ public final class EmojiHistory {
     public private(set) var tones: [String: String] = [:]
 
     public var includedInBackups = false {
-        didSet { applyBackupSetting() }
+        didSet {
+            guard includedInBackups != oldValue else { return }
+            applyBackupSetting()
+        }
     }
 
     /// `directory` is for tests; the keyboard uses its own Application Support folder.
