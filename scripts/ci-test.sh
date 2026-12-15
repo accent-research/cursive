@@ -32,7 +32,9 @@ unit)
     for id in "${ids[@]}"; do dest+=(-destination "id=$id"); done
     xcodebuild -project Cursive.xcodeproj -scheme Cursive -destination "generic/platform=iOS Simulator" \
         -derivedDataPath "$dd" SWIFT_TREAT_WARNINGS_AS_ERRORS=YES build-for-testing 2>&1 | tee "$tmp/unit-build.log" | grep -E "$summary"
+    # At most two simulators at once, as in ci.yml (memory).
     xcodebuild -project Cursive.xcodeproj -scheme Cursive -derivedDataPath "$dd" "${dest[@]}" \
+        -maximum-concurrent-test-simulator-destinations 2 \
         -resultBundlePath "$tmp/unit.xcresult" test-without-building 2>&1 | tee "$tmp/unit.log" | grep -E "$summary"
     ;;
 ui)
