@@ -77,7 +77,9 @@ jobs:
             -derivedDataPath "$dd" SWIFT_TREAT_WARNINGS_AS_ERRORS=YES build-for-testing 2>&1 \
             | tee "$RUNNER_TEMP/build.log" | grep -E 'error:|TEST BUILD (SUCCEEDED|FAILED)'
           # The result bundle goes to the job's temp folder (emptied after each job), not derived data.
+          # At most two simulators at once: all six together ran the CI machine out of memory (2026-12-15).
           xcodebuild -project Cursive.xcodeproj -scheme Cursive -derivedDataPath "$dd" "${dest[@]}" \
+            -maximum-concurrent-test-simulator-destinations 2 \
             -resultBundlePath "$RUNNER_TEMP/tests.xcresult" test-without-building 2>&1 \
             | tee "$RUNNER_TEMP/test.log" | grep -E 'Test run with|failed after|TEST EXECUTE (SUCCEEDED|FAILED)'
       - name: Tidy up (simulators shut down and kept disk-warm, temp dirs, logs and MobileAsset downloads pruned)
