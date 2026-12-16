@@ -93,8 +93,9 @@ struct WordListSourcesView: View {
                     "Cursive doesn't include or download any of these. Tap a link to open the page in "
                         + "Safari, save the file, then use Import from Files (compressed .zip, .gz and .tar.gz "
                         + "files work as they are). "
-                        + "You're responsible for following each list's license. Up to "
-                        + "\(PersonalDictionary.capacity.formatted()) words are kept, the most frequent first. "
+                        + "You're responsible for following each list's license. Personal dictionary keeps up "
+                        + "to \(PersonalDictionary.capacity.formatted()) words, the most frequent first; "
+                        + "Dictionary packs compile larger lists without that cap. "
                         + "Accented letters are swiped as plain ones; other alphabets are skipped."
                 )
                 .foregroundStyle(.secondary)
