@@ -4,7 +4,7 @@ What Cursive needs in App Store Connect, ready to paste (2026-11-14). The privac
 
 ## Publisher, website and email (2026-11-26)
 
-- **Publisher and seller:** Accent Research, LLC. The developer membership is being converted from an individual to an organization membership (requested in November 2026; user, 2026-12-02: assume it comes through), so the App Store shows Accent Research, LLC as the seller, not a personal name. The app's first App Store release waits for the conversion; TestFlight doesn't. Once it's through, check under developer.apple.com → Membership that the team and Team ID are unchanged (a new Team ID would mean new certificates and profiles for the CI machine) and that the EU trader details (Digital Services Act) are the LLC's address, phone and email, not personal ones.
+- **Publisher and seller:** Accent Research, LLC. The developer membership is being converted from an individual to an organization membership (requested in November 2026). To release `1.0` on the App Store before the conversion finishes without publishing personal EU Digital Services Act (DSA) trader contact details, EU/EEA storefronts (`29` territories) are deselected in App Store Connect (`availableInNewTerritories = false`) while the app ships under the personal account; re-enable EU/EEA storefronts once the LLC conversion completes and the EU trader details under developer.apple.com → Membership show the LLC's address, phone, and email. Also confirm Team ID (`NA7YBHWA2V`) and certificates/profiles are unchanged.
 - **Website:** https://accentresearch.dev, a static site on Cloudflare (a Worker serving the `public/` folder of the separate public repo github.com/accent-research/accentresearch-site, pushed as the accent-research GitHub account). `www.accentresearch.dev` redirects there (301, path and query kept).
 - **Pages for App Store Connect:**
   - Privacy policy URL: https://accentresearch.dev/cursive/privacy/ (a summary of `privacy.md`; update the site in the same change whenever `privacy.md` changes what is read, stored or backed up)
@@ -47,37 +47,55 @@ Builds expire 90 days after upload.
 - **Data Not Collected.** Cursive sends nothing off the device (`privacy.md`).
 - **Export compliance:** set in the build (`ITSAppUsesNonExemptEncryption` = NO): the app uses no encryption of its own, so App Store Connect doesn't ask per build.
 
-## Listing (for the App Store later; TestFlight doesn't need it)
+## Listing (App Store `1.0`)
 
+- **Price:** $2.99 USD one-time purchase (no subscription, no IAP). Never mention prices in App Store Connect description or screenshots (Guideline 2.3); state the price on the marketing site.
+- **Availability:** 146 territories enabled; 29 EU/EEA territories temporarily deselected while on the personal developer account (`availableInNewTerritories = false`).
 - **Name:** Cursive Swipe (the app record, 2026-11-14; "Cursive" was taken). The name under the icon is still "Cursive".
-- **Subtitle (30 characters):** Private swipe keyboard
+- **Subtitle (30 characters):** Private, uncensored keyboard
 - **Category:** Utilities (set in the build as `LSApplicationCategoryType`); secondary: Productivity.
 - **Age rating:** 9+ (profanity "Infrequent/Mild": the dictionary keeps vulgar words at their real frequencies, unfiltered; everything else "None"). `decisions.md`, 2026-11-15.
-- **Keywords (100 characters):** swipe,keyboard,privacy,offline,glide,typing,dvorak,colemak,ipad,split,one-handed
-- **Description** (set 2026-11-15, the user's edits; App Store Connect holds the live copy):
-  > Cursive is a swipe keyboard that never sends telemetry.
+- **Keywords (100 characters):** `autocorrect,privacy,offline,glide,typing,dvorak,colemak,ipad,split,one-handed,uncensored,themes`
+- **Description** (`1.0`, set 2026-12-16):
+  > Cursive is a swipe keyboard that types what you mean. It never sends telemetry and it never tries to change your meaning. Your words are your own.
   >
-  > Draw a word across the letters and Cursive types it. Tap-typing works too, with optional suggestions, next-word predictions, and autocorrect.
+  > Draw a word across the letters and Cursive types it. Tap-typing works too, with optional suggestions, next-word predictions, and opt-in autocorrect that listens instead of overriding you.
+  >
+  > YOUR WORDS, UNFILTERED
+  > • Every word in the dictionary keeps its real-world frequency, slang and swearing included. Nothing is blocked or quietly swapped.
+  > • Swiping and opt-in autocorrect are built to recognize your words, not steer them.
+  > • Rather not see some words? Suggest any word less, turn it off, or have offensive words suggested less. Your call, off by default.
   >
   > PRIVATE BY DESIGN
   > • Works with Full Access turned off, so iOS itself keeps the keyboard off the network.
   > • No analytics, ads or tracking. Nothing is ever sent anywhere.
   > • Learning is optional and stays on your device. Private mode turns it off, and it's never used in password and other sensitive fields.
+  > • Uses your Contacts names and iOS Text Replacements strictly in memory — never written to disk, still no Full Access.
   >
-  > SWIPING
-  > • Cursive's on-device swipe model runs on Core ML, with a 170,000-word dictionary and n-gram word prediction.
+  > SWIPING & OPT-IN AUTOCORRECT
+  > • Two on-device Core ML neural networks — a swipe encoder and a sentence context model — paired with a 170,000+-word dictionary and n-gram table.
   > • A live preview while you swipe.
-  > • Keyboard layouts: QWERTY, Dvorak, Colemak and more, including KASROZ and ClearFlow, layouts designed for swiping.
+  > • Opt-in autocorrect uses tap positions and sentence context, revises an earlier word once the next word clarifies it, and undoes any fix with one backspace so Cursive won't touch that word again.
+  > • Keyboard layouts: QWERTY, Dvorak, Colemak, Colemak-DH, Workman, plus KASROZ and ClearFlow — layouts designed for swiping, with built-in practice levels.
   >
   > CUSTOMIZATION
-  > • Add words with one tap, or import a word list from Files.
+  > • Add words with one tap, maintain a personal dictionary, or compile large word lists from Files as dictionary packs.
   > • See every built-in word, and suggest any of them less or turn them off.
   > • Themes for Light and Dark Mode, and your own color palettes.
   > • Adjustable key repeat, a one-handed keyboard on iPhone, and more.
   >
   > iPad
   > • Full-width, compact and split keyboards. On the split keyboard, both thumbs can swipe one word.
-- **Promotional text** (changeable without review): Swipe typing that never leaves your device. No Full Access, no network, no tracking.
+- **Promotional text** (changeable without review): Swipe to text keyboard that doesn't change what you mean. Nothing leaves your device: no Full Access, no network, no tracking, no censorship.
+- **App Review Notes:**
+  > Cursive is a third-party swipe and tap keyboard that works completely offline without Full Access (RequestsOpenAccess = NO). Because Cursive never requests Full Access, iOS intentionally does not show an "Allow Full Access" switch for it in Settings.
+  >
+  > To enable and test the keyboard:
+  > 1. Open Settings → General → Keyboard → Keyboards → Add New Keyboard → Cursive.
+  > 2. Open the Cursive app and tap the "Try it" text field (or any app with text input), then switch to Cursive using the globe key.
+  > 3. Swipe across letters or tap-type; tap the sliders button on the right of the suggestions bar for keyboard settings, or use the main app for themes, layouts, Personal dictionary, Dictionary packs, and swipe practice.
+  >
+  > No account, sign-in, or network access is required.
 - **Support URL:** https://accentresearch.dev/support/ (required for the App Store, not TestFlight).
 
 ## Screenshots and preview (made again for every release)
