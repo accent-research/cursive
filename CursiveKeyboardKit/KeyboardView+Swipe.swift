@@ -41,6 +41,15 @@ extension KeyboardView {
         /// Unsplit layouts: a finger that landed mid-swipe while the leading thumb was moving,
         /// not yet part of the word (`PendingJoin`).
         var pendingJoin: PendingJoin?
+        /// Disabled once the touch drifts sideways away from the starting key on the keys.
+        var canTriggerSwipeUpCap = true
+        /// True once the finger has dipped above the top key row from the first letter.
+        var capitalizedBySwipeUp = false
+    }
+
+    /// Whether the active swipe in progress was capitalized via swipe-up excursion.
+    public var isCurrentSwipeCapitalized: Bool {
+        swipeTracking?.capitalizedBySwipeUp == true
     }
 
     /// A finger that landed on a letter while a swipe was under way on an unsplit layout and
@@ -106,9 +115,10 @@ extension KeyboardView {
     func trackSwipe(_ new: [(CGPoint, TimeInterval)]) -> Bool {
         guard var tracking = swipeTracking, let latest = new.last else { return false }
         tracking.samples.append(contentsOf: new)
+        updateSwipeUpCapitalization(&tracking, with: new)
         if tracking.isSwiping {
             trailView.add(new)
-        } else if isSwipe(tracking, at: latest.0) {
+        } else if new.contains(where: { isSwipe(tracking, at: $0.0) }) {
             becomeSwipe(&tracking)
         }
         swipeTracking = tracking
@@ -126,10 +136,13 @@ extension KeyboardView {
         tracking.context = context
         tracking.previewed = true
         swipeTracking = tracking
-        let samples = modelSamples(tracking.samples, hops: tracking.hops)
-        var path = normalizedPath(samples, startTime: tracking.startTime)
-        path.isTwoThumbs = tracking.isTwoThumbs || !tracking.hops.isEmpty
-        requestPreview(.init(path: path, keys: swipeKeys(), context: context))
+        let prepared = prepareSwipeJob(samples: tracking.samples, tracking: tracking)
+        if let singleLetter = prepared.singleLetter {
+            endPreviews()
+            delegate?.keyboardView(self, previewSwipe: [singleLetter])
+            return
+        }
+        requestPreview(.init(path: prepared.path, keys: swipeKeys(), context: context))
     }
 
     func requestPreview(_ job: PreviewJob) {
@@ -180,6 +193,12 @@ extension KeyboardView {
             // Two thumbs on a split keyboard: any real movement makes it a swipe.
             return distanceSquared(point, start) > Self.handoffSlop * Self.handoffSlop
         }
+        if currentLayer == .letters, settings.swipeUpToCapitalize {
+            let triggerHit = tracking.canTriggerSwipeUpCap && point.y <= swipeUpCapY(for: tracking.originKey)
+            if tracking.capitalizedBySwipeUp || triggerHit {
+                return true
+            }
+        }
         // The number pad's keys are wide and short: a key's height up or down is a swipe there.
         let size = tracking.originKey.bounds.size
         let threshold = currentLayer == .digits ? min(size.width, size.height) : size.width
@@ -199,12 +218,11 @@ extension KeyboardView {
             finishDigitSwipe(samples.map(\.0))
             return
         }
-        var path = normalizedPath(modelSamples(samples, hops: tracking.hops), startTime: tracking.startTime)
-        path.isTwoThumbs = tracking.isTwoThumbs || !tracking.hops.isEmpty
+        let prepared = prepareSwipeJob(samples: samples, tracking: tracking)
         let keys = swipeKeys()
         endPreviews()
         swipeDecoder.cancelPreviews()
-        outbox.steps.append(.decode(.init(path: path, keys: keys)))
+        outbox.steps.append(.decode(.init(path: prepared.path, keys: keys, singleLetter: prepared.singleLetter)))
         drainOutbox()
     }
 
@@ -239,6 +257,7 @@ extension KeyboardView {
     struct OutboxDecode {
         var path: SwipePath
         var keys: [SwipeKey]
+        var singleLetter: String?
     }
 
     enum OutboxStep {
@@ -267,6 +286,10 @@ extension KeyboardView {
             case let .send(action):
                 action()
             case let .decode(job):
+                if let singleLetter = job.singleLetter {
+                    finishDecode(job, candidates: [singleLetter])
+                    continue
+                }
                 let context = delegate?.keyboardViewSwipeContext(self) ?? []
                 guard decodesInBackground else {
                     finishDecode(job, candidates: swipeDecoder.decode(job.path, keys: job.keys, context: context))

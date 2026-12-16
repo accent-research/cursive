@@ -40,14 +40,17 @@ public nonisolated struct SwipeSuggestions: Equatable, Sendable {
     /// The decoder's candidates, best first, without casing.
     public let candidates: [String]
     public let casing: Casing
+    /// Keep the uncased top candidate in the bar when swipe-up capitalization forced Title Case.
+    public var includeUncasedCurrent = false
     /// Each candidate's swipe score without the context term (`SwipeDecoderEngine.lastSwipeScores`),
     /// for pair decoding; empty if unknown.
     public var swipeScores: [String: Double] = [:]
 
-    public init?(candidates: [String], casing: Casing) {
+    public init?(candidates: [String], casing: Casing, includeUncasedCurrent: Bool = false) {
         guard let first = candidates.first else { return nil }
         self.candidates = candidates
         self.casing = casing
+        self.includeUncasedCurrent = includeUncasedCurrent
         current = casing.apply(to: first)
     }
 
@@ -57,7 +60,9 @@ public nonisolated struct SwipeSuggestions: Equatable, Sendable {
         let rest = candidates.dropFirst().filter { $0.lowercased() != candidates[0].lowercased() }
         guard let runnerUp = rest.first else { return nil }
         var passed = SwipeSuggestions(
-            candidates: [runnerUp, candidates[0]] + rest.dropFirst(), casing: casing
+            candidates: [runnerUp, candidates[0]] + rest.dropFirst(),
+            casing: casing,
+            includeUncasedCurrent: includeUncasedCurrent
         )
         passed?.swipeScores = swipeScores
         return passed
@@ -66,8 +71,17 @@ public nonisolated struct SwipeSuggestions: Equatable, Sendable {
     /// Alternatives (cased, distinct, not the current word), best first.
     public var alternatives: [String] {
         var seen: Set<String> = [current]
-        let distinct = candidates.map { casing.apply(to: $0) }.filter { seen.insert($0).inserted }
-        return Self.withoutAbbreviationVariants(distinct, shown: [current])
+        var result: [String] = []
+        if includeUncasedCurrent, let first = candidates.first, seen.insert(first).inserted {
+            result.append(first)
+        }
+        for candidate in candidates {
+            let cased = casing.apply(to: candidate)
+            if seen.insert(cased).inserted {
+                result.append(cased)
+            }
+        }
+        return Self.withoutAbbreviationVariants(result, shown: [current])
     }
 
     /// `words` without extra spellings of an abbreviation (user, 2026-11-12: "am", "AM" and
@@ -128,7 +142,7 @@ public nonisolated struct SwipeSuggestions: Equatable, Sendable {
     /// The decoder's spelling (without casing) of a word shown in the bar, if it's one of
     /// the candidates.
     public func spelling(of shown: String) -> String? {
-        candidates.first { casing.apply(to: $0) == shown }
+        candidates.first { casing.apply(to: $0) == shown } ?? candidates.first { $0 == shown }
     }
 
     /// Records that `word` replaced the current word.

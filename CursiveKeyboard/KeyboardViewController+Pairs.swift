@@ -35,7 +35,9 @@ extension KeyboardViewController {
         var firstRevised = previous
         firstRevised.didReplace(with: previous.casing.apply(to: revision.first))
         guard var secondRevised = SwipeSuggestions(
-            candidates: [revision.second] + new.candidates.filter { $0 != revision.second }, casing: new.casing
+            candidates: [revision.second] + new.candidates.filter { $0 != revision.second },
+            casing: new.casing,
+            includeUncasedCurrent: new.includeUncasedCurrent
         ) else { return }
         secondRevised.swipeScores = new.swipeScores
         let proxy = textDocumentProxy

@@ -30,6 +30,8 @@ public nonisolated struct SwipePath: Equatable, Codable, Sendable {
     /// Drawn by two thumbs taking turns (the path jumps between them): not compared with a
     /// word's one-finger template (`SwipeTemplate`). Not stored.
     public var isTwoThumbs = false
+    /// Capitalized by sliding from the first letter up above the top row (`SwipeUpCapitalization`).
+    public var capitalizesFirstLetter = false
 
     private enum CodingKeys: String, CodingKey {
         case points, width, height

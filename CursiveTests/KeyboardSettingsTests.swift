@@ -36,6 +36,7 @@ struct KeyboardSettingsTests {
         #expect(settings.trailWidth == 12)
         #expect(settings.trailOpacity == 0.4)
         #expect(settings.liveSwipePreview)
+        #expect(settings.swipeUpToCapitalize)
         #expect(settings.symbolHintsShown)
         #expect(settings.hand == .right)
         #expect(settings.oneHandedWidth == 0.8)
@@ -129,6 +130,7 @@ struct KeyboardSettingsTests {
         settings.trailWidth = pick(KeyboardSettings.trailWidthSpec)
         settings.trailOpacity = pick(KeyboardSettings.trailOpacitySpec)
         settings.liveSwipePreview = useMinimums
+        settings.swipeUpToCapitalize = !useMinimums
         settings.symbolHintsShown = useMinimums
         settings.hand = useMinimums ? .left : .right
         settings.oneHandedWidth = pick(KeyboardSettings.oneHandedWidthSpec)
@@ -172,6 +174,7 @@ struct KeyboardSettingsTests {
         settings.typoUsesPerDay = 7
         settings.trailWidth = 20
         settings.liveSwipePreview = false
+        settings.swipeUpToCapitalize = false
         settings.symbolHintsShown = false
         settings.hand = .left
         settings.oneHandedWidth = 0.7

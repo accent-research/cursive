@@ -86,6 +86,7 @@ public extension KeyboardSettings {
         public static let doubleSpacePeriodEnabled = "doubleSpacePeriodEnabled"
         public static let smartPunctuationEnabled = "smartPunctuationEnabled"
         public static let liveSwipePreview = "liveSwipePreview"
+        public static let swipeUpToCapitalize = "swipeUpToCapitalize"
         public static let symbolHintsShown = "symbolHintsShown"
         public static let keyHapticsEnabled = "keyHapticsEnabled"
         /// Absent: the screen's default (`usesTwoThumbs`).

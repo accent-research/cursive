@@ -51,6 +51,7 @@ public extension KeyboardSettings {
         settings.spaceCursorSpeed = number(spaceCursorSpeedSpec)
         settings.typoUsesPerDay = number(typoUsesPerDaySpec)
         settings.liveSwipePreview = flag(BoolKey.liveSwipePreview, true)
+        settings.swipeUpToCapitalize = flag(BoolKey.swipeUpToCapitalize, true)
         settings.symbolHintsShown = flag(BoolKey.symbolHintsShown, true)
         settings.trailFadeDuration = number(trailFadeDurationSpec)
         settings.trailWidth = number(trailWidthSpec)
@@ -118,6 +119,7 @@ public extension KeyboardSettings {
         store.set(spaceCursorSpeed, forKey: Self.spaceCursorSpeedSpec.key)
         store.set(typoUsesPerDay, forKey: Self.typoUsesPerDaySpec.key)
         store.set(liveSwipePreview, forKey: BoolKey.liveSwipePreview)
+        store.set(swipeUpToCapitalize, forKey: BoolKey.swipeUpToCapitalize)
         store.set(symbolHintsShown, forKey: BoolKey.symbolHintsShown)
         store.set(trailFadeDuration, forKey: Self.trailFadeDurationSpec.key)
         store.set(trailWidth, forKey: Self.trailWidthSpec.key)
@@ -180,7 +182,7 @@ public extension KeyboardSettings {
             BoolKey.predictionsEnabled, BoolKey.typingSuggestionsEnabled, BoolKey.autocorrectEnabled,
             CorrectionStrength.key, OffensiveWordSetting.key, BoolKey.doubleSpacePeriodEnabled,
             BoolKey.smartPunctuationEnabled,
-            BoolKey.liveSwipePreview,
+            BoolKey.liveSwipePreview, BoolKey.swipeUpToCapitalize,
             BoolKey.symbolHintsShown, Hand.key, LetterLayout.key,
             PadKeyWidth.key, WideScreenKeys.key, WideScreenKeys.portraitKey, BoolKey.keyHapticsEnabled,
             BoolKey.twoThumbSwiping, learnedDataWipeRequestKey, themesKey,
