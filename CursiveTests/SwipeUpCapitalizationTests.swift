@@ -7,6 +7,7 @@ import UIKit
 private func makeSwipeUpKeyboard() -> KeyboardView {
     let view = KeyboardView(theme: .amber)
     view.decodesInBackground = false
+    view.settings.liveSwipePreview = false
     view.frame = CGRect(
         x: 0, y: 0, width: 430,
         height: KeyboardView.preferredHeight(isLandscape: false) - KeyboardView.topBarHeight
@@ -68,11 +69,26 @@ private func buildSwipeUpSamples(
 @MainActor
 struct SwipeUpCapitalizationTests {
     private final class SpyDecoder: SwipeDecoder, @unchecked Sendable {
-        var calls: [SwipePath] = []
-        var candidates = ["cursive", "curves", "curious"]
+        private let lock = NSLock()
+        private var storedDecodeCalls: [SwipePath] = []
+        private var storedPreviewCalls: [SwipePath] = []
+        let candidates = ["cursive", "curves", "curious"]
+
+        var decodeCalls: [SwipePath] {
+            lock.withLock { storedDecodeCalls }
+        }
+
+        var previewCalls: [SwipePath] {
+            lock.withLock { storedPreviewCalls }
+        }
 
         func decode(_ path: SwipePath, keys _: [SwipeKey], context _: [String]) -> [String] {
-            calls.append(path)
+            lock.withLock { storedDecodeCalls.append(path) }
+            return candidates
+        }
+
+        func preview(_ path: SwipePath, keys _: [SwipeKey], context _: [String]) -> [String] {
+            lock.withLock { storedPreviewCalls.append(path) }
             return candidates
         }
     }
@@ -177,7 +193,8 @@ struct SwipeUpCapitalizationTests {
             #expect(decoded.path.capitalizesFirstLetter, "\(letter)")
             #expect(decoded.path.points.allSatisfy { $0.y >= 0 }, "excursion removed for \(letter)")
         }
-        #expect(spyDecoder.calls.count == 4)
+        #expect(spyDecoder.decodeCalls.count == 4)
+        #expect(spyDecoder.previewCalls.isEmpty)
     }
 
     @Test func midWordTopRowOvershootDoesNotCapitalize() throws {
@@ -204,6 +221,7 @@ struct SwipeUpCapitalizationTests {
 
     @Test func singleLetterSwipeUpSkipsDecoderAndOffersLowercaseInBar() throws {
         let view = makeSwipeUpKeyboard()
+        view.settings.liveSwipePreview = true
         let delegate = DelegateSpy()
         let spyDecoder = SpyDecoder()
         view.delegate = delegate
@@ -213,7 +231,8 @@ struct SwipeUpCapitalizationTests {
         let capY = view.swipeUpCapY(for: keyT)
         let touchIdT = ObjectIdentifier(NSObject())
         view.beginSwipeTracking(id: touchIdT, at: keyT.center, time: 0, on: keyT)
-        _ = view.trackSwipe([(CGPoint(x: keyT.center.x, y: capY - 4), 0.08)])
+        _ = view.trackSwipe([(CGPoint(x: keyT.center.x, y: capY - 4), 0.12)])
+        #expect(delegate.previews.last == ["t"])
         let trackingT = try #require(view.swipeTracking)
         view.swipeTracking = nil
         view.finishSwipe(trackingT, lastTouch: nil)
@@ -224,13 +243,15 @@ struct SwipeUpCapitalizationTests {
         view.beginSwipeTracking(id: touchIdQ, at: keyQ.center, time: 0, on: keyQ)
         _ = view.trackSwipe([
             (CGPoint(x: keyQ.center.x, y: capY - 4), 0.05),
-            (keyQ.center, 0.10),
+            (keyQ.center, 0.12),
         ])
+        #expect(delegate.previews.last == ["q"])
         let trackingQ = try #require(view.swipeTracking)
         view.swipeTracking = nil
         view.finishSwipe(trackingQ, lastTouch: nil)
         #expect(delegate.swipes.last?.candidates == ["q"])
-        #expect(spyDecoder.calls.isEmpty, "single-letter gesture should bypass Core ML decoder")
+        #expect(spyDecoder.decodeCalls.isEmpty, "single-letter gesture should bypass Core ML decoder")
+        #expect(spyDecoder.previewCalls.isEmpty, "single-letter live preview should bypass Core ML decoder")
 
         let harness = try KeyboardHarness(text: "hello ")
         harness.controller.keyboardView.shiftState = .off
