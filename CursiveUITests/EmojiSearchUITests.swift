@@ -12,10 +12,6 @@ final class EmojiSearchUITests: XCTestCase {
         app.launchQuietly()
         XCTAssertTrue(app.descendants(matching: .any)["tryItField"].firstMatch.waitForExistence(timeout: 5))
         app.bringUpKeyboard()
-        let onboarding = app.buttons["Continue"]
-        if onboarding.waitForExistence(timeout: 1) {
-            onboarding.tap()
-        }
         element("key-emoji").tap()
         element("emojiSearch").tap()
         for key in ["key-h", "key-e", "key-a"] {
