@@ -81,37 +81,37 @@
     <text class="small" x="53" y="181" word-spacing="0.26" textLength="107" lengthAdjust="spacing">Finger trail across the</text>
     <text class="small" x="53" y="195.5" word-spacing="0.33" textLength="107" lengthAdjust="spacing">keys on the keyboard</text>
 
-    <rect class="box" x="206" y="140" width="138" height="70" rx="10"/>
-    <text class="label" x="219" y="163">Path prep</text>
-    <text class="small" x="219" y="181" word-spacing="0.07" textLength="112" lengthAdjust="spacing">Resampled and scaled</text>
-    <text class="small" x="219" y="195.5" word-spacing="0.12" textLength="112" lengthAdjust="spacing">to match the keyboard</text>
+    <rect class="box" x="212" y="140" width="138" height="70" rx="10"/>
+    <text class="label" x="225" y="163">Path prep</text>
+    <text class="small" x="225" y="181" word-spacing="0.07" textLength="112" lengthAdjust="spacing">Resampled and scaled</text>
+    <text class="small" x="225" y="195.5" word-spacing="0.12" textLength="112" lengthAdjust="spacing">to match the keyboard</text>
 
-    <rect class="coreml" x="362" y="140" width="140" height="70" rx="10"/>
-    <text class="label" x="375" y="163">Swipe encoder</text>
-    <rect class="mlTag" x="438" y="130.5" width="64" height="16" rx="8"/><text class="mlText" x="470" y="142.3" text-anchor="middle">CORE ML</text>
-    <text class="small" x="375" y="181" word-spacing="0.74" textLength="114" lengthAdjust="spacing">Neural network turns a</text>
-    <text class="small" x="375" y="195.5" word-spacing="-0.03" textLength="114" lengthAdjust="spacing">swipe into letter scores</text>
+    <rect class="coreml" x="369" y="140" width="140" height="70" rx="10"/>
+    <text class="label" x="382" y="163">Swipe encoder</text>
+    <rect class="mlTag" x="445" y="130.5" width="64" height="16" rx="8"/><text class="mlText" x="477" y="142.3" text-anchor="middle">CORE ML</text>
+    <text class="small" x="382" y="181" word-spacing="0.74" textLength="114" lengthAdjust="spacing">Neural network turns a</text>
+    <text class="small" x="382" y="195.5" word-spacing="-0.03" textLength="114" lengthAdjust="spacing">swipe into letter scores</text>
 
-    <rect class="box" x="532" y="140" width="151" height="70" rx="10"/>
-    <text class="label" x="545" y="163">Dictionary search</text>
-    <text class="small" x="545" y="181" word-spacing="-0.05" textLength="125" lengthAdjust="spacing">Finds best-spelled words</text>
-    <text class="small" x="545" y="195.5" word-spacing="2.49" textLength="125" lengthAdjust="spacing">from those letter scores</text>
+    <rect class="box" x="535" y="140" width="151" height="70" rx="10"/>
+    <text class="label" x="548" y="163">Dictionary search</text>
+    <text class="small" x="548" y="181" word-spacing="-0.05" textLength="125" lengthAdjust="spacing">Finds best-spelled words</text>
+    <text class="small" x="548" y="195.5" word-spacing="2.49" textLength="125" lengthAdjust="spacing">from those letter scores</text>
 
-    <rect class="box" x="701" y="140" width="134" height="70" rx="10"/>
-    <text class="label" x="714" y="163">Shape match</text>
-    <text class="small" x="714" y="181" word-spacing="0.16" textLength="108" lengthAdjust="spacing">Compares finger path</text>
-    <text class="small" x="714" y="195.5" word-spacing="0.01" textLength="108" lengthAdjust="spacing">to each ideal key path</text>
+    <rect class="box" x="705" y="140" width="134" height="70" rx="10"/>
+    <text class="label" x="718" y="163">Shape match</text>
+    <text class="small" x="718" y="181" word-spacing="0.16" textLength="108" lengthAdjust="spacing">Compares finger path</text>
+    <text class="small" x="718" y="195.5" word-spacing="0.01" textLength="108" lengthAdjust="spacing">to each ideal key path</text>
 
     <rect class="box" x="865" y="140" width="142" height="70" rx="10"/>
     <text class="label" x="878" y="163">Context scoring</text>
     <text class="small" x="878" y="181" word-spacing="0.12" textLength="116" lengthAdjust="spacing">Weighs how each word</text>
     <text class="small" x="878" y="195.5" word-spacing="0.53" textLength="116" lengthAdjust="spacing">fits within the sentence</text>
 
-    <rect class="box" x="1025" y="140" width="139" height="70" rx="10"/>
-    <text class="label" x="1038" y="163">Your words</text>
-    <rect class="badge" x="1102" y="130.5" width="62" height="16" rx="8"/><text class="badgeText" x="1133" y="142.3" text-anchor="middle">SETTING</text>
-    <text class="small" x="1038" y="181" word-spacing="0.02" textLength="113" lengthAdjust="spacing">Applies learned boosts</text>
-    <text class="small" x="1038" y="195.5" word-spacing="1.05" textLength="113" lengthAdjust="spacing">and "suggest less" list</text>
+    <rect class="box" x="1026" y="140" width="139" height="70" rx="10"/>
+    <text class="label" x="1039" y="163">Your words</text>
+    <rect class="badge" x="1103" y="130.5" width="62" height="16" rx="8"/><text class="badgeText" x="1134" y="142.3" text-anchor="middle">SETTING</text>
+    <text class="small" x="1039" y="181" word-spacing="0.02" textLength="113" lengthAdjust="spacing">Applies learned boosts</text>
+    <text class="small" x="1039" y="195.5" word-spacing="1.05" textLength="113" lengthAdjust="spacing">and "suggest less" list</text>
 
     <rect class="box" x="1203" y="140" width="157" height="70" rx="10"/>
     <text class="label" x="1216" y="163">Word + suggestions</text>
@@ -119,29 +119,29 @@
     <text class="small" x="1216" y="181" word-spacing="-0.05" textLength="131" lengthAdjust="spacing">Applies offensive filter and</text>
     <text class="small" x="1216" y="195.5" word-spacing="0.53" textLength="131" lengthAdjust="spacing">may revise the prior swipe</text>
 
-    <path class="arrow" d="M185,175 H204"/>
-    <path class="arrow" d="M344,175 H360"/>
-    <path class="arrow" d="M514,175 H530"/>
-    <path class="arrow" d="M683,175 H699"/>
-    <path class="arrow" d="M847,175 H863"/>
-    <path class="arrow" d="M1007,175 H1023"/>
-    <path class="arrow" d="M1184,175 H1201"/>
-    <path class="arrow" d="M275,140 V90 H334"/>
+    <path class="arrow" d="M173,175 H210"/>
+    <path class="arrow" d="M350,175 H367"/>
+    <path class="arrow" d="M509,175 H533"/>
+    <path class="arrow" d="M686,175 H703"/>
+    <path class="arrow" d="M839,175 H863"/>
+    <path class="arrow" d="M1007,175 H1024"/>
+    <path class="arrow" d="M1165,175 H1201"/>
+    <path class="arrow" d="M281,140 V90 H334"/>
   </g>
 
   <!-- the finished swipe is decoded off the main thread -->
-  <rect class="offMain" x="198" y="124" width="974" height="94" rx="14" stroke-dasharray="7.000 4.999"/>
-  <rect class="offTag" x="509" y="115.5" width="352" height="17" rx="8.5"/>
-  <text class="offText" x="685" y="127.5" text-anchor="middle">OFF THE MAIN THREAD · KEYS STILL GO IN · WORD AT 1.9 MS</text>
+  <rect class="offMain" x="191" y="124" width="982" height="94" rx="14" stroke-dasharray="7.013 5.009"/>
+  <rect class="offTag" x="506" y="115.5" width="352" height="17" rx="8.5"/>
+  <text class="offText" x="682" y="127.5" text-anchor="middle">OFF THE MAIN THREAD · KEYS STILL GO IN · WORD AT 1.9 MS</text>
 
   <!-- network stats -->
-  <rect class="nnTag" x="340" y="223" width="162" height="30" rx="9"/><text class="nnText" x="421" y="235.5" text-anchor="middle">0.64 M PARAMETERS</text><text class="nnText" x="421" y="248.5" text-anchor="middle">128 WIDE · 5 BLOCKS · 16-BIT</text>
+  <rect class="nnTag" x="347" y="223" width="162" height="30" rx="9"/><text class="nnText" x="428" y="235.5" text-anchor="middle">0.64 M PARAMETERS</text><text class="nnText" x="428" y="248.5" text-anchor="middle">128 WIDE · 5 BLOCKS · 16-BIT</text>
 
   <!-- swipe time markers -->
-  <path class="tick" d="M179,140 V244"/><text class="tickText" x="186" y="240">finger lifts: 0 ms</text>
-  <path class="tick" d="M508,140 V244"/><text class="tickText" x="515" y="240">0.2 ms</text>
-  <path class="tick" d="M841,140 V244"/><text class="tickText" x="848" y="240">1.1 ms</text>
-  <path class="tick" d="M1178,140 V244"/><text class="tickText" x="1185" y="240">1.9 ms: word shown</text>
+  <path class="tick" d="M181,140 V244"/><text class="tickText" x="188" y="240">finger lifts: 0 ms</text>
+  <path class="tick" d="M515,140 V244"/><text class="tickText" x="522" y="240">0.2 ms</text>
+  <path class="tick" d="M845,140 V244"/><text class="tickText" x="852" y="240">1.1 ms</text>
+  <path class="tick" d="M1182,140 V244"/><text class="tickText" x="1189" y="240">1.9 ms: word shown</text>
 
   <!-- Shared middle -->
   <text class="laneTitle" x="40" y="292">Shared on the device</text>
@@ -187,10 +187,10 @@
   <text class="small" x="1149" y="389" word-spacing="1.20" textLength="196" lengthAdjust="spacing">the main thread for the suggestion bar</text>
 
   <!-- feeds up -->
-  <path class="feed" d="M450,310 V272 H608 V214"/>
-  <path class="feed" d="M780,310 V280 H936 V214"/>
-  <path class="feed" d="M970,310 V268 H1095 V214"/>
-  <path class="feed" d="M1335,310 V214"/>
+  <path class="feed" d="M450,310 V272 H611 V214"/>
+  <path class="feed" d="M668,310 V280 H936 V214"/>
+  <path class="feed" d="M970,310 V268 H1096 V214"/>
+  <path class="feed" d="M1247,310 V272 H1325 V214"/>
 
   <!-- Typing lane -->
   <rect class="lane" x="20" y="455" width="1360" height="205" rx="14"/>
@@ -202,33 +202,33 @@
   <text class="small" x="53" y="579" word-spacing="1.46" textLength="116" lengthAdjust="spacing">Typed letters and their</text>
   <text class="small" x="53" y="593.5" word-spacing="-0.22" textLength="116" lengthAdjust="spacing">2D positions in memory</text>
 
-  <rect class="box" x="199" y="538" width="202" height="70" rx="10" stroke-dasharray="6.985 4.989"/>
-  <text class="label" x="212" y="561">Typing suggestions</text>
-  <rect class="badge" x="339" y="528.5" width="62" height="16" rx="8"/><text class="badgeText" x="370" y="540.3" text-anchor="middle">SETTING</text>
-  <text class="small" x="212" y="579" word-spacing="0.11" textLength="176" lengthAdjust="spacing">Completions &amp; typo fixes in the bar,</text>
-  <text class="small" x="212" y="593.5" word-spacing="0.32" textLength="176" lengthAdjust="spacing">updated in background as you type</text>
+  <rect class="box" x="201" y="538" width="202" height="70" rx="10" stroke-dasharray="6.985 4.989"/>
+  <text class="label" x="214" y="561">Typing suggestions</text>
+  <rect class="badge" x="341" y="528.5" width="62" height="16" rx="8"/><text class="badgeText" x="372" y="540.3" text-anchor="middle">SETTING</text>
+  <text class="small" x="214" y="579" word-spacing="0.11" textLength="176" lengthAdjust="spacing">Completions &amp; typo fixes in the bar,</text>
+  <text class="small" x="214" y="593.5" word-spacing="0.32" textLength="176" lengthAdjust="spacing">updated in background as you type</text>
 
-  <rect class="box" x="433" y="538" width="160" height="70" rx="10"/>
-  <text class="label" x="446" y="561">Word finished</text>
-  <text class="small" x="446" y="579" word-spacing="0.12" textLength="134" lengthAdjust="spacing">Triggered by space, return,</text>
-  <text class="small" x="446" y="593.5" word-spacing="1.24" textLength="134" lengthAdjust="spacing">or a punctuation character</text>
+  <rect class="box" x="431" y="538" width="160" height="70" rx="10"/>
+  <text class="label" x="444" y="561">Word finished</text>
+  <text class="small" x="444" y="579" word-spacing="0.12" textLength="134" lengthAdjust="spacing">Triggered by space, return,</text>
+  <text class="small" x="444" y="593.5" word-spacing="1.24" textLength="134" lengthAdjust="spacing">or a punctuation character</text>
 
   <rect class="box" x="610" y="538" width="170" height="70" rx="10"/>
   <text class="label" x="623" y="561">Capitalization</text>
   <text class="small" x="623" y="579" word-spacing="-0.25" textLength="144" lengthAdjust="spacing">Fixes "i" → "I", proper names,</text>
   <text class="small" x="623" y="593.5" word-spacing="1.79" textLength="144" lengthAdjust="spacing">and new sentence openings</text>
 
-  <rect class="box" x="797" y="538" width="182" height="70" rx="10"/>
-  <text class="label" x="810" y="561">Autocorrect</text>
-  <rect class="badge" x="917" y="528.5" width="62" height="16" rx="8"/><text class="badgeText" x="948" y="540.3" text-anchor="middle">SETTING</text>
-  <text class="small" x="810" y="579" word-spacing="-0.07" textLength="156" lengthAdjust="spacing">Opt-in: weighs 2D tap positions</text>
-  <text class="small" x="810" y="593.5" word-spacing="0.57" textLength="156" lengthAdjust="spacing">with context; keeps your words</text>
-  <rect class="priv" x="812" y="614" width="152" height="16" rx="8"/><text class="privText" x="888" y="625.8" text-anchor="middle">OFF IN PRIVATE FIELDS</text>
+  <rect class="box" x="799" y="538" width="182" height="70" rx="10"/>
+  <text class="label" x="812" y="561">Autocorrect</text>
+  <rect class="badge" x="919" y="528.5" width="62" height="16" rx="8"/><text class="badgeText" x="950" y="540.3" text-anchor="middle">SETTING</text>
+  <text class="small" x="812" y="579" word-spacing="-0.07" textLength="156" lengthAdjust="spacing">Opt-in: weighs 2D tap positions</text>
+  <text class="small" x="812" y="593.5" word-spacing="0.57" textLength="156" lengthAdjust="spacing">with context; keeps your words</text>
+  <rect class="priv" x="814" y="614" width="152" height="16" rx="8"/><text class="privText" x="890" y="625.8" text-anchor="middle">OFF IN PRIVATE FIELDS</text>
 
-  <rect class="box" x="1011" y="538" width="166" height="70" rx="10"/>
-  <text class="label" x="1024" y="561">Text inserted</text>
-  <text class="small" x="1024" y="579" word-spacing="-0.16" textLength="140" lengthAdjust="spacing">One backspace immediately</text>
-  <text class="small" x="1024" y="593.5" word-spacing="1.36" textLength="140" lengthAdjust="spacing">after undoes any correction</text>
+  <rect class="box" x="1009" y="538" width="166" height="70" rx="10"/>
+  <text class="label" x="1022" y="561">Text inserted</text>
+  <text class="small" x="1022" y="579" word-spacing="-0.16" textLength="140" lengthAdjust="spacing">One backspace immediately</text>
+  <text class="small" x="1022" y="593.5" word-spacing="1.36" textLength="140" lengthAdjust="spacing">after undoes any correction</text>
 
   <rect class="box" x="1194" y="538" width="166" height="70" rx="10" stroke-dasharray="6.982 4.987"/>
   <text class="label" x="1207" y="561">Look again</text>
@@ -236,21 +236,21 @@
   <text class="small" x="1207" y="579" word-spacing="-0.28" textLength="140" lengthAdjust="spacing">Revises the prior typed word</text>
   <text class="small" x="1207" y="593.5" word-spacing="-0.22" textLength="140" lengthAdjust="spacing">or swipe once context clears</text>
 
-  <path class="arrow" d="M182,573 H197"/>
-  <path class="arrow" d="M413,573 H431"/>
-  <path class="arrow" d="M593,573 H608"/>
-  <path class="arrow" d="M780,573 H795"/>
-  <path class="arrow" d="M991,573 H1009"/>
-  <path class="arrow" d="M1177,573 H1192"/>
+  <path class="arrow" d="M182,573 H199"/>
+  <path class="arrow" d="M403,573 H429"/>
+  <path class="arrow" d="M591,573 H608"/>
+  <path class="arrow" d="M780,573 H797"/>
+  <path class="arrow" d="M981,573 H1007"/>
+  <path class="arrow" d="M1175,573 H1192"/>
 
   <!-- typing time markers -->
-  <path class="tick" d="M407,538 V646"/><text class="tickText" x="414" y="642">space typed: 0 ms</text>
-  <path class="tick" d="M985,538 V646"/><text class="tickText" x="992" y="642">~0.5 ms: text corrected</text>
+  <path class="tick" d="M410,538 V646"/><text class="tickText" x="417" y="642">space typed: 0 ms</text>
+  <path class="tick" d="M988,538 V646"/><text class="tickText" x="995" y="642">~0.5 ms: text corrected</text>
 
   <!-- feeds down -->
-  <path class="feed" d="M300,406 V536"/>
-  <path class="feed" d="M450,406 V448 H850 V536"/>
-  <path class="feed" d="M785,406 V434 H895 V536"/>
+  <path class="feed" d="M302,406 V536"/>
+  <path class="feed" d="M450,406 V448 H852 V536"/>
+  <path class="feed" d="M785,406 V434 H897 V536"/>
 
   <!-- Legend -->
   <rect class="coreml" x="40" y="690" width="34" height="22" rx="5"/>
