@@ -1,6 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 830" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1400 802" font-family="-apple-system, BlinkMacSystemFont, 'Helvetica Neue', Helvetica, Arial, sans-serif">
   <title>Cursive: how a swipe or a typed word becomes text</title>
   <style>
+    :root { color-scheme: light dark; }
     .bg { fill: #ffffff; }
     .lane { fill: #f4f5f7; }
     .laneTitle { fill: #1d1d1f; font-size: 20px; font-weight: 700; }
@@ -65,7 +66,7 @@
     </pattern>
   </defs>
 
-  <rect class="bg" x="0" y="0" width="1400" height="830"/>
+  <rect class="bg" x="0" y="0" width="1400" height="802"/>
 
   <!-- Swipe lane -->
   <rect class="lane" x="20" y="20" width="1360" height="240" rx="14"/>
@@ -73,9 +74,9 @@
   <text class="laneSub" x="200" y="52">time runs left to right; typical times</text>
 
   <!-- live preview -->
-  <rect class="box bgtask" x="330" y="70" width="200" height="44" rx="9"/>
+  <rect class="box bgtask" x="330" y="70" width="218" height="44" rx="9"/>
   <text class="label" x="345" y="97">Live preview while swiping</text>
-  <rect class="badge" x="470" y="62" width="62" height="16" rx="8"/><text class="badgeText" x="478" y="74">SETTING</text>
+  <rect class="badge" x="488" y="62" width="62" height="16" rx="8"/><text class="badgeText" x="496" y="74">SETTING</text>
 
   <g>
     <rect class="box" x="40" y="140" width="135" height="70" rx="10"/>
@@ -269,5 +270,4 @@
   <text class="legendText" x="962" y="745">Feeds data into a step</text>
   <path class="tick" d="M1250,690 V712"/><text class="legendText" x="1262" y="706">Time since the</text>
   <text class="legendText" x="1262" y="722">finger lifts / space</text>
-  <text class="small" x="40" y="808">Everything shown runs on the device, with Full Access off and no network. Typical timings from Cursive 1.0.</text>
 </svg>
