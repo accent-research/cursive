@@ -12,6 +12,8 @@
     .plate { fill: #ffffff; opacity: 0.85; }
     .edgeA { fill: none; stroke: #5a2fc2; stroke-width: 3; stroke-dasharray: 12 28; stroke-dashoffset: -20; }
     .edgeB { fill: none; stroke: #1f6fd1; stroke-width: 3; stroke-dasharray: 12 28; }
+    .edgeA-sm { stroke-dasharray: 6 14; stroke-dashoffset: -10; }
+    .edgeB-sm { stroke-dasharray: 6 14; }
     .mlTag { fill: #5a2fc2; } .mlText { fill: #ffffff; font-size: 10.5px; font-weight: 700; }
     .nnTag { fill: #ffffff; stroke: #5a2fc2; stroke-width: 1.6; } .nnText { fill: #5a2fc2; font-size: 10.5px; font-weight: 700; }
     .shared { fill: #eaf4fd; stroke: #1f6fd1; stroke-width: 2.4; }
@@ -116,7 +118,7 @@
     <rect class="box" x="1195" y="140" width="165" height="70" rx="10"/>
     <text class="label" x="1209" y="168">Word + suggestions</text>
     <text class="small" x="1209" y="188">offensive-word filter;</text>
-    <text class="small" x="1209" y="202">may revise the last word</text>
+    <text class="small" x="1209" y="202">may revise prior swipe</text>
     <rect class="badge" x="1298" y="132" width="62" height="16" rx="8"/><text class="badgeText" x="1306" y="144">SETTING</text>
 
     <path class="arrow" d="M175,175 H198"/>
@@ -153,11 +155,11 @@
   <text class="small" x="56" y="377">dictionary first, the neural</text>
   <text class="small" x="56" y="394">model ~0.2 s later</text>
 
-  <rect class="shared" x="255" y="310" width="270" height="96" rx="12"/>
+  <rect class="shared bgtask" x="255" y="310" width="270" height="96" rx="12"/>
   <text class="label" x="271" y="338">Dictionaries</text>
-  <text class="small" x="271" y="360">main word list with how common</text>
-  <text class="small" x="271" y="377">each word is, your personal</text>
-  <text class="small" x="271" y="394">dictionary, words you've taught it</text>
+  <text class="small" x="271" y="360">built-in list, personal dictionary,</text>
+  <text class="small" x="271" y="377">Files dictionary packs, taught words,</text>
+  <text class="small" x="271" y="394">Contacts &amp; Text Replacements (RAM)</text>
 
   <rect x="550" y="310" width="330" height="96" rx="12" fill="url(#mix)"/>
   <rect class="edgeA" x="550" y="310" width="330" height="96" rx="12"/>
@@ -175,7 +177,7 @@
   <rect class="shared bgtask" x="905" y="310" width="232" height="96" rx="12"/>
   <text class="label" x="921" y="338">Learning</text>
   <text class="small" x="921" y="360">counts words and pairs you</text>
-  <text class="small" x="921" y="377">use; saved in the background</text>
+  <text class="small" x="921" y="377">use; loaded &amp; saved in background</text>
   <rect class="badge" x="1075" y="302" width="62" height="16" rx="8"/><text class="badgeText" x="1083" y="314">SETTING</text>
   <rect class="box bgtask" x="1157" y="310" width="203" height="96" rx="12"/>
   <text class="label" x="1173" y="338">Next words</text>
@@ -198,7 +200,8 @@
 
   <rect class="box" x="40" y="550" width="150" height="70" rx="10"/>
   <text class="label" x="54" y="578">Key taps</text>
-  <text class="small" x="54" y="598">letters as typed</text>
+  <text class="small" x="54" y="598">letters and 2D tap</text>
+  <text class="small" x="54" y="612">positions (in memory)</text>
 
   <rect class="box bgtask" x="215" y="550" width="175" height="70" rx="10"/>
   <text class="label" x="229" y="578">Typing suggestions</text>
@@ -217,8 +220,8 @@
 
   <rect class="box" x="800" y="550" width="215" height="70" rx="10"/>
   <text class="label" x="814" y="578">Autocorrect</text>
-  <text class="small" x="814" y="598">likeliest reading given the sentence</text>
-  <text class="small" x="814" y="612">and how typos happen</text>
+  <text class="small" x="814" y="598">opt-in: tap positions + sentence</text>
+  <text class="small" x="814" y="612">context; respects your words</text>
   <rect class="badge" x="953" y="542" width="62" height="16" rx="8"/><text class="badgeText" x="961" y="554">SETTING</text>
   <rect class="priv" x="814" y="626" width="152" height="16" rx="8"/><text class="privText" x="822" y="638">OFF IN PRIVATE FIELDS</text>
 
@@ -235,8 +238,8 @@
   <path class="arrow" d="M1205,585 H1226"/>
   <rect class="box bgtask" x="1228" y="550" width="140" height="70" rx="10"/>
   <text class="label" x="1240" y="578">Look again</text>
-  <text class="small" x="1240" y="598">the word before, fixed</text>
-  <text class="small" x="1240" y="612">once the next settles it</text>
+  <text class="small" x="1240" y="598">fixes the prior word</text>
+  <text class="small" x="1240" y="612">or swipe once clear</text>
   <rect class="badge" x="1306" y="542" width="62" height="16" rx="8"/><text class="badgeText" x="1314" y="554">SETTING</text>
 
   <!-- typing time markers -->
@@ -253,7 +256,7 @@
   <text class="legendText" x="84" y="706">Runs on Core ML (neural network)</text>
   <rect class="shared" x="40" y="725" width="34" height="22" rx="5"/>
   <text class="legendText" x="84" y="741">Shared data and models</text>
-  <rect x="40" y="760" width="34" height="22" rx="5" fill="url(#mix)"/><rect class="edgeA" x="40" y="760" width="34" height="22" rx="5" style="stroke-dasharray: 6 14; stroke-dashoffset: -10"/><rect class="edgeB" x="40" y="760" width="34" height="22" rx="5" style="stroke-dasharray: 6 14"/>
+  <rect x="40" y="760" width="34" height="22" rx="5" fill="url(#mix)"/><rect class="edgeA edgeA-sm" x="40" y="760" width="34" height="22" rx="5"/><rect class="edgeB edgeB-sm" x="40" y="760" width="34" height="22" rx="5"/>
   <text class="legendText" x="84" y="776">Striped: shared, partly on Core ML</text>
   <rect class="box bgtask" x="420" y="690" width="34" height="22" rx="5"/>
   <text class="legendText" x="464" y="706">Dashed: runs in the background; the keyboard stays responsive</text>
@@ -266,5 +269,5 @@
   <text class="legendText" x="962" y="745">Feeds data into a step</text>
   <path class="tick" d="M1250,690 V712"/><text class="legendText" x="1262" y="706">Time since the</text>
   <text class="legendText" x="1262" y="722">finger lifts / space</text>
-  <text class="small" x="40" y="808">Everything shown runs on the device. Typical timings, from a Cursive 0.5 development build.</text>
+  <text class="small" x="40" y="808">Everything shown runs on the device, with Full Access off and no network. Typical timings from Cursive 1.0.</text>
 </svg>
