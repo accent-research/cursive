@@ -188,9 +188,12 @@ final class AppStoreMediaUITests: XCTestCase {
             onboarding.tap()
         }
         let key = app.descendants(matching: .any)["key-q"].firstMatch
+        if !key.waitForExistence(timeout: 3), onboarding.exists {
+            onboarding.tap()
+        }
         // A failure, not a skip: a skipped run counts as passed, so the script kept no shots
         // and didn't retry (a slow first launch after the simulator restarts; 2026-11-19).
-        guard key.waitForExistence(timeout: 30) else {
+        guard key.exists || key.waitForExistence(timeout: 27) else {
             XCTFail("Cursive's keyboard didn't come up (is it the keyboard? prepare-ui-test-simulator.sh)")
             throw XCTSkip("no keyboard")
         }
