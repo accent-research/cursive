@@ -1,7 +1,7 @@
 import CursiveKeyboardKit
 import SwiftUI
 
-/// Practise swiping on QWERTY, KASROZ or ClearFlow: what the layout is, why, how to practise, and the levels
+/// Practice swiping on QWERTY, KASROZ or ClearFlow: what the layout is, why, how to practice, and the levels
 /// (`LayoutPractice.swift`). The level list goes last, below every other row (UI rules).
 struct LayoutLearningView: View {
     @Binding var settings: KeyboardSettings
@@ -63,7 +63,7 @@ struct LayoutLearningView: View {
             } footer: {
                 Text("Every word is timed. Easy (8 s a word), Medium (3.5 s) and Hard (2.5 s) each earn a star "
                     + "with 90 % right; a star opens the next difficulty and the next level. The "
-                    + "keyboard switches to \(layout.title) while you practise and back when you leave.")
+                    + "keyboard switches to \(layout.title) while you practice and back when you leave.")
             }
 
             if records.hasAny {
@@ -101,7 +101,7 @@ struct LayoutLearningView: View {
                     .foregroundStyle(.secondary)
             }
 
-            Section("How to practise") {
+            Section("How to practice") {
                 Text("Ten minutes a day works better than one long session. Swipe slowly at first and "
                     + "watch the trail: a clean shape matters more than speed, and speed follows.")
                 Text("Use the layout for real messages too, and don't switch back in between.")
@@ -124,7 +124,7 @@ struct LayoutLearningView: View {
                     + "switch back in Keys.")
             }
         }
-        .navigationTitle("Practise \(layout.title)")
+        .navigationTitle("Practice \(layout.title)")
         .task {
             guard common == nil else { return }
             common = await Task.detached { LayoutPractice.loadCommonWords() }.value
