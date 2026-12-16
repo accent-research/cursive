@@ -266,11 +266,10 @@
   <text class="legendText" x="464" y="706">Dashed: runs in the background; the keyboard stays responsive</text>
   <rect class="badge" x="420" y="728" width="62" height="16" rx="8"/><text class="badgeText" x="451" y="739.8" text-anchor="middle">SETTING</text>
   <text class="legendText" x="492" y="741">Can be turned off or tuned in Settings</text>
-  <rect class="priv" x="900" y="690" width="152" height="16" rx="8"/><text class="privText" x="976" y="701.8" text-anchor="middle">OFF IN PRIVATE FIELDS</text>
-  <text class="legendText" x="1062" y="703">Skipped in private mode,</text>
-  <text class="legendText" x="1062" y="720">password and sensitive fields</text>
-  <path class="feed" d="M900,741 H950"/>
-  <text class="legendText" x="962" y="745">Feeds data into a step</text>
-  <path class="tick" d="M1250,690 V712"/><text class="legendText" x="1262" y="706">Time since the</text>
-  <text class="legendText" x="1262" y="722">finger lifts / space</text>
+  <path class="feed" d="M420,771 H470"/>
+  <text class="legendText" x="482" y="776">Feeds data into a step</text>
+  <rect class="priv" x="940" y="693" width="152" height="16" rx="8"/><text class="privText" x="1016" y="704.8" text-anchor="middle">OFF IN PRIVATE FIELDS</text>
+  <text class="legendText" x="1102" y="703">Skipped in private mode,</text>
+  <text class="legendText" x="1102" y="720">password and sensitive fields</text>
+  <path class="tick" d="M957,760 V782"/><text class="legendText" x="974" y="776">Time since the finger lifts or space is typed</text>
 </svg>
