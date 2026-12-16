@@ -1,5 +1,5 @@
 Cursive
-Copyright 2026 Accent Research, LLC
+Copyright 2026 Accent Research LLC
 
 The trained model weights (the swipe encoder and the neural context model) are Cursive's
 own, under the Apache License 2.0 like the code. The swipe encoder was trained on FUTO's

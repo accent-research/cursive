@@ -1,14 +1,14 @@
 # Word lists you can import
 
-Cursive's app can import a word list from the Files app into your **personal dictionary** (Cursive → Personal dictionary → ⋯ → Import from Files). The same screen has **Where to find word lists**, a shorter version of this page whose links open in Safari. The list below shows public word lists that work with it. Cursive doesn't include or download any of them. You fetch the file yourself, and you're responsible for following its license. Most allow personal use. Some (share-alike, non-commercial) limit what you may do if you pass the file on.
+Cursive's app can import a word list from the Files app into either your **personal dictionary** (Cursive → Personal dictionary → ⋯ → Import from Files) or a compiled **dictionary pack** (Cursive → Learning → Dictionary packs → Import dictionary from Files). Both screens link to **Where to find word lists**, a shorter version of this page whose links open in Safari. The list below shows public word lists that work with them. Cursive doesn't include or download any of them. You fetch the file yourself, and you're responsible for following its license. Most allow personal use. Some (share-alike, non-commercial) limit what you may do if you pass the file on.
 
-Last checked: 2026-11-10. Links and licenses can change, so check each source's own page.
+Last checked: 2026-12-16. Links and licenses can change, so check each source's own page.
 
-## What fits, and what doesn't (yet)
+## Personal dictionary vs. Dictionary packs
 
-- The personal dictionary holds up to **10,000 words**. It's meant for words you want swipeable: slang, names, jargon, a few hundred or thousand words from another language. When a file has frequencies and is bigger than the room left, Cursive keeps the most frequent words and tells you how many it left out.
+- **Personal dictionary (up to 10,000 words):** meant for words you want always swipeable and never autocorrected — slang, names, jargon, or a curated subset from another language. When a file has frequencies and is bigger than the room left, Cursive keeps the most frequent words and tells you how many it left out.
+- **Dictionary packs (no 10,000-word cap):** meant for whole extra-language or domain word lists. The app compiles the imported file into a memory-mapped `.lexicon` trie inside the App Group (preserving relative 0–255 frequencies when weighted, or a baseline weight when unweighted), and you can toggle individual packs on or off or export/delete them without affecting your personal dictionary.
 - Swiping uses the **English QWERTY layout**. Accented letters are swiped as their plain letters ("café" from c-a-f-e, "straße" from s-t-r-a-s-s-e, "łódź" from l-o-d-z), so Spanish, French, German, Portuguese, Italian, Dutch, Polish, Turkish, Vietnamese, Indonesian, Swedish and other Latin-alphabet words all work. Words in other alphabets (Cyrillic, Greek, Arabic, CJK…) are skipped.
-- Whole extra-language dictionaries, with their own frequencies and without the 10,000-word cap, are on the roadmap (design notes, item 10). They'll use the same file formats.
 - Compressed downloads work as they are: `.zip`, `.gz` and `.tar.gz`. Cursive opens them and takes the file that looks like a word list (for example Leipzig's `…-words.txt`, Gboard's `dictionary.txt`, or a `.combined` or `.dic`). Anything that isn't text is refused instead of being read as garbage.
 
 ## Formats Cursive reads

@@ -103,3 +103,15 @@ When the keyboard extension sits suspended in the background, iOS places it in a
   1. Integrate `requestSupplementaryLexicon` in extension memory for contact names and text-replacement shortcuts.
   2. Blend cached C4 unigram counts into `en-US.tsv` weights (`dictionary-plan.md` Step 2).
   3. Train `ContextLM` with morphological/casing `<unk>` buckets (`<unk-ing>`, `<unk-ed>`, `<unk-ly>`, `<unk-s>`, `<unk-cap>`) so out-of-32K words receive syntactic Transformer expectations, and complete app-compiled `.lexicon` Files dictionary packs (`docs/design-notes.md` item 10).
+
+---
+
+## 5. Post-1.0 Features & Decoder Research
+
+### 5.1 Swype-Style Swipe-Up Capitalization Gesture
+- **Goal:** Starting a swipe on the first letter, dragging above the top key row (`y < -capThreshold`, into or above the suggestion bar), and continuing through the rest of the word title-cases the decoded word (`c → [above top row] → u → r → s → i → v → e` → `"Cursive"`, while still offering lowercase `"cursive"` in the bar). Lifting immediately after the upward excursion (`t → [above top row] → lift`) inserts `"T"`. Evaluate an optional double-loop above the top row for `ALL CAPS`.
+- **Feasibility & architecture (`CursiveKeyboardKit/KeyboardView+Swipe.swift`, `SwipePath.swift`):**
+  1. **Touch capture:** UIKit continues delivering `touchesMoved` and `touchesEnded` to `KeyboardView` at negative `y` coordinates once a touch starts on a letter key (no Full Access or extra permissions needed).
+  2. **Swipe promotion (`isSwipe`):** Crossing `point.y < -capThreshold` must promote `SwipeTracking` to a swipe even when `key(at: point)` is `nil` (critical when starting on top-row keys `Q`–`P`) and cancel any pending long-press variant popup timer.
+  3. **Excursion excision before encoding:** `y < 0` excursions do not appear in `futo-org/swipe.futo.org` training paths and would distort resampling timestamps, vertical derivatives, and `SwipeTemplate` DTW scores. Strip/bridge the off-keyboard excursion segment in `modelSamples` before building `SwipePath` for `CoreMLSwipeEncoder` and `SwipeTemplate`, carry `swipeCasing` on `SwipePath`, and apply casing to the decoded candidates.
+  4. **False-trigger tuning & settings:** Require a deliberate excursion depth (e.g. `0.6–0.8` key heights above the top key edge, evaluated against top-row overshoots in `swipe-1` and UI tests) and gate behind a settings toggle.

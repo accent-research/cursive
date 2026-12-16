@@ -1,10 +1,10 @@
 # Cursive privacy
 
-**Short version:** Cursive never sends anything anywhere. The keyboard never asks for **Full Access**, so iOS itself stops it from using the network. The app that comes with it contains no networking code at all: no analytics, no crash reporting, no ads, no third-party SDKs. Everything Cursive knows stays on your iPhone, and you can see, switch off or delete it.
+**Short version:** Cursive never sends anything anywhere. The keyboard never asks for **Full Access**, so iOS itself stops it from using the network. The app that comes with it contains no networking code at all: no analytics, no crash reporting, no ads, no third-party SDKs. Everything Cursive knows stays on your iPhone or iPad, and you can see, switch off or delete it.
 
 This page is written for users and kept accurate for every release. Developers: if a change touches what is stored, where, or for how long, update this page in the same commit (see `CLAUDE.md`).
 
-Last reviewed: 2026-12-13.
+Last reviewed: 2026-12-16.
 
 ## What iOS guarantees
 
@@ -71,9 +71,9 @@ Words you add on purpose in the app (**Personal dictionary**), or import from a 
 
 ## Backups and Apple
 
-Apple can't see anything Cursive keeps on your iPhone: the keyboard's files are encrypted by iOS, iOS gives no one else access to an app's private storage, and the keyboard can't use the network. What can leave the phone is a backup:
+Apple can't see anything Cursive keeps on your iPhone or iPad: the keyboard's files are encrypted by iOS, iOS gives no one else access to an app's private storage, and the keyboard can't use the network. What can leave the device is a backup:
 
-- **Learned words, word pairs and recent emoji** are kept out of every backup unless you turn on **Include in device backups**. With it off, they never leave your iPhone.
+- **Learned words, word pairs and recent emoji** are kept out of every backup unless you turn on **Include in device backups**. With it off, they never leave your device.
 - **Settings, themes, your personal dictionary, your dictionary packs and your built-in dictionary changes** are in your backups like any app's settings. Of these, only the personal dictionary and any dictionary packs you imported hold extra words: the ones you added or imported on purpose.
 - **iCloud Backup** is encrypted, but unless you turn on **Advanced Data Protection** (Settings → your name → iCloud), Apple holds the keys and can read it, for example when required by law. With Advanced Data Protection on, iCloud backups are end-to-end encrypted and only your devices can read them.
 - **A backup on a computer** (Finder or iTunes) is encrypted only if you turn on **Encrypt local backup**; otherwise anyone with that computer can read it.
@@ -103,7 +103,7 @@ The word list, its frequencies and the swipe-recognition models (Cursive's own, 
 
 ## Deleting everything
 
-Deleting the Cursive app removes the keyboard and everything it stored on the iPhone. Copies inside your existing iPhone backups follow those backups' own lifetime.
+Deleting the Cursive app removes the keyboard and everything it stored on the device. Copies inside your existing device backups follow those backups' own lifetime.
 
 ## App Store
 
@@ -111,7 +111,5 @@ These notes keep the store listing consistent with the above.
 
 - **App Privacy ("nutrition label"):** **Data Not Collected.** Apple counts data as collected only when it's sent off the device; Cursive sends nothing. Revisit this if anything ever changes, but the plan is that it never will.
 - **Privacy policy URL** (required for every app): https://accentresearch.dev/cursive/privacy/, a summary of this page on the publisher's site (repo accent-research/accentresearch-site). Update it in the same change as this page whenever what is read, stored or backed up changes. Contact: privacy@accentresearch.dev.
-- **Privacy manifests** (`PrivacyInfo.xcprivacy`, required): one each for the app, the keyboard and `CursiveKeyboardKit` (added 2026-11-10). All declare no tracking and no collected data, plus the "required reason" APIs that bundle's code calls: `UserDefaults` (CA92.1 own settings, 1C8F.1 App Group) everywhere; system uptime (35F9.1, timing between events) in the keyboard and the framework; file metadata (C617.1, modification dates of files in the container: settings, personal dictionary, dictionary changes) in the framework. Re-check before each submission.
-- **Listing text (draft):**
-
-  > Cursive is a swipe keyboard that keeps what you type on your iPhone. It works with Full Access turned off, so iOS itself blocks it from the network, and the app has no analytics, ads or tracking. Learning is optional, visible, and can be wiped with one tap. Swipe recognition is built on FUTO's swipe typing research and data.
+- **Privacy manifests** (`PrivacyInfo.xcprivacy`, required): one each for the app, the keyboard and `CursiveKeyboardKit` (added 2026-11-10). All declare no tracking and no collected data, plus the "required reason" APIs that bundle's code calls: `UserDefaults` (CA92.1 own settings, 1C8F.1 App Group) everywhere; system uptime (35F9.1, timing between events) in the keyboard and the framework; file metadata (C617.1, `fstat` and modification dates of files in the container: settings, personal dictionary, dictionary packs, dictionary changes) in the framework. Re-check before each submission.
+- **Listing text:** see `docs/app-store.md`.

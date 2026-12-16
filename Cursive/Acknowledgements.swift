@@ -92,8 +92,9 @@ struct Acknowledgement: Identifiable {
         ),
         Acknowledgement(
             name: "C4 (Allen Institute for AI)",
-            about: "Hyphenated words, how common they and words with apostrophes are, and the experimental "
-                + "context model's word pairs and triples.",
+            about: "Everyday web words, hyphenated words, how common they and words with apostrophes "
+                + "are, and the context models (the neural sentence model and the word-pair and "
+                + "triple table).",
             license: "ODC-By 1.0", files: ["C4-NOTICE.txt"]
         ),
         Acknowledgement(
