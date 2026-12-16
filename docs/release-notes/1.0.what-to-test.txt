@@ -1,0 +1,4 @@
+Cursive 1.0 (App Store release candidate):
+- Contacts & Text Replacements: swipe or type contact names from your address book and test your iOS Text Replacement shortcuts (Settings → General → Keyboard → Text Replacement) — both work without Full Access and stay strictly in memory.
+- Dictionary packs: in the Cursive app (Learning & Dictionary → Dictionary packs), import a .txt or .tsv word list from Files, toggle packs on/off, and swipe or type words from the pack in another app.
+- Everyday swiping, opt-in autocorrect, & themes: test swiping, typing, retroactive look-back, one-backspace undo, private/password fields, custom color palettes, and Liquid Glass across iPhone and iPad.
