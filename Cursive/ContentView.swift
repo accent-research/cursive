@@ -99,7 +99,7 @@ struct ContentView: View {
                         NavigationLink {
                             LayoutLearningView(settings: $settings)
                         } label: {
-                            Label("Practise swiping", systemImage: "graduationcap")
+                            Label("Practice swiping", systemImage: "graduationcap")
                         }
                         .accessibilityIdentifier("learnLayoutLink")
                     } footer: {
@@ -143,7 +143,7 @@ struct ContentView: View {
                           let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
                           tryItBottom > frame.minY
                     else { return }
-                    withAnimation { scroller.scrollTo(Self.tryItRow, anchor: .top) }
+                    withAnimation { scroller.scrollTo(Self.tryItRow, anchor: UnitPoint(x: 0.5, y: 0.15)) }
                 }
             }
         }

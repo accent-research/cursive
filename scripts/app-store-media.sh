@@ -120,8 +120,8 @@ PY
 	done
 	start=$(grep -o 'CURSIVE_MEDIA_START [0-9.]*' "$dir/video.log" | head -1 | cut -d' ' -f2)
 	end=$(grep -o 'CURSIVE_MEDIA_END [0-9.]*' "$dir/video.log" | head -1 | cut -d' ' -f2)
-	skip=$(python3 -c "print(max(0.0, $start - $began - 1.0))")
-	length=$(python3 -c "print(min(30.0, max(15.0, $end - $start + 4.0)))")
+	skip=$(python3 -c "print(max(0.0, $start - $began - 0.3))")
+	length=$(python3 -c "print(min(30.0, max(15.5, $end - $start + 2.0)))")
 	# App Preview: 15–30 s, the device's preview size, 30 fps, H.264 High 4.0, and an audio track
 	# (App Store Connect rejects a preview without one; this one is silent).
 	ffmpeg -loglevel error -y -ss "$skip" -i "$dir/raw.mov" -f lavfi -i anullsrc=channel_layout=stereo:sample_rate=44100 \
