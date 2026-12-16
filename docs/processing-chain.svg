@@ -204,20 +204,20 @@
   <text class="small" x="54" y="598">letters and 2D tap</text>
   <text class="small" x="54" y="612">positions (in memory)</text>
 
-  <rect class="box bgtask" x="215" y="550" width="175" height="70" rx="10"/>
+  <rect class="box bgtask" x="215" y="550" width="205" height="70" rx="10"/>
   <text class="label" x="229" y="578">Typing suggestions</text>
   <text class="small" x="229" y="598">completions and fixes</text>
   <text class="small" x="229" y="612">in the bar, off the main thread</text>
-  <rect class="badge" x="328" y="542" width="62" height="16" rx="8"/><text class="badgeText" x="336" y="554">SETTING</text>
+  <rect class="badge" x="358" y="542" width="62" height="16" rx="8"/><text class="badgeText" x="366" y="554">SETTING</text>
 
-  <rect class="box" x="415" y="550" width="160" height="70" rx="10"/>
-  <text class="label" x="429" y="578">Word finished</text>
-  <text class="small" x="429" y="598">space or punctuation</text>
+  <rect class="box" x="445" y="550" width="155" height="70" rx="10"/>
+  <text class="label" x="459" y="578">Word finished</text>
+  <text class="small" x="459" y="598">space or punctuation</text>
 
-  <rect class="box" x="600" y="550" width="175" height="70" rx="10"/>
-  <text class="label" x="614" y="578">Capitalisation</text>
-  <text class="small" x="614" y="598">"i" → "I", names,</text>
-  <text class="small" x="614" y="612">sentence starts</text>
+  <rect class="box" x="625" y="550" width="150" height="70" rx="10"/>
+  <text class="label" x="639" y="578">Capitalisation</text>
+  <text class="small" x="639" y="598">"i" → "I", names,</text>
+  <text class="small" x="639" y="612">sentence starts</text>
 
   <rect class="box" x="800" y="550" width="215" height="70" rx="10"/>
   <text class="label" x="814" y="578">Autocorrect</text>
@@ -232,8 +232,8 @@
   <text class="small" x="1054" y="612">undoes a correction</text>
 
   <path class="arrow" d="M190,585 H213"/>
-  <path class="arrow" d="M390,585 H413"/>
-  <path class="arrow" d="M575,585 H598"/>
+  <path class="arrow" d="M420,585 H443"/>
+  <path class="arrow" d="M600,585 H623"/>
   <path class="arrow" d="M775,585 H798"/>
   <path class="arrow" d="M1015,585 H1038"/>
   <path class="arrow" d="M1205,585 H1226"/>
@@ -244,13 +244,13 @@
   <rect class="badge" x="1306" y="542" width="62" height="16" rx="8"/><text class="badgeText" x="1314" y="554">SETTING</text>
 
   <!-- typing time markers -->
-  <path class="tick" d="M402.5,530 V656"/><text class="tickText" x="408" y="652">space typed: 0 ms</text>
+  <path class="tick" d="M432.5,530 V656"/><text class="tickText" x="438" y="652">space typed: 0 ms</text>
   <path class="tick" d="M1027.5,530 V656"/><text class="tickText" x="1033" y="652">~0.5 ms: text corrected</text>
 
   <!-- feeds down -->
   <path class="feed" d="M480,406 V446 H860 V548"/>
   <path class="feed" d="M870,406 V430 H930 V548"/>
-  <path class="feed" d="M315,406 V548"/>
+  <path class="feed" d="M317.5,406 V548"/>
 
   <!-- Legend -->
   <rect class="coreml" x="40" y="690" width="34" height="22" rx="5"/>
