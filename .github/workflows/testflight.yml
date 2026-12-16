@@ -59,9 +59,9 @@ jobs:
           set -eu
           build=$(git rev-list --count HEAD)
           # The build appears in App Store Connect only after processing (minutes to an hour).
-          for i in $(seq 1 30); do
+          for i in $(seq 1 240); do
             if uv run --no-project --with 'pyjwt[crypto]' python scripts/asc.py what-to-test "$build" "$TEXT"; then exit 0; fi
-            echo "build $build not ready yet; waiting ($i/30)"; sleep 120
+            echo "build $build not ready yet; waiting ($i/240)"; sleep 15
           done
           echo "::error::build $build didn't show up in App Store Connect within an hour: set What to Test by hand"; exit 1
       - name: Tidy up
