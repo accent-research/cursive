@@ -1,6 +1,6 @@
 # Contributing
 
-Thanks for your interest in Cursive. It's a small project, published by Accent Research, LLC and maintained by one person, so contributions are reviewed as time allows and may be declined if they don't fit the plan in `docs/`.
+Thanks for your interest in Cursive. It's a small project, published by Accent Research LLC and maintained by one person, so contributions are reviewed as time allows and may be declined if they don't fit the plan in `docs/`.
 
 ## Issues
 

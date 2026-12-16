@@ -1,7 +1,7 @@
 # Cursive — design notes (2026-11-09)
 
 ## Name
-**Cursive** — swiping is handwriting on glass. Repo: github.com/accent-research/cursive (HTTPS remote), private until the user makes it public, with history rewritten for publication (`decisions.md` 2026-11-27); commits are authored "Accent Research, LLC <admin@accentresearch.dev>" (local git config). The old self-hosted GitLab repo is deprecated and read-only since 2026-11-27. Local checkout: see `LOCAL.md` (gitignored).
+**Cursive** — swiping is handwriting on glass. Repo: github.com/accent-research/cursive (HTTPS remote), private until the user makes it public, with history rewritten for publication (`decisions.md` 2026-11-27); commits are authored "Accent Research LLC <admin@accentresearch.dev>" (local git config). The old self-hosted GitLab repo is deprecated and read-only since 2026-11-27. Local checkout: see `LOCAL.md` (gitignored).
 
 ## Goal
 Personal-use iOS swipe-to-text keyboard for an iPhone 14 Pro Max. Zero telemetry. Uncensored vocabulary (Apple's keyboard filters some words/combinations; that was a motivator).

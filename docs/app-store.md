@@ -4,7 +4,7 @@ What Cursive needs in App Store Connect, ready to paste (2026-11-14). The privac
 
 ## Publisher, website and email (2026-11-26)
 
-- **Publisher and seller:** Accent Research, LLC. The developer membership is being converted from an individual to an organization membership (requested in November 2026). To release `1.0` on the App Store before the conversion finishes without publishing personal EU Digital Services Act (DSA) trader contact details, EU/EEA storefronts (`29` territories) are deselected in App Store Connect (`availableInNewTerritories = false`) while the app ships under the personal account; re-enable EU/EEA storefronts once the LLC conversion completes and the EU trader details under developer.apple.com → Membership show the LLC's address, phone, and email. Also confirm Team ID (`NA7YBHWA2V`) and certificates/profiles are unchanged.
+- **Publisher and seller:** Accent Research LLC. The developer membership is being converted from an individual to an organization membership (requested in November 2026). To release `1.0` on the App Store before the conversion finishes without publishing personal EU Digital Services Act (DSA) trader contact details, EU/EEA storefronts (`29` territories) are deselected in App Store Connect (`availableInNewTerritories = false`) while the app ships under the personal account; re-enable EU/EEA storefronts once the LLC conversion completes and the EU trader details under developer.apple.com → Membership show the LLC's address, phone, and email. Also confirm Team ID (`NA7YBHWA2V`) and certificates/profiles are unchanged.
 - **Website:** https://accentresearch.dev, a static site on Cloudflare (a Worker serving the `public/` folder of the separate public repo github.com/accent-research/accentresearch-site, pushed as the accent-research GitHub account). `www.accentresearch.dev` redirects there (301, path and query kept).
 - **Pages for App Store Connect:**
   - Privacy policy URL: https://accentresearch.dev/cursive/privacy/ (a summary of `privacy.md`; update the site in the same change whenever `privacy.md` changes what is read, stored or backed up)
@@ -110,4 +110,9 @@ Apple's rules that apply (App Review Guidelines 2.3): screenshots show the app i
 
 ## Open
 
-- Nothing for TestFlight. The privacy policy is hosted (above).
+UI-only App Store Connect items remaining before submitting `1.0` for review:
+
+- **App Privacy:** Confirm the **Data Not Collected** nutrition label is **Published** (not only saved as a draft).
+- **Business → Agreements, Tax, and Banking:** Confirm the **Paid Applications Agreement** (plus banking and tax forms) is **Active** on the personal developer account (required for `$2.99` pricing).
+- **Content Rights:** Confirm the rights confirmation under `USES_THIRD_PARTY_CONTENT` shows complete in App Store Connect.
+- **After `release.yml` cuts `1.0`:** Attach the processed `1.0` build on the `1.0` version page and submit for App Review. Once approved, update `/cursive/` on `accentresearch.dev` with the live App Store link, and re-enable the 29 EU/EEA storefronts once Apple completes the `Accent Research LLC` organization conversion.

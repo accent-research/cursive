@@ -38,16 +38,16 @@ struct AboutView: View {
 
             Section("Privacy") {
                 Text(
-                    "Cursive keeps what you type on your iPhone. It works with Full Access turned off, "
-                        + "so iOS itself blocks the keyboard from the network, and the app has no "
+                    "Cursive keeps what you type on this \(UIDevice.current.model). It works with Full Access "
+                        + "turned off, so iOS itself blocks the keyboard from the network, and the app has no "
                         + "networking code, analytics, ads or tracking. Nothing is ever sent anywhere."
                 )
                 PrivacyRow(
                     title: "What it keeps",
                     detail: "Only words you finish typing or swiping, and how often you use them, so it can "
                         + "suggest them and swipe new ones; with Learn word pairs on, also which word you use "
-                        + "after which. Also words you add, words you turn down or ask to see less, and your "
-                        + "settings."
+                        + "after which. Also your personal dictionary, dictionary packs you import, words you "
+                        + "turn down or ask to see less, recent emoji, and your settings."
                 )
                 PrivacyRow(
                     title: "When",
@@ -56,10 +56,10 @@ struct AboutView: View {
                 )
                 PrivacyRow(
                     title: "What it never keeps",
-                    detail: "The shape of your swipes, your sentences (at most a pair of words, if you turn "
-                        + "that on), or the text around a word. "
-                        + "The words before the cursor are read at that moment to rank suggestions, then "
-                        + "dropped."
+                    detail: "The shape of your swipes, where your taps landed, your sentences (at most a pair "
+                        + "of words, if you turn that on), or the text around a word. The words before the "
+                        + "cursor, and your Contacts names and iOS Text Replacements, are read only in memory "
+                        + "and never written to disk."
                 )
                 PrivacyRow(
                     title: "Where it stays",
