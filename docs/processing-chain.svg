@@ -155,7 +155,7 @@
   <text class="small" x="56" y="377">dictionary first, the neural</text>
   <text class="small" x="56" y="394">model ~0.2 s later</text>
 
-  <rect class="shared" x="255" y="310" width="270" height="96" rx="12"/>
+  <rect class="shared bgtask" x="255" y="310" width="270" height="96" rx="12"/>
   <text class="label" x="271" y="338">Dictionaries</text>
   <text class="small" x="271" y="360">built-in list, personal dictionary,</text>
   <text class="small" x="271" y="377">Files dictionary packs, taught words,</text>
@@ -177,7 +177,7 @@
   <rect class="shared bgtask" x="905" y="310" width="232" height="96" rx="12"/>
   <text class="label" x="921" y="338">Learning</text>
   <text class="small" x="921" y="360">counts words and pairs you</text>
-  <text class="small" x="921" y="377">use; saved in the background</text>
+  <text class="small" x="921" y="377">use; loaded &amp; saved in background</text>
   <rect class="badge" x="1075" y="302" width="62" height="16" rx="8"/><text class="badgeText" x="1083" y="314">SETTING</text>
   <rect class="box bgtask" x="1157" y="310" width="203" height="96" rx="12"/>
   <text class="label" x="1173" y="338">Next words</text>
