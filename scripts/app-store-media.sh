@@ -10,7 +10,10 @@ set -eu
 HERE=$(cd "$(dirname "$0")" && pwd)
 REPO=$(cd "$HERE/.." && pwd)
 OUT="$REPO/build/app-store"
-RUNTIME=${CURSIVE_MEDIA_RUNTIME:-com.apple.CoreSimulator.SimRuntime.iOS-27-2}
+DEFAULT_RUNTIME=$(xcrun simctl list runtimes available | sed -n 's/.* - \(com\.apple\.CoreSimulator\.SimRuntime\.iOS-[0-9-]*\)$/\1/p' | tail -1)
+DEFAULT_DUO_RUNTIME=$(xcrun simctl list runtimes available | sed -n 's/.* - \(com\.apple\.CoreSimulator\.SimRuntime\.iOS-[0-9-]*-iPhone19-4\)$/\1/p' | tail -1)
+RUNTIME=${CURSIVE_MEDIA_RUNTIME:-${DEFAULT_RUNTIME:-com.apple.CoreSimulator.SimRuntime.iOS-27-3}}
+DUO_RUNTIME=${CURSIVE_DUO_RUNTIME:-${DEFAULT_DUO_RUNTIME:-com.apple.CoreSimulator.SimRuntime.iOS-27-2-iPhone19-4}}
 
 device() { # name type → UDID, creating the simulator if needed
 	udid=$(xcrun simctl list devices | grep "    $1 (" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
@@ -143,7 +146,7 @@ for kind in "$@"; do
 	iphone63) run iphone63 "Cursive Media iPhone 6.3" com.apple.CoreSimulator.SimDeviceType.iPhone-17-Pro 886:1920 ;;
 	# The Duo runs only on its own build of iOS (the "-iPhone19-4" runtime). In a subshell: sh keeps
 	# an assignment made before a function call, so the next kind got the Duo's runtime (2026-11-24).
-	duo) (RUNTIME=${CURSIVE_DUO_RUNTIME:-$RUNTIME-iPhone19-4} run duo "Cursive Media iPhone Duo" com.apple.CoreSimulator.SimDeviceType.iPhone-Duo "") ;;
+	duo) (RUNTIME=$DUO_RUNTIME run duo "Cursive Media iPhone Duo" com.apple.CoreSimulator.SimDeviceType.iPhone-Duo "") ;;
 	ipad) run ipad "Cursive Media iPad 13" com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB 1200:1600 ;;
 	*) echo "usage: $0 [iphone|iphone63|duo|ipad]..." >&2; exit 2 ;;
 	esac
