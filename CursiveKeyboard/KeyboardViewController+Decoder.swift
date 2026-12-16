@@ -63,6 +63,10 @@ extension KeyboardViewController {
                     if !personal.isEmpty {
                         engine.setPersonalWords(personal)
                     }
+                    let packs = Self.sharedBackgroundIO.dictionaryPackLexicons
+                    if !packs.isEmpty {
+                        engine.setDictionaryPackLexicons(packs)
+                    }
                     let supplementary = Self.sharedBackgroundIO.supplementaryLexicon.words
                     if !supplementary.isEmpty {
                         engine.setSupplementaryWords(supplementary)

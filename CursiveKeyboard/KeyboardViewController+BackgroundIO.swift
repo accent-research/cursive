@@ -24,6 +24,10 @@ final class BackgroundIOState {
     var isLoadingSupplementaryLexicon = false
     var personalDictionaryURL: @Sendable () -> URL?
     var dictionaryChangesURL: @Sendable () -> URL?
+    var dictionaryPacksStamp: Date??
+    var dictionaryPackLexicons: [Lexicon] = []
+    var dictionaryPacksManifestURL: @Sendable () -> URL?
+    var dictionaryPacksDirectoryURL: @Sendable () -> URL?
     #if DEBUG
         var onBeforeLearningLoad: (@Sendable () async -> Void)?
         var onAfterLearningLoad: (@Sendable () async -> Void)?
@@ -37,13 +41,17 @@ final class BackgroundIOState {
         learnedPhrases: LearnedPhrases = LearnedPhrases(loadFromDisk: false),
         didLoadLearningStores: Bool = false,
         personalDictionaryURL: @escaping @Sendable () -> URL? = { PersonalDictionary.sharedFileURL() },
-        dictionaryChangesURL: @escaping @Sendable () -> URL? = { DictionaryChanges.sharedFileURL() }
+        dictionaryChangesURL: @escaping @Sendable () -> URL? = { DictionaryChanges.sharedFileURL() },
+        dictionaryPacksManifestURL: @escaping @Sendable () -> URL? = { DictionaryPackStore.manifestURL() },
+        dictionaryPacksDirectoryURL: @escaping @Sendable () -> URL? = { DictionaryPackStore.directoryURL() }
     ) {
         self.learnedWords = learnedWords
         self.learnedPhrases = learnedPhrases
         self.didLoadLearningStores = didLoadLearningStores
         self.personalDictionaryURL = personalDictionaryURL
         self.dictionaryChangesURL = dictionaryChangesURL
+        self.dictionaryPacksManifestURL = dictionaryPacksManifestURL
+        self.dictionaryPacksDirectoryURL = dictionaryPacksDirectoryURL
     }
 
     func applyPersonalWords(_ words: [String]) -> [String] {
@@ -141,8 +149,9 @@ extension KeyboardViewController {
         }
     }
 
-    /// Reads App Group personal-dictionary and built-in-dictionary-changes files off the main thread
-    /// when their modification dates advance. Overlapping requests coalesce.
+    /// Reads App Group personal-dictionary, built-in-dictionary-changes, and dictionary-pack
+    /// manifests off the main thread when their modification dates advance. Overlapping requests
+    /// coalesce.
     func reloadAppGroupDictionariesAsync() {
         guard usesAsyncBackgroundIO else { return }
         let state = backgroundIO
@@ -154,37 +163,63 @@ extension KeyboardViewController {
         state.isReloadingAppGroupDictionaries = true
         state.needsAppGroupReload = false
         state.pendingAppGroupReloadTarget = nil
-        let personalURL = state.personalDictionaryURL()
-        let changesURL = state.dictionaryChangesURL()
-        let currentPersonalStamp = state.personalDictionaryStamp
-        let currentChangesStamp = state.dictionaryChangesStamp
+        let targets = AppGroupReloadTargets(state: state)
         #if DEBUG
             let onBefore = state.onBeforeAppGroupReload
             let onAfter = state.onAfterAppGroupReload
+        #else
+            let onBefore: (@Sendable () async -> Void)? = nil
+            let onAfter: (@Sendable () async -> Void)? = nil
         #endif
         Task.detached(priority: .utility) { [weak self] in
-            #if DEBUG
-                if let onBefore { await onBefore() }
-            #endif
-            let pStamp = PersonalDictionary.modificationDate(at: personalURL)
-            let loadedWords: [String]? = currentPersonalStamp != .some(pStamp)
-                ? PersonalDictionary.load(from: personalURL).words : nil
-            let cStamp = DictionaryChanges.modificationDate(at: changesURL)
-            let loadedChanges: DictionaryChanges? = currentChangesStamp != .some(cStamp)
-                ? DictionaryChanges.load(from: changesURL) : nil
-            #if DEBUG
-                if let onAfter { await onAfter() }
-            #endif
+            if let onBefore { await onBefore() }
+            let result = Self.readAppGroupReload(targets)
+            if let onAfter { await onAfter() }
             await MainActor.run {
-                let result = AppGroupReloadResult(
-                    personalStamp: pStamp,
-                    loadedWords: loadedWords,
-                    changesStamp: cStamp,
-                    loadedChanges: loadedChanges
-                )
                 Self.finishAppGroupReload(state: state, controller: self, result: result)
             }
         }
+    }
+
+    private struct AppGroupReloadTargets: Sendable {
+        var personalURL: URL?
+        var changesURL: URL?
+        var packsManifestURL: URL?
+        var packsDirectoryURL: URL?
+        var personalStamp: Date??
+        var changesStamp: Date??
+        var packsStamp: Date??
+
+        @MainActor
+        init(state: BackgroundIOState) {
+            personalURL = state.personalDictionaryURL()
+            changesURL = state.dictionaryChangesURL()
+            packsManifestURL = state.dictionaryPacksManifestURL()
+            packsDirectoryURL = state.dictionaryPacksDirectoryURL()
+            personalStamp = state.personalDictionaryStamp
+            changesStamp = state.dictionaryChangesStamp
+            packsStamp = state.dictionaryPacksStamp
+        }
+    }
+
+    private nonisolated static func readAppGroupReload(_ targets: AppGroupReloadTargets) -> AppGroupReloadResult {
+        let pStamp = PersonalDictionary.modificationDate(at: targets.personalURL)
+        let loadedWords: [String]? = targets.personalStamp != .some(pStamp)
+            ? PersonalDictionary.load(from: targets.personalURL).words : nil
+        let cStamp = DictionaryChanges.modificationDate(at: targets.changesURL)
+        let loadedChanges: DictionaryChanges? = targets.changesStamp != .some(cStamp)
+            ? DictionaryChanges.load(from: targets.changesURL) : nil
+        let kStamp = DictionaryPackStore.modificationDate(at: targets.packsManifestURL)
+        let loadedPacks: [Lexicon]? = targets.packsStamp != .some(kStamp)
+            ? DictionaryPackStore.loadEnabledLexicons(
+                manifestURL: targets.packsManifestURL, directoryURL: targets.packsDirectoryURL
+            )
+            : nil
+        return AppGroupReloadResult(
+            personalStamp: pStamp, loadedWords: loadedWords,
+            changesStamp: cStamp, loadedChanges: loadedChanges,
+            packsStamp: kStamp, loadedPacks: loadedPacks
+        )
     }
 
     private struct AppGroupReloadResult: Sendable {
@@ -192,6 +227,8 @@ extension KeyboardViewController {
         var loadedWords: [String]?
         var changesStamp: Date?
         var loadedChanges: DictionaryChanges?
+        var packsStamp: Date?
+        var loadedPacks: [Lexicon]?
     }
 
     @MainActor
@@ -200,23 +237,21 @@ extension KeyboardViewController {
         controller: KeyboardViewController?,
         result: AppGroupReloadResult
     ) {
-        var updated = false
-        if let loadedWords = result.loadedWords {
-            state.personalDictionaryStamp = .some(result.personalStamp)
-            for word in state.applyPersonalWords(loadedWords) {
-                controller?.forgetInSession(word)
-            }
-            if state === Self.sharedBackgroundIO {
-                Self.sharedDecoder?.decoder.setPersonalWords(loadedWords)
-                Self.sharedDecoder?.decoder.refreshLearnedWords()
-            }
-            controller?.decoderEngine?.setPersonalWords(loadedWords)
-            controller?.decoderEngine?.refreshLearnedWords()
-            updated = true
-        }
+        var updated = applyPersonalReload(
+            result.loadedWords, stamp: result.personalStamp, state: state, controller: controller
+        )
         if let loadedChanges = result.loadedChanges {
             state.dictionaryChangesStamp = .some(result.changesStamp)
             state.dictionaryChanges = loadedChanges
+            updated = true
+        }
+        if let loadedPacks = result.loadedPacks {
+            state.dictionaryPacksStamp = .some(result.packsStamp)
+            state.dictionaryPackLexicons = loadedPacks
+            if state === Self.sharedBackgroundIO {
+                Self.sharedDecoder?.decoder.setDictionaryPackLexicons(loadedPacks)
+            }
+            controller?.decoderEngine?.setDictionaryPackLexicons(loadedPacks)
             updated = true
         }
         if updated, let controller, controller.isOnScreen {
@@ -231,6 +266,27 @@ extension KeyboardViewController {
         }
     }
 
+    @MainActor
+    private static func applyPersonalReload(
+        _ loadedWords: [String]?,
+        stamp: Date?,
+        state: BackgroundIOState,
+        controller: KeyboardViewController?
+    ) -> Bool {
+        guard let loadedWords else { return false }
+        state.personalDictionaryStamp = .some(stamp)
+        for word in state.applyPersonalWords(loadedWords) {
+            controller?.forgetInSession(word)
+        }
+        if state === Self.sharedBackgroundIO {
+            Self.sharedDecoder?.decoder.setPersonalWords(loadedWords)
+            Self.sharedDecoder?.decoder.refreshLearnedWords()
+        }
+        controller?.decoderEngine?.setPersonalWords(loadedWords)
+        controller?.decoderEngine?.refreshLearnedWords()
+        return true
+    }
+
     func reloadAppGroupDictionariesForTests() {
         let state = backgroundIO
         let changesURL = state.dictionaryChangesURL()
@@ -239,6 +295,16 @@ extension KeyboardViewController {
             state.dictionaryChangesStamp = .some(cStamp)
             state.dictionaryChanges = DictionaryChanges.load(from: changesURL)
             updatePersonalization()
+        }
+        let packsURL = state.dictionaryPacksManifestURL()
+        let kStamp = DictionaryPackStore.modificationDate(at: packsURL)
+        if state.dictionaryPacksStamp != .some(kStamp) {
+            state.dictionaryPacksStamp = .some(kStamp)
+            let packs = DictionaryPackStore.loadEnabledLexicons(
+                manifestURL: packsURL, directoryURL: state.dictionaryPacksDirectoryURL()
+            )
+            state.dictionaryPackLexicons = packs
+            decoderEngine?.setDictionaryPackLexicons(packs)
         }
         let personalURL = state.personalDictionaryURL()
         let stamp = PersonalDictionary.modificationDate(at: personalURL)

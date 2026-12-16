@@ -98,14 +98,26 @@ public nonisolated enum Autocorrection {
         )
     }
 
-    /// For words only in the user's lexicons (every lexicon after the first): the frequency they'd
-    /// need to reach `userWordFrequency` (the noisy channel uses the keys: those words count as
-    /// the user's own).
+    /// Reference dictionaries (the built-in dictionary plus any imported dictionary packs).
+    static func referenceLexicons(in lexicons: [Lexicon]) -> [Lexicon] {
+        guard let first = lexicons.first else { return [] }
+        return [first] + lexicons.dropFirst().filter(\.isDictionaryPack)
+    }
+
+    /// User-specific lexicons (personal dictionary, contacts, learned and session words).
+    static func userLexicons(in lexicons: [Lexicon]) -> [Lexicon] {
+        lexicons.dropFirst().filter { !$0.isDictionaryPack }
+    }
+
+    /// For words only in the user's lexicons: the frequency they'd need to reach `userWordFrequency`
+    /// (the noisy channel uses the keys: those words count as the user's own).
     static func userWordBoosts(_ lexicons: [Lexicon]) -> [String: Int] {
-        guard lexicons.count > 1 else { return [:] }
+        let user = userLexicons(in: lexicons)
+        guard !user.isEmpty else { return [:] }
+        let reference = referenceLexicons(in: lexicons)
         var boosts: [String: Int] = [:]
-        for lexicon in lexicons.dropFirst() {
-            for entry in lexicon.allEntries() where !isKnown(entry.spelling.lowercased(), in: [lexicons[0]]) {
+        for lexicon in user {
+            for entry in lexicon.allEntries() where !isKnown(entry.spelling.lowercased(), in: reference) {
                 boosts[entry.spelling] = max(boosts[entry.spelling] ?? 0, userWordFrequency - Int(entry.frequency))
             }
         }

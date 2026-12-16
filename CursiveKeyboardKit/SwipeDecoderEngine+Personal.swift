@@ -95,6 +95,11 @@ public extension SwipeDecoderEngine {
         buildSessionLexicon()
     }
 
+    /// Replaces the memory-mapped dictionary pack lexicons asynchronously.
+    func setDictionaryPackLexicons(_ lexicons: [Lexicon]) {
+        packLexicons = lexicons
+    }
+
     /// Replaces the in-memory `UILexicon` contact lexicon asynchronously, indexing only words not
     /// already in the main or personal lexicon so common English words keep their normal weights.
     func setSupplementaryWords(_ words: [String]) {

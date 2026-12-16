@@ -238,11 +238,11 @@ extension Autocorrection {
 
     static func isRareRealWord(_ normalised: String, lexicons: [Lexicon]) -> Bool {
         let limit = normalised.count == 2 ? twoLetterRealWordMaximumFrequency : realWordMaximumFrequency
-        let frequency = lexicons.first?.lookup(normalised)
+        let frequency = referenceLexicons(in: lexicons).flatMap { $0.lookup(normalised) }
             .filter { $0.spelling.replacingOccurrences(of: "’", with: "'") == normalised }
             .map { Int($0.frequency) }.max()
         return (frequency ?? .max) < limit
-            && !lexicons.dropFirst().contains(where: { isKnown(normalised, in: [$0]) })
+            && !userLexicons(in: lexicons).contains(where: { isKnown(normalised, in: [$0]) })
     }
 
     private static func decide(
