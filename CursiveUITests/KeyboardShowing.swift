@@ -26,7 +26,29 @@ extension XCUIApplication {
         if key.waitForExistence(timeout: 2), key.isHittable {
             return
         }
+        dismissKeyboardOnboardingIfPresent()
+        if key.exists, key.isHittable {
+            return
+        }
         field.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.95)).tap()
-        _ = key.waitForExistence(timeout: 3)
+        dismissKeyboardOnboardingIfPresent(wait: 1)
+        // A freshly booted or newly created simulator can take >5 s on its very first
+        // PlugInKit keyboard-extension attach (see AppStoreMediaUITests.openTryIt).
+        if key.waitForExistence(timeout: 12), key.isHittable {
+            return
+        }
+        dismissKeyboardOnboardingIfPresent()
+        field.coordinate(withNormalizedOffset: CGVector(dx: 0.98, dy: 0.95)).tap()
+        _ = key.waitForExistence(timeout: 8)
+    }
+
+    /// Dismisses iOS's one-time "Slide to Type" keyboard onboarding sheet ("Continue") if shown
+    /// on a freshly created or reset simulator before Cursive attaches.
+    @MainActor
+    func dismissKeyboardOnboardingIfPresent(wait: TimeInterval = 0) {
+        let onboarding = buttons["Continue"]
+        if wait > 0 ? onboarding.waitForExistence(timeout: wait) : onboarding.exists {
+            onboarding.tap()
+        }
     }
 }
