@@ -61,7 +61,7 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     /// Bumped by each `decode` before it queues: a preview running then stops at its next check
     /// instead of making the finished swipe wait (item 19: lift to text went 11 → 18 ms when
     /// the final decode waited for whole previews, 2026-11-18).
-    private let decodeCount = OSAllocatedUnfairLock(initialState: 0)
+    let decodeCount = OSAllocatedUnfairLock(initialState: 0)
 
     public let lexicon: Lexicon
     /// Ranks candidates by the words before them (sentence starts included), and makes the
@@ -201,7 +201,7 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     }
 
     /// The extra lexicons a swipe is searched in, next to the main one.
-    private var extraLexicons: [Lexicon] {
+    var extraLexicons: [Lexicon] {
         packLexicons + [personalLexicon, supplementaryLexicon, learnedLexicon, sessionLexicon].compactMap(\.self)
     }
 
@@ -252,7 +252,7 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     }
 
     /// `recording`: keep the swipe's timing (a finished swipe, not a preview).
-    private func run(
+    func run(
         _ path: SwipePath, keys: [SwipeKey], context: [String], recording: Bool,
         isCancelled: (() -> Bool)? = nil
     ) -> [String] {

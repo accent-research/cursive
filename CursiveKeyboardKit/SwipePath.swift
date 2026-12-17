@@ -67,6 +67,12 @@ public nonisolated struct SwipeKey: Equatable, Sendable {
 /// the cursor in the current sentence (see `SwipeContext`), oldest first.
 public protocol SwipeDecoder: Sendable {
     func decode(_ path: SwipePath, keys: [SwipeKey], context: [String]) -> [String]
+    /// Resolves an ambiguous short 2-key stroke (`0.55–1.0` key units) on finger lift:
+    /// returns ranked candidates when the stroke decodes to a known 2–3-letter word
+    /// spanning `startLetter` → `endLetter`, or `nil` to preserve the tap on `endLetter`.
+    func resolveShortSwipe(
+        _ path: SwipePath, keys: [SwipeKey], startLetter: String, endLetter: String, context: [String]
+    ) -> [String]?
     /// The words a swipe still under way would give if released now. Records nothing (no
     /// sample, no timing) and never waits for models still loading.
     func preview(_ path: SwipePath, keys: [SwipeKey], context: [String]) -> [String]
@@ -80,6 +86,12 @@ public extension SwipeDecoder {
     }
 
     func cancelPreviews() {}
+
+    func resolveShortSwipe(
+        _: SwipePath, keys _: [SwipeKey], startLetter _: String, endLetter _: String, context _: [String]
+    ) -> [String]? {
+        nil
+    }
 }
 
 /// The words a decoder may use as context: those of the current sentence before the cursor.
