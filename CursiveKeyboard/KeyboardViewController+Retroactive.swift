@@ -50,13 +50,14 @@ extension KeyboardViewController {
         let suggestedLess = learnedWords.suggestedLess(includingAutomatic: false)
             .union(offensiveWordsToSuggestLess).union(dictionaryChanges.changes.keys)
         let penalties = isLearningActive ? learnedWords.rejectionPenalties() : [:]
+        let supplementary = supplementaryLexicon
         let nextWord = next.word
         let work = retroWork
         let generation = retroGeneration
         work.queue.async { [weak self] in
             let replacement = Autocorrection.retroactiveCorrection(
                 for: previous.word, lexicons: lexicons, strength: strength,
-                isUserWord: { (counts[$0] ?? 0) >= LearnedWords.newWordThreshold },
+                isUserWord: { (counts[$0] ?? 0) >= LearnedWords.newWordThreshold || supplementary.containsWord($0) },
                 isDemoted: { suggestedLess.contains($0) },
                 demotionPenalty: { Float(penalties[$0] ?? 0) },
                 learnedUses: { counts[$0] ?? 0 },

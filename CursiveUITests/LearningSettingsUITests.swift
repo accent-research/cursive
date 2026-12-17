@@ -6,9 +6,12 @@ import XCTest
 final class LearningSettingsUITests: XCTestCase {
     func testBackupsAskBeforeTurningOn() {
         let app = XCUIApplication()
-        app.launchArguments = ["-CursiveUITest", "YES", "-CursiveUITestText", ""]
+        app.launchArguments = ["-CursiveUITest", "YES", "-CursiveUITestNoFocus", "YES", "-CursiveUITestText", ""]
         app.launchQuietly()
         let learning = app.descendants(matching: .any)["learningLink"].firstMatch
+        for _ in 0 ..< 4 where !(learning.waitForExistence(timeout: 1) && learning.isHittable) {
+            app.swipeUp()
+        }
         XCTAssertTrue(learning.waitForExistence(timeout: 5))
         learning.tap()
 

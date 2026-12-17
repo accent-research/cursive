@@ -69,6 +69,16 @@ extension KeyboardViewController {
         set { typingSession.pendingWordIsCorrection = newValue }
     }
 
+    var pendingWordKeptCasing: Bool {
+        get { typingSession.pendingWordKeptCasing }
+        set { typingSession.pendingWordKeptCasing = newValue }
+    }
+
+    var keptLowercaseBeingFinished: Bool {
+        get { typingSession.keptLowercaseBeingFinished }
+        set { typingSession.keptLowercaseBeingFinished = newValue }
+    }
+
     var correctionBeingFinished: LastCorrection? {
         get { typingSession.correctionBeingFinished }
         set { typingSession.correctionBeingFinished = newValue }

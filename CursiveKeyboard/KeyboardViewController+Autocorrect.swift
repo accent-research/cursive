@@ -225,8 +225,12 @@ extension KeyboardViewController {
         guard !wordContinuesPastCursor else { return nil }
         let typed = String(before.reversed().prefix(while: FinishedWord.isWordCharacter).reversed())
         guard let replacement = Autocorrection.capitalizedPronoun(typed), !keptOriginals.contains(typed.lowercased()),
-              keptLowercaseAt != before, !keepsOwnCasing(typed)
+              !keepsOwnCasing(typed)
         else { return nil }
+        if keptLowercaseAt == before {
+            keptLowercaseBeingFinished = true
+            return nil
+        }
         for _ in 0 ..< typed.count {
             proxy.deleteBackward()
         }
@@ -275,7 +279,7 @@ extension KeyboardViewController {
         let before = proxy.documentContextBeforeInput ?? ""
         guard !wordContinuesPastCursor else { return nil }
         let typed = String(before.reversed().prefix(while: FinishedWord.isWordCharacter).reversed())
-        guard !typed.isEmpty, !keptOriginals.contains(typed.lowercased()), keptLowercaseAt != before else { return nil }
+        guard !typed.isEmpty, !keptOriginals.contains(typed.lowercased()) else { return nil }
         let learned = learnedWords
         let isKnown = { (word: String) in
             lexicons.contains { LearnedWords.isKnown(word, in: $0) } || learned.count(of: word) > 0
@@ -283,6 +287,10 @@ extension KeyboardViewController {
         guard let replacement = Autocorrection.fixedDoubleCapital(typed, isKnown: isKnown)
             ?? (keepsOwnCasing(typed) ? nil : Autocorrection.capitalizedName(typed))
         else { return nil }
+        if keptLowercaseAt == before {
+            keptLowercaseBeingFinished = true
+            return nil
+        }
         for _ in 0 ..< typed.count {
             proxy.deleteBackward()
         }
@@ -305,14 +313,12 @@ extension KeyboardViewController {
         lastCorrection = nil
         let restored = String(before.dropLast(correction.replacement.count + correction.separator.count))
             + correction.original
+        let isCasingKeep = correction.original.lowercased() == correction.replacement.lowercased()
         // A capital put back down ("I" → "i", "Monday" → "monday") is kept for this one word
-        // only and isn't a turned-down word; it's learned like any word used, so keeping it
+        // only and isn't a turned-down word; once confirmed by the word after, keeping it
         // lowercase again and again makes it stick (`keepsOwnCasing`; user, 2026-11-14).
-        if correction.original.lowercased() == correction.replacement.lowercased() {
+        if isCasingKeep {
             keptLowercaseAt = restored
-            if learnsInThisField {
-                learnedWords.noteKeptCasing(correction.original)
-            }
         } else {
             keptOriginals.insert(correction.original.lowercased())
             rejectWord(dictionarySpelling(of: correction.replacement))
@@ -320,6 +326,7 @@ extension KeyboardViewController {
         // Kept with its separator, the original is a finished word waiting to be learned.
         if keepSeparator, learnsInThisField, let finished = FinishedWord(textBeforeCursor: restored) {
             pendingWord = (finished.word, finished.atSentenceStart)
+            pendingWordKeptCasing = isCasingKeep
         }
         // Picked in the bar, the space after it counts as the keyboard's own, like after any
         // picked word: punctuation goes before it ("teh" picked, then "." → "teh. ").

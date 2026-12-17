@@ -108,6 +108,8 @@ extension KeyboardViewController {
     /// previous pending word is learned now if it's still the word before this one, or
     /// dropped if the user edited it.
     func learnFinishedWord() {
+        let finishingKept = keptLowercaseBeingFinished
+        keptLowercaseBeingFinished = false
         let text = textDocumentProxy.documentContextBeforeInput ?? ""
         if let now = FinishedWord(textBeforeCursor: text), text.hasSuffix(now.word),
            pendingTouchTurn?.word != now.word {
@@ -123,10 +125,10 @@ extension KeyboardViewController {
         foreignWord = nil
         if let pending = pendingWord, !pendingWordIsCorrection,
            FinishedWord.lastWords(in: text, count: 2) == [pending.word, finished.word] {
-            learn(pending.word, capitalizedByShift: pending.capitalizedByShift, weight: 1)
-            learnPair(endingWith: pending)
+            confirmPending(pending, keptCasing: pendingWordKeptCasing)
         }
         pendingWord = (finished.word, finished.atSentenceStart)
+        pendingWordKeptCasing = finishingKept
         if let correction = correctionBeingFinished,
            correction.replacement.lowercased().hasSuffix(finished.word.lowercased()) {
             pendingWordIsCorrection = true
@@ -135,6 +137,12 @@ extension KeyboardViewController {
         let sentence = SwipeContext.words(before: text)
         pendingPrevious = sentence.last == finished.word && sentence.count >= 2
             ? (finished.word, sentence[sentence.count - 2]) : nil
+    }
+
+    private func confirmPending(_ pending: (word: String, capitalizedByShift: Bool), keptCasing: Bool) {
+        if keptCasing { learnedWords.noteKeptCasing(pending.word) }
+        learn(pending.word, capitalizedByShift: pending.capitalizedByShift, weight: 1)
+        learnPair(endingWith: pending)
     }
 
     /// Learn word pairs: on in the app, with learning active (not in private mode or
@@ -167,8 +175,7 @@ extension KeyboardViewController {
     func commitPendingWord(ifLastWordIn text: String) {
         if let pending = pendingWord, learnsInThisField, !pendingWordIsCorrection,
            FinishedWord.lastWords(in: text, count: 1) == [pending.word] {
-            learn(pending.word, capitalizedByShift: pending.capitalizedByShift, weight: 1)
-            learnPair(endingWith: pending)
+            confirmPending(pending, keptCasing: pendingWordKeptCasing)
         }
         pendingWord = nil
     }
@@ -179,8 +186,7 @@ extension KeyboardViewController {
         guard let pending = pendingWord, before.isEmpty, textDocumentProxy.documentContextAfterInput?.isEmpty != false
         else { return }
         if learnsInThisField, !pendingWordIsCorrection {
-            learn(pending.word, capitalizedByShift: pending.capitalizedByShift, weight: 1)
-            learnPair(endingWith: pending)
+            confirmPending(pending, keptCasing: pendingWordKeptCasing)
         }
         pendingWord = nil
     }
