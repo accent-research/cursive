@@ -105,6 +105,12 @@ struct LayoutLearningView: View {
                 Text("Ten minutes a day works better than one long session. Swipe slowly at first and "
                     + "watch the trail: a clean shape matters more than speed, and speed follows.")
                 Text("Use the layout for real messages too, and don't switch back in between.")
+                NavigationLink {
+                    SwipeUpTutorialView(settings: $settings)
+                } label: {
+                    Label("Swipe up to capitalize", systemImage: "arrow.up.to.line")
+                }
+                .accessibilityIdentifier("practiceSwipeUpTutorialLink")
                 Text("Practice doesn't teach the keyboard anything and nothing you type here is kept, "
                     + "only your scores.")
                     .foregroundStyle(.secondary)
