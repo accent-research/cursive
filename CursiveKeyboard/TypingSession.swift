@@ -237,9 +237,14 @@ struct TypingSession {
     var fieldSnapshot = FieldSnapshot()
     var settingsStatThrottle = SettingsStatThrottle()
     var pendingWord: (word: String, capitalizedByShift: Bool)? {
-        didSet { pendingWordIsCorrection = false }
+        didSet {
+            pendingWordIsCorrection = false
+            pendingWordKeptCasing = false
+        }
     }
     var pendingWordIsCorrection = false
+    var pendingWordKeptCasing = false
+    var keptLowercaseBeingFinished = false
     var correctionBeingFinished: KeyboardViewController.LastCorrection?
     var pendingPrevious: (word: String, previous: String)?
     var uncorrectedWord: KeyboardViewController.UncorrectedWord?
@@ -277,6 +282,8 @@ struct TypingSession {
         fieldSnapshot.invalidate()
         pendingWord = nil
         pendingWordIsCorrection = false
+        pendingWordKeptCasing = false
+        keptLowercaseBeingFinished = false
         correctionBeingFinished = nil
         pendingPrevious = nil
         uncorrectedWord = nil

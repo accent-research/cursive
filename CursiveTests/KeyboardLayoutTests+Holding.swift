@@ -154,6 +154,13 @@ extension KeyboardLayoutTests {
         #expect(KeyboardLayout.popupCharacters(for: "$", layer: .numbers) == ["€", "£", "¥", "¢", "₩"])
     }
 
+    @Test func sectionSignIsOfferedAcrossAllThreeKeyboards() {
+        #expect(KeyboardLayout.popupCharacters(for: "s", layer: .letters)?.contains("§") == true)
+        #expect(KeyboardLayout.popupCharacters(for: "&", layer: .numbers)?.contains("§") == true)
+        #expect(KeyboardLayout.popupCharacters(for: "5", layer: .numbers)?.contains("§") == true)
+        #expect(KeyboardLayout.popupCharacters(for: "#", layer: .symbols)?.contains("§") == true)
+    }
+
     /// Near the right edge the pop-up runs right to left from above the key, so its first
     /// cells are next to the finger (user, 2026-11-13: holding " was unusable).
     @Test func rightEdgePopupsStartOverTheKey() throws {

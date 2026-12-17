@@ -38,7 +38,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     }
 
     struct Snapshot: Codable, Sendable {
-        var version = 4
+        var version = 5
         var counts: [String: Int]
         var trials: [String: Trial]?
         var added: [String]?

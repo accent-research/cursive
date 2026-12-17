@@ -156,4 +156,23 @@ struct SupplementaryLexiconTests {
         #expect(controller.supplementaryLexicon.containsWord("Zuckerberg"))
         #expect(controller.supplementaryLexicon.replacement(forTextBeforeCursor: "omw")?.replacement == "On my way!")
     }
+
+    @Test func contactNameIsProtectedFromRetroactiveCorrection() throws {
+        let base = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "CursiveKeyboard/Lexicon")
+        guard let lexicon = Lexicon(contentsOf: base.appending(path: "en-US.lexicon")),
+              let ngram = NGramModel(contentsOf: base.appending(path: "en-US.ngram"), lexicon: lexicon),
+              let encoder = TestModels.encoder()
+        else { return }
+        var settings = KeyboardHarness.testSettings
+        settings.autocorrectEnabled = true
+        let keyboard = try KeyboardHarness(settings: settings, lexicon: lexicon)
+        keyboard.controller.decoderEngine = SwipeDecoderEngine(encoder: encoder, lexicon: lexicon, contextModel: ngram)
+        keyboard.environment.supplementaryLexicon = SupplementaryLexicon(entries: [
+            .init(userInput: "Sned", documentText: "Sned"),
+        ])
+
+        keyboard.type("sned me ")
+        #expect(keyboard.text == "sned me ")
+    }
 }

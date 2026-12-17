@@ -153,7 +153,7 @@ struct ContentView: View {
             // A practice the app didn't get to finish: the user's layout back, no hint left.
             KeyboardLending.restoreLeftOver(&settings)
             // UI tests start with the cursor at the end of their preset text.
-            if UITestHook.isActive {
+            if UITestHook.isActive, UITestHook.autoFocusTryIt {
                 isTestFieldFocused = true
                 // iOS 18 ignores focus set while the first view appears (2026-11-22: the
                 // keyboard never came up in the UI tests): again once it's on screen.
@@ -236,6 +236,11 @@ enum UITestHook {
         #else
             false
         #endif
+    }
+
+    /// Settings-only UI tests can pass `-CursiveUITestNoFocus YES` so `tryItField` stays unfocused.
+    static var autoFocusTryIt: Bool {
+        !UserDefaults.standard.bool(forKey: "CursiveUITestNoFocus")
     }
 
     static var initialText: String? {

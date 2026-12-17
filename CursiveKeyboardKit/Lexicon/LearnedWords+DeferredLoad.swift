@@ -19,22 +19,20 @@ public nonisolated extension LearnedWords {
     ) {
         guard !hasLoadedFromDisk else { return }
         let wasDirty = isDirty
-        if let loaded {
-            mergeSnapshotPayload(loaded.snapshot)
-        }
+        let migrated = loaded.map { mergeSnapshotPayload($0.snapshot) } ?? false
         forgottenBeforeLoad.removeAll()
         hasLoadedFromDisk = true
-        isDirty = wasDirty
+        isDirty = wasDirty || migrated
         expireTrials(now: now)
         expireRejections(now: now)
-        let shouldFlush = flushPendingSave && pendingSaveAfterLoad
+        let shouldFlush = flushPendingSave && (pendingSaveAfterLoad || migrated)
         pendingSaveAfterLoad = false
         if shouldFlush {
             save(now: now, inBackground: true)
         }
     }
 
-    private func mergeSnapshotPayload(_ snapshot: Snapshot) {
+    private func mergeSnapshotPayload(_ snapshot: Snapshot) -> Bool {
         mergeSnapshotCounts(snapshot.counts)
         mergeSnapshotTrials(snapshot.trials ?? [:])
         let diskAdded = Set((snapshot.added ?? []).filter {
@@ -45,10 +43,24 @@ public nonisolated extension LearnedWords {
             Self.isLearnable($0) && !forgottenBeforeLoad.contains($0)
         })
         mergeSnapshotRejections(snapshot.rejections ?? [:])
-        mergeSnapshotKeptCasings(snapshot.keptCasings ?? [:])
+        var casings = snapshot.keptCasings ?? [:]
+        var migrated = false
+        // v4 recorded `keptCasings["i"]` on immediate backspace before finishing `"i"` (`undoCorrection`).
+        if snapshot.version < 5,
+           let iKeeps = casings["i"],
+           (snapshot.counts["i"] ?? 0) < Self.newWordThreshold
+        {
+            let allowed = max(0, snapshot.counts["i"] ?? 0)
+            if allowed < iKeeps {
+                casings["i"] = allowed > 0 ? allowed : nil
+                migrated = true
+            }
+        }
+        mergeSnapshotKeptCasings(casings)
         if personalWordsSeen == nil, let seen = snapshot.personalWordsSeen {
             personalWordsSeen = Set(seen)
         }
+        return migrated
     }
 
     private func mergeSnapshotCounts(_ diskCounts: [String: Int]) {

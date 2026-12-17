@@ -122,6 +122,63 @@ struct ReportedCornerCaseTests {
         #expect(keyboard.text == "so i went and i left so i ")
     }
 
+    @Test func accidentalSpaceAndBackspaceAfterIDoesNotDisableCapitalization() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.field.autocapitalizationType = .sentences
+        for _ in 0 ..< 4 {
+            keyboard.type("so i ")
+            #expect(keyboard.text.hasSuffix("so I "))
+            keyboard.tap(.backspace)
+            #expect(keyboard.text.hasSuffix("so i"))
+            keyboard.type("n ")
+            #expect(keyboard.text.hasSuffix("so in "))
+        }
+        keyboard.type("now i ")
+        #expect(keyboard.learned.keptCasings["i"] == nil)
+        #expect(keyboard.text.hasSuffix("now I "))
+    }
+
+    @Test func backspaceUndoThenSpaceAndNextWordConfirmsKeptLowercaseI() throws {
+        let keyboard = try KeyboardHarness()
+        keyboard.field.autocapitalizationType = .sentences
+        keyboard.type("so i ")
+        keyboard.tap(.backspace)
+        #expect(keyboard.text == "so i")
+        keyboard.type(" went ")
+        #expect(keyboard.learned.keptCasings["i"] == 1)
+    }
+
+    @Test func keptCasingsAppearInLearnedWordsAndSelfHealFromV4Snapshot() throws {
+        let directory = FileManager.default.temporaryDirectory
+            .appending(path: "kept-casings-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: directory) }
+        try FileManager.default.createDirectory(
+            at: directory.appending(path: "Learning"), withIntermediateDirectories: true
+        )
+        let poisoned = """
+        {"version":4,"counts":{},"keptCasings":{"i":2}}
+        """
+        let wordsURL = directory.appending(path: "Learning/words.json")
+        try Data(poisoned.utf8).write(to: wordsURL)
+        let healed = LearnedWords(directory: directory)
+        #expect(healed.keptCasings["i"] == nil)
+        #expect(!healed.knows("i"))
+
+        let legitimate = """
+        {"version":4,"counts":{"i":2},"keptCasings":{"i":2,"monday":1}}
+        """
+        try Data(legitimate.utf8).write(to: wordsURL)
+        let kept = LearnedWords(directory: directory)
+        #expect(kept.keptCasings["i"] == 2)
+        #expect(kept.keptCasings["monday"] == 1)
+        let status = kept.wordsByStatus(lexicon: nil)
+        #expect(status.learned.contains { $0.word == "i" && $0.count == 2 })
+        #expect(status.notYetSwipeable.contains { $0.word == "monday" && $0.count == 1 })
+        #expect(kept.knows("monday"))
+        kept.forget("monday")
+        #expect(!kept.knows("monday"))
+    }
+
     /// User report, 2026-11-19 (Slack): "worth a rev." got no capital after it. "rev.", "gen."
     /// and "col." are ordinary words that end sentences (revision, generation, column) more
     /// often than titles, so they're off the mid-sentence list; real titles still are.

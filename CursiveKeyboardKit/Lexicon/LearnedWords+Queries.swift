@@ -6,9 +6,9 @@ public extension LearnedWords {
         counts[word] ?? 0
     }
 
-    /// Whether anything is stored for the word (a count, a trial, or an Add).
+    /// Whether anything is stored for the word (a count, a trial, an Add, or a kept casing).
     func knows(_ word: String) -> Bool {
-        counts[word] != nil || trials[word] != nil
+        counts[word] != nil || trials[word] != nil || (keptCasings[word] ?? 0) > 0
     }
 
     /// Whether swiping can produce the word: it's in the dictionary, or learned enough.
@@ -37,13 +37,23 @@ public extension LearnedWords {
         let newWords = Set(newWords(notIn: lexicon))
         var learned: [(word: String, count: Int)] = []
         var waiting: [(word: String, count: Int)] = trials.map { (word: $0.key, count: $0.value.uses) }
+        var listed = Set(trials.keys)
         for entry in wordsByUse {
+            listed.insert(entry.word)
             if newWords.contains(entry.word) || isKnownWord(entry.word, lexicon: lexicon) {
                 learned.append(entry)
             } else {
                 waiting.append(entry)
             }
         }
+        for (word, uses) in keptCasings where uses > 0 && !listed.contains(word) {
+            if uses >= Self.newWordThreshold {
+                learned.append((word: word, count: uses))
+            } else {
+                waiting.append((word: word, count: uses))
+            }
+        }
+        learned.sort { $0.count != $1.count ? $0.count > $1.count : $0.word < $1.word }
         waiting.sort { $0.count != $1.count ? $0.count > $1.count : $0.word < $1.word }
         return (learned, waiting)
     }
