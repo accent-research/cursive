@@ -94,6 +94,8 @@ public extension KeyboardSettings {
         public static let liveSwipePreview = "liveSwipePreview"
         public static let swipeUpToCapitalize = "swipeUpToCapitalize"
         public static let symbolHintsShown = "symbolHintsShown"
+        /// Always draw letter key caps in uppercase A–Z even when unshifted.
+        public static let uppercaseKeys = "uppercaseKeys"
         public static let keyHapticsEnabled = "keyHapticsEnabled"
         /// Second tap on Shift locks Caps Lock at any speed (`docs/roadmap.md` §5.2.5).
         public static let stickyShift = "stickyShift"

@@ -46,8 +46,21 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
         case actions([Action?])
     }
 
+    /// Draws underlines on interactive suggestion/action buttons when Button Shapes is enabled.
+    public var showsButtonShapes = false {
+        didSet { if showsButtonShapes != oldValue { redrawShown() } }
+    }
+
+    /// Marks the active center suggestion without relying on color contrast alone.
+    public var differentiatesWithoutColor = false {
+        didSet { if differentiatesWithoutColor != oldValue { redrawShown() } }
+    }
+
+    /// Suppresses the scroll-hint nudge animation when Reduce Motion is enabled.
+    public var reducesMotion = false
+
     private var shown = Shown.slots([], preview: false)
-    private var buttons: [UIButton] = []
+    private(set) var buttons: [UIButton] = []
     private var separators: [UIView] = []
     private var words: [String?] = Array(repeating: nil, count: SuggestionBarView.maxSlots)
     private var actions: [Action?] = Array(repeating: nil, count: SuggestionBarView.maxSlots)
@@ -133,18 +146,6 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
     public var wantsScrollHint = false
     public var onScrollHintShown: (() -> Void)?
 
-    private func nudge() {
-        guard !UIAccessibility.isReduceMotionEnabled else { return }
-        let distance = slotWidth * 0.6
-        UIView.animate(withDuration: 0.35, delay: 0.4, options: [.curveEaseOut, .allowUserInteraction]) {
-            self.scroll.contentOffset.x = distance
-        } completion: { _ in
-            UIView.animate(withDuration: 0.3, delay: 0.1, options: [.curveEaseInOut, .allowUserInteraction]) {
-                self.scroll.contentOffset.x = 0
-            }
-        }
-    }
-
     /// Shows a swipe still under way (live preview): its words greyed out and not tappable,
     /// so they don't read as buttons.
     public func showPreview(_ suggestions: SwipeSuggestions) {
@@ -183,10 +184,14 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
             default: theme.keyText
             }
             button.setAttributedTitle(action.map {
-                NSAttributedString(string: $0.title, attributes: [
-                    .font: barFont(weight: $0.style == .done ? .regular : .semibold),
-                    .foregroundColor: color,
-                ])
+                let underline = KeyAccessibility.barUnderlineStyle(
+                    isInteractive: $0.style != .done, isCurrent: false,
+                    showsButtonShapes: showsButtonShapes, differentiatesWithoutColor: differentiatesWithoutColor
+                )
+                return KeyAccessibility.barAttributedTitle(
+                    $0.title, font: barFont(weight: $0.style == .done ? .regular : .semibold),
+                    color: color, underlineStyle: underline
+                )
             }, for: .normal)
             button.isEnabled = action != nil && action?.style != .done
             button.accessibilityLabel = action?.title
@@ -222,11 +227,16 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
             actions[index] = nil
             let weight: UIFont.Weight = slot?.isCurrent == true ? .semibold : .regular
             button.setAttributedTitle(slot.map {
-                NSAttributedString(string: $0.isQuoted ? "“\($0.word)”" : $0.word, attributes: [
-                    .font: barFont(weight: weight),
-                    .foregroundColor: preview ? theme.barText.withAlphaComponent(0.5)
-                        : $0.isCurrent ? theme.keyText : theme.barText,
-                ])
+                let color = preview ? theme.barText.withAlphaComponent(0.5)
+                    : $0.isCurrent ? theme.keyText : theme.barText
+                let underline = KeyAccessibility.barUnderlineStyle(
+                    isInteractive: !preview, isCurrent: $0.isCurrent,
+                    showsButtonShapes: showsButtonShapes, differentiatesWithoutColor: differentiatesWithoutColor
+                )
+                return KeyAccessibility.barAttributedTitle(
+                    $0.isQuoted ? "“\($0.word)”" : $0.word,
+                    font: barFont(weight: weight), color: color, underlineStyle: underline
+                )
             }, for: .normal)
             button.isEnabled = slot != nil && !preview
             button.accessibilityLabel = slot?.word
@@ -301,6 +311,18 @@ extension SuggestionBarView {
         switch shown {
         case let .slots(slots, preview): show(slots: slots, preview: preview)
         case let .actions(actions): showActions(actions)
+        }
+    }
+
+    func nudge() {
+        guard !reducesMotion, !UIAccessibility.isReduceMotionEnabled else { return }
+        let distance = slotWidth * 0.6
+        UIView.animate(withDuration: 0.35, delay: 0.4, options: [.curveEaseOut, .allowUserInteraction]) {
+            self.scroll.contentOffset.x = distance
+        } completion: { _ in
+            UIView.animate(withDuration: 0.3, delay: 0.1, options: [.curveEaseInOut, .allowUserInteraction]) {
+                self.scroll.contentOffset.x = 0
+            }
         }
     }
 

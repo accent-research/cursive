@@ -80,6 +80,9 @@ extension KeyboardViewController {
         /// Accessibility overrides and recorded announcements for unit tests.
         var highContrastOverride: Bool?
         var reduceTransparencyOverride: Bool?
+        var buttonShapesOverride: Bool?
+        var differentiateWithoutColorOverride: Bool?
+        var reduceMotionOverride: Bool?
         var announcements: [String] = []
 
         init(field: UITextDocumentProxy, settings: KeyboardSettings, lexicon: Lexicon?) {

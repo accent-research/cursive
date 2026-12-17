@@ -34,6 +34,34 @@ final class KeyCapView: UIView {
         }
     }
 
+    /// Always draw letter caps in uppercase A–Z while leaving VoiceOver spoken case unshifted.
+    var showsUppercaseLetters = false {
+        didSet {
+            guard showsUppercaseLetters != oldValue else { return }
+            refreshTypography()
+        }
+    }
+
+    /// Adds a dashed border around `.word` practice hints so target keys don't rely on color tint alone.
+    var differentiatesWithoutColor = false {
+        didSet {
+            guard differentiatesWithoutColor != oldValue else { return }
+            updateFill()
+        }
+    }
+
+    var labelFont: UIFont {
+        label.font
+    }
+
+    var hintFont: UIFont {
+        hintLabel.font
+    }
+
+    var showsPracticeDashBorder: Bool {
+        practiceDashLayer != nil && practiceDashLayer?.isHidden == false
+    }
+
     var theme: KeyboardTheme {
         didSet { applyTheme() }
     }
@@ -89,7 +117,9 @@ final class KeyCapView: UIView {
         accessibilityIdentifier = Self.identifier(for: spec.action)
         accessibilityLabel = KeyAccessibility.spokenName(for: spec.action)
         accessibilityUserInputLabels = KeyAccessibility.userInputLabels(for: spec.action)
-        registerForTraitChanges([UITraitLegibilityWeight.self]) { (view: Self, _) in
+        registerForTraitChanges([
+            UITraitLegibilityWeight.self, UITraitPreferredContentSizeCategory.self,
+        ]) { (view: Self, _) in
             view.refreshTypography()
         }
     }
@@ -167,44 +197,61 @@ final class KeyCapView: UIView {
         accessibilityUserInputLabels = KeyAccessibility.userInputLabels(for: spec.action, shift: shift)
         accessibilityTraits = KeyAccessibility.shiftTraits(for: spec.action, shift: shift)
         accessibilityValue = KeyAccessibility.shiftValue(for: spec.action, shift: shift)
-        hintLabel.font = .systemFont(ofSize: 10, weight: weight)
+        let hintSize = KeyAccessibility.scaledFontSize(base: 10, maximum: 13, traitCollection: traitCollection)
+        hintLabel.font = .systemFont(ofSize: hintSize, weight: weight)
         label.text = nil
         imageView.image = nil
         if let name = symbolName(shift: shift) {
+            let symbolSize = KeyAccessibility.scaledFontSize(base: 18, maximum: 22, traitCollection: traitCollection)
             imageView.image = UIImage(
-                systemName: name, withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: symbolWeight)
+                systemName: name,
+                withConfiguration: UIImage.SymbolConfiguration(pointSize: symbolSize, weight: symbolWeight)
             )
             return
         }
+        applyTextActionConfiguration(shift: shift, weight: weight, symbolWeight: symbolWeight)
+    }
+
+    private func applyTextActionConfiguration(
+        shift: ShiftState, weight: UIFont.Weight, symbolWeight: UIImage.SymbolWeight
+    ) {
         switch spec.action {
         case let .character(char):
             // Keys that type more than one character (".com") stay as they are with shift, smaller.
-            label.text = heldText ?? (shift == .off || char.count > 1 ? char : char.uppercased())
-            label.font = .systemFont(ofSize: char.count > 1 ? 18 : 23, weight: weight)
+            let upper = (shift != .off || showsUppercaseLetters) && char.count == 1
+            label.text = heldText ?? (upper ? char.uppercased() : char)
+            let size = KeyAccessibility.scaledFontSize(
+                base: char.count > 1 ? 18 : 23,
+                maximum: char.count > 1 ? 21 : 28,
+                traitCollection: traitCollection
+            )
+            label.font = .systemFont(ofSize: size, weight: weight)
         case .space:
             label.text = "space"
-            label.font = .systemFont(ofSize: 16, weight: weight)
+            label.font = .systemFont(
+                ofSize: KeyAccessibility.scaledFontSize(base: 16, maximum: 19, traitCollection: traitCollection),
+                weight: weight
+            )
             // Hint that the space bar also moves the cursor left/right (drag or hold).
             imageView.image = UIImage(
                 systemName: "arrow.left.and.right",
                 withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: symbolWeight)
             )
             imageView.alpha = isContentDimmed ? 0.12 : 0.6
-        case .returnKey:
-            label.text = "return"
-            label.font = .systemFont(ofSize: 16, weight: weight)
-        case let .switchLayer(layer):
-            label.text = switch layer {
-            case .letters: "ABC"
-            case .numbers: "123"
-            case .symbols: "#+="
-            case .math: "π∫"
-            case .digits: "123"
+        case .returnKey, .switchLayer, .tab:
+            label.text = switch spec.action {
+            case .returnKey: "return"
+            case .switchLayer(.letters): "ABC"
+            case .switchLayer(.numbers), .switchLayer(.digits): "123"
+            case .switchLayer(.symbols): "#+="
+            case .switchLayer(.math): "π∫"
+            case .tab: "tab"
+            default: nil
             }
-            label.font = .systemFont(ofSize: 16, weight: weight)
-        case .tab:
-            label.text = "tab"
-            label.font = .systemFont(ofSize: 16, weight: weight)
+            label.font = .systemFont(
+                ofSize: KeyAccessibility.scaledFontSize(base: 16, maximum: 19, traitCollection: traitCollection),
+                weight: weight
+            )
         case .shift, .backspace, .nextKeyboard, .capsLock, .dismissKeyboard, .emoji:
             break
         }
@@ -232,7 +279,9 @@ final class KeyCapView: UIView {
         super.layoutSubviews()
         glassView?.frame = bounds
         label.frame = bounds.insetBy(dx: 2, dy: 0)
-        hintLabel.frame = CGRect(x: 2, y: 2, width: bounds.width - 5, height: 12)
+        let hintHeight = max(12, ceil(hintLabel.font.lineHeight))
+        hintLabel.frame = CGRect(x: 2, y: 2, width: bounds.width - 5, height: hintHeight)
+        updatePracticeDashPath()
         if spec.action == .space {
             // Small icon at the trailing end, clear of the centered "space" label.
             let size: CGFloat = 20
@@ -248,6 +297,7 @@ final class KeyCapView: UIView {
     /// glass view per key; measured on the phone, it costs nothing over solid keys, and one
     /// shared glass container saved nothing (`decisions.md`, 2026-11-24).
     private var glassView: UIVisualEffectView?
+    private var practiceDashLayer: CAShapeLayer?
 }
 
 extension KeyCapView {
@@ -294,6 +344,7 @@ extension KeyCapView {
             layer.borderWidth = 0
             layer.borderColor = nil
         }
+        updatePracticeDashBorder()
         // Practice marks are drawn solid: through glass their tint washes out.
         guard theme.usesLiquidGlass, practiceMark == .none, #available(iOS 26.0, *) else {
             glassView?.removeFromSuperview()
@@ -316,5 +367,32 @@ extension KeyCapView {
         let effect = UIGlassEffect(style: .regular)
         effect.tintColor = fill.withAlphaComponent(Self.glassTint)
         glass.effect = effect
+    }
+
+    private func updatePracticeDashBorder() {
+        guard practiceMark == .word, differentiatesWithoutColor else {
+            practiceDashLayer?.isHidden = true
+            return
+        }
+        let dash = practiceDashLayer ?? {
+            let layer = CAShapeLayer()
+            layer.fillColor = nil
+            layer.lineWidth = 1.5
+            layer.lineDashPattern = [4, 3]
+            self.layer.addSublayer(layer)
+            practiceDashLayer = layer
+            return layer
+        }()
+        dash.isHidden = false
+        dash.strokeColor = theme.swipeTrail.cgColor
+        updatePracticeDashPath()
+    }
+
+    private func updatePracticeDashPath() {
+        guard let dash = practiceDashLayer, !dash.isHidden else { return }
+        dash.frame = bounds
+        dash.path = UIBezierPath(
+            roundedRect: bounds.insetBy(dx: 0.75, dy: 0.75), cornerRadius: layer.cornerRadius
+        ).cgPath
     }
 }

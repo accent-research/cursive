@@ -67,6 +67,7 @@ public extension KeyboardSettings {
         settings.hand = (value(Hand.key) as? String).flatMap(Hand.init(rawValue:)) ?? Hand.defaultValue
         settings.letterLayout = (value(LetterLayout.key) as? String).flatMap(LetterLayout.init(rawValue:))
             ?? LetterLayout.defaultValue
+        settings.uppercaseKeys = boolValue(value(BoolKey.uppercaseKeys)) ?? false
         settings.keyHapticsEnabled = boolValue(value(BoolKey.keyHapticsEnabled)) ?? false
         settings.twoThumbSwiping = boolValue(value(BoolKey.twoThumbSwiping))
         settings.wideScreenKeys = (value(WideScreenKeys.key) as? String).flatMap(WideScreenKeys.init(rawValue:))
@@ -147,6 +148,7 @@ public extension KeyboardSettings {
         store.set(padKeyWidth.rawValue, forKey: PadKeyWidth.key)
         store.set(wideScreenKeys.rawValue, forKey: WideScreenKeys.key)
         store.set(wideScreenPortraitKeys.rawValue, forKey: WideScreenKeys.portraitKey)
+        store.set(uppercaseKeys, forKey: BoolKey.uppercaseKeys)
         store.set(keyHapticsEnabled, forKey: BoolKey.keyHapticsEnabled)
         // Unset until the user chooses: the screen decides (`usesTwoThumbs`).
         if let twoThumbSwiping {
@@ -201,7 +203,7 @@ public extension KeyboardSettings {
             CorrectionStrength.key, OffensiveWordSetting.key, BoolKey.doubleSpacePeriodEnabled,
             BoolKey.smartPunctuationEnabled,
             BoolKey.liveSwipePreview, BoolKey.swipeUpToCapitalize,
-            BoolKey.symbolHintsShown, BoolKey.stickyShift, BoolKey.stickyNumbers,
+            BoolKey.symbolHintsShown, BoolKey.uppercaseKeys, BoolKey.stickyShift, BoolKey.stickyNumbers,
             Hand.key, LetterLayout.key,
             PadKeyWidth.key, WideScreenKeys.key, WideScreenKeys.portraitKey, BoolKey.keyHapticsEnabled,
             BoolKey.twoThumbSwiping, learnedDataWipeRequestKey, themesKey,

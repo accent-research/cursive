@@ -101,7 +101,9 @@ extension KeyboardView {
         tracking.hops.append(tracking.samples.count)
         tracking.samples.append((point, time))
         if tracking.isSwiping {
-            trailView.add([(point, time)], newStroke: true)
+            if !reducesMotion {
+                trailView.add([(point, time)], newStroke: true)
+            }
         } else {
             activeTouches[id] = key
             key.isPressed = true
@@ -169,7 +171,7 @@ extension KeyboardView {
             if isSplit || isSwipe(tracking, at: point) {
                 becomeSwipe(&tracking)
             }
-        } else {
+        } else if !reducesMotion {
             trailView.add([(point, time)], newStroke: true)
         }
         swipeTracking = tracking
@@ -208,7 +210,9 @@ extension KeyboardView {
         for id in [tracking.touch] + Array(tracking.others.keys) {
             activeTouches[id]?.isPressed = false
         }
-        trailView.add(tracking.samples, newStroke: true)
+        if !reducesMotion {
+            trailView.add(tracking.samples, newStroke: true)
+        }
     }
 
     /// A finger of a two-thumb word lifted. Returns true if that's handled here (no tap).
