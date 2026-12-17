@@ -188,6 +188,7 @@ struct SettingSlider: View {
         case count(String)
         case points
         case percent
+        case keyWidths
     }
 
     let title: String
@@ -222,6 +223,8 @@ struct SettingSlider: View {
             "\(Int(value.rounded())) pt"
         case .percent:
             "\(Int((value * 100).rounded()))%"
+        case .keyWidths:
+            "\(value.formatted(.number.precision(.fractionLength(1)))) keys"
         }
     }
 }

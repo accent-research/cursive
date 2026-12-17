@@ -221,6 +221,18 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
     /// Each letter shows the symbol its long press offers, small in a corner.
     public var symbolHintsShown = true
 
+    /// A second tap on Shift locks Caps Lock at any speed, without a quick double-tap timer.
+    public var stickyShift = false
+
+    /// Tapping 123 enters numbers for a single character and returns to letters automatically;
+    /// holding 123 locks the numbers layer.
+    public var stickyNumbers = false
+
+    /// Multiplier on swipe-start key width and hold/space-drag drift slop (1.0–2.5).
+    public var tapDriftThreshold: Double = KeyboardSettings.tapDriftThresholdSpec.defaultValue {
+        didSet { tapDriftThreshold = Self.tapDriftThresholdSpec.normalize(tapDriftThreshold) }
+    }
+
     /// The letter layout.
     public var letterLayout = LetterLayout.defaultValue
 

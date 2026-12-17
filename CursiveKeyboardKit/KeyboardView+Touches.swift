@@ -6,6 +6,10 @@ public extension KeyboardView {
 
     /// How far a finger may drift and still count as holding still.
     internal static let holdSlop: CGFloat = 10
+    /// Scaled by `tapDriftThreshold` so tremor tolerance applies consistently to holds and space drags.
+    internal var effectiveHoldSlop: CGFloat {
+        Self.holdSlop * CGFloat(settings.tapDriftThreshold)
+    }
 
     /// The key whose (gap-expanded) area contains the point, else the nearest key center.
     /// Nil beside the one-handed keyboard (that strip has its own buttons).
@@ -80,6 +84,10 @@ public extension KeyboardView {
             if keyboardWasIdle {
                 startHold(touch: id, at: point)
             }
+        case .switchLayer(.numbers):
+            if keyboardWasIdle, currentLayer == .letters, settings.stickyNumbers {
+                startHold(touch: id, at: point)
+            }
         case let .character(char):
             if keyboardWasIdle, holdOpensPopup(for: char) {
                 startHold(touch: id, at: point)
@@ -99,8 +107,9 @@ public extension KeyboardView {
         for touch in touches {
             let id = ObjectIdentifier(touch)
             let point = touch.location(in: self)
+            let slop = effectiveHoldSlop
             if let hold = holdCandidate, hold.touch == id,
-               distanceSquared(point, hold.origin) > Self.holdSlop * Self.holdSlop
+               distanceSquared(point, hold.origin) > slop * slop
             {
                 cancelHold()
             }

@@ -46,9 +46,35 @@ extension KeyboardViewController {
         case .off:
             keyboardView.shiftState = .once
         case .once:
-            keyboardView.shiftState = isDoubleTap ? .locked : .off
+            keyboardView.shiftState = (keyboardView.settings.stickyShift || isDoubleTap) ? .locked : .off
         case .locked:
             keyboardView.shiftState = .off
         }
+    }
+
+    func switchKeyboardLayer(to layer: KeyboardLayer, in view: KeyboardView) {
+        if layer == .numbers, view.currentLayer == .letters, view.settings.stickyNumbers {
+            isOneShotNumbers = true
+        } else if layer == .symbols || layer == .numbers,
+                  view.currentLayer == .numbers || view.currentLayer == .symbols
+        {
+            // Preserve one-shot state across `123 <-> #+=` so `123 -> #+= -> symbol` returns.
+        } else {
+            isOneShotNumbers = false
+        }
+        view.setLayer(layer)
+    }
+
+    func consumeOneShotNumbersIfNeeded(in view: KeyboardView) {
+        guard isOneShotNumbers else { return }
+        isOneShotNumbers = false
+        if view.currentLayer == .numbers || view.currentLayer == .symbols {
+            view.setLayer(.letters)
+        }
+    }
+
+    func keyboardViewLockNumbers(_ view: KeyboardView) {
+        isOneShotNumbers = false
+        view.setLayer(.numbers)
     }
 }

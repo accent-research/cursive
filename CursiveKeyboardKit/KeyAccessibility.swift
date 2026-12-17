@@ -242,21 +242,25 @@ extension KeyboardView {
         return true
     }
 
+    private func characterAccessibilityActions(for char: String) -> [UIAccessibilityCustomAction]? {
+        guard let cells = KeyboardLayout.popupCharacters(for: char, layer: currentLayer, letters: letterLayout),
+              !cells.isEmpty
+        else { return nil }
+        let shifted = currentLayer == .letters && shiftState != .off
+        return cells.map { cell in
+            let variant = shifted && cell.count == 1 ? cell.uppercased() : cell
+            let name = "Insert \(KeyAccessibility.characterSpokenName(variant))"
+            return UIAccessibilityCustomAction(name: name) { [weak self] _ in
+                self?.trigger(.character(variant))
+                return true
+            }
+        }
+    }
+
     func accessibilityActions(for key: KeyCapView) -> [UIAccessibilityCustomAction]? {
         switch key.spec.action {
         case let .character(char):
-            guard let cells = KeyboardLayout.popupCharacters(for: char, layer: currentLayer, letters: letterLayout),
-                  !cells.isEmpty
-            else { return nil }
-            let shifted = currentLayer == .letters && shiftState != .off
-            return cells.map { cell in
-                let variant = shifted && cell.count == 1 ? cell.uppercased() : cell
-                let name = "Insert \(KeyAccessibility.characterSpokenName(variant))"
-                return UIAccessibilityCustomAction(name: name) { [weak self] _ in
-                    self?.trigger(.character(variant))
-                    return true
-                }
-            }
+            return characterAccessibilityActions(for: char)
         case .emoji:
             let target: KeyboardLayer = currentLayer == .math ? .numbers : .math
             let title = target == .math ? "Math symbols" : "Numbers"
@@ -277,6 +281,21 @@ extension KeyboardView {
                     return true
                 },
             ]
+        case .shift:
+            let name = shiftState == .locked ? "Turn off caps lock" : "Caps lock"
+            return [UIAccessibilityCustomAction(name: name) { [weak self] _ in
+                self?.trigger(.capsLock)
+                return true
+            }]
+        case .switchLayer(.numbers) where currentLayer == .letters && settings.stickyNumbers:
+            return [UIAccessibilityCustomAction(name: "Lock numbers") { [weak self] _ in
+                guard let self else { return false }
+                self.send { [weak self] in
+                    guard let view = self else { return }
+                    view.delegate?.keyboardViewLockNumbers(view)
+                }
+                return true
+            }]
         default:
             return nil
         }

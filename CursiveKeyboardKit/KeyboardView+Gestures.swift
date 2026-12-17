@@ -85,6 +85,12 @@ extension KeyboardView {
             // letting go then types nothing.
             activeTouches.removeValue(forKey: hold.touch)?.isPressed = false
             trigger(.switchLayer(currentLayer == .math ? .numbers : .math))
+        case .switchLayer(.numbers):
+            activeTouches.removeValue(forKey: hold.touch)?.isPressed = false
+            send { [weak self] in
+                guard let view = self else { return }
+                view.delegate?.keyboardViewLockNumbers(view)
+            }
         default:
             break
         }
@@ -175,7 +181,8 @@ extension KeyboardView {
         drag.last = point
         defer { spaceDrag = drag }
         if !drag.isMovingCursor {
-            guard distanceSquared(point, drag.anchor) > Self.holdSlop * Self.holdSlop else { return }
+            let slop = effectiveHoldSlop
+            guard distanceSquared(point, drag.anchor) > slop * slop else { return }
             cancelHold()
             drag.isMovingCursor = true
             drag.anchor = point

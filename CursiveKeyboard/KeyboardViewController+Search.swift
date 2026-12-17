@@ -17,6 +17,7 @@ extension KeyboardViewController {
         panel.setSearchQuery("")
         panelBottomFull?.isActive = false
         panelBottomSearch?.isActive = true
+        isOneShotNumbers = false
         keyboardView.setLayer(.letters)
         keyboardView.shiftState = .off
         updateCoveredViews()
@@ -41,14 +42,19 @@ extension KeyboardViewController {
         switch action {
         case let .character(char):
             panel.setSearchQuery(query + char)
+            consumeOneShotNumbersIfNeeded(in: view)
         case .space:
             panel.setSearchQuery(query + " ")
+            if view.currentLayer == .numbers || view.currentLayer == .symbols {
+                isOneShotNumbers = false
+                view.setLayer(.letters)
+            }
         case .backspace:
             panel.setSearchQuery(String(query.dropLast()))
         case .returnKey:
             endPanelSearch()
         case let .switchLayer(layer):
-            view.setLayer(layer)
+            switchKeyboardLayer(to: layer, in: view)
         case .dismissKeyboard:
             endPanelSearch()
         case .shift, .capsLock, .tab, .nextKeyboard, .emoji:

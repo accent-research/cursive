@@ -53,13 +53,21 @@ public extension KeyboardSettings {
         settings.liveSwipePreview = flag(BoolKey.liveSwipePreview, true)
         settings.swipeUpToCapitalize = flag(BoolKey.swipeUpToCapitalize, true)
         settings.symbolHintsShown = flag(BoolKey.symbolHintsShown, true)
+        settings.stickyShift = flag(BoolKey.stickyShift, false)
+        settings.stickyNumbers = flag(BoolKey.stickyNumbers, false)
+        settings.tapDriftThreshold = number(tapDriftThresholdSpec)
         settings.trailFadeDuration = number(trailFadeDurationSpec)
         settings.trailWidth = number(trailWidthSpec)
         settings.trailOpacity = number(trailOpacitySpec)
+        loadLayoutSettings(&settings, value)
+        return settings
+    }
+
+    private static func loadLayoutSettings(_ settings: inout KeyboardSettings, _ value: (String) -> Any?) {
         settings.hand = (value(Hand.key) as? String).flatMap(Hand.init(rawValue:)) ?? Hand.defaultValue
         settings.letterLayout = (value(LetterLayout.key) as? String).flatMap(LetterLayout.init(rawValue:))
             ?? LetterLayout.defaultValue
-        settings.keyHapticsEnabled = flag(BoolKey.keyHapticsEnabled, false)
+        settings.keyHapticsEnabled = boolValue(value(BoolKey.keyHapticsEnabled)) ?? false
         settings.twoThumbSwiping = boolValue(value(BoolKey.twoThumbSwiping))
         settings.wideScreenKeys = (value(WideScreenKeys.key) as? String).flatMap(WideScreenKeys.init(rawValue:))
             ?? WideScreenKeys.defaultValue
@@ -67,9 +75,12 @@ public extension KeyboardSettings {
             .flatMap(WideScreenKeys.init(rawValue:)) ?? WideScreenKeys.portraitDefaultValue
         settings.padKeyWidth = (value(PadKeyWidth.key) as? String).flatMap(PadKeyWidth.init(rawValue:))
             ?? PadKeyWidth.defaultValue
-        settings.oneHandedWidth = number(oneHandedWidthSpec)
-        settings.keyboardHeight = number(keyboardHeightSpec)
-        return settings
+        settings.oneHandedWidth = oneHandedWidthSpec.normalize(
+            numberValue(value(oneHandedWidthSpec.key)) ?? oneHandedWidthSpec.defaultValue
+        )
+        settings.keyboardHeight = keyboardHeightSpec.normalize(
+            numberValue(value(keyboardHeightSpec.key)) ?? keyboardHeightSpec.defaultValue
+        )
     }
 
     /// A stored number, or a string that parses as one; nil if missing or unparseable.
@@ -121,9 +132,16 @@ public extension KeyboardSettings {
         store.set(liveSwipePreview, forKey: BoolKey.liveSwipePreview)
         store.set(swipeUpToCapitalize, forKey: BoolKey.swipeUpToCapitalize)
         store.set(symbolHintsShown, forKey: BoolKey.symbolHintsShown)
+        store.set(stickyShift, forKey: BoolKey.stickyShift)
+        store.set(stickyNumbers, forKey: BoolKey.stickyNumbers)
+        store.set(tapDriftThreshold, forKey: Self.tapDriftThresholdSpec.key)
         store.set(trailFadeDuration, forKey: Self.trailFadeDurationSpec.key)
         store.set(trailWidth, forKey: Self.trailWidthSpec.key)
         store.set(trailOpacity, forKey: Self.trailOpacitySpec.key)
+        saveLayoutSettings(to: store)
+    }
+
+    private func saveLayoutSettings(to store: UserDefaults) {
         store.set(hand.rawValue, forKey: Hand.key)
         store.set(letterLayout.rawValue, forKey: LetterLayout.key)
         store.set(padKeyWidth.rawValue, forKey: PadKeyWidth.key)
@@ -183,7 +201,8 @@ public extension KeyboardSettings {
             CorrectionStrength.key, OffensiveWordSetting.key, BoolKey.doubleSpacePeriodEnabled,
             BoolKey.smartPunctuationEnabled,
             BoolKey.liveSwipePreview, BoolKey.swipeUpToCapitalize,
-            BoolKey.symbolHintsShown, Hand.key, LetterLayout.key,
+            BoolKey.symbolHintsShown, BoolKey.stickyShift, BoolKey.stickyNumbers,
+            Hand.key, LetterLayout.key,
             PadKeyWidth.key, WideScreenKeys.key, WideScreenKeys.portraitKey, BoolKey.keyHapticsEnabled,
             BoolKey.twoThumbSwiping, learnedDataWipeRequestKey, themesKey,
         ]
