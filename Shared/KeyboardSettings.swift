@@ -282,6 +282,10 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
     /// 2026-11-14). On by default; off for anyone who finds it cluttered.
     public var liveSwipePreview = true
 
+    /// Sliding from a word's first letter up above the keys into the suggestions bar and back
+    /// onto the keys capitalizes its first letter (or types that capital letter alone on lift).
+    public var swipeUpToCapitalize = true
+
     public var trailFadeDuration: TimeInterval = KeyboardSettings.trailFadeDurationSpec.defaultValue {
         didSet { trailFadeDuration = Self.trailFadeDurationSpec.normalize(trailFadeDuration) }
     }

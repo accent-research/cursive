@@ -335,10 +335,15 @@ struct SwipingSettingsView: View {
             Section {
                 Toggle("Live preview", isOn: $settings.liveSwipePreview)
                     .accessibilityIdentifier("liveSwipePreviewToggle")
+                Toggle("Swipe up to capitalize", isOn: $settings.swipeUpToCapitalize)
+                    .accessibilityIdentifier("swipeUpToCapitalizeToggle")
             } footer: {
                 Text(
                     "While you swipe, the suggestions bar shows, greyed out, the word you'd get if you "
-                        + "let go now. It becomes the real suggestions when you lift your finger."
+                        + "let go now. It becomes the real suggestions when you lift your finger. "
+                        + "Swipe up to capitalize lets you slide from a word's first letter up into the "
+                        + "suggestions bar and back onto the keys to capitalize its first letter, or lift "
+                        + "above the keys to type that capital letter."
                 )
             }
 

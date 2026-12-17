@@ -275,17 +275,22 @@ extension KeyboardViewController: KeyboardViewDelegate {
         checkFieldShows(inserted: (spaced ? " " : "") + word)
     }
 
-    /// How a swiped word is cased: by the shift key, or capitalised at a sentence start.
-    func swipeCasing(_ view: KeyboardView) -> SwipeSuggestions.Casing {
-        let casing: SwipeSuggestions.Casing = switch view.shiftState {
+    /// How a swiped word is cased: by shift, swipe-up excursion, or sentence start.
+    func swipeCasing(
+        _ view: KeyboardView, gestureCapitalized: Bool = false
+    ) -> (casing: SwipeSuggestions.Casing, includeUncased: Bool) {
+        let base: SwipeSuggestions.Casing = switch view.shiftState {
         case .off: .asIs
         case .once: .capitalized
         case .locked: .upper
         }
-        if casing == .asIs, swipeStartsSentence(after: textDocumentProxy.documentContextBeforeInput ?? "") {
-            return .capitalized
+        if gestureCapitalized {
+            return view.shiftState == .locked ? (.upper, false) : (.capitalized, true)
         }
-        return casing
+        if base == .asIs, swipeStartsSentence(after: textDocumentProxy.documentContextBeforeInput ?? "") {
+            return (.capitalized, false)
+        }
+        return (base, false)
     }
 
     /// Live preview while swiping: the bar shows the words the swipe would give if released
@@ -293,10 +298,13 @@ extension KeyboardViewController: KeyboardViewDelegate {
     func keyboardView(_ view: KeyboardView, previewSwipe candidates: [String]?) {
         guard !isPanelSearching, !isEmojiSearching else { return }
         let changes = dictionaryChanges
+        let casing = swipeCasing(view, gestureCapitalized: view.isCurrentSwipeCapitalized)
         if let candidates = candidates.map({ changes.isEmpty ? $0 : $0.filter { !changes.isTurnedOff($0) } }),
            !candidates.isEmpty
         {
-            if let preview = SwipeSuggestions(candidates: candidates, casing: swipeCasing(view)) {
+            if let preview = SwipeSuggestions(
+                candidates: candidates, casing: casing.casing, includeUncasedCurrent: casing.includeUncased
+            ) {
                 suggestionBar.showPreview(preview)
             }
         } else if let suggestions {
@@ -327,8 +335,10 @@ extension KeyboardViewController: KeyboardViewDelegate {
         // Words turned off in the app's Built-in dictionary page never come up.
         let changes = dictionaryChanges
         let candidates = changes.isEmpty ? candidates : candidates.filter { !changes.isTurnedOff($0) }
-        guard let swiped = SwipeSuggestions(candidates: candidates, casing: swipeCasing(view)),
-              !swiped.current.isEmpty
+        let casing = swipeCasing(view, gestureCapitalized: path.capitalizesFirstLetter)
+        guard let swiped = SwipeSuggestions(
+            candidates: candidates, casing: casing.casing, includeUncasedCurrent: casing.includeUncased
+        ), !swiped.current.isEmpty
         else {
             clearSuggestions()
             return
