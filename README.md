@@ -4,6 +4,8 @@
 
 A privacy-first, uncensored swipe-to-text keyboard for iPhone and iPad. Runs entirely on-device with Full Access off, so iOS itself prevents the keyboard from using the network.
 
+Available on the [App Store](https://apps.apple.com/app/cursive-swipe/id6834829912) for iPhone and iPad · [accentresearch.dev/cursive](https://accentresearch.dev/cursive/)
+
 Cursive combines an on-device Core ML swipe encoder (trained on FUTO's public swipe data), an 11.6M-parameter neural sentence context model blended with an n-gram table, and a ~173k-word dictionary that preserves real-world frequencies without filtering or quietly swapping words. It includes a live swipe preview, suggestions and next-word predictions, opt-in 2D spatial and two-word retroactive autocorrect (Cautious / Balanced / Eager) with one-backspace undo, on-device learning with a typo guard, in-memory Contacts and iOS Text Replacements (`UILexicon`), Personal dictionary and Files dictionary packs, seven letter layouts (QWERTY, Dvorak, Colemak, Colemak-DH, Workman, plus KASROZ and ClearFlow with built-in swipe practice), a math and science layer, left-handed and one-handed modes on iPhone, full-width/compact/split two-thumb swiping on iPad, and Light/Dark themes with Liquid Glass. See `docs/` for requirements, design notes, and the decision log.
 
 ## How it works

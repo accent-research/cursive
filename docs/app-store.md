@@ -110,7 +110,7 @@ Apple's rules that apply (App Review Guidelines 2.3): screenshots show the app i
 
 ## Open
 
-Post-submission items for `1.0` (build `617`, submitted for App Review with `releaseType = AFTER_APPROVAL`; Data Not Collected privacy label published, Paid Apps Agreement active, and Content Rights confirmed):
+Launched `1.0` (`617`) on the App Store (`READY_FOR_SALE`, 2026-12-17, `releaseType = AFTER_APPROVAL`, Data Not Collected privacy label published, Paid Apps Agreement active, Content Rights confirmed); `accentresearch.dev` now links both the live App Store listing (`https://apps.apple.com/app/cursive-swipe/id6834829912`) and the public GitHub repository (`https://github.com/accent-research/cursive`).
 
-- **On App Store approval:** Update `/cursive/` (and `/`) on `accentresearch.dev` with the live App Store link (`https://apps.apple.com/app/cursive-swipe/id6834829912`), and add the GitHub repository link once `accent-research/cursive` is made public.
+- **In `1.1` App Store listing update:** Add a mention/link to the public GitHub repository in the App Store `description` (and submit the 7 Accessibility Nutrition Labels after on-device VoiceOver Touch-Typing verification).
 - **After `Accent Research LLC` organization conversion completes:** Confirm LLC EU Digital Services Act trader contact details under `developer.apple.com → Membership`, re-enable the 29 EU/EEA storefronts in App Store Connect, and verify Team ID (`NA7YBHWA2V`) plus signing certificates/profiles on the CI machine.
