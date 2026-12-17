@@ -1,0 +1,241 @@
+import CursiveKeyboardKit
+import CoreGraphics
+import Foundation
+
+/// Pure coaching evaluation, layout-aware diagram geometry, and animated stroke sampling for
+/// teaching Swype-style swipe-up capitalization (`docs/roadmap.md` §5.1).
+nonisolated enum SwipeUpTutorial {
+    static let demoWord = "cursive"
+    static let demoLetter: Character = "c"
+    private static let demoLetters = Array(demoWord)
+
+    enum Mode: String, CaseIterable, Sendable {
+        case word
+        case singleLetter
+
+        var title: String {
+            switch self {
+            case .word: "Capitalize a word"
+            case .singleLetter: "Single capital"
+            }
+        }
+
+        var instruction: String {
+            switch self {
+            case .word:
+                "Touch a word's first letter, slide up into the suggestions bar above the keys, and "
+                    + "continue through the rest of the word."
+            case .singleLetter:
+                "Touch a letter, slide up into the suggestions bar, and lift your finger above the "
+                    + "keys to type just that capital letter."
+            }
+        }
+
+        var placeholder: String {
+            switch self {
+            case .word: "Swipe “Cursive” (or any word)"
+            case .singleLetter: "Swipe up and lift in the bar"
+            }
+        }
+    }
+
+    enum Outcome: Equatable, Sendable {
+        case capitalizedWord(String)
+        case lowercaseWord(String)
+        case singleCapitalInWordMode(String)
+        case tappedLetter
+        case capitalLetter(String)
+        case lowercaseLetter(String)
+        case wordInsteadOfLetter(String)
+
+        var isSuccess: Bool {
+            switch self {
+            case .capitalizedWord, .capitalLetter: true
+            default: false
+            }
+        }
+
+        var message: String {
+            switch self {
+            case let .capitalizedWord(word):
+                "Capitalized “\(word)”!"
+            case let .lowercaseWord(word):
+                "“\(word)” stayed lowercase — slide up into the suggestions bar right from the first "
+                    + "letter before moving sideways."
+            case let .singleCapitalInWordMode(letter):
+                "Typed “\(letter)” — to capitalize a whole word, come back onto the keys and swipe "
+                    + "the rest of the word before lifting."
+            case .tappedLetter:
+                "Swipe in one stroke: touch the first letter, slide up into the suggestions bar, then "
+                    + "swipe the rest of the word."
+            case let .capitalLetter(letter):
+                "Typed capital “\(letter)”!"
+            case let .lowercaseLetter(letter):
+                "“\(letter)” stayed lowercase — slide up into the suggestions bar above the top row "
+                    + "before lifting."
+            case let .wordInsteadOfLetter(word):
+                "That swiped “\(word)” — for a single capital letter, lift your finger while it's "
+                    + "still in the suggestions bar."
+            }
+        }
+    }
+
+    struct KeyTile: Equatable, Sendable {
+        let character: Character
+        let frame: CGRect
+        var isOrigin: Bool { character == SwipeUpTutorial.demoLetter }
+        var isPathKey: Bool { SwipeUpTutorial.demoLetters.contains(character) }
+    }
+
+    static func evaluate(old: String, new: String, mode: Mode) -> Outcome? {
+        guard !new.isEmpty, new.count > old.count else { return nil }
+        if !new.hasPrefix(old) {
+            let oldLast = old.split(whereSeparator: \.isWhitespace).last?.lowercased()
+            let newLast = new.split(whereSeparator: \.isWhitespace).last?.lowercased()
+            if oldLast != nil, oldLast == newLast {
+                return nil
+            }
+        }
+        let rawAdded = new.hasPrefix(old)
+            ? String(new.dropFirst(old.count))
+            : (new.split(whereSeparator: \.isWhitespace).last.map(String.init) ?? "")
+        let appendedMidWord = new.hasPrefix(old)
+            && (old.last?.isLetter == true)
+            && (rawAdded.first?.isWhitespace == false)
+        let letters = rawAdded
+            .trimmingCharacters(in: .whitespacesAndNewlines)
+            .filter { $0.isLetter || $0 == "'" || $0 == "’" }
+        guard let first = letters.first, first.isLetter else { return nil }
+        if appendedMidWord && letters.count == 1 {
+            if mode == .word { return .tappedLetter }
+            return first.isUppercase ? .capitalLetter(String(first)) : .lowercaseLetter(String(first))
+        }
+        switch mode {
+        case .word:
+            if letters.count >= 2 {
+                return first.isUppercase ? .capitalizedWord(letters) : .lowercaseWord(letters)
+            }
+            return first.isUppercase ? .singleCapitalInWordMode(String(first)) : .tappedLetter
+        case .singleLetter:
+            if letters.count == 1 {
+                return first.isUppercase ? .capitalLetter(String(first)) : .lowercaseLetter(String(first))
+            }
+            return .wordInsteadOfLetter(letters)
+        }
+    }
+
+    static func keyTiles(
+        for layout: LetterLayout, in size: CGSize, barHeight: CGFloat = 28, barGap: CGFloat = 8
+    ) -> [KeyTile] {
+        guard size.width > 0, size.height > barHeight + barGap else { return [] }
+        let rows = layout.rowStrings.map(Array.init)
+        let maxColumns = CGFloat(rows.map(\.count).max() ?? 1)
+        let keyPitchX = size.width / max(maxColumns, 1)
+        let gapX = max(2, keyPitchX * 0.14)
+        let keyWidth = max(4, keyPitchX - gapX)
+        let keysHeight = size.height - barHeight - barGap
+        let rowCount = CGFloat(max(rows.count, 1))
+        let gapY = max(2, (keysHeight / rowCount) * 0.16)
+        let keyHeight = max(4, (keysHeight - gapY * max(0, rowCount - 1)) / rowCount)
+        var tiles: [KeyTile] = []
+        for (rowIndex, row) in rows.enumerated() {
+            let rowWidth = CGFloat(row.count) * keyWidth + CGFloat(max(0, row.count - 1)) * gapX
+            let startX = (size.width - rowWidth) / 2
+            let y = barHeight + barGap + CGFloat(rowIndex) * (keyHeight + gapY)
+            for (colIndex, char) in row.enumerated() {
+                let x = startX + CGFloat(colIndex) * (keyWidth + gapX)
+                tiles.append(KeyTile(character: char, frame: CGRect(x: x, y: y, width: keyWidth, height: keyHeight)))
+            }
+        }
+        return tiles
+    }
+
+    static func sampledPath(
+        for layout: LetterLayout, mode: Mode, in size: CGSize, barHeight: CGFloat = 28, barGap: CGFloat = 8
+    ) -> [CGPoint] {
+        let tiles = keyTiles(for: layout, in: size, barHeight: barHeight, barGap: barGap)
+        let centers = Dictionary(uniqueKeysWithValues: tiles.map {
+            ($0.character, CGPoint(x: $0.frame.midX, y: $0.frame.midY))
+        })
+        guard let origin = centers[demoLetter] else { return [] }
+        let barApexY = barHeight * 0.5
+        if mode == .singleLetter {
+            return interpolateSegment(from: origin, to: CGPoint(x: origin.x, y: barApexY), steps: 14)
+        }
+        let restCenters = demoLetters.dropFirst().compactMap { centers[$0] }
+        let firstNext = restCenters.first ?? origin
+        let shiftDirection: CGFloat = firstNext.x >= origin.x ? 1 : -1
+        let preferredOffset = min(max((firstNext.x - origin.x) * 0.18, -14), 14)
+        let hairpinOffset = abs(preferredOffset) >= 8 ? preferredOffset : shiftDirection * 12
+        let clampedApexX = min(max(origin.x + hairpinOffset, 12), max(12, size.width - 12))
+        let upPeak = CGPoint(x: origin.x, y: barHeight * 0.56)
+        let hairpin = CGPoint(x: (origin.x + clampedApexX) * 0.5, y: barHeight * 0.34)
+        let downExit = CGPoint(x: clampedApexX, y: barHeight * 0.58)
+        let waypoints = [origin, upPeak, hairpin, downExit] + restCenters
+        var samples: [CGPoint] = [origin]
+        for (start, end) in zip(waypoints, waypoints.dropFirst()) {
+            samples.append(contentsOf: interpolateSegment(from: start, to: end, steps: 10).dropFirst())
+        }
+        return samples
+    }
+
+    static func prefixPath(_ points: [CGPoint], progress: Double) -> (trail: [CGPoint], finger: CGPoint) {
+        guard let first = points.first else { return ([], .zero) }
+        let clamped = min(max(progress, 0), 1)
+        guard points.count > 1, clamped > 0 else { return ([first], first) }
+        var lengths: [CGFloat] = [0]
+        var total: CGFloat = 0
+        for (lhs, rhs) in zip(points, points.dropFirst()) {
+            total += hypot(rhs.x - lhs.x, rhs.y - lhs.y)
+            lengths.append(total)
+        }
+        guard total > 0 else { return ([first], first) }
+        let target = total * CGFloat(clamped)
+        var trail: [CGPoint] = [first]
+        for index in 1 ..< points.count {
+            if lengths[index] <= target {
+                trail.append(points[index])
+            } else {
+                let prev = lengths[index - 1]
+                let span = max(lengths[index] - prev, 0.0001)
+                let startPoint = points[index - 1]
+                let endPoint = points[index]
+                let fraction = (target - prev) / span
+                let tip = CGPoint(
+                    x: startPoint.x + (endPoint.x - startPoint.x) * fraction,
+                    y: startPoint.y + (endPoint.y - startPoint.y) * fraction
+                )
+                trail.append(tip)
+                return (trail, tip)
+            }
+        }
+        return (trail, points.last ?? first)
+    }
+
+    struct BarPreview: Equatable, Sendable {
+        let left: String?
+        let center: String?
+        let right: String?
+        let highlighted: Bool
+    }
+
+    static func barPreview(mode: Mode, progress: Double) -> BarPreview {
+        switch mode {
+        case .word:
+            if progress < 0.18 { return BarPreview(left: nil, center: nil, right: nil, highlighted: false) }
+            if progress < 0.45 { return BarPreview(left: "c", center: "C", right: nil, highlighted: true) }
+            return BarPreview(left: "cursive", center: "Cursive", right: "curves", highlighted: true)
+        case .singleLetter:
+            if progress < 0.45 { return BarPreview(left: nil, center: nil, right: nil, highlighted: false) }
+            return BarPreview(left: "c", center: "C", right: nil, highlighted: true)
+        }
+    }
+
+    private static func interpolateSegment(from start: CGPoint, to end: CGPoint, steps: Int) -> [CGPoint] {
+        guard steps > 0 else { return [start, end] }
+        return (0 ... steps).map { step in
+            let frac = CGFloat(step) / CGFloat(steps)
+            return CGPoint(x: start.x + (end.x - start.x) * frac, y: start.y + (end.y - start.y) * frac)
+        }
+    }
+}

@@ -28,7 +28,7 @@ struct ContentView: View {
                             .foregroundStyle(.secondary)
                     }
 
-                    Section("Try it") {
+                    Section {
                         TextField("Type here", text: $testText, axis: .vertical)
                             .lineLimit(3 ... 6)
                             .accessibilityIdentifier("tryItField")
@@ -52,6 +52,10 @@ struct ContentView: View {
                                 isTestFieldFocused = true
                             }
                         }
+                    } header: {
+                        Text("Try it")
+                    } footer: {
+                        Text("Slide from a word's first letter up into the suggestions bar to capitalize it.")
                     }
 
                     Section {
@@ -102,9 +106,15 @@ struct ContentView: View {
                             Label("Practice swiping", systemImage: "graduationcap")
                         }
                         .accessibilityIdentifier("learnLayoutLink")
+                        NavigationLink {
+                            SwipeUpTutorialView(settings: $settings)
+                        } label: {
+                            Label("Swipe up to capitalize", systemImage: "arrow.up.to.line")
+                        }
+                        .accessibilityIdentifier("swipeUpTutorialLink")
                     } footer: {
-                        Text("Timed practice levels on QWERTY, and on KASROZ and ClearFlow, layouts made for "
-                            + "swiping, with an explainer for each.")
+                        Text("Timed practice levels on QWERTY, KASROZ, and ClearFlow, plus an interactive "
+                            + "guide to capitalizing words by swiping up into the suggestions bar.")
                     }
 
                     // Under the settings it resets, in its own section so it isn't tapped by mistake.

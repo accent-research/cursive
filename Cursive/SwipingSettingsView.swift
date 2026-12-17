@@ -12,6 +12,12 @@ struct SwipingSettingsView: View {
                     .accessibilityIdentifier("liveSwipePreviewToggle")
                 Toggle("Swipe up to capitalize", isOn: $settings.swipeUpToCapitalize)
                     .accessibilityIdentifier("swipeUpToCapitalizeToggle")
+                NavigationLink {
+                    SwipeUpTutorialView(settings: $settings)
+                } label: {
+                    Label("How it works & try it", systemImage: "hand.draw")
+                }
+                .accessibilityIdentifier("swipingTutorialLink")
             } footer: {
                 Text(
                     "While you swipe, the suggestions bar shows, greyed out, the word you'd get if you "
