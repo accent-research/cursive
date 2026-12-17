@@ -221,6 +221,9 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
     /// Each letter shows the symbol its long press offers, small in a corner.
     public var symbolHintsShown = true
 
+    /// Always draw letter key caps in uppercase A–Z even when unshifted (typing still follows Shift).
+    public var uppercaseKeys = false
+
     /// A second tap on Shift locks Caps Lock at any speed, without a quick double-tap timer.
     public var stickyShift = false
 

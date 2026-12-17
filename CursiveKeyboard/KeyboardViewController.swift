@@ -200,12 +200,7 @@ final class KeyboardViewController: UIInputViewController {
         if let memoryWarningObserver {
             NotificationCenter.default.removeObserver(memoryWarningObserver)
         }
-        NotificationCenter.default.removeObserver(
-            self, name: UIAccessibility.reduceTransparencyStatusDidChangeNotification, object: nil
-        )
-        NotificationCenter.default.removeObserver(
-            self, name: UIAccessibility.darkerSystemColorsStatusDidChangeNotification, object: nil
-        )
+        unregisterAccessibilityObservers()
     }
 
     override func viewDidLoad() {
@@ -255,14 +250,7 @@ final class KeyboardViewController: UIInputViewController {
         ) { (controller: Self, _) in
             controller.updateTheme()
         }
-        NotificationCenter.default.addObserver(
-            self, selector: #selector(accessibilityDisplayDidChange),
-            name: UIAccessibility.reduceTransparencyStatusDidChangeNotification, object: nil
-        )
-        NotificationCenter.default.addObserver(
-            self, selector: #selector(accessibilityDisplayDidChange),
-            name: UIAccessibility.darkerSystemColorsStatusDidChangeNotification, object: nil
-        )
+        registerAccessibilityObservers()
     }
 
     override func viewDidAppear(_ animated: Bool) {

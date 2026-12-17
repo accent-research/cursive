@@ -1,3 +1,4 @@
+import AudioToolbox
 import UIKit
 
 /// Excursion detection and path excision for Swype-style swipe-up capitalization (`docs/roadmap.md` §5.1).
@@ -113,11 +114,19 @@ extension KeyboardView {
             if tracking.capitalizedBySwipeUp || !tracking.canTriggerSwipeUpCap { break }
             if point.y <= capY {
                 tracking.capitalizedBySwipeUp = true
+                playSwipeUpCapitalizeTap()
             } else if !SwipeUpCapitalization.allowsTrigger(
                 at: point, originX: tracking.origin.x, keyWidth: keyWidth, topKeyMinY: minY
             ) {
                 tracking.canTriggerSwipeUpCap = false
             }
+        }
+    }
+
+    private func playSwipeUpCapitalizeTap() {
+        swipeUpHapticCount += 1
+        if settings.keyHapticsEnabled {
+            AudioServicesPlaySystemSound(KeyboardSettings.keyTapSoundID)
         }
     }
 

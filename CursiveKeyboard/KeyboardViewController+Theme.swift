@@ -12,9 +12,7 @@ extension KeyboardViewController {
         theme = base.adaptedForAccessibility(
             highContrast: highContrast, reduceTransparency: isReduceTransparencyEnabled
         )
-        if isViewLoaded {
-            keyboardView.showsHighContrastBorders = highContrast
-        }
+        syncAccessibilityDisplayFlags()
     }
 
     func applyTheme() {
@@ -24,11 +22,11 @@ extension KeyboardViewController {
         inputView?.backgroundColor = nil
         view.setNeedsLayout() // the corners follow the background (`+Layout.swift`)
         keyboardView.theme = theme
-        keyboardView.showsHighContrastBorders = isHighContrastEnabled
         suggestionBar.theme = theme
         panelIfLoaded?.theme = theme
         emojiPicker?.theme = theme
         emojiSearchView?.theme = theme
+        syncAccessibilityDisplayFlags()
         spikeLabel.textColor = theme.barText
         // Not before the keyboard is on screen: the button asks the field whether it's
         // sensitive (calls into the app), and `reloadSettings` sets it as the keyboard appears.

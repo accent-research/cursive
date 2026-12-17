@@ -49,6 +49,9 @@ extension KeyboardViewController {
         #endif
         themeLibrary = ThemeLibrary.loadShared()
         theme = themeLibrary.theme(isDark: traitCollection.userInterfaceStyle == .dark)
+            .adaptedForAccessibility(
+                highContrast: isHighContrastEnabled, reduceTransparency: isReduceTransparencyEnabled
+            )
         let settings = KeyboardSettings.loadShared()
         initialSettings = settings
         keyboardView.settings = settings

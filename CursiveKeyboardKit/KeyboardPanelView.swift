@@ -90,6 +90,13 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         }
     }
 
+    public var showsButtonShapes = false {
+        didSet {
+            guard showsButtonShapes != oldValue else { return }
+            applyButtonShapes()
+        }
+    }
+
     let table = UITableView(frame: .zero, style: .insetGrouped)
     let doneButton = UIButton(type: .system)
     let hideKeyboardButton = UIButton(type: .system)
@@ -266,16 +273,6 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         fatalError("init(coder:) has not been implemented")
     }
 
-    func applyTheme() {
-        backgroundColor = theme.surface
-        titleLabel.textColor = theme.keyText
-        backChevron.tintColor = theme.keyText
-        doneButton.tintColor = theme.keyText
-        hideKeyboardButton.tintColor = theme.keyText
-        table.backgroundColor = theme.surface
-        table.separatorColor = theme.barText.withAlphaComponent(0.2)
-    }
-
     public func show(_ newState: State) {
         state = newState
         armed = nil
@@ -305,5 +302,31 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         if table.numberOfSections > 0 {
             table.setContentOffset(CGPoint(x: 0, y: -table.adjustedContentInset.top), animated: false)
         }
+    }
+}
+
+extension KeyboardPanelView {
+    func applyTheme() {
+        backgroundColor = theme.surface
+        titleLabel.textColor = theme.keyText
+        backChevron.tintColor = theme.keyText
+        doneButton.tintColor = theme.keyText
+        hideKeyboardButton.tintColor = theme.keyText
+        oneHandedButton.tintColor = theme.keyText
+        table.backgroundColor = theme.surface
+        table.separatorColor = theme.barText.withAlphaComponent(0.2)
+        applyButtonShapes()
+    }
+
+    func applyButtonShapes() {
+        let font = UIFontMetrics(forTextStyle: .headline)
+            .scaledFont(for: .systemFont(ofSize: 17, weight: .semibold), maximumPointSize: 22)
+        var attributes: [NSAttributedString.Key: Any] = [.font: font, .foregroundColor: theme.keyText]
+        if showsButtonShapes {
+            attributes[.underlineStyle] = NSUnderlineStyle.single.rawValue
+        }
+        doneButton.setAttributedTitle(NSAttributedString(string: "Done", attributes: attributes), for: .normal)
+        KeyAccessibility.applyIconButtonShape(to: hideKeyboardButton, enabled: showsButtonShapes, theme: theme)
+        KeyAccessibility.applyIconButtonShape(to: oneHandedButton, enabled: showsButtonShapes, theme: theme)
     }
 }

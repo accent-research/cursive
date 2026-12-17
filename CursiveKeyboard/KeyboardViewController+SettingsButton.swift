@@ -75,6 +75,7 @@ extension KeyboardViewController {
             button.accessibilityValue = isPrivateModeOn ? "Private mode on" : nil
             button.superview?.setNeedsLayout()
         }
+        syncSettingsButtonShapes()
     }
 
     /// The sliders, with private mode's crossed-out eye beside them (`eyeFirst`: on the left).

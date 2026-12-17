@@ -240,6 +240,7 @@ extension KeyboardViewController {
         if let panelIfLoaded { return panelIfLoaded }
         let made = KeyboardPanelView(theme: theme)
         made.isHidden = true
+        made.showsButtonShapes = isButtonShapesEnabled
         made.overrideUserInterfaceStyle = theme.isDark ? .dark : .light
         made.onAction = { [weak self] action in self?.handlePanel(action) }
         made.onVisibilityChange = { [weak self] in self?.updateCoveredViews() }

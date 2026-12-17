@@ -117,7 +117,9 @@ extension KeyboardView {
         tracking.samples.append(contentsOf: new)
         updateSwipeUpCapitalization(&tracking, with: new)
         if tracking.isSwiping {
-            trailView.add(new)
+            if !reducesMotion {
+                trailView.add(new)
+            }
         } else if new.contains(where: { isSwipe(tracking, at: $0.0) }) {
             becomeSwipe(&tracking)
         }
@@ -128,8 +130,8 @@ extension KeyboardView {
 
     /// Live preview: the words the swipe would give now, every `previewInterval`.
     func previewIfDue(at time: TimeInterval) {
-        guard var tracking = swipeTracking, tracking.isSwiping, settings.liveSwipePreview, currentLayer == .letters,
-              time - tracking.lastPreview >= Self.previewInterval
+        guard var tracking = swipeTracking, tracking.isSwiping, settings.liveSwipePreview, !reducesMotion,
+              currentLayer == .letters, time - tracking.lastPreview >= Self.previewInterval
         else { return }
         tracking.lastPreview = time
         let context = tracking.context ?? delegate?.keyboardViewSwipeContext(self) ?? []
@@ -216,11 +218,11 @@ extension KeyboardView {
             }
         }
         if currentLayer == .digits {
-            trailView.finishStroke()
+            trailView.finishStroke(reduceMotion: reducesMotion || UIAccessibility.isReduceMotionEnabled)
             finishDigitSwipe(samples.map(\.0))
             return
         }
-        trailView.finishStroke()
+        trailView.finishStroke(reduceMotion: reducesMotion || UIAccessibility.isReduceMotionEnabled)
         let prepared = prepareSwipeJob(samples: samples, tracking: tracking)
         let keys = swipeKeys()
         endPreviews()

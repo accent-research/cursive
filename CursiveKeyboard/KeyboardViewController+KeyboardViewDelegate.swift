@@ -351,6 +351,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         let previousUncorrected = takeUncorrectedWord()
         revisePreviousSwipe(previousSwipe, new: &new, textBefore: textBefore)
         insertSwipedWord(new.current)
+        announceFinishedSwipe(new.current)
         noteSwipedWord(new)
         scheduleRetroactiveCorrection(of: previousUncorrected)
         showSuggestions(new)

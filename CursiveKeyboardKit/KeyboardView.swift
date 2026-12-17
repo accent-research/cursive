@@ -67,6 +67,32 @@ public final class KeyboardView: UIView {
         }
     }
 
+    public var showsButtonShapes = false {
+        didSet {
+            guard showsButtonShapes != oldValue else { return }
+            updateOneHandedButtons()
+        }
+    }
+
+    public var differentiatesWithoutColor = false {
+        didSet {
+            guard differentiatesWithoutColor != oldValue else { return }
+            keyViews.flatMap(\.self).forEach { $0.differentiatesWithoutColor = differentiatesWithoutColor }
+        }
+    }
+
+    public var reducesMotion = false {
+        didSet {
+            guard reducesMotion != oldValue else { return }
+            if reducesMotion {
+                trailView.clear()
+                endPreviews()
+            }
+        }
+    }
+
+    public internal(set) var swipeUpHapticCount = 0
+
     var keyViews: [[KeyCapView]] = []
     var activeTouches: [ObjectIdentifier: KeyCapView] = [:]
     /// Every finger down, to spot one whose end never reached us (`purgeEndedTouches`).
@@ -86,6 +112,9 @@ public final class KeyboardView: UIView {
             trailView.apply(settings)
             if settings.symbolHintsShown != oldValue.symbolHintsShown {
                 refreshLabels()
+            }
+            if settings.uppercaseKeys != oldValue.uppercaseKeys {
+                refreshUppercaseLetters()
             }
             if settings.oneHandedWidth != oldValue.oneHandedWidth {
                 setNeedsLayout()
@@ -307,6 +336,13 @@ public final class KeyboardView: UIView {
             default:
                 break
             }
+        }
+    }
+
+    private func refreshUppercaseLetters() {
+        let upper = settings.uppercaseKeys && currentLayer == .letters
+        for key in keyViews.joined() {
+            key.showsUppercaseLetters = upper
         }
     }
 

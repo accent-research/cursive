@@ -3,7 +3,7 @@ import UIKit
 
 /// VoiceOver labels, Voice Control input names, high-contrast theme adaptation, and custom
 /// key actions shared across keyboard views (`docs/roadmap.md` §5.2).
-nonisolated enum KeyAccessibility {
+public nonisolated enum KeyAccessibility {
     private static let symbolNames: [String: String] = [
         ".": "period", ",": "comma", "?": "question mark", "!": "exclamation mark",
         "'": "apostrophe", "’": "apostrophe", "‘": "left single quote", "`": "backtick",
@@ -219,6 +219,8 @@ public nonisolated extension KeyboardTheme {
 extension KeyboardView {
     func wireKeyAccessibility(_ view: KeyCapView) {
         view.showsHighContrastBorder = showsHighContrastBorders
+        view.differentiatesWithoutColor = differentiatesWithoutColor
+        view.showsUppercaseLetters = settings.uppercaseKeys && currentLayer == .letters
         view.onAccessibilityActivate = { [weak self, weak view] in
             guard let self, let view else { return false }
             return activateAccessibilityKey(view)

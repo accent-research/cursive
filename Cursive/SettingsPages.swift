@@ -181,6 +181,8 @@ struct KeysSettingsView: View {
                     title: "Keyboard height", value: $settings.keyboardHeight,
                     spec: KeyboardSettings.keyboardHeightSpec, step: 0.05, unit: .percent
                 )
+                Toggle("Always show uppercase keys", isOn: $settings.uppercaseKeys)
+                    .accessibilityIdentifier("uppercaseKeysToggle")
             } header: {
                 Text("Layout")
             } footer: {
@@ -188,7 +190,9 @@ struct KeysSettingsView: View {
                     "Swiping works with every layout. "
                         + "KASROZ and ClearFlow are five-row grids designed for swiping, on a taller "
                         + "keyboard. On QWERTY-shaped layouts a key's hold has the symbol of the QWERTY key "
-                        + "in its place (the top row is 1–0). Keyboard height scales the keys. Credits are in About."
+                        + "in its place (the top row is 1–0). Keyboard height scales the keys. "
+                        + "Always show uppercase keys keeps letter key caps in A–Z block capitals even when "
+                        + "unshifted without changing what typing inserts. Credits are in About."
                         + (isPad
                             ? " iPad keys: Full width spreads them across the screen, with tab, caps lock and a "
                             + "hide-keyboard key; Compact keeps them to a block in the middle, shorter to "

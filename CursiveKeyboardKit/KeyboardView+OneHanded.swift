@@ -45,7 +45,10 @@ extension KeyboardView {
         buttons[1].setImage(
             UIImage(systemName: "arrow.up.left.and.arrow.down.right", withConfiguration: config), for: .normal
         )
-        buttons.forEach { $0.tintColor = theme.keyText }
+        buttons.forEach { button in
+            button.tintColor = theme.keyText
+            KeyAccessibility.applyIconButtonShape(to: button, enabled: showsButtonShapes, theme: theme)
+        }
     }
 
     func layoutOneHandedButtons(beside area: CGRect) {
