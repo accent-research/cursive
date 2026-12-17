@@ -227,7 +227,7 @@ struct SwipePreviewTests {
         #expect(key("q").labelText == "Q")
         for (cap, count) in zip(keys, before) {
             switch cap.spec.action {
-            case .character, .shift:
+            case .character, .shift, .capsLock:
                 #expect(cap.shiftConfigurations == count + 1)
             default:
                 #expect(cap.shiftConfigurations == count, "\(cap.spec.action)")

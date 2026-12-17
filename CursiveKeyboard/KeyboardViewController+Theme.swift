@@ -7,7 +7,14 @@ extension KeyboardViewController {
     /// `keyboardAppearance`: on the iPhone it reported light (2) in Dark Mode while the
     /// traits said dark (device, 2026-11-11), so it can't be trusted.
     func updateTheme() {
-        theme = themeLibrary.theme(isDark: traitCollection.userInterfaceStyle == .dark)
+        let base = themeLibrary.theme(isDark: traitCollection.userInterfaceStyle == .dark)
+        let highContrast = isHighContrastEnabled
+        theme = base.adaptedForAccessibility(
+            highContrast: highContrast, reduceTransparency: isReduceTransparencyEnabled
+        )
+        if isViewLoaded {
+            keyboardView.showsHighContrastBorders = highContrast
+        }
     }
 
     func applyTheme() {
@@ -17,6 +24,7 @@ extension KeyboardViewController {
         inputView?.backgroundColor = nil
         view.setNeedsLayout() // the corners follow the background (`+Layout.swift`)
         keyboardView.theme = theme
+        keyboardView.showsHighContrastBorders = isHighContrastEnabled
         suggestionBar.theme = theme
         panelIfLoaded?.theme = theme
         emojiPicker?.theme = theme

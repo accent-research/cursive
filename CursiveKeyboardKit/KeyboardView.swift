@@ -11,6 +11,7 @@ public enum ShiftState {
 public protocol KeyboardViewDelegate: AnyObject {
     func keyboardView(_ view: KeyboardView, didTrigger action: KeyAction)
     func keyboardViewNextKeyboard(_ view: KeyboardView, from: UIView, with event: UIEvent)
+    func keyboardViewAdvanceToNextInputMode(_ view: KeyboardView)
     func keyboardViewDeleteWord(_ view: KeyboardView)
     func keyboardViewDidEndDeletingWords(_ view: KeyboardView)
     func keyboardView(_ view: KeyboardView, moveCursorBy offset: Int)
@@ -30,6 +31,7 @@ struct TouchRecord {
 }
 
 public extension KeyboardViewDelegate {
+    func keyboardViewAdvanceToNextInputMode(_: KeyboardView) {}
     func keyboardView(_: KeyboardView, previewSwipe _: [String]?) {}
     func keyboardViewDidEndDeletingWords(_: KeyboardView) {}
 }
@@ -52,6 +54,14 @@ public final class KeyboardView: UIView {
             trailView.color = theme.swipeTrail
             updateOneHandedButtons()
             keyViews.flatMap(\.self).forEach { $0.theme = theme }
+        }
+    }
+
+    /// Draws crisp key borders when Increase Contrast is active (`KeyboardViewController+Theme`).
+    public var showsHighContrastBorders = false {
+        didSet {
+            guard showsHighContrastBorders != oldValue else { return }
+            keyViews.flatMap(\.self).forEach { $0.showsHighContrastBorder = showsHighContrastBorders }
         }
     }
 
@@ -273,6 +283,7 @@ public final class KeyboardView: UIView {
         ).map { row in
             row.map { spec in
                 let view = KeyCapView(spec: spec, theme: theme)
+                wireKeyAccessibility(view)
                 addSubview(view)
                 return view
             }
@@ -289,7 +300,7 @@ public final class KeyboardView: UIView {
         let effectiveShift = currentLayer == .letters ? shiftState : .off
         for key in keyViews.joined() {
             switch key.spec.action {
-            case .character, .shift:
+            case .character, .shift, .capsLock:
                 key.configure(shift: effectiveShift)
             default:
                 break

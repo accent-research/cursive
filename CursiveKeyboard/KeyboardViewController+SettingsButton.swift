@@ -71,6 +71,7 @@ extension KeyboardViewController {
             button.setImage(Self.settingsImage(privateMode: isPrivateModeOn, eyeFirst: eyeFirst), for: .normal)
             button.tintColor = theme.barText
             button.accessibilityLabel = "Keyboard settings"
+            button.accessibilityUserInputLabels = ["Keyboard settings", "Settings"]
             button.accessibilityValue = isPrivateModeOn ? "Private mode on" : nil
             button.superview?.setNeedsLayout()
         }

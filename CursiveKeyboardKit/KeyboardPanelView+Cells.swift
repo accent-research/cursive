@@ -82,6 +82,7 @@ extension KeyboardPanelView {
         let count = includedAdded.count
         cell.textLabel?.text = count == 1 ? "Type 1 word" : "Type \(count) words"
         cell.textLabel?.textColor = count > 0 ? theme.swipeTrail : theme.barText.withAlphaComponent(0.4)
+        cell.accessibilityTraits = count > 0 ? .button : [.button, .notEnabled]
         cell.accessibilityIdentifier = "typeAddedWords"
         cell.selectionStyle = count > 0 ? .default : .none
     }
@@ -175,7 +176,10 @@ extension KeyboardPanelView {
         let isArmed = armed == indexPath
         cell.textLabel?.text = isArmed ? "Tap again to confirm" : title
         cell.textLabel?.textColor = enabled ? UIColor.systemRed : theme.barText.withAlphaComponent(0.4)
-        cell.textLabel?.font = .systemFont(ofSize: 17, weight: isArmed ? .semibold : .regular)
+        let destructiveFont = UIFont.systemFont(ofSize: 17, weight: isArmed ? .semibold : .regular)
+        cell.textLabel?.font = UIFontMetrics(forTextStyle: .body).scaledFont(for: destructiveFont, maximumPointSize: 23)
+        cell.textLabel?.adjustsFontForContentSizeCategory = true
+        cell.accessibilityTraits = enabled ? .button : [.button, .notEnabled]
         cell.accessibilityIdentifier = identifier
         cell.selectionStyle = enabled ? .default : .none
     }

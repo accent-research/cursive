@@ -1,9 +1,21 @@
 import UIKit
 
+/// A backspace button that supports single-character delete via VoiceOver `accessibilityActivate()`.
+final class AccessibleBackspaceButton: UIButton {
+    var onAccessibilityActivate: (() -> Void)?
+
+    override func accessibilityActivate() -> Bool {
+        guard let onAccessibilityActivate else { return super.accessibilityActivate() }
+        onAccessibilityActivate()
+        return true
+    }
+}
+
 /// One emoji in the grid or the search results.
 final class EmojiCell: UICollectionViewCell {
     static let id = "emoji"
     let label = UILabel()
+    private var onShowTones: (() -> Bool)?
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -18,10 +30,16 @@ final class EmojiCell: UICollectionViewCell {
         fatalError("init(coder:) has not been implemented")
     }
 
-    func show(_ emoji: String, name: String?, side: CGFloat) {
+    func show(_ emoji: String, name: String?, side: CGFloat, tonesAction: (() -> Bool)? = nil) {
         label.text = emoji
         label.font = .systemFont(ofSize: max(16, side * 0.72))
         accessibilityLabel = name ?? emoji
+        onShowTones = tonesAction
+        accessibilityCustomActions = tonesAction == nil ? nil : [
+            UIAccessibilityCustomAction(name: "Skin tones") { [weak self] _ in
+                self?.onShowTones?() ?? false
+            },
+        ]
     }
 
     override func layoutSubviews() {
@@ -34,9 +52,18 @@ final class EmojiCell: UICollectionViewCell {
 /// people a 5 × 5 grid (row: the first person's tone, column: the second's). Pick by sliding
 /// onto one and letting go, or by tapping one.
 final class EmojiTonePopup: UIView {
+    private final class ToneLabel: UILabel {
+        var onActivate: (() -> Void)?
+
+        override func accessibilityActivate() -> Bool {
+            onActivate?()
+            return true
+        }
+    }
+
     let rows: [[String]]
     var onChoose: ((String) -> Void)?
-    private var cells: [(variant: String, label: UILabel)] = []
+    private var cells: [(variant: String, label: ToneLabel)] = []
     private let theme: KeyboardTheme
     private let padding: CGFloat = 4
     private(set) var highlighted: String?
@@ -60,7 +87,7 @@ final class EmojiTonePopup: UIView {
         layer.shadowRadius = 6
         for (row, variants) in rows.enumerated() {
             for (column, variant) in variants.enumerated() {
-                let label = UILabel(frame: CGRect(
+                let label = ToneLabel(frame: CGRect(
                     x: padding + CGFloat(column) * cellSide, y: padding + CGFloat(row) * cellSide,
                     width: cellSide, height: cellSide
                 ))
@@ -71,6 +98,9 @@ final class EmojiTonePopup: UIView {
                 label.clipsToBounds = true
                 label.isAccessibilityElement = true
                 label.accessibilityTraits = .button
+                label.onActivate = { [weak self] in
+                    self?.onChoose?(variant)
+                }
                 addSubview(label)
                 cells.append((variant, label))
             }

@@ -87,6 +87,12 @@ final class SwipeTrailView: UIView {
         redraw()
     }
 
+    func finishStroke(reduceMotion: Bool = UIAccessibility.isReduceMotionEnabled) {
+        if reduceMotion {
+            clear()
+        }
+    }
+
     private func startAnimating() {
         guard displayLink == nil else { return }
         let link = CADisplayLink(target: self, selector: #selector(tick))

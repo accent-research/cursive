@@ -77,6 +77,10 @@ extension KeyboardViewController {
         var supplementaryLexicon = SupplementaryLexicon.empty
         /// Optional isolated background I/O state for async controller tests.
         var backgroundIO: BackgroundIOState?
+        /// Accessibility overrides and recorded announcements for unit tests.
+        var highContrastOverride: Bool?
+        var reduceTransparencyOverride: Bool?
+        var announcements: [String] = []
 
         init(field: UITextDocumentProxy, settings: KeyboardSettings, lexicon: Lexicon?) {
             self.field = field

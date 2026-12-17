@@ -51,6 +51,7 @@ extension KeyboardViewController {
         lastPairRevision = PairRevisionRecord(
             firstOriginal: previous, firstRevised: firstRevised, secondOriginal: new, secondRevised: secondRevised
         )
+        announceCorrection(from: previous.current, to: firstRevised.current)
         new = secondRevised
     }
 

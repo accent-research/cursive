@@ -92,8 +92,9 @@ struct ThemePickerView: View {
                 .contentShape(Rectangle())
             }
             .buttonStyle(.plain)
+            .accessibilityAddTraits(library.themeID(isDark: isDark) == theme.id ? .isSelected : [])
             if !theme.isPreset {
-                Button("Edit", systemImage: "slider.horizontal.3") {
+                Button("Edit \(theme.name)", systemImage: "slider.horizontal.3") {
                     editingID = theme.id
                 }
                 .labelStyle(.iconOnly)
