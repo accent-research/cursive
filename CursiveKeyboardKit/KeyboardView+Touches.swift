@@ -163,6 +163,10 @@ public extension KeyboardView {
                     finishSwipe(tracking, lastTouch: touch)
                     continue
                 }
+                if let key = activeTouches[id], tryFinishSoftShortSwipe(tracking, endKey: key, lastTouch: touch) {
+                    activeTouches.removeValue(forKey: id)?.isPressed = false
+                    continue
+                }
             }
             guard let key = activeTouches.removeValue(forKey: id) else { continue }
             key.isPressed = false

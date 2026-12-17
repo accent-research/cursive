@@ -188,8 +188,8 @@ extension KeyboardView {
                 // Unsplit: as for one thumb (a key's width, onto another key), measured from
                 // where the leading thumb landed or rested, so taps that overlap stay taps.
                 guard let startKey = key(at: start) else { return false }
-                let threshold = startKey.bounds.width * CGFloat(settings.tapDriftThreshold)
-                guard distanceSquared(point, start) > threshold * threshold else { return false }
+                let aspect = SoftShortSwipe.aspectDistance(from: start, to: point, keySize: startKey.bounds.size)
+                guard aspect > CGFloat(settings.tapDriftThreshold) else { return false }
                 return key(at: point).map { $0 !== startKey } ?? false
             }
             // Two thumbs on a split keyboard: any real movement makes it a swipe.
@@ -201,11 +201,16 @@ extension KeyboardView {
                 return true
             }
         }
-        // The number pad's keys are wide and short: a key's height up or down is a swipe there.
+        // The number pad's keys are wide and short (height alone), while letter keys scale
+        // orthogonally by width and height so cross-row glides on grid/landscape keys trigger.
         let size = tracking.originKey.bounds.size
-        let base = currentLayer == .digits ? min(size.width, size.height) : size.width
-        let threshold = base * CGFloat(settings.tapDriftThreshold)
-        guard distanceSquared(point, tracking.origin) > threshold * threshold else { return false }
+        if currentLayer == .digits {
+            let threshold = min(size.width, size.height) * CGFloat(settings.tapDriftThreshold)
+            guard distanceSquared(point, tracking.origin) > threshold * threshold else { return false }
+        } else {
+            let aspect = SoftShortSwipe.aspectDistance(from: tracking.origin, to: point, keySize: size)
+            guard aspect > CGFloat(settings.tapDriftThreshold) else { return false }
+        }
         return key(at: point).map { $0 !== tracking.originKey } ?? false
     }
 
@@ -265,9 +270,19 @@ extension KeyboardView {
         var singleLetter: String?
     }
 
+    struct OutboxShortSwipe {
+        var path: SwipePath
+        var keys: [SwipeKey]
+        var startLetter: String
+        var endLetter: String
+        var fallbackAction: KeyAction
+        var fallbackPoint: CGPoint
+    }
+
     enum OutboxStep {
         case send(() -> Void)
         case decode(OutboxDecode)
+        case resolveShortSwipe(OutboxShortSwipe)
     }
 
     /// Sends a key's action to the delegate, after any swipe still being decoded.
@@ -279,10 +294,14 @@ extension KeyboardView {
     func trigger(_ action: KeyAction, at tapPoint: CGPoint? = nil) {
         send { [weak self] in
             guard let self else { return }
-            recordTapBeforeTrigger(action, at: tapPoint)
-            delegate?.keyboardView(self, didTrigger: action)
-            recordTapAfterTrigger(action)
+            fireTapTrigger(action, at: tapPoint)
         }
+    }
+
+    private func fireTapTrigger(_ action: KeyAction, at tapPoint: CGPoint?) {
+        recordTapBeforeTrigger(action, at: tapPoint)
+        delegate?.keyboardView(self, didTrigger: action)
+        recordTapAfterTrigger(action)
     }
 
     func drainOutbox() {
@@ -291,27 +310,65 @@ extension KeyboardView {
             case let .send(action):
                 action()
             case let .decode(job):
-                if let singleLetter = job.singleLetter {
-                    finishDecode(job, candidates: [singleLetter])
-                    continue
-                }
-                let context = delegate?.keyboardViewSwipeContext(self) ?? []
-                guard decodesInBackground else {
-                    finishDecode(job, candidates: swipeDecoder.decode(job.path, keys: job.keys, context: context))
-                    continue
-                }
-                outbox.isDecoding = true
-                let decoder = swipeDecoder
-                outbox.decodeQueue.async { [weak self] in
-                    let candidates = decoder.decode(job.path, keys: job.keys, context: context)
-                    DispatchQueue.main.async { [weak self] in
-                        guard let self else { return }
-                        outbox.isDecoding = false
-                        finishDecode(job, candidates: candidates)
-                        drainOutbox()
-                    }
-                }
+                handleDecodeStep(job)
+            case let .resolveShortSwipe(job):
+                handleShortSwipeStep(job)
             }
+        }
+    }
+
+    private func handleDecodeStep(_ job: OutboxDecode) {
+        if let singleLetter = job.singleLetter {
+            finishDecode(job, candidates: [singleLetter])
+            return
+        }
+        let context = delegate?.keyboardViewSwipeContext(self) ?? []
+        guard decodesInBackground else {
+            finishDecode(job, candidates: swipeDecoder.decode(job.path, keys: job.keys, context: context))
+            return
+        }
+        outbox.isDecoding = true
+        let decoder = swipeDecoder
+        outbox.decodeQueue.async { [weak self] in
+            let candidates = decoder.decode(job.path, keys: job.keys, context: context)
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                outbox.isDecoding = false
+                finishDecode(job, candidates: candidates)
+                drainOutbox()
+            }
+        }
+    }
+
+    private func handleShortSwipeStep(_ job: OutboxShortSwipe) {
+        let context = delegate?.keyboardViewSwipeContext(self) ?? []
+        guard decodesInBackground else {
+            let candidates = swipeDecoder.resolveShortSwipe(
+                job.path, keys: job.keys, startLetter: job.startLetter, endLetter: job.endLetter, context: context
+            )
+            completeShortSwipe(job, candidates: candidates)
+            return
+        }
+        outbox.isDecoding = true
+        let decoder = swipeDecoder
+        outbox.decodeQueue.async { [weak self] in
+            let candidates = decoder.resolveShortSwipe(
+                job.path, keys: job.keys, startLetter: job.startLetter, endLetter: job.endLetter, context: context
+            )
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { return }
+                outbox.isDecoding = false
+                completeShortSwipe(job, candidates: candidates)
+                drainOutbox()
+            }
+        }
+    }
+
+    private func completeShortSwipe(_ job: OutboxShortSwipe, candidates: [String]?) {
+        if let candidates, !candidates.isEmpty {
+            finishDecode(.init(path: job.path, keys: job.keys, singleLetter: nil), candidates: candidates)
+        } else {
+            fireTapTrigger(job.fallbackAction, at: job.fallbackPoint)
         }
     }
 
