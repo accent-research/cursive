@@ -56,6 +56,7 @@ extension KeyboardViewController {
         emojiPicker?.usesHistory = isLearningActive
         emojiPicker?.reload()
         emojiPicker?.isHidden = false
+        isOneShotNumbers = false
         updateSettingsButton()
         updateCoveredViews()
     }
@@ -72,6 +73,7 @@ extension KeyboardViewController {
         updateCoveredViews()
         emojiSearchView?.removeFromSuperview()
         emojiSearchView = nil
+        isOneShotNumbers = false
         keyboardView.setLayer(.letters)
         updateAutoShift()
         updatePredictions()
@@ -117,6 +119,7 @@ extension KeyboardViewController {
         emojiSearchView?.isHidden = false
         updateSettingsButton()
         emojiPicker?.isHidden = true
+        isOneShotNumbers = false
         keyboardView.setLayer(.letters)
         keyboardView.shiftState = .off
         showNothingInBar()
@@ -146,14 +149,19 @@ extension KeyboardViewController {
         switch action {
         case let .character(char):
             search.setQuery(query + char)
+            consumeOneShotNumbersIfNeeded(in: view)
         case .space:
             search.setQuery(query + " ")
+            if view.currentLayer == .numbers || view.currentLayer == .symbols {
+                isOneShotNumbers = false
+                view.setLayer(.letters)
+            }
         case .backspace:
             search.deleteBackward()
         case .returnKey:
             endEmojiSearch(backToPicker: true)
         case let .switchLayer(layer):
-            view.setLayer(layer)
+            switchKeyboardLayer(to: layer, in: view)
         case .dismissKeyboard:
             hideEmojiPicker()
         case .emoji:

@@ -269,6 +269,7 @@ struct TypingSession {
     var typingBeforeNextWord = false
     var ownEditContext: (before: String, after: String)?
     var swipeCorrection: KeyboardViewController.SwipeCorrection?
+    var isOneShotNumbers = false
     var touchCalibration = SessionTouchCalibration()
     var pendingTouchTurn: PendingTouchTurn?
 
@@ -308,6 +309,7 @@ struct TypingSession {
         typingBeforeNextWord = false
         ownEditContext = nil
         swipeCorrection = nil
+        isOneShotNumbers = false
         resetTouchCalibration()
     }
 }

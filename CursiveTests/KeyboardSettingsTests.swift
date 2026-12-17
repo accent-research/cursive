@@ -38,6 +38,9 @@ struct KeyboardSettingsTests {
         #expect(settings.liveSwipePreview)
         #expect(settings.swipeUpToCapitalize)
         #expect(settings.symbolHintsShown)
+        #expect(!settings.stickyShift)
+        #expect(!settings.stickyNumbers)
+        #expect(settings.tapDriftThreshold == 1.0)
         #expect(settings.hand == .right)
         #expect(settings.oneHandedWidth == 0.8)
     }
@@ -81,6 +84,7 @@ struct KeyboardSettingsTests {
         settings.wordDeleteMaxRate = 999
         settings.longPressDelay = 5
         settings.spaceCursorSpeed = 0
+        settings.tapDriftThreshold = 10
         #expect(settings.keyRepeatDelay == 0.1)
         #expect(settings.keyRepeatRate == 40)
         #expect(settings.wordDeleteDelay == 0.2)
@@ -89,6 +93,9 @@ struct KeyboardSettingsTests {
         #expect(settings.wordDeleteMaxRate == 30)
         #expect(settings.longPressDelay == 1.0)
         #expect(settings.spaceCursorSpeed == 0.25)
+        #expect(settings.tapDriftThreshold == 2.5)
+        settings.tapDriftThreshold = 0.2
+        #expect(settings.tapDriftThreshold == 1.0)
     }
 
     @Test func cursorStepAtExtremes() {
@@ -132,6 +139,9 @@ struct KeyboardSettingsTests {
         settings.liveSwipePreview = useMinimums
         settings.swipeUpToCapitalize = !useMinimums
         settings.symbolHintsShown = useMinimums
+        settings.stickyShift = !useMinimums
+        settings.stickyNumbers = useMinimums
+        settings.tapDriftThreshold = pick(KeyboardSettings.tapDriftThresholdSpec)
         settings.hand = useMinimums ? .left : .right
         settings.oneHandedWidth = pick(KeyboardSettings.oneHandedWidthSpec)
         settings.keyboardHeight = pick(KeyboardSettings.keyboardHeightSpec)
@@ -176,6 +186,9 @@ struct KeyboardSettingsTests {
         settings.liveSwipePreview = false
         settings.swipeUpToCapitalize = false
         settings.symbolHintsShown = false
+        settings.stickyShift = true
+        settings.stickyNumbers = true
+        settings.tapDriftThreshold = 1.6
         settings.hand = .left
         settings.oneHandedWidth = 0.7
         settings.save(to: store)

@@ -14,6 +14,7 @@ extension KeyboardViewController {
         guard type != layerChosenFor else { return }
         layerChosenFor = type
         let view = keyboardView
+        isOneShotNumbers = false
         view.fieldKeys = switch type {
         case .URL: .url
         case .emailAddress: .email

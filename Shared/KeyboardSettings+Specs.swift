@@ -68,11 +68,17 @@ public extension KeyboardSettings {
         key: "oneHandedWidth", range: 0.65 ... 0.9, defaultValue: 0.8, resolution: 0.05
     )
 
+    /// Swipe-start distance in key widths (and multiplier on hold/space-drag slop) so tremor
+    /// drift during taps stays a tap (`docs/roadmap.md` §5.2.5).
+    static let tapDriftThresholdSpec = NumericSettingSpec(
+        key: "tapDriftThreshold", range: 1.0 ... 2.5, defaultValue: 1.0, resolution: 0.1
+    )
+
     static let allNumericSpecs = [
         keyRepeatDelaySpec, keyRepeatRateSpec, wordDeleteDelaySpec, wordDeleteStartRateSpec,
         wordDeleteAccelerationSpec, wordDeleteMaxRateSpec, longPressDelaySpec, spaceCursorSpeedSpec,
         typoUsesPerDaySpec, trailFadeDurationSpec, trailWidthSpec, trailOpacitySpec, oneHandedWidthSpec,
-        keyboardHeightSpec,
+        keyboardHeightSpec, tapDriftThresholdSpec,
     ]
 
     enum BoolKey {
@@ -89,6 +95,10 @@ public extension KeyboardSettings {
         public static let swipeUpToCapitalize = "swipeUpToCapitalize"
         public static let symbolHintsShown = "symbolHintsShown"
         public static let keyHapticsEnabled = "keyHapticsEnabled"
+        /// Second tap on Shift locks Caps Lock at any speed (`docs/roadmap.md` §5.2.5).
+        public static let stickyShift = "stickyShift"
+        /// Tapping 123 switches to numbers for one character before returning to letters; holding locks.
+        public static let stickyNumbers = "stickyNumbers"
         /// Absent: the screen's default (`usesTwoThumbs`).
         public static let twoThumbSwiping = "twoThumbSwiping"
     }

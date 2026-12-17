@@ -280,6 +280,8 @@ struct KeysSettingsView: View {
                 )
             }
 
+            stickyKeysSection
+
             Section {
                 Picker("Hand", selection: $settings.hand) {
                     ForEach(Hand.allCases, id: \.self) { hand in
@@ -326,50 +328,21 @@ struct KeysSettingsView: View {
     }
 }
 
-/// The swipe trail and the live preview.
-struct SwipingSettingsView: View {
-    @Binding var settings: KeyboardSettings
-
-    var body: some View {
-        Form {
-            Section {
-                Toggle("Live preview", isOn: $settings.liveSwipePreview)
-                    .accessibilityIdentifier("liveSwipePreviewToggle")
-                Toggle("Swipe up to capitalize", isOn: $settings.swipeUpToCapitalize)
-                    .accessibilityIdentifier("swipeUpToCapitalizeToggle")
-            } footer: {
-                Text(
-                    "While you swipe, the suggestions bar shows, greyed out, the word you'd get if you "
-                        + "let go now. It becomes the real suggestions when you lift your finger. "
-                        + "Swipe up to capitalize lets you slide from a word's first letter up into the "
-                        + "suggestions bar and back onto the keys to capitalize its first letter, or lift "
-                        + "above the keys to type that capital letter."
-                )
-            }
-
-            Section {
-                SettingSlider(
-                    title: "Fade time", value: $settings.trailFadeDuration,
-                    spec: KeyboardSettings.trailFadeDurationSpec, step: 0.05, unit: .seconds
-                )
-                SettingSlider(
-                    title: "Width", value: $settings.trailWidth,
-                    spec: KeyboardSettings.trailWidthSpec, step: 1, unit: .points
-                )
-                SettingSlider(
-                    title: "Opacity", value: $settings.trailOpacity,
-                    spec: KeyboardSettings.trailOpacitySpec, step: 0.05, unit: .percent
-                )
-            } header: {
-                Text("Swipe trail")
-            } footer: {
-                Text(
-                    "The line your finger leaves while swiping, in the theme's accent color. Width is at "
-                        + "the finger; the line narrows to nothing behind it over the fade time."
-                )
-            }
+private extension KeysSettingsView {
+    var stickyKeysSection: some View {
+        Section {
+            Toggle("Sticky Shift", isOn: $settings.stickyShift)
+                .accessibilityIdentifier("stickyShiftToggle")
+            Toggle("Sticky 123", isOn: $settings.stickyNumbers)
+                .accessibilityIdentifier("stickyNumbersToggle")
+        } header: {
+            Text("Sticky keys")
+        } footer: {
+            Text(
+                "Sticky Shift locks Caps Lock on a second tap at any speed, without a quick double-tap. "
+                    + "Sticky 123 returns to letters automatically after one number or symbol; hold 123 "
+                    + "to lock numbers until Space or ABC."
+            )
         }
-        .navigationTitle("Swiping")
-        .navigationBarTitleDisplayMode(.inline)
     }
 }
