@@ -1,4 +1,5 @@
-# An everyday TestFlight build of main from the CI machine (user, 2026-11-28: builds go through
+# An everyday TestFlight build of main (or a release/<x.y> maintenance branch) from the CI machine
+# (user, 2026-11-28: builds go through
 # TestFlight now, not installs from the Mac over the cable). Lighter than release.yml: no version
 # check, no tests (pull requests already passed CI to reach main), no tag or GitHub release. The
 # build number is main's commit count, so each upload is higher than the last; a second run on the
@@ -33,13 +34,14 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ github.ref }}
           fetch-depth: 0  # the build number is the commit count
       - name: Preconditions
         shell: bash
         run: |
           set -eu
-          [ "$GITHUB_REF" = refs/heads/main ] || { echo "::error::run it from main"; exit 1; }
+          [[ "$GITHUB_REF" =~ ^refs/heads/(main|release/[0-9]+\.[0-9]+)$ ]] \
+            || { echo "::error::run it from main or release/<x.y>"; exit 1; }
           [ -f "$HOME/cursive-release/appstoreconnect.env" ] || { echo "::error::~/cursive-release/appstoreconnect.env missing on the runner"; exit 1; }
           cp "$HOME/cursive-release/appstoreconnect.env" scripts/appstoreconnect.env
           version=$(sed -n 's/.*"MARKETING_VERSION": "\([^"]*\)".*/\1/p' Cursive.xcodeproj/project.xcproj | head -1)
@@ -58,9 +60,10 @@ jobs:
         run: |
           set -eu
           build=$(git rev-list --count HEAD)
+          version=$(sed -n 's/.*"MARKETING_VERSION": "\([^"]*\)".*/\1/p' Cursive.xcodeproj/project.xcproj | head -1)
           # The build appears in App Store Connect only after processing (minutes to an hour).
           for i in $(seq 1 240); do
-            if uv run --no-project --with 'pyjwt[crypto]' python scripts/asc.py what-to-test "$build" "$TEXT"; then exit 0; fi
+            if uv run --no-project --with 'pyjwt[crypto]' python scripts/asc.py what-to-test "$build" "$TEXT" "$version"; then exit 0; fi
             echo "build $build not ready yet; waiting ($i/240)"; sleep 15
           done
           echo "::error::build $build didn't show up in App Store Connect within an hour: set What to Test by hand"; exit 1

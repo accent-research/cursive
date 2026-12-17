@@ -1,12 +1,13 @@
 # Build and unit tests on the self-hosted runner (2026-11-27; docs/design-notes.md → CI).
 name: CI
-# The merge gate (user, 2026-11-28): changes reach main through pull requests, and this check must
-# pass first. Runs for pull requests into main from this repository's own branches (never forks: a
-# fork's code would run on the maintainer's machine), and by hand. A pull request that changes only
-# docs (docs/, top-level and training/ Markdown, LICENSE, NOTICE) passes at once without building.
+# The merge gate (user, 2026-11-28): changes reach main (or release/* maintenance branches)
+# through pull requests, and this check must pass first. Runs for pull requests from this
+# repository's own branches (never forks: a fork's code would run on the maintainer's machine),
+# and by hand. A pull request that changes only docs (docs/, top-level and training/ Markdown,
+# LICENSE, NOTICE) passes at once without building.
 on:
   pull_request:
-    branches: [main]
+    branches: [main, 'release/*']
   workflow_dispatch:
 permissions:
   contents: read
