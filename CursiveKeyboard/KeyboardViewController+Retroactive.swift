@@ -123,6 +123,7 @@ extension KeyboardViewController {
         lastRetroactiveCorrection = correction
         retroactiveUndoBar = correction
         noteRecentCorrection(original: found.original, replacement: found.replacement)
+        announceCorrection(from: found.original, to: found.replacement)
         showRetroactiveUndoChip(correction)
         noteOwnEdit()
     }

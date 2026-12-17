@@ -48,7 +48,7 @@ public final class EmojiPickerView: UIView {
     private let layout = UICollectionViewFlowLayout()
     private let bar = UIStackView()
     let lettersButton = UIButton(type: .custom)
-    let backspaceButton = UIButton(type: .custom)
+    let backspaceButton = AccessibleBackspaceButton(type: .custom)
     private(set) var categoryButtons: [EmojiCatalog.Category: UIButton] = [:]
     /// The skin-tone choice open over the grid, if any.
     private(set) var tonePopup: EmojiTonePopup?
@@ -115,11 +115,18 @@ public final class EmojiPickerView: UIView {
     private func setUpBottomRow() {
         lettersButton.setTitle("ABC", for: .normal)
         lettersButton.titleLabel?.font = .systemFont(ofSize: 16)
+        lettersButton.accessibilityLabel = "Letters"
+        lettersButton.accessibilityUserInputLabels = ["Letters", "ABC"]
         lettersButton.accessibilityIdentifier = "emojiLetters"
         lettersButton.addAction(UIAction { [weak self] _ in self?.onLetters?() }, for: .touchUpInside)
         backspaceButton.setImage(UIImage(systemName: "delete.left"), for: .normal)
         backspaceButton.accessibilityLabel = "Delete"
+        backspaceButton.accessibilityUserInputLabels = ["Delete", "Backspace"]
         backspaceButton.accessibilityIdentifier = "emojiBackspace"
+        backspaceButton.onAccessibilityActivate = { [weak self] in
+            self?.onBackspaceDown?()
+            self?.onBackspaceUp?()
+        }
         backspaceButton.addAction(UIAction { [weak self] _ in self?.onBackspaceDown?() }, for: .touchDown)
         for event: UIControl.Event in [.touchUpInside, .touchUpOutside, .touchCancel] {
             backspaceButton.addAction(UIAction { [weak self] _ in self?.onBackspaceUp?() }, for: event)
@@ -211,7 +218,41 @@ public final class EmojiPickerView: UIView {
         bar.frame = CGRect(x: edge, y: barTop, width: bounds.width - 2 * edge, height: Self.barHeight)
     }
 
-    private func applyTheme() {
+    @objc private func held(_ gesture: UILongPressGestureRecognizer) {
+        let point = gesture.location(in: self)
+        switch gesture.state {
+        case .began:
+            if let indexPath = grid.indexPathForItem(at: gesture.location(in: grid)) {
+                showTones(at: indexPath)
+            }
+        case .changed:
+            tonePopup?.highlight(at: convert(point, to: tonePopup))
+        case .ended:
+            // Letting go on a tone picks it; elsewhere the pop-up stays open for a tap.
+            if let popup = tonePopup, let choice = popup.variant(at: convert(point, to: popup)) {
+                popup.onChoose?(choice)
+            } else {
+                tonePopup?.highlight(at: nil)
+            }
+        default:
+            dismissTones()
+        }
+    }
+
+    override public func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
+        // A tap outside the open pop-up closes it, and does nothing else.
+        if let popup = tonePopup, !popup.frame.contains(point) {
+            if event?.type == .touches {
+                dismissTones()
+            }
+            return self
+        }
+        return super.hitTest(point, with: event)
+    }
+}
+
+extension EmojiPickerView {
+    func applyTheme() {
         backgroundColor = theme.surface
         searchButton.backgroundColor = theme.keyFill
         searchButton.configuration?.baseForegroundColor = theme.barText
@@ -221,13 +262,13 @@ public final class EmojiPickerView: UIView {
         updateCategoryButtons()
     }
 
-    private func setCurrent(_ category: EmojiCatalog.Category?) {
+    func setCurrent(_ category: EmojiCatalog.Category?) {
         currentCategory = category
         titleLabel.text = category?.title.uppercased()
         updateCategoryButtons()
     }
 
-    private func updateCategoryButtons() {
+    func updateCategoryButtons() {
         for (category, button) in categoryButtons {
             button.tintColor = category == currentCategory ? theme.keyText : theme.barText.withAlphaComponent(0.6)
             button.backgroundColor = category == currentCategory ? theme.keyFill : .clear
@@ -274,38 +315,6 @@ public final class EmojiPickerView: UIView {
         tonePopup?.removeFromSuperview()
         tonePopup = nil
     }
-
-    @objc private func held(_ gesture: UILongPressGestureRecognizer) {
-        let point = gesture.location(in: self)
-        switch gesture.state {
-        case .began:
-            if let indexPath = grid.indexPathForItem(at: gesture.location(in: grid)) {
-                showTones(at: indexPath)
-            }
-        case .changed:
-            tonePopup?.highlight(at: convert(point, to: tonePopup))
-        case .ended:
-            // Letting go on a tone picks it; elsewhere the pop-up stays open for a tap.
-            if let popup = tonePopup, let choice = popup.variant(at: convert(point, to: popup)) {
-                popup.onChoose?(choice)
-            } else {
-                tonePopup?.highlight(at: nil)
-            }
-        default:
-            dismissTones()
-        }
-    }
-
-    override public func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
-        // A tap outside the open pop-up closes it, and does nothing else.
-        if let popup = tonePopup, !popup.frame.contains(point) {
-            if event?.type == .touches {
-                dismissTones()
-            }
-            return self
-        }
-        return super.hitTest(point, with: event)
-    }
 }
 
 extension EmojiPickerView: UICollectionViewDataSource, UICollectionViewDelegate {
@@ -321,7 +330,11 @@ extension EmojiPickerView: UICollectionViewDataSource, UICollectionViewDelegate 
         guard let cell = view.dequeueReusableCell(withReuseIdentifier: EmojiCell.id, for: indexPath) as? EmojiCell
         else { return UICollectionViewCell() }
         let shown = sections[indexPath.section].emoji[indexPath.item]
-        cell.show(shown, name: catalog.emoji(for: shown)?.name, side: layout.itemSize.width)
+        let item = catalog.emoji(for: shown)
+        let tonesAction: (() -> Bool)? = item?.hasTones == true
+            ? { [weak self] in self?.showTones(at: indexPath) != nil }
+            : nil
+        cell.show(shown, name: item?.name, side: layout.itemSize.width, tonesAction: tonesAction)
         return cell
     }
 

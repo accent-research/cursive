@@ -200,6 +200,12 @@ final class KeyboardViewController: UIInputViewController {
         if let memoryWarningObserver {
             NotificationCenter.default.removeObserver(memoryWarningObserver)
         }
+        NotificationCenter.default.removeObserver(
+            self, name: UIAccessibility.reduceTransparencyStatusDidChangeNotification, object: nil
+        )
+        NotificationCenter.default.removeObserver(
+            self, name: UIAccessibility.darkerSystemColorsStatusDidChangeNotification, object: nil
+        )
     }
 
     override func viewDidLoad() {
@@ -243,8 +249,20 @@ final class KeyboardViewController: UIInputViewController {
             keyboardView.trailingAnchor.constraint(equalTo: inputView.trailingAnchor),
             keyboardView.bottomAnchor.constraint(equalTo: inputView.bottomAnchor),
         ])
-        // Light/Dark Mode switched while the keyboard is open.
-        registerForTraitChanges([UITraitUserInterfaceStyle.self]) { (controller: Self, _) in controller.updateTheme() }
+        // Light/Dark Mode or Increase Contrast switched while the keyboard is open.
+        registerForTraitChanges(
+            [UITraitUserInterfaceStyle.self, UITraitAccessibilityContrast.self]
+        ) { (controller: Self, _) in
+            controller.updateTheme()
+        }
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(accessibilityDisplayDidChange),
+            name: UIAccessibility.reduceTransparencyStatusDidChangeNotification, object: nil
+        )
+        NotificationCenter.default.addObserver(
+            self, selector: #selector(accessibilityDisplayDidChange),
+            name: UIAccessibility.darkerSystemColorsStatusDidChangeNotification, object: nil
+        )
     }
 
     override func viewDidAppear(_ animated: Bool) {

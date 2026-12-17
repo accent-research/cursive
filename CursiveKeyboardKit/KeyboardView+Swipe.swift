@@ -215,9 +215,11 @@ extension KeyboardView {
             }
         }
         if currentLayer == .digits {
+            trailView.finishStroke()
             finishDigitSwipe(samples.map(\.0))
             return
         }
+        trailView.finishStroke()
         let prepared = prepareSwipeJob(samples: samples, tracking: tracking)
         let keys = swipeKeys()
         endPreviews()

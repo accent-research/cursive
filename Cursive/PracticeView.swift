@@ -60,9 +60,13 @@ struct PracticeView: View {
             if let session, session.isFinished {
                 results(session)
             } else if let session {
-                playing(session)
+                ScrollView {
+                    playing(session)
+                }
             } else {
-                ready
+                ScrollView {
+                    ready
+                }
             }
             // Always there, so the keyboard stays up between rounds.
             TextField(isSentences ? "Swipe the sentence here" : "Swipe it here", text: $text)
@@ -192,7 +196,8 @@ extension PracticeView {
                     .animation(nil, value: left)
             }
             Text(session.shown ?? "")
-                .font(isSentences ? .title3.weight(.semibold) : .system(size: 40, weight: .bold))
+                .font(isSentences ? .title3.weight(.semibold) : .largeTitle.bold())
+                .minimumScaleFactor(0.6)
                 .multilineTextAlignment(.center)
                 .frame(minHeight: isSentences ? 50 : 60)
                 .accessibilityIdentifier("practiceTarget")

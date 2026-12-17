@@ -70,6 +70,11 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
         scroll.delegate = self
         scroll.accessibilityIdentifier = "suggestionScroll"
         addSubview(scroll)
+        registerForTraitChanges(
+            [UITraitPreferredContentSizeCategory.self, UITraitLegibilityWeight.self]
+        ) { (bar: Self, _) in
+            bar.redrawShown()
+        }
         for index in 0 ..< Self.maxSlots {
             let button = UIButton(type: .custom)
             button.titleLabel?.adjustsFontSizeToFitWidth = true
@@ -129,6 +134,7 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
     public var onScrollHintShown: (() -> Void)?
 
     private func nudge() {
+        guard !UIAccessibility.isReduceMotionEnabled else { return }
         let distance = slotWidth * 0.6
         UIView.animate(withDuration: 0.35, delay: 0.4, options: [.curveEaseOut, .allowUserInteraction]) {
             self.scroll.contentOffset.x = distance
@@ -178,12 +184,15 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
             }
             button.setAttributedTitle(action.map {
                 NSAttributedString(string: $0.title, attributes: [
-                    .font: UIFont.systemFont(ofSize: 17, weight: $0.style == .done ? .regular : .semibold),
+                    .font: barFont(weight: $0.style == .done ? .regular : .semibold),
                     .foregroundColor: color,
                 ])
             }, for: .normal)
             button.isEnabled = action != nil && action?.style != .done
             button.accessibilityLabel = action?.title
+            button.accessibilityValue = nil
+            button.accessibilityUserInputLabels = action.map { [$0.title] } ?? []
+            button.accessibilityCustomActions = nil
         }
         separators.forEach { $0.isHidden = true }
     }
@@ -214,32 +223,32 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
             let weight: UIFont.Weight = slot?.isCurrent == true ? .semibold : .regular
             button.setAttributedTitle(slot.map {
                 NSAttributedString(string: $0.isQuoted ? "“\($0.word)”" : $0.word, attributes: [
-                    .font: UIFont.systemFont(ofSize: 17, weight: weight),
+                    .font: barFont(weight: weight),
                     .foregroundColor: preview ? theme.barText.withAlphaComponent(0.5)
                         : $0.isCurrent ? theme.keyText : theme.barText,
                 ])
             }, for: .normal)
             button.isEnabled = slot != nil && !preview
             button.accessibilityLabel = slot?.word
+            button.accessibilityValue = (!preview && slot?.isCurrent == true) ? "Current word" : nil
+            if let slot, !preview {
+                button.accessibilityUserInputLabels = [slot.word, "Suggestion \(index + 1)"]
+                button.accessibilityCustomActions = [
+                    UIAccessibilityCustomAction(name: "Word options") { [weak self] _ in
+                        guard let self, let word = words[index] else { return false }
+                        onLongPress?(word)
+                        return true
+                    },
+                ]
+            } else {
+                button.accessibilityUserInputLabels = []
+                button.accessibilityCustomActions = nil
+            }
         }
         let empty = slots.allSatisfy { $0 == nil }
         for (index, line) in separators.enumerated() {
             line.isHidden = empty || index + 1 >= slotsInUse
         }
-    }
-
-    /// Uses `count` slots: the scrollable width, back at the start for each new set of words.
-    /// Lays out again only when the count changes.
-    private func setSlotsInUse(_ count: Int) {
-        if scroll.contentOffset != .zero {
-            scroll.contentOffset = .zero
-        }
-        guard count != slotsInUse else { return }
-        slotsInUse = count
-        for (index, button) in buttons.enumerated() {
-            button.isHidden = index >= count
-        }
-        setNeedsLayout()
     }
 
     /// How many slots fit across the bar: three, or a little more when there are more words,
@@ -267,6 +276,46 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
             )
         }
         scroll.contentSize = CGSize(width: width * CGFloat(slotsInUse), height: bounds.height)
+    }
+
+    @objc private func longPressed(_ gesture: UILongPressGestureRecognizer) {
+        guard gesture.state == .began, let button = gesture.view as? UIButton,
+              let index = buttons.firstIndex(of: button), let word = words[index]
+        else { return }
+        onLongPress?(word)
+    }
+}
+
+extension SuggestionBarView {
+    private func barFont(weight: UIFont.Weight) -> UIFont {
+        let effectiveWeight: UIFont.Weight = if traitCollection.legibilityWeight == .bold {
+            weight == .semibold ? .bold : .medium
+        } else {
+            weight
+        }
+        let scaled = UIFontMetrics(forTextStyle: .body).scaledValue(for: 17, compatibleWith: traitCollection)
+        return .systemFont(ofSize: min(max(scaled, 15), 22), weight: effectiveWeight)
+    }
+
+    private func redrawShown() {
+        switch shown {
+        case let .slots(slots, preview): show(slots: slots, preview: preview)
+        case let .actions(actions): showActions(actions)
+        }
+    }
+
+    /// Uses `count` slots: the scrollable width, back at the start for each new set of words.
+    /// Lays out again only when the count changes.
+    private func setSlotsInUse(_ count: Int) {
+        if scroll.contentOffset != .zero {
+            scroll.contentOffset = .zero
+        }
+        guard count != slotsInUse else { return }
+        slotsInUse = count
+        for (index, button) in buttons.enumerated() {
+            button.isHidden = index >= count
+        }
+        setNeedsLayout()
     }
 
     /// Whether more slots lie to the right.
@@ -297,13 +346,6 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
         guard actions.indices.contains(index), let action = actions[index], action.style != .done else { return false }
         action.handler()
         return true
-    }
-
-    @objc private func longPressed(_ gesture: UILongPressGestureRecognizer) {
-        guard gesture.state == .began, let button = gesture.view as? UIButton,
-              let index = buttons.firstIndex(of: button), let word = words[index]
-        else { return }
-        onLongPress?(word)
     }
 
     /// iOS 26 softens a scroll view's edges ("scroll edge effects"); in a 40-pt bar that's all

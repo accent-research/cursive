@@ -157,7 +157,9 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     private func setUpHeader() -> UIStackView {
         let title = titleLabel
         title.text = "Cursive"
-        title.font = .systemFont(ofSize: 17, weight: .semibold)
+        title.font = UIFontMetrics(forTextStyle: .headline)
+            .scaledFont(for: .systemFont(ofSize: 17, weight: .semibold), maximumPointSize: 22)
+        title.adjustsFontForContentSizeCategory = true
         title.lineBreakMode = .byTruncatingTail
         title.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         backChevron.contentMode = .center
@@ -186,13 +188,17 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     /// Done, Hide keyboard.
     private func setUpButtons() {
         doneButton.setTitle("Done", for: .normal)
-        doneButton.titleLabel?.font = .systemFont(ofSize: 17, weight: .semibold)
+        doneButton.titleLabel?.font = UIFontMetrics(forTextStyle: .headline)
+            .scaledFont(for: .systemFont(ofSize: 17, weight: .semibold), maximumPointSize: 22)
+        doneButton.titleLabel?.adjustsFontForContentSizeCategory = true
+        doneButton.accessibilityUserInputLabels = ["Done", "Close"]
         doneButton.accessibilityIdentifier = "panelDone"
         doneButton.addAction(UIAction { [weak self] _ in self?.onAction?(.close) }, for: .touchUpInside)
         // Puts the keyboard away (user, 2026-11-12; some apps give no other way). Next to Done
         // on the right (user, 2026-11-13: long page titles clipped it in the middle).
         hideKeyboardButton.setImage(UIImage(systemName: "keyboard.chevron.compact.down"), for: .normal)
         hideKeyboardButton.accessibilityLabel = "Hide keyboard"
+        hideKeyboardButton.accessibilityUserInputLabels = ["Hide keyboard", "Dismiss keyboard"]
         hideKeyboardButton.accessibilityIdentifier = "panelHideKeyboard"
         hideKeyboardButton.addAction(
             UIAction { [weak self] _ in self?.onAction?(.hideKeyboard) }, for: .touchUpInside

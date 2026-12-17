@@ -28,12 +28,19 @@ public extension KeyboardPanelView {
     func tableView(_ tableView: UITableView, viewForHeaderInSection section: Int) -> UIView? {
         sectionLabel(
             self.tableView(tableView, titleForHeaderInSection: section),
-            font: .systemFont(ofSize: 15, weight: .semibold)
+            font: .systemFont(ofSize: 15, weight: .semibold),
+            style: .subheadline,
+            maximumSize: 21
         )
     }
 
     func tableView(_ tableView: UITableView, viewForFooterInSection section: Int) -> UIView? {
-        sectionLabel(self.tableView(tableView, titleForFooterInSection: section), font: .systemFont(ofSize: 13))
+        sectionLabel(
+            self.tableView(tableView, titleForFooterInSection: section),
+            font: .systemFont(ofSize: 13),
+            style: .footnote,
+            maximumSize: 18
+        )
     }
 
     /// Hides the "delete all" and "type added" sections entirely while they're empty.
@@ -64,11 +71,14 @@ public extension KeyboardPanelView {
         }
     }
 
-    internal func sectionLabel(_ text: String?, font: UIFont) -> UIView? {
+    internal func sectionLabel(
+        _ text: String?, font: UIFont, style: UIFont.TextStyle = .subheadline, maximumSize: CGFloat = 21
+    ) -> UIView? {
         guard let text else { return nil }
         let label = UILabel()
         label.text = text
-        label.font = font
+        label.font = UIFontMetrics(forTextStyle: style).scaledFont(for: font, maximumPointSize: maximumSize)
+        label.adjustsFontForContentSizeCategory = true
         label.textColor = theme.barText
         label.numberOfLines = 0
         label.translatesAutoresizingMaskIntoConstraints = false
@@ -132,7 +142,13 @@ public extension KeyboardPanelView {
     func tableView(_: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = UITableViewCell(style: .value1, reuseIdentifier: nil)
         cell.backgroundColor = theme.keyFill
+        cell.textLabel?.font = UIFontMetrics(forTextStyle: .body)
+            .scaledFont(for: .systemFont(ofSize: 17), maximumPointSize: 23)
+        cell.textLabel?.adjustsFontForContentSizeCategory = true
         cell.textLabel?.textColor = theme.keyText
+        cell.detailTextLabel?.font = UIFontMetrics(forTextStyle: .subheadline)
+            .scaledFont(for: .systemFont(ofSize: 15), maximumPointSize: 20)
+        cell.detailTextLabel?.adjustsFontForContentSizeCategory = true
         cell.detailTextLabel?.textColor = theme.barText
         cell.selectionStyle = .none
         fill(cell, at: indexPath)

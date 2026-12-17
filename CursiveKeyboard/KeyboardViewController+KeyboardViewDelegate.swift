@@ -62,6 +62,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         }
         if let newCorrection {
             noteRecentCorrection(original: newCorrection.original, replacement: newCorrection.replacement)
+            announceCorrection(from: newCorrection.original, to: newCorrection.replacement)
         }
         lastCorrection = newCorrection
         noteBlindFieldTyping(action, backspaceCount: backspaceCount)
@@ -374,6 +375,10 @@ extension KeyboardViewController: KeyboardViewDelegate {
 
     func keyboardViewNextKeyboard(_: KeyboardView, from: UIView, with event: UIEvent) {
         handleInputModeList(from: from, with: event)
+    }
+
+    func keyboardViewAdvanceToNextInputMode(_: KeyboardView) {
+        advanceToNextInputMode()
     }
 
     func keyboardView(_: KeyboardView, moveCursorBy offset: Int) {

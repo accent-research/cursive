@@ -24,6 +24,16 @@ final class KeyCapView: UIView {
         }
     }
 
+    var onAccessibilityActivate: (() -> Bool)?
+    var customActionsProvider: (() -> [UIAccessibilityCustomAction]?)?
+
+    var showsHighContrastBorder = false {
+        didSet {
+            guard showsHighContrastBorder != oldValue else { return }
+            updateFill()
+        }
+    }
+
     var theme: KeyboardTheme {
         didSet { applyTheme() }
     }
@@ -75,9 +85,22 @@ final class KeyCapView: UIView {
         // Each key is an accessibility element named after what it does, so VoiceOver can read
         // it and UI tests can find it on any screen size ("key-e", "key-backspace").
         isAccessibilityElement = true
-        accessibilityTraits = .keyboardKey
+        accessibilityTraits = KeyAccessibility.shiftTraits(for: spec.action, shift: .off)
         accessibilityIdentifier = Self.identifier(for: spec.action)
-        accessibilityLabel = Self.spokenName(for: spec.action)
+        accessibilityLabel = KeyAccessibility.spokenName(for: spec.action)
+        accessibilityUserInputLabels = KeyAccessibility.userInputLabels(for: spec.action)
+        registerForTraitChanges([UITraitLegibilityWeight.self]) { (view: Self, _) in
+            view.refreshTypography()
+        }
+    }
+
+    override func accessibilityActivate() -> Bool {
+        onAccessibilityActivate?() ?? false
+    }
+
+    override var accessibilityCustomActions: [UIAccessibilityCustomAction]? {
+        get { customActionsProvider?() }
+        set {}
     }
 
     static func identifier(for action: KeyAction) -> String {
@@ -97,23 +120,7 @@ final class KeyCapView: UIView {
     }
 
     static func spokenName(for action: KeyAction) -> String {
-        switch action {
-        case let .character(char): char
-        case .shift: "Shift"
-        case .backspace: "Delete"
-        case .space: "Space"
-        case .returnKey: "Return"
-        case .switchLayer(.letters): "Letters"
-        case .switchLayer(.numbers): "Numbers"
-        case .switchLayer(.symbols): "Symbols"
-        case .switchLayer(.math): "Math symbols"
-        case .switchLayer(.digits): "Number pad"
-        case .nextKeyboard: "Next keyboard"
-        case .tab: "Tab"
-        case .capsLock: "Caps lock"
-        case .dismissKeyboard: "Hide keyboard"
-        case .emoji: "Emoji"
-        }
+        KeyAccessibility.spokenName(for: action)
     }
 
     @available(*, unavailable)
@@ -145,11 +152,27 @@ final class KeyCapView: UIView {
     func configure(shift: ShiftState) {
         shiftConfigurations += 1
         lastShift = shift
+        applyConfiguration(shift: shift)
+    }
+
+    private func refreshTypography() {
+        applyConfiguration(shift: lastShift)
+    }
+
+    private func applyConfiguration(shift: ShiftState) {
+        let isBold = traitCollection.legibilityWeight == .bold
+        let weight: UIFont.Weight = isBold ? .semibold : .regular
+        let symbolWeight: UIImage.SymbolWeight = isBold ? .semibold : .regular
+        accessibilityLabel = KeyAccessibility.spokenName(for: spec.action, shift: shift)
+        accessibilityUserInputLabels = KeyAccessibility.userInputLabels(for: spec.action, shift: shift)
+        accessibilityTraits = KeyAccessibility.shiftTraits(for: spec.action, shift: shift)
+        accessibilityValue = KeyAccessibility.shiftValue(for: spec.action, shift: shift)
+        hintLabel.font = .systemFont(ofSize: 10, weight: weight)
         label.text = nil
         imageView.image = nil
         if let name = symbolName(shift: shift) {
             imageView.image = UIImage(
-                systemName: name, withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: .regular)
+                systemName: name, withConfiguration: UIImage.SymbolConfiguration(pointSize: 18, weight: symbolWeight)
             )
             return
         }
@@ -157,19 +180,19 @@ final class KeyCapView: UIView {
         case let .character(char):
             // Keys that type more than one character (".com") stay as they are with shift, smaller.
             label.text = heldText ?? (shift == .off || char.count > 1 ? char : char.uppercased())
-            label.font = .systemFont(ofSize: char.count > 1 ? 18 : 23)
+            label.font = .systemFont(ofSize: char.count > 1 ? 18 : 23, weight: weight)
         case .space:
             label.text = "space"
-            label.font = .systemFont(ofSize: 16)
+            label.font = .systemFont(ofSize: 16, weight: weight)
             // Hint that the space bar also moves the cursor left/right (drag or hold).
             imageView.image = UIImage(
                 systemName: "arrow.left.and.right",
-                withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: .regular)
+                withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: symbolWeight)
             )
             imageView.alpha = isContentDimmed ? 0.12 : 0.6
         case .returnKey:
             label.text = "return"
-            label.font = .systemFont(ofSize: 16)
+            label.font = .systemFont(ofSize: 16, weight: weight)
         case let .switchLayer(layer):
             label.text = switch layer {
             case .letters: "ABC"
@@ -178,10 +201,10 @@ final class KeyCapView: UIView {
             case .math: "π∫"
             case .digits: "123"
             }
-            label.font = .systemFont(ofSize: 16)
+            label.font = .systemFont(ofSize: 16, weight: weight)
         case .tab:
             label.text = "tab"
-            label.font = .systemFont(ofSize: 16)
+            label.font = .systemFont(ofSize: 16, weight: weight)
         case .shift, .backspace, .nextKeyboard, .capsLock, .dismissKeyboard, .emoji:
             break
         }
@@ -221,17 +244,19 @@ final class KeyCapView: UIView {
         }
     }
 
+    /// Liquid Glass keys (iOS 26): glass tinted with the key's colour (user, 2026-11-24). One
+    /// glass view per key; measured on the phone, it costs nothing over solid keys, and one
+    /// shared glass container saved nothing (`decisions.md`, 2026-11-24).
+    private var glassView: UIVisualEffectView?
+}
+
+extension KeyCapView {
     private func applyTheme() {
         label.textColor = theme.keyText
         imageView.tintColor = theme.keyText
         hintLabel.textColor = theme.barText
         updateFill()
     }
-
-    /// Liquid Glass keys (iOS 26): glass tinted with the key's colour (user, 2026-11-24). One
-    /// glass view per key; measured on the phone, it costs nothing over solid keys, and one
-    /// shared glass container saved nothing (`decisions.md`, 2026-11-24).
-    private var glassView: UIVisualEffectView?
 
     /// How much of the key's colour tints its glass.
     static let glassTint: CGFloat = 0.45
@@ -259,8 +284,16 @@ final class KeyCapView: UIView {
         case .word: Self.blend(base, theme.swipeTrail, 0.22)
         case .start: Self.blend(base, theme.swipeTrail, 0.32)
         }
-        layer.borderWidth = practiceMark == .start ? 2.5 : 0
-        layer.borderColor = practiceMark == .start ? theme.swipeTrail.cgColor : nil
+        if practiceMark == .start {
+            layer.borderWidth = 2.5
+            layer.borderColor = theme.swipeTrail.cgColor
+        } else if showsHighContrastBorder {
+            layer.borderWidth = 1
+            layer.borderColor = theme.barText.withAlphaComponent(0.45).cgColor
+        } else {
+            layer.borderWidth = 0
+            layer.borderColor = nil
+        }
         // Practice marks are drawn solid: through glass their tint washes out.
         guard theme.usesLiquidGlass, practiceMark == .none, #available(iOS 26.0, *) else {
             glassView?.removeFromSuperview()
