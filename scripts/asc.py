@@ -4,7 +4,7 @@ Development tooling only, never part of the app. Run with:
     uv run --no-project --with 'pyjwt[crypto]' python scripts/asc.py <command> [...]
 Commands:
     builds                       the app's builds, newest first, with processing state
-    what-to-test <build> <text>  set a build's "What to Test" (en-US)
+    what-to-test <build> <text> [<version>]  set a build's "What to Test" (en-US)
     groups                       beta groups (internal and external) and their testers
     profiles <name>...           install the named, active App Store provisioning profiles where
                                  Xcode looks (a new Mac or CI runner; read-only on the account).
@@ -67,10 +67,14 @@ def app_id() -> str:
     return apps[0]["id"]
 
 
-def build_id(number: str) -> str:
-    builds = call("GET", f"/builds?filter[app]={app_id()}&filter[version]={number}")["data"]
+def build_id(number: str, marketing_version: str | None = None) -> str:
+    query = f"/builds?filter[app]={app_id()}&filter[version]={number}"
+    if marketing_version:
+        query += f"&filter[preReleaseVersion.version]={urllib.parse.quote(marketing_version)}"
+    builds = call("GET", query)["data"]
     if not builds:
-        sys.exit(f"no build {number}")
+        suffix = f" for {marketing_version}" if marketing_version else ""
+        sys.exit(f"no build {number}{suffix}")
     return builds[0]["id"]
 
 
@@ -84,7 +88,7 @@ def main():
             v = versions.get(b["relationships"]["preReleaseVersion"]["data"]["id"], "?")
             print(f"{v} ({a['version']}): {a['processingState']}, uploaded {a['uploadedDate']}, expires {a['expirationDate']}")
     elif cmd == "what-to-test":
-        bid = build_id(args[0])
+        bid = build_id(args[0], args[2] if len(args) > 2 else None)
         locs = call("GET", f"/builds/{bid}/betaBuildLocalizations")["data"]
         en = next((l for l in locs if l["attributes"]["locale"] == "en-US"), None)
         if en:

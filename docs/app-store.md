@@ -35,8 +35,8 @@ Builds expire 90 days after upload.
 
 - **Beta app description:**
   > Cursive is a privacy-first swipe keyboard. It works with Full Access turned off, so iOS itself keeps it off the network; it has no analytics, ads or tracking. After installing, add it in Settings → General → Keyboard → Keyboards → Add New Keyboard → Cursive, then switch to it with the globe key.
-- **What to test** (per build; edit each time):
-  > New in 0.5: Cursive's own context model, which weighs each word by the sentence around it (swipes, corrections and next-word predictions should fit the sentence better); a typed word autocorrect left alone is fixed once the next word shows what it was (backspace right after puts it back); and Practise swiping in the Cursive app: timed levels on QWERTY, KASROZ and ClearFlow, with the keys lit on the keyboard. Also try swiping and tapping in everyday apps and the suggestions bar. Report anything that types the wrong thing, lags, or doesn't appear.
+- **What to test** (per build; generated releases read `docs/release-notes/<version>.what-to-test.txt`):
+  > New in 0.5: Cursive's own context model, which weighs each word by the sentence around it (swipes, corrections and next-word predictions should fit the sentence better); a typed word autocorrect left alone is fixed once the next word shows what it was (backspace right after puts it back); and Practice swiping in the Cursive app: timed levels on QWERTY, KASROZ and ClearFlow, with the keys lit on the keyboard. Also try swiping and tapping in everyday apps and the suggestions bar. Report anything that types the wrong thing, lags, or doesn't appear.
 - **Feedback email:** support@accentresearch.dev.
 - **Marketing URL:** https://accentresearch.dev/cursive/ (optional).
 - **Privacy policy URL:** https://accentresearch.dev/cursive/privacy/ (required for external testing).
@@ -110,9 +110,7 @@ Apple's rules that apply (App Review Guidelines 2.3): screenshots show the app i
 
 ## Open
 
-UI-only App Store Connect items remaining before submitting `1.0` for review:
+Post-submission items for `1.0` (build `617`, submitted for App Review with `releaseType = AFTER_APPROVAL`; Data Not Collected privacy label published, Paid Apps Agreement active, and Content Rights confirmed):
 
-- **App Privacy:** Confirm the **Data Not Collected** nutrition label is **Published** (not only saved as a draft).
-- **Business → Agreements, Tax, and Banking:** Confirm the **Paid Applications Agreement** (plus banking and tax forms) is **Active** on the personal developer account (required for `$2.99` pricing).
-- **Content Rights:** Confirm the rights confirmation under `USES_THIRD_PARTY_CONTENT` shows complete in App Store Connect.
-- **After `release.yml` cuts `1.0`:** Attach the processed `1.0` build on the `1.0` version page and submit for App Review. Once approved, update `/cursive/` on `accentresearch.dev` with the live App Store link, and re-enable the 29 EU/EEA storefronts once Apple completes the `Accent Research LLC` organization conversion.
+- **On App Store approval:** Update `/cursive/` (and `/`) on `accentresearch.dev` with the live App Store link (`https://apps.apple.com/app/cursive-swipe/id6834829912`), and add the GitHub repository link once `accent-research/cursive` is made public.
+- **After `Accent Research LLC` organization conversion completes:** Confirm LLC EU Digital Services Act trader contact details under `developer.apple.com → Membership`, re-enable the 29 EU/EEA storefronts in App Store Connect, and verify Team ID (`NA7YBHWA2V`) plus signing certificates/profiles on the CI machine.

@@ -6,7 +6,7 @@ All work remains subject to Cursive's core invariants (`CLAUDE.md`, `docs/requir
 
 ---
 
-## 1. Test Suite Speed, Isolation & Behavioral Fidelity (`CursiveTests/`)
+## 1. Test Suite Speed, Isolation & Behavioral Fidelity (`CursiveTests/` — Completed in `0.6`)
 
 ### 1.1 Recurring Bug Patterns in Test History
 Regressions across `ReportedCornerCaseTests*`, `KeyboardBehaviorTests*`, `AutocorrectBehaviorTests`, `RetroactiveCorrectionTests`, `PairDecodingTests`, and `SplitKeyboardTests` cluster around four boundaries:
@@ -32,7 +32,7 @@ Regressions across `ReportedCornerCaseTests*`, `KeyboardBehaviorTests*`, `Autoco
 
 ---
 
-## 2. Controller State-Machine Consolidation & Bug Fixes (`CursiveKeyboard/`)
+## 2. Controller State-Machine Consolidation & Bug Fixes (`CursiveKeyboard/` — Completed in `0.6` / `0.6.1`)
 
 ### 2.1 Targeted Bug Fixes
 1. **Preserve `lastPairRevision` across non-mutating keys (`CursiveKeyboard/KeyboardViewController+KeyboardViewDelegate.swift`):** `resetEditingState(for:)` clears `lastPairRevision` even when `action.keepsTextUnchanged` is true (`.shift`, `.switchLayer`, `.capsLock`, `.emoji`), unlike the other undo records; also clear `lastRetroactiveCorrection`, `deletedSwipe`, `automaticSpaceContext`, `doubleSpacePeriodContext`, `wordDeleteContext`, and `isDeletingWords` in `endSession()` (`+EndSession.swift`).
@@ -48,7 +48,7 @@ Replace ~25 parallel properties scattered across extensions with three explicit 
 
 ---
 
-## 3. Hot-Path Performance, Cold-Start Latency & Idle Memory
+## 3. Hot-Path Performance, Cold-Start Latency & Idle Memory (Completed in `0.6` / `0.6.1`)
 
 ### 3.1 Cold-Start & Background-Jetsam Resilience
 When the keyboard extension sits suspended in the background, iOS places it in an idle jetsam band where ~30–40 MB of dirty pages makes eviction likely; if evicted, resuming a backgrounded app with an active text field can hit UIKit's tight remote-keyboard attach deadline (falling back to the system keyboard), and switching back via the Globe key incurs a full cold process start.
@@ -72,7 +72,11 @@ When the keyboard extension sits suspended in the background, iOS places it in a
 
 ---
 
-## 4. Next Research Directions (`0.6` Candidates)
+## 4. Next Research Directions (`0.6` / `1.0` Status & Post-`1.0` Follow-Ups)
+
+- **Shipped by `1.0`:** Priorities 1 (spatial space splits), 2 (`SessionTouchCalibration`), 3 (2-turn marginalized lattice rescoring), 4 (`lm-256x4-end` + punctuation revision), 5.3a (beam frequency look-ahead `0.0264`), 6.1 (`UILexicon` Contacts & Text Replacements), and 6.3b (app-compiled `.lexicon` Files dictionary packs).
+- **Evaluated & dropped:** Priorities 5.1 (anisotropic swipe endpoints) and 6.2 (C4 lexicon re-weighting).
+- **Post-`1.0` research backlog:** Priorities 5.2 (encoder retraining with dwell and turning features), 5.3b (soft 2-key tap-vs-short-swipe boundary), and 6.3a (`ContextLM` morphological `<unk>` buckets).
 
 ### Priority 1 — Spatial Space-Bar & Multi-Slip Split Scoring (`Autocorrection+Splits.swift`)
 - **Gap:** On `noisy_typing_eval`, isolated phone word WER is `11.03 %` while sentence WER is `18.85 %`, driven largely by missed-space run-ons (`"withbthe"`, `"wuthbthr"`). `Autocorrection+Splits.swift` currently ignores `TapContext`, applying flat discrete penalties regardless of whether `'c'`/`'v'`/`'b'`/`'n'`/`'m'` was tapped near the space-bar seam or squarely in the bottom letter row.
