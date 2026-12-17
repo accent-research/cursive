@@ -206,6 +206,11 @@ extension KeyboardViewController {
         set { typingSession.swipeCorrection = newValue }
     }
 
+    var isOneShotNumbers: Bool {
+        get { typingSession.isOneShotNumbers }
+        set { typingSession.isOneShotNumbers = newValue }
+    }
+
     var touchCalibration: SessionTouchCalibration {
         get { typingSession.touchCalibration }
         set { typingSession.touchCalibration = newValue }

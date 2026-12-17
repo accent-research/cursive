@@ -15,6 +15,7 @@ public protocol KeyboardViewDelegate: AnyObject {
     func keyboardViewDeleteWord(_ view: KeyboardView)
     func keyboardViewDidEndDeletingWords(_ view: KeyboardView)
     func keyboardView(_ view: KeyboardView, moveCursorBy offset: Int)
+    func keyboardViewLockNumbers(_ view: KeyboardView)
     /// A finished swipe and the decoder's candidates for it, best first (may be empty).
     func keyboardView(_ view: KeyboardView, didSwipe path: SwipePath, candidates: [String])
     /// The words before the cursor in the current sentence (see `SwipeContext`), for the
@@ -34,6 +35,7 @@ public extension KeyboardViewDelegate {
     func keyboardViewAdvanceToNextInputMode(_: KeyboardView) {}
     func keyboardView(_: KeyboardView, previewSwipe _: [String]?) {}
     func keyboardViewDidEndDeletingWords(_: KeyboardView) {}
+    func keyboardViewLockNumbers(_ view: KeyboardView) { view.setLayer(.numbers) }
 }
 
 /// Lays out the keys and does its own touch handling (instead of one UIButton per key).

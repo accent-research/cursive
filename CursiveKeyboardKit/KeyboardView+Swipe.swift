@@ -186,7 +186,7 @@ extension KeyboardView {
                 // Unsplit: as for one thumb (a key's width, onto another key), measured from
                 // where the leading thumb landed or rested, so taps that overlap stay taps.
                 guard let startKey = key(at: start) else { return false }
-                let threshold = startKey.bounds.width
+                let threshold = startKey.bounds.width * CGFloat(settings.tapDriftThreshold)
                 guard distanceSquared(point, start) > threshold * threshold else { return false }
                 return key(at: point).map { $0 !== startKey } ?? false
             }
@@ -201,7 +201,8 @@ extension KeyboardView {
         }
         // The number pad's keys are wide and short: a key's height up or down is a swipe there.
         let size = tracking.originKey.bounds.size
-        let threshold = currentLayer == .digits ? min(size.width, size.height) : size.width
+        let base = currentLayer == .digits ? min(size.width, size.height) : size.width
+        let threshold = base * CGFloat(settings.tapDriftThreshold)
         guard distanceSquared(point, tracking.origin) > threshold * threshold else { return false }
         return key(at: point).map { $0 !== tracking.originKey } ?? false
     }

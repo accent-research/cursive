@@ -173,6 +173,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
             if spaced {
                 correction?.separator += " "
             }
+            consumeOneShotNumbersIfNeeded(in: view)
         case .shift:
             handleShiftTap()
             return false
@@ -200,7 +201,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         case .tab:
             textDocumentProxy.insertText("\t")
         case let .switchLayer(layer):
-            view.setLayer(layer)
+            switchKeyboardLayer(to: layer, in: view)
             return false
         case .nextKeyboard:
             return false
@@ -237,6 +238,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         // 123 and #+= go back to letters after a space, like the system keyboard; the
         // math layer stays, so "α + β" can be typed without switching back each time.
         if view.currentLayer == .numbers || view.currentLayer == .symbols {
+            isOneShotNumbers = false
             view.setLayer(.letters)
         }
     }
