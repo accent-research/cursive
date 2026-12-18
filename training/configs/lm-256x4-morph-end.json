@@ -1,0 +1,15 @@
+{
+ "description": "Context model (256x4, 16-word context) with 7 morphological/casing <unk> buckets and joint sentence-end token",
+ "dim": 256,
+ "layers": 4,
+ "heads": 8,
+ "morph_unk": true,
+ "end_token": true,
+ "steps": 183000,
+ "batch": 256,
+ "window": 32,
+ "lr": 0.002,
+ "warmup": 2000,
+ "eval_every": 10000,
+ "val_batches": 100
+}
