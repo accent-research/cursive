@@ -62,6 +62,10 @@ final class KeyCapView: UIView {
         practiceDashLayer != nil && practiceDashLayer?.isHidden == false
     }
 
+    var practiceDashPathBounds: CGRect {
+        practiceDashLayer?.path?.boundingBoxOfPath ?? .zero
+    }
+
     var theme: KeyboardTheme {
         didSet { applyTheme() }
     }
@@ -281,7 +285,7 @@ final class KeyCapView: UIView {
         label.frame = bounds.insetBy(dx: 2, dy: 0)
         let hintHeight = max(12, ceil(hintLabel.font.lineHeight))
         hintLabel.frame = CGRect(x: 2, y: 2, width: bounds.width - 5, height: hintHeight)
-        updatePracticeDashPath()
+        updatePracticeDashBorder()
         if spec.action == .space {
             // Small icon at the trailing end, clear of the centered "space" label.
             let size: CGFloat = 20
@@ -377,22 +381,19 @@ extension KeyCapView {
         let dash = practiceDashLayer ?? {
             let layer = CAShapeLayer()
             layer.fillColor = nil
-            layer.lineWidth = 1.5
-            layer.lineDashPattern = [4, 3]
+            layer.lineWidth = 2.0
+            layer.lineDashPattern = [5, 3]
             self.layer.addSublayer(layer)
             practiceDashLayer = layer
             return layer
         }()
-        dash.isHidden = false
-        dash.strokeColor = theme.swipeTrail.cgColor
-        updatePracticeDashPath()
-    }
-
-    private func updatePracticeDashPath() {
-        guard let dash = practiceDashLayer, !dash.isHidden else { return }
-        dash.frame = bounds
-        dash.path = UIBezierPath(
-            roundedRect: bounds.insetBy(dx: 0.75, dy: 0.75), cornerRadius: layer.cornerRadius
-        ).cgPath
+        KeyAccessibility.withoutImplicitAnimation {
+            dash.isHidden = false
+            dash.strokeColor = theme.swipeTrail.cgColor
+            dash.frame = bounds
+            dash.path = UIBezierPath(
+                roundedRect: bounds.insetBy(dx: 1.0, dy: 1.0), cornerRadius: layer.cornerRadius
+            ).cgPath
+        }
     }
 }

@@ -77,6 +77,8 @@ extension KeyboardViewController {
         var supplementaryLexicon = SupplementaryLexicon.empty
         /// Optional isolated background I/O state for async controller tests.
         var backgroundIO: BackgroundIOState?
+        /// Optional isolated App Group snapshot path for `SystemAccessibility` sync tests.
+        var systemAccessibilityURL: URL?
         /// Accessibility overrides and recorded announcements for unit tests.
         var highContrastOverride: Bool?
         var reduceTransparencyOverride: Bool?

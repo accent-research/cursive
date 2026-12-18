@@ -37,6 +37,9 @@ public extension KeyboardView {
         // Long presses only count for a finger that lands on an otherwise untouched keyboard,
         // so a pop-up never opens mid-typing or mid-swipe. Any new finger cancels a pending one.
         let keyboardWasIdle = activeTouches.isEmpty && touches.count == 1
+        if keyboardWasIdle {
+            delegate?.keyboardViewWillBeginInteraction(self)
+        }
         // Split keyboard: a thumb on the other half may continue the word under way (unsplit
         // ones too, with Keys → Two-thumb swiping).
         if touches.count == 1, let touch = touches.first, joinSwipe(touch) {
