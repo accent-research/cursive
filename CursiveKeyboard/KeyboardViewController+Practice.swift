@@ -31,6 +31,7 @@ extension KeyboardViewController {
             return
         }
         practiceHintDate = modified
+        _ = refreshSystemAccessibilityIfChanged()
         keyboardView.practiceHint = modified == nil ? nil : PracticeHint.read(now: now)
     }
 }

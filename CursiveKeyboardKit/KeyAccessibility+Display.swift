@@ -49,4 +49,43 @@ public extension KeyAccessibility {
         }
         return NSAttributedString(string: title, attributes: attributes)
     }
+
+    /// Runs `body` with implicit Core Animation layer transitions disabled.
+    static func withoutImplicitAnimation(_ body: () -> Void) {
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        body()
+        CATransaction.commit()
+    }
+}
+
+@MainActor
+public extension SystemAccessibility {
+    /// Reads the current host process's non-trait `UIAccessibility` display switches.
+    static func captureCurrent() -> SystemAccessibility {
+        SystemAccessibility(
+            reduceMotion: UIAccessibility.isReduceMotionEnabled,
+            differentiateWithoutColor: UIAccessibility.shouldDifferentiateWithoutColor,
+            buttonShapes: UIAccessibility.buttonShapesEnabled,
+            reduceTransparency: UIAccessibility.isReduceTransparencyEnabled,
+            darkerSystemColors: UIAccessibility.isDarkerSystemColorsEnabled
+        )
+    }
+
+    /// Captures and persists the container app's current `UIAccessibility` switches when changed.
+    @discardableResult
+    static func syncCurrent(to url: URL? = defaultURL) -> Bool {
+        writeIfChanged(captureCurrent(), to: url)
+    }
+
+    /// Notifications indicating the container app should re-capture accessibility switches.
+    static let changeNotifications: [Notification.Name] = [
+        UIAccessibility.reduceMotionStatusDidChangeNotification,
+        UIAccessibility.differentiateWithoutColorDidChangeNotification,
+        UIAccessibility.buttonShapesEnabledStatusDidChangeNotification,
+        UIAccessibility.reduceTransparencyStatusDidChangeNotification,
+        UIAccessibility.darkerSystemColorsStatusDidChangeNotification,
+        UIApplication.willEnterForegroundNotification,
+        UIApplication.didBecomeActiveNotification,
+    ]
 }

@@ -9,6 +9,7 @@ public enum ShiftState {
 
 @MainActor
 public protocol KeyboardViewDelegate: AnyObject {
+    func keyboardViewWillBeginInteraction(_ view: KeyboardView)
     func keyboardView(_ view: KeyboardView, didTrigger action: KeyAction)
     func keyboardViewNextKeyboard(_ view: KeyboardView, from: UIView, with event: UIEvent)
     func keyboardViewAdvanceToNextInputMode(_ view: KeyboardView)
@@ -32,6 +33,7 @@ struct TouchRecord {
 }
 
 public extension KeyboardViewDelegate {
+    func keyboardViewWillBeginInteraction(_: KeyboardView) {}
     func keyboardViewAdvanceToNextInputMode(_: KeyboardView) {}
     func keyboardView(_: KeyboardView, previewSwipe _: [String]?) {}
     func keyboardViewDidEndDeletingWords(_: KeyboardView) {}
