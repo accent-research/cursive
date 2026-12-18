@@ -4,6 +4,7 @@ import SwiftUI
 /// The main screen: setup, a test field, and one row per settings area. Every control lives on its
 /// area's page (`SettingsPages.swift`), next to the settings it belongs with.
 struct ContentView: View {
+    @Environment(\.scenePhase) private var scenePhase
     @State private var settings = KeyboardSettings.load()
     @State private var testText = UITestHook.initialText ?? ""
     @FocusState private var isTestFieldFocused: Bool
@@ -160,6 +161,7 @@ struct ContentView: View {
         .onAppear {
             // Settings saved before the shared file existed reach the keyboard too.
             KeyboardSettings.writeSharedFile()
+            SystemAccessibility.syncCurrent()
             // A practice the app didn't get to finish: the user's layout back, no hint left.
             KeyboardLending.restoreLeftOver(&settings)
             // UI tests start with the cursor at the end of their preset text.
@@ -184,6 +186,22 @@ struct ContentView: View {
         .onChange(of: settings) { _, newValue in
             newValue.save()
             KeyboardSettings.writeSharedFile()
+        }
+        .onChange(of: scenePhase) { _, phase in
+            if phase == .active {
+                SystemAccessibility.syncCurrent()
+            }
+        }
+        .task {
+            let tokens = SystemAccessibility.changeNotifications.map { name in
+                NotificationCenter.default.addObserver(forName: name, object: nil, queue: .main) { _ in
+                    MainActor.assumeIsolated { _ = SystemAccessibility.syncCurrent() }
+                }
+            }
+            defer { tokens.forEach(NotificationCenter.default.removeObserver) }
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(3600))
+            }
         }
     }
 }

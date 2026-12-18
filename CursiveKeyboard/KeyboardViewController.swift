@@ -40,6 +40,9 @@ final class KeyboardViewController: UIInputViewController {
     /// The text field the settings were last read for, and the settings file's date then.
     var settingsDocument: UUID?
     var settingsStamp: Date?
+    /// Last synced non-trait accessibility snapshot from the container app and its mtime.
+    var cachedSystemAccessibility: SystemAccessibility?
+    var systemAccessibilityStamp: Date??
     /// Ephemeral RAM-only words and pairs confirmed in `sessionDocument` (`+SessionCache.swift`).
     var sessionCache = SessionCache.empty
     var sessionDocument: UUID?

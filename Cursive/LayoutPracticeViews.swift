@@ -152,6 +152,7 @@ extension LayoutPractice {
 
 /// The layout's five rows, as on the keyboard, with the middle two highlighted.
 struct LayoutDiagram: View {
+    @Environment(\.accessibilityDifferentiateWithoutColor) private var differentiateWithoutColor
     let layout: LetterLayout
     var highlighted: Set<Character> = LayoutPractice.busiestLetters
     /// Shown stronger: where the word starts.
@@ -165,16 +166,29 @@ struct LayoutDiagram: View {
             ForEach(Array(rows.enumerated()), id: \.offset) { _, row in
                 HStack(spacing: spacing) {
                     ForEach(Array(row), id: \.self) { letter in
+                        let radius = keySize * 0.2
                         Text(String(letter))
                             .font(keySize >= 36 ? .title3.weight(.semibold) : .callout.weight(.semibold))
                             .foregroundStyle(letter == start ? Color.white : Color.primary)
                             .frame(width: keySize, height: keySize * 1.1)
                             .background(
-                                RoundedRectangle(cornerRadius: keySize * 0.2)
+                                RoundedRectangle(cornerRadius: radius)
                                     .fill(letter == start ? Color.accentColor
                                         : highlighted.contains(letter) ? Color.accentColor.opacity(0.3)
                                         : Color.secondary.opacity(0.12))
                             )
+                            .overlay {
+                                if letter == start {
+                                    RoundedRectangle(cornerRadius: radius)
+                                        .strokeBorder(Color.accentColor, lineWidth: 2)
+                                } else if highlighted.contains(letter), differentiateWithoutColor {
+                                    RoundedRectangle(cornerRadius: radius)
+                                        .strokeBorder(
+                                            Color.accentColor,
+                                            style: StrokeStyle(lineWidth: 1.75, dash: [5, 3])
+                                        )
+                                }
+                            }
                     }
                 }
             }

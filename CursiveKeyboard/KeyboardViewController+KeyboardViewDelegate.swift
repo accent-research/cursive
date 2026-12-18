@@ -3,6 +3,10 @@ import UIKit
 
 /// What the keys do: taps, swipes and their previews, cursor moves and word deletes.
 extension KeyboardViewController: KeyboardViewDelegate {
+    func keyboardViewWillBeginInteraction(_: KeyboardView) {
+        refreshSettingsIfChanged()
+    }
+
     func keyboardView(_ view: KeyboardView, didTrigger action: KeyAction) {
         if isPanelSearching {
             typeIntoPanelSearch(action, in: view)
@@ -300,6 +304,9 @@ extension KeyboardViewController: KeyboardViewDelegate {
     /// now, nothing tappable until it's finished. A cancelled swipe puts the bar back.
     func keyboardView(_ view: KeyboardView, previewSwipe candidates: [String]?) {
         guard !isPanelSearching, !isEmojiSearching else { return }
+        if candidates != nil && isReduceMotionEnabled {
+            return
+        }
         let changes = dictionaryChanges
         let casing = swipeCasing(view, gestureCapitalized: view.isCurrentSwipeCapitalized)
         if let candidates = candidates.map({ changes.isEmpty ? $0 : $0.filter { !changes.isTurnedOff($0) } }),

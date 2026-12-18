@@ -8,11 +8,15 @@ extension KeyboardViewController {
     /// Full Access off) from the shared file, which is never stale.
     func reloadSettings() {
         settingsStatThrottle.reset()
+        _ = refreshSystemAccessibilityIfChanged(force: true, apply: false)
         #if DEBUG
             if let testEnvironment {
                 keyboardView.settings = testEnvironment.settings
                 applyHand()
                 applyLetterLayout()
+                if testEnvironment.systemAccessibilityURL != nil {
+                    updateTheme()
+                }
                 applyLearningSettings()
                 updateSettingsButton()
                 return
@@ -44,6 +48,7 @@ extension KeyboardViewController {
     /// don't come up in the default theme and layout only to be rebuilt a moment later
     /// (`viewWillAppear`'s `reloadSettings`). Unit tests keep their own settings.
     func loadInitialSettings() {
+        _ = refreshSystemAccessibilityIfChanged(force: true, apply: false)
         #if DEBUG
             guard testEnvironment == nil else { return }
         #endif
@@ -75,7 +80,12 @@ extension KeyboardViewController {
     /// field changes or the app has rewritten the settings file since we read it.
     func refreshSettingsIfChanged() {
         #if DEBUG
-            if testEnvironment != nil {
+            if let testEnvironment {
+                if testEnvironment.systemAccessibilityURL != nil,
+                   settingsStatThrottle.shouldCheck(force: false)
+                {
+                    _ = refreshSystemAccessibilityIfChanged()
+                }
                 return
             }
         #endif
@@ -83,6 +93,7 @@ extension KeyboardViewController {
         // The file's `stat()` is throttled (roadmap §2.2): keystrokes in the same field don't
         // hit the disk, but a new field forces a check (and records it).
         guard settingsStatThrottle.shouldCheck(force: documentChanged) else { return }
+        _ = refreshSystemAccessibilityIfChanged()
         if documentChanged || KeyboardSettings.sharedFileModificationDate() != settingsStamp {
             reloadSettings()
         } else {

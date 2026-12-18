@@ -4,13 +4,43 @@ import UIKit
 /// Accessibility display flags, foreground live-sync observers, and spoken announcements
 /// (`docs/roadmap.md` §5.2).
 extension KeyboardViewController {
+    var effectiveSystemAccessibilityURL: URL? {
+        #if DEBUG
+            if let testEnvironment {
+                return testEnvironment.systemAccessibilityURL
+            }
+        #endif
+        return SystemAccessibility.defaultURL
+    }
+
+    /// Re-reads the container app's `SystemAccessibility` snapshot when its file date changes.
+    @discardableResult
+    func refreshSystemAccessibilityIfChanged(force: Bool = false, apply: Bool = true) -> Bool {
+        guard let url = effectiveSystemAccessibilityURL else { return false }
+        let stamp = SystemAccessibility.modified(at: url)
+        if !force, systemAccessibilityStamp == .some(stamp) {
+            return false
+        }
+        systemAccessibilityStamp = .some(stamp)
+        let next = stamp == nil ? nil : SystemAccessibility.read(from: url)
+        guard next != cachedSystemAccessibility else { return false }
+        cachedSystemAccessibility = next
+        if apply, isViewLoaded {
+            updateTheme()
+        }
+        return true
+    }
+
     var isHighContrastEnabled: Bool {
         #if DEBUG
             if let override = testEnvironment?.highContrastOverride {
                 return override
             }
         #endif
-        return traitCollection.accessibilityContrast == .high || UIAccessibility.isDarkerSystemColorsEnabled
+        if traitCollection.accessibilityContrast == .high {
+            return true
+        }
+        return cachedSystemAccessibility?.darkerSystemColors ?? UIAccessibility.isDarkerSystemColorsEnabled
     }
 
     var isReduceTransparencyEnabled: Bool {
@@ -19,7 +49,7 @@ extension KeyboardViewController {
                 return override
             }
         #endif
-        return UIAccessibility.isReduceTransparencyEnabled
+        return cachedSystemAccessibility?.reduceTransparency ?? UIAccessibility.isReduceTransparencyEnabled
     }
 
     var isButtonShapesEnabled: Bool {
@@ -28,7 +58,7 @@ extension KeyboardViewController {
                 return override
             }
         #endif
-        return UIAccessibility.buttonShapesEnabled
+        return cachedSystemAccessibility?.buttonShapes ?? UIAccessibility.buttonShapesEnabled
     }
 
     var isDifferentiateWithoutColorEnabled: Bool {
@@ -37,7 +67,8 @@ extension KeyboardViewController {
                 return override
             }
         #endif
-        return UIAccessibility.shouldDifferentiateWithoutColor
+        return cachedSystemAccessibility?.differentiateWithoutColor
+            ?? UIAccessibility.shouldDifferentiateWithoutColor
     }
 
     var isReduceMotionEnabled: Bool {
@@ -46,7 +77,7 @@ extension KeyboardViewController {
                 return override
             }
         #endif
-        return UIAccessibility.isReduceMotionEnabled
+        return cachedSystemAccessibility?.reduceMotion ?? UIAccessibility.isReduceMotionEnabled
     }
 
     private static let accessibilityObserverNames: [Notification.Name] = [
@@ -76,6 +107,7 @@ extension KeyboardViewController {
     }
 
     @objc func accessibilityDisplayDidChange() {
+        _ = refreshSystemAccessibilityIfChanged(force: true, apply: false)
         updateTheme()
         syncAccessibilityDisplayFlags()
     }

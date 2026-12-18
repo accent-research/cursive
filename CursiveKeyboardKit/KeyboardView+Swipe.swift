@@ -92,6 +92,7 @@ extension KeyboardView {
     }
 
     func beginSwipeTracking(id: ObjectIdentifier, at point: CGPoint, time: TimeInterval, on key: KeyCapView) {
+        delegate?.keyboardViewWillBeginInteraction(self)
         swipeTracking = SwipeTracking(
             touch: id,
             origin: point,
@@ -165,7 +166,7 @@ extension KeyboardView {
 
     private func previewFinished(_ candidates: [String], generation: Int) {
         previews.isRunning = false
-        if generation == previews.generation, swipeTracking?.isSwiping == true {
+        if generation == previews.generation, swipeTracking?.isSwiping == true, !reducesMotion {
             delegate?.keyboardView(self, previewSwipe: candidates)
         }
         // A newer request (this swipe's, or the next swipe's) waited for this one.
