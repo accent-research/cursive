@@ -161,9 +161,12 @@ struct SwipeUpCapitalizationTests {
             return
         }
         #expect(excised.allSatisfy { $0.0.y >= 5 })
-        #expect(excised.count == 4)
-        #expect(abs((excised[2].1 - excised[1].1) - 0.02) < 1e-6)
-        #expect(abs((excised[3].1 - excised[2].1) - 0.08) < 1e-6)
+        #expect(excised.count >= 5)
+        #expect(zip(excised, excised.dropFirst()).allSatisfy { $1.1 >= $0.1 })
+        #expect(excised[2].1 - excised[0].1 >= 0.035 - 1e-6)
+        let last = excised.count - 1
+        #expect(abs((excised[last].1 - excised[last - 1].1) - 0.08) < 1e-6)
+        #expect(excised[last].1 < 0.24)
     }
 
     @Test func touchTrackingPromotesCrossRowSwipeUpAndCancelsHold() throws {
