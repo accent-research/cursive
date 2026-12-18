@@ -55,7 +55,7 @@ Builds expire 90 days after upload.
 - **Subtitle (30 characters):** Private, uncensored keyboard
 - **Category:** Utilities (set in the build as `LSApplicationCategoryType`); secondary: Productivity.
 - **Age rating:** 9+ (profanity "Infrequent/Mild": the dictionary keeps vulgar words at their real frequencies, unfiltered; everything else "None"). `decisions.md`, 2026-11-15.
-- **Keywords (100 characters):** `autocorrect,privacy,offline,glide,typing,dvorak,colemak,ipad,split,one-handed,uncensored,themes`
+- **Keywords (100 characters, staged on `1.1`):** `autocorrect,privacy,offline,glide,typing,qwerty,gesture,custom,dvorak,colemak,split,one-handed,theme`
 - **Description** (`1.0`, set 2026-12-16):
   > Cursive is a swipe keyboard that types what you mean. It never sends telemetry and it never tries to change your meaning. Your words are your own.
   >
