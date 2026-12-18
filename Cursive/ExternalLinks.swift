@@ -6,8 +6,9 @@ import Foundation
 ///
 /// These are pages a person can open in Safari by tapping a link (SwiftUI `Link`). Cursive
 /// never loads them itself: no networking code, nothing downloaded. Only add addresses here
-/// that the user opens on purpose, and keep `docs/dictionaries.md` in step.
+/// that the user opens on purpose, and keep `docs/dictionaries.md` and `docs/app-store.md` in step.
 enum ExternalLinks {
+    static let appStoreReview = URL(string: "https://apps.apple.com/app/id6834829912?action=write-review")
     /// The 2018 lists folder, not the repository: the whole repository is gigabytes, while
     /// each language's `xx_50k.txt` is under 1 MB.
     static let frequencyWords = URL(string: "https://github.com/hermitdave/FrequencyWords/tree/master/content/2018")

@@ -14,9 +14,28 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 kind=${1:?usage: scripts/ci-test.sh unit|ui}
 dd=${CURSIVE_DERIVED_DATA:-$HOME/cursive-ci/DerivedData}
-tmp=${RUNNER_TEMP:-$(mktemp -d)}
+if [ -n "${RUNNER_TEMP:-}" ]; then tmp=$RUNNER_TEMP; own_tmp=0
+else tmp=$(mktemp -d); own_tmp=1; fi
 IFS=, read -ra wanted <<< "${SIMULATORS:?set SIMULATORS (comma-separated names)}"
 sims=() ids=()
+tidy() {
+    local rc=$?
+    shopt -s nullglob
+    local id data
+    for id in "${ids[@]+"${ids[@]}"}"; do
+        xcrun simctl shutdown "$id" 2>/dev/null || true
+        data="$HOME/Library/Developer/CoreSimulator/Devices/$id/data"
+        rm -rf "$data/tmp/"* "$data/Library/Logs/"* \
+            "$data/Library/Application Support/PRBPosterExtensionDataStore/"* \
+            "$data/private/var/MobileAsset/"* \
+            "$data/Library/Caches/com.apple.mobileassetd/"* \
+            "$data/Containers/Data/Application/"*/tmp/* \
+            "$data/Containers/Shared/AppGroup/"*/tmp/* 2>/dev/null || true
+    done
+    rm -rf "$dd/Logs"
+    [ "$own_tmp" = 1 ] && [ "$rc" = 0 ] && rm -rf "$tmp" || true
+}
+trap tidy EXIT
 for s in "${wanted[@]}"; do
     # By ID: xcodebuild's test-without-building didn't match these names (2026-11-28).
     udid=$(xcrun simctl list devices | grep "    $s (" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')

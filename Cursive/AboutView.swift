@@ -91,6 +91,15 @@ struct AboutView: View {
             Section("Theme colors") {
                 ForEach(Acknowledgement.themes) { AcknowledgementRow(item: $0) }
             }
+
+            if let rateURL = ExternalLinks.appStoreReview {
+                Section {
+                    Link(destination: rateURL) {
+                        Label("Rate Cursive on the App Store", systemImage: "star")
+                    }
+                    .accessibilityIdentifier("aboutRateAppStore")
+                }
+            }
         }
         .navigationTitle("About")
         .navigationBarTitleDisplayMode(.inline)
