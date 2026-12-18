@@ -51,12 +51,12 @@ Builds expire 90 days after upload.
 
 - **Price:** $2.99 USD one-time purchase (no subscription, no IAP). Never mention prices in App Store Connect description or screenshots (Guideline 2.3); state the price on the marketing site.
 - **Availability:** 146 territories enabled; 29 EU/EEA territories temporarily deselected while on the personal developer account (`availableInNewTerritories = false`).
-- **Name:** Cursive Swipe (the app record, 2026-11-14; "Cursive" was taken). The name under the icon is still "Cursive".
-- **Subtitle (30 characters):** Private, uncensored keyboard
+- **Name:** `Cursive Swipe` on `1.0` ("Cursive" was taken); **`Cursive Swipe Keyboard`** (`22/30` characters, staged on `1.1`). The name under the icon is still `Cursive`.
+- **Subtitle (30 characters):** `Private, uncensored keyboard` on `1.0`; **`Private, offline, uncensored`** (`28/30` characters, staged on `1.1`).
 - **Category:** Utilities (set in the build as `LSApplicationCategoryType`); secondary: Productivity.
 - **Age rating:** 9+ (profanity "Infrequent/Mild": the dictionary keeps vulgar words at their real frequencies, unfiltered; everything else "None"). `decisions.md`, 2026-11-15.
-- **Keywords (100 characters, staged on `1.1`):** `autocorrect,privacy,offline,glide,typing,qwerty,gesture,custom,dvorak,colemak,split,one-handed,theme`
-- **Description** (`1.0`, set 2026-12-16):
+- **Keywords (100 characters, staged on `1.1`):** `autocorrect,privacy,glide,typing,qwerty,gesture,dictionary,custom,dvorak,colemak,split,handed,theme`
+- **Description** (`1.0` live; `1.1` updates staged):
   > Cursive is a swipe keyboard that types what you mean. It never sends telemetry and it never tries to change your meaning. Your words are your own.
   >
   > Draw a word across the letters and Cursive types it. Tap-typing works too, with optional suggestions, next-word predictions, and opt-in autocorrect that listens instead of overriding you.
@@ -71,10 +71,11 @@ Builds expire 90 days after upload.
   > • No analytics, ads or tracking. Nothing is ever sent anywhere.
   > • Learning is optional and stays on your device. Private mode turns it off, and it's never used in password and other sensitive fields.
   > • Uses your Contacts names and iOS Text Replacements strictly in memory — never written to disk, still no Full Access.
+  > • Open source under Apache 2.0 at github.com/accent-research/cursive — inspect every line of code and how the models are built.
   >
   > SWIPING & OPT-IN AUTOCORRECT
   > • Two on-device Core ML neural networks — a swipe encoder and a sentence context model — paired with a 170,000+-word dictionary and n-gram table.
-  > • A live preview while you swipe.
+  > • Live preview while you swipe, plus swipe up above the top row to capitalize a word or insert a single capital letter.
   > • Opt-in autocorrect uses tap positions and sentence context, revises an earlier word once the next word clarifies it, and undoes any fix with one backspace so Cursive won't touch that word again.
   > • Keyboard layouts: QWERTY, Dvorak, Colemak, Colemak-DH, Workman, plus KASROZ and ClearFlow — layouts designed for swiping, with built-in practice levels.
   >
@@ -82,11 +83,11 @@ Builds expire 90 days after upload.
   > • Add words with one tap, maintain a personal dictionary, or compile large word lists from Files as dictionary packs.
   > • See every built-in word, and suggest any of them less or turn them off.
   > • Themes for Light and Dark Mode, and your own color palettes.
-  > • Adjustable key repeat, a one-handed keyboard on iPhone, and more.
+  > • Adjustable key repeat, one-handed mode, VoiceOver and Dynamic Type support, sticky Shift and 123 keys, adjustable tap-vs-swipe threshold, and more.
   >
   > iPad
   > • Full-width, compact and split keyboards. On the split keyboard, both thumbs can swipe one word.
-- **Promotional text** (changeable without review): Swipe to text keyboard that doesn't change what you mean. Nothing leaves your device: no Full Access, no network, no tracking, no censorship.
+- **Promotional text** (changeable without review; live on `1.0` and staged on `1.1`): Open-source swipe-to-text keyboard that types what you mean. Nothing leaves your device: no Full Access, no network, no tracking, no censorship.
 - **App Review Notes:**
   > Cursive is a third-party swipe and tap keyboard that works completely offline without Full Access (RequestsOpenAccess = NO). Because Cursive never requests Full Access, iOS intentionally does not show an "Allow Full Access" switch for it in Settings.
   >
@@ -112,5 +113,5 @@ Apple's rules that apply (App Review Guidelines 2.3): screenshots show the app i
 
 Launched `1.0` (`617`) on the App Store (`READY_FOR_SALE`, 2026-12-17, `releaseType = AFTER_APPROVAL`, Data Not Collected privacy label published, Paid Apps Agreement active, Content Rights confirmed); `accentresearch.dev` now links both the live App Store listing (`https://apps.apple.com/app/cursive-swipe/id6834829912`) and the public GitHub repository (`https://github.com/accent-research/cursive`).
 
-- **In `1.1` App Store listing update:** Add a mention/link to the public GitHub repository in the App Store `description` (and submit the 7 Accessibility Nutrition Labels after on-device VoiceOver Touch-Typing verification).
+- **When cutting public `1.1`:** Submit the 7 Accessibility Nutrition Labels in App Store Connect after on-device VoiceOver Touch-Typing verification (deferred until public `1.1` release; open-source GitHub mention, ASO Name/Subtitle/Keywords/Promotional text, and passive `AboutView` App Store review link already applied).
 - **After `Accent Research LLC` organization conversion completes:** Confirm LLC EU Digital Services Act trader contact details under `developer.apple.com → Membership`, re-enable the 29 EU/EEA storefronts in App Store Connect, and verify Team ID (`NA7YBHWA2V`) plus signing certificates/profiles on the CI machine.
