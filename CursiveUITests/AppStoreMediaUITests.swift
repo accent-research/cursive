@@ -44,11 +44,11 @@ final class AppStoreMediaUITests: XCTestCase {
     /// sentence typed.
     func testScreenshots() throws {
         try openTryIt()
-        swipe("cursive")
-        swipe("is")
-        swipe("your")
+        swipe("cursive", seed: HumanSwipePath.seed(for: "cursive", occurrence: 0))
+        swipe("is", seed: HumanSwipePath.seed(for: "is", occurrence: 0))
+        swipe("your", seed: HumanSwipePath.seed(for: "your", occurrence: 0))
         // Mid-swipe: the trail behind the thumb and the live preview in the bar.
-        swipe("keyboard") { self.shot("1-swiping") }
+        swipe("keyboard", seed: HumanSwipePath.seed(for: "keyboard", occurrence: 0)) { self.shot("1-swiping") }
         Thread.sleep(forTimeInterval: 0.6)
         shot("3-sentence")
         // The app's own pages.
@@ -88,13 +88,13 @@ final class AppStoreMediaUITests: XCTestCase {
         if landscape {
             XCUIDevice.shared.orientation = .landscapeLeft
             Thread.sleep(forTimeInterval: 1.5)
-            centres = [:]
+            keyFrames = [:]
             landscapeHeight = app.windows.firstMatch.frame.height
         }
-        swipe("cursive")
-        swipe("is")
-        swipe("your")
-        swipe("keyboard") { self.shot(name) }
+        swipe("cursive", seed: HumanSwipePath.seed(for: "cursive", occurrence: 0))
+        swipe("is", seed: HumanSwipePath.seed(for: "is", occurrence: 0))
+        swipe("your", seed: HumanSwipePath.seed(for: "your", occurrence: 0))
+        swipe("keyboard", seed: HumanSwipePath.seed(for: "keyboard", occurrence: 0)) { self.shot(name) }
     }
 
     /// Relaunches the app, taps through the links, and takes a shot of the page reached.
@@ -134,7 +134,7 @@ final class AppStoreMediaUITests: XCTestCase {
     /// the gap the way two thumbs do).
     private func launch(extra: [String] = []) {
         app.terminate()
-        centres = [:]
+        keyFrames = [:]
         app.launchArguments = ["-CursiveUITest", "YES", "-CursiveUITestText", ""] + extra
         app.launchQuietly()
         _ = app.descendants(matching: .any)["tryItField"].firstMatch.waitForExistence(timeout: 5)
@@ -143,36 +143,52 @@ final class AppStoreMediaUITests: XCTestCase {
     /// The preview video's actions; the script records the screen around them.
     func testVideo() throws {
         try openTryIt()
-        // Brisker than the still shots' swipes (user, 2026-11-19: "speed up the swipe speed and
-        // word cadence"; then 800 pt/s was a little fast: halfway back, and less wait between
-        // words).
         // The text (user, 2026-11-19): "Cursive swipe is your keyboard. No telemetry. No
         // censorship." Each period by a double space, as a person types it; the capitals come
         // from the keyboard's own automatic capitals.
         let sentences = [["cursive", "swipe", "is", "your", "keyboard"], ["no", "telemetry"], ["no", "censorship"]]
-        // Warm key centres before printing CURSIVE_MEDIA_START so accessibility queries do not add
+        // Warm key frames before printing CURSIVE_MEDIA_START so accessibility queries do not add
         // dead air to the start of the video.
         for letter in Set(sentences.joined().joined()) {
             _ = centre("key-\(letter)")
         }
+        _ = keySize()
         _ = centre("key-space")
+        var occurrences: [String: Int] = [:]
         let startedAt = Date()
         // The script cuts the recording from here.
         print("CURSIVE_MEDIA_START \(startedAt.timeIntervalSince1970)")
-        Thread.sleep(forTimeInterval: 0.5)
-        for words in sentences {
-            for word in words {
-                swipe(word, speed: 625, dwell: 0.04, after: 0.15)
+        Thread.sleep(forTimeInterval: 0.45)
+        for (sentenceIndex, words) in sentences.enumerated() {
+            let isLastSentence = sentenceIndex == sentences.count - 1
+            var lastSentenceSeed: UInt64 = 0
+            for (wordIndex, word) in words.enumerated() {
+                let count = occurrences[word, default: 0]
+                occurrences[word] = count + 1
+                let seed = HumanSwipePath.seed(for: word, occurrence: count)
+                lastSentenceSeed = seed
+                let isLastWord = wordIndex == words.count - 1
+                let after = isLastWord
+                    ? 0.12
+                    : HumanSwipePath.wordPause(after: word, endOfSentence: false, seed: seed)
+                swipe(word, parameters: .default, seed: seed, after: after)
             }
-            quickTap("key-space")
-            quickTap("key-space")
-            Thread.sleep(forTimeInterval: 0.3)
+            let spaceTiming = HumanSwipePath.doubleSpaceTiming(seed: lastSentenceSeed)
+            quickTap("key-space", pressDuration: spaceTiming.press1, after: spaceTiming.gap)
+            if isLastSentence {
+                quickTap("key-space", pressDuration: spaceTiming.press2, after: 0.45)
+            } else {
+                let sentencePause = HumanSwipePath.wordPause(
+                    after: words.last ?? "", endOfSentence: true, seed: lastSentenceSeed
+                )
+                quickTap("key-space", pressDuration: spaceTiming.press2, after: sentencePause)
+            }
         }
         let endedAt = Date()
         print("CURSIVE_MEDIA_END \(endedAt.timeIntervalSince1970)")
         // Keep the app open past the trimmed clip's end so SpringBoard never enters the recording.
         let elapsed = endedAt.timeIntervalSince(startedAt)
-        Thread.sleep(forTimeInterval: max(3.0, 17.5 - elapsed))
+        Thread.sleep(forTimeInterval: max(3.5, 18.0 - elapsed))
         // A misread word fails the run, and the script records it again (the iPad once typed
         // "No treasury"; 2026-11-19).
         let typed = app.descendants(matching: .any)["tryItField"].firstMatch.value as? String ?? ""
@@ -202,16 +218,25 @@ final class AppStoreMediaUITests: XCTestCase {
         Thread.sleep(forTimeInterval: 1.0)
     }
 
-    /// Key centres, looked up once per launch: each XCTest query takes a good part of a second,
+    /// Key frames, looked up once per launch: each XCTest query takes a good part of a second,
     /// which slowed the preview's words (it ran past App Preview's 30 s; 2026-11-19).
-    private var centres: [String: CGPoint] = [:]
+    private var keyFrames: [String: CGRect] = [:]
+
+    private func keyFrame(_ identifier: String) -> CGRect {
+        if let known = keyFrames[identifier] { return known }
+        let rect = app.descendants(matching: .any)[identifier].firstMatch.frame
+        keyFrames[identifier] = rect
+        return rect
+    }
 
     private func centre(_ identifier: String) -> CGPoint {
-        if let known = centres[identifier] { return known }
-        let frame = app.descendants(matching: .any)[identifier].firstMatch.frame
-        let point = CGPoint(x: frame.midX, y: frame.midY)
-        centres[identifier] = point
-        return point
+        let rect = keyFrame(identifier)
+        return CGPoint(x: rect.midX, y: rect.midY)
+    }
+
+    private func keySize() -> CGSize {
+        let size = keyFrame("key-g").size
+        return size.width > 1 && size.height > 1 ? size : CGSize(width: 38, height: 46)
     }
 
     /// Set while the device is turned left: the screen's height then, for `toPortrait`.
@@ -225,11 +250,13 @@ final class AppStoreMediaUITests: XCTestCase {
     }
 
     /// A tap as a synthesized touch, without XCTest's slow element tap.
-    private func quickTap(_ identifier: String) {
+    private func quickTap(
+        _ identifier: String, pressDuration: TimeInterval = 0.06, after: TimeInterval = 0.1
+    ) {
         let path = PointerPath(touchAt: toPortrait(centre(identifier)), offset: 0)
-        path.liftUp(at: 0.06)
+        path.liftUp(at: pressDuration)
         PointerPath.synthesize([path], name: "tap \(identifier)")
-        Thread.sleep(forTimeInterval: 0.1)
+        Thread.sleep(forTimeInterval: after)
     }
 
     /// Kept as a test attachment (the runner can't write to the Mac); the script exports it.
@@ -244,44 +271,40 @@ final class AppStoreMediaUITests: XCTestCase {
 // MARK: - Swipes
 
 extension AppStoreMediaUITests {
-    /// Swipes `word` through its letters' key centres on a smooth curve at a thumb's pace. With
-    /// `whileSwiping`, that runs near the end of the stroke so the trail and preview show.
+    /// Swipes `word` along a calibrated human trajectory (`HumanSwipePath`). With `whileSwiping`,
+    /// holds with a micro-glide near the final key so the trail and live preview show.
     private func swipe(
-        _ word: String, speed: CGFloat = 450, dwell: TimeInterval = 0.05,
-        after: TimeInterval = 0.3, shotAt: Double = 0, whileSwiping: (() -> Void)? = nil
+        _ word: String,
+        parameters: HumanSwipeParameters = .screenshot,
+        seed: UInt64,
+        after: TimeInterval = 0.25,
+        shotAt: Double = 0,
+        whileSwiping: (() -> Void)? = nil
     ) {
-        var points = word.map { centre("key-\($0)") }
-        // A doubled letter ("ll") is a small loop on the key, as a thumb does it.
-        var expanded: [CGPoint] = []
-        for (index, point) in points.enumerated() {
-            if index > 0, point == points[index - 1] {
-                expanded.append(CGPoint(x: point.x + 6, y: point.y - 6))
-            }
-            expanded.append(point)
-        }
-        points = expanded
-        let samples = Self.curve(through: points, spacing: 10).map(toPortrait)
-        let path = PointerPath(touchAt: samples[0], offset: 0)
-        var time: TimeInterval = 0.06
-        for (previous, point) in zip(samples, samples.dropFirst()) {
-            time += Double(hypot(point.x - previous.x, point.y - previous.y) / speed)
-            // A thumb slows down at each letter: a short dwell there ("swipe" read as "swore").
-            if points.map(toPortrait).contains(where: { hypot($0.x - point.x, $0.y - point.y) < 6 }) {
-                time += dwell
-            }
-            path.move(to: point, at: time)
+        let centres = word.map { centre("key-\($0)") }
+        let samples = HumanSwipePath.generate(
+            through: centres, keySize: keySize(), seed: seed, parameters: parameters
+        )
+        let portraitSamples = samples.map { HumanSwipeSample(point: toPortrait($0.point), time: $0.time) }
+        guard let firstSample = portraitSamples.first else { return }
+
+        let path = PointerPath(touchAt: firstSample.point, offset: firstSample.time)
+        var time = firstSample.time
+        for sample in portraitSamples.dropFirst() {
+            path.move(to: sample.point, at: sample.time)
+            time = sample.time
         }
         let arrivalTime = time
-        if whileSwiping != nil, let lastPoint = samples.last {
+        if whileSwiping != nil, let lastPoint = portraitSamples.last?.point {
             // Brief settle glide across the final key so live preview finishes decoding while
             // the finger is still down and the amber swipe trail remains visible.
-            for step in 1 ... 12 {
+            for step in 1 ... 14 {
                 time += 0.05
                 let offset = CGFloat(step % 2 == 0 ? 1 : -1) * 1.5
                 path.move(to: CGPoint(x: lastPoint.x + offset, y: lastPoint.y), at: time)
             }
         }
-        path.liftUp(at: time + 0.02)
+        path.liftUp(at: time + parameters.liftUpSettle)
         if let whileSwiping {
             // The touch plays out on another thread while this one takes the shot mid-hold.
             let done = DispatchSemaphore(value: 0)
@@ -290,7 +313,7 @@ extension AppStoreMediaUITests {
                 PointerPath.synthesize([held], name: "swipe \(word)")
                 done.signal()
             }
-            let waitTime = shotAt > 0 ? arrivalTime * shotAt : (arrivalTime * 1.36 + 0.12)
+            let waitTime = shotAt > 0 ? arrivalTime * shotAt : (arrivalTime * 1.20 + 0.08)
             Thread.sleep(forTimeInterval: waitTime)
             whileSwiping()
             done.wait()
@@ -298,35 +321,6 @@ extension AppStoreMediaUITests {
             PointerPath.synthesize([path], name: "swipe \(word)")
         }
         Thread.sleep(forTimeInterval: after)
-    }
-
-    /// Straight lines between the points, sampled about every `spacing` points, with the
-    /// corners rounded a little (a Catmull-Rom curve overshot sharp turns: "swipe" read as "store").
-    static func curve(through points: [CGPoint], spacing: CGFloat) -> [CGPoint] {
-        guard points.count > 1 else { return points }
-        var result = [points[0]]
-        for index in 0 ..< points.count - 1 {
-            let a = points[index], b = points[index + 1]
-            let steps = max(2, Int(hypot(b.x - a.x, b.y - a.y) / spacing))
-            for step in 1 ... steps {
-                let t = CGFloat(step) / CGFloat(steps)
-                result.append(CGPoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t))
-            }
-        }
-        // Light smoothing: each inner point moves a third of the way to its neighbours' middle.
-        guard result.count > 2 else { return result }
-        var smoothed = result
-        for index in 1 ..< result.count - 1 {
-            let mid = CGPoint(
-                x: (result[index - 1].x + result[index + 1].x) / 2,
-                y: (result[index - 1].y + result[index + 1].y) / 2
-            )
-            smoothed[index] = CGPoint(
-                x: result[index].x + (mid.x - result[index].x) / 3,
-                y: result[index].y + (mid.y - result[index].y) / 3
-            )
-        }
-        return smoothed
     }
 }
 

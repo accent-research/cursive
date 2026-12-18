@@ -105,10 +105,10 @@ PY
 		-derivedDataPath build/dd-media -quiet)
 	# Recorded again (up to three times) when the test fails: it checks the typed text.
 	for try in 1 2 3; do
+		began=$(python3 -c 'import time; print(time.time())')
 		xcrun simctl io "$udid" recordVideo --codec h264 --force "$dir/raw.mov" 2>/dev/null &
 		recorder=$!
 		sleep 2
-		began=$(python3 -c 'import time; print(time.time())')
 		ok=1
 		(cd "$REPO" && TEST_RUNNER_CURSIVE_MEDIA=1 xcodebuild test-without-building -scheme CursiveUITests \
 			-destination "id=$udid" -derivedDataPath build/dd-media -only-testing:"$test/testVideo") \
@@ -120,7 +120,7 @@ PY
 	done
 	start=$(grep -o 'CURSIVE_MEDIA_START [0-9.]*' "$dir/video.log" | head -1 | cut -d' ' -f2)
 	end=$(grep -o 'CURSIVE_MEDIA_END [0-9.]*' "$dir/video.log" | head -1 | cut -d' ' -f2)
-	skip=$(python3 -c "print(max(0.0, $start - $began - 0.3))")
+	skip=$(python3 -c "print(max(0.0, $start - $began - 0.5))")
 	length=$(python3 -c "print(min(30.0, max(15.5, $end - $start + 2.0)))")
 	# App Preview: 15–30 s, the device's preview size, 30 fps, H.264 High 4.0, and an audio track
 	# (App Store Connect rejects a preview without one; this one is silent).
