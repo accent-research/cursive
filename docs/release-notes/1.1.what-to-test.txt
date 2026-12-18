@@ -1,0 +1,5 @@
+Cursive 1.1 (App Store release candidate):
+- Swipe-up capitalization: start a swipe on a letter, drag up into the suggestions bar, and finish the word to capitalize it (or lift above the top row for a single capital letter); try the interactive guide in Settings → Swiping.
+- Short 2-key swipes: swipe short 2-letter words (in, on, to, is, of, we) across QWERTY, ClearFlow, KASROZ, and landscape.
+- Accessibility & motor options: test Always show uppercase keys, Sticky Shift, Sticky 123, Swipe start distance, Larger Text / Bold Text, Increase Contrast, Reduce Transparency, Button Shapes, Differentiate Without Color, Reduce Motion, Voice Control, and VoiceOver.
+- Fixes: verify standalone "i" → "I" capitalization, § hold alternates (s, &, ¶), contact-name preservation across look-back, and the Rate Cursive link in About.
