@@ -9,7 +9,7 @@
 name: UI tests (nightly)
 on:
   schedule:
-    - cron: "0 8 * * *"  # 08:00 UTC: 03:00 on the US east coast, after the day's merges
+    - cron: "0 7 * * *"  # 07:00 UTC: 02:00 EST on the US east coast, after the day's merges
   workflow_dispatch:
 permissions:
   contents: read
