@@ -15,8 +15,8 @@ extension KeyboardBehaviorTests {
     @Test func threePeriodsBecomeAnEllipsis() throws {
         let keyboard = try KeyboardHarness()
         keyboard.type("so...")
-        // The space after punctuation following a typed word (2026-11-13) stays after it.
-        #expect(keyboard.text == "so… ")
+        // Post-punctuation space is deferred until the next word or opening quote/bracket.
+        #expect(keyboard.text == "so…")
     }
 
     @Test func straightQuotesBecomeCurly() throws {
@@ -48,10 +48,10 @@ extension KeyboardBehaviorTests {
     @Test func doubleSpaceAddsAPeriodAfterAClosingBracketOrQuote() throws {
         let keyboard = try KeyboardHarness()
         keyboard.type("(see this)  ")
-        #expect(keyboard.text == "(see this). ")
+        #expect(keyboard.text == "(see this).")
         let quoted = try KeyboardHarness()
         quoted.type("she said \"hi\"  ")
-        #expect(quoted.text == "she said “hi”. ")
+        #expect(quoted.text == "she said “hi”.")
     }
 
     @Test func doubleSpaceAddsNoSecondPeriodAfterAQuotedSentence() throws {
@@ -65,7 +65,7 @@ extension KeyboardBehaviorTests {
     @Test func aBackspaceRightAfterADoubleSpacePeriodPutsTheSpacesBack() throws {
         let keyboard = try KeyboardHarness()
         keyboard.type("the cat  ")
-        #expect(keyboard.text == "the cat. ")
+        #expect(keyboard.text == "the cat.")
         keyboard.backspace()
         #expect(keyboard.text == "the cat  ")
         // Once: the next backspace deletes as usual.
@@ -77,7 +77,7 @@ extension KeyboardBehaviorTests {
         let keyboard = try KeyboardHarness(text: "the cat sat")
         try keyboard.moveCursor(after: "cat")
         keyboard.type("  ")
-        #expect(keyboard.text == "the cat.  sat")
+        #expect(keyboard.text == "the cat. sat")
         keyboard.backspace()
         #expect(keyboard.text == "the cat   sat")
         #expect(keyboard.field.cursor == "the cat  ".count)
@@ -93,7 +93,7 @@ extension KeyboardBehaviorTests {
     }
 
     @Test func aSentenceEndingInAQuoteOrBracketCapitalisesTheNextWord() throws {
-        for text in ["she said \"hi.\" ", "(see this.) ", "done. "] {
+        for text in ["she said \"hi.\"", "she said \"hi.\" ", "(see this.)", "(see this.) ", "done.", "done. "] {
             let keyboard = try KeyboardHarness()
             keyboard.field.autocapitalizationType = .sentences
             keyboard.controller.textDidChange(nil)
@@ -109,10 +109,12 @@ extension KeyboardBehaviorTests {
         let keyboard = try KeyboardHarness()
         keyboard.swipe("Mr.", "Mr")
         keyboard.type(".")
-        #expect(keyboard.text == "Mr. ", "duplicate period is swallowed while still adding a trailing space")
+        #expect(keyboard.text == "Mr.", "duplicate period is swallowed and defers trailing space")
+        keyboard.type("smith")
+        #expect(keyboard.text == "Mr. smith", "deferred space materializes before the next word")
         let plain = try KeyboardHarness()
         plain.swipe("hello")
         plain.type(".")
-        #expect(plain.text == "hello. ", "a space after it since 2026-11-13")
+        #expect(plain.text == "hello.", "trailing space is deferred until the next word")
     }
 }

@@ -202,8 +202,8 @@ struct PendingTouchTurn: Equatable {
     var tapContext: TapContext
 }
 
-/// An automatic trailing space inserted by the keyboard (after punctuation, double-space
-/// period, autocorrection, or a bar pick). Tracks the expected post-space context as well as
+/// An automatic trailing space inserted by the keyboard (after autocorrection, a bar pick, or
+/// a reflexive space after punctuation). Tracks the expected post-space context as well as
 /// the reported proxy context at insertion (to tolerate 1-step XPC proxy lag) and whether a
 /// reflexive space-bar tap already swallowed it.
 struct AutomaticSpace: Equatable {
@@ -216,12 +216,25 @@ struct AutomaticSpace: Equatable {
     }
 }
 
+/// A deferred post-punctuation space (after `. , ! ? ; :` or double-space period): no trailing
+/// space is inserted into the document until a word, opening quote/bracket, or explicit space
+/// follows, so sending a message or pressing Return leaves zero trailing whitespace.
+struct PendingPunctuationSpace: Equatable {
+    var context: String
+    var reportedAtInsert: String = ""
+
+    var isLaggedAtInsert: Bool {
+        reportedAtInsert != context
+    }
+}
+
 /// A smart-punctuation replacement (`--` → `—`, `...` → `…`) that one backspace can revert.
 struct SmartPunctuationUndo: Equatable {
     var expectedBefore: String
     var replacement: String
     var original: String
     var hadAutomaticSpace = false
+    var hadPendingPunctuationSpace = false
 }
 
 /// A recent tap autocorrection so tapping back into that word later can offer the original.
@@ -254,6 +267,7 @@ struct TypingSession {
     var lastPairRevision: KeyboardViewController.PairRevisionRecord?
     var deletedSwipe: (spelling: String, textBefore: String)?
     var automaticSpace: AutomaticSpace?
+    var pendingPunctuationSpace: PendingPunctuationSpace?
     var doubleSpacePeriodContext: String?
     var smartPunctuationUndo: SmartPunctuationUndo?
     var wordDeleteContext: BackspaceRepeat.WordDeleteRecord?
@@ -294,6 +308,7 @@ struct TypingSession {
         lastPairRevision = nil
         deletedSwipe = nil
         automaticSpace = nil
+        pendingPunctuationSpace = nil
         doubleSpacePeriodContext = nil
         smartPunctuationUndo = nil
         wordDeleteContext = nil

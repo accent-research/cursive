@@ -131,6 +131,20 @@ extension KeyboardViewController {
         }
     }
 
+    var pendingPunctuationSpace: PendingPunctuationSpace? {
+        get { typingSession.pendingPunctuationSpace }
+        set { typingSession.pendingPunctuationSpace = newValue }
+    }
+
+    var pendingPunctuationSpaceContext: String? {
+        get { typingSession.pendingPunctuationSpace?.context }
+        set {
+            typingSession.pendingPunctuationSpace = newValue.map {
+                PendingPunctuationSpace(context: $0, reportedAtInsert: $0)
+            }
+        }
+    }
+
     var doubleSpacePeriodContext: String? {
         get { typingSession.doubleSpacePeriodContext }
         set { typingSession.doubleSpacePeriodContext = newValue }

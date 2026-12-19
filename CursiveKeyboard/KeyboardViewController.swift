@@ -322,6 +322,7 @@ extension KeyboardViewController {
             typingBeforeNextWord = false
             ownEditContext = nil
             automaticSpace = nil
+            pendingPunctuationSpace = nil
             doubleSpacePeriodContext = nil
             smartPunctuationUndo = nil
             deletedWordsBuffer = ""

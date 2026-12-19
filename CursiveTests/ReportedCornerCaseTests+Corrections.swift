@@ -235,7 +235,7 @@ extension ReportedCornerCaseTests {
         #expect(keyboard.text == "We hello ")
         keyboard.pick(keepsOriginal ? "helo" : "hello")
         keyboard.tap(.character("."))
-        #expect(keyboard.text == (keepsOriginal ? "We helo. " : "We hello. "))
+        #expect(keyboard.text == (keepsOriginal ? "We helo." : "We hello."))
     }
 
     /// Hunted down 2026-11-14: contractions typed without the apostrophe. "thats", "hes",

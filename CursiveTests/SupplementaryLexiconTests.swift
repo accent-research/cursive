@@ -48,7 +48,7 @@ struct SupplementaryLexiconTests {
         #expect(keyboard.text == "omw ")
 
         keyboard.type("brb.")
-        #expect(keyboard.text == "omw be right back. ")
+        #expect(keyboard.text == "omw be right back.")
 
         keyboard.type("brb")
         keyboard.tap(.returnKey)

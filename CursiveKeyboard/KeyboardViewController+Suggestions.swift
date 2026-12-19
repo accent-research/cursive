@@ -137,7 +137,7 @@ extension KeyboardViewController {
         }
         let text = cachedTextBefore
         if suggestions == nil, let correction = currentCorrection {
-            if text.last == " " {
+            if text.last == " " || isAfterPendingPunctuationSpace {
                 prepareNextWord(before: text)
             }
             showCorrectionBar(correction)
@@ -188,7 +188,7 @@ extension KeyboardViewController {
             guard suggestions.alternatives.isEmpty else { return nil }
             return (SwipeContext.words(before: text), true)
         }
-        let canPredict = text.last == " " && !WordAtCursor.startsWord(after)
+        let canPredict = (text.last == " " || isAfterPendingPunctuationSpace) && !WordAtCursor.startsWord(after)
         if canPredict {
             prepareNextWord(before: text)
         }
@@ -253,6 +253,7 @@ extension KeyboardViewController {
     /// itself was tapped). At the end of the text a space follows, like the system keyboard;
     /// inside the text the cursor ends up after the word.
     func replaceTypedWord(_ typed: String, with word: String) {
+        pendingPunctuationSpace = nil
         let proxy = textDocumentProxy
         let after = proxy.documentContextAfterInput ?? ""
         let tail = String(after.prefix(typedWordTail))
@@ -312,9 +313,11 @@ extension KeyboardViewController {
         suggestions = nil
         isRecalled = false
         recalledAfterCount = 0
+        pendingPunctuationSpace = nil
+        automaticSpace = nil
         let proxy = textDocumentProxy
         let preBefore = proxy.documentContextBeforeInput ?? ""
-        let needsLeadSpace = preBefore.last.map { $0.isLetter || $0.isNumber } == true
+        let needsLeadSpace = PunctuationSpacing.needsSpaceBeforeWord(after: preBefore)
         if needsLeadSpace {
             proxy.insertText(" ")
         }
@@ -339,6 +342,7 @@ extension KeyboardViewController {
 
     /// Swaps the swiped word for the tapped alternative.
     func replaceSwipedWord(with word: String) {
+        pendingPunctuationSpace = nil
         guard var current = suggestions else { return }
         let proxy = textDocumentProxy
         // A recalled word may continue after the cursor: measure it whole, then move to its end.

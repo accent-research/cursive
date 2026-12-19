@@ -166,7 +166,8 @@ extension KeyboardBehaviorTests {
         controller.lastRetroactiveCorrection = .init(original: "sned", replacement: "send", tail: " me ")
         controller.deletedSwipe = ("about", "")
         controller.automaticSpaceContext = "hello "
-        controller.doubleSpacePeriodContext = "hello. "
+        controller.pendingPunctuationSpaceContext = "hello."
+        controller.doubleSpacePeriodContext = "hello."
         controller.wordDeleteContext = .init(reported: "hello ", expected: "", deleted: "hello ")
         controller.isDeletingWords = true
         controller.pendingPrevious = ("world", "hello")
@@ -174,6 +175,7 @@ extension KeyboardBehaviorTests {
         #expect(controller.lastRetroactiveCorrection == nil)
         #expect(controller.deletedSwipe == nil)
         #expect(controller.automaticSpaceContext == nil)
+        #expect(controller.pendingPunctuationSpaceContext == nil)
         #expect(controller.doubleSpacePeriodContext == nil)
         #expect(controller.wordDeleteContext == nil)
         #expect(!controller.isDeletingWords)

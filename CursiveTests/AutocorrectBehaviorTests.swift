@@ -39,11 +39,13 @@ struct AutocorrectBehaviorTests {
         let harness = try harness()
         harness.type("hello")
         harness.tap(.character("."))
-        #expect(harness.text == "We said hello. ")
-        harness.tap(.character("!")) // more punctuation goes before the space
+        #expect(harness.text == "We said hello.")
+        harness.tap(.character("!")) // more punctuation attaches with deferred space still armed
+        #expect(harness.text == "We said hello.!")
+        harness.tap(.space) // explicit space materializes once
         #expect(harness.text == "We said hello.! ")
-        harness.tap(.space) // a space tapped out of habit isn't doubled
-        #expect(harness.text == "We said hello.! ")
+        harness.tap(.character("w"))
+        #expect(harness.text == "We said hello.! w")
     }
 
     @Test func noSpaceAfterOneLetterAbbreviations() throws {
@@ -59,7 +61,7 @@ struct AutocorrectBehaviorTests {
         let harness = try harness()
         harness.type("helo")
         harness.tap(.character(","))
-        #expect(harness.text == "We said hello, ")
+        #expect(harness.text == "We said hello,")
         harness.tap(.backspace)
         #expect(harness.text == "We said helo")
     }
@@ -158,13 +160,17 @@ extension AutocorrectBehaviorTests {
         harness.type("helo ")
         harness.tap(mark)
         guard case let .character(char) = mark else { return }
-        #expect(harness.text == "We said hello\(char) ")
+        #expect(harness.text == "We said hello\(char)")
+        harness.type("we")
+        #expect(harness.text == "We said hello\(char) we")
     }
 
     @Test func aSecondSpaceAfterACorrectionStillMakesAPeriod() throws {
         let harness = try harness()
         harness.type("helo  ")
-        #expect(harness.text == "We said hello. ")
+        #expect(harness.text == "We said hello.")
+        harness.type("we")
+        #expect(harness.text == "We said hello. we")
     }
 
     @Test func punctuationAfterAWordLeftAsTypedKeepsTheSpace() throws {
