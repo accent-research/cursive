@@ -109,4 +109,48 @@ struct ContextModelTests {
         #expect(predicted.contains("I"))
         #expect(blended.predictions(after: [], limit: 3).isEmpty)
     }
+
+    @Test func morphologicalUnknownVocabExcludesSpecialSlotsAndClassifiesBuckets() throws {
+        let words = [
+            "<pad>", "<s>", "<unk>", "<unk-cap>", "<unk-ing>", "<unk-ed>", "<unk-ly>", "<unk-s>", "<unk-num>",
+            "hello", "world",
+        ]
+        let packed = ContextVocab.build(words: words)
+        let vocab = try #require(ContextVocab(data: packed))
+        #expect(vocab.hasMorphologicalUnknowns)
+        #expect(vocab.firstWordIndex == 9)
+        for slot in 0 ..< 9 {
+            #expect(vocab.id(of: words[slot]) == nil)
+        }
+        #expect(vocab.id(of: "hello") == 9)
+        #expect(vocab.id(of: "world") == 10)
+        #expect(vocab.tokenID(of: "Hello", isSentenceStart: true) == 9)
+        #expect(vocab.tokenID(of: "2026") == ContextVocab.unkNumID)
+        #expect(vocab.tokenID(of: "v2") == ContextVocab.unkNumID)
+        #expect(vocab.tokenID(of: "swiping") == ContextVocab.unkIngID)
+        #expect(vocab.tokenID(of: "retrained") == ContextVocab.unkEdID)
+        #expect(vocab.tokenID(of: "briskly") == ContextVocab.unkLyID)
+        #expect(vocab.tokenID(of: "Zorblax", isSentenceStart: false) == ContextVocab.unkCapID)
+        #expect(vocab.tokenID(of: "NASA", isSentenceStart: true) == ContextVocab.unkCapID)
+        #expect(vocab.tokenID(of: "Zorblax", isSentenceStart: true) == ContextVocab.unknownID)
+        #expect(vocab.tokenID(of: "Zorblax's") == ContextVocab.unkSID)
+        #expect(vocab.tokenID(of: "Zorblax’s") == ContextVocab.unkSID)
+        #expect(vocab.tokenID(of: "widgets") == ContextVocab.unkSID)
+        #expect(vocab.tokenID(of: "abyss") == ContextVocab.unknownID)
+        #expect(vocab.tokenID(of: "citrus") == ContextVocab.unknownID)
+        #expect(vocab.tokenID(of: "finis") == ContextVocab.unknownID)
+        #expect(vocab.tokenID(of: "zorg") == ContextVocab.unknownID)
+    }
+
+    @Test func legacyThreeSpecialVocabStaysBackwardCompatible() throws {
+        let words = ["<pad>", "<s>", "<unk>", "hello", "world"]
+        let packed = ContextVocab.build(words: words)
+        let vocab = try #require(ContextVocab(data: packed))
+        #expect(!vocab.hasMorphologicalUnknowns)
+        #expect(vocab.firstWordIndex == 3)
+        #expect(vocab.id(of: "hello") == 3)
+        #expect(vocab.tokenID(of: "swiping") == ContextVocab.unknownID)
+        #expect(vocab.tokenID(of: "Zorblax", isSentenceStart: false) == ContextVocab.unknownID)
+        #expect(vocab.tokenID(of: "2026") == ContextVocab.unknownID)
+    }
 }

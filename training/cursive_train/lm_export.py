@@ -93,9 +93,11 @@ CVOC_MAGIC = 0x434F5643  # "CVOC" little-endian
 CVOC_VERSION = 1
 
 
-def pack_cvoc(vocab_txt: Path, out_cvoc: Path, n_specials: int = 3) -> Path:
+def pack_cvoc(vocab_txt: Path, out_cvoc: Path, n_specials: int | None = None) -> Path:
     """Binary-pack `vocab_txt` into `CursiveContext-vocab.cvoc` matching `ContextVocab.swift`."""
     words = vocab_txt.read_text(encoding="utf-8").split("\n")
+    if n_specials is None:
+        n_specials = 9 if len(words) >= 9 and words[3] == "<unk-cap>" else 3
     encoded = [word.encode("utf-8") for word in words]
     pool = bytearray()
     offsets: list[int] = []

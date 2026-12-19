@@ -4,7 +4,7 @@ import Foundation
 /// `Data` buffer (roadmap §3.1.2) instead of a heap `[String]` and `[String: Int32]`: a
 /// 20-byte header, `(count + 1)` word offsets, a sorted lookup table of token ids, then the
 /// words' UTF-8 bytes. Ids are positions in the word list; ids 0–2 are <pad>, <s> and <unk>
-/// and are never looked up.
+/// (plus ids 3–8 for morphological/casing `<unk-*>` buckets when present) and are never looked up.
 ///
 /// File format (little-endian):
 ///   header:      magic "CVOC" (0x434F5643), u32 version (1), u32 count, u32 lookupCount, u32 poolSize
@@ -18,6 +18,16 @@ public nonisolated struct ContextVocab: Sendable {
     static let version: UInt32 = 1
     static let headerSize = 20
 
+    public static let padID: Int32 = 0
+    public static let startID: Int32 = 1
+    public static let unknownID: Int32 = 2
+    public static let unkCapID: Int32 = 3
+    public static let unkIngID: Int32 = 4
+    public static let unkEdID: Int32 = 5
+    public static let unkLyID: Int32 = 6
+    public static let unkSID: Int32 = 7
+    public static let unkNumID: Int32 = 8
+
     let data: Data
     private let countValue: Int
     private let lookupCount: Int
@@ -27,6 +37,16 @@ public nonisolated struct ContextVocab: Sendable {
 
     /// The number of words (ids `0 ..< count`).
     public var count: Int { countValue }
+
+    /// First non-special word id (`9` when morphological `<unk-*>` buckets are present, else `3`).
+    public var firstWordIndex: Int {
+        countValue >= 9 && word(at: 3) == "<unk-cap>" ? 9 : 3
+    }
+
+    /// Whether this vocabulary includes the six morphological/casing `<unk-*>` buckets.
+    public var hasMorphologicalUnknowns: Bool {
+        firstWordIndex == 9
+    }
 
     /// Validates the header and bounds; the buffer is kept as-is (no heap word list).
     public init?(data: Data) {
@@ -67,13 +87,14 @@ public nonisolated struct ContextVocab: Sendable {
 
     /// Packs `words` (ids are positions) into the binary format.
     public static func build(words: [String]) -> Data {
+        let specialCount = words.count >= 9 && words[3] == "<unk-cap>" ? 9 : 3
         var pool = Data()
         var offsets = [UInt32](repeating: 0, count: words.count + 1)
         var lookup: [UInt32] = []
         for (index, word) in words.enumerated() {
             offsets[index] = UInt32(pool.count)
             pool.append(contentsOf: word.utf8)
-            if index > 2, !word.isEmpty {
+            if index >= specialCount, !word.isEmpty {
                 lookup.append(UInt32(index))
             }
         }
@@ -89,6 +110,50 @@ public nonisolated struct ContextVocab: Sendable {
         for token in lookup { file.appendLE(token) }
         file.append(pool)
         return file
+    }
+
+    /// Resolves `rawWord` to its token id, falling back to morphological/casing `<unk-*>` buckets
+    /// when present in the vocabulary, or `<unk>` otherwise.
+    public func tokenID(of rawWord: String, isSentenceStart: Bool = false) -> Int32 {
+        if let known = id(of: rawWord) {
+            return known
+        }
+        if hasMorphologicalUnknowns {
+            return Self.classifyMorphologicalUnknown(rawWord, isSentenceStart: isSentenceStart)
+        }
+        return Self.unknownID
+    }
+
+    /// Maps an out-of-vocabulary word to its morphological/casing bucket, matching `lm_data.py`.
+    public static func classifyMorphologicalUnknown(_ rawWord: String, isSentenceStart: Bool = false) -> Int32 {
+        let normalized = rawWord
+            .replacingOccurrences(of: "’", with: "'")
+            .replacingOccurrences(of: "‘", with: "'")
+        let low = normalized.lowercased()
+        if low.contains(where: \.isNumber) {
+            return unkNumID
+        }
+        if low.count >= 5, low.hasSuffix("ing") {
+            return unkIngID
+        }
+        if low.count >= 4, low.hasSuffix("ed") {
+            return unkEdID
+        }
+        if low.count >= 4, low.hasSuffix("ly") {
+            return unkLyID
+        }
+        let midSentenceCap = !isSentenceStart && (normalized.first?.isUppercase == true) && !low.hasSuffix("'s")
+        let allCapsAlpha = normalized.count >= 2 && normalized.allSatisfy { $0.isLetter && $0.isUppercase }
+        if midSentenceCap || allCapsAlpha {
+            return unkCapID
+        }
+        let possessiveS = low.count >= 4 && low.hasSuffix("'s")
+        let pluralS = low.count >= 4 && low.hasSuffix("s")
+            && !low.hasSuffix("ss") && !low.hasSuffix("us") && !low.hasSuffix("is")
+        if possessiveS || pluralS {
+            return unkSID
+        }
+        return unknownID
     }
 
     /// The word's id: lowercased, curly apostrophes made straight (as the text vocabulary's
