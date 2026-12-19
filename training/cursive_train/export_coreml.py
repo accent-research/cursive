@@ -72,6 +72,16 @@ def export(checkpoint: Path, name: str, precision: str) -> Path:
     with torch.no_grad():
         traced = torch.jit.trace(wrapped, example)
     started = time.time()
+    def fp16_op_selector(op) -> bool:
+        if op.op_type == "conv" and getattr(op, "groups", None) is not None and op.groups.val == 6:
+            return False
+        return op.op_type in {"conv", "linear", "matmul"}
+
+    precision_cfg = (
+        ct.transform.FP16ComputePrecision(op_selector=fp16_op_selector)
+        if precision == "fp16"
+        else ct.precision.FLOAT32
+    )
     mlmodel = ct.convert(
         traced,
         inputs=[
@@ -81,7 +91,7 @@ def export(checkpoint: Path, name: str, precision: str) -> Path:
         ],
         outputs=[ct.TensorType(name="log_probs", dtype=np.float32)],
         convert_to="mlprogram",
-        compute_precision=ct.precision.FLOAT16 if precision == "fp16" else ct.precision.FLOAT32,
+        compute_precision=precision_cfg,
         minimum_deployment_target=ct.target.iOS18,
     )
     mlmodel.short_description = "Cursive swipe encoder: CTC log probabilities over key slots, then blank."
