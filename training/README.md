@@ -56,7 +56,7 @@ uv run python -m cursive_train.beamsearch --model reproduce --compare   # check 
 ```sh
 uv run python -m cursive_train.ngrams count --shards 16 --workers 4    # ~5 min per 4 shards on the M1; cached in data/ngrams/counts/
 uv run python -m cursive_train.ngrams build --shards 16 --min-bigram 10 --min-trigram 20
-uv run python -m cursive_train.export_coreml runs/<config>/<time>/best.pt [--precision fp16] [--emit <name>]
+uv run python -m cursive_train.export_coreml runs/<config>/<time>/best.pt [--precision fp32] [--emit <name>]
 ```
 
 `ngrams` streams the C4 shards pinned in `c4-shards.txt` (SHA-256 checked), drops documents overlapping the evaluation prompts, and writes `data/ngrams/*.ngram` for `NGramModel`. Score one through the harness with `TEST_RUNNER_CURSIVE_EVAL_NGRAM=<file>`, `TEST_RUNNER_CURSIVE_EVAL_ALPHA=0.4`, `TEST_RUNNER_CURSIVE_EVAL_CONTEXT_SEARCH=encoder`; tune on `TEST_RUNNER_CURSIVE_EVAL_SETS=swipe1-dev` (exported with the other sets; skipped by default). `export_coreml` writes `data/models/<name>-<precision>.mlpackage`, compares it with PyTorch, and with `--emit` writes Core ML's emissions so the harness can score the converted model.

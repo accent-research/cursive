@@ -1,7 +1,7 @@
 """Export a checkpoint to Core ML and check it against PyTorch (phase 3 of `docs/training-plan.md`).
 
     uv run python -m cursive_train.export_coreml runs/<config>/<time>/best.pt [--name cursive-encoder]
-        [--precision fp16|fp32] [--check 2000]
+        [--precision fp32|fp16] [--check 2000]
 
 Writes `data/models/<name>.mlpackage` (gitignored): an ML Program with fixed shapes, the same
 interface as FUTO's encoder in the keyboard — inputs `path` [1, 2, 64] (x row then y row, the
@@ -166,7 +166,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("--name", default="cursive-encoder")
-    parser.add_argument("--precision", choices=["fp16", "fp32"], default="fp16")
+    parser.add_argument("--precision", choices=["fp16", "fp32"], default="fp32")
     parser.add_argument("--check", type=int, default=2000, help="swipes to compare (0: skip)")
     parser.add_argument("--units", choices=["all", "cpu", "ne"], default="all")
     parser.add_argument("--emit", help="also write Core ML emissions-<EMIT>.f32 for the evaluation sets")
