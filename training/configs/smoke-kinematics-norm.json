@@ -1,0 +1,7 @@
+{
+ "description": "Smoke test for dwell_sincos_norm 11-channel layout-pitch-normalized kinematics encoder: 10 % of swipe-1 train, 2 epochs",
+ "train": [{"source": "swipe1-train", "fraction": 0.1}],
+ "dev": [{"source": "swipe1-dev", "fraction": 0.2}],
+ "model": {"kinematics": "dwell_sincos_norm"},
+ "epochs": 2
+}
