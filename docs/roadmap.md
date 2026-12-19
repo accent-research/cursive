@@ -76,8 +76,8 @@ When the keyboard extension sits suspended in the background, iOS places it in a
 
 - **Shipped by `1.0`:** Priorities 1 (spatial space splits), 2 (`SessionTouchCalibration`), 3 (2-turn marginalized lattice rescoring), 4 (`lm-256x4-end` + punctuation revision), 5.3a (beam frequency look-ahead `0.0264`), 6.1 (`UILexicon` Contacts & Text Replacements), and 6.3b (app-compiled `.lexicon` Files dictionary packs).
 - **Evaluated & dropped:** Priorities 5.1 (anisotropic swipe endpoints) and 6.2 (C4 lexicon re-weighting).
-- **Implemented post-`1.0` (`1.1`):** Priority 5.3b (`SoftShortSwipe` + `SwipeDecoderEngine+ShortSwipe` key-aspect distance and lift-time soft 2-key short-swipe resolution).
-- **Post-`1.0` model retraining backlog:** Priorities 5.2 (encoder retraining with dwell and turning features) and 6.3a (`ContextLM` morphological `<unk>` buckets).
+- **Shipped in `1.1`:** Priority 5.3b (`SoftShortSwipe` + `SwipeDecoderEngine+ShortSwipe` key-aspect distance and lift-time soft 2-key short-swipe resolution), §5.1 swipe-up capitalization + upward-tick knee excision, and §5.2 Accessibility Phase 1 & 2, motor accommodations, and all 7 App Store Accessibility Nutrition Labels.
+- **Active in `1.2` (model retraining):** Priorities 5.2 (multi-layout encoder retraining with `dwell_sincos` dwell-density and continuous turning features) and 6.3a (`ContextLM` morphological/casing `<unk>` buckets with sentence-end token).
 
 ### Priority 1 — Spatial Space-Bar & Multi-Slip Split Scoring (`Autocorrection+Splits.swift`)
 - **Gap:** On `noisy_typing_eval`, isolated phone word WER is `11.03 %` while sentence WER is `18.85 %`, driven largely by missed-space run-ons (`"withbthe"`, `"wuthbthr"`). `Autocorrection+Splits.swift` currently ignores `TapContext`, applying flat discrete penalties regardless of whether `'c'`/`'v'`/`'b'`/`'n'`/`'m'` was tapped near the space-bar seam or squarely in the bottom letter row.
@@ -123,3 +123,35 @@ When the keyboard extension sits suspended in the background, iOS places it in a
   3. **Larger Text, Bold Text & Uppercase Keys (`supportsLargerText`):** Implemented in PR #47 + Phase 2 (`UITraitLegibilityWeight` and Dynamic Type `UITraitPreferredContentSizeCategory` scaling via `UIFontMetrics` across `KeyCapView` labels/symbols/corner hints, `SuggestionBarView`, `KeyboardPanelView`, and container practice views, plus opt-in `KeyboardSettings.uppercaseKeys` **Keys → Layout → Always show uppercase keys**).
   4. **Contrast, Button Shapes, Color Differentiation & Reduced Motion (`supportsSufficientContrast`, `supportsDifferentiateWithoutColorAlone`, `supportsReducedMotion`, `supportsDarkInterface`):** Implemented in PR #47 + Phase 2 (`KeyboardTheme.adaptedForAccessibility(highContrast:reduceTransparency:)` guaranteeing `>= 7.0:1` WCAG AAA contrast, opaque fills under Increase Contrast / Reduce Transparency, 1 pt key borders, `UIAccessibility.buttonShapesEnabled` underlines/bordered icon pills across `SuggestionBarView` / `KeyboardPanelView` / `settingsButton` / one-handed buttons, `UIAccessibility.shouldDifferentiateWithoutColor` dashed border on `.word` practice keys and active suggestion underline, `UIAccessibility.isReduceMotionEnabled` suppression of `SwipeTrailView` ink trail, `SuggestionBarView.nudge()`, and `10 Hz` mid-swipe previews while keeping discrete post-swipe suggestions, plus `NSExtensionHostWillEnterForeground` / `UIApplication.willEnterForegroundNotification` live accessibility re-sync so non-trait toggles update an open keyboard immediately).
   5. **Motor & tremor accommodations (Built):** Added `KeyboardSettings.stickyShift` (**Keys → Sticky keys → Sticky Shift**, second Shift tap locks Caps Lock at any speed without the `0.3 s` double-tap timer, plus `"Caps lock"` / `"Turn off caps lock"` VoiceOver custom actions), `KeyboardSettings.stickyNumbers` (**Sticky 123**, tapping `123` switches to `.numbers` for one character including `#+=` hops, while holding `123` or using `"Lock numbers"` locks `.numbers`), `KeyboardSettings.tapDriftThreshold` (**Swiping → Tap drift → Swipe start distance**, `1.0–2.5` key widths scaling `KeyboardView+Swipe` start distance and `effectiveHoldSlop`), and a subtle haptic tick (`AudioServicesPlaySystemSound(KeyboardSettings.keyTapSoundID)` when `keyHapticsEnabled`) when a swipe crosses the swipe-up capitalization threshold.
+
+### 5.3 Remaining 1.2 Research Queue (Active)
+Pure-Swift decoder, dictionary, and performance research queued behind `1.2` model retraining (Priorities `5.2` and `6.3a`):
+1. **Velocity-minimum row-1 knee detection (+ optional double-loop `ALL CAPS`)** (`SwipeUpCapitalization.swift`): distinguish intentional deceleration over a top-row second letter in collinear vertical swipe-up dives from flyovers, closing more of the ~`1.3–2.5 %` upward-tick residual gap.
+2. **Hunspell `.aff` affix expansion for Dictionary Packs** (`DictionaryPackStore`): expand `PFX`/`SFX` rules when compiling `.dic` + `.aff` pairs so imported Hunspell dictionaries include inflected forms rather than stems alone.
+3. **GPU-composited `SwipeTrailView` & lighter live-preview beam** (`SwipeTrailView`, `SwipeDecoderEngine`): replace full-keyboard Core Graphics backing-store redraws during swiping and evaluate a narrower mid-swipe preview beam width (`32` vs. `100`) to cut CPU/frame hitches on older devices.
+4. **Offline `"Clean link"` suggestion-bar action** *(optional, previously set aside)*: 1-tap tracking-parameter stripper (`utm_*`, `fbclid`, `gclid`, `si`, `igsh`) on URLs before the cursor, undoable with one backspace and requiring zero network or Full Access.
+
+---
+
+## 6. Post-1.2 Backlog & Field Research Survey
+
+Deferred behind the active `1.2` roadmap items (Priorities `5.2`, `6.3a`, and §5.3) so swipe-reinterpretation benchmarks can run directly against the retrained `1.2` encoder:
+
+### 6.1 Full-Hold Backspace Undo & Drag-Off Abort / Swipe Reinterpretation
+(`KeyboardView+Touches.swift`, `KeyboardView+Gestures.swift`, `KeyboardViewController+UndoBar.swift`)
+- **Full-hold undo:** Expand held-backspace undo tracking to record deletions starting from initial `touchesBegan` through both `.character` and `.word` repeat ticks, showing `"Undo …"` on lift whenever at least one repeat tick fired (keeping single tap-backspaces quiet while making any held delete fully reversible to touch-down).
+- **Drag-off abort & swipe reinterpretation:** Cancel `startRepeat()` immediately if the touch drifts beyond `tapDriftThreshold` outside `⌫`. When `keyboardWasIdle` on `.letters` and the touch exits `⌫` onto the letter grid within a fast swipe-start window (for example missing `L` or `M` onto `⌫`), automatically restore the touch-down deletion and hand the buffered `(point, time)` samples to `SwipeTracking`, benchmarking raw entry vs. neighbor-key-snapped `t = 0` on `swipe-1` `dev`.
+
+### 6.2 Elastic Word-Boundary Decoding & Heavy-Tailed Sloppy Typing R&D
+(`KeyboardView+TapContext.swift`, `Autocorrection+Splits.swift`, `Autocorrection+Retroactive.swift`, `Autocorrection+SloppySearch.swift`)
+- **Elastic word boundaries:** Record normalized `(x, y)` touch points on `.space` taps and retain `(rawOriginal, tapContext, spaceTapPoint)` across the last committed boundary so 2-turn span rescoring evaluates:
+  1. **Space-for-letter substitution:** `left + {z,x,c,v,b,n,m} + right` → 1 word weighted by 2D top-edge spacebar proximity.
+  2. **Spurious space deletion / word merge:** `left + right` → 1 word.
+  3. **Cross-thumb space-letter transposition:** `"th e"` → `"the"`, `"wi th"` → `"with"`, `"an d"` → `"and"`.
+  - Keep all boundary revisions reversible via undo chip and 1-backspace undo.
+- **Heavy-tailed motor channel & 2-indel search:** Replace the quadratic Gaussian tail penalty in `plausibleLettersPerTap` / `Autocorrection+Spatial` with a heavy-tailed Student-`t` or Gaussian + uniform outlier mixture so a single wild tap does not veto high-posterior words, and evaluate a pruned `edits <= 2` structural-edit budget on longer words (`length >= 6`) on `noisy_typing_eval` `dev` → `test`.
+
+### 6.3 Field Literature Survey, SOTA Assessment & Friction-Reduction R&D Report
+(`docs/`)
+- Once the existing `1.2` R&D roadmap completes, conduct a comprehensive survey of academic and industry work across touch motor/adaptation modeling, span/sentence tap decoding (Goodman et al., VelociTap, FST/neural noisy-channel decoders), neural CTC/transducer swipe decoding, zero-network on-device personalization, and low-friction error-recovery UX.
+- Publish a technical review paper in `docs/` comparing Cursive's architecture and benchmarks against the state of the art, and produce a ranked next-generation R&D backlog focused on minimizing user friction and maximizing intent-capture accuracy under `RequestsOpenAccess = NO`.
