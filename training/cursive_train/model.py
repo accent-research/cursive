@@ -28,7 +28,7 @@ class EncoderConfig:
     dct: int = 8  # N: N² spectral coefficients
     dropout: float = 0.1
     se_ratio: int = 4
-    kinematics: str = "legacy"  # "legacy" (8ch), "dwell_sincos" (11ch), or "dwell_sincos_norm" (11ch)
+    kinematics: str = "legacy"  # "legacy" (8ch), "sincos" (9ch), "dwell_sincos" (11ch), or "dwell_sincos_norm" (11ch)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -66,14 +66,14 @@ def layout_pitch(keys: torch.Tensor, mask: torch.Tensor) -> tuple[torch.Tensor, 
 
 
 class Features(nn.Module):
-    """(x, y) → kinematic features: 8ch legacy, 11ch dwell_sincos, or 11ch dwell_sincos_norm."""
+    """(x, y) → kinematic features: 8ch legacy, 9ch sincos, 11ch dwell_sincos, or 11ch dwell_sincos_norm."""
 
     def __init__(self, mode: str = "legacy"):
         super().__init__()
-        if mode not in ("legacy", "dwell_sincos", "dwell_sincos_norm"):
+        if mode not in ("legacy", "sincos", "dwell_sincos", "dwell_sincos_norm"):
             raise ValueError(f"unsupported kinematics mode: {mode}")
         self.mode = mode
-        self.out_channels = 8 if mode == "legacy" else 11
+        self.out_channels = 8 if mode == "legacy" else (9 if mode == "sincos" else 11)
         k = savgol_kernels()  # [3, 7]
         # Applied per axis: weight [6, 1, 7] with groups=2 → x: value, vel, acc; y: same
         self.register_buffer("kernel", k.repeat(2, 1).unsqueeze(1), persistent=False)
@@ -124,6 +124,8 @@ class Features(nn.Module):
         ux, uy = vx / norm, vy / norm
         cos_turn = F.pad(ux[:, 1:] * ux[:, :-1] + uy[:, 1:] * uy[:, :-1], (1, 0), value=1.0)
         sin_turn = F.pad(ux[:, :-1] * uy[:, 1:] - uy[:, :-1] * ux[:, 1:], (1, 0), value=0.0)
+        if self.mode == "sincos":
+            return torch.stack([x, y, vx, vy, ax, ay, speed, cos_turn, sin_turn], dim=1)
         mean_speed = speed.mean(dim=1, keepdim=True) + 1e-4
         rel_dwell = torch.log((mean_speed / (speed + 1e-4)).clamp(0.1, 20.0))
         dx = x.unsqueeze(2) - x.unsqueeze(1)

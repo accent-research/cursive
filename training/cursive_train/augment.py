@@ -83,3 +83,42 @@ def augment(
     src = torch.where(pos < lengths.unsqueeze(1), lengths.unsqueeze(1) - 1 - pos, pos)
     labels = torch.where(rev.unsqueeze(1), labels.gather(1, src), labels)
     return points, keys, labels
+
+
+def augment_pause(
+    points: torch.Tensor,  # [B, T, 2]
+    lengths: torch.Tensor,  # [B]
+    prob: float,
+    generator: torch.Generator | None = None,
+) -> torch.Tensor:
+    """Inject synthetic stationary key-hunting holds via piecewise-linear time warp."""
+    if prob <= 0:
+        return points
+    b, t, _ = points.shape
+    dev, dtype = points.device, points.dtype
+    apply = torch.rand(b, 1, device=dev, generator=generator) < prob
+    u0 = 0.08 + 0.84 * torch.rand(b, 1, device=dev, generator=generator)
+    max_w = (1.0 - (lengths.to(dtype).unsqueeze(1) * 2.2) / t).clamp(0.18, 0.55)
+    w = 0.15 + (max_w - 0.15).clamp(min=0.03) * torch.rand(b, 1, device=dev, generator=generator)
+    tau = torch.linspace(0.0, 1.0, t, device=dev, dtype=dtype).unsqueeze(0)
+    t_start = u0 * (1.0 - w)
+    t_end = t_start + w
+    s = torch.where(
+        tau < t_start,
+        tau / (1.0 - w),
+        torch.where(tau <= t_end, u0, (tau - w) / (1.0 - w)),
+    ).clamp(0.0, 1.0)
+    pos = s * (t - 1)
+    lo = pos.long().clamp(0, t - 1)
+    hi = (lo + 1).clamp(0, t - 1)
+    frac = (pos - lo.to(dtype)).unsqueeze(-1)
+    warped = (
+        points.gather(1, lo.unsqueeze(-1).expand(-1, -1, 2)) * (1.0 - frac)
+        + points.gather(1, hi.unsqueeze(-1).expand(-1, -1, 2)) * frac
+    )
+    interior = (tau >= t_start) & (tau <= t_end)
+    interior[:, 0] = False
+    interior[:, -1] = False
+    noise = torch.empty_like(warped).normal_(0.0, 0.0012, generator=generator)
+    warped = (warped + noise * interior.unsqueeze(-1).to(dtype)).clamp(0.0, 1.0)
+    return torch.where(apply.unsqueeze(-1), warped, points)

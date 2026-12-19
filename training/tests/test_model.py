@@ -148,3 +148,24 @@ def test_dwell_sincos_norm_hunting_invariance_and_trace():
     torch.testing.assert_close(got, ref, atol=1e-5, rtol=1e-5)
     assert ref.shape == (1, 32, MAX_KEYS + 1)
     torch.testing.assert_close(ref.exp().sum(-1), torch.ones(1, 32))
+
+
+def test_sincos_9ch_features_and_trace():
+    feats = Features("sincos")
+    t = torch.linspace(0, 1, 64)
+    line = torch.stack([t, 0.5 * t]).unsqueeze(0)
+    f = feats(line)[0]
+    assert f.shape == (9, 64)
+    torch.testing.assert_close(f[7, 4:-4], torch.ones(56), atol=1e-4, rtol=0)
+    torch.testing.assert_close(f[8, 4:-4].abs(), torch.zeros(56), atol=1e-4, rtol=0)
+
+    model = SwipeEncoder(EncoderConfig(kinematics="sincos")).eval()
+    keys, mask = _grid_keys(10, 3)
+    path = torch.rand(1, 2, 64)
+    with torch.no_grad():
+        traced = torch.jit.trace(model, (path, keys, mask))
+        ref = model(path, keys, mask)
+        got = traced(path, keys, mask)
+    torch.testing.assert_close(got, ref, atol=1e-5, rtol=1e-5)
+    assert ref.shape == (1, 32, MAX_KEYS + 1)
+    torch.testing.assert_close(ref.exp().sum(-1), torch.ones(1, 32))
