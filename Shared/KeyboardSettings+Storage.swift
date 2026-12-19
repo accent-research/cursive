@@ -36,11 +36,11 @@ public extension KeyboardSettings {
         settings.learnPhrases = flag(BoolKey.learnPhrases, false)
         settings.predictionsEnabled = flag(BoolKey.predictionsEnabled, true)
         settings.typingSuggestionsEnabled = flag(BoolKey.typingSuggestionsEnabled, true)
-        settings.autocorrectEnabled = flag(BoolKey.autocorrectEnabled, false)
+        settings.autocorrectEnabled = flag(BoolKey.autocorrectEnabled, true)
         settings.correctionStrength = (value(CorrectionStrength.key) as? String)
             .flatMap(CorrectionStrength.init(rawValue:)) ?? CorrectionStrength.defaultValue
         settings.offensiveWords = (value(OffensiveWordSetting.key) as? String)
-            .flatMap(OffensiveWordSetting.init(rawValue:)) ?? OffensiveWordSetting.defaultValue
+            .flatMap(OffensiveWordSetting.init(storedValue:)) ?? OffensiveWordSetting.defaultValue
         settings.doubleSpacePeriodEnabled = flag(BoolKey.doubleSpacePeriodEnabled, true)
         settings.smartPunctuationEnabled = flag(BoolKey.smartPunctuationEnabled, true)
         settings.wordDeleteDelay = number(wordDeleteDelaySpec)

@@ -222,8 +222,8 @@
   <rect class="box" x="799" y="538" width="182" height="70" rx="10"/>
   <text class="label" x="812" y="561">Autocorrect</text>
   <rect class="badge" x="919" y="528.5" width="62" height="16" rx="8"/><text class="badgeText" x="950" y="540.3" text-anchor="middle">SETTING</text>
-  <text class="small" x="812" y="579" word-spacing="0" textLength="156" lengthAdjust="spacing">Opt-in: weighs 2D tap positions</text>
-  <text class="small" x="812" y="593.5" word-spacing="0" textLength="156" lengthAdjust="spacing">with context; keeps your words</text>
+  <text class="small" x="812" y="579" word-spacing="0" textLength="156" lengthAdjust="spacing">Weighs 2D tap positions against</text>
+  <text class="small" x="812" y="593.5" word-spacing="0" textLength="156" lengthAdjust="spacing">context; strength or off in app</text>
   <rect class="priv" x="814" y="614" width="152" height="16" rx="8"/><text class="privText" x="890" y="625.8" text-anchor="middle">OFF IN PRIVATE FIELDS</text>
 
   <rect class="box" x="1009" y="538" width="166" height="70" rx="10"/>

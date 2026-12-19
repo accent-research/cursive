@@ -23,10 +23,25 @@ struct ContentView: View {
         NavigationStack {
             ScrollViewReader { scroller in
                 Form {
-                    Section("Turn on the keyboard") {
-                        Text("Settings → General → Keyboard → Keyboards → Add New Keyboard… → Cursive")
+                    Section {
+                        if let url = URL(string: UIApplication.openSettingsURLString) {
+                            Button {
+                                UIApplication.shared.open(url)
+                            } label: {
+                                Label("Open Cursive in Settings", systemImage: "gear")
+                            }
+                            .accessibilityIdentifier("openSettingsButton")
+                        }
+                        Text(
+                            "Tap Keyboards and turn on Cursive, or open Settings → General → Keyboard → "
+                                + "Keyboards → Add New Keyboard… → Cursive."
+                        )
+                        .font(.subheadline)
+                        .foregroundStyle(.secondary)
+                    } header: {
+                        Text("Turn on the keyboard")
+                    } footer: {
                         Text("Cursive never asks for Full Access and can't use the network.")
-                            .foregroundStyle(.secondary)
                     }
 
                     Section {
