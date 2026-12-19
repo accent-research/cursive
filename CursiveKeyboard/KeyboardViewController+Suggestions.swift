@@ -155,27 +155,36 @@ extension KeyboardViewController {
         let generation = barGeneration
         // Read from the field now, while UIKit's proxy is sure to be valid, not when the work lands.
         let learnsHere = learnsInThisField
+        let urlBarChips = currentURLBarChips(before: text, after: after)
         let work = barWork
         work.queue.async { [weak self] in
             let slotLimit = SwipeSuggestions.slotCount
             let new = predictsNext
                 ? (engine?.personalizedPredictions(after: context, demoted: demoted, limit: slotLimit) ?? [])
                 : []
-            let found = new.isEmpty ? typed.map { typed in
-                let scorer: (([String]) -> [Float]?)? = typedContext.map { ctx in
-                    { candidates in engine?.personalizedLogProbabilities(of: candidates, after: ctx) }
-                }
-                return lexicons.map {
-                    TypingSuggestions.suggestions(for: typed.word, lexicons: $0, limit: 4, contextScores: scorer)
-                } ?? []
-            } : nil
+            let found = new.isEmpty ? Self.lookupTypingSuggestions(
+                typed: typed, engine: engine, lexicons: lexicons, typedContext: typedContext
+            ) : nil
             work.store(.init(
                 generation: generation, text: text, after: after, predictions: new, typed: typed, found: found,
-                learnsHere: learnsHere
+                learnsHere: learnsHere, urlBarChips: urlBarChips
             ))
             DispatchQueue.main.async { [weak self] in
                 MainActor.assumeIsolated { self?.applyBarWork() }
             }
+        }
+    }
+
+    private nonisolated static func lookupTypingSuggestions(
+        typed: WordAtCursor?, engine: SwipeDecoderEngine?, lexicons: [Lexicon]?, typedContext: [String]?
+    ) -> [String]? {
+        typed.map { typed in
+            let scorer: (([String]) -> [Float]?)? = typedContext.map { ctx in
+                { candidates in engine?.personalizedLogProbabilities(of: candidates, after: ctx) }
+            }
+            return lexicons.map {
+                TypingSuggestions.suggestions(for: typed.word, lexicons: $0, limit: 4, contextScores: scorer)
+            } ?? []
         }
     }
 
@@ -208,6 +217,8 @@ extension KeyboardViewController {
         typingSession.bar.showPredictions(new)
         if new.isEmpty, let suggestions {
             suggestionBar.show(suggestions)
+        } else if new.isEmpty, suggestions == nil, let chips = result.urlBarChips {
+            showURLBarChips(chips)
         } else if new.isEmpty, suggestions == nil, let typed = result.typed {
             showTypingSuggestions(for: typed.word, tail: typed.tail.count, found: result.found ?? [])
         } else if new.isEmpty, suggestions == nil, !WordAtCursor.startsWord(result.after),

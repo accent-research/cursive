@@ -15,6 +15,7 @@ extension KeyboardViewController {
     /// not before text that follows the cursor, not in sensitive or blind fields.
     func addsSpaceAfter(_ char: String, before: String) -> Bool {
         guard Self.attachingPunctuation.contains(char), !isSensitiveField, !isFieldBlind else { return false }
+        if char == ".", suppressesPeriodAutoSpace(before: before) { return false }
         let after = textDocumentProxy.documentContextAfterInput ?? ""
         guard after.first.map(\.isNewline) ?? true else { return false }
         if before.reversed().prefix(while: \.isLetter).count >= 2 { return true }
@@ -161,7 +162,7 @@ extension KeyboardViewController {
     /// A word swiped after `text` (where a space goes in first) starts a sentence there:
     /// "really?" + a swipe → "really? Then". Auto-shift only turns on once the space is typed.
     func swipeStartsSentence(after text: String) -> Bool {
-        guard PunctuationSpacing.needsSpaceBeforeWord(after: text) else { return false }
+        guard needsSpaceBeforeSwipedWord(after: text) else { return false }
         switch textDocumentProxy.autocapitalizationType ?? .sentences {
         case .words: return true
         case .sentences: return PunctuationSpacing.capitalizesNextWord(after: text)
@@ -244,9 +245,9 @@ extension KeyboardViewController {
             ? char.uppercased() : char
         proxy.insertText(inserted)
         before += inserted
-        let defersSpace = movesSpace || spacesAfter || (space.afterPendingSpace && keepsPendingSpace(
-            after: typed, inserted: inserted, beforeInserted: beforeInserted
-        ))
+        let defersSpace = (movesSpace || spacesAfter || shouldKeepPendingSpace(
+            typed: typed, inserted: inserted, beforeInserted: beforeInserted, afterPending: space.afterPendingSpace
+        )) && !(typed == "." && suppressesPeriodAutoSpace(before: beforeInserted))
         if defersSpace { notePendingPunctuationSpace(expectedBefore: before) }
         if let smart, smart.deleteCount > 0 {
             smartPunctuationUndo = SmartPunctuationUndo(
@@ -257,6 +258,12 @@ extension KeyboardViewController {
         if view.shiftState == .once { view.shiftState = .off }
         if view.currentLayer != .letters, typed == "'" { view.setLayer(.letters) }
         return false
+    }
+
+    private func shouldKeepPendingSpace(
+        typed: String, inserted: String, beforeInserted: String, afterPending: Bool
+    ) -> Bool {
+        afterPending && keepsPendingSpace(after: typed, inserted: inserted, beforeInserted: beforeInserted)
     }
 
     private func movesAutomaticSpace(before char: String, fullBefore: String) -> Bool {
@@ -291,7 +298,9 @@ extension KeyboardViewController {
     ) -> Bool? {
         guard char == ".", followsSwipe, before.hasSuffix(".") else { return nil }
         let after = textDocumentProxy.documentContextAfterInput ?? ""
-        guard !isSensitiveField, !isFieldBlind, after.first.map(\.isNewline) ?? true else { return false }
+        guard !isSensitiveField, !isFieldBlind, !suppressesPeriodAutoSpace(before: String(before.dropLast())),
+              after.first.map(\.isNewline) ?? true
+        else { return false }
         notePendingPunctuationSpace(expectedBefore: before)
         return false
     }
