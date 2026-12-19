@@ -35,14 +35,18 @@ extension KeyboardViewController: KeyboardViewDelegate {
         let preCorrectionBefore = textDocumentProxy.documentContextBeforeInput ?? ""
         var (undid, newCorrection) = handleCorrection(for: action)
         guard !undid, !undoDoubleSpacePeriod(for: action), !undoSmartPunctuation(for: action) else { return }
-        let previousAutomaticSpace = automaticSpace
-        let afterAutomaticSpace = isAfterAutomaticSpace
+        let space = KeySpaceState(
+            afterAutomaticSpace: isAfterAutomaticSpace,
+            previousSpace: automaticSpace,
+            afterPendingSpace: isAfterPendingPunctuationSpace,
+            previousPendingSpace: pendingPunctuationSpace
+        )
         if !action.keepsTextUnchanged {
             automaticSpace = nil
+            pendingPunctuationSpace = nil
         }
         let typed = keyPressState(
-            for: action, afterAutomaticSpace: afterAutomaticSpace,
-            previousAutomaticSpace: previousAutomaticSpace,
+            for: action, space: space,
             swipeBeingDeleted: swipeBeingDeleted, correction: &newCorrection
         )
         correctionBeingFinished = newCorrection
@@ -85,24 +89,19 @@ extension KeyboardViewController: KeyboardViewDelegate {
     }
 
     private func keyPressState(
-        for action: KeyAction,
-        afterAutomaticSpace: Bool,
-        previousAutomaticSpace: AutomaticSpace?,
-        swipeBeingDeleted: String?,
-        correction: inout LastCorrection?
+        for action: KeyAction, space: KeySpaceState, swipeBeingDeleted: String?, correction: inout LastCorrection?
     ) -> KeyPress {
-        // A backspace tap right after a swipe deletes the whole swiped word (before it's
-        // learned, so a wrong swipe isn't learned either); a letter starts a new word.
         let followsSwipe = !isRecalled
             && suggestions?.isStillCurrent(textBeforeCursor: textDocumentProxy.documentContextBeforeInput ?? "") == true
         correction = correction ?? reviseSwipeForSentenceEnd(for: action, afterSwipe: followsSwipe)
-        var backspaceCount = 1
+        let backspaceCount: Int
         if case .backspace = action, followsSwipe, let swiped = suggestions?.current {
             backspaceCount = swiped.count
+        } else {
+            backspaceCount = 1
         }
         return KeyPress(
-            followsSwipe: followsSwipe, afterAutomaticSpace: afterAutomaticSpace,
-            previousAutomaticSpace: previousAutomaticSpace,
+            followsSwipe: followsSwipe, space: space,
             backspaceCount: backspaceCount, swipeBeingDeleted: swipeBeingDeleted
         )
     }
@@ -110,8 +109,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
     /// What a key press found before it acted.
     private struct KeyPress {
         var followsSwipe: Bool
-        var afterAutomaticSpace: Bool
-        var previousAutomaticSpace: AutomaticSpace?
+        var space: KeySpaceState
         var backspaceCount: Int
         var swipeBeingDeleted: String?
     }
@@ -167,17 +165,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
     ) -> Bool {
         switch action {
         case let .character(char):
-            let spaced = insertTappedCharacter(
-                char, in: view, followsSwipe: typed.followsSwipe, afterAutomaticSpace: typed.afterAutomaticSpace
-            )
-            if char.count == 1, let first = char.first, first.isLetter || first.isNumber, !spaced {
-                checkFieldShows(inserted: char)
-            }
-            // A correction's separator includes that space, so a backspace still undoes it.
-            if spaced {
-                correction?.separator += " "
-            }
-            consumeOneShotNumbersIfNeeded(in: view)
+            performCharacter(char, in: view, typed, correction: &correction)
         case .shift:
             handleShiftTap()
             return false
@@ -190,14 +178,11 @@ extension KeyboardViewController: KeyboardViewDelegate {
         case .backspace:
             deleteBackward(typed)
         case .space:
-            typeSpace(in: view, afterAutomaticSpace: typed.afterAutomaticSpace, previous: typed.previousAutomaticSpace)
+            typeSpace(in: view, space: typed.space)
         case .returnKey:
-            // A space the keyboard added by itself (after punctuation, or a picked suggestion)
-            // doesn't stay at the end of the line (user, 2026-11-14): "word. " + return gives
-            // "word.\n".
-            if typed.afterAutomaticSpace,
+            if typed.space.afterAutomaticSpace,
                textDocumentProxy.documentContextBeforeInput?.hasSuffix(" ") == true
-               || typed.previousAutomaticSpace?.isLaggedAtInsert == true
+               || typed.space.previousSpace?.isLaggedAtInsert == true
             {
                 textDocumentProxy.deleteBackward()
             }
@@ -216,6 +201,19 @@ extension KeyboardViewController: KeyboardViewDelegate {
         return true
     }
 
+    private func performCharacter(
+        _ char: String, in view: KeyboardView, _ typed: KeyPress, correction: inout LastCorrection?
+    ) {
+        let spaced = insertTappedCharacter(
+            char, in: view, followsSwipe: typed.followsSwipe, space: typed.space
+        )
+        if char.count == 1, let first = char.first, first.isLetter || first.isNumber, !spaced {
+            checkFieldShows(inserted: char)
+        }
+        if spaced { correction?.separator += " " }
+        consumeOneShotNumbersIfNeeded(in: view)
+    }
+
     private func deleteBackward(_ typed: KeyPress) {
         let proxy = textDocumentProxy
         for _ in 0 ..< typed.backspaceCount {
@@ -226,25 +224,6 @@ extension KeyboardViewController: KeyboardViewDelegate {
         }
         // A swiped word reached: what's typed in its place corrects it.
         beginSwipeCorrectionAfterDeletion(textBefore: proxy.documentContextBeforeInput ?? "")
-    }
-
-    private func typeSpace(in view: KeyboardView, afterAutomaticSpace: Bool, previous: AutomaticSpace?) {
-        // Swallowed once: a second space goes in as usual, while preserving the pending
-        // automatic-space state if the user hits Return or punctuation right after.
-        if isSpaceAlreadyAdded(afterAutomaticSpace: afterAutomaticSpace, previous: previous) {
-            if var preserved = previous {
-                preserved.swallowedSpace = true
-                automaticSpace = preserved
-            }
-        } else {
-            insertSpace()
-        }
-        // 123 and #+= go back to letters after a space, like the system keyboard; the
-        // math layer stays, so "α + β" can be typed without switching back each time.
-        if view.currentLayer == .numbers || view.currentLayer == .symbols {
-            isOneShotNumbers = false
-            view.setLayer(.letters)
-        }
     }
 
     /// While searching the panel's list or the emoji, a swiped word is the search. Returns
@@ -271,7 +250,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         // after an opening quote or bracket.
         // A field that doesn't show its text: going by what the keyboard typed there, so
         // swiped words don't run together.
-        let spaced = PunctuationSpacing.needsSpaceBeforeWord(after: textBeforeForSpacing)
+        let spaced = needsSpaceBeforeSwipedWord(after: textBeforeForSpacing)
         if spaced {
             // "i" then a swiped word: capitalise it as the space does.
             _ = capitalizePronoun(before: " ")
@@ -330,6 +309,10 @@ extension KeyboardViewController: KeyboardViewDelegate {
         pendingWordDeleteUndo = nil
         retroactiveUndoBar = nil
         selectionSuggestions = nil
+        automaticSpace = nil
+        pendingPunctuationSpace = nil
+        doubleSpacePeriodContext = nil
+        smartPunctuationUndo = nil
         guard !swipeIntoSearch(candidates) else { return }
         // Settings were checked just before the decode (`keyboardViewSwipeContext`): not again
         // here (0.9 ms a swipe on the phone, item 19, 2026-11-19).

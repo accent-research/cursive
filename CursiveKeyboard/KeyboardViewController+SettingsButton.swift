@@ -124,7 +124,7 @@ extension KeyboardViewController {
         }
         let sensitiveTypes: Set<UITextContentType> = [
             .oneTimeCode, .creditCardNumber, .creditCardSecurityCode, .username, .password,
-            .newPassword, .emailAddress,
+            .newPassword, .emailAddress, .URL,
         ]
         // `UITextContentType!` behind an optional protocol member: flatten it, or a field that
         // reports no type at all traps (found by the unit tests' fake field, 2026-11-11).

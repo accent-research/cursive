@@ -19,10 +19,15 @@ extension KeyboardViewController {
         case .allCharacters:
             return true
         case .words:
+            if isAfterPendingPunctuationSpace { return true }
             guard let before = proxy.documentContextBeforeInput, let last = before.last else { return true }
             return last.isWhitespace
         case .sentences:
-            guard let before = proxy.documentContextBeforeInput else { return true }
+            let afterPending = isAfterPendingPunctuationSpace
+            let rawBefore = afterPending
+                ? (pendingPunctuationSpace?.context ?? proxy.documentContextBeforeInput)
+                : proxy.documentContextBeforeInput
+            guard let before = rawBefore else { return true }
             let trimmed = before.trimmingCharacters(in: .whitespaces)
             if trimmed.isEmpty {
                 return true
@@ -30,8 +35,8 @@ extension KeyboardViewController {
             if before.last == "\n" {
                 return true
             }
-            // ". ", and also '." ' or '.) ' (closing quotes and brackets after the period).
-            guard before.last?.isWhitespace == true else { return false }
+            // ". ", '." ', '.) ', or the same endings with a deferred post-punctuation space.
+            guard before.last?.isWhitespace == true || afterPending else { return false }
             return PunctuationSpacing.capitalizesNextWord(after: trimmed)
         @unknown default:
             return false

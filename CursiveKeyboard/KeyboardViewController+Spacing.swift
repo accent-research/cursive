@@ -8,17 +8,19 @@ extension KeyboardViewController {
     /// Punctuation that attaches to the word before it.
     static let attachingPunctuation: Set<String> = [".", ",", "!", "?", ";", ":"]
 
-    /// A space goes in by itself after this punctuation typed right after a typed word
-    /// ("word" + "." → "word. "), after a closing quote/bracket ("(thanks)." → "(thanks). "),
-    /// or after a digit for non-decimal punctuation ("at 5!" → "at 5! "). Not after one letter
-    /// ("e.g.", "U.S."), not before text that follows the cursor, not in sensitive fields.
+    /// A deferred space goes after this punctuation typed right after a typed word
+    /// ("word" + "." → "word." + pending space), after a closing quote/bracket ("(thanks)."),
+    /// or after a digit for non-numeric punctuation ("at 5!"). Not after one letter
+    /// ("e.g.", "U.S."), not after digits before `.`, `,`, or `:` (`3.14`, `1,000`, `5:45`),
+    /// not before text that follows the cursor, not in sensitive or blind fields.
     func addsSpaceAfter(_ char: String, before: String) -> Bool {
-        guard Self.attachingPunctuation.contains(char), !isSensitiveField else { return false }
+        guard Self.attachingPunctuation.contains(char), !isSensitiveField, !isFieldBlind else { return false }
+        if char == ".", suppressesPeriodAutoSpace(before: before) { return false }
         let after = textDocumentProxy.documentContextAfterInput ?? ""
         guard after.first.map(\.isNewline) ?? true else { return false }
         if before.reversed().prefix(while: \.isLetter).count >= 2 { return true }
         if before.last.map(PunctuationSpacing.closesWord) == true { return true }
-        return before.last?.isNumber == true && char != "." && char != ","
+        return before.last?.isNumber == true && char != "." && char != "," && char != ":"
     }
 
     /// Call right after inserting a trailing space automatically. Passing `expectedBefore` keeps
@@ -41,6 +43,25 @@ extension KeyboardViewController {
         return space.isLaggedAtInsert && reported == space.reportedAtInsert
     }
 
+    /// Call right after inserting punctuation whose trailing space is deferred until the next word.
+    func notePendingPunctuationSpace(expectedBefore: String? = nil) {
+        let reported = textDocumentProxy.documentContextBeforeInput ?? ""
+        let context = expectedBefore ?? reported
+        guard !context.isEmpty, !context.hasSuffix(" ") else {
+            pendingPunctuationSpace = nil
+            return
+        }
+        pendingPunctuationSpace = PendingPunctuationSpace(context: context, reportedAtInsert: reported)
+    }
+
+    /// The text still ends right after punctuation whose trailing space is deferred, untouched since.
+    var isAfterPendingPunctuationSpace: Bool {
+        guard let pending = pendingPunctuationSpace, !pending.context.isEmpty else { return false }
+        let reported = textDocumentProxy.documentContextBeforeInput ?? ""
+        if reported == pending.context { return true }
+        return pending.isLaggedAtInsert && reported == pending.reportedAtInsert
+    }
+
     /// A backspace tap right after a double-space period puts the two spaces back, like
     /// undoing a correction (user, 2026-11-17: two spaces are wanted at times, e.g. to make
     /// room for a word mid-sentence). Returns true if it did (the tap is used up). Any other
@@ -55,13 +76,13 @@ extension KeyboardViewController {
         let context = doubleSpacePeriodContext
         doubleSpacePeriodContext = nil
         let proxy = textDocumentProxy
-        guard case .backspace = action, let context, context.hasSuffix(". "),
+        guard case .backspace = action, let context, context.hasSuffix("."),
               proxy.documentContextBeforeInput == context
         else { return false }
         proxy.deleteBackward()
-        proxy.deleteBackward()
         proxy.insertText("  ")
         automaticSpace = nil
+        pendingPunctuationSpace = nil
         clearSuggestions()
         updateAutoShift()
         updatePredictions()
@@ -82,11 +103,17 @@ extension KeyboardViewController {
             proxy.deleteBackward()
         }
         proxy.insertText(undo.original)
-        if undo.hadAutomaticSpace {
+        if undo.hadPendingPunctuationSpace {
             let restored = String(undo.expectedBefore.dropLast(undo.replacement.count)) + undo.original
+            automaticSpace = nil
+            notePendingPunctuationSpace(expectedBefore: restored)
+        } else if undo.hadAutomaticSpace {
+            let restored = String(undo.expectedBefore.dropLast(undo.replacement.count)) + undo.original
+            pendingPunctuationSpace = nil
             noteAutomaticSpace(expectedBefore: restored)
         } else {
             automaticSpace = nil
+            pendingPunctuationSpace = nil
         }
         clearSuggestions()
         updateAutoShift()
@@ -98,8 +125,9 @@ extension KeyboardViewController {
     /// The space key.
     func insertSpace() {
         let proxy = textDocumentProxy
-        // Double-space inserts a period, like the system keyboard.
-        if keyboardView.settings.doubleSpacePeriodEnabled,
+        // Double-space inserts a period with a deferred trailing space, like the system keyboard
+        // without leaving trailing whitespace at the end of a message.
+        if keyboardView.settings.doubleSpacePeriodEnabled, !isFieldBlind,
            let before = proxy.documentContextBeforeInput, before.hasSuffix(" "),
            before.count >= 2
         {
@@ -110,10 +138,10 @@ extension KeyboardViewController {
             let closes = PunctuationSpacing.closesWord(previous) && !PunctuationSpacing.endsSentence(text)
             if previous.isLetter || previous.isNumber || closes {
                 proxy.deleteBackward()
-                proxy.insertText(". ")
-                let expected = text + ". "
+                proxy.insertText(".")
+                let expected = text + "."
                 doubleSpacePeriodContext = expected
-                noteAutomaticSpace(expectedBefore: expected)
+                notePendingPunctuationSpace(expectedBefore: expected)
                 return
             }
         }
@@ -134,7 +162,7 @@ extension KeyboardViewController {
     /// A word swiped after `text` (where a space goes in first) starts a sentence there:
     /// "really?" + a swipe → "really? Then". Auto-shift only turns on once the space is typed.
     func swipeStartsSentence(after text: String) -> Bool {
-        guard PunctuationSpacing.needsSpaceBeforeWord(after: text) else { return false }
+        guard needsSpaceBeforeSwipedWord(after: text) else { return false }
         switch textDocumentProxy.autocapitalizationType ?? .sentences {
         case .words: return true
         case .sentences: return PunctuationSpacing.capitalizesNextWord(after: text)
@@ -142,63 +170,127 @@ extension KeyboardViewController {
         }
     }
 
-    /// Inserts a tapped character, with the automatic spacing above. Returns whether a space
-    /// went in after it by itself.
+    /// Handles a tap on the space key, materializing a deferred post-punctuation space once or
+    /// swallowing a reflexive space after an existing automatic space.
+    func typeSpace(in view: KeyboardView, space: KeySpaceState) {
+        if space.afterPendingSpace {
+            let preSpace = space.previousPendingSpace?.context ?? (textDocumentProxy.documentContextBeforeInput ?? "")
+            textDocumentProxy.insertText(" ")
+            noteAutomaticSpace(expectedBefore: preSpace + " ")
+            automaticSpace?.swallowedSpace = true
+        } else if isSpaceAlreadyAdded(afterAutomaticSpace: space.afterAutomaticSpace, previous: space.previousSpace) {
+            if var preserved = space.previousSpace {
+                preserved.swallowedSpace = true
+                automaticSpace = preserved
+            }
+        } else {
+            insertSpace()
+        }
+        // 123 and #+= go back to letters after a space, like the system keyboard; the
+        // math layer stays, so "α + β" can be typed without switching back each time.
+        if view.currentLayer == .numbers || view.currentLayer == .symbols {
+            isOneShotNumbers = false
+            view.setLayer(.letters)
+        }
+    }
+
+    /// Snapshot of automatic and deferred post-punctuation space state captured before a key tap.
+    struct KeySpaceState {
+        var afterAutomaticSpace: Bool
+        var previousSpace: AutomaticSpace?
+        var afterPendingSpace: Bool
+        var previousPendingSpace: PendingPunctuationSpace?
+    }
+
+    /// Inserts a tapped character, with deferred post-punctuation spacing. Returns whether a
+    /// literal trailing space was inserted after it (now always false).
     @discardableResult
     func insertTappedCharacter(
-        _ char: String, in view: KeyboardView, followsSwipe: Bool, afterAutomaticSpace: Bool
+        _ char: String, in view: KeyboardView, followsSwipe: Bool, space: KeySpaceState
     ) -> Bool {
         let proxy = textDocumentProxy
         let typed = char
         var char = char
-        var before = afterAutomaticSpace
-            ? (automaticSpace?.context ?? proxy.documentContextBeforeInput ?? "")
+        var before = space.afterAutomaticSpace
+            ? (space.previousSpace?.context ?? proxy.documentContextBeforeInput ?? "")
+            : space.afterPendingSpace
+            ? (space.previousPendingSpace?.context ?? proxy.documentContextBeforeInput ?? "")
             : (proxy.documentContextBeforeInput ?? "")
         if let handled = handleDuplicateAbbreviationPeriod(char, followsSwipe: followsSwipe, before: before) {
             return handled
         }
-        // "word " + "." → "word. ", and a closing quote or bracket likewise: the space the
-        // keyboard added goes after the punctuation. Taken out first, so smart punctuation
-        // sees what's really before ("so.." + "." → "so…").
-        let movesSpace = afterAutomaticSpace
-            && (Self.attachingPunctuation.contains(char) || PunctuationSpacing.role(
-                of: char,
-                after: String(before.dropLast())
-            ) == .closing)
+        // "word " + "." → "word." (deferred space), and closing quotes/brackets likewise.
+        let movesSpace = space.afterAutomaticSpace && movesAutomaticSpace(before: char, fullBefore: before)
         if movesSpace {
             proxy.deleteBackward()
             before = String(before.dropLast())
         }
+        if space.afterPendingSpace && !movesSpace && materializesPendingSpace(before: char, after: before) {
+            proxy.insertText(" ")
+            before += " "
+        }
         let smart = smartReplacement(for: char, after: before)
         let smartRawDeleted = applySmartReplacement(smart, to: &char, before: &before)
-        let role = PunctuationSpacing.role(of: char, after: before)
-        let startsWord = char.first.map { $0.isLetter || $0.isNumber } ?? false
-        if followsSwipe, startsWord || role == .opening {
+        if followsSwipe, !space.afterPendingSpace,
+           (char.first.map { $0.isLetter || $0.isNumber } ?? false)
+           || PunctuationSpacing.role(of: char, after: before) == .opening
+        {
             learnFinishedWord()
             proxy.insertText(" ")
             before += " "
         }
-        let spacesAfter = !movesSpace && addsSpaceAfter(char, before: before)
+        let beforeInserted = before
+        let spacesAfter = !movesSpace && addsSpaceAfter(typed, before: before)
         let inserted = view.currentLayer == .letters && view.shiftState != .off && char.count == 1
             ? char.uppercased() : char
         proxy.insertText(inserted)
         before += inserted
-        let hasTrailingSpace = movesSpace || spacesAfter
-        if hasTrailingSpace {
-            proxy.insertText(" ")
-            before += " "
-            noteAutomaticSpace(expectedBefore: before)
-        }
+        let defersSpace = (movesSpace || spacesAfter || shouldKeepPendingSpace(
+            typed: typed, inserted: inserted, beforeInserted: beforeInserted, afterPending: space.afterPendingSpace
+        )) && !(typed == "." && suppressesPeriodAutoSpace(before: beforeInserted))
+        if defersSpace { notePendingPunctuationSpace(expectedBefore: before) }
         if let smart, smart.deleteCount > 0 {
-            let trailing = hasTrailingSpace ? " " : ""
             smartPunctuationUndo = SmartPunctuationUndo(
-                expectedBefore: before, replacement: inserted + trailing,
-                original: smartRawDeleted + typed + trailing, hadAutomaticSpace: hasTrailingSpace
+                expectedBefore: before, replacement: inserted,
+                original: smartRawDeleted + typed, hadPendingPunctuationSpace: defersSpace
             )
         }
         if view.shiftState == .once { view.shiftState = .off }
         if view.currentLayer != .letters, typed == "'" { view.setLayer(.letters) }
-        return spacesAfter
+        return false
+    }
+
+    private func shouldKeepPendingSpace(
+        typed: String, inserted: String, beforeInserted: String, afterPending: Bool
+    ) -> Bool {
+        afterPending && keepsPendingSpace(after: typed, inserted: inserted, beforeInserted: beforeInserted)
+    }
+
+    private func movesAutomaticSpace(before char: String, fullBefore: String) -> Bool {
+        Self.attachingPunctuation.contains(char)
+            || PunctuationSpacing.role(of: char, after: String(fullBefore.dropLast())) == .closing
+    }
+
+    private func closesOpenSingleQuote(after before: String) -> Bool {
+        let paragraph = before.split(separator: "\n", omittingEmptySubsequences: false).last ?? ""
+        return paragraph.count { $0 == "‘" } > paragraph.count { $0 == "’" }
+    }
+
+    private func materializesPendingSpace(before char: String, after before: String) -> Bool {
+        guard let first = char.first else { return false }
+        if first.isLetter || first.isNumber || first.isCurrencySymbol { return true }
+        if PunctuationSpacing.role(of: char, after: before) == .opening { return true }
+        if char == "‘" || (char == "'" && !closesOpenSingleQuote(after: before)) { return true }
+        if char == "@" || char == "#" || char == "&" { return true }
+        return char.unicodeScalars.contains {
+            $0.properties.isEmojiPresentation || ($0.properties.isEmoji && !$0.isASCII)
+        }
+    }
+
+    private func keepsPendingSpace(after rawTyped: String, inserted: String, beforeInserted: String) -> Bool {
+        if Self.attachingPunctuation.contains(rawTyped) { return true }
+        if PunctuationSpacing.role(of: rawTyped, after: beforeInserted) == .closing { return true }
+        return inserted == "”" || (rawTyped == "'" && inserted == "’")
     }
 
     private func handleDuplicateAbbreviationPeriod(
@@ -206,10 +298,11 @@ extension KeyboardViewController {
     ) -> Bool? {
         guard char == ".", followsSwipe, before.hasSuffix(".") else { return nil }
         let after = textDocumentProxy.documentContextAfterInput ?? ""
-        guard !isSensitiveField, after.first.map(\.isNewline) ?? true else { return false }
-        textDocumentProxy.insertText(" ")
-        noteAutomaticSpace(expectedBefore: before + " ")
-        return true
+        guard !isSensitiveField, !isFieldBlind, !suppressesPeriodAutoSpace(before: String(before.dropLast())),
+              after.first.map(\.isNewline) ?? true
+        else { return false }
+        notePendingPunctuationSpace(expectedBefore: before)
+        return false
     }
 
     private func applySmartReplacement(

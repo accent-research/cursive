@@ -332,6 +332,7 @@ final class BarWork: @unchecked Sendable {
         var found: [String]?
         /// `learnsInThisField` when the work started.
         var learnsHere: Bool
+        var urlBarChips: [KeyboardViewController.URLBarChip?]?
     }
 
     let queue = DispatchQueue(label: "net.willis936.cursive.bar", qos: .userInitiated)
