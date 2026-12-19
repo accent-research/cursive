@@ -19,6 +19,7 @@ Writes `data/eval/<set>/` (gitignored, public FUTO data only):
 
 import argparse
 import json
+import os
 from pathlib import Path
 
 import numpy as np
@@ -29,7 +30,7 @@ from .layouts import LAYOUT_NAMES, MAX_KEYS, load_layout
 from .model import EncoderConfig, SwipeEncoder
 from .paths import DATA_DIR, TRAINING_DIR
 
-EVAL_DIR = DATA_DIR / "eval"
+EVAL_DIR = Path(os.environ.get("CURSIVE_EVAL_DIR", DATA_DIR / "eval")).expanduser()
 
 # The plan's three accuracy targets (docs/training-plan.md → Targets). swipe-1 test is used
 # as published (FUTO filtered it; its ~2 % distance codes stay). The swipe-5 sets keep English
@@ -95,7 +96,7 @@ def emit(checkpoint: Path, name: str, device: str | None, names: list[str]):
         out.tofile(folder / f"emissions-{name}.f32")
         (folder / f"emissions-{name}.json").write_text(json.dumps({
             "checkpoint": str(checkpoint.resolve().relative_to(TRAINING_DIR.resolve())
-                              if checkpoint.resolve().is_relative_to(TRAINING_DIR.resolve()) else checkpoint),
+                              if checkpoint.resolve().is_relative_to(TRAINING_DIR.resolve()) else str(checkpoint)),
             "epoch": state.get("epoch"), "step": state.get("step"),
         }, indent=1) + "\n")
         print(f"{set_name}: emissions-{name}.f32 ({count:,} swipes, epoch {state.get('epoch')})")

@@ -21,6 +21,8 @@ from torch import nn
 from torch.nn import functional as F
 
 PAD, BOS, UNKNOWN = 0, 1, 2
+UNK_CAP, UNK_ING, UNK_ED, UNK_LY, UNK_S, UNK_NUM = 3, 4, 5, 6, 7, 8
+MORPH_SPECIALS = ["<pad>", "<s>", "<unk>", "<unk-cap>", "<unk-ing>", "<unk-ed>", "<unk-ly>", "<unk-s>", "<unk-num>"]
 
 
 def rotary_tables(length: int, dim: int, base: float = 10000.0) -> tuple[torch.Tensor, torch.Tensor]:
@@ -63,9 +65,10 @@ class Block(nn.Module):
 
 class ContextLM(nn.Module):
     def __init__(self, vocab: int = 32768, dim: int = 64, layers: int = 2, heads: int = 4, mlp: int | None = None,
-                 context: int = 16, dropout: float = 0.0):
+                 context: int = 16, dropout: float = 0.0, n_specials: int = 3):
         super().__init__()
         self.context = context
+        self.n_specials = n_specials
         self.embed = nn.Embedding(vocab, dim)
         self.blocks = nn.ModuleList(Block(dim, heads, mlp or 4 * dim, dropout) for _ in range(layers))
         self.norm = nn.LayerNorm(dim)
@@ -121,13 +124,13 @@ class ContextLM(nn.Module):
             x = block(x, mask, cos, sin)
         logits = self.logits(self.norm(x)[:, -1])
         special = torch.zeros_like(self.bias)
-        special[:3] = -1e4
+        special[:self.n_specials] = -1e4
         word_lp = torch.log_softmax(logits + special, dim=-1)
         if not end_token:
             return word_lp
         end_special = torch.zeros_like(self.bias)
         end_special[PAD] = -1e4
-        end_special[UNKNOWN] = -1e4
+        end_special[2:self.n_specials] = -1e4
         end_lp = torch.log_softmax(logits + end_special, dim=-1)[:, BOS:BOS + 1]
         return torch.cat((word_lp[:, :1], end_lp, word_lp[:, 2:]), dim=-1)
 

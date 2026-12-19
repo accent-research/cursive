@@ -31,7 +31,7 @@ import numpy as np
 import torch
 
 from . import beamsearch as bs
-from .lm_data import load_vocab
+from .lm_data import VOCAB, classify_unk, load_vocab
 from .lm_model import BOS, PAD, UNKNOWN, ContextLM
 from .paths import DATA_DIR, TRAINING_DIR
 
@@ -61,29 +61,40 @@ class Scorer:
         torch.set_num_threads(1)
         state = torch.load(checkpoint, map_location="cpu", weights_only=False)
         cfg = state["config"]
+        self.n_specials = int(cfg.get("n_specials", 9 if cfg.get("morph_unk") else 3))
+        self.morph_unk = bool(cfg.get("morph_unk", self.n_specials > 3))
         self.model = ContextLM(dim=cfg["dim"], layers=cfg["layers"], heads=cfg["heads"], mlp=cfg["mlp"],
-                               context=cfg["context"])
+                               context=cfg["context"], n_specials=self.n_specials)
         self.model.load_state_dict(state["model"])
         if int8:
             quantize_int8(self.model)
         self.model.eval()
         self.context = cfg["context"]
-        self.ids = load_vocab()
+        vocab_file = checkpoint.parent / "vocab.txt" if (checkpoint.parent / "vocab.txt").exists() else VOCAB
+        self.ids = load_vocab(vocab_file)
         self.cache: dict[tuple, torch.Tensor] = {}
 
     def word_id(self, word: str) -> int | None:
-        return self.ids.get(word.replace("’", "'").lower())
+        i = self.ids.get(word.replace("’", "'").lower())
+        return i if i is not None and i >= self.n_specials else None
+
+    def token_id(self, word: str, is_sentence_start: bool = False) -> int:
+        found = self.word_id(word)
+        return found if found is not None else (classify_unk(word, is_sentence_start) if self.morph_unk else UNKNOWN)
 
     @torch.no_grad()
     def distribution(self, context: list[str]) -> torch.Tensor:
-        key = tuple(w.lower() for w in context)
+        key = tuple(context) if self.morph_unk else tuple(w.lower() for w in context)
         if key not in self.cache:
-            ids = [BOS] + [self.word_id(w) or UNKNOWN for w in context]
+            ids = [BOS] + [
+                self.token_id(w, is_sentence_start=(idx == 0 and len(context) < self.context))
+                for idx, w in enumerate(context)
+            ]
             ids = ids[-self.context:]
             tokens = torch.full((1, self.context), PAD, dtype=torch.long)
             tokens[0, self.context - len(ids):] = torch.tensor(ids)
             logits = self.model(tokens)[0, -1]
-            logits[[PAD, BOS, UNKNOWN]] = -1e9
+            logits[:self.n_specials] = -1e9
             self.cache[key] = torch.log_softmax(logits, 0)
             if len(self.cache) > 4096:
                 self.cache.pop(next(iter(self.cache)))
@@ -123,7 +134,9 @@ def rank(checkpoint: Path, limit: int | None, int8: bool = False):
 
     names = ["ngram", "ours"] + [f"blend {w}" for w in WEIGHTS]
     wins = dict.fromkeys(names, 0)
+    oov_wins = dict.fromkeys(names, 0)
     n = 0
+    n_oov = 0
     for line in open(AUTOCORRECT_SET):
         if line.startswith("#"):
             continue
@@ -134,6 +147,7 @@ def rank(checkpoint: Path, limit: int | None, int8: bool = False):
         ctx = bs.context_words(before)
         if len(cands) < 2 or not ctx:
             continue
+        has_oov = any(scorer.word_id(w) is None for w in ctx)
         first, second = ng.context(ctx)
         ns = [ng.score(c, first, second) for c in cands]
         os_ = [scorer.score(ctx, c) for c in cands]
@@ -141,12 +155,20 @@ def rank(checkpoint: Path, limit: int | None, int8: bool = False):
         lists |= {f"blend {w}": [blend(a, b, w) for a, b in zip(ns, os_)] for w in WEIGHTS}
         for name in names:
             s = lists[name]
-            wins[name] += all(s[0] > x for x in s[1:])
+            won = all(s[0] > x for x in s[1:])
+            wins[name] += won
+            if has_oov:
+                oov_wins[name] += won
         n += 1
+        if has_oov:
+            n_oov += 1
         if limit and n >= limit:
             break
     print(f"rank: {n} words with near misses; right word ranked first: "
           + ", ".join(f"{k} {100 * v / n:.1f} %" for k, v in wins.items()), flush=True)
+    if n_oov > 0:
+        print(f"rank (OOV context): {n_oov} words; right word ranked first: "
+              + ", ".join(f"{k} {100 * v / n_oov:.1f} %" for k, v in oov_wins.items()), flush=True)
 
 
 @torch.no_grad()
@@ -154,11 +176,14 @@ def ends(checkpoint: Path, cases: int, shards: int = 15, val_fraction: float = 0
     from .lm_data import TOKENS_DIR
     state = torch.load(checkpoint, map_location="cpu", weights_only=False)
     cfg = state["config"]
-    model = ContextLM(dim=cfg["dim"], layers=cfg["layers"], heads=cfg["heads"], mlp=cfg["mlp"], context=cfg["context"])
+    n_specials = int(cfg.get("n_specials", 9 if cfg.get("morph_unk") else 3))
+    model = ContextLM(dim=cfg["dim"], layers=cfg["layers"], heads=cfg["heads"], mlp=cfg["mlp"],
+                      context=cfg["context"], n_specials=n_specials)
     model.load_state_dict(state["model"])
     model.eval()
     n_ctx = cfg["context"]
-    words = [w for w in (DATA_DIR / "lm" / "vocab.txt").read_text().split("\n")]
+    vocab_file = checkpoint.parent / "vocab.txt" if (checkpoint.parent / "vocab.txt").exists() else VOCAB
+    words = [w for w in vocab_file.read_text().split("\n")]
     ids = {w: i for i, w in enumerate(words) if w}
 
     def neighbours(w):
@@ -173,7 +198,7 @@ def ends(checkpoint: Path, cases: int, shards: int = 15, val_fraction: float = 0
                 if i + 1 < len(w):
                     out.add(w[:i] + w[i + 1] + w[i] + w[i + 2:])
         out.discard(w)
-        return [ids[x] for x in out if x in ids]
+        return [ids[x] for x in out if x in ids and ids[x] >= n_specials]
 
     def batch_logits(contexts: list[list[int]]) -> torch.Tensor:
         tokens = torch.full((len(contexts), n_ctx), PAD, dtype=torch.long)
@@ -184,12 +209,13 @@ def ends(checkpoint: Path, cases: int, shards: int = 15, val_fraction: float = 0
 
     def word_scores(logits):
         masked = logits.clone()
-        masked[[PAD, BOS, UNKNOWN]] = -1e9
+        masked[:n_specials] = -1e9
         return torch.log_softmax(masked, 0)
 
     def end_scores(logits):
         masked = logits.clone()
-        masked[..., [PAD, UNKNOWN]] = -1e9
+        masked[..., PAD] = -1e9
+        masked[..., 2:n_specials] = -1e9
         full = torch.log_softmax(masked, -1)
         return full[..., BOS], torch.log1p(-full[..., BOS].exp().clamp(max=1 - 1e-6))
 
@@ -203,7 +229,7 @@ def ends(checkpoint: Path, cases: int, shards: int = 15, val_fraction: float = 0
         a = tails[rng.integers(len(tails))]
         i = int(rng.integers(1, len(a) - 1))
         target = int(a[i])
-        if target < 3 or len(words[target]) < 3 or not words[target].isalpha():
+        if target < n_specials or len(words[target]) < 3 or not words[target].isalpha():
             continue
         start = i
         while start > 0 and a[start] != BOS:
@@ -217,7 +243,7 @@ def ends(checkpoint: Path, cases: int, shards: int = 15, val_fraction: float = 0
         if len(cands) < 2:
             continue
         ctx = [int(x) for x in a[start:i]]
-        if UNKNOWN in ctx:
+        if any(2 <= x < n_specials for x in ctx):
             continue
         ws = word_scores(batch_logits([ctx])[0])[cands]
         end, not_end = end_scores(batch_logits([ctx + [c] for c in cands]))

@@ -93,9 +93,11 @@ CVOC_MAGIC = 0x434F5643  # "CVOC" little-endian
 CVOC_VERSION = 1
 
 
-def pack_cvoc(vocab_txt: Path, out_cvoc: Path) -> Path:
+def pack_cvoc(vocab_txt: Path, out_cvoc: Path, n_specials: int | None = None) -> Path:
     """Binary-pack `vocab_txt` into `CursiveContext-vocab.cvoc` matching `ContextVocab.swift`."""
     words = vocab_txt.read_text(encoding="utf-8").split("\n")
+    if n_specials is None:
+        n_specials = 9 if len(words) >= 9 and words[3] == "<unk-cap>" else 3
     encoded = [word.encode("utf-8") for word in words]
     pool = bytearray()
     offsets: list[int] = []
@@ -103,7 +105,7 @@ def pack_cvoc(vocab_txt: Path, out_cvoc: Path) -> Path:
     for index, raw in enumerate(encoded):
         offsets.append(len(pool))
         pool.extend(raw)
-        if index > 2 and raw:
+        if index >= n_specials and raw:
             lookup.append(index)
     offsets.append(len(pool))
     lookup.sort(key=lambda idx: encoded[idx])
@@ -131,7 +133,10 @@ def check(checkpoint: Path, package: Path, count: int, int8: bool = False):
             break
     worst, end_worst, differ, times = 0.0, 0.0, 0, []
     for ctx in contexts:
-        ids = [BOS] + [scorer.word_id(w) or UNKNOWN for w in ctx]
+        ids = [BOS] + [
+            scorer.token_id(w, is_sentence_start=(idx == 0 and len(ctx) < scorer.context))
+            for idx, w in enumerate(ctx)
+        ]
         ids = ids[-scorer.context:]
         tokens = np.full((1, scorer.context), PAD, dtype=np.int32)
         tokens[0, scorer.context - len(ids):] = ids
@@ -141,7 +146,7 @@ def check(checkpoint: Path, package: Path, count: int, int8: bool = False):
         times.append(time.perf_counter() - t)
         top = ref > -20  # compare where it matters
         worst = max(worst, float(np.abs(ref[top] - got[top]).max()))
-        differ += int(ref[3:].argmax() != got[3:].argmax())
+        differ += int(ref[scorer.n_specials:].argmax() != got[scorer.n_specials:].argmax())
         if end_token:
             with torch.no_grad():
                 ref_end = float(scorer.model.keyboard_log_probs(torch.from_numpy(tokens), end_token=True)[0, BOS])

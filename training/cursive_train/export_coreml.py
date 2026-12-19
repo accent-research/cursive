@@ -1,7 +1,7 @@
 """Export a checkpoint to Core ML and check it against PyTorch (phase 3 of `docs/training-plan.md`).
 
     uv run python -m cursive_train.export_coreml runs/<config>/<time>/best.pt [--name cursive-encoder]
-        [--precision fp16|fp32] [--check 2000]
+        [--precision fp32|fp16] [--check 2000]
 
 Writes `data/models/<name>.mlpackage` (gitignored): an ML Program with fixed shapes, the same
 interface as FUTO's encoder in the keyboard — inputs `path` [1, 2, 64] (x row then y row, the
@@ -72,6 +72,16 @@ def export(checkpoint: Path, name: str, precision: str) -> Path:
     with torch.no_grad():
         traced = torch.jit.trace(wrapped, example)
     started = time.time()
+    def fp16_op_selector(op) -> bool:
+        if op.op_type == "conv" and getattr(op, "groups", None) is not None and op.groups.val == 6:
+            return False
+        return op.op_type in {"conv", "linear", "matmul"}
+
+    precision_cfg = (
+        ct.transform.FP16ComputePrecision(op_selector=fp16_op_selector)
+        if precision == "fp16"
+        else ct.precision.FLOAT32
+    )
     mlmodel = ct.convert(
         traced,
         inputs=[
@@ -81,7 +91,7 @@ def export(checkpoint: Path, name: str, precision: str) -> Path:
         ],
         outputs=[ct.TensorType(name="log_probs", dtype=np.float32)],
         convert_to="mlprogram",
-        compute_precision=ct.precision.FLOAT16 if precision == "fp16" else ct.precision.FLOAT32,
+        compute_precision=precision_cfg,
         minimum_deployment_target=ct.target.iOS18,
     )
     mlmodel.short_description = "Cursive swipe encoder: CTC log probabilities over key slots, then blank."
@@ -156,7 +166,7 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("--name", default="cursive-encoder")
-    parser.add_argument("--precision", choices=["fp16", "fp32"], default="fp16")
+    parser.add_argument("--precision", choices=["fp16", "fp32"], default="fp32")
     parser.add_argument("--check", type=int, default=2000, help="swipes to compare (0: skip)")
     parser.add_argument("--units", choices=["all", "cpu", "ne"], default="all")
     parser.add_argument("--emit", help="also write Core ML emissions-<EMIT>.f32 for the evaluation sets")

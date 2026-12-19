@@ -8,11 +8,11 @@
 # but in GitHub release files (scripts/fetch-models.sh installs those without training). Needs uv (the
 # training/ environment) and macOS.
 #
-# Usage: scripts/export-cursive-encoder.sh training/runs/<config>/<time>/best.pt [fp16|fp32]
+# Usage: scripts/export-cursive-encoder.sh training/runs/<config>/<time>/best.pt [fp32|fp16]
 set -eu
 
-CHECKPOINT=${1:?usage: scripts/export-cursive-encoder.sh <checkpoint.pt> [fp16|fp32]}
-PRECISION=${2:-fp16}
+CHECKPOINT=${1:?usage: scripts/export-cursive-encoder.sh <checkpoint.pt> [fp32|fp16]}
+PRECISION=${2:-fp32}
 ROOT=$(cd "$(dirname "$0")/.." && pwd)
 CHECKPOINT=$(cd "$(dirname "$CHECKPOINT")" && pwd)/$(basename "$CHECKPOINT")
 cd "$ROOT/training"

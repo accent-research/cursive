@@ -28,6 +28,7 @@ class EncoderConfig:
     dct: int = 8  # N: N² spectral coefficients
     dropout: float = 0.1
     se_ratio: int = 4
+    kinematics: str = "legacy"  # "legacy" (8ch) or "dwell_sincos" (11ch)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -42,24 +43,39 @@ def savgol_kernels() -> torch.Tensor:
 
 
 class Features(nn.Module):
-    """(x, y) → 8 features: position, velocity, acceleration, speed, curvature."""
+    """(x, y) → kinematic features: 8ch legacy or 11ch dwell_sincos."""
 
-    def __init__(self):
+    def __init__(self, mode: str = "legacy"):
         super().__init__()
+        if mode not in ("legacy", "dwell_sincos"):
+            raise ValueError(f"unsupported kinematics mode: {mode}")
+        self.mode = mode
+        self.out_channels = 8 if mode == "legacy" else 11
         k = savgol_kernels()  # [3, 7]
         # Applied per axis: weight [6, 1, 7] with groups=2 → x: value, vel, acc; y: same
         self.register_buffer("kernel", k.repeat(2, 1).unsqueeze(1), persistent=False)
 
-    def forward(self, path: torch.Tensor) -> torch.Tensor:  # [B, 2, T] → [B, 8, T]
+    def forward(self, path: torch.Tensor) -> torch.Tensor:  # [B, 2, T] → [B, C, T]
         padded = F.pad(path, (3, 3), mode="replicate")
         f = F.conv1d(padded.repeat_interleave(3, dim=1), self.kernel, groups=6)
         x, vx, ax, y, vy, ay = f.unbind(1)
         speed = torch.sqrt(vx * vx + vy * vy + 1e-12)
-        heading = torch.atan2(vy, vx)
-        turn = heading[:, 1:] - heading[:, :-1]
-        turn = torch.remainder(turn + math.pi, 2 * math.pi) - math.pi
-        curvature = F.pad(turn, (1, 0)).clamp(-2.0, 2.0)
-        return torch.stack([x, y, vx, vy, ax, ay, speed, curvature], dim=1)
+        if self.mode == "legacy":
+            heading = torch.atan2(vy, vx)
+            turn = heading[:, 1:] - heading[:, :-1]
+            turn = torch.remainder(turn + math.pi, 2 * math.pi) - math.pi
+            curvature = F.pad(turn, (1, 0)).clamp(-2.0, 2.0)
+            return torch.stack([x, y, vx, vy, ax, ay, speed, curvature], dim=1)
+        norm = speed.clamp(min=1e-6)
+        ux, uy = vx / norm, vy / norm
+        cos_turn = F.pad(ux[:, 1:] * ux[:, :-1] + uy[:, 1:] * uy[:, :-1], (1, 0), value=1.0)
+        sin_turn = F.pad(ux[:, :-1] * uy[:, 1:] - uy[:, :-1] * ux[:, 1:], (1, 0), value=0.0)
+        mean_speed = speed.mean(dim=1, keepdim=True) + 1e-4
+        rel_dwell = torch.log((mean_speed / (speed + 1e-4)).clamp(0.1, 20.0))
+        dx = x.unsqueeze(2) - x.unsqueeze(1)
+        dy = y.unsqueeze(2) - y.unsqueeze(1)
+        spatial_density = torch.exp(-(dx * dx + dy * dy) * (1.0 / (2.0 * 0.06 * 0.06))).mean(dim=2)
+        return torch.stack([x, y, vx, vy, ax, ay, speed, cos_turn, sin_turn, rel_dwell, spatial_density], dim=1)
 
 
 class GRN1d(nn.Module):
@@ -113,9 +129,10 @@ class SwipeEncoder(nn.Module):
     def __init__(self, cfg: EncoderConfig | None = None):
         super().__init__()
         self.cfg = cfg = cfg or EncoderConfig()
-        self.features = Features()
-        self.input_norm = nn.BatchNorm1d(8)
-        self.stem = nn.Sequential(nn.Conv1d(8, cfg.width, 7, padding=3), nn.BatchNorm1d(cfg.width), nn.GELU())
+        self.features = Features(cfg.kinematics)
+        in_ch = self.features.out_channels
+        self.input_norm = nn.BatchNorm1d(in_ch)
+        self.stem = nn.Sequential(nn.Conv1d(in_ch, cfg.width, 7, padding=3), nn.BatchNorm1d(cfg.width), nn.GELU())
         self.blocks = nn.Sequential(*(Block(cfg.width, d, cfg) for d in cfg.dilations))
         self.adapter = nn.Sequential(nn.Conv1d(cfg.width, cfg.head_width, 2, stride=2), nn.BatchNorm1d(cfg.head_width), nn.GELU())
         self.coef = nn.Linear(cfg.head_width, cfg.dct * cfg.dct)

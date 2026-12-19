@@ -61,8 +61,8 @@ public final nonisolated class NeuralContextModel: @unchecked Sendable {
     private let window: Int
     private let tokens: MLMultiArray
     private let lock = NSLock()
-    private var cache: [[String]: [Float]] = [:]
-    private var order: [[String]] = []
+    private var cache: [[Int32]: [Float]] = [:]
+    private var order: [[Int32]] = []
     private static let cacheSize = 4
 
     /// `compiledModelURL`: the `.mlmodelc`; `vocabularyURL`: its word list, one per line (or a
@@ -112,12 +112,13 @@ public final nonisolated class NeuralContextModel: @unchecked Sendable {
     /// The likeliest next words from the neural vocabulary after a non-empty `context`.
     public func predictions(after context: [String], limit: Int) -> [String] {
         guard limit > 0, !context.isEmpty, let distribution = distribution(after: context) else { return [] }
+        let startSlot = vocab.firstWordIndex
         let end = min(distribution.count, vocab.count)
-        guard end > 3 else { return [] }
+        guard end > startSlot else { return [] }
         var top: [(id: Int, score: Float)] = []
         top.reserveCapacity(limit + 1)
         var cutoff = -Float.infinity
-        for index in 3 ..< end where distribution[index] > cutoff && !vocab.isEmptyWord(at: index) {
+        for index in startSlot ..< end where distribution[index] > cutoff && !vocab.isEmptyWord(at: index) {
             let score = distribution[index]
             let slot = top.firstIndex { $0.score < score } ?? top.count
             top.insert((index, score), at: slot)
@@ -133,14 +134,15 @@ public final nonisolated class NeuralContextModel: @unchecked Sendable {
 
     /// The next word's log-probabilities after `context`, from the cache or one Core ML call.
     func distribution(after context: [String]) -> [Float]? {
-        let key = context.map { $0.lowercased() }
+        var sentence = [Self.start] + context.enumerated().map { index, word in
+            vocab.tokenID(of: word, isSentenceStart: index == 0 && context.count < window)
+        }
+        sentence = Array(sentence.suffix(window))
         lock.lock()
         defer { lock.unlock() }
-        if let cached = cache[key] {
+        if let cached = cache[sentence] {
             return cached
         }
-        var sentence = [Self.start] + key.map { id(of: $0) ?? Self.unknown }
-        sentence = Array(sentence.suffix(window))
         let offset = window - sentence.count
         for slot in 0 ..< window {
             tokens[slot] = NSNumber(value: slot < offset ? Self.pad : sentence[slot - offset])
@@ -150,8 +152,8 @@ public final nonisolated class NeuralContextModel: @unchecked Sendable {
               let values = output.featureValue(for: "log_probs")?.multiArrayValue
         else { return nil }
         let distribution = Self.readFloats(from: values)
-        cache[key] = distribution
-        order.append(key)
+        cache[sentence] = distribution
+        order.append(sentence)
         if order.count > Self.cacheSize {
             cache[order.removeFirst()] = nil
         }
