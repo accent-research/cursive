@@ -1,15 +1,15 @@
 @testable import CursiveKeyboardKit
 import Foundation
 import Testing
+import UIKit
 
 /// Targeted tests for 0.6.1 spacing, Return-trimming, smart-punctuation undo, and bar-undo UX fixes.
 @MainActor
+@Suite(.serialized)
 struct CorrectionUXTests {
     private func realKeyboard() throws -> KeyboardHarness? {
-        let base = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-            .appending(path: "CursiveKeyboard/Lexicon")
-        guard let lexicon = Lexicon(contentsOf: base.appending(path: "en-US.lexicon")),
-              let ngram = NGramModel(contentsOf: base.appending(path: "en-US.ngram"), lexicon: lexicon),
+        guard let lexicon = TestModels.sharedLexicon,
+              let ngram = TestModels.sharedNGram,
               let encoder = TestModels.encoder()
         else { return nil }
         var settings = KeyboardHarness.testSettings
@@ -22,13 +22,15 @@ struct CorrectionUXTests {
     @Test func doubleSpacePeriodReturnAndClosingBracket() throws {
         let onReturn = try KeyboardHarness()
         onReturn.type("hello  ")
-        #expect(onReturn.text == "hello. ")
+        #expect(onReturn.text == "hello.")
         onReturn.tap(.returnKey)
-        #expect(onReturn.text == "hello.\n", "double-space period trailing space must trim before Return")
+        #expect(onReturn.text == "hello.\n", "double-space period leaves no trailing space before Return")
 
         let closed = try KeyboardHarness()
         closed.type("hello  )")
-        #expect(closed.text == "hello.) ", "closing bracket should move before double-space period space")
+        #expect(closed.text == "hello.)", "closing bracket should attach before deferred space")
+        closed.type("next")
+        #expect(closed.text == "hello.) next", "deferred space materializes before the next word")
     }
 
     @Test func returnTrimsAutoSpaceEvenWithProxyLag() throws {
@@ -44,9 +46,9 @@ struct CorrectionUXTests {
     @Test func reflexiveSpaceAfterPunctuationStillTrimsBeforeReturn() throws {
         let onReturn = try KeyboardHarness()
         onReturn.type("hello. ")
-        #expect(onReturn.text == "hello. ", "first reflexive space is swallowed")
+        #expect(onReturn.text == "hello. ", "first reflexive space materializes once")
         onReturn.tap(.returnKey)
-        #expect(onReturn.text == "hello.\n", "swallowed space must not clear automaticSpace before Return")
+        #expect(onReturn.text == "hello.\n", "materialized reflexive space still trims before Return")
 
         let twoSpaces = try KeyboardHarness()
         twoSpaces.type("hello.  ")
@@ -57,7 +59,7 @@ struct CorrectionUXTests {
         let keyboard = try KeyboardHarness()
         keyboard.swipe("Mr.", "Mr")
         keyboard.type(".")
-        #expect(keyboard.text == "Mr. ")
+        #expect(keyboard.text == "Mr.")
         keyboard.tap(.returnKey)
         #expect(keyboard.text == "Mr.\n")
     }
@@ -65,11 +67,15 @@ struct CorrectionUXTests {
     @Test func autoSpaceAfterClosingPunctuationAndNonDecimalDigits() throws {
         let quoted = try KeyboardHarness()
         quoted.type("(thanks).")
-        #expect(quoted.text == "(thanks). ")
+        #expect(quoted.text == "(thanks).")
+        quoted.type("ok")
+        #expect(quoted.text == "(thanks). ok")
 
         let exclaimed = try KeyboardHarness()
         exclaimed.type("at 5!")
-        #expect(exclaimed.text == "at 5! ")
+        #expect(exclaimed.text == "at 5!")
+        exclaimed.type("2")
+        #expect(exclaimed.text == "at 5! 2")
 
         let decimal = try KeyboardHarness()
         decimal.type("3.14 and 1,000")
@@ -87,11 +93,19 @@ struct CorrectionUXTests {
 
         let ellipsis = try KeyboardHarness()
         ellipsis.type("so...")
-        #expect(ellipsis.text == "so… ")
+        #expect(ellipsis.text == "so…")
         ellipsis.tap(.backspace)
-        #expect(ellipsis.text == "so... ")
+        #expect(ellipsis.text == "so...")
         ellipsis.tap(.returnKey)
-        #expect(ellipsis.text == "so...\n", "restoring '... ' preserves automatic trailing space for Return")
+        #expect(ellipsis.text == "so...\n", "restoring '...' preserves deferred spacing before Return")
+        ellipsis.type("ok")
+        #expect(ellipsis.text == "so...\nok")
+
+        let ellipsisNext = try KeyboardHarness()
+        ellipsisNext.type("so...")
+        ellipsisNext.tap(.backspace)
+        ellipsisNext.type("ok")
+        #expect(ellipsisNext.text == "so... ok", "restoring '...' preserves deferred spacing before the next word")
     }
 
     @Test func retroactiveCorrectionUndoChipRestoresOriginalWhileTypingWordThree() throws {
@@ -160,5 +174,137 @@ struct CorrectionUXTests {
         keyboard.tap(.backspace)
         #expect(keyboard.text == "")
         #expect(keyboard.bar.isEmpty)
+    }
+}
+
+extension CorrectionUXTests {
+    private func withHarness(_ body: (KeyboardHarness) throws -> Void) throws {
+        let keyboard = try KeyboardHarness()
+        defer { keyboard.close() }
+        try body(keyboard)
+    }
+
+    @Test func postDigitColonAndUrlSchemeDoNotInsertSpaces() throws {
+        for sample in ["5:45", "12:30:00", "16:9", ":8080"] {
+            try withHarness { keyboard in
+                keyboard.type(sample)
+                #expect(keyboard.text == sample, "\(sample) must not insert or defer a space")
+                #expect(keyboard.controller.pendingPunctuationSpace == nil)
+            }
+        }
+        try withHarness { note in
+            note.type("Note:5")
+            #expect(note.text == "Note: 5")
+        }
+        try withHarness { step in
+            step.type("Step 1:")
+            step.swipe("good")
+            #expect(step.text == "Step 1: good")
+        }
+        try withHarness { url in
+            let schemePrefix = "https:" + "//"
+            url.type(schemePrefix)
+            #expect(url.text == schemePrefix)
+        }
+    }
+
+    @Test func lazyPostPunctuationLeavesNoTrailingSpaceAndShiftsImmediately() throws {
+        for sample in ["Sounds good.", "Really?", "Thanks!", "Sounds good  "] {
+            let expected = sample.hasSuffix("  ") ? "Sounds good." : sample
+            try withHarness { onSend in
+                onSend.type(sample)
+                #expect(onSend.text == expected, "\(sample) must leave zero trailing space before send")
+                onSend.send()
+                #expect(onSend.controller.pendingPunctuationSpace == nil, "\(sample) clears deferred space on send")
+            }
+            try withHarness { onClose in
+                onClose.type(sample)
+                onClose.close()
+                #expect(onClose.text == expected, "\(sample) must leave zero trailing space on dismiss")
+            }
+            try withHarness { onReturn in
+                onReturn.type(sample)
+                onReturn.tap(.returnKey)
+                #expect(onReturn.text == expected + "\n")
+            }
+        }
+        for sample in ["Sounds good.", "Ask Dr.", "“Hi.”", "(See this.)"] {
+            try withHarness { keyboard in
+                keyboard.field.autocapitalizationType = .sentences
+                keyboard.controller.textDidChange(nil)
+                keyboard.type(sample)
+                #expect(keyboard.controller.keyboardView.shiftState == .once, "\(sample) should auto-shift")
+            }
+        }
+        try withHarness { lagged in
+            lagged.field.autocapitalizationType = .sentences
+            lagged.controller.textDidChange(nil)
+            lagged.type("Sounds good")
+            lagged.field.lagSteps = 1
+            lagged.tap(.character("."))
+            #expect(lagged.controller.keyboardView.shiftState == .once, "lagged proxy should still auto-shift")
+            lagged.field.lagSteps = 0
+        }
+        for sample in ["Wait,", "fruit, e.g.", "5:"] {
+            try withHarness { keyboard in
+                keyboard.field.autocapitalizationType = .sentences
+                keyboard.controller.textDidChange(nil)
+                keyboard.type(sample)
+                #expect(keyboard.controller.keyboardView.shiftState == .off, "\(sample) must not auto-shift")
+            }
+        }
+    }
+
+    @Test func lazyPostPunctuationMaterializesSpaceOnDemand() throws {
+        try withHarness { tapped in
+            tapped.field.autocapitalizationType = .sentences
+            tapped.controller.textDidChange(nil)
+            tapped.type("Sounds good.yes")
+            #expect(tapped.text == "Sounds good. Yes")
+        }
+        try withHarness { swiped in
+            swiped.field.autocapitalizationType = .sentences
+            swiped.controller.textDidChange(nil)
+            swiped.type("Sounds good.")
+            swiped.swipe("great")
+            #expect(swiped.text == "Sounds good. Great")
+        }
+        try withHarness { doubleQuote in
+            doubleQuote.type("She said,\"hi\"")
+            #expect(doubleQuote.text == "She said, “hi”")
+        }
+        try withHarness { singleQuote in
+            singleQuote.type("She said,'hi'")
+            #expect(singleQuote.text == "She said, ‘hi’")
+        }
+        try withHarness { bracket in
+            bracket.type("Done.(ok)")
+            #expect(bracket.text == "Done. (ok)")
+        }
+        try withHarness { currency in
+            currency.type("Total:$5")
+            #expect(currency.text == "Total: $5")
+        }
+        try withHarness { emoji in
+            emoji.type("Thanks!")
+            emoji.tap(.character("😀"))
+            #expect(emoji.text == "Thanks! 😀")
+        }
+        try withHarness { closingQuote in
+            closingQuote.field.autocapitalizationType = .sentences
+            closingQuote.controller.textDidChange(nil)
+            closingQuote.type("\"hi.\"next")
+            #expect(closingQuote.text == "“hi.” Next")
+        }
+        try withHarness { prediction in
+            prediction.type("hello,")
+            prediction.controller.insertPrediction("world")
+            #expect(prediction.text == "hello, world ")
+        }
+        try withHarness { deleted in
+            deleted.type("hello.")
+            deleted.tap(.backspace)
+            #expect(deleted.text == "hello")
+        }
     }
 }

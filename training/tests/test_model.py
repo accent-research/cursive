@@ -3,7 +3,7 @@ import torch
 from cursive_train.layouts import MAX_KEYS
 from cursive_train.lm_data import classify_unk
 from cursive_train.lm_model import BOS, UNKNOWN, UNK_CAP, UNK_ED, UNK_ING, UNK_LY, UNK_NUM, UNK_S, ContextLM
-from cursive_train.model import EncoderConfig, Features, SwipeEncoder, layout_pitch, parameter_count
+from cursive_train.model import EncoderConfig, Features, SwipeEncoder, parameter_count
 
 
 def test_shapes_and_initial_gate():
@@ -87,64 +87,3 @@ def test_morph_unk_classification_and_lm():
     assert end_lp[:, 0].exp().item() < 1e-3
     assert end_lp[:, 2:9].exp().max() < 1e-3
     assert end_lp[:, BOS].item() > -10.0
-
-
-def _grid_keys(cols: int, rows: int) -> tuple[torch.Tensor, torch.Tensor]:
-    xs = torch.linspace(0.5 / cols, 1.0 - 0.5 / cols, cols)
-    ys = torch.linspace(0.5 / rows, 1.0 - 0.5 / rows, rows)
-    pts = [[float(x), float(y)] for y in ys for x in xs]
-    keys = torch.zeros(1, MAX_KEYS, 2)
-    mask = torch.zeros(1, MAX_KEYS, dtype=torch.bool)
-    keys[0, : len(pts)] = torch.tensor(pts)
-    mask[0, : len(pts)] = True
-    return keys, mask
-
-
-def test_layout_pitch_estimation():
-    q_keys, q_mask = _grid_keys(10, 3)
-    qx, qy = layout_pitch(q_keys, q_mask)
-    torch.testing.assert_close(qx, torch.tensor([[0.10]]), atol=1e-4, rtol=0)
-    torch.testing.assert_close(qy, torch.tensor([[1.0 / 3.0]]), atol=1e-4, rtol=0)
-
-    g_keys, g_mask = _grid_keys(6, 5)
-    gx, gy = layout_pitch(g_keys, g_mask)
-    torch.testing.assert_close(gx, torch.tensor([[1.0 / 6.0]]), atol=1e-4, rtol=0)
-    torch.testing.assert_close(gy, torch.tensor([[0.20]]), atol=1e-4, rtol=0)
-
-
-def test_dwell_sincos_norm_hunting_invariance_and_trace():
-    feats = Features("dwell_sincos_norm")
-    # Constant-velocity motion across [0.1, 0.9] vs same motion with a 25-frame hunting pause at the start.
-    fast_x = torch.linspace(0.1, 0.9, 64)
-    fast = torch.stack([fast_x, torch.full((64,), 0.5)]).unsqueeze(0)
-    hunt_x = torch.cat([torch.full((25,), 0.1), torch.linspace(0.1, 0.9, 39)])
-    hunt = torch.stack([hunt_x, torch.full((64,), 0.5)]).unsqueeze(0)
-    f_fast = feats(fast)[0]
-    f_hunt = feats(hunt)[0]
-    assert f_fast.shape == (11, 64)
-    # Moving-frame rel_dwell under contraharmonic ref_speed stays close even with a 25-frame pause.
-    assert f_hunt[9, 45].abs() < 0.35
-
-    # Local consecutive dwell gives higher spatial_density than revisiting the same point 40 frames later.
-    local_x = torch.cat([torch.linspace(0.1, 0.5, 24), torch.full((16,), 0.5), torch.linspace(0.5, 0.9, 24)])
-    revisit_x = torch.cat([
-        torch.full((1,), 0.5),
-        torch.linspace(0.5, 0.9, 19),
-        torch.linspace(0.9, 0.1, 20),
-        torch.linspace(0.1, 0.5, 19),
-        torch.linspace(0.5, 0.8, 5),
-    ])
-    f_local = feats(torch.stack([local_x, torch.full((64,), 0.5)]).unsqueeze(0))[0]
-    f_revisit = feats(torch.stack([revisit_x, torch.full((64,), 0.5)]).unsqueeze(0))[0]
-    assert f_local[10, 32] > f_revisit[10, 0] + 0.25
-
-    model = SwipeEncoder(EncoderConfig(kinematics="dwell_sincos_norm")).eval()
-    keys, mask = _grid_keys(10, 3)
-    path = torch.rand(1, 2, 64)
-    with torch.no_grad():
-        traced = torch.jit.trace(model, (path, keys, mask))
-        ref = model(path, keys, mask)
-        got = traced(path, keys, mask)
-    torch.testing.assert_close(got, ref, atol=1e-5, rtol=1e-5)
-    assert ref.shape == (1, 32, MAX_KEYS + 1)
-    torch.testing.assert_close(ref.exp().sum(-1), torch.ones(1, 32))

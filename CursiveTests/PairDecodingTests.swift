@@ -252,13 +252,13 @@ struct PairDecodingTests {
         swipe(keyboard, scores)
         #expect(keyboard.text == "the")
         keyboard.type(".")
-        #expect(keyboard.text == "three. ", "period evidence should revise to the sentence-final word")
+        #expect(keyboard.text == "three.", "period evidence should revise to the sentence-final word")
         keyboard.backspace()
         #expect(keyboard.text == "the", "backspace right after should restore the original swiped word")
 
         swipe(keyboard, ["Mr": -1.0, "my": -1.2])
         keyboard.type(".")
-        #expect(keyboard.text == "the Mr. ", "abbreviations do not trigger sentence-end revision")
+        #expect(keyboard.text == "the Mr.", "abbreviations do not trigger sentence-end revision")
     }
 
     @Test func legacyContextModelWithoutEndTokenReturnsNilEndProbability() throws {

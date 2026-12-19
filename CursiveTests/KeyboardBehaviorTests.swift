@@ -280,7 +280,7 @@ extension KeyboardBehaviorTests {
     @Test func returnDropsTheSpaceAddedAfterPunctuation() throws {
         let keyboard = try KeyboardHarness()
         keyboard.type("hello.")
-        #expect(keyboard.text == "hello. ", "a space goes in after the period")
+        #expect(keyboard.text == "hello.", "post-punctuation space is deferred until the next word")
         keyboard.tap(.returnKey)
         #expect(keyboard.text == "hello.\n")
     }

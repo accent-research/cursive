@@ -304,6 +304,8 @@ extension KeyboardViewController {
     func undoCorrection(_ correction: LastCorrection, keepSeparator: Bool) {
         keyboardView.clearWordTaps()
         pendingTouchTurn = nil
+        automaticSpace = nil
+        pendingPunctuationSpace = nil
         let proxy = textDocumentProxy
         let before = proxy.documentContextBeforeInput ?? ""
         for _ in 0 ..< correction.replacement.count + correction.separator.count {
@@ -329,9 +331,13 @@ extension KeyboardViewController {
             pendingWordKeptCasing = isCasingKeep
         }
         // Picked in the bar, the space after it counts as the keyboard's own, like after any
-        // picked word: punctuation goes before it ("teh" picked, then "." → "teh. ").
+        // picked word: punctuation goes before it ("teh" picked, then "." → "teh.").
         if keepSeparator, correction.separator == " " {
             noteAutomaticSpace(expectedBefore: restored + " ")
+        } else if keepSeparator, !correction.separator.isEmpty,
+                  addsSpaceAfter(correction.separator, before: restored)
+        {
+            notePendingPunctuationSpace(expectedBefore: restored + correction.separator)
         }
         updateAutoShift()
         updatePredictions()
@@ -356,6 +362,8 @@ extension KeyboardViewController {
             lastCorrection = nil
             if correction.separator == " " {
                 noteAutomaticSpace()
+            } else if !correction.separator.isEmpty, isAfterPendingPunctuationSpace {
+                // Keep deferred post-punctuation spacing armed when accepting the correction.
             }
             updatePredictions()
         } else {

@@ -28,7 +28,7 @@ class EncoderConfig:
     dct: int = 8  # N: N² spectral coefficients
     dropout: float = 0.1
     se_ratio: int = 4
-    kinematics: str = "legacy"  # "legacy" (8ch), "dwell_sincos" (11ch), or "dwell_sincos_norm" (11ch)
+    kinematics: str = "legacy"  # "legacy" (8ch) or "dwell_sincos" (11ch)
 
     def to_dict(self) -> dict:
         return asdict(self)
@@ -42,54 +42,20 @@ def savgol_kernels() -> torch.Tensor:
     return torch.stack([coeffs[0], coeffs[1], 2 * coeffs[2]]).float()  # value, d/dt, d²/dt²
 
 
-def layout_pitch(keys: torch.Tensor, mask: torch.Tensor) -> tuple[torch.Tensor, torch.Tensor]:
-    """Estimate active layout horizontal neighbor pitch and vertical row pitch ([B, 1] each)."""
-    m = mask.to(keys.dtype)  # [B, K]
-    pair = m.unsqueeze(2) * m.unsqueeze(1)  # [B, K, K]
-    kdx = (keys[:, :, 0:1] - keys[:, :, 0:1].transpose(1, 2)).abs()
-    kdy = (keys[:, :, 1:2] - keys[:, :, 1:2].transpose(1, 2)).abs()
-    same_row = pair * (kdy < 0.05).to(keys.dtype) * (kdx > 0.02).to(keys.dtype)
-    h_dist = (kdx * same_row + (1.0 - same_row) * 10.0).min(dim=2).values  # [B, K]
-    h_valid = (h_dist < 0.5).to(keys.dtype) * m
-    pitch_x = (
-        ((h_dist * h_valid).sum(dim=1, keepdim=True) + 0.10 * 1e-3)
-        / (h_valid.sum(dim=1, keepdim=True) + 1e-3)
-    ).clamp(0.04, 0.35)
-    diff_row = pair * (kdy > 0.06).to(keys.dtype)
-    v_dist = (kdy * diff_row + (1.0 - diff_row) * 10.0).min(dim=2).values  # [B, K]
-    v_valid = (v_dist < 0.6).to(keys.dtype) * m
-    pitch_y = (
-        ((v_dist * v_valid).sum(dim=1, keepdim=True) + (1.0 / 3.0) * 1e-3)
-        / (v_valid.sum(dim=1, keepdim=True) + 1e-3)
-    ).clamp(0.08, 0.50)
-    return pitch_x, pitch_y
-
-
 class Features(nn.Module):
-    """(x, y) → kinematic features: 8ch legacy, 11ch dwell_sincos, or 11ch dwell_sincos_norm."""
+    """(x, y) → kinematic features: 8ch legacy or 11ch dwell_sincos."""
 
     def __init__(self, mode: str = "legacy"):
         super().__init__()
-        if mode not in ("legacy", "dwell_sincos", "dwell_sincos_norm"):
+        if mode not in ("legacy", "dwell_sincos"):
             raise ValueError(f"unsupported kinematics mode: {mode}")
         self.mode = mode
         self.out_channels = 8 if mode == "legacy" else 11
         k = savgol_kernels()  # [3, 7]
         # Applied per axis: weight [6, 1, 7] with groups=2 → x: value, vel, acc; y: same
         self.register_buffer("kernel", k.repeat(2, 1).unsqueeze(1), persistent=False)
-        if mode == "dwell_sincos_norm":
-            idx = torch.arange(POINTS, dtype=torch.float32)
-            dt = (idx.unsqueeze(1) - idx.unsqueeze(0)) / 5.0
-            w = torch.exp(-0.5 * dt * dt)
-            w = w / w.sum(dim=1, keepdim=True)
-            self.register_buffer("time_window", w.unsqueeze(0), persistent=False)
 
-    def forward(
-        self,
-        path: torch.Tensor,
-        pitch_x: torch.Tensor | None = None,
-        pitch_y: torch.Tensor | None = None,
-    ) -> torch.Tensor:  # [B, 2, T] → [B, C, T]
+    def forward(self, path: torch.Tensor) -> torch.Tensor:  # [B, 2, T] → [B, C, T]
         padded = F.pad(path, (3, 3), mode="replicate")
         f = F.conv1d(padded.repeat_interleave(3, dim=1), self.kernel, groups=6)
         x, vx, ax, y, vy, ay = f.unbind(1)
@@ -100,26 +66,6 @@ class Features(nn.Module):
             turn = torch.remainder(turn + math.pi, 2 * math.pi) - math.pi
             curvature = F.pad(turn, (1, 0)).clamp(-2.0, 2.0)
             return torch.stack([x, y, vx, vy, ax, ay, speed, curvature], dim=1)
-        if self.mode == "dwell_sincos_norm":
-            px = pitch_x if pitch_x is not None else path.new_full((path.shape[0], 1), 0.10)
-            py = pitch_y if pitch_y is not None else path.new_full((path.shape[0], 1), 1.0 / 3.0)
-            vx_k, vy_k = vx / px, vy / py
-            ax_k, ay_k = ax / px, ay / py
-            speed_k = torch.sqrt(vx_k * vx_k + vy_k * vy_k + 1e-12)
-            norm = speed_k.clamp(min=1e-6)
-            ux, uy = vx_k / norm, vy_k / norm
-            cos_turn = F.pad(ux[:, 1:] * ux[:, :-1] + uy[:, 1:] * uy[:, :-1], (1, 0), value=1.0)
-            sin_turn = F.pad(ux[:, :-1] * uy[:, 1:] - uy[:, :-1] * ux[:, 1:], (1, 0), value=0.0)
-            ref_speed = (speed_k * speed_k).mean(dim=1, keepdim=True) / (speed_k.mean(dim=1, keepdim=True) + 1e-3) + 1e-3
-            rel_dwell = torch.log((ref_speed / (speed_k + 1e-3)).clamp(0.2, 6.0))
-            sx, sy = (0.5 * px).unsqueeze(-1), (0.35 * py).unsqueeze(-1)
-            dx = (x.unsqueeze(2) - x.unsqueeze(1)) / sx
-            dy = (y.unsqueeze(2) - y.unsqueeze(1)) / sy
-            spatial_density = (torch.exp(-0.5 * (dx * dx + dy * dy)) * self.time_window).sum(dim=2)
-            return torch.stack(
-                [x, y, vx_k, vy_k, ax_k, ay_k, speed_k, cos_turn, sin_turn, rel_dwell, spatial_density],
-                dim=1,
-            )
         norm = speed.clamp(min=1e-6)
         ux, uy = vx / norm, vy / norm
         cos_turn = F.pad(ux[:, 1:] * ux[:, :-1] + uy[:, 1:] * uy[:, :-1], (1, 0), value=1.0)
@@ -203,22 +149,12 @@ class SwipeEncoder(nn.Module):
         cy = torch.cos(keys[..., 1:2] * self.freq)
         return (cx.unsqueeze(-1) * cy.unsqueeze(-2)).flatten(-2)
 
-    def hidden(
-        self,
-        path: torch.Tensor,
-        keys: torch.Tensor | None = None,
-        mask: torch.Tensor | None = None,
-    ) -> torch.Tensor:  # [B, 2, 64] → [B, 32, H]
-        if self.cfg.kinematics == "dwell_sincos_norm" and keys is not None and mask is not None:
-            px, py = layout_pitch(keys, mask)
-            feats = self.features(path, px, py)
-        else:
-            feats = self.features(path)
-        h = self.stem(self.input_norm(feats))
+    def hidden(self, path: torch.Tensor) -> torch.Tensor:  # [B, 2, 64] → [B, 32, H]
+        h = self.stem(self.input_norm(self.features(path)))
         return self.adapter(self.blocks(h)).transpose(1, 2)
 
     def forward(self, path, keys, mask, return_gate: bool = False):
-        h = self.hidden(path, keys, mask)
+        h = self.hidden(path)
         coef = self.coef(h)  # [B, 32, N²]
         gate = self.gate(h).squeeze(-1)  # [B, 32] (logit of λ)
         logits = coef @ self.basis(keys).transpose(1, 2)  # [B, 32, K]
