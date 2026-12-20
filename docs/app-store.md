@@ -59,12 +59,12 @@ Builds expire 90 days after upload.
 - **Description** (`1.0` live; `1.1` updates staged):
   > Cursive is a swipe keyboard that types what you mean. It never sends telemetry and it never tries to change your meaning. Your words are your own.
   >
-  > Draw a word across the letters and Cursive types it. Tap-typing works too, with optional suggestions, next-word predictions, and opt-in autocorrect that listens instead of overriding you.
+  > Draw a word across the letters and Cursive types it. Tap-typing works too, with suggestions, next-word predictions, and user-controllable autocorrect that listens instead of overriding you (Balanced by default; Cautious, Balanced, Eager, or off).
   >
-  > YOUR WORDS, UNFILTERED
-  > • Every word in the dictionary keeps its real-world frequency, slang and swearing included. Nothing is blocked or quietly swapped.
-  > • Swiping and opt-in autocorrect are built to recognize your words, not steer them.
-  > • Rather not see some words? Suggest any word less, turn it off, or have offensive words suggested less. Your call, off by default.
+  > YOUR WORDS, UNDER YOUR CONTROL
+  > • Every word in the ~173,000-word dictionary stays swipeable at real-world frequencies, slang and swearing included. Nothing is blocked or removed.
+  > • Swiping and autocorrect are built to recognize your words, not steer them—and every ranking setting is yours to control.
+  > • Slurs lose close-call ties by default to prevent accidental slips; switch to Unfiltered, demote profanity too, or tune any individual word anytime.
   >
   > PRIVATE BY DESIGN
   > • Works with Full Access turned off, so iOS itself keeps the keyboard off the network.
@@ -73,10 +73,10 @@ Builds expire 90 days after upload.
   > • Uses your Contacts names and iOS Text Replacements strictly in memory — never written to disk, still no Full Access.
   > • Open source under Apache 2.0 at github.com/accent-research/cursive — inspect every line of code and how the models are built.
   >
-  > SWIPING & OPT-IN AUTOCORRECT
+  > SWIPING & AUTOCORRECT
   > • Two on-device Core ML neural networks — a swipe encoder and a sentence context model — paired with a 170,000+-word dictionary and n-gram table.
   > • Live preview while you swipe, plus swipe up above the top row to capitalize a word or insert a single capital letter.
-  > • Opt-in autocorrect uses tap positions and sentence context, revises an earlier word once the next word clarifies it, and undoes any fix with one backspace so Cursive won't touch that word again.
+  > • Autocorrect (on by default at Balanced; adjustable to Cautious, Eager, or off) uses tap positions and sentence context, revises an earlier word once the next word clarifies it, and undoes any fix with one backspace so Cursive won't touch that word again.
   > • Keyboard layouts: QWERTY, Dvorak, Colemak, Colemak-DH, Workman, plus KASROZ and ClearFlow — layouts designed for swiping, with built-in practice levels.
   >
   > CUSTOMIZATION

@@ -104,10 +104,10 @@ struct LearningSettingsView: View {
                 .accessibilityIdentifier("offensiveWordsPicker")
             } footer: {
                 Text(
-                    "Suggests slurs, or slurs and profanity, less: they lose close calls with ordinary "
-                        + "words and are never an automatic correction. Nothing is removed: a word swiped "
-                        + "clearly still comes up, and one you use is suggested as usual again. Word list: "
-                        + "LDNOOBW (see About)."
+                    "Slurs less (default) and Slurs and profanity less rank those words lower so they lose close "
+                        + "calls with ordinary words and are never an automatic correction; Unfiltered scores every "
+                        + "word normally. Nothing is ever removed: a word swiped clearly still comes up, and one you "
+                        + "use is suggested normally again. Word list: LDNOOBW (see About)."
                 )
             }
 

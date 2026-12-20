@@ -28,8 +28,10 @@ struct KeyboardSettingsTests {
         #expect(settings.typoUsesPerDay == 4)
         #expect(settings.predictionsEnabled)
         #expect(settings.typingSuggestionsEnabled)
-        #expect(!settings.autocorrectEnabled)
+        #expect(settings.autocorrectEnabled)
         #expect(settings.correctionStrength == .balanced)
+        #expect(settings.offensiveWords == .slurs)
+        #expect(OffensiveWordSetting.asUsual.title == "Unfiltered")
         #expect(settings.doubleSpacePeriodEnabled)
         #expect(settings.smartPunctuationEnabled)
         #expect(settings.trailFadeDuration == 0.35)
@@ -124,6 +126,7 @@ struct KeyboardSettingsTests {
         settings.typingSuggestionsEnabled = useMinimums
         settings.autocorrectEnabled = !useMinimums
         settings.correctionStrength = useMinimums ? .eager : .cautious
+        settings.offensiveWords = useMinimums ? .asUsual : .slursAndProfanity
         settings.doubleSpacePeriodEnabled = useMinimums
         settings.smartPunctuationEnabled = !useMinimums
         settings.wordDeleteDelay = pick(KeyboardSettings.wordDeleteDelaySpec)
@@ -160,9 +163,15 @@ struct KeyboardSettingsTests {
         store.set("garbage", forKey: "keyRepeatDelay")
         store.set("9999", forKey: "wordDeleteMaxRate")
         store.set("reckless", forKey: "correctionStrength")
+        store.set("unfiltered", forKey: "offensiveWords")
         store.set("both", forKey: "hand")
         let settings = KeyboardSettings.load(from: store)
         #expect(settings.correctionStrength == .balanced)
+        #expect(settings.offensiveWords == .asUsual)
+        store.set("asUsual", forKey: "offensiveWords")
+        #expect(KeyboardSettings.load(from: store).offensiveWords == .asUsual)
+        store.set("unknown", forKey: "offensiveWords")
+        #expect(KeyboardSettings.load(from: store).offensiveWords == .slurs)
         #expect(settings.hand == .right)
         #expect(settings.keyRepeatRate == 40)
         #expect(settings.longPressDelay == 0.15)
@@ -176,8 +185,9 @@ struct KeyboardSettingsTests {
         var settings = KeyboardSettings()
         settings.predictionsEnabled = false
         settings.typingSuggestionsEnabled = false
-        settings.autocorrectEnabled = true
+        settings.autocorrectEnabled = false
         settings.correctionStrength = .eager
+        settings.offensiveWords = .asUsual
         settings.doubleSpacePeriodEnabled = false
         settings.smartPunctuationEnabled = false
         settings.keyRepeatRate = 33

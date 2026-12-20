@@ -39,20 +39,29 @@ public nonisolated enum CorrectionStrength: String, CaseIterable, Sendable {
     }
 }
 
-/// Learning → Offensive words (user, 2026-11-20): suggest slurs, or slurs and profanity, less.
-/// Never removed: still swiped when meant clearly, and a word the user uses is suggested as
-/// usual again. Off by default (no censorship).
+/// Learning → Offensive words (user, 2026-11-20; default changed to `.slurs` 2026-12-19):
+/// suggest slurs (default), or slurs and profanity, less; or `Unfiltered` for normal scoring.
+/// Never removed: still swiped when meant clearly, and a word the user uses is suggested normally
+/// again.
 public nonisolated enum OffensiveWordSetting: String, CaseIterable, Sendable {
     case asUsual
     case slurs
     case slursAndProfanity
 
     public static let key = "offensiveWords"
-    public static let defaultValue = OffensiveWordSetting.asUsual
+    public static let defaultValue = OffensiveWordSetting.slurs
+
+    public init?(storedValue: String) {
+        if storedValue.lowercased() == "unfiltered" {
+            self = .asUsual
+        } else {
+            self.init(rawValue: storedValue)
+        }
+    }
 
     public var title: String {
         switch self {
-        case .asUsual: "As usual"
+        case .asUsual: "Unfiltered"
         case .slurs: "Slurs less"
         case .slursAndProfanity: "Slurs and profanity less"
         }
@@ -205,7 +214,7 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
 
     /// Replaces a tapped word the dictionary doesn't know with a clear correction when it's
     /// finished (space or punctuation). The original is offered in the bar; backspace undoes.
-    public var autocorrectEnabled = false
+    public var autocorrectEnabled = true
 
     /// How sure a correction must be before it's made automatically.
     public var correctionStrength = CorrectionStrength.defaultValue

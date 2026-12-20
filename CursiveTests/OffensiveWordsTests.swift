@@ -13,6 +13,7 @@ struct OffensiveWordsTests {
     @Test func eachLevelSuggestsItsWordsLessAndAWordInUseAsUsual() {
         let list = Self.placeholders
         let unused = { (_: String) in false }
+        #expect(KeyboardSettings.defaults.offensiveWords == .slurs)
         #expect(list.words(for: .asUsual, usedByUser: unused).isEmpty)
         #expect(list.words(for: .slurs, usedByUser: unused) == ["zorblat"])
         #expect(list.words(for: .slursAndProfanity, usedByUser: unused) == ["zorblat", "frazzit"])
