@@ -19,7 +19,7 @@ import numpy as np
 import torch
 import torch.nn.functional as F
 
-from .augment import augment
+from .augment import augment, augment_pause
 from .data import STEPS, SwipeSet, ctc_length, select, word_to_label
 from .layouts import LAYOUT_NAMES, MAX_KEYS, layout_table, load_all
 from .model import EncoderConfig, SwipeEncoder, parameter_count
@@ -37,6 +37,7 @@ DEFAULTS = {
     "clip": 1.0,
     "emit_alpha": 0.05,
     "augment": True,
+    "pause_augment": 0.0,
     "model": {},
     "eval_every": 1,  # epochs
     # Fine-tuning: start from this checkpoint's weights (path relative to training/).
@@ -287,6 +288,8 @@ def main():
             original = labels
             if cfg["augment"]:
                 pts, keys, labels = augment(pts, keys, kmask, krows, labels, lengths, gen)
+            if cfg["pause_augment"] > 0:
+                pts = augment_pause(pts, lengths, cfg["pause_augment"], gen)
             for group in opt.param_groups:
                 group["lr"] = lr_at(step, total_steps, cfg)
             ctc, emit, log_probs = losses(model, pts, keys, kmask, labels, lengths, cfg["emit_alpha"])
