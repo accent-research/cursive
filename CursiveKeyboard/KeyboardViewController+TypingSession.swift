@@ -160,6 +160,11 @@ extension KeyboardViewController {
         set { typingSession.wordDeleteContext = newValue }
     }
 
+    var isHoldingBackspace: Bool {
+        get { typingSession.isHoldingBackspace }
+        set { typingSession.isHoldingBackspace = newValue }
+    }
+
     var isDeletingWords: Bool {
         get { typingSession.isDeletingWords }
         set { typingSession.isDeletingWords = newValue }
@@ -250,6 +255,7 @@ extension KeyboardViewController {
 
     override func selectionDidChange(_: UITextInput?) {
         typingSession.fieldSnapshot.invalidate()
+        typingSession.isHoldingBackspace = false
         typingSession.isDeletingWords = false
         contextDidChange()
     }

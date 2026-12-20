@@ -117,9 +117,13 @@ extension KeyboardViewController: KeyboardViewDelegate {
     /// A key press ends pair revisions, selection suggestions, word deletes and the armed
     /// forget row.
     private func resetEditingState(for action: KeyAction) {
+        let keepingHold = action == .backspace && isHoldingBackspace
         if !action.keepsTextUnchanged {
+            if !keepingHold {
+                isHoldingBackspace = false
+                deletedWordsBuffer = ""
+            }
             lastPairRevision = nil
-            deletedWordsBuffer = ""
             pendingWordDeleteUndo = nil
             switch action {
             case let .character(char) where char.first.map(FinishedWord.isWordCharacter) == true:
@@ -136,8 +140,10 @@ extension KeyboardViewController: KeyboardViewDelegate {
         }
         selectionSuggestions = nil
         noteActionForSwipeCorrection(action)
-        wordDeleteContext = nil
-        isDeletingWords = false
+        if !keepingHold {
+            wordDeleteContext = nil
+            isDeletingWords = false
+        }
         isConfirmingForget = false
     }
 
@@ -215,6 +221,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
     }
 
     private func deleteBackward(_ typed: KeyPress) {
+        recordCharacterBackspaceDeletion(count: typed.backspaceCount)
         let proxy = textDocumentProxy
         for _ in 0 ..< typed.backspaceCount {
             proxy.deleteBackward()
@@ -304,6 +311,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
     }
 
     func keyboardView(_ view: KeyboardView, didSwipe path: SwipePath, candidates: [String]) {
+        isHoldingBackspace = false
         isDeletingWords = false
         deletedWordsBuffer = ""
         pendingWordDeleteUndo = nil

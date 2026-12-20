@@ -139,8 +139,9 @@ Deferred behind the active `1.2` roadmap items (Priorities `5.2`, `6.3a`, and §
 
 ### 6.1 Full-Hold Backspace Undo & Drag-Off Abort / Swipe Reinterpretation
 (`KeyboardView+Touches.swift`, `KeyboardView+Gestures.swift`, `KeyboardViewController+UndoBar.swift`)
-- **Full-hold undo:** Expand held-backspace undo tracking to record deletions starting from initial `touchesBegan` through both `.character` and `.word` repeat ticks, showing `"Undo …"` on lift whenever at least one repeat tick fired (keeping single tap-backspaces quiet while making any held delete fully reversible to touch-down).
-- **Drag-off abort & swipe reinterpretation:** Cancel `startRepeat()` immediately if the touch drifts beyond `tapDriftThreshold` outside `⌫`. When `keyboardWasIdle` on `.letters` and the touch exits `⌫` onto the letter grid within a fast swipe-start window (for example missing `L` or `M` onto `⌫`), automatically restore the touch-down deletion and hand the buffered `(point, time)` samples to `SwipeTracking`, benchmarking raw entry vs. neighbor-key-snapped `t = 0` on `swipe-1` `dev`.
+- **Full-hold undo (§6.1a — Built):** Expanded held-backspace undo tracking to record deletions starting from initial `touchesBegan` through both `.character` and `.word` repeat ticks (including whole-word swipe deletions, selected text, and 1-step proxy lag), showing `"Undo …"` on lift whenever at least one repeat tick fired or drag-off aborted the hold while keeping single tap-backspaces quiet.
+- **Drag-off abort (§6.1a — Built):** Cancels backspace repeat immediately if the touch drifts beyond `tapDriftThreshold` outside `⌫`, un-presses `⌫`, offers `"Undo …"`, and prevents lifting onto a letter key from typing it.
+- **Drag-off swipe reinterpretation (§6.1b — Remaining):** When `keyboardWasIdle` on `.letters` and the touch exits `⌫` onto the letter grid within a fast swipe-start window (for example missing `L` or `M` onto `⌫`), automatically restore the touch-down deletion and hand the buffered `(point, time)` samples to `SwipeTracking`, benchmarking raw entry vs. neighbor-key-snapped `t = 0` on `swipe-1` `dev`.
 
 ### 6.2 Elastic Word-Boundary Decoding & Heavy-Tailed Sloppy Typing R&D
 (`KeyboardView+TapContext.swift`, `Autocorrection+Splits.swift`, `Autocorrection+Retroactive.swift`, `Autocorrection+SloppySearch.swift`)

@@ -76,6 +76,40 @@ extension KeyboardViewController {
 
     // MARK: - Hold-backspace word-delete undo chip
 
+    func keyboardViewWillBeginBackspaceHold(_: KeyboardView) {
+        isHoldingBackspace = true
+        isDeletingWords = false
+        wordDeleteContext = nil
+        deletedWordsBuffer = ""
+        pendingWordDeleteUndo = nil
+    }
+
+    func keyboardViewDidBeginRepeatingBackspace(_: KeyboardView) {
+        guard !isPanelSearching, !isEmojiSearching else { return }
+        isDeletingWords = true
+        clearSuggestions()
+        showNothingInBar()
+    }
+
+    func recordCharacterBackspaceDeletion(count: Int) {
+        guard isHoldingBackspace, !isPanelSearching, !isEmojiSearching, count > 0 else { return }
+        let proxy = textDocumentProxy
+        if count == 1, let selected = proxy.selectedText, !selected.isEmpty {
+            appendDeletedWords(selected)
+            wordDeleteContext = nil
+            return
+        }
+        let reported = proxy.documentContextBeforeInput ?? ""
+        let before = BackspaceRepeat.wordDeleteBase(reported: reported, last: wordDeleteContext)
+        let deleteCount = min(count, before.count)
+        guard deleteCount > 0 else { return }
+        let deleted = String(before.suffix(deleteCount))
+        appendDeletedWords(deleted)
+        wordDeleteContext = .init(
+            reported: reported, expected: String(before.dropLast(deleteCount)), deleted: deleted
+        )
+    }
+
     func keyboardViewDeleteWord(_: KeyboardView) {
         if isPanelSearching {
             panel.setSearchQuery("")
@@ -126,12 +160,20 @@ extension KeyboardViewController {
         }
     }
 
-    func keyboardViewDidEndDeletingWords(_: KeyboardView) {
+    func keyboardViewDidEndDeletingWords(_ view: KeyboardView) {
+        keyboardViewDidEndBackspaceHold(view, showUndo: true)
+    }
+
+    func keyboardViewDidEndBackspaceHold(_: KeyboardView, showUndo: Bool) {
+        isHoldingBackspace = false
         isDeletingWords = false
         let buffer = deletedWordsBuffer
         deletedWordsBuffer = ""
-        guard !hidesTypedText, !buffer.isEmpty else {
-            updatePredictions()
+        wordDeleteContext = nil
+        guard showUndo, !hidesTypedText, !buffer.isEmpty else {
+            if showUndo {
+                updatePredictions()
+            }
             return
         }
         pendingWordDeleteUndo = buffer
@@ -148,6 +190,13 @@ extension KeyboardViewController {
             self?.restoreDeletedWords()
         }
         suggestionBar.showActions([nil, action, nil])
+    }
+
+    func clearUndoChipsForPrivateMode() {
+        deletedWordsBuffer = ""
+        pendingWordDeleteUndo = nil
+        retroactiveUndoBar = nil
+        lastPairRevision = nil
     }
 
     func restoreDeletedWords() {
