@@ -207,8 +207,27 @@ extension KeyboardView {
 
     // MARK: Backspace repeat
 
-    func startRepeat() {
+    struct BackspaceHold {
+        var touch: ObjectIdentifier?
+        var origin: CGPoint = .zero
+        weak var key: KeyCapView?
+        var didRepeat = false
+    }
+
+    func beginBackspaceHold(touch: ObjectIdentifier? = nil, origin: CGPoint = .zero, key: KeyCapView? = nil) {
         stopRepeat()
+        backspaceHold = BackspaceHold(touch: touch, origin: origin, key: key)
+        send { [weak self] in
+            guard let view = self else { return }
+            view.delegate?.keyboardViewWillBeginBackspaceHold(view)
+        }
+        trigger(.backspace)
+        startRepeat()
+    }
+
+    func startRepeat() {
+        repeatTimer?.invalidate()
+        repeatTimer = nil
         repeatStart = ProcessInfo.processInfo.systemUptime
         repeatNextTick = repeatStart + backspaceRepeat.firstTick
         scheduleNextRepeat()
@@ -227,24 +246,60 @@ extension KeyboardView {
             withTimeInterval: max(0, repeatNextTick - now), repeats: false
         ) { [weak self] _ in
             MainActor.assumeIsolated {
-                guard let self else { return }
-                let tick = self.backspaceRepeat.tick(held: self.repeatNextTick - self.repeatStart)
-                switch tick.unit {
-                case .character:
-                    self.trigger(.backspace)
-                case .word:
-                    self.didDeleteWordInHold = true
-                    self.send { [weak self] in
-                        // Named, so SwiftFormat leaves the receiver alone (Swift needs it here).
-                        guard let view = self else { return }
-                        view.delegate?.keyboardViewDeleteWord(view)
-                    }
-                    self.playWordDeleteTap()
-                }
-                self.repeatNextTick += tick.next
-                self.scheduleNextRepeat()
+                self?.fireNextRepeatTick()
             }
         }
+    }
+
+    func fireNextRepeatTick() {
+        if backspaceHold?.didRepeat == false {
+            backspaceHold?.didRepeat = true
+            send { [weak self] in
+                guard let view = self else { return }
+                view.delegate?.keyboardViewDidBeginRepeatingBackspace(view)
+            }
+        }
+        let tick = backspaceRepeat.tick(held: repeatNextTick - repeatStart)
+        switch tick.unit {
+        case .character:
+            trigger(.backspace)
+        case .word:
+            send { [weak self] in
+                // Named, so SwiftFormat leaves the receiver alone (Swift needs it here).
+                guard let view = self else { return }
+                view.delegate?.keyboardViewDeleteWord(view)
+            }
+            playWordDeleteTap()
+        }
+        repeatNextTick += tick.next
+        if repeatTimer != nil {
+            scheduleNextRepeat()
+        }
+    }
+
+    /// Cancels an active backspace hold if the finger drifts past `tapDriftThreshold` outside `⌫`.
+    func updateBackspaceHold(id: ObjectIdentifier, to point: CGPoint) -> Bool {
+        guard let hold = backspaceHold, hold.touch == id else { return false }
+        guard backspaceDriftExceedsThreshold(from: hold.origin, to: point, key: hold.key) else {
+            return true
+        }
+        activeTouches.removeValue(forKey: id)?.isPressed = false
+        stopRepeat(abortedByDragOff: true)
+        return true
+    }
+
+    func backspaceDriftExceedsThreshold(from origin: CGPoint, to point: CGPoint, key: KeyCapView?) -> Bool {
+        if let key, key.frame.insetBy(dx: -6, dy: -6).contains(point) {
+            return false
+        }
+        if let key, self.key(at: point) === key {
+            return false
+        }
+        let size = key?.bounds.size ?? .zero
+        let shortest = min(size.width, size.height)
+        let baseUnit = shortest > 0 ? shortest : 32
+        let threshold = baseUnit * CGFloat(settings.tapDriftThreshold)
+        return distanceSquared(origin, point) > threshold * threshold
     }
 
     /// A tap for each word a held backspace deletes (user, 2026-11-14), when key vibration is
@@ -260,12 +315,15 @@ extension KeyboardView {
 
     static let minimumTapInterval: TimeInterval = 0.05
 
-    func stopRepeat() {
+    func stopRepeat(abortedByDragOff: Bool = false) {
         repeatTimer?.invalidate()
         repeatTimer = nil
-        if didDeleteWordInHold {
-            didDeleteWordInHold = false
-            delegate?.keyboardViewDidEndDeletingWords(self)
+        guard let hold = backspaceHold else { return }
+        backspaceHold = nil
+        let showUndo = hold.didRepeat || abortedByDragOff
+        send { [weak self] in
+            guard let view = self else { return }
+            view.delegate?.keyboardViewDidEndBackspaceHold(view, showUndo: showUndo)
         }
     }
 
@@ -276,8 +334,7 @@ extension KeyboardView {
         if settings.keyHapticsEnabled {
             AudioServicesPlaySystemSound(KeyboardSettings.keyTapSoundID)
         }
-        trigger(.backspace)
-        startRepeat()
+        beginBackspaceHold()
     }
 
     /// That backspace let go.

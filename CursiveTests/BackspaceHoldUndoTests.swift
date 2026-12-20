@@ -1,0 +1,224 @@
+@testable import CursiveKeyboardKit
+import Foundation
+import Testing
+import UIKit
+
+/// Coverage for Roadmap §6.1a: full-hold backspace undo back to initial touch-down and
+/// drag-off abort when the finger leaves `⌫` beyond `tapDriftThreshold`.
+@MainActor
+@Suite(.serialized)
+struct BackspaceHoldUndoTests {
+    private final class FixedTouch: UITouch {
+        var point: CGPoint
+        var customPhase: UITouch.Phase = .began
+
+        init(at point: CGPoint) {
+            self.point = point
+            super.init()
+        }
+
+        override func location(in _: UIView?) -> CGPoint {
+            point
+        }
+
+        override var phase: UITouch.Phase {
+            customPhase
+        }
+    }
+
+    private func makeHarness(
+        text: String = "", configure: ((inout KeyboardSettings) -> Void)? = nil
+    ) throws -> (KeyboardHarness, KeyCapView) {
+        var settings = KeyboardHarness.testSettings
+        configure?(&settings)
+        let harness = try KeyboardHarness(text: text, settings: settings)
+        let view = harness.controller.keyboardView
+        view.frame = CGRect(
+            x: 0, y: 0, width: 393,
+            height: KeyboardView.preferredHeight(isLandscape: false) - KeyboardView.topBarHeight
+        )
+        view.layoutIfNeeded()
+        let backspace = try #require(view.keyViews.joined().first { $0.spec.action == .backspace })
+        return (harness, backspace)
+    }
+
+    private func beginTouch(_ view: KeyboardView, on key: KeyCapView) -> FixedTouch {
+        let touch = FixedTouch(at: key.center)
+        view.touchesBegan([touch], with: nil)
+        return touch
+    }
+
+    private func moveTouch(_ touch: FixedTouch, in view: KeyboardView, to point: CGPoint) {
+        touch.point = point
+        touch.customPhase = .moved
+        view.touchesMoved([touch], with: nil)
+    }
+
+    private func endTouch(_ touch: FixedTouch, in view: KeyboardView) {
+        touch.customPhase = .ended
+        view.touchesEnded([touch], with: nil)
+    }
+
+    @Test func singleTapBackspaceDoesNotShowUndoChip() throws {
+        let (keyboard, backspace) = try makeHarness(text: "hello")
+        defer { keyboard.close() }
+        let view = keyboard.controller.keyboardView
+        let touch = beginTouch(view, on: backspace)
+        endTouch(touch, in: view)
+
+        #expect(keyboard.text == "hell")
+        #expect(keyboard.controller.pendingWordDeleteUndo == nil)
+        #expect(!keyboard.controller.suggestionBar.shownTitles.contains { $0?.hasPrefix("Undo") == true })
+    }
+
+    @Test func characterOnlyHoldRestoresBackToInitialTouchDown() throws {
+        let (keyboard, backspace) = try makeHarness(text: "alpha beta") { settings in
+            settings.wordDeleteEnabled = false
+        }
+        defer { keyboard.close() }
+        let view = keyboard.controller.keyboardView
+        let touch = beginTouch(view, on: backspace)
+        view.fireNextRepeatTick()
+        view.fireNextRepeatTick()
+        view.fireNextRepeatTick()
+        #expect(keyboard.text == "alpha ")
+
+        endTouch(touch, in: view)
+        #expect(keyboard.controller.suggestionBar.shownTitles[1] == "Undo “beta”")
+        #expect(keyboard.controller.suggestionBar.tapAction(at: 1))
+        #expect(keyboard.text == "alpha beta")
+    }
+
+    @Test func mixedCharacterAndWordHoldRestoresEntireSpan() throws {
+        let (keyboard, backspace) = try makeHarness(text: "one two three")
+        defer { keyboard.close() }
+        let view = keyboard.controller.keyboardView
+        let touch = beginTouch(view, on: backspace)
+        // Two character repeat ticks delete "r" and "e" (after touch-down deleted "e").
+        view.fireNextRepeatTick()
+        view.fireNextRepeatTick()
+        #expect(keyboard.text == "one two th")
+
+        // Advance past keyRepeatDelay + wordDeleteDelay so subsequent ticks delete whole words.
+        view.repeatNextTick = view.repeatStart + view.settings.keyRepeatDelay + view.settings.wordDeleteDelay + 0.05
+        view.fireNextRepeatTick()
+        view.fireNextRepeatTick()
+        #expect(keyboard.text == "one ")
+
+        endTouch(touch, in: view)
+        #expect(keyboard.controller.suggestionBar.shownTitles[1] == "Undo “two three”")
+        #expect(keyboard.controller.suggestionBar.tapAction(at: 1))
+        #expect(keyboard.text == "one two three")
+    }
+
+    @Test func holdAfterSwipeOrSelectionRestoresInitialText() throws {
+        let (swiped, swipeBackspace) = try makeHarness(text: "hi ")
+        defer { swiped.close() }
+        swiped.swipe("hello")
+        #expect(swiped.text == "hi hello")
+        let sView = swiped.controller.keyboardView
+        let sTouch = beginTouch(sView, on: swipeBackspace)
+        sView.fireNextRepeatTick()
+        sView.fireNextRepeatTick()
+        #expect(swiped.text == "h")
+        endTouch(sTouch, in: sView)
+        #expect(swiped.controller.suggestionBar.shownTitles[1] == "Undo “i hello”")
+        #expect(swiped.controller.suggestionBar.tapAction(at: 1))
+        #expect(swiped.text == "hi hello")
+
+        let (selected, selBackspace) = try makeHarness(text: "one target end")
+        defer { selected.close() }
+        try selected.select("target")
+        let selView = selected.controller.keyboardView
+        let selTouch = beginTouch(selView, on: selBackspace)
+        selView.fireNextRepeatTick()
+        #expect(selected.text == "one end")
+        endTouch(selTouch, in: selView)
+        #expect(selected.controller.suggestionBar.tapAction(at: 1))
+        #expect(selected.text == "one target end")
+    }
+
+    @Test func holdUnderOneStepProxyLagRestoresExactText() throws {
+        let (keyboard, backspace) = try makeHarness(text: "first second third")
+        defer { keyboard.close() }
+        keyboard.field.lagSteps = 1
+        let view = keyboard.controller.keyboardView
+        let touch = beginTouch(view, on: backspace)
+        view.fireNextRepeatTick()
+        view.fireNextRepeatTick()
+        #expect(keyboard.text == "first second th")
+
+        view.repeatNextTick = view.repeatStart + view.settings.keyRepeatDelay + view.settings.wordDeleteDelay + 0.05
+        view.fireNextRepeatTick()
+        view.fireNextRepeatTick()
+        #expect(keyboard.text == "first ")
+
+        endTouch(touch, in: view)
+        #expect(keyboard.controller.pendingWordDeleteUndo == "second third")
+        #expect(keyboard.controller.suggestionBar.tapAction(at: 1))
+        #expect(keyboard.text == "first second third")
+    }
+
+    @Test func dragOffCancelsRepeatShowsUndoAndDoesNotTypeLetter() throws {
+        let (keyboard, backspace) = try makeHarness(text: "hello world")
+        defer { keyboard.close() }
+        let view = keyboard.controller.keyboardView
+        let keyL = view.letterKey("l")
+        let touch = beginTouch(view, on: backspace)
+
+        // Small wobble inside `⌫` keeps repeat active.
+        moveTouch(touch, in: view, to: CGPoint(x: backspace.center.x + 3, y: backspace.center.y - 3))
+        #expect(view.repeatTimer != nil)
+        #expect(backspace.isPressed)
+
+        // Dragging onto `l` (past default `tapDriftThreshold`) aborts repeat and offers Undo.
+        moveTouch(touch, in: view, to: keyL.center)
+        #expect(view.repeatTimer == nil)
+        #expect(!backspace.isPressed)
+        #expect(keyboard.controller.pendingWordDeleteUndo == "d")
+        #expect(keyboard.controller.suggestionBar.shownTitles[1] == "Undo “d”")
+
+        // Lifting over `l` must not insert "l".
+        endTouch(touch, in: view)
+        #expect(keyboard.text == "hello worl")
+
+        // Raised `tapDriftThreshold` keeps a modest drag-off within tolerance from aborting.
+        let (tolerant, tolBackspace) = try makeHarness(text: "hello world") { settings in
+            settings.tapDriftThreshold = 1.8
+        }
+        defer { tolerant.close() }
+        let tView = tolerant.controller.keyboardView
+        let shortest = min(tolBackspace.bounds.width, tolBackspace.bounds.height)
+        let tTouch = beginTouch(tView, on: tolBackspace)
+        let modestPoint = CGPoint(x: tolBackspace.center.x - shortest * 1.2, y: tolBackspace.center.y)
+        moveTouch(tTouch, in: tView, to: modestPoint)
+        #expect(tView.repeatTimer != nil)
+        let farPoint = CGPoint(x: tolBackspace.center.x - shortest * 2.2, y: tolBackspace.center.y)
+        moveTouch(tTouch, in: tView, to: farPoint)
+        #expect(tView.repeatTimer == nil)
+        endTouch(tTouch, in: tView)
+    }
+
+    @Test func privateModeSuppressesAndWipesHoldUndoChip() throws {
+        let (priv, pBackspace) = try makeHarness(text: "secret words")
+        defer { priv.close() }
+        priv.controller.setPrivateMode(true)
+        let pView = priv.controller.keyboardView
+        let pTouch = beginTouch(pView, on: pBackspace)
+        pView.fireNextRepeatTick()
+        endTouch(pTouch, in: pView)
+        #expect(priv.controller.pendingWordDeleteUndo == nil)
+        #expect(priv.controller.suggestionBar.shownTitles.allSatisfy { $0 == nil })
+
+        let (live, lBackspace) = try makeHarness(text: "alpha beta")
+        defer { live.close() }
+        let lView = live.controller.keyboardView
+        let lTouch = beginTouch(lView, on: lBackspace)
+        lView.fireNextRepeatTick()
+        endTouch(lTouch, in: lView)
+        #expect(live.controller.pendingWordDeleteUndo == "ta")
+        live.controller.setPrivateMode(true)
+        #expect(live.controller.pendingWordDeleteUndo == nil)
+        #expect(live.controller.suggestionBar.shownTitles.allSatisfy { $0 == nil })
+    }
+}

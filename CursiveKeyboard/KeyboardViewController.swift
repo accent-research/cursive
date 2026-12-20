@@ -325,7 +325,9 @@ extension KeyboardViewController {
             pendingPunctuationSpace = nil
             doubleSpacePeriodContext = nil
             smartPunctuationUndo = nil
-            deletedWordsBuffer = ""
+            if !isHoldingBackspace, !isDeletingWords {
+                deletedWordsBuffer = ""
+            }
             pendingWordDeleteUndo = nil
             retroactiveUndoBar = nil
             keyboardView.clearWordTaps()

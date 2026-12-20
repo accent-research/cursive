@@ -337,6 +337,7 @@ extension KeyboardViewController {
     /// being typed (see `hidesTypedText`); a swiped word's alternatives stay.
     func setPrivateMode(_ isOn: Bool) {
         isPrivateMode = isOn
+        if isOn { clearUndoChipsForPrivateMode() }
         updatePersonalization()
         if suggestions == nil {
             updatePredictions()

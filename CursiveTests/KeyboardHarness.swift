@@ -137,7 +137,9 @@ final class FakeTextField: NSObject, UITextDocumentProxy {
     }
 
     func deleteBackward() {
-        if selectedText != nil {
+        if selectionLength > 0 {
+            let index = text.index(text.startIndex, offsetBy: cursor)
+            text.removeSubrange(index ..< text.index(index, offsetBy: selectionLength))
             selectionLength = 0
             noteMutation()
             return

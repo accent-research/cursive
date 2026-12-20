@@ -233,7 +233,10 @@ struct KeysSettingsView: View {
             } header: {
                 Text("Key repeat")
             } footer: {
-                Text("Holding backspace repeats it.")
+                Text(
+                    "Holding backspace repeats it; letting go offers Undo in the bar, "
+                        + "and sliding off the key stops repeating."
+                )
             }
 
             Section {

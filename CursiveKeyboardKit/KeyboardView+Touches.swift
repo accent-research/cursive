@@ -72,8 +72,7 @@ public extension KeyboardView {
         }
         switch key.spec.action {
         case .backspace:
-            trigger(.backspace)
-            startRepeat()
+            beginBackspaceHold(touch: id, origin: point, key: key)
         case .nextKeyboard:
             if let event {
                 delegate?.keyboardViewNextKeyboard(self, from: self, with: event)
@@ -110,12 +109,7 @@ public extension KeyboardView {
         for touch in touches {
             let id = ObjectIdentifier(touch)
             let point = touch.location(in: self)
-            let slop = effectiveHoldSlop
-            if let hold = holdCandidate, hold.touch == id,
-               distanceSquared(point, hold.origin) > slop * slop
-            {
-                cancelHold()
-            }
+            cancelHoldIfDrifted(id: id, to: point)
             if popupTouch == id {
                 updateHeld(at: point)
                 continue
@@ -133,6 +127,9 @@ public extension KeyboardView {
             if swipeTracking?.touch == id, swipeTracking?.isTouchDown == true, trackSwipe(touch, with: event) {
                 continue
             }
+            if updateBackspaceHold(id: id, to: point) {
+                continue
+            }
             if activeTouches[id]?.spec.action == .nextKeyboard, let event {
                 delegate?.keyboardViewNextKeyboard(self, from: self, with: event)
                 continue
@@ -147,6 +144,14 @@ public extension KeyboardView {
             key.isPressed = true
             activeTouches[id] = key
         }
+    }
+
+    private func cancelHoldIfDrifted(id: ObjectIdentifier, to point: CGPoint) {
+        let slop = effectiveHoldSlop
+        guard let hold = holdCandidate, hold.touch == id,
+              distanceSquared(point, hold.origin) > slop * slop
+        else { return }
+        cancelHold()
     }
 
     override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent?) {

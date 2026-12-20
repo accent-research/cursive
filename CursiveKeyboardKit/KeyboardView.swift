@@ -15,6 +15,9 @@ public protocol KeyboardViewDelegate: AnyObject {
     func keyboardViewAdvanceToNextInputMode(_ view: KeyboardView)
     func keyboardViewDeleteWord(_ view: KeyboardView)
     func keyboardViewDidEndDeletingWords(_ view: KeyboardView)
+    func keyboardViewWillBeginBackspaceHold(_ view: KeyboardView)
+    func keyboardViewDidBeginRepeatingBackspace(_ view: KeyboardView)
+    func keyboardViewDidEndBackspaceHold(_ view: KeyboardView, showUndo: Bool)
     func keyboardView(_ view: KeyboardView, moveCursorBy offset: Int)
     func keyboardViewLockNumbers(_ view: KeyboardView)
     /// A finished swipe and the decoder's candidates for it, best first (may be empty).
@@ -37,6 +40,13 @@ public extension KeyboardViewDelegate {
     func keyboardViewAdvanceToNextInputMode(_: KeyboardView) {}
     func keyboardView(_: KeyboardView, previewSwipe _: [String]?) {}
     func keyboardViewDidEndDeletingWords(_: KeyboardView) {}
+    func keyboardViewWillBeginBackspaceHold(_: KeyboardView) {}
+    func keyboardViewDidBeginRepeatingBackspace(_: KeyboardView) {}
+    func keyboardViewDidEndBackspaceHold(_ view: KeyboardView, showUndo: Bool) {
+        if showUndo {
+            keyboardViewDidEndDeletingWords(view)
+        }
+    }
     func keyboardViewLockNumbers(_ view: KeyboardView) { view.setLayer(.numbers) }
 }
 
@@ -105,7 +115,7 @@ public final class KeyboardView: UIView {
 
     var repeatStart: TimeInterval = 0
     var repeatNextTick: TimeInterval = 0
-    var didDeleteWordInHold = false
+    var backspaceHold: BackspaceHold?
 
     /// Settings from the container app (see `KeyboardSettings`), read on `viewWillAppear`.
     public var settings = KeyboardSettings.defaults {

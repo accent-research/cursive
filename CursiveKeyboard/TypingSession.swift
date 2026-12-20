@@ -271,6 +271,7 @@ struct TypingSession {
     var doubleSpacePeriodContext: String?
     var smartPunctuationUndo: SmartPunctuationUndo?
     var wordDeleteContext: BackspaceRepeat.WordDeleteRecord?
+    var isHoldingBackspace = false
     var isDeletingWords = false
     var deletedWordsBuffer = ""
     var pendingWordDeleteUndo: String?
@@ -312,6 +313,7 @@ struct TypingSession {
         doubleSpacePeriodContext = nil
         smartPunctuationUndo = nil
         wordDeleteContext = nil
+        isHoldingBackspace = false
         isDeletingWords = false
         deletedWordsBuffer = ""
         pendingWordDeleteUndo = nil
