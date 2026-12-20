@@ -77,7 +77,7 @@ When the keyboard extension sits suspended in the background, iOS places it in a
 - **Shipped by `1.0`:** Priorities 1 (spatial space splits), 2 (`SessionTouchCalibration`), 3 (2-turn marginalized lattice rescoring), 4 (`lm-256x4-end` + punctuation revision), 5.3a (beam frequency look-ahead `0.0264`), 6.1 (`UILexicon` Contacts & Text Replacements), and 6.3b (app-compiled `.lexicon` Files dictionary packs).
 - **Evaluated & dropped:** Priorities 5.1 (anisotropic swipe endpoints) and 6.2 (C4 lexicon re-weighting).
 - **Shipped in `1.1`:** Priority 5.3b (`SoftShortSwipe` + `SwipeDecoderEngine+ShortSwipe` key-aspect distance and lift-time soft 2-key short-swipe resolution), §5.1 swipe-up capitalization + upward-tick knee excision, and §5.2 Accessibility Phase 1 & 2, motor accommodations, and all 7 App Store Accessibility Nutrition Labels.
-- **Active in `1.2` (model retraining):** Priorities 5.2 (multi-layout encoder retraining with `dwell_sincos` dwell-density and continuous turning features) and 6.3a (`ContextLM` morphological/casing `<unk>` buckets with sentence-end token).
+- **Active in `1.2` (model retraining — selected, pending `models-1.2` release):** Priorities 5.2 (`multilayout-kinematics-pause`: 11-channel `dwell_sincos` + `pause_augment: 0.25`, pure `fp32` Core ML export) and 6.3a (`lm-256x4-morph-end`: morphological/casing `<unk>` buckets with sentence-end token) are trained and selected for `1.2` (`+35` net held-out swipes across `61,769`: `swipe1-test + lm` `96.02 → 96.08 %`, `clearflow + lm` `98.40 → 98.50 %`). **Pareto-frontier caveat:** this encoder may not sit strictly on the multi-layout Pareto frontier because held-out `kasroz` (`n = 1,047`) regresses `-0.47 pp` (`98.85 → 98.38 %`, `-5` swipes) relative to `legacy 8ch`.
 
 ### Priority 1 — Spatial Space-Bar & Multi-Slip Split Scoring (`Autocorrection+Splits.swift`)
 - **Gap:** On `noisy_typing_eval`, isolated phone word WER is `11.03 %` while sentence WER is `18.85 %`, driven largely by missed-space run-ons (`"withbthe"`, `"wuthbthr"`). `Autocorrection+Splits.swift` currently ignores `TapContext`, applying flat discrete penalties regardless of whether `'c'`/`'v'`/`'b'`/`'n'`/`'m'` was tapped near the space-bar seam or squarely in the bottom letter row.
@@ -99,7 +99,7 @@ When the keyboard extension sits suspended in the background, iOS places it in a
 - **Gap:** Over half of residual `swipe-1` errors (`2.14 %` of `3.98 %`) are rank 2–3 short neighbours (`has/had`, `in/on`) and doubled letters (`to/too`, `of/off`), while `0.40 %` are long words pruned mid-beam.
 - **Plan:**
   1. Replace isotropic `SwipeTemplate.endWeight` with longitudinal-vs-lateral endpoint scoring (penalizing lateral key misses while tolerating lift-off overshoot along the stroke heading).
-  2. Add repeated-letter dwell-density features and continuous $(\cos\Delta\theta, \sin\Delta\theta)$ turning features to the next encoder training run.
+  2. Add repeated-letter dwell-density features and continuous $(\cos\Delta\theta, \sin\Delta\theta)$ turning features to the next encoder training run *(trained and selected for `1.2` via `multilayout-kinematics-pause`, with the open `kasroz` Pareto-frontier caveat noted above and in §6.3)*.
   3. Include `lexicon.bestFrequency(below:)` upper-bound look-ahead in `CTCBeamSearch.pruneScore` (`CTCBeamSearch.swift`), and evaluate soft 2-key tap-vs-short-swipe boundary decoding (`0.6–1.4` key widths).
 
 ### Priority 6 — `UILexicon`, C4 Lexicon Re-Weighting & Morphological `<unk>` Buckets
@@ -153,5 +153,5 @@ Deferred behind the active `1.2` roadmap items (Priorities `5.2`, `6.3a`, and §
 
 ### 6.3 Field Literature Survey, SOTA Assessment & Friction-Reduction R&D Report
 (`docs/`)
-- Once the existing `1.2` R&D roadmap completes, conduct a comprehensive survey of academic and industry work across touch motor/adaptation modeling, span/sentence tap decoding (Goodman et al., VelociTap, FST/neural noisy-channel decoders), neural CTC/transducer swipe decoding, zero-network on-device personalization, and low-friction error-recovery UX.
+- Once the existing `1.2` R&D roadmap completes, conduct a comprehensive survey of academic and industry work across touch motor/adaptation modeling, span/sentence tap decoding (Goodman et al., VelociTap, FST/neural noisy-channel decoders), neural CTC/transducer swipe decoding (including multi-layout turning/dwell representations to close the `kasroz` Pareto-frontier gap without giving up QWERTY or ClearFlow gains), zero-network on-device personalization, and low-friction error-recovery UX.
 - Publish a technical review paper in `docs/` comparing Cursive's architecture and benchmarks against the state of the art, and produce a ranked next-generation R&D backlog focused on minimizing user friction and maximizing intent-capture accuracy under `RequestsOpenAccess = NO`.

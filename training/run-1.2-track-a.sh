@@ -39,17 +39,17 @@ if [ -f "$CURSIVE_EVAL_DIR/swipe1-test/emissions-multilayout.f32" ]; then
 	uv run python -m cursive_train.lm_eval swipes "$LM_CKPT" --model multilayout --sets $SETS --int8 --workers 8
 fi
 
-echo "=== [6/7] Training Priority 5.2 SwipeEncoder (multilayout-kinematics) ==="
-uv run python -m cursive_train.train configs/multilayout-kinematics.json
-ENC_CKPT=$(ls -t runs/multilayout-kinematics/*/best.pt | head -n 1)
+echo "=== [6/7] Training Priority 5.2 SwipeEncoder (multilayout-kinematics-pause) ==="
+uv run python -m cursive_train.train configs/multilayout-kinematics-pause.json
+ENC_CKPT=$(ls -t runs/multilayout-kinematics-pause/*/best.pt | head -n 1)
 echo "Encoder checkpoint: $ENC_CKPT"
 
-echo "=== [7/7] Evaluating multilayout-kinematics vs baseline ==="
-uv run python -m cursive_train.beamsearch --model multilayout-kinematics --checkpoint "$ENC_CKPT" --sets $SETS --workers 8
-uv run python -m cursive_train.beamsearch --model multilayout-kinematics --sets $SETS --ngram ../CursiveKeyboard/Lexicon/en-US.ngram --alpha 0.4 --workers 8
+echo "=== [7/7] Evaluating multilayout-kinematics-pause vs baseline ==="
+uv run python -m cursive_train.beamsearch --model multilayout-kinematics-pause --checkpoint "$ENC_CKPT" --sets $SETS --workers 8
+uv run python -m cursive_train.beamsearch --model multilayout-kinematics-pause --sets $SETS --ngram ../CursiveKeyboard/Lexicon/en-US.ngram --alpha 0.4 --workers 8
 if [ -f "$CURSIVE_EVAL_DIR/swipe1-test/emissions-multilayout.f32" ]; then
 	uv run python -m cursive_train.beamsearch --model multilayout --sets $SETS --workers 8
 	uv run python -m cursive_train.beamsearch --model multilayout --sets $SETS --ngram ../CursiveKeyboard/Lexicon/en-US.ngram --alpha 0.4 --workers 8
 fi
-uv run python -m cursive_train.lm_eval swipes "$LM_CKPT" --model multilayout-kinematics --sets $SETS --int8 --workers 8
+uv run python -m cursive_train.lm_eval swipes "$LM_CKPT" --model multilayout-kinematics-pause --sets $SETS --int8 --workers 8
 echo "=== Track A 1.2 complete ==="
