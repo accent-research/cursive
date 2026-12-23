@@ -52,7 +52,7 @@ struct LocalizationTests {
             let kbText = try localized("Keyboard settings", in: appexBundle, code: code)
             #expect(kbText != "Keyboard settings", "CursiveKeyboard missing '\(code)' for Keyboard settings")
 
-            let kitText = try localized("Learned words", in: KeyboardKitStrings.bundle, code: code)
+            let kitText = try localized("Learned words", in: KeyboardKitStrings.baseBundle, code: code)
             #expect(kitText != "Learned words", "CursiveKeyboardKit missing '\(code)' for Learned words")
 
             let undoTemplate = try localized("Undo delete (%lld words)", in: appexBundle, code: code)
@@ -60,7 +60,7 @@ struct LocalizationTests {
             #expect(undoText.contains("3"), "CursiveKeyboard '\(code)' lost interpolated count in undo delete")
             #expect(undoText != "Undo delete (3 words)")
 
-            let typeTemplate = try localized("Type %lld words", in: KeyboardKitStrings.bundle, code: code)
+            let typeTemplate = try localized("Type %lld words", in: KeyboardKitStrings.baseBundle, code: code)
             let typeText = String(format: typeTemplate, locale: locale, 5)
             #expect(typeText.contains("5"), "CursiveKeyboardKit '\(code)' lost interpolated count in Type words")
             #expect(typeText != "Type 5 words")
@@ -110,34 +110,34 @@ struct LocalizationTests {
     }
 
     @Test func dynamicActiveLanguageLocalizesBundleTitlesAndPanel() throws {
-        defer { KeyboardKitStrings.setActiveLanguage(nil) }
+        try KeyboardKitStrings.withActiveLanguage(.es) {
+            let learned = String(localized: "Learned words", bundle: KeyboardKitStrings.bundle)
+            #expect(learned != "Learned words")
+            let esDone = String(localized: "Done", bundle: KeyboardKitStrings.bundle)
+            #expect(esDone != "Done")
+            let esTurkishTitle = KeyboardLanguage.tr.title
+            #expect(esTurkishTitle.lowercased().contains("turc"))
 
-        KeyboardKitStrings.setActiveLanguage(.es)
-        let learned = String(localized: "Learned words", bundle: KeyboardKitStrings.bundle)
-        #expect(learned != "Learned words")
-        let esDone = String(localized: "Done", bundle: KeyboardKitStrings.bundle)
-        #expect(esDone != "Done")
-        let esTurkishTitle = KeyboardLanguage.tr.title
-        #expect(esTurkishTitle.lowercased().contains("turc"))
+            let panel = KeyboardPanelView(theme: .light)
+            panel.frame = CGRect(x: 0, y: 0, width: 430, height: 400)
+            panel.show(.init(
+                privateMode: false,
+                learningEnabled: true,
+                learnedWords: [],
+                activeLanguage: .es,
+                availableLanguages: [.enUS, .es]
+            ))
+            let doneButton = try #require(panel.subviews.compactMap { $0 as? UIButton }
+                .first { $0.accessibilityIdentifier == "panelDone" })
+            #expect(doneButton.attributedTitle(for: .normal)?.string == esDone)
+            let table = try #require(panel.subviews.compactMap { $0 as? UITableView }.first)
+            let wordsCell = panel.tableView(table, cellForRowAt: IndexPath(row: 0, section: 2))
+            #expect(wordsCell.textLabel?.text == learned)
+        }
 
-        let panel = KeyboardPanelView(theme: .light)
-        panel.frame = CGRect(x: 0, y: 0, width: 430, height: 400)
-        panel.show(.init(
-            privateMode: false,
-            learningEnabled: true,
-            learnedWords: [],
-            activeLanguage: .es,
-            availableLanguages: [.enUS, .es]
-        ))
-        let doneButton = try #require(panel.subviews.compactMap { $0 as? UIButton }
-            .first { $0.accessibilityIdentifier == "panelDone" })
-        #expect(doneButton.attributedTitle(for: .normal)?.string == esDone)
-        let table = try #require(panel.subviews.compactMap { $0 as? UITableView }.first)
-        let wordsCell = panel.tableView(table, cellForRowAt: IndexPath(row: 0, section: 2))
-        #expect(wordsCell.textLabel?.text == learned)
-
-        KeyboardKitStrings.setActiveLanguage(.tr)
-        #expect(KeyboardLanguage.tr.uiLocalizationCode == nil)
-        #expect(KeyboardKitStrings.locale == .current)
+        KeyboardKitStrings.withActiveLanguage(.tr) {
+            #expect(KeyboardLanguage.tr.uiLocalizationCode == nil)
+            #expect(KeyboardKitStrings.locale == .current)
+        }
     }
 }
