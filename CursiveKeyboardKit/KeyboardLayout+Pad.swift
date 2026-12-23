@@ -110,14 +110,16 @@ extension KeyboardLayout {
             return [
                 framed(.tab, KeySpec.chars("1234567890"), .backspace, units: units),
                 KeySpec.chars(numbersMiddleRow(for: language)) + [KeySpec(.returnKey, width: units - 10)],
-                [KeySpec(.switchLayer(.symbols), width: 2)] + KeySpec.chars(".,?!'", flexible: true)
+                [KeySpec(.switchLayer(.symbols), width: 2)]
+                    + KeySpec.chars(language.numbersPunctuationRow, flexible: true)
                     + [KeySpec(.switchLayer(.symbols), width: 2)],
             ]
         case .symbols:
             return [
                 framed(.tab, KeySpec.chars("[]{}#%^*+="), .backspace, units: units),
                 KeySpec.chars("_\\|~<>€£¥•") + [KeySpec(.returnKey, width: units - 10)],
-                [KeySpec(.switchLayer(.numbers), width: 2)] + KeySpec.chars(".,?!'", flexible: true)
+                [KeySpec(.switchLayer(.numbers), width: 2)]
+                    + KeySpec.chars(language.numbersPunctuationRow, flexible: true)
                     + [KeySpec(.switchLayer(.numbers), width: 2)],
             ]
         case .math:

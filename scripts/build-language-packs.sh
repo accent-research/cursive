@@ -33,7 +33,7 @@ LEXICON_EXTRA_MIN_COUNT=50000
 C4_COMMIT="1588ec454efa1a09f29cd18ddd04fe05fc8653a2"
 C4_EN_BASE="https://huggingface.co/datasets/allenai/c4/resolve/$C4_COMMIT/en"
 C4_MULTI_BASE="https://huggingface.co/datasets/allenai/c4/resolve/$C4_COMMIT/multilingual"
-ALL_LANGS="en-GB en-CA en-AU es fr-FR fr-CA de pt it nl"
+ALL_LANGS="en-GB en-CA en-AU es fr-FR fr-CA de pt it nl tr pl sv no da fi cs sk hu ro ca id vi ms"
 
 TARGET_LANGS="$ALL_LANGS"
 CORPUS_DIR=""
@@ -114,6 +114,20 @@ shard_info_for_prefix() {
         pt) echo "c4-pt-00000.json.gz|$C4_MULTI_BASE/c4-pt.tfrecord-00000-of-01024.json.gz|3259fbd91dd29ca29249b173aa60bcc697930e6ab52080e225b4629b5453e925" ;;
         it) echo "c4-it-00000.json.gz|$C4_MULTI_BASE/c4-it.tfrecord-00000-of-01024.json.gz|1b79f38c202b22e53ed1b4ce00ec3b3688dbe4135567db7f15719d3e4de6cdc0" ;;
         nl) echo "c4-nl-00000.json.gz|$C4_MULTI_BASE/c4-nl.tfrecord-00000-of-01024.json.gz|cdeb1f1d62a49565922ce7390cd8a4642ab981b6b5e8b27937c5b7e81f7c52d1" ;;
+        tr) echo "c4-tr-00000.json.gz|$C4_MULTI_BASE/c4-tr.tfrecord-00000-of-01024.json.gz|c1e08fe8ebabd19e94651cb04dbef7a1e8c3beb69a6bb371e8fe6d606c5c476c" ;;
+        pl) echo "c4-pl-00000.json.gz|$C4_MULTI_BASE/c4-pl.tfrecord-00000-of-01024.json.gz|d9174eaf389579ddfb8e583a8fa1d10a3600383508a5e57df6e23da238ba9e0d" ;;
+        sv) echo "c4-sv-00000.json.gz|$C4_MULTI_BASE/c4-sv.tfrecord-00000-of-01024.json.gz|b0967647f518803537aa44e8701d13ac784493d910c026e7a88df9250d9807b8" ;;
+        no) echo "c4-no-00000.json.gz|$C4_MULTI_BASE/c4-no.tfrecord-00000-of-01024.json.gz|2ff93cd0c25d93ca29f1cde0eda2200676c896a362f1a4de606748d684082522" ;;
+        da) echo "c4-da-00000.json.gz|$C4_MULTI_BASE/c4-da.tfrecord-00000-of-01024.json.gz|82451e5f8b9ca0b498657a1d9f51a42cf539bdad48c7c93e13654e2954a7a09d" ;;
+        fi) echo "c4-fi-00000.json.gz|$C4_MULTI_BASE/c4-fi.tfrecord-00000-of-01024.json.gz|43d5d52a526e7d84327edfba285b8eb3baa51a7a01d31fc68b6e36d7db9ae538" ;;
+        cs) echo "c4-cs-00000.json.gz|$C4_MULTI_BASE/c4-cs.tfrecord-00000-of-01024.json.gz|7d5fb079a6b1cd7111f8bf2d20d3328face0ebc3230f1a21d99689eec48e4530" ;;
+        sk) echo "c4-sk-00000.json.gz|$C4_MULTI_BASE/c4-sk.tfrecord-00000-of-00512.json.gz|f7abb6b322e9ce3e767df2c37efd22971de42bbb027c47abd821e515276d5754" ;;
+        hu) echo "c4-hu-00000.json.gz|$C4_MULTI_BASE/c4-hu.tfrecord-00000-of-01024.json.gz|9ffe0588b0b3d0199538074a14eb67f4cbed424ba117d4e49e1e6e67a43249dc" ;;
+        ro) echo "c4-ro-00000.json.gz|$C4_MULTI_BASE/c4-ro.tfrecord-00000-of-01024.json.gz|e51f16f757d10578c34e8499f7fedfbf2bae3cefea9b3d0e6f3d8a3fd065e362" ;;
+        ca) echo "c4-ca-00000.json.gz|$C4_MULTI_BASE/c4-ca.tfrecord-00000-of-00512.json.gz|777ec460a84ea3b0f21570c0a07240df4a690e1e0be89631d44bb32978013b1e" ;;
+        id) echo "c4-id-00000.json.gz|$C4_MULTI_BASE/c4-id.tfrecord-00000-of-01024.json.gz|4d564ade593184a46f5da652bc46156eac423384ae611e3af1b8ca50b3c2a284" ;;
+        vi) echo "c4-vi-00000.json.gz|$C4_MULTI_BASE/c4-vi.tfrecord-00000-of-01024.json.gz|98e17b40ae10573ff3f1e39117902671296ff365924039093403ccf9941fb68f" ;;
+        ms) echo "c4-ms-00000.json.gz|$C4_MULTI_BASE/c4-ms.tfrecord-00000-of-00512.json.gz|92be572b85ecdf45a718973a9fa6b1078898d6e27406b9e5c41256672c8b921a" ;;
         *) echo "" ;;
     esac
 }
@@ -127,6 +141,7 @@ c4_prefix_for_lang() {
         pt) echo "pt" ;;
         it) echo "it" ;;
         nl) echo "nl" ;;
+        tr|pl|sv|no|da|fi|cs|sk|hu|ro|ca|id|vi|ms) echo "$1" ;;
         *) echo "" ;;
     esac
 }

@@ -281,3 +281,48 @@ struct MultilanguageEngineTests {
         #expect(attrs["RequestsOpenAccess"] as? Bool == false)
     }
 }
+
+extension MultilanguageEngineTests {
+    @Test func appleTemplatePunctuationTldsAndTurkishCasing() throws {
+        let esNumbers = KeyboardLayout.rows(for: .numbers, showGlobe: false, language: .es)[2]
+            .compactMap { if case let .character(char) = $0.action { char } else { nil } }.joined()
+        #expect(esNumbers == ".,¿?¡!'")
+
+        let caNumbers = KeyboardLayout.rows(for: .numbers, showGlobe: false, language: .ca)[2]
+            .compactMap { if case let .character(char) = $0.action { char } else { nil } }.joined()
+        #expect(caNumbers == ".,¿?¡!'")
+
+        #expect(LetterLayout.azerty.rowStrings[2].contains("'"))
+        #expect(KeyboardLayout.popupCharacters(for: ".com", layer: .letters, language: .es)?.first == ".es")
+        #expect(KeyboardLayout.popupCharacters(for: ".com", layer: .letters, language: .tr)?.first == ".tr")
+
+        #expect(KeyboardLanguage.tr.uppercasedCharacter("i") == "İ")
+        #expect(KeyboardLanguage.tr.uppercasedCharacter("ı") == "I")
+        #expect(KeyboardLanguage.de.uppercasedCharacter("ß") == "ẞ")
+        #expect(LexiconFormat.key(for: "Türkiye") == LexiconFormat.key(for: "turkiye"))
+        #expect(LexiconFormat.key(for: "İstanbul") == LexiconFormat.key(for: "istanbul"))
+        #expect(LexiconFormat.key(for: "Iğdır") == LexiconFormat.key(for: "igdir"))
+        #expect(LexiconFormat.key(for: "çalışmak") == LexiconFormat.key(for: "calismak"))
+        #expect(LexiconFormat.key(for: "öğretmen") == LexiconFormat.key(for: "ogretmen"))
+        #expect(LexiconFormat.key(for: "şeker") == LexiconFormat.key(for: "seker"))
+
+        let trHarness = try KeyboardHarness(text: "")
+        trHarness.controller.activeLanguage = .tr
+        trHarness.controller.keyboardView.shiftState = .once
+        trHarness.tap(.character("i"))
+        #expect(trHarness.text == "İ")
+    }
+
+    @Test func installedPacksAppearInMenuWithoutSeparateToggle() throws {
+        let packsDir = try makeTempDir()
+        defer { try? FileManager.default.removeItem(at: packsDir) }
+        try writePack(language: .tr, words: [.init(spelling: "merhaba", count: 500)], container: packsDir)
+
+        var settings = KeyboardSettings()
+        settings.primaryLanguage = .enUS
+        settings.enabledLanguages = [.enUS]
+        let available = LanguagePackStore.availableLanguages(for: settings, container: packsDir)
+        #expect(available.contains(.tr))
+        #expect(available.first == .enUS)
+    }
+}

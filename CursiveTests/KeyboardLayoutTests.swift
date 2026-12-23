@@ -177,7 +177,7 @@ struct KeyboardLayoutTests {
     @Test func everyVariantBelongsToAKeyOnSomeLayer() {
         let fieldRows = [FieldKeys.standard, .url, .email, .webSearch].flatMap { keys in
             Self.layers.map { KeyboardLayout.rows(for: $0, showGlobe: true, fieldKeys: keys) }
-        }
+        } + KeyboardLanguage.allCases.map { KeyboardLayout.rows(for: .numbers, showGlobe: true, language: $0) }
         let characters = Set(fieldRows.flatMap { rows in
             rows.joined().compactMap { spec -> String? in
                 if case let .character(char) = spec.action {

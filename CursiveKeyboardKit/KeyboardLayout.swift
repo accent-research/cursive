@@ -83,22 +83,28 @@ enum KeyboardLayout {
         "±": ["×", "÷", "·", "°"],
         "≈": ["≡", "≅", "∼", "≤", "≥", "≪", "≫"],
         "→": ["←", "↔", "⇔", "↦", "↑", "↓"],
-        "a": ["à", "á", "â", "ä", "æ", "ã", "å", "ā"],
+        "a": ["à", "á", "â", "ä", "æ", "ã", "å", "ā", "ą", "ă"],
         "c": ["ç", "ć", "č"],
-        "e": ["è", "é", "ê", "ë", "ē", "ė", "ę"],
-        "i": ["î", "ï", "í", "ī", "į", "ì"],
-        "l": ["ł"],
-        "n": ["ñ", "ń"],
-        "o": ["ô", "ö", "ò", "ó", "œ", "ø", "ō", "õ"],
-        "s": ["ß", "ś", "š", "§"],
-        "u": ["û", "ü", "ù", "ú", "ū"],
-        "y": ["ÿ"],
+        "d": ["ď", "đ"],
+        "e": ["è", "é", "ê", "ë", "ē", "ė", "ę", "ě"],
+        "g": ["ğ"],
+        "i": ["î", "ï", "í", "ī", "į", "ì", "ı"],
+        "l": ["ł", "ľ", "ĺ"],
+        "n": ["ñ", "ń", "ň"],
+        "o": ["ô", "ö", "ò", "ó", "œ", "ø", "ō", "õ", "ő", "ơ"],
+        "r": ["ř"],
+        "s": ["ß", "ś", "š", "ş", "ș", "§"],
+        "t": ["ť", "ț", "ţ"],
+        "u": ["û", "ü", "ù", "ú", "ū", "ů", "ű", "ư"],
+        "y": ["ÿ", "ý"],
         "z": ["ž", "ź", "ż"],
         "0": ["°"],
         "-": ["–", "—", "•"],
-        "$": ["€", "£", "¥", "¢", "₩"],
-        "€": ["$", "£", "¥", "¢", "₩"],
-        "£": ["€", "$", "¥", "¢", "₩"],
+        "$": ["€", "£", "¥", "¢", "₩", "₺", "₫"],
+        "€": ["$", "£", "¥", "¢", "₩", "₺", "₫"],
+        "£": ["€", "$", "¥", "¢", "₩", "₺", "₫"],
+        "₺": ["$", "€", "£", "¥"],
+        "₫": ["$", "€", "£", "¥"],
         "&": ["§"],
         "#": ["§"],
         "\"": ["“", "”", "„", "«", "»"],
@@ -171,6 +177,9 @@ enum KeyboardLayout {
         letters: LetterLayout = .qwerty,
         language: KeyboardLanguage = .enUS
     ) -> [String]? {
+        if character == ".com" {
+            return language.preferredTLDs
+        }
         var characters: [String] = []
         let secondary = secondary(for: character, layer: layer, letters: letters)
         if let secondary {
@@ -322,7 +331,9 @@ enum KeyboardLayout {
         }
         return bottom
     }
+}
 
+extension KeyboardLayout {
     /// The phone's rows above the bottom one.
     private static func upperRows(
         for layer: KeyboardLayer, letters: LetterLayout, language: KeyboardLanguage
@@ -359,14 +370,16 @@ enum KeyboardLayout {
                 KeySpec.chars(numbersMiddleRow(for: language)),
                 // Like the system keyboard: #+= and backspace line up with shift and backspace
                 // on the letters layer; the five punctuation keys widen to fill.
-                [KeySpec(.switchLayer(.symbols), width: 1.4)] + KeySpec.chars(".,?!'", flexible: true)
+                [KeySpec(.switchLayer(.symbols), width: 1.4)]
+                    + KeySpec.chars(language.numbersPunctuationRow, flexible: true)
                     + [KeySpec(.backspace, width: 1.4)],
             ]
         case .symbols:
             return [
                 KeySpec.chars("[]{}#%^*+="),
                 KeySpec.chars("_\\|~<>€£¥•"),
-                [KeySpec(.switchLayer(.numbers), width: 1.4)] + KeySpec.chars(".,?!'", flexible: true)
+                [KeySpec(.switchLayer(.numbers), width: 1.4)]
+                    + KeySpec.chars(language.numbersPunctuationRow, flexible: true)
                     + [KeySpec(.backspace, width: 1.4)],
             ]
         case .math:

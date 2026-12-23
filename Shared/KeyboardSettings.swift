@@ -141,6 +141,11 @@ public nonisolated enum WideScreenKeys: String, CaseIterable, Sendable {
 public nonisolated enum LetterLayout: String, CaseIterable, Sendable {
     case qwerty
     case qwertySpanish
+    case qwertyTurkish
+    case turkishF
+    case qwertyNordicAao
+    case qwertyNorwegian
+    case qwertyDanish
     case qwertz
     case qwertzUmlaut
     case azerty
@@ -163,6 +168,11 @@ public nonisolated enum LetterLayout: String, CaseIterable, Sendable {
         switch self {
         case .qwerty: "QWERTY"
         case .qwertySpanish: "QWERTY (Ñ)"
+        case .qwertyTurkish: "Türkçe Q"
+        case .turkishF: "Türkçe F"
+        case .qwertyNordicAao: "QWERTY (ÅÄÖ)"
+        case .qwertyNorwegian: "QWERTY (ÅØÆ)"
+        case .qwertyDanish: "QWERTY (ÅÆØ)"
         case .qwertz: "QWERTZ"
         case .qwertzUmlaut: "QWERTZ (ÄÖÜ)"
         case .azerty: "AZERTY"

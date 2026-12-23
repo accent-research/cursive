@@ -71,6 +71,14 @@ struct LanguagePackPipelineTests {
             .init(language: .nl, layout: .qwerty, words: ["goedemorgen", "wereld", "nederland", "tijd"]),
             .init(language: .nl, layout: .azerty, words: ["goedemorgen", "wereld", "tijd"]),
             .init(language: .enGB, layout: .qwerty, words: ["colour", "favour", "centre", "organise"]),
+            .init(language: .tr, layout: .qwertyTurkish, words: ["merhaba", "türkiye", "çalışmak", "öğretmen"]),
+            .init(language: .tr, layout: .turkishF, words: ["merhaba", "türkiye", "şeker"]),
+            .init(language: .sv, layout: .qwertyNordicAao, words: ["hej", "också", "svenska"]),
+            .init(language: .no, layout: .qwertyNorwegian, words: ["hei", "også", "norsk"]),
+            .init(language: .da, layout: .qwertyDanish, words: ["hej", "også", "dansk"]),
+            .init(language: .pl, layout: .qwerty, words: ["dziękuję", "polski", "czas"]),
+            .init(language: .cs, layout: .qwertz, words: ["také", "česky", "svět"]),
+            .init(language: .vi, layout: .qwerty, words: ["việt", "tiếng", "không"]),
         ]
         for item in cases {
             #expect(item.language.allowedLayouts.contains(item.layout))
