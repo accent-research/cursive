@@ -271,6 +271,9 @@ struct TypingSession {
     var doubleSpacePeriodContext: String?
     var smartPunctuationUndo: SmartPunctuationUndo?
     var wordDeleteContext: BackspaceRepeat.WordDeleteRecord?
+    /// Exact text expected before the cursor right after restoring an aborted `⌫` deletion for a
+    /// reinterpreted swipe (§6.1b), so a 1-step lagging proxy still inserts a leading space.
+    var restoredBackspaceBefore: String?
     var isHoldingBackspace = false
     var isDeletingWords = false
     var deletedWordsBuffer = ""
@@ -308,6 +311,7 @@ struct TypingSession {
         lastCorrection = nil
         lastPairRevision = nil
         deletedSwipe = nil
+        restoredBackspaceBefore = nil
         automaticSpace = nil
         pendingPunctuationSpace = nil
         doubleSpacePeriodContext = nil
