@@ -71,7 +71,9 @@ public nonisolated struct SessionTouchCalibration: Equatable, Sendable {
         priorMuY: Float = SessionTouchCalibration.priorMuY
     ) {
         guard let key = LexiconFormat.key(for: word), !key.isEmpty,
-              key.count == tapContext.points.count, tapContext.keyCentres.count == 26
+              key.count == tapContext.points.count,
+              tapContext.keyCentres.count >= 22,
+              tapContext.keyCentres.count <= LexiconFormat.maxAlphabetSize
         else { return }
         let centres = tapContext.keyCentres
         if !referenceCentres.isEmpty, !matchesGeometry(centres) {
@@ -81,7 +83,7 @@ public nonisolated struct SessionTouchCalibration: Equatable, Sendable {
             referenceCentres = centres
         }
         let split = Self.splitX(for: centres)
-        for (idx, letter) in key.enumerated() {
+        for (idx, letter) in key.enumerated() where Int(letter) < centres.count && !centres[Int(letter)].x.isNaN {
             recordTap(
                 centre: centres[Int(letter)], point: tapContext.points[idx],
                 split: split, priorMuY: priorMuY
@@ -109,14 +111,15 @@ public nonisolated struct SessionTouchCalibration: Equatable, Sendable {
     }
 
     /// The same `tapContext` with `calibratedCentres` filled in, or unchanged when no calibration
-    /// applies (empty, wrong geometry, or not a 26-key layout).
+    /// applies (empty, wrong geometry, or invalid key-centre count).
     public func calibrated(_ tapContext: TapContext) -> TapContext {
-        guard !isEmpty, tapContext.keyCentres.count == 26, matchesGeometry(tapContext.keyCentres)
+        guard !isEmpty, tapContext.keyCentres.count == referenceCentres.count, matchesGeometry(tapContext.keyCentres)
         else { return tapContext }
         let split = Self.splitX(for: tapContext.keyCentres)
         let dLeft = leftOffset()
         let dRight = rightOffset()
         let shifted = tapContext.keyCentres.map { centre in
+            guard !centre.x.isNaN else { return centre }
             let delta = centre.x <= split ? dLeft : dRight
             return TapPoint(x: centre.x + delta.x, y: centre.y + delta.y)
         }

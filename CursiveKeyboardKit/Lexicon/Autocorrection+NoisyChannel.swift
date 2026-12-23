@@ -191,7 +191,10 @@ extension Autocorrection {
         else { return nil }
         let typedIsWord = isKnown(normalised, in: lexicons)
         let rareReal = !typedIsWord || isRareRealWord(normalised, lexicons: lexicons)
-        let activeTaps = tapContext.flatMap { $0.points.count == key.count && $0.keyCentres.count == 26 ? $0 : nil }
+        let activeTaps = tapContext.flatMap {
+            $0.points.count == key.count && !$0.keyCentres.isEmpty
+                && $0.keyCentres.count <= LexiconFormat.maxAlphabetSize ? $0 : nil
+        }
 
         var readings = [typedReading(typed, normalised: normalised, isWord: typedIsWord, lexicons: lexicons)]
         let exactSplitReadings = (!properOnly && !typedIsWord) ? splitReadings(

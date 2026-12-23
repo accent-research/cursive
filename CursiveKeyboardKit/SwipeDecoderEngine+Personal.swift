@@ -89,7 +89,8 @@ public extension SwipeDecoderEngine {
         let missing = words.filter { !LearnedWords.isKnown($0, in: lexicon) }
         personalLexicon = missing.isEmpty ? nil : (try? LexiconBuilder.build(
             missing.map { LexiconBuilder.Word(spelling: $0, count: 1) },
-            fixedFrequency: Self.personalWordFrequency
+            fixedFrequency: Self.personalWordFrequency,
+            script: lexicon.script
         ))
         .flatMap { Lexicon(data: $0) }
         buildSessionLexicon()
@@ -117,7 +118,8 @@ public extension SwipeDecoderEngine {
         }
         supplementaryLexicon = missing.isEmpty ? nil : (try? LexiconBuilder.build(
             missing.map { LexiconBuilder.Word(spelling: $0, count: 1) },
-            fixedFrequency: Self.personalWordFrequency
+            fixedFrequency: Self.personalWordFrequency,
+            script: lexicon.script
         ))
         .flatMap { Lexicon(data: $0) }
         buildSessionLexicon()
@@ -164,14 +166,15 @@ public extension SwipeDecoderEngine {
         let spellings = queueSessionCache.newWords(
             notIn: lexicon, personalWords: personalWords, alreadySwipeable: swipeable
         ).filter { spelling in
-            guard !userLexicons.isEmpty, let key = LexiconFormat.key(for: spelling) else { return true }
+            guard !userLexicons.isEmpty, let key = LexiconFormat.key(for: spelling, script: lexicon.script)
+            else { return true }
             return TypingSuggestions.correctionCandidates(for: key, lexicons: userLexicons).isEmpty
         }
         guard spellings != sessionLexiconSpellings else { return }
         sessionLexiconSpellings = spellings
         let words = spellings.map { LexiconBuilder.Word(spelling: $0, count: 1) }
         sessionLexicon = words.isEmpty ? nil : (try? LexiconBuilder.build(
-            words, fixedFrequency: Self.learnedWordFrequency
+            words, fixedFrequency: Self.learnedWordFrequency, script: lexicon.script
         ))
         .flatMap { Lexicon(data: $0) }
     }
@@ -284,7 +287,8 @@ public extension SwipeDecoderEngine {
         let words = spellings.map { LexiconBuilder.Word(spelling: $0, count: 1) }
         learnedLexicon = words.isEmpty ? nil : (try? LexiconBuilder.build(
             words,
-            fixedFrequency: Self.learnedWordFrequency
+            fixedFrequency: Self.learnedWordFrequency,
+            script: lexicon.script
         ))
         .flatMap { Lexicon(data: $0) }
     }

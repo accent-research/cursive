@@ -92,7 +92,7 @@ extension SwipeDecoderEngine {
     }
 
     private func isEligibleShortDecode(_ spelling: String, start: UInt8, end: UInt8) -> Bool {
-        guard let key = LexiconFormat.key(for: spelling),
+        guard let key = LexiconFormat.key(for: spelling, script: lexicon.script),
               key.count == 2 || key.count == 3,
               key.first == start,
               key.last == end

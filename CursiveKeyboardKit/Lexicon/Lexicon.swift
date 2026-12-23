@@ -14,6 +14,7 @@ public final nonisolated class Lexicon: @unchecked Sendable {
     public let nodeCount: Int
     public let entryCount: Int
     public let isDictionaryPack: Bool
+    public let script: ScriptAlphabet
     private let bytes: UnsafeRawBufferPointer
     private let release: () -> Void
     private let nodesOffset: Int
@@ -49,8 +50,20 @@ public final nonisolated class Lexicon: @unchecked Sendable {
             Int(UInt32(littleEndian: bytes.loadUnaligned(fromByteOffset: index * 4, as: UInt32.self)))
         }
         guard bytes.count >= LexiconFormat.headerSize,
-              UInt32(header(0)) == LexiconFormat.magic, UInt32(header(1)) == LexiconFormat.version
+              UInt32(header(0)) == LexiconFormat.magic
         else {
+            release()
+            return nil
+        }
+        let formatVersion = UInt32(header(1))
+        let script: ScriptAlphabet
+        if formatVersion == LexiconFormat.version {
+            script = .latin
+        } else if formatVersion == LexiconFormat.versionV2,
+                  let parsed = ScriptAlphabet(rawValue: UInt32(header(5)))
+        {
+            script = parsed
+        } else {
             release()
             return nil
         }
@@ -66,6 +79,7 @@ public final nonisolated class Lexicon: @unchecked Sendable {
         }
         self.bytes = bytes
         self.isDictionaryPack = isDictionaryPack
+        self.script = script
         self.release = release
         self.nodeCount = nodeCount
         self.entryCount = entryCount
@@ -168,7 +182,7 @@ public final nonisolated class Lexicon: @unchecked Sendable {
     /// straight apostrophes, is `word` lowercased: the word's id in an n-gram table that shares
     /// this lexicon's vocabulary (`NGramModel`, format CNG3). "Hill" and "hill" share one id.
     public func entryIndex(ofLowercased word: String) -> Int? {
-        guard let key = LexiconFormat.key(for: word), let node = node(forKey: key) else { return nil }
+        guard let key = LexiconFormat.key(for: word, script: script), let node = node(forKey: key) else { return nil }
         let base = nodeBase(node)
         let first = Int(u32(base + 4))
         let count = Int(bytes[base + 10])
@@ -230,7 +244,7 @@ public final nonisolated class Lexicon: @unchecked Sendable {
 
     /// Spellings for a word as typed (e.g. "dont" → ["don't", "dont"?]), most frequent first.
     public func lookup(_ word: String) -> [Entry] {
-        guard let key = LexiconFormat.key(for: word), let node = node(forKey: key) else { return [] }
+        guard let key = LexiconFormat.key(for: word, script: script), let node = node(forKey: key) else { return [] }
         return entries(of: node)
     }
 }

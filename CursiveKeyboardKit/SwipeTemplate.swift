@@ -28,10 +28,11 @@ nonisolated enum SwipeTemplate {
         var path: [Point]
         var resampled: [Point]
         var centres: [Point?]
+        var script: ScriptAlphabet
         /// A key width: the median distance from a key to its nearest neighbour.
         var unit: Double
 
-        init?(features: [Float], centres: [Point?]) {
+        init?(features: [Float], centres: [Point?], script: ScriptAlphabet = .latin) {
             let count = features.count / 2
             guard count > 1 else { return nil }
             path = (0 ..< count).map { Point(x: Double(features[$0]), y: Double(features[count + $0])) }
@@ -44,12 +45,13 @@ nonisolated enum SwipeTemplate {
             unit = nearest.count % 2 == 1 ? nearest[middle] : (nearest[middle - 1] + nearest[middle]) / 2
             guard unit > 0 else { return nil }
             self.centres = centres
+            self.script = script
             resampled = SwipeTemplate.resample(path)
         }
 
         /// The weighted term for a word, nil if one of its letters has no key.
         func term(for word: String) -> Double? {
-            guard let key = LexiconFormat.key(for: word), !key.isEmpty else { return nil }
+            guard let key = LexiconFormat.key(for: word, script: script), !key.isEmpty else { return nil }
             var ideal: [Point] = []
             for letter in key {
                 guard Int(letter) < centres.count, let centre = centres[Int(letter)] else { return nil }

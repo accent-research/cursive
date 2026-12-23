@@ -141,7 +141,10 @@ public extension Autocorrection {
         let typedIsWord = isKnown(nextLower, in: lexicons)
         let rareReal = !typedIsWord || isRareRealWord(nextLower, lexicons: lexicons)
         let properOnly = !isCorrectableCasing(next, atSentenceStart: atSentenceStart) && isCapitalized(next)
-        let activeTaps = tapContext.flatMap { $0.points.count == key.count && $0.keyCentres.count == 26 ? $0 : nil }
+        let activeTaps = tapContext.flatMap {
+            $0.points.count == key.count && !$0.keyCentres.isEmpty
+                && $0.keyCentres.count <= LexiconFormat.maxAlphabetSize ? $0 : nil
+        }
         let baseTyped = typedReading(next, normalised: nextLower, isWord: typedIsWord, lexicons: lexicons)
         let edits = editReadings(
             next, key: key, normalised: nextLower, lexicons: lexicons,

@@ -224,7 +224,8 @@ extension Autocorrection {
     ) -> [String: (frequency: Int, penalty: Int)] {
         let count = tapContext.points.count
         guard count == typedKey.count, count >= 2, count <= TypingSuggestions.maxCorrectedLength,
-              tapContext.effectiveCentres.count == 26,
+              !tapContext.effectiveCentres.isEmpty,
+              tapContext.effectiveCentres.count <= LexiconFormat.maxAlphabetSize,
               let perTap = plausibleLettersPerTap(typedKey: typedKey, tapContext: tapContext, model: model)
         else { return [:] }
         if count == 2 {

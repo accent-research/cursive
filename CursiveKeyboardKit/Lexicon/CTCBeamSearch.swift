@@ -94,7 +94,7 @@ nonisolated struct CTCBeamSearch {
         _ output: EncoderOutput, letterClass: [Int?], blankClass: Int, limit: Int, isCancelled: (() -> Bool)? = nil
     ) -> [Candidate] {
         let logProbs = output.logProbs, steps = output.steps, classes = output.classes
-        guard steps > 0, logProbs.count >= steps * classes, letterClass.count == LexiconFormat.alphabetSize else {
+        guard steps > 0, logProbs.count >= steps * classes, letterClass.count == lexicon.script.alphabetSize else {
             return []
         }
         var beams = [Beam(node: Lexicon.root, depth: 0, blank: 0, letter: -.infinity)]

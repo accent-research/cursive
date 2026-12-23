@@ -20,15 +20,19 @@ extension Autocorrection {
     ) -> SpatialScore {
         let points = tapContext.points
         let centres = tapContext.effectiveCentres
-        guard points.count == typedKey.count, centres.count == 26, !typedKey.isEmpty else {
+        guard points.count == typedKey.count, !centres.isEmpty,
+              centres.count <= LexiconFormat.maxAlphabetSize, !typedKey.isEmpty
+        else {
             return SpatialScore(channel: -.infinity, rawDeltaPerDiff: -99)
         }
         let inv2SigmaX2 = 0.5 / (model.motorSigmaX * model.motorSigmaX)
         let inv2SigmaY2 = 0.5 / (model.motorSigmaY * model.motorSigmaY)
         let muY = model.motorMuY
         let typedLogLikes = typedKey.indices.map { idx in
-            tapLogLikelihood(
-                points[idx], centre: centres[Int(typedKey[idx])],
+            let letter = Int(typedKey[idx])
+            guard letter < centres.count else { return Float(-7.5) }
+            return tapLogLikelihood(
+                points[idx], centre: centres[letter],
                 inv2SigmaX2: inv2SigmaX2, inv2SigmaY2: inv2SigmaY2, muY: muY
             )
         }
@@ -53,6 +57,7 @@ extension Autocorrection {
         inv2SigmaY2: Float,
         muY: Float
     ) -> Float {
+        guard !centre.x.isNaN, !centre.y.isNaN else { return -7.5 }
         let dx = point.x - centre.x
         let dy = point.y - centre.y - muY
         let value = -(dx * dx * inv2SigmaX2 + dy * dy * inv2SigmaY2)

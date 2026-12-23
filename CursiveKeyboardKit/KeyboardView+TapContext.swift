@@ -48,12 +48,13 @@ extension KeyboardView {
         defer { wordTaps.reset() }
         guard wordTaps.isValid,
               word.allSatisfy(\.isLetter),
-              let key = LexiconFormat.key(for: word),
+              let key = LexiconFormat.key(for: word, script: letterLayout.script),
               key.count == word.count,
               key.count >= 2,
               wordTaps.letters == key,
               wordTaps.points.count == key.count,
-              wordTaps.keyCentres.count == 26
+              !wordTaps.keyCentres.isEmpty,
+              wordTaps.keyCentres.count <= LexiconFormat.maxAlphabetSize
         else { return nil }
         return TapContext(points: wordTaps.points, keyCentres: wordTaps.keyCentres)
     }
@@ -76,7 +77,7 @@ extension KeyboardView {
                 wordTaps.reset()
             }
         case let .character(char):
-            guard let letter = singleASCIILetterIndex(char) else { return }
+            guard let letter = singleLetterIndex(char) else { return }
             guard currentLayer == .letters, let point, wordTaps.isValid,
                   wordTaps.points.count < TypingSuggestions.maxCorrectedLength,
                   let frame = currentPitchFrame()
@@ -100,18 +101,15 @@ extension KeyboardView {
         switch action {
         case .shift, .capsLock, .backspace:
             return
-        case let .character(char) where singleASCIILetterIndex(char) != nil:
+        case let .character(char) where singleLetterIndex(char) != nil:
             return
         default:
             wordTaps.reset()
         }
     }
 
-    private func singleASCIILetterIndex(_ text: String) -> UInt8? {
-        guard text.count == 1, let ascii = text.lowercased().first?.asciiValue,
-              ascii >= 97, ascii <= 122
-        else { return nil }
-        return ascii - 97
+    private func singleLetterIndex(_ text: String) -> UInt8? {
+        letterLayout.script.primaryKeyIndex(for: text)
     }
 
     private struct PitchFrame {
@@ -122,7 +120,8 @@ extension KeyboardView {
     }
 
     private func currentPitchFrame() -> PitchFrame? {
-        var rawCentres = [CGPoint?](repeating: nil, count: 26)
+        let count = letterLayout.script.alphabetSize
+        var rawCentres = [CGPoint?](repeating: nil, count: count)
         var rowYs: [CGFloat] = []
         var xSpacings: [CGFloat] = []
         for row in keyViews {
@@ -130,7 +129,7 @@ extension KeyboardView {
             var rowLetterY: CGFloat?
             for view in row where view.bounds.width > 0 && view.bounds.height > 0 {
                 guard case let .character(label) = view.spec.action,
-                      let index = singleASCIILetterIndex(label)
+                      let index = singleLetterIndex(label)
                 else {
                     prevLetterX = nil
                     continue
@@ -148,15 +147,16 @@ extension KeyboardView {
             }
         }
         let unwrapped = rawCentres.compactMap(\.self)
-        guard unwrapped.count == 26, !xSpacings.isEmpty, rowYs.count >= 3 else { return nil }
+        guard unwrapped.count >= min(count, 20), !xSpacings.isEmpty, rowYs.count >= 3 else { return nil }
         xSpacings.sort()
         let ySpacings = zip(rowYs, rowYs.dropFirst()).map { $1 - $0 }.filter { $0 > 0 }.sorted()
         guard let pitchX = median(of: xSpacings), pitchX > 1,
               let pitchY = median(of: ySpacings), pitchY > 1
         else { return nil }
-        let origin = unwrapped[0]
-        let normalized = unwrapped.map {
-            TapPoint(x: Float(($0.x - origin.x) / pitchX), y: Float(($0.y - origin.y) / pitchY))
+        let origin = rawCentres[0] ?? unwrapped[0]
+        let normalized = rawCentres.map { maybePoint -> TapPoint in
+            guard let point = maybePoint else { return TapPoint(x: .nan, y: .nan) }
+            return TapPoint(x: Float((point.x - origin.x) / pitchX), y: Float((point.y - origin.y) / pitchY))
         }
         return PitchFrame(origin: origin, pitchX: pitchX, pitchY: pitchY, centres: normalized)
     }

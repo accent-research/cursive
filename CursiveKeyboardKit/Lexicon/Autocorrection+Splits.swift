@@ -211,10 +211,14 @@ extension Autocorrection {
     }
 
     private static func spaceSeamGeometry(for tapContext: TapContext, tapCount: Int) -> SeamGeometry? {
-        guard tapContext.points.count == tapCount, tapContext.keyCentres.count == 26 else { return nil }
+        guard tapContext.points.count == tapCount,
+              !tapContext.keyCentres.isEmpty,
+              tapContext.keyCentres.count <= LexiconFormat.maxAlphabetSize
+        else { return nil }
         let coords = spaceBarNeighbours.compactMap(\.asciiValue)
             .filter { $0 >= 97 && $0 <= 122 }
             .map { tapContext.keyCentres[Int($0 - 97)] }
+            .filter { !$0.x.isNaN && !$0.y.isNaN }
         guard let bottomY = coords.map(\.y).max(),
               let minX = coords.map(\.x).min(),
               let maxX = coords.map(\.x).max()

@@ -74,10 +74,10 @@ struct PersonalDictionaryTests {
     }
 
     @Test func importPlanWithoutWeightsKeepsFileOrderAndMergesRepeats() {
-        let file = WordListFile(text: "yeet\nrizz\nyeet\nцарь\n")
+        let file = WordListFile(text: "yeet\nrizz\nyeet\nцарь\n42\n")
         let plan = PersonalDictionary().importPlan(for: file)
-        #expect(plan.newWords == ["yeet", "rizz"])
-        #expect(plan.unusable == 1) // Cyrillic can't be swiped on this layout
+        #expect(plan.newWords == ["yeet", "rizz", "царь"])
+        #expect(plan.unusable == 1) // digits can't be swiped
     }
 
     // MARK: Learning
@@ -123,6 +123,8 @@ struct PersonalDictionaryTests {
         #expect(LexiconFormat.key(for: "þing") == LexiconFormat.key(for: "thing"))
         #expect(LexiconFormat.key(for: "ĳs") == LexiconFormat.key(for: "ijs"))
         #expect(LexiconFormat.key(for: "straße") == LexiconFormat.key(for: "strasse"))
-        #expect(LexiconFormat.key(for: "привет") == nil)
+        #expect(LexiconFormat.key(for: "привет", script: .latin) == nil)
+        #expect(LexiconFormat.key(for: "привет", script: .cyrillic) != nil)
+        #expect(LexiconFormat.key(for: "привет") == LexiconFormat.key(for: "привет", script: .cyrillic))
     }
 }

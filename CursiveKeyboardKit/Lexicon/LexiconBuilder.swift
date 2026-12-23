@@ -22,9 +22,9 @@ nonisolated enum LexiconBuilder {
     /// spellings keep the larger count. With `fixedFrequency`, every word gets that frequency
     /// instead of one scaled from the counts (small lexicons, such as learned words, where
     /// relative scaling would be meaningless).
-    static func build(_ words: [Word], fixedFrequency: UInt8? = nil) throws -> Data {
+    static func build(_ words: [Word], fixedFrequency: UInt8? = nil, script: ScriptAlphabet = .latin) throws -> Data {
         var bestCount: [String: Double] = [:]
-        for word in words where LexiconFormat.key(for: word.spelling) != nil {
+        for word in words where LexiconFormat.key(for: word.spelling, script: script) != nil {
             bestCount[word.spelling] = max(bestCount[word.spelling] ?? 0, word.count)
         }
         guard !bestCount.isEmpty else { throw BuildError.empty }
@@ -32,15 +32,15 @@ nonisolated enum LexiconBuilder {
         let frequencies = fixedFrequency.map { fixed in spellings.map { _ in fixed } }
             ?? LexiconFormat.frequencies(for: spellings.map { bestCount[$0] ?? 1 })
 
-        let order = breadthFirst(trie(spellings, frequencies))
-        return try encode(order)
+        let order = breadthFirst(trie(spellings, frequencies, script: script))
+        return try encode(order, script: script)
     }
 
     /// The words in a trie by their swipe keys, each node with the best frequency below it.
-    private static func trie(_ spellings: [String], _ frequencies: [UInt8]) -> Node {
+    private static func trie(_ spellings: [String], _ frequencies: [UInt8], script: ScriptAlphabet) -> Node {
         let root = Node()
         for (spelling, frequency) in zip(spellings, frequencies) {
-            guard let key = LexiconFormat.key(for: spelling) else { continue }
+            guard let key = LexiconFormat.key(for: spelling, script: script) else { continue }
             var node = root
             node.bestFrequency = max(node.bestFrequency, frequency)
             for letter in key {
@@ -71,7 +71,7 @@ nonisolated enum LexiconBuilder {
     }
 
     /// The file: a header, then the nodes, the entries and the spellings' bytes.
-    private static func encode(_ order: [(node: Node, letter: UInt8)]) throws -> Data {
+    private static func encode(_ order: [(node: Node, letter: UInt8)], script: ScriptAlphabet) throws -> Data {
         var nodes = Data(capacity: order.count * LexiconFormat.nodeSize)
         var entries = Data()
         var pool = Data()
@@ -104,11 +104,20 @@ nonisolated enum LexiconBuilder {
 
         var file = Data(capacity: LexiconFormat.headerSize + nodes.count + entries.count + pool.count)
         file.appendLE(LexiconFormat.magic)
-        file.appendLE(LexiconFormat.version)
-        file.appendLE(UInt32(order.count))
-        file.appendLE(UInt32(entryCount))
-        file.appendLE(UInt32(pool.count))
-        file.append(Data(count: LexiconFormat.headerSize - 20))
+        if script == .latin {
+            file.appendLE(LexiconFormat.version)
+            file.appendLE(UInt32(order.count))
+            file.appendLE(UInt32(entryCount))
+            file.appendLE(UInt32(pool.count))
+            file.append(Data(count: LexiconFormat.headerSize - 20))
+        } else {
+            file.appendLE(LexiconFormat.versionV2)
+            file.appendLE(UInt32(order.count))
+            file.appendLE(UInt32(entryCount))
+            file.appendLE(UInt32(pool.count))
+            file.appendLE(script.rawValue)
+            file.append(Data(count: LexiconFormat.headerSize - 24))
+        }
         file.append(nodes)
         file.append(entries)
         file.append(pool)

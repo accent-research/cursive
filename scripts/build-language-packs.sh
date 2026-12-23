@@ -68,7 +68,7 @@ done
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/cursive-langpacks.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
 
-LEXICON_SOURCES="$ROOT/CursiveKeyboardKit/Lexicon/LexiconFormat.swift $ROOT/CursiveKeyboardKit/Lexicon/LexiconBuilder.swift $ROOT/CursiveKeyboardKit/Lexicon/Lexicon.swift $TOOLS/BuildSimpleLexicon.swift"
+LEXICON_SOURCES="$ROOT/CursiveKeyboardKit/Lexicon/ScriptAlphabet.swift $ROOT/CursiveKeyboardKit/Lexicon/ScriptAlphabet+Tables.swift $ROOT/CursiveKeyboardKit/Lexicon/LexiconFormat.swift $ROOT/CursiveKeyboardKit/Lexicon/LexiconBuilder.swift $ROOT/CursiveKeyboardKit/Lexicon/Lexicon.swift $TOOLS/BuildSimpleLexicon.swift"
 mkdir -p "$WORK/swift-cache" "$OUT_ROOT" "$DIST_DIR" "$CACHE_DIR"
 echo "Compiling BuildSimpleLexicon..."
 TMPDIR="$WORK/swift-cache" CLANG_MODULE_CACHE_PATH="$WORK/swift-cache" \
