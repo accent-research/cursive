@@ -85,8 +85,9 @@ struct LetterLayoutTests {
         #expect(near(.kasroz, "g") == "adkn".sorted().map(String.init).joined() || near(.kasroz, "g").count >= 3)
     }
 
-    /// Ideal swipes (straight through each letter's centre) of common words, decoded by the
-    /// real model on every layout. Prints top-1 per layout; each must get most right.
+    /// Ideal swipes (straight through each letter's centre with a minimum-jerk velocity profile,
+    /// per `training/cursive_train/synth.py`) of common words, decoded by the real model on every
+    /// layout. Prints top-1 per layout; each must get most right.
     @Test(.enabled(if: TestModels.encoderURL != nil), arguments: LetterLayout.allCases)
     func idealSwipesDecode(layout: LetterLayout) throws {
         let appex = try #require(TestModels.appex)
@@ -109,7 +110,8 @@ struct LetterLayoutTests {
             var time = 0.0
             for (a, b) in zip(centres, centres.dropFirst()) {
                 for step in 0 ..< 8 {
-                    let t = Double(step) / 8
+                    let tau = Double(step) / 8
+                    let t = tau * tau * tau * (10 - 15 * tau + 6 * tau * tau)
                     points.append(SwipePoint(x: a.x + (b.x - a.x) * t, y: a.y + (b.y - a.y) * t, time: time))
                     time += 0.012
                 }

@@ -1,8 +1,8 @@
 #!/bin/sh
-# Installs Cursive's trained models in the keyboard (2026-12-13), from the files of a GitHub release:
-#   - CursiveEncoder.mlpackage: the swipe encoder (training/configs/multilayout.json)
+# Installs Cursive's trained models in the keyboard (2026-12-20), from the files of a GitHub release:
+#   - CursiveEncoder.mlpackage: the swipe encoder (training/configs/multilayout-kinematics-pause.json)
 #   - CursiveContext.mlpackage, CursiveContext-vocab.txt, and CursiveContext-vocab.cvoc: the
-#     sentence-end neural context model (training/configs/lm-256x4-end.json), its word list, and
+#     morphological-unknown and sentence-end neural context model (training/configs/lm-256x4-morph-end.json), its word list, and
 #     its binary-packed mmap vocabulary
 #   - FUTO-Swipe-Dataset-LICENSE.txt: the license of the encoder's training data, shown in About
 # into CursiveKeyboard/SwipeModels/ (gitignored). With --checkpoints it also fetches the PyTorch
@@ -19,18 +19,18 @@ set -eu
 cd "$(dirname "$0")/.."
 
 REPO="accent-research/cursive"
-RELEASE="models-0.6"
-# sha256 file (uploaded 2026-12-13)
+RELEASE="models-1.2-beta1"
+# sha256 file (uploaded 2026-12-20)
 FILES="
-a1b65131e628f82adee359a3dc0c59575d384c0980a08f0c9e1769128d36dab2 CursiveEncoder.mlpackage.zip
-12846fe11092746fe86039c069d354cb2a88d66f255d0b6121cabf66a585f923 CursiveContext.mlpackage.zip
-a28b160a0fbdaef6e9435a116ea18b8f664be1580bf135b1596b344acaef5f32 CursiveContext-vocab.txt
-dfc637c93edea119644587814f82f605ce879756084cb37bacfddcc3bb27f8cf CursiveContext-vocab.cvoc
+eb18c2fb0a04b6607549693d3628ff9fd3f17bba26fee790f5dd96c26cdca28c CursiveEncoder.mlpackage.zip
+849d28f45dcd26e08359b58a58c282d7c90021df3104635db62028e5b0c1ae63 CursiveContext.mlpackage.zip
+c084246ff8d93e12166e26f7d8f94dedfbe8d2c4a0e6247bc5479a50f48c9c8e CursiveContext-vocab.txt
+d96eedeb2b05f85084e8af140d8feb46ba8cfb74fdf5dbba2d797d39f656bcf6 CursiveContext-vocab.cvoc
 60968505ce2909b45997d104b678eb42474d47174924338cd0fa652abe0fff60 FUTO-Swipe-Dataset-LICENSE.txt
 "
 CHECKPOINTS="
-efb989c1e61ff4a83fd6bec0d06e2f9d558e95cb35f9f78d49c5ecadad50e436 cursive-encoder-multilayout.pt
-c06d56630ecbeb9e3061c163791d908c837ff0de52da3fdc6b8d5230f20bf2d3 cursive-context-256x4-end.pt
+84b7ed28eaef5fb1905e46f1395a019f92fe9ff990c2c1f86bb2a8c8955aaf1a cursive-encoder-multilayout-kinematics-pause.pt
+1d716f3b534d99b266eccb711ed9f94f5253492101a6745070b170a9283b1d8f cursive-context-256x4-morph-end.pt
 "
 [ "${1:-}" = "--checkpoints" ] && FILES="$FILES$CHECKPOINTS"
 
