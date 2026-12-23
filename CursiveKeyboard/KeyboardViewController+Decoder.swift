@@ -9,8 +9,16 @@ extension KeyboardViewController {
 
     static let readoutKey = "showDecoderReadout"
 
+    struct SharedDecoder {
+        var decoder: SwipeDecoderEngine
+        var readout: String
+        var language: KeyboardLanguage
+    }
+
     /// The decoder and models, loaded once per keyboard process (see `setUpDecoder`).
-    static var sharedDecoder: (decoder: SwipeDecoderEngine, readout: String)?
+    static var sharedDecoder: SharedDecoder?
+    /// Cached English neural context model reused when switching between English variants.
+    nonisolated(unsafe) static var sharedEnglishNeuralModel: NeuralContextModel?
 
     func setUpDecoder() {
         setUpReadout()
@@ -24,6 +32,7 @@ extension KeyboardViewController {
         // at once instead of after model loading (device, 2026-11-11).
         if let shared = Self.sharedDecoder {
             decoderEngine = shared.decoder
+            decoderLanguage = shared.language
             keyboardView.swipeDecoder = shared.decoder
             keyboardView.decodesInBackground = true
             spikeLabel.text = shared.readout + " · reused"
@@ -52,9 +61,12 @@ extension KeyboardViewController {
         guard Self.sharedDecoder == nil, !Self.isLoadingDecoder else { return }
         Self.isLoadingDecoder = true
         let pending = Self.pendingDecoder
+        let initialLanguage = activeLanguage
+        let bundle = resourceBundle
+        let container = languagePacksContainerURL
         Task.detached(priority: .userInitiated) {
             StartupSignposts.mark("models loading")
-            let (engine, readout) = Self.loadModels()
+            let (engine, readout) = Self.loadModels(for: initialLanguage, bundle: bundle, container: container)
             StartupSignposts.mark("models loaded")
             pending.finish(with: engine)
             await MainActor.run {
@@ -71,7 +83,7 @@ extension KeyboardViewController {
                     if !supplementary.isEmpty {
                         engine.setSupplementaryWords(supplementary)
                     }
-                    Self.sharedDecoder = (engine, readout)
+                    Self.sharedDecoder = SharedDecoder(decoder: engine, readout: readout, language: initialLanguage)
                 }
                 Self.isLoadingDecoder = false
                 Self.loadReadout = readout
@@ -79,12 +91,12 @@ extension KeyboardViewController {
             }
             // The keyboard works with the n-gram table from here; the neural model joins when
             // it has loaded (~0.2 s on the phone; 2026-11-25).
-            if let engine, let note = Self.addNeuralModel(to: engine) {
+            if let engine, let note = Self.addNeuralModel(to: engine, language: initialLanguage) {
                 StartupSignposts.mark("neural model loaded")
                 await MainActor.run {
                     let full = readout + note
                     if let shared = Self.sharedDecoder, shared.decoder === engine {
-                        Self.sharedDecoder = (engine, full)
+                        Self.sharedDecoder = SharedDecoder(decoder: engine, readout: full, language: shared.language)
                     }
                     Self.loadReadout = full
                 }
@@ -108,18 +120,19 @@ extension KeyboardViewController {
     /// 2026-11-25, on trial: the 256-wide 4-layer model, best at 0.7).
     nonisolated static let neuralContextWeight: Float = 0.7
 
-    /// Loads the dictionary, the context model and the encoder from the bundle (off the main
+    /// Loads the dictionary, the context model and the encoder for `language` (off the main
     /// thread), with the readout's line about it.
-    nonisolated static func loadModels() -> (SwipeDecoderEngine?, String) {
+    nonisolated static func loadModels(
+        for language: KeyboardLanguage = .enUS,
+        bundle: Bundle = .main,
+        container: URL? = LanguagePackStore.defaultContainerURL()
+    ) -> (SwipeDecoderEngine?, String) {
         let before = MemoryFootprint.megabytes()
         let start = ProcessInfo.processInfo.systemUptime
-        let bundle = Bundle.main
-        let lexicon = bundle.url(forResource: "en-US", withExtension: "lexicon").flatMap { Lexicon(contentsOf: $0) }
+        let resources = LanguagePackStore.resolveResources(for: language, bundle: bundle, container: container)
+        let lexicon = resources.flatMap { Lexicon(contentsOf: $0.lexiconURL) }
         let ngram = lexicon.flatMap { lexicon in
-            bundle.url(forResource: "en-US", withExtension: "ngram").flatMap { NGramModel(
-                contentsOf: $0,
-                lexicon: lexicon
-            ) }
+            resources?.ngramURL.flatMap { NGramModel(contentsOf: $0, lexicon: lexicon) }
         }
         // The neural context model joins later (`addNeuralModel`).
         let contextModel: (any ContextModel)? = ngram
@@ -142,15 +155,21 @@ extension KeyboardViewController {
     }
 
     /// Loads the neural context model and blends it into `engine`'s n-gram table, if it's
-    /// bundled (0.5). Returns the readout's note about it.
-    nonisolated static func addNeuralModel(to engine: SwipeDecoderEngine) -> String? {
+    /// bundled (English only). Returns the readout's note about it.
+    nonisolated static func addNeuralModel(
+        to engine: SwipeDecoderEngine,
+        language: KeyboardLanguage = .enUS
+    ) -> String? {
+        guard language.isEnglish else { return nil }
         let start = ProcessInfo.processInfo.systemUptime
         let bundle = Bundle.main
         guard let ngram = engine.contextModel as? NGramModel,
               let model = bundle.url(forResource: "CursiveContext", withExtension: "mlmodelc"),
               let vocabulary = bundle.url(forResource: "CursiveContext-vocab", withExtension: "txt"),
-              let neural = NeuralContextModel(compiledModelURL: model, vocabularyURL: vocabulary)
+              let neural = sharedEnglishNeuralModel
+                ?? NeuralContextModel(compiledModelURL: model, vocabularyURL: vocabulary)
         else { return nil }
+        sharedEnglishNeuralModel = neural
         engine.contextModel = BlendedContextModel(ngram: ngram, neural: neural, weight: Self.neuralContextWeight)
         return String(format: " · neural +%.0f ms", (ProcessInfo.processInfo.systemUptime - start) * 1000)
     }
@@ -197,8 +216,10 @@ extension KeyboardViewController {
         guard decoderEngine == nil else { return }
         if let shared = Self.sharedDecoder {
             decoderEngine = shared.decoder
+            decoderLanguage = shared.language
             keyboardView.swipeDecoder = shared.decoder
             keyboardView.decodesInBackground = true
+            swapDecoderIfNeeded(for: activeLanguage)
             let personal = Array(backgroundIO.learnedWords.personalWords)
             if !personal.isEmpty {
                 shared.decoder.setPersonalWords(personal)

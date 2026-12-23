@@ -155,6 +155,7 @@ extension KeyboardViewController {
         let generation = barGeneration
         // Read from the field now, while UIKit's proxy is sure to be valid, not when the work lands.
         let learnsHere = learnsInThisField
+        let language = activeLanguage
         let urlBarChips = currentURLBarChips(before: text, after: after)
         let work = barWork
         work.queue.async { [weak self] in
@@ -163,7 +164,7 @@ extension KeyboardViewController {
                 ? (engine?.personalizedPredictions(after: context, demoted: demoted, limit: slotLimit) ?? [])
                 : []
             let found = new.isEmpty ? Self.lookupTypingSuggestions(
-                typed: typed, engine: engine, lexicons: lexicons, typedContext: typedContext
+                typed: typed, engine: engine, lexicons: lexicons, typedContext: typedContext, language: language
             ) : nil
             work.store(.init(
                 generation: generation, text: text, after: after, predictions: new, typed: typed, found: found,
@@ -172,19 +173,6 @@ extension KeyboardViewController {
             DispatchQueue.main.async { [weak self] in
                 MainActor.assumeIsolated { self?.applyBarWork() }
             }
-        }
-    }
-
-    private nonisolated static func lookupTypingSuggestions(
-        typed: WordAtCursor?, engine: SwipeDecoderEngine?, lexicons: [Lexicon]?, typedContext: [String]?
-    ) -> [String]? {
-        typed.map { typed in
-            let scorer: (([String]) -> [Float]?)? = typedContext.map { ctx in
-                { candidates in engine?.personalizedLogProbabilities(of: candidates, after: ctx) }
-            }
-            return lexicons.map {
-                TypingSuggestions.suggestions(for: typed.word, lexicons: $0, limit: 4, contextScores: scorer)
-            } ?? []
         }
     }
 

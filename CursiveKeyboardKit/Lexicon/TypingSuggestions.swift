@@ -33,9 +33,18 @@ public nonisolated enum TypingSuggestions {
         for typed: String,
         lexicons: [Lexicon],
         limit: Int = 2,
-        contextScores: (([String]) -> [Float]?)? = nil
+        contextScores: (([String]) -> [Float]?)? = nil,
+        language: KeyboardLanguage = .enUS
     ) -> [String] {
         guard limit > 0, let key = LexiconFormat.key(for: typed), !lexicons.isEmpty else { return [] }
+        let isKnown = lexicons.contains { lexicon in
+            lexicon.lookup(typed).contains { $0.spelling == typed || $0.spelling == typed.lowercased() }
+        }
+        if let elided = elisionSuggestions(
+            for: typed, isKnown: isKnown, lexicons: lexicons, limit: limit, language: language
+        ) {
+            return elided
+        }
         if let contextScores,
            let contextual = contextualSuggestions(
                for: typed, key: key, lexicons: lexicons, limit: limit, contextScores: contextScores
@@ -48,9 +57,6 @@ public nonisolated enum TypingSuggestions {
             guard spelling != typed else { return }
             scores[spelling] = max(scores[spelling] ?? .min, score)
         }
-        let isKnown = lexicons.contains { lexicon in
-            lexicon.lookup(typed).contains { $0.spelling == typed || $0.spelling == typed.lowercased() }
-        }
         for lexicon in lexicons {
             for (spelling, frequency) in completions(of: key, in: lexicon, limit: limit + 2) {
                 offer(spelling, frequency)
@@ -58,7 +64,7 @@ public nonisolated enum TypingSuggestions {
         }
         let extra = isKnown ? knownWordPenalty : 0
         let allowsCapitalised = typed.first?.isUppercase == true
-        if let proper = Autocorrection.capitalizedProperNoun(typed, in: lexicons) {
+        if let proper = Autocorrection.capitalizedProperNoun(typed, in: lexicons, isEnglish: language.isEnglish) {
             offer(proper, properNounFrequency(for: proper, in: lexicons))
         }
         for (spelling, score) in correctionScores(for: key, lexicons: lexicons) {
@@ -76,6 +82,22 @@ public nonisolated enum TypingSuggestions {
         let ranked = scores.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }.map(\.key)
         var seen: Set<String> = [typed]
         return ranked.map { cased($0, like: typed) }.filter { seen.insert($0).inserted }.prefix(limit).map(\.self)
+    }
+
+    private static func elisionSuggestions(
+        for typed: String,
+        isKnown: Bool,
+        lexicons: [Lexicon],
+        limit: Int,
+        language: KeyboardLanguage
+    ) -> [String]? {
+        guard language.usesApostropheElisions, !isKnown, let split = language.splitElision(typed) else {
+            return nil
+        }
+        let stemSuggestions = suggestions(
+            for: split.stem, lexicons: lexicons, limit: limit, contextScores: nil, language: language
+        ).map { split.prefix + $0 }
+        return stemSuggestions.isEmpty ? nil : Array(stemSuggestions.prefix(limit))
     }
 
     /// Dictionary spellings one correction from `key`, each scored by its frequency less the

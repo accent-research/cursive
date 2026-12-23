@@ -84,13 +84,14 @@ final class KeyboardViewController: UIInputViewController {
     /// What the keyboard has learned (keyboard container only; see `docs/privacy.md`).
     /// Shared by every keyboard controller in the process (see `sharedDecoder`), so a new
     /// controller sees what the last one learned before it saved.
-    private let initialLearnedWords = KeyboardViewController.sharedBackgroundIO.learnedWords
     var learnedWords: LearnedWords {
         #if DEBUG
             if let background = testEnvironment?.backgroundIO { return background.learnedWords }
         #endif
-        return initialLearnedWords
+        return Self.sharedBackgroundIO.learnedWords
     }
+    var activeLanguage: KeyboardLanguage = .enUS
+    var decoderLanguage: KeyboardLanguage = .enUS
     var learnedPhrases: LearnedPhrases {
         #if DEBUG
             if let background = testEnvironment?.backgroundIO { return background.learnedPhrases }

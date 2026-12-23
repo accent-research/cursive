@@ -46,7 +46,8 @@ struct SwipeUpTutorialTests {
         let barGap: CGFloat = 8
         let tiles = SwipeUpTutorial.keyTiles(for: layout, in: size, barHeight: barHeight, barGap: barGap)
         #expect(tiles.count == layout.rowStrings.joined().count)
-        #expect(tiles.count { $0.character.isLetter } == 26)
+        #expect(tiles.count { $0.character.isASCII && $0.character.isLetter } == 26)
+        #expect(tiles.count { $0.character.isLetter } >= 26)
         let bounds = CGRect(origin: .zero, size: size)
         for tile in tiles {
             #expect(tile.frame.width > 0 && tile.frame.height > 0)

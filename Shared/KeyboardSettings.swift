@@ -140,7 +140,16 @@ public nonisolated enum WideScreenKeys: String, CaseIterable, Sendable {
 /// every layout works without retraining (`docs/training-plan.md` → KASROZ).
 public nonisolated enum LetterLayout: String, CaseIterable, Sendable {
     case qwerty
+    case qwertySpanish
+    case qwertz
+    case qwertzUmlaut
+    case azerty
+    case bepo
+    case neo2
     case dvorak
+    case dvorakGerman
+    case dvorakSpanish
+    case nativo
     case colemak
     case colemakDH
     case workman
@@ -153,7 +162,16 @@ public nonisolated enum LetterLayout: String, CaseIterable, Sendable {
     public var title: String {
         switch self {
         case .qwerty: "QWERTY"
+        case .qwertySpanish: "QWERTY (Ñ)"
+        case .qwertz: "QWERTZ"
+        case .qwertzUmlaut: "QWERTZ (ÄÖÜ)"
+        case .azerty: "AZERTY"
+        case .bepo: "BÉPO"
+        case .neo2: "Neo 2"
         case .dvorak: "Dvorak"
+        case .dvorakGerman: "Dvorak (DE)"
+        case .dvorakSpanish: "Dvorak (Ñ)"
+        case .nativo: "Nativo"
         case .colemak: "Colemak"
         case .colemakDH: "Colemak-DH"
         case .workman: "Workman"
@@ -245,8 +263,17 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
         didSet { tapDriftThreshold = Self.tapDriftThresholdSpec.normalize(tapDriftThreshold) }
     }
 
-    /// The letter layout.
+    /// The letter layout (kept in sync with `primaryLanguage`).
     public var letterLayout = LetterLayout.defaultValue
+
+    /// Active primary language chosen in the container app.
+    public var primaryLanguage = KeyboardLanguage.defaultValue
+
+    /// Languages enabled for quick switching in the keyboard's top-bar menu.
+    public var enabledLanguages: [KeyboardLanguage] = [KeyboardLanguage.defaultValue]
+
+    /// Per-language layout preferences (validated against each language's `allowedLayouts`).
+    public var languageLayouts: [KeyboardLanguage: LetterLayout] = [:]
 
     /// The keyboard's height (fraction of its usual height).
     public var keyboardHeight: Double = KeyboardSettings.keyboardHeightSpec.defaultValue {

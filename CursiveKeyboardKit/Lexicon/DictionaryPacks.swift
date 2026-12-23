@@ -13,6 +13,8 @@ public nonisolated struct DictionaryPack: Codable, Equatable, Identifiable, Send
     public var sourceFormat: String
     public var isEnabled: Bool
     public var addedAt: Date
+    /// Optional language scope (`nil` applies to all languages, preserving legacy manifests).
+    public var language: KeyboardLanguage?
 }
 
 /// Result of parsing a candidate dictionary file before compiling it into a `.lexicon` pack.
@@ -130,6 +132,7 @@ public nonisolated enum DictionaryPackStore {
     public static func install(
         preview: DictionaryPackPreview,
         name: String? = nil,
+        language: KeyboardLanguage? = nil,
         container: URL? = defaultContainerURL()
     ) throws -> DictionaryPack {
         guard let manifestURL = manifestURL(container: container),
@@ -152,7 +155,8 @@ public nonisolated enum DictionaryPackStore {
             hasWeights: preview.hasWeights,
             sourceFormat: preview.format.rawValue,
             isEnabled: true,
-            addedAt: Date()
+            addedAt: Date(),
+            language: language
         )
         packs.append(pack)
         try savePacks(packs, to: manifestURL)
@@ -235,14 +239,20 @@ public nonisolated enum DictionaryPackStore {
         return lines.isEmpty ? "" : lines.joined(separator: "\n") + "\n"
     }
 
-    /// Memory-maps all enabled pack `.lexicon` files for read-only use in the keyboard.
+    /// Memory-maps all enabled pack `.lexicon` files for read-only use in the keyboard,
+    /// optionally filtered to packs matching `language`'s learning scope (or unscoped packs).
     public static func loadEnabledLexicons(
+        for language: KeyboardLanguage? = nil,
         manifestURL: URL? = manifestURL(),
         directoryURL: URL? = directoryURL()
     ) -> [Lexicon] {
         guard let directoryURL else { return [] }
         return loadPacks(from: manifestURL)
-            .filter(\.isEnabled)
+            .filter { pack in
+                guard pack.isEnabled else { return false }
+                guard let language, let packLanguage = pack.language else { return true }
+                return packLanguage.learningScopeID == language.learningScopeID
+            }
             .compactMap { Lexicon(contentsOf: directoryURL.appending(path: $0.fileName), isDictionaryPack: true) }
     }
 

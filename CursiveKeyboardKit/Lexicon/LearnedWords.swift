@@ -48,6 +48,7 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         var personalWordsSeen: [String]?
     }
 
+    public let scope: String
     public let fileURL: URL
     /// Incremented whenever `counts`, `demoted`, or `rejections` mutates (for O(1) cache invalidation).
     public private(set) var mutationVersion: UInt64 = 0
@@ -114,12 +115,14 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         return DiskSnapshot(snapshot: snapshot)
     }
 
-    /// `directory` is for tests; `loadFromDisk: false` lets the controller defer JSON decoding off
-    /// the main thread during cold start and merge it afterward via `finishLoadingSnapshot`.
-    public init(directory: URL? = nil, loadFromDisk: Bool = true, now: Date = Date()) {
+    /// `directory` is for tests; `scope` isolates non-English learned words under `Learning/<scope>/`;
+    /// `loadFromDisk: false` lets the controller defer JSON decoding off the main thread.
+    public init(directory: URL? = nil, scope: String = "en", loadFromDisk: Bool = true, now: Date = Date()) {
+        self.scope = scope
         let base = directory
             ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        fileURL = base.appending(path: "Learning/words.json")
+        let subpath = scope == "en" ? "Learning/words.json" : "Learning/\(scope)/words.json"
+        fileURL = base.appending(path: subpath)
         if loadFromDisk {
             finishLoadingSnapshot(Self.loadSnapshot(from: fileURL), now: now, flushPendingSave: false)
         }

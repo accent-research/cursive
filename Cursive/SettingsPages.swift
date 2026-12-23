@@ -149,8 +149,14 @@ struct KeysSettingsView: View {
             }
 
             Section {
-                Picker("Layout", selection: $settings.letterLayout) {
-                    ForEach(LetterLayout.allCases, id: \.self) { layout in
+                Picker(
+                    "Layout",
+                    selection: Binding(
+                        get: { settings.layout(for: settings.primaryLanguage) },
+                        set: { settings.setLayout($0, for: settings.primaryLanguage) }
+                    )
+                ) {
+                    ForEach(settings.primaryLanguage.allowedLayouts, id: \.self) { layout in
                         Text(layout.title).tag(layout)
                     }
                 }

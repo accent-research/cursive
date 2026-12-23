@@ -10,8 +10,8 @@ public nonisolated enum PunctuationSpacing {
         case other
     }
 
-    static let opening: Set<Character> = ["(", "[", "{", "“", "«", "„", "⟨", "¡", "¿"]
-    static let closing: Set<Character> = [")", "]", "}", "”", "»", "⟩"]
+    static let opening: Set<Character> = ["(", "[", "{", "“", "«", "„", "‹", "‚", "⟨", "¡", "¿"]
+    static let closing: Set<Character> = [")", "]", "}", "”", "»", "›", "⟩"]
     /// Punctuation after which a swiped word gets a space ("word," + swipe → "word, next").
     static let endsClause: Set<Character> = [".", ",", "!", "?", ";", ":"]
     /// Symbols that start a token after a swiped word or deferred post-punctuation space.
@@ -21,6 +21,10 @@ public nonisolated enum PunctuationSpacing {
     /// paragraph has an even number of them so far, and closes otherwise.
     public static func role(of char: String, after text: String) -> Role {
         guard char.count == 1, let character = char.first else { return .other }
+        if character == "“" {
+            let paragraph = text.split(separator: "\n", omittingEmptySubsequences: false).last ?? ""
+            return paragraph.count { $0 == "„" } > paragraph.count { $0 == "“" } ? .closing : .opening
+        }
         if opening.contains(character) {
             return .opening
         }
@@ -75,7 +79,10 @@ public nonisolated enum PunctuationSpacing {
     /// ('really?' or '"done."'), so a word swiped next starts a sentence.
     public static func endsSentence(_ text: String) -> Bool {
         var rest = Substring(text)
-        while let last = rest.last, closing.contains(last) || last == "\"" || last == "'" || last == "’" {
+        while let last = rest.last,
+              closing.contains(last) || last == "\"" || last == "'" || last == "’"
+              || (last == "“" && rest.contains("„"))
+        {
             rest = rest.dropLast()
         }
         guard let last = rest.last, ".!?".contains(last) else { return false }
@@ -149,9 +156,10 @@ public nonisolated enum PunctuationSpacing {
 
     /// What smart punctuation does with `char` typed after `text`: delete this many
     /// characters before the cursor, then insert this instead. Nil: type it as is.
-    /// "--" → "—", "..." → "…", straight quotes → curly ones (“ ” ‘ ’).
+    /// "--" → "—", "..." → "…", straight quotes → language-appropriate curly/guillemet quotes.
     public static func smartReplacement(
-        for char: String, after text: String, dashes: Bool, quotes: Bool
+        for char: String, after text: String, dashes: Bool, quotes: Bool,
+        language: KeyboardLanguage = .enUS
     ) -> (deleteCount: Int, insert: String)? {
         switch char {
         case "-" where dashes && text.hasSuffix("-") && !text.hasSuffix("--"):
@@ -159,14 +167,42 @@ public nonisolated enum PunctuationSpacing {
         case "." where dashes && text.hasSuffix("..") && !text.hasSuffix("..."):
             return (2, "…")
         case "\"" where quotes:
-            return (0, role(of: char, after: text) == .opening ? "“" : "”")
+            return (0, doubleQuoteReplacement(after: text, language: language))
         case "'" where quotes:
-            // Opening after a space, the start, or an opening bracket or quote; otherwise an
-            // apostrophe or a closing quote.
-            let opensQuote = text.last.map { $0.isWhitespace || opening.contains($0) || $0 == "‘" } ?? true
-            return (0, opensQuote ? "‘" : "’")
+            return (0, singleQuoteReplacement(after: text, language: language))
         default:
             return nil
         }
+    }
+
+    private static func doubleQuoteReplacement(after text: String, language: KeyboardLanguage) -> String {
+        let pair = language.doubleQuotes
+        if pair == ("“", "”") {
+            return role(of: "\"", after: text) == .opening ? pair.opening : pair.closing
+        }
+        let paragraph = text.split(separator: "\n", omittingEmptySubsequences: false).last ?? ""
+        let openCount = paragraph.count { String($0) == pair.opening }
+        let closeCount = paragraph.count { String($0) == pair.closing }
+        let straightCount = paragraph.count { $0 == "\"" }
+        return openCount <= closeCount && straightCount.isMultiple(of: 2) ? pair.opening : pair.closing
+    }
+
+    private static func singleQuoteReplacement(after text: String, language: KeyboardLanguage) -> String {
+        let pair = language.singleQuotes
+        let opensQuote = text.last.map {
+            $0.isWhitespace || opening.contains($0) || String($0) == pair.opening
+        } ?? true
+        if opensQuote {
+            return pair.opening
+        }
+        if pair != ("‘", "’") {
+            let paragraph = text.split(separator: "\n", omittingEmptySubsequences: false).last ?? ""
+            let openCount = paragraph.count { String($0) == pair.opening }
+            let closeCount = paragraph.count { String($0) == pair.closing }
+            if openCount > closeCount {
+                return pair.closing
+            }
+        }
+        return "’"
     }
 }

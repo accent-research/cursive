@@ -23,7 +23,9 @@ extension KeyboardViewController {
         }
         let skipsSingle = keepsOwnCasing(typed) || learnedWords.added.contains(typed)
         guard let replacement = Autocorrection.fixedDoubleCapital(typed, isKnown: isKnown)
-            ?? (skipsSingle ? nil : Autocorrection.capitalizedProperNoun(typed, in: lexicons))
+            ?? (skipsSingle ? nil : Autocorrection.capitalizedProperNoun(
+                typed, in: lexicons, isEnglish: activeLanguage.isEnglish
+            ))
         else { return nil }
         if keptLowercaseAt == before {
             keptLowercaseBeingFinished = true
@@ -37,7 +39,9 @@ extension KeyboardViewController {
     }
 
     private func fixProperNounPhrase(before: String, separator: String) -> LastCorrection? {
-        guard let match = Autocorrection.capitalizedProperNounPhrase(ending: before) else { return nil }
+        guard activeLanguage.isEnglish,
+              let match = Autocorrection.capitalizedProperNounPhrase(ending: before)
+        else { return nil }
         let lowerPhrase = match.original.lowercased()
         let lastWord = lowerPhrase.split(separator: " ").last.map(String.init) ?? lowerPhrase
         guard !keptOriginals.contains(lowerPhrase),
@@ -62,7 +66,7 @@ extension KeyboardViewController {
         stem: String, typed: String, replacement: String, separator: String
     ) -> LastCorrection {
         let base = LastCorrection(original: typed, replacement: replacement, separator: separator)
-        guard allowsPronounFix else { return base }
+        guard activeLanguage.isEnglish, allowsPronounFix else { return base }
         let combined = stem + replacement
         guard let match = Autocorrection.capitalizedProperNounPhrase(ending: combined),
               let origSplit = match.original.lastIndex(of: " "),
@@ -103,7 +107,9 @@ extension KeyboardViewController {
            !keepsOwnCasing(swiped.current),
            !learnedWords.added.contains(swiped.current),
            !keptOriginals.contains(swiped.current),
-           let cap = Autocorrection.capitalizedProperNoun(swiped.current, in: lexicons),
+           let cap = Autocorrection.capitalizedProperNoun(
+               swiped.current, in: lexicons, isEnglish: activeLanguage.isEnglish
+           ),
            cap != swiped.current
         {
             swiped = rebuildingSwipe(swiped, withCurrent: cap)
@@ -116,6 +122,7 @@ extension KeyboardViewController {
         textBefore: inout String,
         restoredBefore: inout String?
     ) {
+        guard activeLanguage.isEnglish else { return }
         let hasTrailingSpace = textBefore.hasSuffix(" ")
         let trimmedBefore = hasTrailingSpace ? String(textBefore.dropLast()) : textBefore
         let combined = trimmedBefore + " " + swiped.current

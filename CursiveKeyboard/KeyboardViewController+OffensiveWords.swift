@@ -25,6 +25,7 @@ extension KeyboardViewController {
 
     /// The offensive words to suggest less with the current setting.
     var offensiveWordsToSuggestLess: Set<String> {
+        guard activeLanguage.isEnglish else { return [] }
         let setting = keyboardView.settings.offensiveWords
         guard setting != .asUsual else { return [] }
         let learned = learnedWords

@@ -118,7 +118,8 @@ extension KeyboardViewController {
             isDemoted: { suggestedLess.contains($0) }, demotionPenalty: { Float(penalties[$0] ?? 0) },
             learnedUses: { active ? learned.count(of: $0) : 0 },
             atSentenceStart: finished.atSentenceStart, contextLogProbabilities: scorers.words,
-            pairLogProbability: scorers.pair, pairUpperBound: scorers.pairBound, tapContext: taps.calibrated
+            pairLogProbability: scorers.pair, pairUpperBound: scorers.pairBound, tapContext: taps.calibrated,
+            language: activeLanguage
         ) else {
             stagePendingTouchTurn(word: typed, raw: taps.raw, lexicons: decoder.lexiconsForTyping, corrected: false)
             uncorrectedWord = .init(
@@ -220,7 +221,7 @@ extension KeyboardViewController {
     /// fields (addresses, usernames). Undone like a correction.
     func capitalizePronoun(before separator: String) -> LastCorrection? {
         let proxy = textDocumentProxy
-        guard allowsPronounFix else { return nil }
+        guard activeLanguage.isEnglish, allowsPronounFix else { return nil }
         let before = proxy.documentContextBeforeInput ?? ""
         guard !wordContinuesPastCursor else { return nil }
         let typed = String(before.reversed().prefix(while: FinishedWord.isWordCharacter).reversed())
