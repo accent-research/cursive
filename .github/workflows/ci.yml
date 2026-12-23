@@ -21,10 +21,10 @@ jobs:
     runs-on: [self-hosted, macOS, ARM64, cursive]
     timeout-minutes: 90
     env:
-      # The simulator plan (CLAUDE.md, user 2026-11-27): newest 6.9" and 6.3" iPhones, the Duo, an iPad,
-      # the iPad mini on iOS 26, and the SE on the oldest supported iOS. Each must exist on the runner (made once by hand); a
-      # missing one is skipped with a warning.
-      SIMULATORS: Cursive CI iPhone 18 Pro Max,Cursive CI iPhone 18 Pro,Cursive CI iPhone Duo,Cursive CI iPad Pro 13,Cursive CI iPad mini iOS26,Cursive CI iPhone SE iOS18.0
+      # The simulator plan (CLAUDE.md): newest 6.9" and 6.3" iPhones, the Duo, an iPad, and the
+      # iPad mini on iOS 26 (covering the minimum supported OS line, iOS 26.0+). Each must exist on
+      # the runner (made once by hand); a missing one is skipped with a warning.
+      SIMULATORS: Cursive CI iPhone 18 Pro Max,Cursive CI iPhone 18 Pro,Cursive CI iPhone Duo,Cursive CI iPad Pro 13,Cursive CI iPad mini iOS26
       GH_TOKEN: ${{ github.token }}  # fetch-models.sh downloads the release files with it
     steps:
       - uses: actions/checkout@v4

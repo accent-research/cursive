@@ -146,15 +146,12 @@ public nonisolated struct KeyboardTheme: Codable, Hashable, Identifiable, Sendab
     /// Liquid Glass, the user's choice for this theme (user, 2026-11-24, one setting for what
     /// were "Apple's keyboard background" and "See-through keys"): iOS 26's glass keyboard
     /// panel shows behind the keys and the keys are glass. Kept by `ThemeLibrary` (not in the
-    /// theme's own data); on by default for most presets. Takes effect only on iOS 26 and
-    /// later (`usesLiquidGlass`).
+    /// theme's own data); on by default for most presets.
     public var liquidGlass: Bool
 
-    /// Liquid Glass as drawn: the choice, on a system that has it. Before iOS 26 the keyboard
-    /// draws the theme's own background and solid keys, whatever the choice.
+    /// Liquid Glass as drawn (available on every supported OS since iOS 26.0 is the minimum).
     public var usesLiquidGlass: Bool {
-        guard #available(iOS 26.0, *) else { return false }
-        return liquidGlass
+        liquidGlass
     }
 
     enum CodingKeys: String, CodingKey {

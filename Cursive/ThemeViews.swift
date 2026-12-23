@@ -12,19 +12,16 @@ struct ThemePickerView: View {
 
     var body: some View {
         List {
-            // Above the lists (UI rule: long lists at the bottom of the page). Only where the
-            // system has Liquid Glass (iOS 26 and later); before that it's always off.
-            if #available(iOS 26.0, *) {
-                Section {
-                    Toggle("Liquid Glass", isOn: liquidGlass)
-                        .accessibilityIdentifier("liquidGlass")
-                } footer: {
-                    Text(
-                        "\(library.theme(isDark: isDark).name): glass keys over Apple's keyboard background, "
-                            + "light or dark with the iPhone, like Apple's keyboard; off, the theme's own "
-                            + "background and solid keys. On by default for most built-in themes."
-                    )
-                }
+            // Above the lists (UI rule: long lists at the bottom of the page).
+            Section {
+                Toggle("Liquid Glass", isOn: liquidGlass)
+                    .accessibilityIdentifier("liquidGlass")
+            } footer: {
+                Text(
+                    "\(library.theme(isDark: isDark).name): glass keys over Apple's keyboard background, "
+                        + "light or dark with the iPhone, like Apple's keyboard; off, the theme's own "
+                        + "background and solid keys. On by default for most built-in themes."
+                )
             }
             Section {
                 ForEach(KeyboardTheme.presets) { row($0) }

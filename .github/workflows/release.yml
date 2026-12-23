@@ -38,7 +38,7 @@ jobs:
     env:
       VERSION: ${{ inputs.version }}
       GH_TOKEN: ${{ github.token }}
-      SIMULATORS: Cursive CI iPhone 18 Pro Max,Cursive CI iPhone 18 Pro,Cursive CI iPhone Duo,Cursive CI iPad Pro 13,Cursive CI iPad mini iOS26,Cursive CI iPhone SE iOS18.0
+      SIMULATORS: Cursive CI iPhone 18 Pro Max,Cursive CI iPhone 18 Pro,Cursive CI iPhone Duo,Cursive CI iPad Pro 13,Cursive CI iPad mini iOS26
     steps:
       - name: Switched on?
         run: |
