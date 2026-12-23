@@ -38,9 +38,11 @@ struct AboutView: View {
 
             Section("Privacy") {
                 Text(
-                    "Cursive keeps what you type on this \(UIDevice.current.model). It works with Full Access "
-                        + "turned off, so iOS itself blocks the keyboard from the network, and the app has no "
-                        + "networking code, analytics, ads or tracking. Nothing is ever sent anywhere."
+                    "Cursive keeps what you type on this \(UIDevice.current.model). The keyboard works with "
+                        + "Full Access turned off, so iOS itself blocks it from the network. The app has no "
+                        + "analytics, ads, tracking, or custom servers; its only network activity is optional, "
+                        + "on-demand downloads of Apple-hosted language packs when you choose to add a language "
+                        + "in Settings → Languages."
                 )
                 PrivacyRow(
                     title: "What it keeps",

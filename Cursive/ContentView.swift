@@ -41,7 +41,7 @@ struct ContentView: View {
                     } header: {
                         Text("Turn on the keyboard")
                     } footer: {
-                        Text("Cursive never asks for Full Access and can't use the network.")
+                        Text("Cursive never asks for Full Access, so iOS blocks the keyboard from the network.")
                     }
 
                     Section {
@@ -86,6 +86,16 @@ struct ContentView: View {
                         } label: {
                             Label("Typing", systemImage: "text.cursor")
                         }
+                        NavigationLink {
+                            LanguagesSettingsView(settings: $settings)
+                        } label: {
+                            LabeledContent {
+                                Text(settings.primaryLanguage.title)
+                            } label: {
+                                Label("Languages", systemImage: "globe")
+                            }
+                        }
+                        .accessibilityIdentifier("languagesLink")
                         NavigationLink {
                             KeysSettingsView(settings: $settings)
                         } label: {
