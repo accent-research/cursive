@@ -21,7 +21,7 @@ jobs:
     runs-on: [self-hosted, macOS, ARM64, cursive]
     timeout-minutes: 180
     env:
-      SIMULATORS: Cursive CI iPhone 18 Pro Max,Cursive CI iPhone 18 Pro,Cursive CI iPhone Duo,Cursive CI iPad Pro 13,Cursive CI iPad mini iOS26,Cursive CI iPhone SE iOS18.0
+      SIMULATORS: Cursive CI iPhone 18 Pro Max,Cursive CI iPhone 18 Pro,Cursive CI iPhone Duo,Cursive CI iPad Pro 13,Cursive CI iPad mini iOS26
       GH_TOKEN: ${{ github.token }}  # fetch-models.sh downloads the release files with it
     steps:
       - uses: actions/checkout@v4

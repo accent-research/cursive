@@ -151,14 +151,12 @@ struct ThemeTests {
     }
 
     /// User, 2026-11-19: every preset but three has Liquid Glass (Amber Light too since
-    /// 2026-11-21); those three, and the user's own themes, paint their own background. Before
-    /// iOS 26 no theme does (user, 2026-11-24).
+    /// 2026-11-21); those three, and the user's own themes, paint their own background.
     @Test func presetsUseLiquidGlassButThree() {
         let own: Set = ["solarizedLight", "solarizedDark", "highContrast"]
-        let hasGlass = if #available(iOS 26.0, *) { true } else { false }
         for theme in KeyboardTheme.presets {
             #expect(theme.liquidGlass == !own.contains(theme.id), "\(theme.id)")
-            #expect(theme.usesLiquidGlass == (theme.liquidGlass && hasGlass), "\(theme.id)")
+            #expect(theme.usesLiquidGlass == theme.liquidGlass, "\(theme.id)")
             // See-through at 2 % with Liquid Glass, never fully clear: iOS drops touches on
             // clear pixels (2026-11-19).
             let alpha = theme.rootBackground.cgColor.alpha
@@ -199,22 +197,16 @@ struct ThemeTests {
         #expect(merged.theme(id: "nord")?.liquidGlass == true)
     }
 
-    /// Glass keys on iOS 26 with Liquid Glass; solid keys without it, and always before iOS 26.
-    @Test @MainActor func liquidGlassKeysAreGlassOnlyOnIOS26() {
+    /// Glass keys with Liquid Glass on; solid keys when off.
+    @Test @MainActor func liquidGlassKeysUseGlassEffect() {
         var theme = KeyboardTheme.amber
         theme.liquidGlass = true
         let key = KeyCapView(spec: KeySpec(.character("a")), theme: theme)
         key.frame = CGRect(x: 0, y: 0, width: 40, height: 46)
         key.layoutIfNeeded()
         var alpha: CGFloat = 0
-        if #available(iOS 26.0, *) {
-            #expect(key.backgroundColor == .clear || key.backgroundColor == nil, "glass, not a fill")
-            #expect(key.subviews.contains { $0 is UIVisualEffectView })
-        } else {
-            #expect(!key.subviews.contains { $0 is UIVisualEffectView })
-            key.backgroundColor?.getRed(nil, green: nil, blue: nil, alpha: &alpha)
-            #expect(alpha == 1, "before iOS 26: solid keys")
-        }
+        #expect(key.backgroundColor == .clear || key.backgroundColor == nil, "glass, not a fill")
+        #expect(key.subviews.contains { $0 is UIVisualEffectView })
         theme.liquidGlass = false
         key.theme = theme
         #expect(!key.subviews.contains { $0 is UIVisualEffectView })

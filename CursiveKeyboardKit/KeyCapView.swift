@@ -350,7 +350,7 @@ extension KeyCapView {
         }
         updatePracticeDashBorder()
         // Practice marks are drawn solid: through glass their tint washes out.
-        guard theme.usesLiquidGlass, practiceMark == .none, #available(iOS 26.0, *) else {
+        guard theme.usesLiquidGlass, practiceMark == .none else {
             glassView?.removeFromSuperview()
             glassView = nil
             backgroundColor = fill

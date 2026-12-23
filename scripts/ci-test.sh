@@ -2,7 +2,7 @@
 # Unit or UI tests on the simulator plan (CLAUDE.md), for the release workflow on the CI machine
 # (.github/workflows/release.yml; 2026-11-28). Builds once, then tests on each simulator that exists.
 #
-#   SIMULATORS="Cursive CI iPhone 18 Pro Max,Cursive CI iPhone SE iOS18.0" scripts/ci-test.sh unit|ui
+#   SIMULATORS="Cursive CI iPhone 18 Pro Max,Cursive CI iPad mini iOS26" scripts/ci-test.sh unit|ui
 #
 # unit: the Cursive scheme (CursiveTests), all simulators at once.
 # ui:   the CursiveUITests scheme, one simulator after another and without parallel testing (the
