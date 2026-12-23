@@ -45,6 +45,7 @@ struct BackspaceHoldUndoTests {
         let harness = try KeyboardHarness(text: text, settings: settings)
         let view = harness.controller.keyboardView
         view.decodesInBackground = false
+        view.padKeyWidth = nil
         view.frame = CGRect(
             x: 0, y: 0, width: 393,
             height: KeyboardView.preferredHeight(isLandscape: false) - KeyboardView.topBarHeight
@@ -321,6 +322,20 @@ extension BackspaceHoldUndoTests {
         missedM.controller.keyboardView.swipeDecoder = engine
         glideThrough(missedM.controller.keyboardView, from: bsM, letters: ["m", "a", "k", "e"])
         #expect(missedM.text == "Make")
+
+        let (missedP, _) = try makeHarness(text: "hello")
+        defer { missedP.close() }
+        let padView = missedP.controller.keyboardView
+        padView.padKeyWidth = .fullWidth
+        let padHeight = KeyboardView.preferredHeight(isLandscape: false, layout: .qwerty, isPad: true)
+            - KeyboardView.topBarHeight
+        padView.frame = CGRect(x: 0, y: 0, width: 1024, height: padHeight)
+        padView.layoutIfNeeded()
+        let bsP = try #require(padView.keyViews.joined().first { $0.spec.action == .backspace })
+        missedP.controller.decoderEngine = engine
+        padView.swipeDecoder = engine
+        glideThrough(padView, from: bsP, letters: ["p", "e", "o", "p", "l", "e"])
+        #expect(missedP.text == "hello people")
     }
 
     @Test func dragOffSwipeReinterpretationRestoresDeletedSwipeAndHandlesProxyLag() throws {

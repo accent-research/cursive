@@ -311,6 +311,7 @@ struct TypingSession {
         lastCorrection = nil
         lastPairRevision = nil
         deletedSwipe = nil
+        restoredBackspaceBefore = nil
         automaticSpace = nil
         pendingPunctuationSpace = nil
         doubleSpacePeriodContext = nil
