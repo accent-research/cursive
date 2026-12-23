@@ -72,7 +72,10 @@ public extension KeyboardView {
         }
         switch key.spec.action {
         case .backspace:
-            beginBackspaceHold(touch: id, origin: point, key: key)
+            beginBackspaceHold(
+                touch: id, origin: point, time: touch.timestamp, key: key,
+                canReinterpretAsSwipe: keyboardWasIdle && currentLayer == .letters
+            )
         case .nextKeyboard:
             if let event {
                 delegate?.keyboardViewNextKeyboard(self, from: self, with: event)
@@ -127,7 +130,7 @@ public extension KeyboardView {
             if swipeTracking?.touch == id, swipeTracking?.isTouchDown == true, trackSwipe(touch, with: event) {
                 continue
             }
-            if updateBackspaceHold(id: id, to: point) {
+            if updateBackspaceHold(id: id, touch: touch, with: event) {
                 continue
             }
             if activeTouches[id]?.spec.action == .nextKeyboard, let event {

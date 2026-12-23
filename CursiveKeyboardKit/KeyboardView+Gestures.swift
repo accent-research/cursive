@@ -207,16 +207,30 @@ extension KeyboardView {
 
     // MARK: Backspace repeat
 
+    /// Max window from `⌫` touch-down to drag-off to allow reinterpreting as a swipe (§6.1b).
+    static let backspaceSwipeReinterpretWindow: TimeInterval = 0.25
+
     struct BackspaceHold {
         var touch: ObjectIdentifier?
         var origin: CGPoint = .zero
+        var startUptime: TimeInterval = ProcessInfo.processInfo.systemUptime
         weak var key: KeyCapView?
+        var canReinterpretAsSwipe = false
+        var samples: [(CGPoint, TimeInterval)] = []
         var didRepeat = false
     }
 
-    func beginBackspaceHold(touch: ObjectIdentifier? = nil, origin: CGPoint = .zero, key: KeyCapView? = nil) {
+    func beginBackspaceHold(
+        touch: ObjectIdentifier? = nil, origin: CGPoint = .zero, time: TimeInterval = 0,
+        key: KeyCapView? = nil, canReinterpretAsSwipe: Bool = false
+    ) {
         stopRepeat()
-        backspaceHold = BackspaceHold(touch: touch, origin: origin, key: key)
+        let now = ProcessInfo.processInfo.systemUptime
+        backspaceHold = BackspaceHold(
+            touch: touch, origin: origin, startUptime: now, key: key,
+            canReinterpretAsSwipe: canReinterpretAsSwipe,
+            samples: touch == nil ? [] : [(origin, time)]
+        )
         send { [weak self] in
             guard let view = self else { return }
             view.delegate?.keyboardViewWillBeginBackspaceHold(view)
@@ -277,15 +291,44 @@ extension KeyboardView {
         }
     }
 
-    /// Cancels an active backspace hold if the finger drifts past `tapDriftThreshold` outside `⌫`.
-    func updateBackspaceHold(id: ObjectIdentifier, to point: CGPoint) -> Bool {
-        guard let hold = backspaceHold, hold.touch == id else { return false }
-        guard backspaceDriftExceedsThreshold(from: hold.origin, to: point, key: hold.key) else {
-            return true
-        }
+    /// Cancels an active backspace hold if the finger drifts past `tapDriftThreshold` outside `⌫`,
+    /// and buffers coalesced samples for fast drag-off swipe reinterpretation (§6.1b).
+    func updateBackspaceHold(id: ObjectIdentifier, touch: UITouch, with event: UIEvent?) -> Bool {
+        guard var hold = backspaceHold, hold.touch == id else { return false }
+        let new = (event?.coalescedTouches(for: touch) ?? [touch]).map { ($0.location(in: self), $0.timestamp) }
+        hold.samples.append(contentsOf: new)
+        backspaceHold = hold
+        guard let point = new.last?.0,
+              backspaceDriftExceedsThreshold(from: hold.origin, to: point, key: hold.key)
+        else { return true }
         activeTouches.removeValue(forKey: id)?.isPressed = false
         stopRepeat(abortedByDragOff: true)
+        startReinterpretedSwipeIfEligible(id: id, hold: hold)
         return true
+    }
+
+    private func startReinterpretedSwipeIfEligible(id: ObjectIdentifier, hold: BackspaceHold) {
+        let elapsed = ProcessInfo.processInfo.systemUptime - hold.startUptime
+        guard !hold.didRepeat, hold.canReinterpretAsSwipe, currentLayer == .letters,
+              elapsed <= Self.backspaceSwipeReinterpretWindow,
+              delegate?.keyboardViewCanReinterpretBackspaceAsSwipe(self) ?? true
+        else { return }
+        guard let entry = hold.samples.enumerated().first(where: { _, sample in
+            guard let candidate = key(at: sample.0), case .character = candidate.spec.action else { return false }
+            return true
+        }), let entryKey = key(at: entry.element.0) else { return }
+        var tracking = SwipeTracking(
+            touch: id, origin: entry.element.0, originKey: entryKey, startTime: entry.element.1,
+            samples: Array(hold.samples[entry.offset...]),
+            canTriggerSwipeUpCap: false, reinterpretsBackspaceHold: true
+        )
+        if tracking.samples.dropFirst().contains(where: { isSwipe(tracking, at: $0.0) }) {
+            becomeSwipe(&tracking)
+        }
+        swipeTracking = tracking
+        if tracking.isSwiping, let latest = tracking.samples.last?.1 {
+            previewIfDue(at: latest)
+        }
     }
 
     func backspaceDriftExceedsThreshold(from origin: CGPoint, to point: CGPoint, key: KeyCapView?) -> Bool {

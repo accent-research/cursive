@@ -45,6 +45,8 @@ extension KeyboardView {
         var canTriggerSwipeUpCap = true
         /// True once the finger has dipped above the top key row from the first letter.
         var capitalizedBySwipeUp = false
+        /// True while waiting to confirm a drag-off from `⌫` into a real swipe.
+        var reinterpretsBackspaceHold = false
     }
 
     /// Whether the active swipe in progress was capitalized via swipe-up excursion.

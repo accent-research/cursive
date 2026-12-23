@@ -142,6 +142,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         noteActionForSwipeCorrection(action)
         if !keepingHold {
             wordDeleteContext = nil
+            restoredBackspaceBefore = nil
             isDeletingWords = false
         }
         isConfirmingForget = false
@@ -250,14 +251,14 @@ extension KeyboardViewController: KeyboardViewDelegate {
     }
 
     /// Puts a swiped word in, with a space before it where one belongs.
-    private func insertSwipedWord(_ word: String) {
+    private func insertSwipedWord(_ word: String, after knownBefore: String? = nil) {
         let proxy = textDocumentProxy
         // Swiped words are separated automatically, like other swipe keyboards.
         // After a word, or punctuation that ends one ("word," or a closing quote), but not
         // after an opening quote or bracket.
         // A field that doesn't show its text: going by what the keyboard typed there, so
         // swiped words don't run together.
-        let spaced = needsSpaceBeforeSwipedWord(after: textBeforeForSpacing)
+        let spaced = needsSpaceBeforeSwipedWord(after: knownBefore ?? textBeforeForSpacing)
         if spaced {
             // "i" then a swiped word: capitalise it as the space does.
             _ = capitalizePronoun(before: " ")
@@ -325,7 +326,9 @@ extension KeyboardViewController: KeyboardViewDelegate {
         // Settings were checked just before the decode (`keyboardViewSwipeContext`): not again
         // here (0.9 ms a swipe on the phone, item 19, 2026-11-19).
         // The swipe before, if this one follows its word (pair decoding).
-        let textBefore = textDocumentProxy.documentContextBeforeInput ?? ""
+        let restoredBefore = restoredBackspaceBefore
+        restoredBackspaceBefore = nil
+        let textBefore = restoredBefore ?? textDocumentProxy.documentContextBeforeInput ?? ""
         let previousSwipe = isRecalled || suggestions?.isStillCurrent(textBeforeCursor: textBefore) != true
             ? nil : suggestions
         finishSwipeCorrection()
@@ -348,7 +351,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         new.swipeScores = decoderEngine?.lastSwipeScores ?? [:]
         let previousUncorrected = takeUncorrectedWord()
         revisePreviousSwipe(previousSwipe, new: &new, textBefore: textBefore)
-        insertSwipedWord(new.current)
+        insertSwipedWord(new.current, after: restoredBefore)
         announceFinishedSwipe(new.current)
         noteSwipedWord(new)
         scheduleRetroactiveCorrection(of: previousUncorrected)

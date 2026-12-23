@@ -160,6 +160,11 @@ extension KeyboardViewController {
         set { typingSession.wordDeleteContext = newValue }
     }
 
+    var restoredBackspaceBefore: String? {
+        get { typingSession.restoredBackspaceBefore }
+        set { typingSession.restoredBackspaceBefore = newValue }
+    }
+
     var isHoldingBackspace: Bool {
         get { typingSession.isHoldingBackspace }
         set { typingSession.isHoldingBackspace = newValue }

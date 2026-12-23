@@ -52,6 +52,7 @@ extension KeyboardView {
         // Split keyboards, and the iPhone Duo partly folded (the fold splits the keys); unsplit
         // ones with Keys → Two-thumb swiping on.
         guard isSplit || twoThumbsUnsplit, currentLayer == .letters, let tracking = swipeTracking,
+              tracking.isSwiping || !tracking.reinterpretsBackspaceHold,
               tracking.isTouchDown || !tracking.others.isEmpty,
               let key = key(at: point), case .character = key.spec.action,
               let last = tracking.samples.last?.0
@@ -205,6 +206,13 @@ extension KeyboardView {
 
     /// The word turns into a swipe: keys let go, the trail starts.
     func becomeSwipe(_ tracking: inout SwipeTracking) {
+        if tracking.reinterpretsBackspaceHold {
+            tracking.reinterpretsBackspaceHold = false
+            send { [weak self] in
+                guard let view = self else { return }
+                view.delegate?.keyboardViewRestoreAbortedBackspaceForSwipe(view)
+            }
+        }
         tracking.isSwiping = true
         cancelHold()
         for id in [tracking.touch] + Array(tracking.others.keys) {

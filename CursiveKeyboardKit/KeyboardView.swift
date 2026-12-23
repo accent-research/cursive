@@ -18,6 +18,8 @@ public protocol KeyboardViewDelegate: AnyObject {
     func keyboardViewWillBeginBackspaceHold(_ view: KeyboardView)
     func keyboardViewDidBeginRepeatingBackspace(_ view: KeyboardView)
     func keyboardViewDidEndBackspaceHold(_ view: KeyboardView, showUndo: Bool)
+    func keyboardViewCanReinterpretBackspaceAsSwipe(_ view: KeyboardView) -> Bool
+    func keyboardViewRestoreAbortedBackspaceForSwipe(_ view: KeyboardView)
     func keyboardView(_ view: KeyboardView, moveCursorBy offset: Int)
     func keyboardViewLockNumbers(_ view: KeyboardView)
     /// A finished swipe and the decoder's candidates for it, best first (may be empty).
@@ -47,6 +49,8 @@ public extension KeyboardViewDelegate {
             keyboardViewDidEndDeletingWords(view)
         }
     }
+    func keyboardViewCanReinterpretBackspaceAsSwipe(_: KeyboardView) -> Bool { true }
+    func keyboardViewRestoreAbortedBackspaceForSwipe(_: KeyboardView) {}
     func keyboardViewLockNumbers(_ view: KeyboardView) { view.setLayer(.numbers) }
 }
 
