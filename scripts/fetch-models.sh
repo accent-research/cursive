@@ -19,7 +19,7 @@ set -eu
 cd "$(dirname "$0")/.."
 
 REPO="accent-research/cursive"
-RELEASE="models-1.2-beta1"
+RELEASE="models-1.2"
 # sha256 file (uploaded 2026-12-20)
 FILES="
 eb18c2fb0a04b6607549693d3628ff9fd3f17bba26fee790f5dd96c26cdca28c CursiveEncoder.mlpackage.zip
