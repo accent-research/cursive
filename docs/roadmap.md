@@ -159,7 +159,7 @@ Deferred behind the active `1.2` roadmap items (Priorities `5.2`, `6.3a`, and §
 
 ### 6.4 Additional `1.2` Product Priorities (Model R&D Deferred to `1.3`)
 - **Sloppy prefix / word-family completions:** Recommend low-distance longer word families for unfinished or misspelled stems (e.g., `"microcontri"` → `"microcontroller"` family; `"docube"` → `"document"`, `"documents"`, `"documentation"`).
-- **Long-press special-character spacing:** Ensure auto-space / pending-punctuation-space behavior stays consistent when inserting special characters from long-press variant popups (e.g., `§`).
+- **Long-press special-character spacing (Built):** Unified swiped-word and deferred-punctuation leading-space rules in `PunctuationSpacing.startsNewToken(_:after:)` (adding `§`, `№`, `¶`, `•`, `@`, `#`, `&`, currency symbols, `«`/`„`/`⟨`/`¡`/`¿`, `‘`, and emoji; closing `»`/`⟩` stay attached), so long-press popup insertions get automatic spacing consistently.
 - **Proper-noun auto-capitalization:** Automatically capitalize known proper nouns, including multi-word proper nouns (e.g., `"New Hampshire"`).
 - **International language support (`1.2`):** Add international language support (motivated by App Store review feedback).
 - **Website & onboarding documentation:** Add Private Mode guidance (what, why, when), hamburger-menu scope and limits, personal dictionary management, and narrower-width keyboard details; collapse all collapsible sections by default; link Technical details in the top-of-page overture; link the SOTA report from `/cursive/details/` once published.

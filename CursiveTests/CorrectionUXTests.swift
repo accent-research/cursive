@@ -307,4 +307,70 @@ extension CorrectionUXTests {
             #expect(deleted.text == "hello")
         }
     }
+
+    @Test func popupSpecialCharactersGetAutoSpaceAfterSwipeAndDeferredPunctuation() throws {
+        for char in ["§", "$", "€", "@", "#", "&", "¿", "«"] {
+            try withHarness { keyboard in
+                keyboard.swipe("See")
+                keyboard.tap(.character(char))
+                #expect(keyboard.text == "See \(char)", "after swipe: \(char)")
+            }
+        }
+        for char in ["%", "°"] {
+            try withHarness { keyboard in
+                keyboard.swipe("50")
+                keyboard.tap(.character(char))
+                #expect(keyboard.text == "50\(char)", "stays tight: \(char)")
+            }
+        }
+        try withHarness { keyboard in
+            keyboard.swipe("it")
+            keyboard.tap(.character("'"))
+            #expect(keyboard.text == "it’")
+        }
+        for char in ["§", "№", "¿", "«"] {
+            try withHarness { keyboard in
+                keyboard.type("Done.")
+                keyboard.tap(.character(char))
+                #expect(keyboard.text == "Done. \(char)", "after period: \(char)")
+            }
+        }
+        try withHarness { keyboard in
+            keyboard.type("Done.")
+            keyboard.tap(.character("»"))
+            #expect(keyboard.text == "Done.»")
+            #expect(keyboard.controller.pendingPunctuationSpace != nil)
+        }
+    }
+
+    @Test func longPressPopupSectionSymbolInsertsSpaceAfterSwipedWord() throws {
+        try withHarness { keyboard in
+            let view = keyboard.controller.keyboardView
+            view.padKeyWidth = nil
+            view.frame = CGRect(
+                x: 0, y: 0, width: 393,
+                height: KeyboardView.preferredHeight(isLandscape: false) - KeyboardView.topBarHeight
+            )
+            view.layoutIfNeeded()
+            keyboard.swipe("See")
+
+            let keyS = view.letterKey("s")
+            final class Touch: UITouch {
+                var point: CGPoint
+                init(_ point: CGPoint) { self.point = point; super.init() }
+                override func location(in _: UIView?) -> CGPoint { point }
+            }
+            let touch = Touch(keyS.center)
+            let id = ObjectIdentifier(touch)
+            view.touchesBegan([touch], with: nil)
+            view.showPopup(for: keyS, character: "s", touch: id, fingerX: keyS.center.x)
+            let popup = try #require(view.popup)
+            let index = try #require(popup.variants.firstIndex(of: "§"))
+            let slot = popup.isRightToLeft ? popup.variants.count - 1 - index : index
+            let cellWidth = (popup.bounds.width - 8) / CGFloat(popup.variants.count)
+            touch.point = CGPoint(x: popup.frame.minX + 4 + (CGFloat(slot) + 0.5) * cellWidth, y: popup.frame.midY)
+            view.touchesEnded([touch], with: nil)
+            #expect(keyboard.text == "See §")
+        }
+    }
 }

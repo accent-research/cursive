@@ -232,8 +232,7 @@ extension KeyboardViewController {
         let smart = smartReplacement(for: char, after: before)
         let smartRawDeleted = applySmartReplacement(smart, to: &char, before: &before)
         if followsSwipe, !space.afterPendingSpace,
-           (char.first.map { $0.isLetter || $0.isNumber } ?? false)
-           || PunctuationSpacing.role(of: char, after: before) == .opening
+           PunctuationSpacing.startsNewToken(char, after: before)
         {
             learnFinishedWord()
             proxy.insertText(" ")
@@ -277,14 +276,8 @@ extension KeyboardViewController {
     }
 
     private func materializesPendingSpace(before char: String, after before: String) -> Bool {
-        guard let first = char.first else { return false }
-        if first.isLetter || first.isNumber || first.isCurrencySymbol { return true }
-        if PunctuationSpacing.role(of: char, after: before) == .opening { return true }
-        if char == "‘" || (char == "'" && !closesOpenSingleQuote(after: before)) { return true }
-        if char == "@" || char == "#" || char == "&" { return true }
-        return char.unicodeScalars.contains {
-            $0.properties.isEmojiPresentation || ($0.properties.isEmoji && !$0.isASCII)
-        }
+        if PunctuationSpacing.startsNewToken(char, after: before) { return true }
+        return char == "'" && !closesOpenSingleQuote(after: before)
     }
 
     private func keepsPendingSpace(after rawTyped: String, inserted: String, beforeInserted: String) -> Bool {
