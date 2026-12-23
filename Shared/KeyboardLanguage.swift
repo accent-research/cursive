@@ -75,6 +75,11 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
 
     public var isBundled: Bool { self == .enUS }
 
+    /// Apple-hosted Managed Background Assets pack identifier (`nil` for bundled `en-US`).
+    public var assetPackID: String? {
+        isBundled ? nil : "lang-\(rawValue.lowercased())"
+    }
+
     public var isEnglish: Bool {
         switch self {
         case .enUS, .enGB, .enCA, .enAU: true

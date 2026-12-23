@@ -11,7 +11,33 @@
     ],
   },
   "files": [
-    { "kind": "folder", "path": "Cursive", "target-membership": [ "Cursive" ] },
+    {
+      "kind": "folder",
+      "path": "Cursive",
+      "target-membership": [ "Cursive" ],
+      "membership-exceptions": [
+        {
+          "target": "Cursive",
+          "exclusions": [
+            "Info.plist",
+          ],
+        },
+      ],
+    },
+    {
+      "kind": "folder",
+      "path": "CursiveAssetDownloader",
+      "target-membership": [ "CursiveAssetDownloader" ],
+      "membership-exceptions": [
+        {
+          "target": "CursiveAssetDownloader",
+          "exclusions": [
+            "Info.plist",
+            "CursiveAssetDownloader.entitlements",
+          ],
+        },
+      ],
+    },
     { "kind": "folder", "path": "Shared", "target-membership": [ "CursiveKeyboardKit", "CursiveUITests" ] },
     {
       "kind": "folder",
@@ -44,6 +70,7 @@
       "children": [
         { "path": "<PRODUCTS>/Cursive.app", "id": "DA42118230A2A40A009839AD", "type": "wrapper.application", "index": false },
         { "path": "<PRODUCTS>/CursiveKeyboard.appex", "id": "DA42119330A2A417009839AD", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "Cursive/copy/Embed Foundation Extensions", "header-preservation": "remove-on-copy" } ] },
+        { "path": "<PRODUCTS>/CursiveAssetDownloader.appex", "id": "DA4211A330A2A417009839AD", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "Cursive/copy/Embed ExtensionKit Extensions", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" } ] },
         { "path": "<PRODUCTS>/CursiveTests.xctest", "id": "DA42129230A2CC22009839AD", "type": "wrapper.cfbundle", "index": false },
         { "path": "<PRODUCTS>/CursiveUITests.xctest", "id": "DA42129C30A2CC25009839AD", "type": "wrapper.cfbundle", "index": false },
         {
@@ -69,6 +96,7 @@
       "product-type": "application",
       "dependencies": [
         "CursiveKeyboard",
+        "CursiveAssetDownloader",
         "CursiveKeyboardKit",
       ],
       "build-phases": [
@@ -79,6 +107,11 @@
           "kind": "copy",
           "name": "Embed Foundation Extensions",
           "bundle-base-path": "plugins-directory",
+        }, {
+          "kind": "copy",
+          "name": "Embed ExtensionKit Extensions",
+          "bundle-base-path": "contents-directory",
+          "relative-path": "Extensions",
         }, {
           "kind": "copy",
           "name": "Embed Frameworks",
@@ -131,6 +164,7 @@
         "ENABLE_PREVIEWS": "YES",
         "ENABLE_USER_SCRIPT_SANDBOXING": "NO",
         "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "Cursive/Info.plist",
         "INFOPLIST_KEY_ITSAppUsesNonExemptEncryption": "NO",
         "INFOPLIST_KEY_LSApplicationCategoryType": "public.app-category.utilities",
         "INFOPLIST_KEY_UIApplicationSceneManifest_Generation": "YES",
@@ -185,6 +219,33 @@
         "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
         "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
         "SWIFT_EMIT_LOC_STRINGS": "YES",
+        "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
+        "SWIFT_VERSION": "6.0",
+        "TARGETED_DEVICE_FAMILY": "1,2",
+      },
+    }, {
+      "name": "CursiveAssetDownloader",
+      "id": "DA4211A230A2A417009839AD",
+      "product": "Products/CursiveAssetDownloader.appex",
+      "product-type": "extensionkit-extension",
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "build-settings": {
+        "CODE_SIGN_ENTITLEMENTS": "CursiveAssetDownloader/CursiveAssetDownloader.entitlements",
+        "CODE_SIGN_STYLE": "Automatic",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "CursiveAssetDownloader/Info.plist",
+        "INFOPLIST_KEY_CFBundleDisplayName": "CursiveAssetDownloader",
+        "INFOPLIST_KEY_NSHumanReadableCopyright": "",
+        "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
+        "PRODUCT_BUNDLE_IDENTIFIER": "net.willis936.Cursive.CursiveAssetDownloader",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "REGISTER_APP_GROUPS": "YES",
+        "SKIP_INSTALL": "YES",
+        "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
         "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
         "SWIFT_VERSION": "6.0",
         "TARGETED_DEVICE_FAMILY": "1,2",
