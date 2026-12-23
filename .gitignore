@@ -30,6 +30,7 @@ CursiveKeyboard/SwipeModels/
 
 # Dictionary data and compiled lexicon: built by scripts/fetch-dictionary.sh, never committed.
 ThirdParty/Dictionary/
+ThirdParty/LanguagePacks/
 __pycache__/
 CursiveKeyboard/Lexicon/
 
