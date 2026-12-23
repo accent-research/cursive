@@ -10,15 +10,15 @@ public struct EmojiCatalog: Sendable {
 
         public var title: String {
             switch self {
-            case .recents: "Frequently Used"
-            case .people: "Smileys & People"
-            case .nature: "Animals & Nature"
-            case .food: "Food & Drink"
-            case .activities: "Activity"
-            case .travel: "Travel & Places"
-            case .objects: "Objects"
-            case .symbols: "Symbols"
-            case .flags: "Flags"
+            case .recents: String(localized: "Frequently Used", bundle: KeyboardKitStrings.bundle)
+            case .people: String(localized: "Smileys & People", bundle: KeyboardKitStrings.bundle)
+            case .nature: String(localized: "Animals & Nature", bundle: KeyboardKitStrings.bundle)
+            case .food: String(localized: "Food & Drink", bundle: KeyboardKitStrings.bundle)
+            case .activities: String(localized: "Activity", bundle: KeyboardKitStrings.bundle)
+            case .travel: String(localized: "Travel & Places", bundle: KeyboardKitStrings.bundle)
+            case .objects: String(localized: "Objects", bundle: KeyboardKitStrings.bundle)
+            case .symbols: String(localized: "Symbols", bundle: KeyboardKitStrings.bundle)
+            case .flags: String(localized: "Flags", bundle: KeyboardKitStrings.bundle)
             }
         }
 

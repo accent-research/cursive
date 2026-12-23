@@ -43,8 +43,10 @@ struct Acknowledgement: Identifiable {
     static let swipeModels: [Acknowledgement] = [
         Acknowledgement(
             name: "FUTO Swipe dataset",
-            about: "Cursive's swipe model is trained on FUTO's public swipe data (swipe.futo.org). "
-                + "Copyright (c) 2025 FUTO.",
+            about: String(localized: """
+                Cursive's swipe model is trained on FUTO's public swipe data (swipe.futo.org). \
+                Copyright (c) 2025 FUTO.
+                """),
             license: "MIT", files: ["FUTO-Swipe-Dataset-LICENSE.txt"]
         ),
     ]
@@ -52,65 +54,85 @@ struct Acknowledgement: Identifiable {
     /// The keyboard layouts other than QWERTY: arrangements of letters, credited as their
     /// authors ask (none needs a license text; see `LICENSES.md`).
     static let layouts: [(name: String, credit: String)] = [
-        ("KASROZ", "By FUTO, found by searching layouts for swipe accuracy; from FUTO's swipe dataset (MIT)."),
-        ("ClearFlow", "Public domain, free for any keyboard."),
-        ("Dvorak", "By August Dvorak and William Dealey (1936)."),
-        ("Colemak", "By Shai Coleman. Public domain."),
-        ("Colemak-DH", "Colemak Mod-DH by Steve P. Public domain (CC0)."),
-        ("Workman", "Workman keyboard layout originally proposed by OJ Bucao (workmanlayout.org)."),
-        ("BÉPO", "French ergonomic layout standardized by AFNOR NF Z71-300 (bepo.fr)."),
-        ("Neo 2", "German ergonomic layout from the Neo project (neo-layout.org)."),
-        ("Nativo", "Portuguese ergonomic layout by Ari Caldeira (XKB pt(nativo))."),
+        (
+            "KASROZ",
+            String(localized: """
+                By FUTO, found by searching layouts for swipe accuracy; from FUTO's swipe dataset (MIT).
+                """)
+        ),
+        ("ClearFlow", String(localized: "Public domain, free for any keyboard.")),
+        ("Dvorak", String(localized: "By August Dvorak and William Dealey (1936).")),
+        ("Colemak", String(localized: "By Shai Coleman. Public domain.")),
+        ("Colemak-DH", String(localized: "Colemak Mod-DH by Steve P. Public domain (CC0).")),
+        (
+            "Workman",
+            String(localized: "Workman keyboard layout originally proposed by OJ Bucao (workmanlayout.org).")
+        ),
+        ("BÉPO", String(localized: "French ergonomic layout standardized by AFNOR NF Z71-300 (bepo.fr).")),
+        ("Neo 2", String(localized: "German ergonomic layout from the Neo project (neo-layout.org).")),
+        ("Nativo", String(localized: "Portuguese ergonomic layout by Ari Caldeira (XKB pt(nativo)).")),
     ]
 
     /// Color palettes behind the community themes (`KeyboardTheme.community`). Their license
     /// texts are committed in `ThirdParty/Themes/`.
     static let themes: [Acknowledgement] = [
         Acknowledgement(
-            name: "Solarized", about: "Colors of the Solarized Dark and Light themes. By Ethan Schoonover.",
+            name: "Solarized",
+            about: String(localized: "Colors of the Solarized Dark and Light themes. By Ethan Schoonover."),
             license: "MIT", files: ["Solarized-LICENSE.txt"]
         ),
         Acknowledgement(
-            name: "gruvbox", about: "Colors of the Gruvbox Dark and Light themes. By Pavel Pertsev (morhetz).",
+            name: "gruvbox",
+            about: String(localized: "Colors of the Gruvbox Dark and Light themes. By Pavel Pertsev (morhetz)."),
             license: "MIT", files: ["Gruvbox-LICENSE.txt"]
         ),
         Acknowledgement(
-            name: "Nord", about: "Colors of the Nord theme. By Sven Greb.",
+            name: "Nord",
+            about: String(localized: "Colors of the Nord theme. By Sven Greb."),
             license: "MIT", files: ["Nord-LICENSE.txt"]
         ),
         Acknowledgement(
-            name: "Dracula", about: "Colors of the Dracula theme. By Dracula Theme.",
+            name: "Dracula",
+            about: String(localized: "Colors of the Dracula theme. By Dracula Theme."),
             license: "MIT", files: ["Dracula-LICENSE.txt"]
         ),
     ]
 
     static let dictionary: [Acknowledgement] = [
         Acknowledgement(
-            name: "SCOWL (English Speller Database)", about: "The English word list.",
+            name: "SCOWL (English Speller Database)",
+            about: String(localized: "The English word list."),
             license: "SCOWL license (MIT-like)", files: ["SCOWL-Copyright.txt"]
         ),
         Acknowledgement(
-            name: "Google Books Ngram dataset", about: "How common each word is.",
+            name: "Google Books Ngram dataset",
+            about: String(localized: "How common each word is."),
             license: "CC BY 3.0", files: ["GoogleBooksNgram-NOTICE.txt"]
         ),
         Acknowledgement(
             name: "C4 (Allen Institute for AI)",
-            about: "Everyday web words, hyphenated words, how common they and words with apostrophes "
-                + "are, the English context models (the neural sentence model and the word-pair and "
-                + "triple table), and optional Wave-1 multilingual language packs.",
+            about: String(localized: """
+                Everyday web words, hyphenated words, how common they and words with apostrophes \
+                are, the English context models (the neural sentence model and the word-pair and \
+                triple table), and optional Wave-1 multilingual language packs.
+                """),
             license: "ODC-By 1.0", files: ["C4-NOTICE.txt"]
         ),
         Acknowledgement(
             name: "Unicode emoji data and CLDR (Unicode, Inc.)",
-            about: "The emoji, their order and skin tones (Emoji 16.0), and their names and search words (CLDR 46).",
+            about: String(localized: """
+                The emoji, their order and skin tones (Emoji 16.0), and their names and search words (CLDR 46).
+                """),
             license: "Unicode License v3", files: ["Unicode-LICENSE.txt"]
         ),
         Acknowledgement(
             name: "List of Dirty, Naughty, Obscene, and Otherwise Bad Words (Shutterstock, Inc.)",
-            about: "The words Learning → Offensive words suggests less. © 2012–2020 Shutterstock, Inc.; "
-                + "github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words. Changed: only "
-                + "single words the dictionary has, sorted into slurs and profanity, everyday words left out, "
-                + "and a few slurs the list lacks added.",
+            about: String(localized: """
+                The words Learning → Offensive words suggests less. © 2012–2020 Shutterstock, Inc.; \
+                github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words. Changed: only \
+                single words the dictionary has, sorted into slurs and profanity, everyday words left out, \
+                and a few slurs the list lacks added.
+                """),
             license: "CC BY 4.0", files: ["LDNOOBW-LICENSE.txt"]
         ),
     ]

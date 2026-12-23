@@ -90,7 +90,7 @@ struct DictionaryPacksView: View {
             case let .success(url):
                 readPack(url)
             case let .failure(error):
-                message = "The file couldn't be opened: \(error.localizedDescription)"
+                message = String(localized: "The file couldn't be opened: \(error.localizedDescription)")
             }
         }
         .fileExporter(
@@ -100,7 +100,7 @@ struct DictionaryPacksView: View {
             defaultFilename: exportingName
         ) { result in
             if case let .failure(error) = result {
-                message = "The file couldn't be saved: \(error.localizedDescription)"
+                message = String(localized: "The file couldn't be saved: \(error.localizedDescription)")
             }
         }
     }
@@ -132,14 +132,16 @@ struct DictionaryPacksView: View {
     }
 
     private var footerText: String {
-        "Compiled into fast, memory-mapped dictionaries in your iPhone's App Group without the "
-            + "\(PersonalDictionary.capacity.formatted())-word limit of your personal list. Active packs "
-            + "work right away, even in private mode, and preserve frequency rankings when supplied."
+        String(localized: """
+            Compiled into fast, memory-mapped dictionaries in your iPhone's App Group without the \
+            \(PersonalDictionary.capacity.formatted())-word limit of your personal list. Active packs \
+            work right away, even in private mode, and preserve frequency rankings when supplied.
+            """)
     }
 
     private func packDetails(_ pack: DictionaryPack) -> String {
         let size = ByteCountFormatter.string(fromByteCount: Int64(pack.byteCount), countStyle: .file)
-        let kind = pack.hasWeights ? "weighted" : "unweighted"
-        return "\(pack.wordCount.formatted()) words · \(size) · \(kind)"
+        let kind = pack.hasWeights ? String(localized: "weighted") : String(localized: "unweighted")
+        return String(localized: "\(pack.wordCount.formatted()) words · \(size) · \(kind)")
     }
 }

@@ -22,40 +22,53 @@ struct WordListSourcesView: View {
     static let everyday: [Source] = [
         Source(
             name: "FrequencyWords",
-            about: "Word counts from film and TV subtitles: conversational, with slang. 62 languages. "
-                + "Don't download the whole repository (it's huge): open your language's folder, tap its "
-                + "…_50k.txt file, tap Raw, then Share → Save to Files.",
-            license: "CC BY-SA 4.0", format: "Frequency list", search: "hermitdave FrequencyWords",
+            about: String(localized: """
+                Word counts from film and TV subtitles: conversational, with slang. 62 languages. \
+                Don't download the whole repository (it's huge): open your language's folder, tap its \
+                …_50k.txt file, tap Raw, then Share → Save to Files.
+                """),
+            license: "CC BY-SA 4.0", format: String(localized: "Frequency list"), search: "hermitdave FrequencyWords",
             link: ExternalLinks.frequencyWords
         ),
         Source(
             name: "HeliBoard dictionaries",
-            about: "The word lists of the HeliBoard and Android (AOSP) keyboards, with frequencies. "
-                + "About 100 languages. Tap the file for your language (main_en_US.combined, main_de.combined…), "
-                + "then long-press Raw → Download Linked File: they're 5–40 MB, too big to open as a page. Each "
-                + "file's .source next to it gives its license.",
-            license: "Varies by list (Apache 2.0, CC BY 4.0, others)", format: "Android .combined",
+            about: String(localized: """
+                The word lists of the HeliBoard and Android (AOSP) keyboards, with frequencies. \
+                About 100 languages. Tap the file for your language (main_en_US.combined, main_de.combined…), \
+                then long-press Raw → Download Linked File: they're 5–40 MB, too big to open as a page. Each \
+                file's .source next to it gives its license.
+                """),
+            license: String(localized: "Varies by list (Apache 2.0, CC BY 4.0, others)"),
+            format: "Android .combined",
             search: "Helium314 aosp-dictionaries",
             link: ExternalLinks.heliBoardDictionaries
         ),
         Source(
             name: "Leipzig Corpora Collection",
-            about: "Word counts from news, web and Wikipedia text in 250+ languages. Import the "
-                + ".tar.gz download as it is: Cursive reads its …-words.txt file.",
-            license: "CC BY", format: "Frequency list", search: "Leipzig Corpora Collection download",
+            about: String(localized: """
+                Word counts from news, web and Wikipedia text in 250+ languages. Import the \
+                .tar.gz download as it is: Cursive reads its …-words.txt file.
+                """),
+            license: "CC BY", format: String(localized: "Frequency list"),
+            search: "Leipzig Corpora Collection download",
             link: ExternalLinks.leipzigCorpora
         ),
         Source(
             name: "Wiktionary (Kaikki)",
-            about: "The broadest source of slang and new words, without frequencies. Use a small "
-                + "extract: the full files are gigabytes.",
+            about: String(localized: """
+                The broadest source of slang and new words, without frequencies. Use a small \
+                extract: the full files are gigabytes.
+                """),
             license: "CC BY-SA 4.0 and GFDL", format: "JSON Lines", search: "Kaikki Wiktionary",
             link: ExternalLinks.kaikki
         ),
         Source(
             name: "SCOWL",
-            about: "Spell-checker word lists in size tiers (where Cursive's own dictionary comes from).",
-            license: "Permissive (MIT-like)", format: "Word list", search: "SCOWL word list",
+            about: String(localized: """
+                Spell-checker word lists in size tiers (where Cursive's own dictionary comes from).
+                """),
+            license: String(localized: "Permissive (MIT-like)"), format: String(localized: "Word list"),
+            search: "SCOWL word list",
             link: ExternalLinks.scowl
         ),
     ]
@@ -63,9 +76,11 @@ struct WordListSourcesView: View {
     static let languages: [Source] = [
         Source(
             name: "Hunspell dictionaries",
-            about: "Spell-checker dictionaries for most languages (index.dic). Base words only, "
-                + "so a frequency list is better for languages with many word endings.",
-            license: "Per language: MIT, BSD, MPL, LGPL, GPL…", format: "Hunspell .dic",
+            about: String(localized: """
+                Spell-checker dictionaries for most languages (index.dic). Base words only, \
+                so a frequency list is better for languages with many word endings.
+                """),
+            license: String(localized: "Per language: MIT, BSD, MPL, LGPL, GPL…"), format: "Hunspell .dic",
             search: "wooorm dictionaries",
             link: ExternalLinks.hunspellDictionaries
         ),
@@ -74,30 +89,34 @@ struct WordListSourcesView: View {
     static let yourOwn: [Source] = [
         Source(
             name: "Gboard",
-            about: "Gboard's settings → Dictionary → Personal dictionary has an Export option. "
-                + "Import the zip it saves.",
-            license: "Your own words", format: "Gboard export", search: ""
+            about: String(localized: """
+                Gboard's settings → Dictionary → Personal dictionary has an Export option. \
+                Import the zip it saves.
+                """),
+            license: String(localized: "Your own words"), format: String(localized: "Gboard export"), search: ""
         ),
         Source(
             name: "Mac text replacements",
-            about: "Select entries in System Settings → Keyboard → Text Replacements, drag them to "
-                + "the desktop, and import the .plist. Single-word phrases are read.",
-            license: "Your own words", format: "Property list", search: ""
+            about: String(localized: """
+                Select entries in System Settings → Keyboard → Text Replacements, drag them to \
+                the desktop, and import the .plist. Single-word phrases are read.
+                """),
+            license: String(localized: "Your own words"), format: String(localized: "Property list"), search: ""
         ),
     ]
 
     var body: some View {
         List {
             Section {
-                Text(
-                    "Cursive doesn't include or download any of these. Tap a link to open the page in "
-                        + "Safari, save the file, then use Import from Files (compressed .zip, .gz and .tar.gz "
-                        + "files work as they are). "
-                        + "You're responsible for following each list's license. Personal dictionary keeps up "
-                        + "to \(PersonalDictionary.capacity.formatted()) words, the most frequent first; "
-                        + "Dictionary packs compile larger lists without that cap. "
-                        + "Accented letters are swiped as plain ones; other alphabets are skipped."
-                )
+                Text("""
+                    Cursive doesn't include or download any of these. Tap a link to open the page in \
+                    Safari, save the file, then use Import from Files (compressed .zip, .gz and .tar.gz \
+                    files work as they are). \
+                    You're responsible for following each list's license. Personal dictionary keeps up \
+                    to \(PersonalDictionary.capacity.formatted()) words, the most frequent first; \
+                    Dictionary packs compile larger lists without that cap. \
+                    Accented letters are swiped as plain ones; other alphabets are skipped.
+                    """)
                 .foregroundStyle(.secondary)
             }
             Section("Everyday and current English, and many languages") {

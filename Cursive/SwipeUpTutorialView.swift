@@ -155,10 +155,14 @@ struct SwipeUpGestureDiagram: View {
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(
             mode == .word
-                ? "Animated diagram showing a swipe starting on C, rising into the suggestions bar, "
-                    + "and returning across the keys to spell Cursive"
-                : "Animated diagram showing a swipe starting on C, rising into the suggestions bar, "
-                    + "and lifting to insert capital C"
+                ? String(localized: """
+                    Animated diagram showing a swipe starting on C, rising into the suggestions bar, \
+                    and returning across the keys to spell Cursive
+                    """)
+                : String(localized: """
+                    Animated diagram showing a swipe starting on C, rising into the suggestions bar, \
+                    and lifting to insert capital C
+                    """)
         )
     }
 

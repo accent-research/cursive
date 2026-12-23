@@ -1,0 +1,5 @@
+Cursive 1.2 (iOS/iPadOS 26.0+):
+- Languages & layouts: open Settings → Languages, review installed/available Apple-hosted Wave-1 packs (en-GB/CA/AU, es, fr-FR/CA, de, pt, it, nl), verify strict per-language layouts (e.g., AZERTY/BÉPO for French, QWERTZ/Neo 2 for German, QWERTY (Ñ)/Dvorak (Ñ) for Spanish, Nativo for Portuguese), and test the top-bar menu Language dropdown.
+- UI localization: switch iOS language among English, Spanish, French, German, Portuguese, Italian, and Dutch to verify translated app screens, keyboard settings panel, VoiceOver labels, and space/return key caps.
+- Typing & completions: test proper-noun auto-capitalization ("new hampshire" → "New Hampshire"), sloppy prefix completions ("microcontri" → "microcontroller", "docube" → "document"), accented autocorrect ("manana" → "mañana"), and long-press special-character spacing (§, №).
+- Backspace undo & swipe reinterpretation: hold backspace to verify full-hold Undo on lift, and slide off backspace onto two letters to verify seamless swipe reinterpretation.

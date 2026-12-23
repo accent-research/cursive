@@ -17,27 +17,6 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         case typeAdded, addedWords // my added words: the type-out button, then the list
     }
 
-    enum Page {
-        case main, words, waiting, demoted, added
-
-        var parent: Page {
-            switch self {
-            case .main, .words: .main
-            case .waiting, .demoted, .added: .words
-            }
-        }
-
-        var title: String {
-            switch self {
-            case .main: "Cursive"
-            case .words: "Learned words"
-            case .waiting: "Not swipeable yet"
-            case .demoted: "Suggested less"
-            case .added: "My added words"
-            }
-        }
-    }
-
     /// Rows at the top of the learned-words page opening the other lists, only those with words.
     var wordListPages: [Page] {
         var pages: [Page] = []
@@ -195,18 +174,26 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
 
     /// Done, Hide keyboard.
     private func setUpButtons() {
-        doneButton.setTitle("Done", for: .normal)
+        let doneTitle = String(localized: "Done", bundle: KeyboardKitStrings.bundle)
+        doneButton.setTitle(doneTitle, for: .normal)
         doneButton.titleLabel?.font = UIFontMetrics(forTextStyle: .headline)
             .scaledFont(for: .systemFont(ofSize: 17, weight: .semibold), maximumPointSize: 22)
         doneButton.titleLabel?.adjustsFontForContentSizeCategory = true
-        doneButton.accessibilityUserInputLabels = ["Done", "Close"]
+        let closeTitle = String(localized: "Close", bundle: KeyboardKitStrings.bundle)
+        doneButton.accessibilityUserInputLabels = KeyAccessibility.uniqueLabels([
+            doneTitle, closeTitle, "Done", "Close",
+        ])
         doneButton.accessibilityIdentifier = "panelDone"
         doneButton.addAction(UIAction { [weak self] _ in self?.onAction?(.close) }, for: .touchUpInside)
         // Puts the keyboard away (user, 2026-11-12; some apps give no other way). Next to Done
         // on the right (user, 2026-11-13: long page titles clipped it in the middle).
         hideKeyboardButton.setImage(UIImage(systemName: "keyboard.chevron.compact.down"), for: .normal)
-        hideKeyboardButton.accessibilityLabel = "Hide keyboard"
-        hideKeyboardButton.accessibilityUserInputLabels = ["Hide keyboard", "Dismiss keyboard"]
+        let hideTitle = String(localized: "Hide keyboard", bundle: KeyboardKitStrings.bundle)
+        let dismissTitle = String(localized: "Dismiss keyboard", bundle: KeyboardKitStrings.bundle)
+        hideKeyboardButton.accessibilityLabel = hideTitle
+        hideKeyboardButton.accessibilityUserInputLabels = KeyAccessibility.uniqueLabels([
+            hideTitle, dismissTitle, "Hide keyboard", "Dismiss keyboard",
+        ])
         hideKeyboardButton.accessibilityIdentifier = "panelHideKeyboard"
         hideKeyboardButton.addAction(
             UIAction { [weak self] _ in self?.onAction?(.hideKeyboard) }, for: .touchUpInside
@@ -297,7 +284,9 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         }
         backChevron.isHidden = newPage == .main
         backControl.isEnabled = newPage != .main
-        backControl.accessibilityLabel = newPage == .main ? newPage.title : "Back to \(newPage.parent.title)"
+        backControl.accessibilityLabel = newPage == .main
+            ? newPage.title
+            : String(localized: "Back to \(newPage.parent.title)", bundle: KeyboardKitStrings.bundle)
         titleLabel.text = newPage.title
         table.reloadData()
         if table.numberOfSections > 0 {
@@ -307,6 +296,37 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
 }
 
 extension KeyboardPanelView {
+    enum Page {
+        case main, words, waiting, demoted, added
+
+        var parent: Page {
+            switch self {
+            case .main, .words: .main
+            case .waiting, .demoted, .added: .words
+            }
+        }
+
+        var identifier: String {
+            switch self {
+            case .main: "Cursive"
+            case .words: "Learned words"
+            case .waiting: "Not swipeable yet"
+            case .demoted: "Suggested less"
+            case .added: "My added words"
+            }
+        }
+
+        var title: String {
+            switch self {
+            case .main: "Cursive"
+            case .words: String(localized: "Learned words", bundle: KeyboardKitStrings.bundle)
+            case .waiting: String(localized: "Not swipeable yet", bundle: KeyboardKitStrings.bundle)
+            case .demoted: String(localized: "Suggested less", bundle: KeyboardKitStrings.bundle)
+            case .added: String(localized: "My added words", bundle: KeyboardKitStrings.bundle)
+            }
+        }
+    }
+
     func applyTheme() {
         backgroundColor = theme.surface
         titleLabel.textColor = theme.keyText
@@ -326,7 +346,8 @@ extension KeyboardPanelView {
         if showsButtonShapes {
             attributes[.underlineStyle] = NSUnderlineStyle.single.rawValue
         }
-        doneButton.setAttributedTitle(NSAttributedString(string: "Done", attributes: attributes), for: .normal)
+        let doneTitle = String(localized: "Done", bundle: KeyboardKitStrings.bundle)
+        doneButton.setAttributedTitle(NSAttributedString(string: doneTitle, attributes: attributes), for: .normal)
         KeyAccessibility.applyIconButtonShape(to: hideKeyboardButton, enabled: showsButtonShapes, theme: theme)
         KeyAccessibility.applyIconButtonShape(to: oneHandedButton, enabled: showsButtonShapes, theme: theme)
     }

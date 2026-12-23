@@ -13,6 +13,14 @@ nonisolated struct PracticeSession {
     /// Per difficulty (Easy, Medium, Hard); Easy is generous to newcomers (user, 2026-11-25).
     static let limits: [TimeInterval] = [8, 3.5, 2.5]
     static let difficultyNames = ["Easy", "Medium", "Hard"]
+
+    static func difficultyTitle(_ tier: Int) -> String {
+        switch tier {
+        case 0: String(localized: "Easy")
+        case 1: String(localized: "Medium")
+        default: String(localized: "Hard")
+        }
+    }
     static let passingAccuracy = 0.9
 
     let level: PracticeLevel

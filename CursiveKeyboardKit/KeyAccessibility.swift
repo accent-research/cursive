@@ -61,41 +61,47 @@ public nonisolated enum KeyAccessibility {
             (char.count == 1 && char.first?.isLetter == true)
                 ? (shift == .off ? char : char.uppercased())
                 : characterSpokenName(char)
-        case .shift: "Shift"
-        case .backspace: "Delete"
-        case .space: "Space"
-        case .returnKey: "Return"
-        case .switchLayer(.letters): "Letters"
-        case .switchLayer(.numbers): "Numbers"
-        case .switchLayer(.symbols): "Symbols"
-        case .switchLayer(.math): "Math symbols"
-        case .switchLayer(.digits): "Number pad"
-        case .nextKeyboard: "Next keyboard"
-        case .tab: "Tab"
-        case .capsLock: "Caps lock"
-        case .dismissKeyboard: "Hide keyboard"
-        case .emoji: "Emoji"
+        case .shift: String(localized: "Shift", bundle: KeyboardKitStrings.bundle)
+        case .backspace: String(localized: "Delete", bundle: KeyboardKitStrings.bundle)
+        case .space: String(localized: "Space", bundle: KeyboardKitStrings.bundle)
+        case .returnKey: String(localized: "Return", bundle: KeyboardKitStrings.bundle)
+        case .switchLayer(.letters): String(localized: "Letters", bundle: KeyboardKitStrings.bundle)
+        case .switchLayer(.numbers): String(localized: "Numbers", bundle: KeyboardKitStrings.bundle)
+        case .switchLayer(.symbols): String(localized: "Symbols", bundle: KeyboardKitStrings.bundle)
+        case .switchLayer(.math): String(localized: "Math symbols", bundle: KeyboardKitStrings.bundle)
+        case .switchLayer(.digits): String(localized: "Number pad", bundle: KeyboardKitStrings.bundle)
+        case .nextKeyboard: String(localized: "Next keyboard", bundle: KeyboardKitStrings.bundle)
+        case .tab: String(localized: "Tab", bundle: KeyboardKitStrings.bundle)
+        case .capsLock: String(localized: "Caps lock", bundle: KeyboardKitStrings.bundle)
+        case .dismissKeyboard: String(localized: "Hide keyboard", bundle: KeyboardKitStrings.bundle)
+        case .emoji: String(localized: "Emoji", bundle: KeyboardKitStrings.bundle)
         }
     }
 
+    public static func uniqueLabels(_ labels: [String]) -> [String] {
+        var seen = Set<String>()
+        return labels.filter { seen.insert($0).inserted }
+    }
+
     static func userInputLabels(for action: KeyAction, shift: ShiftState = .off) -> [String] {
+        let localized = spokenName(for: action, shift: shift)
         switch action {
         case let .character(char):
-            return characterInputLabels[char] ?? [spokenName(for: action, shift: shift)]
-        case .backspace: return ["Delete", "Backspace"]
-        case .returnKey: return ["Return", "Enter"]
-        case .space: return ["Space", "Space bar"]
-        case .shift: return ["Shift"]
-        case .capsLock: return ["Caps lock"]
-        case .switchLayer(.letters): return ["Letters", "ABC"]
-        case .switchLayer(.numbers): return ["Numbers", "123"]
-        case .switchLayer(.symbols): return ["Symbols", "More symbols"]
-        case .switchLayer(.math): return ["Math symbols", "Math"]
-        case .switchLayer(.digits): return ["Number pad", "123"]
-        case .nextKeyboard: return ["Next keyboard", "Globe"]
-        case .dismissKeyboard: return ["Hide keyboard", "Dismiss keyboard"]
-        case .emoji: return ["Emoji"]
-        case .tab: return ["Tab"]
+            return uniqueLabels([localized] + (characterInputLabels[char] ?? [characterSpokenName(char)]))
+        case .backspace: return uniqueLabels([localized, "Delete", "Backspace"])
+        case .returnKey: return uniqueLabels([localized, "Return", "Enter"])
+        case .space: return uniqueLabels([localized, "Space", "Space bar"])
+        case .shift: return uniqueLabels([localized, "Shift"])
+        case .capsLock: return uniqueLabels([localized, "Caps lock"])
+        case .switchLayer(.letters): return uniqueLabels([localized, "Letters", "ABC"])
+        case .switchLayer(.numbers): return uniqueLabels([localized, "Numbers", "123"])
+        case .switchLayer(.symbols): return uniqueLabels([localized, "Symbols", "More symbols"])
+        case .switchLayer(.math): return uniqueLabels([localized, "Math symbols", "Math"])
+        case .switchLayer(.digits): return uniqueLabels([localized, "Number pad", "123"])
+        case .nextKeyboard: return uniqueLabels([localized, "Next keyboard", "Globe"])
+        case .dismissKeyboard: return uniqueLabels([localized, "Hide keyboard", "Dismiss keyboard"])
+        case .emoji: return uniqueLabels([localized, "Emoji"])
+        case .tab: return uniqueLabels([localized, "Tab"])
         }
     }
 
@@ -111,14 +117,17 @@ public nonisolated enum KeyAccessibility {
         switch action {
         case .shift:
             switch shift {
-            case .off: nil
-            case .once: "Shifted"
-            case .locked: "Caps lock on"
+            case .off: return nil
+            case .once: return String(localized: "Shifted", bundle: KeyboardKitStrings.bundle)
+            case .locked: return String(localized: "Caps lock on", bundle: KeyboardKitStrings.bundle)
             }
         case .capsLock:
-            shift == .locked ? "On" : "Off"
+            if shift == .locked {
+                return String(localized: "On", bundle: KeyboardKitStrings.bundle)
+            }
+            return String(localized: "Off", bundle: KeyboardKitStrings.bundle)
         default:
-            nil
+            return nil
         }
     }
 }

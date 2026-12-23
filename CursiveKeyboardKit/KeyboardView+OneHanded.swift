@@ -14,8 +14,11 @@ extension KeyboardView {
         }, for: .touchUpInside)
         let expand = UIButton(type: .system)
         expand.accessibilityIdentifier = "oneHandedExpand"
-        expand.accessibilityLabel = "Full-width keyboard"
-        expand.accessibilityUserInputLabels = ["Full-width keyboard", "Full width", "Expand keyboard"]
+        let fullWidth = String(localized: "Full-width keyboard", bundle: KeyboardKitStrings.bundle)
+        expand.accessibilityLabel = fullWidth
+        expand.accessibilityUserInputLabels = KeyAccessibility.uniqueLabels([
+            fullWidth, "Full-width keyboard", "Full width", "Expand keyboard",
+        ])
         expand.addAction(UIAction { [weak self] _ in
             guard let self else { return }
             oneHandedSide = nil
@@ -38,10 +41,13 @@ extension KeyboardView {
         buttons[0].setImage(
             UIImage(systemName: toLeft ? "chevron.left" : "chevron.right", withConfiguration: config), for: .normal
         )
-        buttons[0].accessibilityLabel = toLeft ? "Move keyboard left" : "Move keyboard right"
+        let moveLabel = toLeft
+            ? String(localized: "Move keyboard left", bundle: KeyboardKitStrings.bundle)
+            : String(localized: "Move keyboard right", bundle: KeyboardKitStrings.bundle)
+        buttons[0].accessibilityLabel = moveLabel
         buttons[0].accessibilityUserInputLabels = toLeft
-            ? ["Move keyboard left", "Move left", "Left hand"]
-            : ["Move keyboard right", "Move right", "Right hand"]
+            ? [moveLabel, "Move keyboard left", "Move left", "Left hand"]
+            : [moveLabel, "Move keyboard right", "Move right", "Right hand"]
         buttons[1].setImage(
             UIImage(systemName: "arrow.up.left.and.arrow.down.right", withConfiguration: config), for: .normal
         )

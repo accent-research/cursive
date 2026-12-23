@@ -32,10 +32,10 @@ struct ContentView: View {
                             }
                             .accessibilityIdentifier("openSettingsButton")
                         }
-                        Text(
-                            "Tap Keyboards and turn on Cursive, or open Settings → General → Keyboard → "
-                                + "Keyboards → Add New Keyboard… → Cursive."
-                        )
+                        Text("""
+                            Tap Keyboards and turn on Cursive, or open Settings → General → Keyboard → \
+                            Keyboards → Add New Keyboard… → Cursive.
+                            """)
                         .font(.subheadline)
                         .foregroundStyle(.secondary)
                     } header: {
@@ -139,8 +139,10 @@ struct ContentView: View {
                         }
                         .accessibilityIdentifier("swipeUpTutorialLink")
                     } footer: {
-                        Text("Timed practice levels on QWERTY, KASROZ, and ClearFlow, plus an interactive "
-                            + "guide to capitalizing words by swiping up into the suggestions bar.")
+                        Text("""
+                            Timed practice levels on QWERTY, KASROZ, and ClearFlow, plus an interactive \
+                            guide to capitalizing words by swiping up into the suggestions bar.
+                            """)
                     }
 
                     // Under the settings it resets, in its own section so it isn't tapped by mistake.
@@ -235,16 +237,17 @@ struct ContentView: View {
 struct SettingSlider: View {
     enum Unit {
         case seconds
-        case perSecond(String)
+        case lettersPerSecond
+        case wordsPerSecond
         case perSecondSquared
         case multiplier
-        case count(String)
+        case uses
         case points
         case percent
         case keyWidths
     }
 
-    let title: String
+    let title: LocalizedStringKey
     @Binding var value: Double
     let spec: NumericSettingSpec
     let step: Double
@@ -263,21 +266,26 @@ struct SettingSlider: View {
     private var formatted: String {
         switch unit {
         case .seconds:
-            "\(value.formatted(.number.precision(.fractionLength(2)))) s"
-        case let .perSecond(noun):
-            "\(Int(value.rounded())) \(noun)/s"
+            let amount = value.formatted(.number.precision(.fractionLength(2)))
+            return String(localized: "\(amount) s")
+        case .lettersPerSecond:
+            return String(localized: "\(Int(value.rounded())) letters/s")
+        case .wordsPerSecond:
+            return String(localized: "\(Int(value.rounded())) words/s")
         case .perSecondSquared:
-            "+\(Int(value.rounded())) words/s each second"
+            return String(localized: "+\(Int(value.rounded())) words/s each second")
         case .multiplier:
-            "\(value.formatted(.number.precision(.fractionLength(2))))×"
-        case let .count(noun):
-            "\(Int(value.rounded())) \(noun)"
+            let amount = value.formatted(.number.precision(.fractionLength(2)))
+            return String(localized: "\(amount)×")
+        case .uses:
+            return String(localized: "\(Int(value.rounded())) uses")
         case .points:
-            "\(Int(value.rounded())) pt"
+            return String(localized: "\(Int(value.rounded())) pt")
         case .percent:
-            "\(Int((value * 100).rounded()))%"
+            return String(localized: "\(Int((value * 100).rounded()))%")
         case .keyWidths:
-            "\(value.formatted(.number.precision(.fractionLength(1)))) keys"
+            let amount = value.formatted(.number.precision(.fractionLength(1)))
+            return String(localized: "\(amount) keys")
         }
     }
 }

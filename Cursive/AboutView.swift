@@ -8,7 +8,7 @@ struct AboutView: View {
             Section {
                 LabeledContent("Version", value: BuildInfo.version)
                 LabeledContent("Commit") {
-                    Text(BuildInfo.commit ?? "Unknown")
+                    Text(BuildInfo.commit ?? String(localized: "Unknown"))
                         .monospaced()
                         .textSelection(.enabled)
                 }
@@ -30,44 +30,52 @@ struct AboutView: View {
             Section {
                 Text("Swipe recognition is built on FUTO's swipe typing research and data.")
             } footer: {
-                Text(
-                    "Thank you to FUTO for their swipe typing research and for publishing their models, "
-                        + "data and methods openly. Cursive wouldn't exist without them."
-                )
+                Text("""
+                    Thank you to FUTO for their swipe typing research and for publishing their models, \
+                    data and methods openly. Cursive wouldn't exist without them.
+                    """)
             }
 
             Section("Privacy") {
-                Text(
-                    "Cursive keeps what you type on this \(UIDevice.current.model). The keyboard works with "
-                        + "Full Access turned off, so iOS itself blocks it from the network. The app has no "
-                        + "analytics, ads, tracking, or custom servers; its only network activity is optional, "
-                        + "on-demand downloads of Apple-hosted language packs when you choose to add a language "
-                        + "in Settings → Languages."
-                )
+                Text("""
+                    Cursive keeps what you type on this \(UIDevice.current.model). The keyboard works with \
+                    Full Access turned off, so iOS itself blocks it from the network. The app has no \
+                    analytics, ads, tracking, or custom servers; its only network activity is optional, \
+                    on-demand downloads of Apple-hosted language packs when you choose to add a language \
+                    in Settings → Languages.
+                    """)
                 PrivacyRow(
                     title: "What it keeps",
-                    detail: "Only words you finish typing or swiping, and how often you use them, so it can "
-                        + "suggest them and swipe new ones; with Learn word pairs on, also which word you use "
-                        + "after which. Also your personal dictionary, dictionary packs you import, words you "
-                        + "turn down or ask to see less, recent emoji, and your settings."
+                    detail: """
+                        Only words you finish typing or swiping, and how often you use them, so it can \
+                        suggest them and swipe new ones; with Learn word pairs on, also which word you use \
+                        after which. Also your personal dictionary, dictionary packs you import, words you \
+                        turn down or ask to see less, recent emoji, and your settings.
+                        """
                 )
                 PrivacyRow(
                     title: "When",
-                    detail: "Only while Learn my words is on. Never in private mode, and never in password, "
-                        + "email, web address, number or other sensitive fields."
+                    detail: """
+                        Only while Learn my words is on. Never in private mode, and never in password, \
+                        email, web address, number or other sensitive fields.
+                        """
                 )
                 PrivacyRow(
                     title: "What it never keeps",
-                    detail: "The shape of your swipes, where your taps landed, your sentences (at most a pair "
-                        + "of words, if you turn that on), or the text around a word. The words before the "
-                        + "cursor, and your Contacts names and iOS Text Replacements, are read only in memory "
-                        + "and never written to disk."
+                    detail: """
+                        The shape of your swipes, where your taps landed, your sentences (at most a pair \
+                        of words, if you turn that on), or the text around a word. The words before the \
+                        cursor, and your Contacts names and iOS Text Replacements, are read only in memory \
+                        and never written to disk.
+                        """
                 )
                 PrivacyRow(
                     title: "Where it stays",
-                    detail: "On this \(UIDevice.current.model), inside the keyboard. Learned words stay out "
-                        + "of \(UIDevice.current.model) backups unless you turn backups on. See and delete "
-                        + "them in the keyboard's settings, or delete everything with Delete learned data."
+                    detail: """
+                        On this \(UIDevice.current.model), inside the keyboard. Learned words stay out \
+                        of \(UIDevice.current.model) backups unless you turn backups on. See and delete \
+                        them in the keyboard's settings, or delete everything with Delete learned data.
+                        """
                 )
             }
 
@@ -136,7 +144,9 @@ struct LicenseTextView: View {
                 }
                 Text(
                     item.text.map(Self.reflow)
-                        ?? "This build doesn't include the license text. Run the fetch scripts and rebuild."
+                        ?? String(localized: """
+                            This build doesn't include the license text. Run the fetch scripts and rebuild.
+                            """)
                 )
                 .font(.footnote)
                 .textSelection(.enabled)
@@ -208,8 +218,8 @@ enum BuildInfo {
 
 /// One point of the privacy summary: a short heading over a sentence or two.
 private struct PrivacyRow: View {
-    let title: String
-    let detail: String
+    let title: LocalizedStringKey
+    let detail: LocalizedStringKey
 
     var body: some View {
         VStack(alignment: .leading, spacing: 4) {

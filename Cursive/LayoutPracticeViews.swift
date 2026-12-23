@@ -61,9 +61,11 @@ struct LayoutLearningView: View {
             } header: {
                 Text("Levels")
             } footer: {
-                Text("Every word is timed. Easy (8 s a word), Medium (3.5 s) and Hard (2.5 s) each earn a star "
-                    + "with 90 % right; a star opens the next difficulty and the next level. The "
-                    + "keyboard switches to \(layout.title) while you practice and back when you leave.")
+                Text("""
+                    Every word is timed. Easy (8 s a word), Medium (3.5 s) and Hard (2.5 s) each earn a star \
+                    with 90 % right; a star opens the next difficulty and the next level. The \
+                    keyboard switches to \(layout.title) while you practice and back when you leave.
+                    """)
             }
 
             if records.hasAny {
@@ -89,10 +91,14 @@ struct LayoutLearningView: View {
             } header: {
                 Text("On real swipes")
             } footer: {
-                Text(layout == .qwerty
-                    ? "Your own swiping will differ from FUTO's volunteers'."
-                    : "The swipes come from different volunteers and words for each layout, so this "
-                        + "compares loosely. Cursive's swipe reader never trained on KASROZ or ClearFlow.")
+                if layout == .qwerty {
+                    Text("Your own swiping will differ from FUTO's volunteers'.")
+                } else {
+                    Text("""
+                        The swipes come from different volunteers and words for each layout, so this \
+                        compares loosely. Cursive's swipe reader never trained on KASROZ or ClearFlow.
+                        """)
+                }
             }
 
             Section("How it was made") {
@@ -102,8 +108,10 @@ struct LayoutLearningView: View {
             }
 
             Section("How to practice") {
-                Text("Ten minutes a day works better than one long session. Swipe slowly at first and "
-                    + "watch the trail: a clean shape matters more than speed, and speed follows.")
+                Text("""
+                    Ten minutes a day works better than one long session. Swipe slowly at first and \
+                    watch the trail: a clean shape matters more than speed, and speed follows.
+                    """)
                 Text("Use the layout for real messages too, and don't switch back in between.")
                 NavigationLink {
                     SwipeUpTutorialView(settings: $settings)
@@ -111,8 +119,10 @@ struct LayoutLearningView: View {
                     Label("Swipe up to capitalize", systemImage: "arrow.up.to.line")
                 }
                 .accessibilityIdentifier("practiceSwipeUpTutorialLink")
-                Text("Practice doesn't teach the keyboard anything and nothing you type here is kept, "
-                    + "only your scores.")
+                Text("""
+                    Practice doesn't teach the keyboard anything and nothing you type here is kept, \
+                    only your scores.
+                    """)
                     .foregroundStyle(.secondary)
             }
 
@@ -126,8 +136,10 @@ struct LayoutLearningView: View {
                     .accessibilityIdentifier("useLayoutButton")
                 }
             } footer: {
-                Text("To keep it outside practice. Changes apply the next time the keyboard opens; you can "
-                    + "switch back in Keys.")
+                Text("""
+                    To keep it outside practice. Changes apply the next time the keyboard opens; you can \
+                    switch back in Keys.
+                    """)
             }
         }
         .navigationTitle("Practice \(layout.title)")
@@ -227,8 +239,9 @@ private struct LevelRow: View {
                     .font(.footnote)
                     .foregroundStyle(.secondary)
                 if record.bestWordsPerMinute > 0 {
-                    Text("Best: \(Int((record.bestAccuracy * 100).rounded())) % right, "
-                        + "\(Int(record.bestWordsPerMinute.rounded())) words a minute")
+                    let accuracy = Int((record.bestAccuracy * 100).rounded())
+                    let speed = Int(record.bestWordsPerMinute.rounded())
+                    Text("Best: \(accuracy) % right, \(speed) words a minute")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }

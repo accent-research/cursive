@@ -30,7 +30,8 @@ extension KeyboardViewController {
         guard learnsInThisField else { return }
         learnedWords.addDeliberately(word)
         decoderEngine?.refreshLearnedWords()
-        suggestionBar.showActions([nil, .init(title: "Added “\(word)”", style: .done) {}, nil])
+        let addedTitle = String(localized: "Added “\(word)”", bundle: KeyboardStrings.bundle)
+        suggestionBar.showActions([nil, .init(title: addedTitle, style: .done) {}, nil])
     }
 
     /// Long-press on a word in the bar: forget it if the keyboard learned it, and for a
@@ -48,7 +49,8 @@ extension KeyboardViewController {
         }
         var actions: [SuggestionBarView.Action] = []
         if let learned {
-            actions.append(.init(title: "Forget “\(learned)”", style: .destructive) { [weak self] in
+            let forgetTitle = String(localized: "Forget “\(learned)”", bundle: KeyboardStrings.bundle)
+            actions.append(.init(title: forgetTitle, style: .destructive) { [weak self] in
                 guard let self else { return }
                 learnedWords.forget(learned)
                 learnedPhrases.forget(learned)
@@ -59,13 +61,15 @@ extension KeyboardViewController {
             })
         }
         if let demoted {
-            actions.append(.init(title: "Suggest normally") { [weak self] in
+            let restoreTitle = String(localized: "Suggest normally", bundle: KeyboardStrings.bundle)
+            actions.append(.init(title: restoreTitle) { [weak self] in
                 self?.learnedWords.restore(demoted)
                 self?.updatePersonalization()
                 self?.restoreBar()
             })
         } else if let inDictionary {
-            actions.append(.init(title: "Suggest “\(inDictionary)” less") { [weak self] in
+            let lessTitle = String(localized: "Suggest “\(inDictionary)” less", bundle: KeyboardStrings.bundle)
+            actions.append(.init(title: lessTitle) { [weak self] in
                 self?.learnedWords.demote(inDictionary)
                 self?.updatePersonalization()
                 self?.restoreBar()
@@ -73,7 +77,8 @@ extension KeyboardViewController {
         }
         guard !actions.isEmpty else { return }
         isConfirmingForget = true
-        let cancel = SuggestionBarView.Action(title: "Cancel") { [weak self] in self?.restoreBar() }
+        let cancelTitle = String(localized: "Cancel", bundle: KeyboardStrings.bundle)
+        let cancel = SuggestionBarView.Action(title: cancelTitle) { [weak self] in self?.restoreBar() }
         suggestionBar.showActions([cancel] + actions.map(\.self))
     }
 

@@ -95,10 +95,14 @@ public extension KeyboardPanelView {
 
     func tableView(_: UITableView, titleForHeaderInSection section: Int) -> String? {
         switch self.section(section) {
-        case .learning: "Privacy"
-        case .words: isSearching ? "Matches (\(learnedShown.count))" : "Swipeable (\(state.learnedWords.count))"
+        case .learning: return String(localized: "Privacy", bundle: KeyboardKitStrings.bundle)
+        case .words:
+            if isSearching {
+                return String(localized: "Matches (\(learnedShown.count))", bundle: KeyboardKitStrings.bundle)
+            }
+            return String(localized: "Swipeable (\(state.learnedWords.count))", bundle: KeyboardKitStrings.bundle)
         case .language, .wordsLink, .wordLists, .notYetSwipeable, .demoted, .deleteAll, .typeAdded, .addedWords,
-             .search, .sort, nil: nil
+             .search, .sort, nil: return nil
         }
     }
 
@@ -107,36 +111,50 @@ public extension KeyboardPanelView {
         if isSearching {
             return nil
         }
-        return switch self.section(section) {
-        case .language: nil
+        switch self.section(section) {
+        case .language: return nil
         case .learning where state.privateModeIsAutomatic:
-            "On by itself in this field (passwords, email, numbers and the like): nothing is learned or "
-                + "logged and learned words aren't used. Your personal dictionary still works."
+            return String(localized: """
+                On by itself in this field (passwords, email, numbers and the like): nothing is learned or \
+                logged and learned words aren't used. Your personal dictionary still works.
+                """, bundle: KeyboardKitStrings.bundle)
         case .learning:
-            state.learningEnabled
-                ? "Private mode pauses learning and stops using learned words until you turn it off (your personal "
-                + "dictionary still works). "
-                + "It turns on by itself in password, email, number and similar fields."
-                : "Learn my words is off in the Cursive app."
+            if state.learningEnabled {
+                return String(localized: """
+                    Private mode pauses learning and stops using learned words until you turn it off (your personal \
+                    dictionary still works). It turns on by itself in password, email, number and similar fields.
+                    """, bundle: KeyboardKitStrings.bundle)
+            }
+            return String(localized: "Learn my words is off in the Cursive app.", bundle: KeyboardKitStrings.bundle)
         case .wordsLink:
-            "Words and how often you use them, nothing else. Stays on this \(UIDevice.current.model). Words you add on "
-                + "purpose, or import from a file, are in the Cursive app's Personal dictionary."
-        case .wordLists, .search, .sort: nil
+            return String(localized: """
+                Words and how often you use them, nothing else. Stays on this \(UIDevice.current.model). Words you \
+                add on purpose, or import from a file, are in the Cursive app's Personal dictionary.
+                """, bundle: KeyboardKitStrings.bundle)
+        case .wordLists, .search, .sort: return nil
         case .words:
-            "Words learned from your typing, which you can now swipe. Swipe left to forget a word, or "
-                + "long-press it in the suggestions bar."
+            return String(localized: """
+                Words learned from your typing, which you can now swipe. Swipe left to forget a word, or \
+                long-press it in the suggestions bar.
+                """, bundle: KeyboardKitStrings.bundle)
         case .notYetSwipeable:
-            "New words seen once, and likely typos (one letter off a common word) until they're used "
-                + "4 times within a day. These don't change swiping. Swipe right to add one now."
+            return String(localized: """
+                New words seen once, and likely typos (one letter off a common word) until they're used \
+                4 times within a day. These don't change swiping. Swipe right to add one now.
+                """, bundle: KeyboardKitStrings.bundle)
         case .demoted:
-            "Ranked lower: asked for, or turned down lately. Words you turn down only a little are "
-                + "still swipeable and recover with use. Swipe left to restore one."
+            return String(localized: """
+                Ranked lower: asked for, or turned down lately. Words you turn down only a little are \
+                still swipeable and recover with use. Swipe left to restore one.
+                """, bundle: KeyboardKitStrings.bundle)
         case .typeAdded:
-            "Types the ticked words into the text field, one per line: do it in the Cursive app's "
-                + "Personal dictionary → Add words to keep them there. Tap a word to leave it out; swipe "
-                + "left to forget it."
-        case .addedWords: nil
-        case .deleteAll, nil: nil
+            return String(localized: """
+                Types the ticked words into the text field, one per line: do it in the Cursive app's \
+                Personal dictionary → Add words to keep them there. Tap a word to leave it out; swipe \
+                left to forget it.
+                """, bundle: KeyboardKitStrings.bundle)
+        case .addedWords: return nil
+        case .deleteAll, nil: return nil
         }
     }
 
@@ -201,7 +219,10 @@ public extension KeyboardPanelView {
             return nil
         }
         let word = waitingShown[indexPath.row].word
-        let add = UIContextualAction(style: .normal, title: "Add now") { [weak self] _, _, done in
+        let add = UIContextualAction(
+            style: .normal,
+            title: String(localized: "Add now", bundle: KeyboardKitStrings.bundle)
+        ) { [weak self] _, _, done in
             self?.onAction?(.addNow(word))
             done(true)
         }
@@ -222,7 +243,10 @@ public extension KeyboardPanelView {
             word = addedShown[indexPath.row]
         case .demoted where indexPath.row < demotedShown.count:
             let demoted = demotedShown[indexPath.row]
-            let restore = UIContextualAction(style: .normal, title: "Restore") { [weak self] _, _, done in
+            let restore = UIContextualAction(
+                style: .normal,
+                title: String(localized: "Restore", bundle: KeyboardKitStrings.bundle)
+            ) { [weak self] _, _, done in
                 self?.onAction?(.restore(demoted))
                 done(true)
             }
@@ -231,7 +255,10 @@ public extension KeyboardPanelView {
         default:
             return nil
         }
-        let forget = UIContextualAction(style: .destructive, title: "Forget") { [weak self] _, _, done in
+        let forget = UIContextualAction(
+            style: .destructive,
+            title: String(localized: "Forget", bundle: KeyboardKitStrings.bundle)
+        ) { [weak self] _, _, done in
             self?.onAction?(.forget(word))
             done(true)
         }

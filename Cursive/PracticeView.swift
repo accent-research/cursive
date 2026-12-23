@@ -145,7 +145,7 @@ extension PracticeView {
             Picker("Difficulty", selection: $difficulty) {
                 ForEach(Array(open), id: \.self) { tier in
                     // Segments don't wrap: the name only, the time in the note below (2026-11-25).
-                    Text(PracticeSession.difficultyNames[tier]).tag(tier)
+                    Text(PracticeSession.difficultyTitle(tier)).tag(tier)
                 }
             }
             .pickerStyle(.segmented)
@@ -166,13 +166,17 @@ extension PracticeView {
     }
 
     private func difficultyNote(open: ClosedRange<Int>) -> String {
-        let name = PracticeSession.difficultyNames[difficulty]
+        let name = PracticeSession.difficultyTitle(difficulty)
+        let seconds = Self.seconds(PracticeSession.limits[difficulty])
         let earned = difficulty < stars
-        var note = "\(name): \(Self.seconds(PracticeSession.limits[difficulty])) a word. "
-        note += earned ? "Its star is earned. " : "90 % right earns a star. "
+        var note = String(localized: "\(name): \(seconds) a word.")
+        note += " " + (earned
+            ? String(localized: "Its star is earned.")
+            : String(localized: "90 % right earns a star."))
         if open.upperBound < PracticeSession.limits.count - 1 {
-            note += "A star at \(PracticeSession.difficultyNames[open.upperBound]) opens "
-                + "\(PracticeSession.difficultyNames[open.upperBound + 1])."
+            let current = PracticeSession.difficultyTitle(open.upperBound)
+            let next = PracticeSession.difficultyTitle(open.upperBound + 1)
+            note += " " + String(localized: "A star at \(current) opens \(next).")
         }
         return note
     }
@@ -205,8 +209,10 @@ extension PracticeView {
             if let last {
                 Label(
                     last.timedOut
-                        ? (session.isWaitingAfterTimeout ? "Out of time. Swipe any word to go on" : "Out of time")
-                        : last.right ? "Right" : "That was “\(last.typed)”",
+                        ? (session.isWaitingAfterTimeout
+                            ? String(localized: "Out of time. Swipe any word to go on")
+                            : String(localized: "Out of time"))
+                        : last.right ? String(localized: "Right") : String(localized: "That was “\(last.typed)”"),
                     systemImage: last.right ? "checkmark.circle.fill"
                         : last.timedOut ? "clock.badge.xmark" : "xmark.circle.fill"
                 )
@@ -224,7 +230,7 @@ extension PracticeView {
             case .newStar:
                 Text("New star!").font(.headline).foregroundStyle(.orange)
                 if session.tier + 1 < PracticeSession.limits.count {
-                    Text("\(PracticeSession.difficultyNames[session.tier + 1]) is open.")
+                    Text("\(PracticeSession.difficultyTitle(session.tier + 1)) is open.")
                         .font(.subheadline).foregroundStyle(.secondary)
                 }
             case .newBest: Text("New personal best").font(.headline).foregroundStyle(.secondary)
@@ -250,8 +256,9 @@ extension PracticeView {
             GridRow { Text("Out of time"); Text("\(session.timeouts)") }
             GridRow {
                 Text("Difficulty")
-                Text("\(PracticeSession.difficultyNames[session.tier]), "
-                    + "\(Self.seconds(PracticeSession.limits[session.tier])) a word")
+                let name = PracticeSession.difficultyTitle(session.tier)
+                let seconds = Self.seconds(PracticeSession.limits[session.tier])
+                Text("\(name), \(seconds) a word")
             }
             GridRow { Text("Speed"); Text("\(Int(session.wordsPerMinute().rounded())) words a minute") }
             GridRow { Text("Longest streak"); Text("\(session.bestStreak)") }
@@ -269,7 +276,7 @@ extension PracticeView {
             }
                 .buttonStyle(.bordered)
             if records.offersNextDifficulty(after: session, layout: layout) {
-                Button(PracticeSession.difficultyNames[session.tier + 1]) {
+                Button(PracticeSession.difficultyTitle(session.tier + 1)) {
                     difficulty = session.tier + 1
                     start(level)
                 }

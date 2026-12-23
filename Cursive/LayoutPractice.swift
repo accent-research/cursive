@@ -22,21 +22,22 @@ nonisolated struct PracticeLevel: Identifiable, Hashable, Sendable {
 
     var title: String {
         switch kind {
-        case .busiestKeys: "The busiest keys"
-        case .top25: "The 25 commonest words"
-        case .top100: "The 100 commonest words"
-        case .outerLetters: "The other keys"
-        case .sentences: "Sentences"
+        case .busiestKeys: String(localized: "The busiest keys")
+        case .top25: String(localized: "The 25 commonest words")
+        case .top100: String(localized: "The 100 commonest words")
+        case .outerLetters: String(localized: "The other keys")
+        case .sentences: String(localized: "Sentences")
         }
     }
 
     var detail: String {
         switch kind {
-        case .busiestKeys: "Words made only from the ten letters used most, where most swipes happen."
-        case .top25: "About a third of everyday text. Learn their shapes first."
-        case .top100: "About half of everything you write."
-        case .outerLetters: "Common words that reach the less-used keys."
-        case .sentences: "Whole sentences, word by word, without stopping."
+        case .busiestKeys:
+            String(localized: "Words made only from the ten letters used most, where most swipes happen.")
+        case .top25: String(localized: "About a third of everyday text. Learn their shapes first.")
+        case .top100: String(localized: "About half of everything you write.")
+        case .outerLetters: String(localized: "Common words that reach the less-used keys.")
+        case .sentences: String(localized: "Whole sentences, word by word, without stopping.")
         }
     }
 
@@ -106,27 +107,33 @@ nonisolated enum LayoutPractice {
     static func origin(of layout: LetterLayout) -> String {
         switch layout {
         case .qwerty:
-            "QWERTY comes from the typewriters Christopher Latham Sholes and his colleagues built in the "
-                + "1870s, and has been the standard since. It was arranged for typing on mechanical keys, "
-                + "long before anyone swiped."
+            String(localized: """
+                QWERTY comes from the typewriters Christopher Latham Sholes and his colleagues built in the \
+                1870s, and has been the standard since. It was arranged for typing on mechanical keys, \
+                long before anyone swiped.
+                """)
         case .clearflow:
-            "ClearFlow comes from research on keyboards for gesture typing (Smith, Bi and Zhai, 2015). "
-                + "Letters were arranged so that each word's swipe makes a shape unlike other words' "
-                + "shapes, while keeping swipes short."
+            String(localized: """
+                ClearFlow comes from research on keyboards for gesture typing (Smith, Bi and Zhai, 2015). \
+                Letters were arranged so that each word's swipe makes a shape unlike other words' \
+                shapes, while keeping swipes short.
+                """)
         default:
-            "FUTO searched about 800,000 arrangements of the letters on this five-row grid, swapping "
-                + "keys and keeping each swap that helped. Each arrangement was scored by how surely "
-                + "FUTO's swipe-reading neural network recognised ideal swipes of about 160,000 English "
-                + "words, weighted by how common each word is, with a quarter of the score for how long "
-                + "the swipes take. KASROZ scored best; it's named after its second row."
+            String(localized: """
+                FUTO searched about 800,000 arrangements of the letters on this five-row grid, swapping \
+                keys and keeping each swap that helped. Each arrangement was scored by how surely \
+                FUTO's swipe-reading neural network recognised ideal swipes of about 160,000 English \
+                words, weighted by how common each word is, with a quarter of the score for how long \
+                the swipes take. KASROZ scored best; it's named after its second row.
+                """)
         }
     }
 
     static func credit(of layout: LetterLayout) -> String {
         switch layout {
-        case .qwerty: "The layout on nearly every keyboard, physical or on screen."
-        case .clearflow: "ClearFlow is in the public domain; it's also in Gboard and FUTO Keyboard."
-        default: "KASROZ is FUTO's, from its FUTO Keyboard."
+        case .qwerty: String(localized: "The layout on nearly every keyboard, physical or on screen.")
+        case .clearflow: String(localized: "ClearFlow is in the public domain; it's also in Gboard and FUTO Keyboard.")
+        default: String(localized: "KASROZ is FUTO's, from its FUTO Keyboard.")
         }
     }
 
@@ -137,26 +144,36 @@ nonisolated enum LayoutPractice {
         switch layout {
         case .qwerty:
             [
-                "Nothing new to learn: you already know where every key is, so practice here is about "
-                    + "swiping itself, the place to start.",
-                "A benchmark: play the same levels here and on KASROZ or ClearFlow to compare your own "
-                    + "speed and accuracy (Your bests).",
+                String(localized: """
+                    Nothing new to learn: you already know where every key is, so practice here is about \
+                    swiping itself, the place to start.
+                    """),
+                String(localized: """
+                    A benchmark: play the same levels here and on KASROZ or ClearFlow to compare your own \
+                    speed and accuracy (Your bests).
+                    """),
             ]
         case .clearflow:
             [
-                "Shapes you can tell apart by eye: it was designed so words that trace almost the same "
-                    + "path on QWERTY make clearly different shapes, like “bit” and “but”, “our” and “or”, "
-                    + "or “there” and “three”. That helps whatever reads the swipe.",
-                "Tested with people: its authors report 37.5 % fewer backspace corrections and 41.6 % less "
-                    + "finger travel than QWERTY.",
-                "Learn it once: it's also in Gboard and FUTO Keyboard, so the skill goes with you.",
+                String(localized: """
+                    Shapes you can tell apart by eye: it was designed so words that trace almost the same \
+                    path on QWERTY make clearly different shapes, like “bit” and “but”, “our” and “or”, \
+                    or “there” and “three”. That helps whatever reads the swipe.
+                    """),
+                String(localized: """
+                    Tested with people: its authors report 37.5 % fewer backspace corrections and 41.6 % less \
+                    finger travel than QWERTY.
+                    """),
+                String(localized: "Learn it once: it's also in Gboard and FUTO Keyboard, so the skill goes with you."),
             ]
         default:
             [
-                "Tuned to how a neural network reads swipes: it was chosen by how surely a swipe reader "
-                    + "like Cursive's own recognises each word, so it pulls apart letter sequences that "
-                    + "trip such readers on QWERTY, like “stream” and “steam”.",
-                "The newest of the two (2026), searched from about 800,000 candidate layouts.",
+                String(localized: """
+                    Tuned to how a neural network reads swipes: it was chosen by how surely a swipe reader \
+                    like Cursive's own recognises each word, so it pulls apart letter sequences that \
+                    trip such readers on QWERTY, like “stream” and “steam”.
+                    """),
+                String(localized: "The newest of the two (2026), searched from about 800,000 candidate layouts."),
             ]
         }
     }
@@ -166,11 +183,15 @@ nonisolated enum LayoutPractice {
     /// ten), so the finger travels about as far (611 against 615 points a word).
     static func travelNote(of layout: LetterLayout) -> String {
         layout == .qwerty
-            ? "Everyday words cross about 14 keys on QWERTY and about 9 on KASROZ and ClearFlow, whose "
-                + "larger keys make the finger travel about as far."
-            : "Both KASROZ and ClearFlow cross about 40 % fewer keys than QWERTY for everyday words. On "
-                + "Cursive their keys are larger, so your finger travels about as far, but each key is a "
-                + "bigger target."
+            ? String(localized: """
+                Everyday words cross about 14 keys on QWERTY and about 9 on KASROZ and ClearFlow, whose \
+                larger keys make the finger travel about as far.
+                """)
+            : String(localized: """
+                Both KASROZ and ClearFlow cross about 40 % fewer keys than QWERTY for everyday words. On \
+                Cursive their keys are larger, so your finger travels about as far, but each key is a \
+                bigger target.
+                """)
     }
 
     /// The keys a round's drawing highlights for `word` at a difficulty (user, 2026-11-25): Easy
@@ -195,16 +216,22 @@ nonisolated enum LayoutPractice {
     /// How well Cursive reads real swipes on the layout (FUTO's public swipe sets, the context
     /// model as shipped, 2026-11-25; `docs/decisions.md`).
     static func realSwipes(of layout: LetterLayout) -> String {
-        let qwerty = "QWERTY, 49,208 swipes: 96.0 %"
+        let qwerty = String(localized: "QWERTY, 49,208 swipes: 96.0 %")
         switch layout {
         case .qwerty:
-            return "On 49,208 real QWERTY swipes from FUTO's public data, Cursive reads 96.0 % right first time."
+            return String(localized: """
+                On 49,208 real QWERTY swipes from FUTO's public data, Cursive reads 96.0 % right first time.
+                """)
         case .clearflow:
-            return "On 11,514 real ClearFlow swipes from FUTO's public data, Cursive reads 98.4 % right "
-                + "first time (\(qwerty))."
+            return String(localized: """
+                On 11,514 real ClearFlow swipes from FUTO's public data, Cursive reads 98.4 % right \
+                first time (\(qwerty)).
+                """)
         default:
-            return "On 1,047 real KASROZ swipes from FUTO's public data, Cursive reads 98.9 % right first "
-                + "time (\(qwerty))."
+            return String(localized: """
+                On 1,047 real KASROZ swipes from FUTO's public data, Cursive reads 98.9 % right first \
+                time (\(qwerty)).
+                """)
         }
     }
 

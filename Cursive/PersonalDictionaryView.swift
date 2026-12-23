@@ -13,10 +13,10 @@ struct PersonalDictionaryView: View {
     @State private var editText = ""
     @State private var isImporting = false
     @State private var isExporting = false
-    @State private var pendingImport: PersonalDictionary.ImportPlan?
+    @State var pendingImport: PersonalDictionary.ImportPlan?
     @State private var isConfirmingDeleteAll = false
-    @State private var message: String?
-    @State private var isReading = false
+    @State var message: String?
+    @State var isReading = false
 
     /// Files bigger than this aren't read (a whole Wiktionary extract is gigabytes).
     nonisolated static let maxImportBytes = 200_000_000
@@ -70,7 +70,11 @@ struct PersonalDictionaryView: View {
                     }
                 }
             } header: {
-                Text(search.isEmpty ? Self.words(dictionary.words.count) : "\(Self.words(shown.count)) found")
+                Text(
+                    search.isEmpty
+                        ? Self.words(dictionary.words.count)
+                        : String(localized: "\(Self.words(shown.count)) found")
+                )
             }
         }
         .overlay {
@@ -108,8 +112,10 @@ struct PersonalDictionaryView: View {
                 .autocorrectionDisabled()
             Button("Save") {
                 if let old = editing, !dictionary.replace(old, with: editText) {
-                    message = "“\(editText)” wasn't saved: it's already there, or a swipe can't spell it "
-                        + "(only letters, apostrophes, hyphens and periods)."
+                    message = String(localized: """
+                        “\(editText)” wasn't saved: it's already there, or a swipe can't spell it \
+                        (only letters, apostrophes, hyphens and periods).
+                        """)
                 }
                 editing = nil
             }
@@ -167,7 +173,7 @@ struct PersonalDictionaryView: View {
             case let .success(url):
                 read(url)
             case let .failure(error):
-                message = "The file couldn't be opened: \(error.localizedDescription)"
+                message = String(localized: "The file couldn't be opened: \(error.localizedDescription)")
             }
         }
         .fileExporter(
@@ -177,114 +183,22 @@ struct PersonalDictionaryView: View {
             defaultFilename: "Cursive personal dictionary"
         ) { result in
             if case let .failure(error) = result {
-                message = "The file couldn't be saved: \(error.localizedDescription)"
+                message = String(localized: "The file couldn't be saved: \(error.localizedDescription)")
             }
         }
     }
 
     private var footer: String {
-        "Up to \(PersonalDictionary.capacity.formatted()) words, always swipeable (even in private mode) and "
-            + "never corrected. Changes reach the keyboard right away. Import reads plain word lists, frequency "
-            + "lists, Android (AOSP, HeliBoard), Hunspell .dic and Gboard files, also inside .zip, .gz and "
-            + ".tar.gz; export saves one word per line. In the list, tap a word to edit it, swipe left to "
-            + "delete it.\n\n"
-            + "Words the keyboard picks up from your typing are kept separately, inside the keyboard: see "
-            + "them in its settings (the sliders button above the keys) → Learned words."
-    }
-}
+        String(localized: """
+            Up to \(PersonalDictionary.capacity.formatted()) words, always swipeable (even in private mode) and \
+            never corrected. Changes reach the keyboard right away. Import reads plain word lists, frequency \
+            lists, Android (AOSP, HeliBoard), Hunspell .dic and Gboard files, also inside .zip, .gz and \
+            .tar.gz; export saves one word per line. In the list, tap a word to edit it, swipe left to \
+            delete it.
 
-extension PersonalDictionaryView {
-    /// Reads and parses the file off the main thread, then asks before adding.
-    private func read(_ url: URL) {
-        isReading = true
-        let current = dictionary
-        Task.detached(priority: .userInitiated) {
-            let accessing = url.startAccessingSecurityScopedResource()
-            defer {
-                if accessing {
-                    url.stopAccessingSecurityScopedResource()
-                }
-            }
-            let size = (try? url.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
-            let outcome: Result<PersonalDictionary.ImportPlan, ImportError>
-            if size > Self.maxImportBytes {
-                outcome = .failure(.tooBig)
-            } else if let data = try? Data(contentsOf: url, options: .mappedIfSafe) {
-                // Archives (.gz, .zip, .tar.gz) give up their word-list file; non-text is refused.
-                do {
-                    let extracted = try WordListArchive.extract(data)
-                    var plan = current.importPlan(for: WordListFile(data: extracted.data))
-                    plan.source = extracted.name
-                    outcome = .success(plan)
-                } catch let failure as WordListArchive.Failure {
-                    outcome = .failure(.archive(failure))
-                } catch {
-                    outcome = .failure(.unreadable)
-                }
-            } else {
-                outcome = .failure(.unreadable)
-            }
-            await MainActor.run {
-                isReading = false
-                switch outcome {
-                case let .success(plan) where plan.found == 0:
-                    message = "No words a swipe can spell were found in that file."
-                case let .success(plan):
-                    pendingImport = plan
-                case .failure(.tooBig):
-                    message = "That file is over 200 MB. Use a smaller word list."
-                case .failure(.unreadable), .failure(.archive(.unreadable)):
-                    message = "That file couldn't be read. If it's compressed, it may be damaged or use a "
-                        + "format Cursive doesn't open (it reads .zip, .gz and .tar.gz)."
-                case .failure(.archive(.notText)):
-                    message = "That isn't a text word list. Cursive reads text files (one word per line, "
-                        + "frequency lists, Android, Hunspell, Gboard), also inside .zip, .gz and .tar.gz."
-                case .failure(.archive(.noWordList)):
-                    message = "No word list was found inside that archive (looked for files like "
-                        + "…-words.txt, dictionary.txt, .combined, .dic or .txt)."
-                case .failure(.archive(.tooBig)):
-                    message = "The word list inside is over 150 MB. Use a smaller one."
-                }
-            }
-        }
-    }
-
-    private enum ImportError: Error {
-        case tooBig, unreadable
-        case archive(WordListArchive.Failure)
-    }
-
-    /// "1 word", "2,000 words".
-    static func words(_ count: Int) -> String {
-        "\(count.formatted()) \(count == 1 ? "word" : "words")"
-    }
-
-    private func summary(of plan: PersonalDictionary.ImportPlan, added: Bool) -> String {
-        var lines: [String] = []
-        if !added {
-            let from = plan.source.map { " (\($0))" } ?? ""
-            let weights = plan.hasWeights && plan.format != .frequencyList ? ", with frequencies" : ""
-            lines.append("\(plan.format.rawValue)\(from)\(weights).")
-            lines.append("\(Self.words(plan.found)) a swipe can spell.")
-        }
-        lines.append(added ? "Added \(Self.words(plan.newWords.count))." : "New: \(Self.words(plan.newWords.count)).")
-        if plan.alreadyThere > 0 {
-            lines.append("\(plan.alreadyThere.formatted()) already there.")
-        }
-        if plan.overCapacity > 0 {
-            lines.append("\(plan.overCapacity.formatted()) left out to stay within "
-                + "\(PersonalDictionary.capacity.formatted()) words"
-                + (plan.hasWeights ? " (the least frequent)." : " (the last in the file)."))
-        }
-        if !added, !plan.newWords.isEmpty {
-            lines.append("\(plan.hasWeights ? "Most frequent" : "First"): "
-                + plan.newWords.prefix(8).joined(separator: ", ") + "…")
-        }
-        if plan.unusable > 0 {
-            lines.append("\(plan.unusable.formatted()) skipped: phrases, numbers, or letters this keyboard "
-                + "can't swipe (it has the English letters; accents are swiped as plain letters).")
-        }
-        return lines.joined(separator: " ")
+            Words the keyboard picks up from your typing are kept separately, inside the keyboard: see \
+            them in its settings (the sliders button above the keys) → Learned words.
+            """)
     }
 }
 
@@ -307,12 +221,12 @@ private struct AddWordsSheet: View {
                         .focused($isFocused)
                         .accessibilityIdentifier("addWordsField")
                 } footer: {
-                    Text(
-                        "One word per line, or separated by spaces or commas. Type them with capitals "
-                            + "only where they always have one (names). To bring over words added with "
-                            + "Add “word” in the keyboard, open the keyboard's settings (the sliders "
-                            + "button) → Learned words → My added words → Type."
-                    )
+                    Text("""
+                        One word per line, or separated by spaces or commas. Type them with capitals \
+                        only where they always have one (names). To bring over words added with \
+                        Add “word” in the keyboard, open the keyboard's settings (the sliders \
+                        button) → Learned words → My added words → Type.
+                        """)
                 }
             }
             .navigationTitle("Add words")
