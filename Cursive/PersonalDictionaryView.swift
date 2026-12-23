@@ -73,7 +73,7 @@ struct PersonalDictionaryView: View {
                 Text(
                     search.isEmpty
                         ? Self.words(dictionary.words.count)
-                        : String(localized: "\(Self.words(shown.count)) found")
+                        : String(localized: "\(Self.words(shown.count)) found", bundle: AppStrings.bundle)
                 )
             }
         }
@@ -115,7 +115,7 @@ struct PersonalDictionaryView: View {
                     message = String(localized: """
                         “\(editText)” wasn't saved: it's already there, or a swipe can't spell it \
                         (only letters, apostrophes, hyphens and periods).
-                        """)
+                        """, bundle: AppStrings.bundle)
                 }
                 editing = nil
             }
@@ -173,7 +173,10 @@ struct PersonalDictionaryView: View {
             case let .success(url):
                 read(url)
             case let .failure(error):
-                message = String(localized: "The file couldn't be opened: \(error.localizedDescription)")
+                message = String(
+                    localized: "The file couldn't be opened: \(error.localizedDescription)",
+                    bundle: AppStrings.bundle
+                )
             }
         }
         .fileExporter(
@@ -183,7 +186,10 @@ struct PersonalDictionaryView: View {
             defaultFilename: "Cursive personal dictionary"
         ) { result in
             if case let .failure(error) = result {
-                message = String(localized: "The file couldn't be saved: \(error.localizedDescription)")
+                message = String(
+                    localized: "The file couldn't be saved: \(error.localizedDescription)",
+                    bundle: AppStrings.bundle
+                )
             }
         }
     }
@@ -198,7 +204,7 @@ struct PersonalDictionaryView: View {
 
             Words the keyboard picks up from your typing are kept separately, inside the keyboard: see \
             them in its settings (the sliders button above the keys) → Learned words.
-            """)
+            """, bundle: AppStrings.bundle)
     }
 }
 

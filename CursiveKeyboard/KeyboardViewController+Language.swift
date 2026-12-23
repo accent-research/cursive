@@ -76,6 +76,13 @@ extension KeyboardViewController {
 
     func applyActiveLanguage(_ language: KeyboardLanguage) {
         let languageChanged = activeLanguage != language
+        #if DEBUG
+            if testEnvironment == nil {
+                KeyboardKitStrings.setActiveLanguage(language)
+            }
+        #else
+            KeyboardKitStrings.setActiveLanguage(language)
+        #endif
         if languageChanged {
             pendingWord = nil
             lastCorrection = nil
@@ -83,6 +90,12 @@ extension KeyboardViewController {
             activeLanguage = language
         }
         keyboardView.language = activeLanguage
+        if languageChanged {
+            updateSettingsButton()
+            if panelIfLoaded != nil {
+                updateOneHandedButton()
+            }
+        }
         let state = backgroundIO
         state.activeLanguage = activeLanguage
         if state.learningScope != activeLanguage.learningScopeID {

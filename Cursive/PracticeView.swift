@@ -169,14 +169,14 @@ extension PracticeView {
         let name = PracticeSession.difficultyTitle(difficulty)
         let seconds = Self.seconds(PracticeSession.limits[difficulty])
         let earned = difficulty < stars
-        var note = String(localized: "\(name): \(seconds) a word.")
+        var note = String(localized: "\(name): \(seconds) a word.", bundle: AppStrings.bundle)
         note += " " + (earned
-            ? String(localized: "Its star is earned.")
-            : String(localized: "90 % right earns a star."))
+            ? String(localized: "Its star is earned.", bundle: AppStrings.bundle)
+            : String(localized: "90 % right earns a star.", bundle: AppStrings.bundle))
         if open.upperBound < PracticeSession.limits.count - 1 {
             let current = PracticeSession.difficultyTitle(open.upperBound)
             let next = PracticeSession.difficultyTitle(open.upperBound + 1)
-            note += " " + String(localized: "A star at \(current) opens \(next).")
+            note += " " + String(localized: "A star at \(current) opens \(next).", bundle: AppStrings.bundle)
         }
         return note
     }
@@ -210,9 +210,11 @@ extension PracticeView {
                 Label(
                     last.timedOut
                         ? (session.isWaitingAfterTimeout
-                            ? String(localized: "Out of time. Swipe any word to go on")
-                            : String(localized: "Out of time"))
-                        : last.right ? String(localized: "Right") : String(localized: "That was “\(last.typed)”"),
+                            ? String(localized: "Out of time. Swipe any word to go on", bundle: AppStrings.bundle)
+                            : String(localized: "Out of time", bundle: AppStrings.bundle))
+                        : last.right
+                            ? String(localized: "Right", bundle: AppStrings.bundle)
+                            : String(localized: "That was “\(last.typed)”", bundle: AppStrings.bundle),
                     systemImage: last.right ? "checkmark.circle.fill"
                         : last.timedOut ? "clock.badge.xmark" : "xmark.circle.fill"
                 )

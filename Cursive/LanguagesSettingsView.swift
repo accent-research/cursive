@@ -90,6 +90,7 @@ struct LanguagesSettingsView: View {
 
     private func primaryLanguageButton(for language: KeyboardLanguage) -> some View {
         Button {
+            KeyboardKitStrings.setActiveLanguage(language)
             settings.primaryLanguage = language
             settings.letterLayout = settings.layout(for: language)
             settings.enabledLanguages = KeyboardSettings.normalizedEnabledLanguages(
@@ -169,7 +170,7 @@ struct LanguagesSettingsView: View {
 
     private func statusLabel(for language: KeyboardLanguage) -> String {
         switch manager.state(for: language) {
-        case .bundled: String(localized: "Bundled")
+        case .bundled: String(localized: "Bundled", bundle: AppStrings.bundle)
         case let .installed(bytes):
             ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
         default: ""

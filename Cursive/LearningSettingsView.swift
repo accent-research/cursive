@@ -16,7 +16,7 @@ struct LearningSettingsView: View {
             Advanced Data Protection, Apple can read iCloud backups, for example when required by law; a \
             computer backup without Encrypt local backup can be read by anyone with the computer. Turn this \
             on only if your backups use Advanced Data Protection or an encrypted computer backup.
-            """)
+            """, bundle: AppStrings.bundle)
     }
 
     /// Turning backups on asks first (`backupRisk`); turning them off doesn't.

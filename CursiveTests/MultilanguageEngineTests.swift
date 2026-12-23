@@ -325,4 +325,39 @@ extension MultilanguageEngineTests {
         #expect(available.contains(.tr))
         #expect(available.first == .enUS)
     }
+
+    @Test func spanishAndCatalanOfferInvertedPunctuationOnLettersLayer() {
+        #expect(
+            KeyboardLayout.popupCharacters(for: "v", layer: .letters, letters: .qwertySpanish, language: .es)
+                == ["?", "¿"]
+        )
+        #expect(
+            KeyboardLayout.popupCharacters(for: "b", layer: .letters, letters: .qwertySpanish, language: .es)
+                == ["!", "¡"]
+        )
+        #expect(
+            KeyboardLayout.popupCharacters(for: "v", layer: .letters, letters: .dvorakSpanish, language: .es)
+                == ["¿"]
+        )
+        #expect(
+            KeyboardLayout.popupCharacters(for: "x", layer: .letters, letters: .dvorakSpanish, language: .es)
+                == ["?", "¿"]
+        )
+        #expect(
+            KeyboardLayout.popupCharacters(for: "b", layer: .letters, letters: .dvorakSpanish, language: .es)
+                == ["!", "¡"]
+        )
+        #expect(
+            KeyboardLayout.popupCharacters(for: "v", layer: .letters, letters: .qwertySpanish, language: .ca)
+                == ["?", "¿"]
+        )
+        #expect(
+            KeyboardLayout.popupCharacters(for: "v", layer: .letters, letters: .qwerty, language: .enUS)
+                == ["?"]
+        )
+        #expect(
+            KeyboardLayout.popupCharacters(for: "b", layer: .letters, letters: .qwerty, language: .enUS)
+                == ["!"]
+        )
+    }
 }

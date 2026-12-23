@@ -46,7 +46,7 @@ struct Acknowledgement: Identifiable {
             about: String(localized: """
                 Cursive's swipe model is trained on FUTO's public swipe data (swipe.futo.org). \
                 Copyright (c) 2025 FUTO.
-                """),
+                """, bundle: AppStrings.bundle),
             license: "MIT", files: ["FUTO-Swipe-Dataset-LICENSE.txt"]
         ),
     ]
@@ -58,19 +58,31 @@ struct Acknowledgement: Identifiable {
             "KASROZ",
             String(localized: """
                 By FUTO, found by searching layouts for swipe accuracy; from FUTO's swipe dataset (MIT).
-                """)
+                """, bundle: AppStrings.bundle)
         ),
-        ("ClearFlow", String(localized: "Public domain, free for any keyboard.")),
-        ("Dvorak", String(localized: "By August Dvorak and William Dealey (1936).")),
-        ("Colemak", String(localized: "By Shai Coleman. Public domain.")),
-        ("Colemak-DH", String(localized: "Colemak Mod-DH by Steve P. Public domain (CC0).")),
+        ("ClearFlow", String(localized: "Public domain, free for any keyboard.", bundle: AppStrings.bundle)),
+        ("Dvorak", String(localized: "By August Dvorak and William Dealey (1936).", bundle: AppStrings.bundle)),
+        ("Colemak", String(localized: "By Shai Coleman. Public domain.", bundle: AppStrings.bundle)),
+        ("Colemak-DH", String(localized: "Colemak Mod-DH by Steve P. Public domain (CC0).", bundle: AppStrings.bundle)),
         (
             "Workman",
-            String(localized: "Workman keyboard layout originally proposed by OJ Bucao (workmanlayout.org).")
+            String(
+                localized: "Workman keyboard layout originally proposed by OJ Bucao (workmanlayout.org).",
+                bundle: AppStrings.bundle
+            )
         ),
-        ("BÉPO", String(localized: "French ergonomic layout standardized by AFNOR NF Z71-300 (bepo.fr).")),
-        ("Neo 2", String(localized: "German ergonomic layout from the Neo project (neo-layout.org).")),
-        ("Nativo", String(localized: "Portuguese ergonomic layout by Ari Caldeira (XKB pt(nativo)).")),
+        ("BÉPO", String(
+            localized: "French ergonomic layout standardized by AFNOR NF Z71-300 (bepo.fr).",
+            bundle: AppStrings.bundle
+        )),
+        ("Neo 2", String(
+            localized: "German ergonomic layout from the Neo project (neo-layout.org).",
+            bundle: AppStrings.bundle
+        )),
+        ("Nativo", String(
+            localized: "Portuguese ergonomic layout by Ari Caldeira (XKB pt(nativo)).",
+            bundle: AppStrings.bundle
+        )),
     ]
 
     /// Color palettes behind the community themes (`KeyboardTheme.community`). Their license
@@ -78,22 +90,28 @@ struct Acknowledgement: Identifiable {
     static let themes: [Acknowledgement] = [
         Acknowledgement(
             name: "Solarized",
-            about: String(localized: "Colors of the Solarized Dark and Light themes. By Ethan Schoonover."),
+            about: String(
+                localized: "Colors of the Solarized Dark and Light themes. By Ethan Schoonover.",
+                bundle: AppStrings.bundle
+            ),
             license: "MIT", files: ["Solarized-LICENSE.txt"]
         ),
         Acknowledgement(
             name: "gruvbox",
-            about: String(localized: "Colors of the Gruvbox Dark and Light themes. By Pavel Pertsev (morhetz)."),
+            about: String(
+                localized: "Colors of the Gruvbox Dark and Light themes. By Pavel Pertsev (morhetz).",
+                bundle: AppStrings.bundle
+            ),
             license: "MIT", files: ["Gruvbox-LICENSE.txt"]
         ),
         Acknowledgement(
             name: "Nord",
-            about: String(localized: "Colors of the Nord theme. By Sven Greb."),
+            about: String(localized: "Colors of the Nord theme. By Sven Greb.", bundle: AppStrings.bundle),
             license: "MIT", files: ["Nord-LICENSE.txt"]
         ),
         Acknowledgement(
             name: "Dracula",
-            about: String(localized: "Colors of the Dracula theme. By Dracula Theme."),
+            about: String(localized: "Colors of the Dracula theme. By Dracula Theme.", bundle: AppStrings.bundle),
             license: "MIT", files: ["Dracula-LICENSE.txt"]
         ),
     ]
@@ -101,12 +119,12 @@ struct Acknowledgement: Identifiable {
     static let dictionary: [Acknowledgement] = [
         Acknowledgement(
             name: "SCOWL (English Speller Database)",
-            about: String(localized: "The English word list."),
+            about: String(localized: "The English word list.", bundle: AppStrings.bundle),
             license: "SCOWL license (MIT-like)", files: ["SCOWL-Copyright.txt"]
         ),
         Acknowledgement(
             name: "Google Books Ngram dataset",
-            about: String(localized: "How common each word is."),
+            about: String(localized: "How common each word is.", bundle: AppStrings.bundle),
             license: "CC BY 3.0", files: ["GoogleBooksNgram-NOTICE.txt"]
         ),
         Acknowledgement(
@@ -115,14 +133,14 @@ struct Acknowledgement: Identifiable {
                 Everyday web words, hyphenated words, how common they and words with apostrophes \
                 are, the English context models (the neural sentence model and the word-pair and \
                 triple table), and optional Wave-1 multilingual language packs.
-                """),
+                """, bundle: AppStrings.bundle),
             license: "ODC-By 1.0", files: ["C4-NOTICE.txt"]
         ),
         Acknowledgement(
             name: "Unicode emoji data and CLDR (Unicode, Inc.)",
             about: String(localized: """
                 The emoji, their order and skin tones (Emoji 16.0), and their names and search words (CLDR 46).
-                """),
+                """, bundle: AppStrings.bundle),
             license: "Unicode License v3", files: ["Unicode-LICENSE.txt"]
         ),
         Acknowledgement(
@@ -132,7 +150,7 @@ struct Acknowledgement: Identifiable {
                 github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words. Changed: only \
                 single words the dictionary has, sorted into slurs and profanity, everyday words left out, \
                 and a few slurs the list lacks added.
-                """),
+                """, bundle: AppStrings.bundle),
             license: "CC BY 4.0", files: ["LDNOOBW-LICENSE.txt"]
         ),
     ]

@@ -15,8 +15,8 @@ nonisolated enum SwipeUpTutorial {
 
         var title: String {
             switch self {
-            case .word: String(localized: "Capitalize a word")
-            case .singleLetter: String(localized: "Single capital")
+            case .word: String(localized: "Capitalize a word", bundle: AppStrings.bundle)
+            case .singleLetter: String(localized: "Single capital", bundle: AppStrings.bundle)
             }
         }
 
@@ -26,19 +26,19 @@ nonisolated enum SwipeUpTutorial {
                 String(localized: """
                     Touch a word's first letter, slide up into the suggestions bar above the keys, and \
                     continue through the rest of the word.
-                    """)
+                    """, bundle: AppStrings.bundle)
             case .singleLetter:
                 String(localized: """
                     Touch a letter, slide up into the suggestions bar, and lift your finger above the \
                     keys to type just that capital letter.
-                    """)
+                    """, bundle: AppStrings.bundle)
             }
         }
 
         var placeholder: String {
             switch self {
-            case .word: String(localized: "Swipe “Cursive” (or any word)")
-            case .singleLetter: String(localized: "Swipe up and lift in the bar")
+            case .word: String(localized: "Swipe “Cursive” (or any word)", bundle: AppStrings.bundle)
+            case .singleLetter: String(localized: "Swipe up and lift in the bar", bundle: AppStrings.bundle)
             }
         }
     }
@@ -62,34 +62,34 @@ nonisolated enum SwipeUpTutorial {
         var message: String {
             switch self {
             case let .capitalizedWord(word):
-                String(localized: "Capitalized “\(word)”!")
+                String(localized: "Capitalized “\(word)”!", bundle: AppStrings.bundle)
             case let .lowercaseWord(word):
                 String(localized: """
                     “\(word)” stayed lowercase — slide up into the suggestions bar right from the first \
                     letter before moving sideways.
-                    """)
+                    """, bundle: AppStrings.bundle)
             case let .singleCapitalInWordMode(letter):
                 String(localized: """
                     Typed “\(letter)” — to capitalize a whole word, come back onto the keys and swipe \
                     the rest of the word before lifting.
-                    """)
+                    """, bundle: AppStrings.bundle)
             case .tappedLetter:
                 String(localized: """
                     Swipe in one stroke: touch the first letter, slide up into the suggestions bar, then \
                     swipe the rest of the word.
-                    """)
+                    """, bundle: AppStrings.bundle)
             case let .capitalLetter(letter):
-                String(localized: "Typed capital “\(letter)”!")
+                String(localized: "Typed capital “\(letter)”!", bundle: AppStrings.bundle)
             case let .lowercaseLetter(letter):
                 String(localized: """
                     “\(letter)” stayed lowercase — slide up into the suggestions bar above the top row \
                     before lifting.
-                    """)
+                    """, bundle: AppStrings.bundle)
             case let .wordInsteadOfLetter(word):
                 String(localized: """
                     That swiped “\(word)” — for a single capital letter, lift your finger while it's \
                     still in the suggestions bar.
-                    """)
+                    """, bundle: AppStrings.bundle)
             }
         }
     }

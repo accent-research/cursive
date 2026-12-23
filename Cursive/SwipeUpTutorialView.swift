@@ -158,11 +158,11 @@ struct SwipeUpGestureDiagram: View {
                 ? String(localized: """
                     Animated diagram showing a swipe starting on C, rising into the suggestions bar, \
                     and returning across the keys to spell Cursive
-                    """)
+                    """, bundle: AppStrings.bundle)
                 : String(localized: """
                     Animated diagram showing a swipe starting on C, rising into the suggestions bar, \
                     and lifting to insert capital C
-                    """)
+                    """, bundle: AppStrings.bundle)
         )
     }
 
