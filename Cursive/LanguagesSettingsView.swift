@@ -29,10 +29,10 @@ struct LanguagesSettingsView: View {
             } header: {
                 Text("Installed")
             } footer: {
-                Text(
-                    "Only layouts suited to each language are offered. When more than one language is "
-                        + "enabled, a Language dropdown appears at the top of the keyboard's settings menu."
-                )
+                Text("""
+                    Only layouts suited to each language are offered. When more than one language is \
+                    enabled, a Language dropdown appears at the top of the keyboard's settings menu.
+                    """)
             }
 
             if !availableLanguages.isEmpty {
@@ -43,10 +43,10 @@ struct LanguagesSettingsView: View {
                 } header: {
                     Text("Available language packs")
                 } footer: {
-                    Text(
-                        "Language packs are hosted by Apple and downloaded only when you tap Download. "
-                            + "Nothing is downloaded automatically, and the keyboard itself never has network access."
-                    )
+                    Text("""
+                        Language packs are hosted by Apple and downloaded only when you tap Download. \
+                        Nothing is downloaded automatically, and the keyboard itself never has network access.
+                        """)
                 }
             }
         }
@@ -172,7 +172,7 @@ struct LanguagesSettingsView: View {
 
     private func statusLabel(for language: KeyboardLanguage) -> String {
         switch manager.state(for: language) {
-        case .bundled: "Bundled"
+        case .bundled: String(localized: "Bundled")
         case let .installed(bytes):
             ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
         default: ""

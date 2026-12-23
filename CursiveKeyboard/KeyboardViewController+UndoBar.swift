@@ -16,7 +16,8 @@ extension KeyboardViewController {
     func showRetroactiveUndoChip(_ correction: RetroactiveCorrection) {
         guard !isConfirmingForget, suggestions == nil else { return }
         typingSession.bar.clearOverlay()
-        let action = SuggestionBarView.Action(title: "Undo “\(correction.original)”") { [weak self] in
+        let undoTitle = String(localized: "Undo “\(correction.original)”", bundle: KeyboardStrings.bundle)
+        let action = SuggestionBarView.Action(title: undoTitle) { [weak self] in
             self?.revertRetroactiveFromBar()
         }
         suggestionBar.showActions([nil, action, nil])
@@ -25,7 +26,8 @@ extension KeyboardViewController {
     func showPairRevisionUndoChip(originalFirst: String) {
         guard !isConfirmingForget else { return }
         typingSession.bar.clearOverlay()
-        let action = SuggestionBarView.Action(title: "Undo “\(originalFirst)”") { [weak self] in
+        let undoTitle = String(localized: "Undo “\(originalFirst)”", bundle: KeyboardStrings.bundle)
+        let action = SuggestionBarView.Action(title: undoTitle) { [weak self] in
             self?.revertPairFromBar()
         }
         suggestionBar.showActions([nil, action, nil])
@@ -183,10 +185,12 @@ extension KeyboardViewController {
         let trimmed = buffer.trimmingCharacters(in: .whitespacesAndNewlines)
         let title: String
         if !trimmed.isEmpty, trimmed.count <= 18 {
-            title = "Undo “\(trimmed)”"
+            title = String(localized: "Undo “\(trimmed)”", bundle: KeyboardStrings.bundle)
         } else {
             let count = max(1, trimmed.split(whereSeparator: \.isWhitespace).count)
-            title = count == 1 ? "Undo delete" : "Undo delete (\(count) words)"
+            title = count == 1
+                ? String(localized: "Undo delete", bundle: KeyboardStrings.bundle)
+                : String(localized: "Undo delete (\(count) words)", bundle: KeyboardStrings.bundle)
         }
         typingSession.bar.clearOverlay()
         let action = SuggestionBarView.Action(title: title) { [weak self] in

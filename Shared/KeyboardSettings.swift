@@ -32,9 +32,9 @@ public nonisolated enum CorrectionStrength: String, CaseIterable, Sendable {
 
     public var title: String {
         switch self {
-        case .cautious: "Cautious"
-        case .balanced: "Balanced"
-        case .eager: "Eager"
+        case .cautious: String(localized: "Cautious", bundle: KeyboardKitStrings.bundle)
+        case .balanced: String(localized: "Balanced", bundle: KeyboardKitStrings.bundle)
+        case .eager: String(localized: "Eager", bundle: KeyboardKitStrings.bundle)
         }
     }
 }
@@ -61,9 +61,9 @@ public nonisolated enum OffensiveWordSetting: String, CaseIterable, Sendable {
 
     public var title: String {
         switch self {
-        case .asUsual: "Unfiltered"
-        case .slurs: "Slurs less"
-        case .slursAndProfanity: "Slurs and profanity less"
+        case .asUsual: String(localized: "Unfiltered", bundle: KeyboardKitStrings.bundle)
+        case .slurs: String(localized: "Slurs less", bundle: KeyboardKitStrings.bundle)
+        case .slursAndProfanity: String(localized: "Slurs and profanity less", bundle: KeyboardKitStrings.bundle)
         }
     }
 }
@@ -79,8 +79,8 @@ public nonisolated enum Hand: String, CaseIterable, Sendable {
 
     public var title: String {
         switch self {
-        case .right: "Right"
-        case .left: "Left"
+        case .right: String(localized: "Right", bundle: KeyboardKitStrings.bundle)
+        case .left: String(localized: "Left", bundle: KeyboardKitStrings.bundle)
         }
     }
 
@@ -104,9 +104,9 @@ public nonisolated enum PadKeyWidth: String, CaseIterable, Sendable {
 
     public var title: String {
         switch self {
-        case .fullWidth: "Full width"
-        case .compact: "Compact"
-        case .split: "Split"
+        case .fullWidth: String(localized: "Full width", bundle: KeyboardKitStrings.bundle)
+        case .compact: String(localized: "Compact", bundle: KeyboardKitStrings.bundle)
+        case .split: String(localized: "Split", bundle: KeyboardKitStrings.bundle)
         }
     }
 }
@@ -128,8 +128,8 @@ public nonisolated enum WideScreenKeys: String, CaseIterable, Sendable {
 
     public var title: String {
         switch self {
-        case .split: "Split"
-        case .fullWidth: "Full width"
+        case .split: String(localized: "Split", bundle: KeyboardKitStrings.bundle)
+        case .fullWidth: String(localized: "Full width", bundle: KeyboardKitStrings.bundle)
         }
     }
 }

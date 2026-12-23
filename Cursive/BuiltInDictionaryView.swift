@@ -24,14 +24,14 @@ struct BuiltInDictionaryView: View {
                 }
                 .disabled(changes.isEmpty)
             } footer: {
-                Text(
-                    "The words Cursive knows out of the box: all swipeable, and the ones typing is "
-                        + "corrected to. Swipe left on a word to suggest it less (ranked below other "
-                        + "words, still swipeable) or turn it off (never swiped, suggested or corrected "
-                        + "to); swipe right to restore it. Search ignores capitals, accents, apostrophes "
-                        + "and hyphens, so “dont” finds “don't”. A word that isn't here can go in your "
-                        + "personal dictionary."
-                )
+                Text("""
+                    The words Cursive knows out of the box: all swipeable, and the ones typing is \
+                    corrected to. Swipe left on a word to suggest it less (ranked below other \
+                    words, still swipeable) or turn it off (never swiped, suggested or corrected \
+                    to); swipe right to restore it. Search ignores capitals, accents, apostrophes \
+                    and hyphens, so “dont” finds “don't”. A word that isn't here can go in your \
+                    personal dictionary.
+                    """)
             }
             if list != nil {
                 Section {
@@ -102,9 +102,11 @@ struct BuiltInDictionaryView: View {
     private var header: String {
         let count = PersonalDictionaryView.words(visible.count)
         if onlyChanged {
-            return search.isEmpty ? "\(count) changed" : "\(count) changed, found"
+            return search.isEmpty
+                ? String(localized: "\(count) changed")
+                : String(localized: "\(count) changed, found")
         }
-        return search.isEmpty ? count : "\(count) found"
+        return search.isEmpty ? count : String(localized: "\(count) found")
     }
 
     private func row(_ word: String) -> some View {
@@ -144,7 +146,7 @@ struct BuiltInDictionaryView: View {
         do {
             try changes.save()
         } catch {
-            saveError = "The change couldn't be saved: \(error.localizedDescription)"
+            saveError = String(localized: "The change couldn't be saved: \(error.localizedDescription)")
         }
     }
 

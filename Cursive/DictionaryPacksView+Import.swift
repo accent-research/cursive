@@ -11,7 +11,7 @@ extension DictionaryPacksView {
         do {
             packs = try DictionaryPackStore.setEnabled(id, enabled: enabled)
         } catch {
-            message = "Couldn't update that dictionary pack: \(error.localizedDescription)"
+            message = String(localized: "Couldn't update that dictionary pack: \(error.localizedDescription)")
         }
     }
 
@@ -21,7 +21,7 @@ extension DictionaryPacksView {
         do {
             packs = try DictionaryPackStore.rename(pack.id, to: editName)
         } catch {
-            message = "Couldn't rename that dictionary pack: \(error.localizedDescription)"
+            message = String(localized: "Couldn't rename that dictionary pack: \(error.localizedDescription)")
         }
     }
 
@@ -35,13 +35,13 @@ extension DictionaryPacksView {
         do {
             packs = try DictionaryPackStore.remove(id)
         } catch {
-            message = "Couldn't delete that dictionary pack: \(error.localizedDescription)"
+            message = String(localized: "Couldn't delete that dictionary pack: \(error.localizedDescription)")
         }
     }
 
     func exportPack(_ pack: DictionaryPack) {
         guard let text = DictionaryPackStore.exportText(for: pack) else {
-            message = "That dictionary pack couldn't be read for export."
+            message = String(localized: "That dictionary pack couldn't be read for export.")
             return
         }
         exportingName = pack.name
@@ -50,7 +50,7 @@ extension DictionaryPacksView {
     }
 
     func readPack(_ url: URL) {
-        progressLabel = "Reading dictionary…"
+        progressLabel = String(localized: "Reading dictionary…")
         let fallbackName = url.deletingPathExtension().lastPathComponent
         Task.detached(priority: .userInitiated) {
             let outcome = Self.parseFile(at: url, defaultName: fallbackName)
@@ -90,27 +90,33 @@ extension DictionaryPacksView {
     private func handleParsed(_ outcome: Result<DictionaryPackPreview, ImportError>) {
         switch outcome {
         case let .success(preview) where preview.wordCount == 0:
-            message = "No words a swipe can spell were found in that file."
+            message = String(localized: "No words a swipe can spell were found in that file.")
         case let .success(preview):
             pendingImport = preview
         case .failure(.tooBig):
-            message = "That file is over 200 MB. Use a smaller word list."
+            message = String(localized: "That file is over 200 MB. Use a smaller word list.")
         case .failure(.unreadable), .failure(.archive(.unreadable)):
-            message = "That file couldn't be read. If it's compressed, it may be damaged or use a "
-                + "format Cursive doesn't open (it reads .zip, .gz and .tar.gz)."
+            message = String(localized: """
+                That file couldn't be read. If it's compressed, it may be damaged or use a \
+                format Cursive doesn't open (it reads .zip, .gz and .tar.gz).
+                """)
         case .failure(.archive(.notText)):
-            message = "That isn't a text word list. Cursive reads text files (one word per line, "
-                + "frequency lists, Android, Hunspell, Gboard), also inside .zip, .gz and .tar.gz."
+            message = String(localized: """
+                That isn't a text word list. Cursive reads text files (one word per line, \
+                frequency lists, Android, Hunspell, Gboard), also inside .zip, .gz and .tar.gz.
+                """)
         case .failure(.archive(.noWordList)):
-            message = "No word list was found inside that archive (looked for files like "
-                + "…-words.txt, dictionary.txt, .combined, .dic or .txt)."
+            message = String(localized: """
+                No word list was found inside that archive (looked for files like \
+                …-words.txt, dictionary.txt, .combined, .dic or .txt).
+                """)
         case .failure(.archive(.tooBig)):
-            message = "The word list inside is over 150 MB. Use a smaller one."
+            message = String(localized: "The word list inside is over 150 MB. Use a smaller one.")
         }
     }
 
     func install(_ preview: DictionaryPackPreview) {
-        progressLabel = "Compiling dictionary…"
+        progressLabel = String(localized: "Compiling dictionary…")
         Task.detached(priority: .userInitiated) {
             let result = Result { try DictionaryPackStore.install(preview: preview) }
             await MainActor.run {
@@ -119,7 +125,7 @@ extension DictionaryPacksView {
                 case let .success(pack):
                     packs.append(pack)
                 case let .failure(error):
-                    message = "Couldn't compile that dictionary pack: \(error.localizedDescription)"
+                    message = String(localized: "Couldn't compile that dictionary pack: \(error.localizedDescription)")
                 }
             }
         }
@@ -128,18 +134,23 @@ extension DictionaryPacksView {
     func previewSummary(_ preview: DictionaryPackPreview) -> String {
         var lines: [String] = []
         let from = preview.source.map { " (\($0))" } ?? ""
-        let weights = preview.hasWeights ? ", with frequencies" : ", unweighted"
+        let weights = preview.hasWeights ? String(localized: ", with frequencies") : String(localized: ", unweighted")
         lines.append("\(preview.format.rawValue)\(from)\(weights).")
-        lines.append("\(preview.wordCount.formatted()) unique words compiled into “\(preview.name)”.")
+        lines.append(String(localized: """
+            \(preview.wordCount.formatted()) unique words compiled into “\(preview.name)”.
+            """))
         if preview.overCapacity > 0 {
-            lines.append("\(preview.overCapacity.formatted()) left out at the "
-                + "\(DictionaryPackStore.maxWords.formatted())-word pack limit.")
+            let cap = DictionaryPackStore.maxWords.formatted()
+            lines.append(String(localized: """
+                \(preview.overCapacity.formatted()) left out at the \(cap)-word pack limit.
+                """))
         }
         if !preview.sampleWords.isEmpty {
-            lines.append("Sample: " + preview.sampleWords.joined(separator: ", ") + "…")
+            let sample = preview.sampleWords.joined(separator: ", ")
+            lines.append(String(localized: "Sample: \(sample)…"))
         }
         if preview.unusable > 0 {
-            lines.append("\(preview.unusable.formatted()) skipped (phrases, digits, or non-Latin).")
+            lines.append(String(localized: "\(preview.unusable.formatted()) skipped (phrases, digits, or non-Latin)."))
         }
         return lines.joined(separator: " ")
     }

@@ -76,10 +76,10 @@ public final class EmojiSearchView: UIView {
         queryLabel.accessibilityIdentifier = "emojiSearchQuery"
         field.addSubview(queryLabel)
         cancelButton.setImage(UIImage(systemName: "xmark.circle.fill"), for: .normal)
-        cancelButton.accessibilityLabel = "Cancel search"
+        cancelButton.accessibilityLabel = String(localized: "Cancel search", bundle: KeyboardKitStrings.bundle)
         cancelButton.addAction(UIAction { [weak self] _ in self?.onCancel?() }, for: .touchUpInside)
         field.addSubview(cancelButton)
-        emptyLabel.text = "No Emoji Found"
+        emptyLabel.text = String(localized: "No Emoji Found", bundle: KeyboardKitStrings.bundle)
         emptyLabel.font = .systemFont(ofSize: 15)
         emptyLabel.textAlignment = .center
         addSubview(emptyLabel)
@@ -180,7 +180,9 @@ public final class EmojiSearchView: UIView {
         } else {
             results = catalog.emoji.prefix(Self.startCount).map(shown)
         }
-        queryLabel.text = query.isEmpty ? "Search Emoji" : query
+        queryLabel.text = query.isEmpty
+            ? String(localized: "Search Emoji", bundle: KeyboardKitStrings.bundle)
+            : query
         queryLabel.alpha = query.isEmpty ? 0.5 : 1
         emptyLabel.isHidden = !(results.isEmpty && !trimmed.isEmpty)
         row.reloadData()

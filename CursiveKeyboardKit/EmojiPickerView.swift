@@ -81,7 +81,7 @@ public final class EmojiPickerView: UIView {
         var search = UIButton.Configuration.plain()
         search.image = UIImage(systemName: "magnifyingglass")
         search.imagePadding = 6
-        search.title = "Search Emoji"
+        search.title = String(localized: "Search Emoji", bundle: KeyboardKitStrings.bundle)
         search.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10)
         searchButton.configuration = search
         searchButton.contentHorizontalAlignment = .leading
@@ -115,13 +115,18 @@ public final class EmojiPickerView: UIView {
     private func setUpBottomRow() {
         lettersButton.setTitle("ABC", for: .normal)
         lettersButton.titleLabel?.font = .systemFont(ofSize: 16)
-        lettersButton.accessibilityLabel = "Letters"
-        lettersButton.accessibilityUserInputLabels = ["Letters", "ABC"]
+        let lettersLabel = String(localized: "Letters", bundle: KeyboardKitStrings.bundle)
+        lettersButton.accessibilityLabel = lettersLabel
+        lettersButton.accessibilityUserInputLabels = KeyAccessibility.uniqueLabels([lettersLabel, "Letters", "ABC"])
         lettersButton.accessibilityIdentifier = "emojiLetters"
         lettersButton.addAction(UIAction { [weak self] _ in self?.onLetters?() }, for: .touchUpInside)
         backspaceButton.setImage(UIImage(systemName: "delete.left"), for: .normal)
-        backspaceButton.accessibilityLabel = "Delete"
-        backspaceButton.accessibilityUserInputLabels = ["Delete", "Backspace"]
+        let deleteLabel = String(localized: "Delete", bundle: KeyboardKitStrings.bundle)
+        let backspaceLabel = String(localized: "Backspace", bundle: KeyboardKitStrings.bundle)
+        backspaceButton.accessibilityLabel = deleteLabel
+        backspaceButton.accessibilityUserInputLabels = KeyAccessibility.uniqueLabels([
+            deleteLabel, backspaceLabel, "Delete", "Backspace",
+        ])
         backspaceButton.accessibilityIdentifier = "emojiBackspace"
         backspaceButton.onAccessibilityActivate = { [weak self] in
             self?.onBackspaceDown?()

@@ -27,17 +27,40 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
 
     public var title: String {
         switch self {
-        case .enUS: "English (US)"
-        case .enGB: "English (UK)"
-        case .enCA: "English (Canada)"
-        case .enAU: "English (Australia)"
-        case .es: "Spanish"
-        case .frFR: "French (France)"
-        case .frCA: "French (Canada)"
-        case .de: "German"
-        case .pt: "Portuguese"
-        case .it: "Italian"
-        case .nl: "Dutch"
+        case .enUS: String(localized: "English (US)", bundle: KeyboardKitStrings.bundle)
+        case .enGB: String(localized: "English (UK)", bundle: KeyboardKitStrings.bundle)
+        case .enCA: String(localized: "English (Canada)", bundle: KeyboardKitStrings.bundle)
+        case .enAU: String(localized: "English (Australia)", bundle: KeyboardKitStrings.bundle)
+        case .es: String(localized: "Spanish", bundle: KeyboardKitStrings.bundle)
+        case .frFR: String(localized: "French (France)", bundle: KeyboardKitStrings.bundle)
+        case .frCA: String(localized: "French (Canada)", bundle: KeyboardKitStrings.bundle)
+        case .de: String(localized: "German", bundle: KeyboardKitStrings.bundle)
+        case .pt: String(localized: "Portuguese", bundle: KeyboardKitStrings.bundle)
+        case .it: String(localized: "Italian", bundle: KeyboardKitStrings.bundle)
+        case .nl: String(localized: "Dutch", bundle: KeyboardKitStrings.bundle)
+        }
+    }
+
+    public var spaceKeyLabel: String {
+        switch self {
+        case .enUS, .enGB, .enCA, .enAU: "space"
+        case .es: "espacio"
+        case .frFR, .frCA: "espace"
+        case .de: "Leerzeichen"
+        case .pt: "espaço"
+        case .it: "spazio"
+        case .nl: "spatie"
+        }
+    }
+
+    public var returnKeyLabel: String {
+        switch self {
+        case .enUS, .enGB, .enCA, .enAU, .nl: "return"
+        case .es: "intro"
+        case .frFR, .frCA: "retour"
+        case .de: "Eingabe"
+        case .pt: "retorno"
+        case .it: "invio"
         }
     }
 

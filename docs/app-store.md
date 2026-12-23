@@ -55,29 +55,42 @@ Builds expire 90 days after upload.
 - **Subtitle (30 characters):** `Private, uncensored keyboard` on `1.0`; **`Private, offline, uncensored`** (`28/30` characters, staged on `1.1`).
 - **Category:** Utilities (set in the build as `LSApplicationCategoryType`); secondary: Productivity.
 - **Age rating:** 9+ (profanity "Infrequent/Mild": the dictionary keeps vulgar words at their real frequencies, unfiltered; everything else "None"). `decisions.md`, 2026-11-15.
-- **Keywords (100 characters, staged on `1.1`):** `autocorrect,privacy,glide,typing,qwerty,gesture,dictionary,custom,dvorak,colemak,split,handed,theme`
-- **Description** (`1.0` live; `1.1` updates staged):
+- **Keywords (100 characters, staged on `1.2`):** `autocorrect,privacy,glide,typing,azerty,qwertz,dvorak,colemak,bepo,multilingual,dictionary,theme`
+- **What's New in `1.2` (staged across `en-US`, `es-ES`, `fr-FR`, `de-DE`, `pt-PT`/`pt-BR`, `it`, `nl-NL`):**
+  - `en-US`: Optional on-demand Apple-hosted language packs for 10 additional languages (`en-GB`, `en-CA`, `en-AU`, `es`, `fr-FR`, `fr-CA`, `de`, `pt`, `it`, `nl`) alongside bundled `en-US`, 16 regional and ergonomic layouts (`AZERTY`, `BÉPO`, `QWERTZ`, `Neo 2`, `QWERTY (Ñ)`, `Dvorak (Ñ)`, `Nativo`, and more), full UI localization in 7 languages, proper-noun auto-capitalization, sloppy prefix completions, full-hold backspace undo with drag-off swipe reinterpretation, and long-press special-character spacing. Requires iOS/iPadOS 26.0+.
+  - `es-ES`: Paquetes de idioma opcionales bajo demanda alojados por Apple para 10 idiomas adicionales (junto con `en-US` integrado), 16 disposiciones regionales y ergonómicas, interfaz localizada en 7 idiomas, mayúsculas automáticas en nombres propios, sugerencias ampliadas, deshacer borrado completo y espaciado mejorado. Requiere iOS/iPadOS 26.0+.
+  - `fr-FR`: Packs de langue optionnels à la demande hébergés par Apple pour 10 langues supplémentaires (avec `en-US` inclus), 16 dispositions régionales et ergonomiques (`AZERTY`, `BÉPO`…), interface traduite en 7 langues, majuscules automatiques des noms propres, complétions améliorées et annulation complète de suppression. Nécessite iOS/iPadOS 26.0+.
+  - `de-DE`: Optionale, von Apple gehostete Sprachpakete auf Abruf für 10 weitere Sprachen (zuzüglich integriertem `en-US`), 16 regionale und ergonomische Belegungen (`QWERTZ`, `Neo 2`…), Benutzeroberfläche in 7 Sprachen, automatische Großschreibung von Eigennamen, erweiterte Wortvorschläge und vollständiges Rückgängigmachen beim Löschen. Erfordert iOS/iPadOS 26.0+.
+  - `pt-PT` / `pt-BR`: Pacotes de idioma opcionais sob demanda hospedados pela Apple para 10 idiomas adicionais (além do `en-US` incluído), 16 layouts regionais e ergonômicos (`Nativo`…), interface em 7 idiomas, maiúsculas automáticas em nomes próprios, sugestões ampliadas e desfazer exclusão completa. Requer iOS/iPadOS 26.0+.
+  - `it`: Pacchetti lingua opzionali su richiesta ospitati da Apple per 10 lingue aggiuntive (oltre a `en-US` incluso), 16 layout regionali ed ergonomici, interfaccia localizzata in 7 lingue, maiuscole automatiche per i nomi propri, completamenti migliorati e annullamento completo dell'eliminazione. Richiede iOS/iPadOS 26.0+.
+  - `nl-NL`: Optionele, door Apple gehostete taalpakketten op aanvraag voor 10 extra talen (naast meegeleverd `en-US`), 16 regionale en ergonomische indelingen, volledige interface in 7 talen, automatische hoofdletters voor eigennamen, uitgebreide woordsuggesties en volledig ongedaan maken van wissen. Vereist iOS/iPadOS 26.0+.
+- **Description** (`1.0` live; `1.2` updates staged):
   > Cursive is a swipe keyboard that types what you mean. It never sends telemetry and it never tries to change your meaning. Your words are your own.
   >
   > Draw a word across the letters and Cursive types it. Tap-typing works too, with suggestions, next-word predictions, and user-controllable autocorrect that listens instead of overriding you (Balanced by default; Cautious, Balanced, Eager, or off).
   >
   > YOUR WORDS, UNDER YOUR CONTROL
-  > • Every word in the ~173,000-word dictionary stays swipeable at real-world frequencies, slang and swearing included. Nothing is blocked or removed.
+  > • Every word in the ~173,000-word English dictionary stays swipeable at real-world frequencies, slang and swearing included. Nothing is blocked or removed.
   > • Swiping and autocorrect are built to recognize your words, not steer them—and every ranking setting is yours to control.
   > • Slurs lose close-call ties by default to prevent accidental slips; switch to Unfiltered, demote profanity too, or tune any individual word anytime.
   >
   > PRIVATE BY DESIGN
   > • Works with Full Access turned off, so iOS itself keeps the keyboard off the network.
-  > • No analytics, ads or tracking. Nothing is ever sent anywhere.
+  > • No analytics, ads, tracking, or custom servers. Optional additional language packs are hosted by Apple and downloaded only when you tap Download in Settings → Languages.
   > • Learning is optional and stays on your device. Private mode turns it off, and it's never used in password and other sensitive fields.
   > • Uses your Contacts names and iOS Text Replacements strictly in memory — never written to disk, still no Full Access.
   > • Open source under Apache 2.0 at github.com/accent-research/cursive — inspect every line of code and how the models are built.
   >
+  > LANGUAGES & LAYOUTS
+  > • Bundled English (US) offline, plus optional on-demand Apple-hosted packs for English (UK, Canada, Australia), Spanish, French (France, Canada), German, Portuguese, Italian, and Dutch.
+  > • 16 regional and ergonomic layouts tailored to each language: QWERTY, QWERTY (Ñ), QWERTZ, QWERTZ (ÄÖÜ), AZERTY, BÉPO, Neo 2, Dvorak, Dvorak (DE), Dvorak (Ñ), Nativo, Colemak, Colemak-DH, Workman, plus KASROZ and ClearFlow with built-in practice levels.
+  > • Localized app and keyboard interface in 7 languages: English, Spanish, French, German, Portuguese, Italian, and Dutch.
+  >
   > SWIPING & AUTOCORRECT
   > • Two on-device Core ML neural networks — a swipe encoder and a sentence context model — paired with a 170,000+-word dictionary and n-gram table.
   > • Live preview while you swipe, plus swipe up above the top row to capitalize a word or insert a single capital letter.
-  > • Autocorrect (on by default at Balanced; adjustable to Cautious, Eager, or off) uses tap positions and sentence context, revises an earlier word once the next word clarifies it, and undoes any fix with one backspace so Cursive won't touch that word again.
-  > • Keyboard layouts: QWERTY, Dvorak, Colemak, Colemak-DH, Workman, plus KASROZ and ClearFlow — layouts designed for swiping, with built-in practice levels.
+  > • Autocorrect (on by default at Balanced; adjustable to Cautious, Eager, or off) uses tap positions, sentence context, and proper-noun capitalization, revises an earlier word once the next word clarifies it, and undoes any fix with one backspace so Cursive won't touch that word again.
+  > • Full-hold backspace undo and seamless drag-off swipe reinterpretation, plus word-family prefix completions while typing.
   >
   > CUSTOMIZATION
   > • Add words with one tap, maintain a personal dictionary, or compile large word lists from Files as dictionary packs.
@@ -87,16 +100,16 @@ Builds expire 90 days after upload.
   >
   > iPad
   > • Full-width, compact and split keyboards. On the split keyboard, both thumbs can swipe one word.
-- **Promotional text** (changeable without review; live on `1.0` and staged on `1.1`): Open-source swipe-to-text keyboard that types what you mean. Nothing leaves your device: no Full Access, no network, no tracking, no censorship.
+- **Promotional text** (changeable without review; live on `1.0` and staged on `1.2`): Open-source swipe-to-text keyboard in 11 languages that types what you mean. Nothing you type leaves your device: no Full Access, no keyboard network access, no tracking.
 - **App Review Notes:**
-  > Cursive is a third-party swipe and tap keyboard that works completely offline without Full Access (RequestsOpenAccess = NO). Because Cursive never requests Full Access, iOS intentionally does not show an "Allow Full Access" switch for it in Settings.
+  > Cursive is a third-party swipe and tap keyboard (iOS/iPadOS 26.0+) that works completely offline without Full Access (RequestsOpenAccess = NO). Because Cursive never requests Full Access, iOS intentionally does not show an "Allow Full Access" switch for it in Settings.
   >
   > To enable and test the keyboard:
   > 1. Open Settings → General → Keyboard → Keyboards → Add New Keyboard → Cursive.
   > 2. Open the Cursive app and tap the "Try it" text field (or any app with text input), then switch to Cursive using the globe key.
-  > 3. Swipe across letters or tap-type; tap the sliders button on the right of the suggestions bar for keyboard settings, or use the main app for themes, layouts, Personal dictionary, Dictionary packs, and swipe practice.
+  > 3. Swipe across letters or tap-type; tap the sliders button on the right of the suggestions bar for keyboard settings (including the Language dropdown when multiple languages are installed), or use the main app for Languages (optional Apple-hosted Managed Background Assets language packs downloaded strictly on demand), themes, layouts, Personal dictionary, Dictionary packs, and swipe practice.
   >
-  > No account, sign-in, or network access is required.
+  > No account or sign-in is required. The container app contains no custom servers or networking code; optional language packs are hosted solely by Apple via Managed Background Assets.
 - **Support URL:** https://accentresearch.dev/support/ (required for the App Store, not TestFlight).
 
 ## Screenshots and preview (made again for every release)

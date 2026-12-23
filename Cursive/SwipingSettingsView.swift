@@ -19,13 +19,13 @@ struct SwipingSettingsView: View {
                 }
                 .accessibilityIdentifier("swipingTutorialLink")
             } footer: {
-                Text(
-                    "While you swipe, the suggestions bar shows, greyed out, the word you'd get if you "
-                        + "let go now. It becomes the real suggestions when you lift your finger. "
-                        + "Swipe up to capitalize lets you slide from a word's first letter up into the "
-                        + "suggestions bar and back onto the keys to capitalize its first letter, or lift "
-                        + "above the keys to type that capital letter."
-                )
+                Text("""
+                    While you swipe, the suggestions bar shows, greyed out, the word you'd get if you \
+                    let go now. It becomes the real suggestions when you lift your finger. \
+                    Swipe up to capitalize lets you slide from a word's first letter up into the \
+                    suggestions bar and back onto the keys to capitalize its first letter, or lift \
+                    above the keys to type that capital letter.
+                    """)
             }
 
             Section {
@@ -37,11 +37,11 @@ struct SwipingSettingsView: View {
             } header: {
                 Text("Tap drift")
             } footer: {
-                Text(
-                    "How far a finger must slide before a tap turns into a swipe, long press cancel, "
-                        + "or space-bar cursor drag. Raising this past 1.0 key keeps shaky taps that drift "
-                        + "across a neighboring key from starting a swipe by mistake."
-                )
+                Text("""
+                    How far a finger must slide before a tap turns into a swipe, long press cancel, \
+                    or space-bar cursor drag. Raising this past 1.0 key keeps shaky taps that drift \
+                    across a neighboring key from starting a swipe by mistake.
+                    """)
             }
 
             Section {
@@ -60,10 +60,10 @@ struct SwipingSettingsView: View {
             } header: {
                 Text("Swipe trail")
             } footer: {
-                Text(
-                    "The line your finger leaves while swiping, in the theme's accent color. Width is at "
-                        + "the finger; the line narrows to nothing behind it over the fade time."
-                )
+                Text("""
+                    The line your finger leaves while swiping, in the theme's accent color. Width is at \
+                    the finger; the line narrows to nothing behind it over the fade time.
+                    """)
             }
         }
         .navigationTitle("Swiping")

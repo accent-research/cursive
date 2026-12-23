@@ -15,26 +15,30 @@ nonisolated enum SwipeUpTutorial {
 
         var title: String {
             switch self {
-            case .word: "Capitalize a word"
-            case .singleLetter: "Single capital"
+            case .word: String(localized: "Capitalize a word")
+            case .singleLetter: String(localized: "Single capital")
             }
         }
 
         var instruction: String {
             switch self {
             case .word:
-                "Touch a word's first letter, slide up into the suggestions bar above the keys, and "
-                    + "continue through the rest of the word."
+                String(localized: """
+                    Touch a word's first letter, slide up into the suggestions bar above the keys, and \
+                    continue through the rest of the word.
+                    """)
             case .singleLetter:
-                "Touch a letter, slide up into the suggestions bar, and lift your finger above the "
-                    + "keys to type just that capital letter."
+                String(localized: """
+                    Touch a letter, slide up into the suggestions bar, and lift your finger above the \
+                    keys to type just that capital letter.
+                    """)
             }
         }
 
         var placeholder: String {
             switch self {
-            case .word: "Swipe “Cursive” (or any word)"
-            case .singleLetter: "Swipe up and lift in the bar"
+            case .word: String(localized: "Swipe “Cursive” (or any word)")
+            case .singleLetter: String(localized: "Swipe up and lift in the bar")
             }
         }
     }
@@ -58,24 +62,34 @@ nonisolated enum SwipeUpTutorial {
         var message: String {
             switch self {
             case let .capitalizedWord(word):
-                "Capitalized “\(word)”!"
+                String(localized: "Capitalized “\(word)”!")
             case let .lowercaseWord(word):
-                "“\(word)” stayed lowercase — slide up into the suggestions bar right from the first "
-                    + "letter before moving sideways."
+                String(localized: """
+                    “\(word)” stayed lowercase — slide up into the suggestions bar right from the first \
+                    letter before moving sideways.
+                    """)
             case let .singleCapitalInWordMode(letter):
-                "Typed “\(letter)” — to capitalize a whole word, come back onto the keys and swipe "
-                    + "the rest of the word before lifting."
+                String(localized: """
+                    Typed “\(letter)” — to capitalize a whole word, come back onto the keys and swipe \
+                    the rest of the word before lifting.
+                    """)
             case .tappedLetter:
-                "Swipe in one stroke: touch the first letter, slide up into the suggestions bar, then "
-                    + "swipe the rest of the word."
+                String(localized: """
+                    Swipe in one stroke: touch the first letter, slide up into the suggestions bar, then \
+                    swipe the rest of the word.
+                    """)
             case let .capitalLetter(letter):
-                "Typed capital “\(letter)”!"
+                String(localized: "Typed capital “\(letter)”!")
             case let .lowercaseLetter(letter):
-                "“\(letter)” stayed lowercase — slide up into the suggestions bar above the top row "
-                    + "before lifting."
+                String(localized: """
+                    “\(letter)” stayed lowercase — slide up into the suggestions bar above the top row \
+                    before lifting.
+                    """)
             case let .wordInsteadOfLetter(word):
-                "That swiped “\(word)” — for a single capital letter, lift your finger while it's "
-                    + "still in the suggestions bar."
+                String(localized: """
+                    That swiped “\(word)” — for a single capital letter, lift your finger while it's \
+                    still in the suggestions bar.
+                    """)
             }
         }
     }

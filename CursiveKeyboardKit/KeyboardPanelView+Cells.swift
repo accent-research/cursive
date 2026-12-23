@@ -9,15 +9,14 @@ extension KeyboardPanelView {
             configureLanguageDropdown(cell)
         case .learning:
             configureSwitch(
-                cell, title: "Private mode", isOn: state.privateMode,
+                cell,
+                title: String(localized: "Private mode", bundle: KeyboardKitStrings.bundle),
+                isOn: state.privateMode,
                 enabled: state.learningEnabled && !state.privateModeIsAutomatic
             ) { [weak self] isOn in self?.onAction?(.setPrivateMode(isOn)) }
                 .accessibilityIdentifier = "privateModeSwitch"
         case .wordsLink:
-            cell.textLabel?.text = "Learned words"
-            let waiting = state.notYetSwipeable.count
-            cell.detailTextLabel?.text = "\(state.learnedWords.count)" + (waiting > 0 ? " · \(waiting) waiting" : "")
-            configureLink(cell, identifier: "learnedWordsLink")
+            configureWordsLinkCell(cell)
         case .wordLists:
             configureWordListLink(cell, page: wordListPages[indexPath.row])
         case .words:
@@ -27,14 +26,22 @@ extension KeyboardPanelView {
         case .demoted where indexPath.row < demotedShown.count:
             configurePlain(cell, text: demotedShown[indexPath.row])
         case .deleteAll:
-            configureDestructive(cell, at: indexPath, title: "Delete all learned data", identifier: "deleteLearned")
+            configureDestructive(
+                cell,
+                at: indexPath,
+                title: String(localized: "Delete all learned data", bundle: KeyboardKitStrings.bundle),
+                identifier: "deleteLearned"
+            )
         case .notYetSwipeable where indexPath.row < waitingShown.count:
             let entry = waitingShown[indexPath.row]
             configurePlain(cell, text: entry.word, detail: "\(entry.count)")
         case .addedWords where indexPath.row < addedShown.count:
             configureAddedWord(cell, word: addedShown[indexPath.row])
         case .demoted, .notYetSwipeable, .addedWords:
-            configurePlain(cell, text: isSearching ? "No matches" : "None")
+            let emptyText = isSearching
+                ? String(localized: "No matches", bundle: KeyboardKitStrings.bundle)
+                : String(localized: "None", bundle: KeyboardKitStrings.bundle)
+            configurePlain(cell, text: emptyText)
         case .search:
             configureSearch(cell)
         case .sort:
@@ -44,8 +51,24 @@ extension KeyboardPanelView {
         }
     }
 
+    private func configureWordsLinkCell(_ cell: UITableViewCell) {
+        cell.textLabel?.text = String(localized: "Learned words", bundle: KeyboardKitStrings.bundle)
+        let waiting = state.notYetSwipeable.count
+        let countText = "\(state.learnedWords.count)"
+        if waiting > 0 {
+            cell.detailTextLabel?.text = String(
+                localized: "\(countText) · \(waiting) waiting",
+                bundle: KeyboardKitStrings.bundle
+            )
+        } else {
+            cell.detailTextLabel?.text = countText
+        }
+        configureLink(cell, identifier: "learnedWordsLink")
+    }
+
     private func configureLanguageDropdown(_ cell: UITableViewCell) {
-        cell.textLabel?.text = "Language"
+        let languageLabel = String(localized: "Language", bundle: KeyboardKitStrings.bundle)
+        cell.textLabel?.text = languageLabel
         cell.textLabel?.textColor = theme.keyText
         let button = UIButton(type: .system)
         var config = UIButton.Configuration.plain()
@@ -62,7 +85,7 @@ extension KeyboardPanelView {
         button.showsMenuAsPrimaryAction = true
         button.changesSelectionAsPrimaryAction = false
         button.accessibilityIdentifier = "languageDropdown"
-        button.accessibilityLabel = "Language"
+        button.accessibilityLabel = languageLabel
         button.accessibilityValue = state.activeLanguage.title
         let actions = state.availableLanguages.map { lang in
             UIAction(
@@ -86,7 +109,7 @@ extension KeyboardPanelView {
         case .added: "\(state.addedNotInPersonalDictionary.count)"
         default: ""
         }
-        configureLink(cell, identifier: "wordList-\(page.title)")
+        configureLink(cell, identifier: "wordList-\(page.identifier)")
     }
 
     private func configureLearnedWord(_ cell: UITableViewCell, row: Int) {
@@ -94,9 +117,13 @@ extension KeyboardPanelView {
         if row < shown.count {
             let entry = shown[row]
             cell.textLabel?.text = entry.word
-            cell.detailTextLabel?.text = entry.added ? "added · \(entry.count)" : "\(entry.count)"
+            cell.detailTextLabel?.text = entry.added
+                ? String(localized: "added · \(entry.count)", bundle: KeyboardKitStrings.bundle)
+                : "\(entry.count)"
         } else {
-            cell.textLabel?.text = isSearching ? "No matches" : "Nothing learned yet"
+            cell.textLabel?.text = isSearching
+                ? String(localized: "No matches", bundle: KeyboardKitStrings.bundle)
+                : String(localized: "Nothing learned yet", bundle: KeyboardKitStrings.bundle)
             cell.textLabel?.textColor = theme.barText
         }
     }
@@ -116,7 +143,9 @@ extension KeyboardPanelView {
 
     func configureTypeAdded(_ cell: UITableViewCell) {
         let count = includedAdded.count
-        cell.textLabel?.text = count == 1 ? "Type 1 word" : "Type \(count) words"
+        cell.textLabel?.text = count == 1
+            ? String(localized: "Type 1 word", bundle: KeyboardKitStrings.bundle)
+            : String(localized: "Type \(count) words", bundle: KeyboardKitStrings.bundle)
         cell.textLabel?.textColor = count > 0 ? theme.swipeTrail : theme.barText.withAlphaComponent(0.4)
         cell.accessibilityTraits = count > 0 ? .button : [.button, .notEnabled]
         cell.accessibilityIdentifier = "typeAddedWords"
@@ -125,9 +154,12 @@ extension KeyboardPanelView {
 
     /// Sort: A–Z or By use.
     func configureSort(_ cell: UITableViewCell) {
-        cell.textLabel?.text = "Sort"
+        cell.textLabel?.text = String(localized: "Sort", bundle: KeyboardKitStrings.bundle)
         cell.textLabel?.textColor = theme.keyText
-        let control = UISegmentedControl(items: ["A–Z", "By use"])
+        let control = UISegmentedControl(items: [
+            String(localized: "A–Z", bundle: KeyboardKitStrings.bundle),
+            String(localized: "By use", bundle: KeyboardKitStrings.bundle),
+        ])
         control.selectedSegmentIndex = sortsByUse ? 1 : 0
         control.selectedSegmentTintColor = theme.swipeTrail
         control.backgroundColor = theme.pressedFill
@@ -150,18 +182,21 @@ extension KeyboardPanelView {
             cell.textLabel?.text = query + "|"
             cell.textLabel?.textColor = theme.keyText
             if query.isEmpty {
-                cell.textLabel?.text = "Type to search|"
+                cell.textLabel?.text = String(localized: "Type to search|", bundle: KeyboardKitStrings.bundle)
                 cell.textLabel?.textColor = theme.barText
             }
             let stop = UIImageView(image: UIImage(systemName: "xmark.circle.fill"))
             stop.tintColor = theme.barText
             cell.accessoryView = stop
-            cell.accessibilityLabel = "Search: \(query)"
-            cell.accessibilityHint = "Tap to stop searching."
+            cell.accessibilityLabel = String(localized: "Search: \(query)", bundle: KeyboardKitStrings.bundle)
+            cell.accessibilityHint = String(localized: "Tap to stop searching.", bundle: KeyboardKitStrings.bundle)
         } else {
-            cell.textLabel?.text = "Search"
+            cell.textLabel?.text = String(localized: "Search", bundle: KeyboardKitStrings.bundle)
             cell.textLabel?.textColor = theme.barText
-            cell.accessibilityHint = "Type with the keyboard to find a word."
+            cell.accessibilityHint = String(
+                localized: "Type with the keyboard to find a word.",
+                bundle: KeyboardKitStrings.bundle
+            )
         }
         cell.accessibilityIdentifier = "panelSearch"
         cell.selectionStyle = .default
@@ -175,7 +210,9 @@ extension KeyboardPanelView {
         let tick = UIImageView(image: UIImage(systemName: included ? "checkmark.circle.fill" : "circle"))
         tick.tintColor = included ? theme.swipeTrail : theme.barText
         cell.accessoryView = tick
-        cell.accessibilityValue = included ? "Will be typed" : "Left out"
+        cell.accessibilityValue = included
+            ? String(localized: "Will be typed", bundle: KeyboardKitStrings.bundle)
+            : String(localized: "Left out", bundle: KeyboardKitStrings.bundle)
         cell.selectionStyle = .default
     }
 
@@ -210,7 +247,9 @@ extension KeyboardPanelView {
         _ cell: UITableViewCell, at indexPath: IndexPath, title: String, identifier: String, enabled: Bool = true
     ) {
         let isArmed = armed == indexPath
-        cell.textLabel?.text = isArmed ? "Tap again to confirm" : title
+        cell.textLabel?.text = isArmed
+            ? String(localized: "Tap again to confirm", bundle: KeyboardKitStrings.bundle)
+            : title
         cell.textLabel?.textColor = enabled ? UIColor.systemRed : theme.barText.withAlphaComponent(0.4)
         let destructiveFont = UIFont.systemFont(ofSize: 17, weight: isArmed ? .semibold : .regular)
         cell.textLabel?.font = UIFontMetrics(forTextStyle: .body).scaledFont(for: destructiveFont, maximumPointSize: 23)

@@ -340,7 +340,7 @@ public final class KeyboardView: UIView {
             fieldKeys: fieldKeys, language: language
         ).map { row in
             row.map { spec in
-                let view = KeyCapView(spec: spec, theme: theme)
+                let view = KeyCapView(spec: spec, theme: theme, language: language)
                 wireKeyAccessibility(view)
                 addSubview(view)
                 return view

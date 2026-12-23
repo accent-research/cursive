@@ -57,8 +57,13 @@ extension KeyboardViewController {
                 for: .normal
             )
             panel.oneHandedButton.tintColor = isSplit ? theme.swipeTrail : theme.keyText
-            panel.oneHandedButton.accessibilityLabel = "Split keyboard"
-            panel.oneHandedButton.accessibilityValue = isSplit ? "On" : "Off"
+            panel.oneHandedButton.accessibilityLabel = String(
+                localized: "Split keyboard",
+                bundle: KeyboardStrings.bundle
+            )
+            panel.oneHandedButton.accessibilityValue = isSplit
+                ? String(localized: "On", bundle: KeyboardStrings.bundle)
+                : String(localized: "Off", bundle: KeyboardStrings.bundle)
             return
         }
         let side = keyboardView.oneHandedSide ?? keyboardView.settings.hand
@@ -67,8 +72,13 @@ extension KeyboardViewController {
         )
         let isOn = keyboardView.oneHandedSide != nil
         panel.oneHandedButton.tintColor = isOn ? theme.swipeTrail : theme.keyText
-        panel.oneHandedButton.accessibilityLabel = "One-handed keyboard"
-        panel.oneHandedButton.accessibilityValue = isOn ? "On" : "Off"
+        panel.oneHandedButton.accessibilityLabel = String(
+            localized: "One-handed keyboard",
+            bundle: KeyboardStrings.bundle
+        )
+        panel.oneHandedButton.accessibilityValue = isOn
+            ? String(localized: "On", bundle: KeyboardStrings.bundle)
+            : String(localized: "Off", bundle: KeyboardStrings.bundle)
     }
 
     /// The app's hand: the settings button, the panel's buttons and return move to its side.

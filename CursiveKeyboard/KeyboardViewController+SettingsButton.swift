@@ -8,7 +8,7 @@ extension KeyboardViewController {
     func setUpSettingsButton() {
         settingsButton.translatesAutoresizingMaskIntoConstraints = false
         settingsButton.accessibilityIdentifier = "keyboardSettings"
-        settingsButton.accessibilityLabel = "Keyboard settings"
+        settingsButton.accessibilityLabel = String(localized: "Keyboard settings", bundle: KeyboardStrings.bundle)
         #if DEBUG
             settingsButton.accessibilityHint = "Long-press to show the decoder's timing readout."
         #endif
@@ -70,9 +70,15 @@ extension KeyboardViewController {
         for case let (button?, eyeFirst) in buttons {
             button.setImage(Self.settingsImage(privateMode: isPrivateModeOn, eyeFirst: eyeFirst), for: .normal)
             button.tintColor = theme.barText
-            button.accessibilityLabel = "Keyboard settings"
-            button.accessibilityUserInputLabels = ["Keyboard settings", "Settings"]
-            button.accessibilityValue = isPrivateModeOn ? "Private mode on" : nil
+            let settingsLabel = String(localized: "Keyboard settings", bundle: KeyboardStrings.bundle)
+            let shortLabel = String(localized: "Settings", bundle: KeyboardStrings.bundle)
+            button.accessibilityLabel = settingsLabel
+            button.accessibilityUserInputLabels = KeyAccessibility.uniqueLabels([
+                settingsLabel, shortLabel, "Keyboard settings", "Settings",
+            ])
+            button.accessibilityValue = isPrivateModeOn
+                ? String(localized: "Private mode on", bundle: KeyboardStrings.bundle)
+                : nil
             button.superview?.setNeedsLayout()
         }
         syncSettingsButtonShapes()

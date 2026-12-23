@@ -1,0 +1,111 @@
+@testable import CursiveKeyboard
+@testable import CursiveKeyboardKit
+import Foundation
+import Testing
+import UIKit
+
+@MainActor
+struct LocalizationTests {
+    private static let supportedLocales = ["en", "es", "fr", "de", "pt", "it", "nl"]
+
+    private struct KeyCapExpectation {
+        var language: KeyboardLanguage
+        var space: String
+        var returnTitle: String
+    }
+
+    @Test func allBundlesExposeWave1Localizations() throws {
+        let appexURL = try #require(
+            Bundle.main.builtInPlugInsURL?.appending(path: "CursiveKeyboard.appex")
+        )
+        let appexBundle = try #require(Bundle(url: appexURL))
+        let bundles: [(String, Bundle)] = [
+            ("Cursive", .main),
+            ("CursiveKeyboard.appex", appexBundle),
+            ("CursiveKeyboardKit", KeyboardKitStrings.bundle),
+        ]
+        for (name, bundle) in bundles {
+            let locs = Set(bundle.localizations)
+            for code in Self.supportedLocales {
+                #expect(locs.contains(code), "\(name) bundle missing localization '\(code)'")
+            }
+        }
+    }
+
+    private func localized(_ key: String, in bundle: Bundle, code: String) throws -> String {
+        let lprojURL = try #require(bundle.url(forResource: code, withExtension: "lproj"))
+        let lprojBundle = try #require(Bundle(url: lprojURL))
+        return lprojBundle.localizedString(forKey: key, value: nil, table: nil)
+    }
+
+    @Test func stringCatalogsTranslateRepresentativeKeysAcrossLocales() throws {
+        let appexURL = try #require(
+            Bundle.main.builtInPlugInsURL?.appending(path: "CursiveKeyboard.appex")
+        )
+        let appexBundle = try #require(Bundle(url: appexURL))
+        let nonEnglish = Self.supportedLocales.filter { $0 != "en" }
+        for code in nonEnglish {
+            let locale = Locale(identifier: code)
+            let appText = try localized("Languages", in: .main, code: code)
+            #expect(appText != "Languages", "Cursive missing '\(code)' translation for Languages")
+
+            let kbText = try localized("Keyboard settings", in: appexBundle, code: code)
+            #expect(kbText != "Keyboard settings", "CursiveKeyboard missing '\(code)' for Keyboard settings")
+
+            let kitText = try localized("Learned words", in: KeyboardKitStrings.bundle, code: code)
+            #expect(kitText != "Learned words", "CursiveKeyboardKit missing '\(code)' for Learned words")
+
+            let undoTemplate = try localized("Undo delete (%lld words)", in: appexBundle, code: code)
+            let undoText = String(format: undoTemplate, locale: locale, 3)
+            #expect(undoText.contains("3"), "CursiveKeyboard '\(code)' lost interpolated count in undo delete")
+            #expect(undoText != "Undo delete (3 words)")
+
+            let typeTemplate = try localized("Type %lld words", in: KeyboardKitStrings.bundle, code: code)
+            let typeText = String(format: typeTemplate, locale: locale, 5)
+            #expect(typeText.contains("5"), "CursiveKeyboardKit '\(code)' lost interpolated count in Type words")
+            #expect(typeText != "Type 5 words")
+        }
+    }
+
+    @Test func spaceAndReturnKeyCapsLocalizeWithoutChangingIdentifiers() {
+        let expectations: [KeyCapExpectation] = [
+            .init(language: .enUS, space: "space", returnTitle: "return"),
+            .init(language: .es, space: "espacio", returnTitle: "intro"),
+            .init(language: .frFR, space: "espace", returnTitle: "retour"),
+            .init(language: .de, space: "Leerzeichen", returnTitle: "Eingabe"),
+            .init(language: .pt, space: "espaço", returnTitle: "retorno"),
+            .init(language: .it, space: "spazio", returnTitle: "invio"),
+            .init(language: .nl, space: "spatie", returnTitle: "return"),
+        ]
+        for item in expectations {
+            #expect(item.language.spaceKeyLabel == item.space)
+            #expect(item.language.returnKeyLabel == item.returnTitle)
+
+            let spaceKey = KeyCapView(spec: KeySpec(.space), theme: .light, language: item.language)
+            spaceKey.configure(shift: .off)
+            #expect(spaceKey.labelText == item.space)
+            #expect(spaceKey.accessibilityIdentifier == "key-space")
+
+            let returnKey = KeyCapView(spec: KeySpec(.returnKey), theme: .light, language: item.language)
+            returnKey.configure(shift: .off)
+            #expect(returnKey.labelText == item.returnTitle)
+            #expect(returnKey.accessibilityIdentifier == "key-return")
+        }
+    }
+
+    @Test func panelWordListAccessibilityIdentifiersStayInvariant() throws {
+        let panel = KeyboardPanelView(theme: .light)
+        panel.frame = CGRect(x: 0, y: 0, width: 430, height: 400)
+        panel.show(.init(
+            privateMode: false,
+            learningEnabled: true,
+            learnedWords: [.init(word: "cursive", count: 3)],
+            addedNotInPersonalDictionary: ["teh"]
+        ))
+        let table = try #require(panel.subviews.compactMap { $0 as? UITableView }.first)
+        panel.tableView(table, didSelectRowAt: IndexPath(row: 0, section: 1))
+        let cell = panel.tableView(table, cellForRowAt: IndexPath(row: 0, section: 0))
+        #expect(cell.accessibilityIdentifier == "wordList-My added words")
+        #expect(KeyboardPanelView.Page.added.identifier == "My added words")
+    }
+}

@@ -128,13 +128,13 @@ public nonisolated struct KeyboardTheme: Codable, Hashable, Identifiable, Sendab
         /// The name in the app's theme editor.
         public var title: String {
             switch self {
-            case .background: "Background"
-            case .keyFill: "Letter keys"
-            case .specialKeyFill: "Other keys"
-            case .pressedFill: "Pressed key"
-            case .keyText: "Key labels"
-            case .barText: "Suggestions"
-            case .accent: "Accent"
+            case .background: String(localized: "Background", bundle: KeyboardKitStrings.bundle)
+            case .keyFill: String(localized: "Letter keys", bundle: KeyboardKitStrings.bundle)
+            case .specialKeyFill: String(localized: "Other keys", bundle: KeyboardKitStrings.bundle)
+            case .pressedFill: String(localized: "Pressed key", bundle: KeyboardKitStrings.bundle)
+            case .keyText: String(localized: "Key labels", bundle: KeyboardKitStrings.bundle)
+            case .barText: String(localized: "Suggestions", bundle: KeyboardKitStrings.bundle)
+            case .accent: String(localized: "Accent", bundle: KeyboardKitStrings.bundle)
             }
         }
     }

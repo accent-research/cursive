@@ -17,22 +17,22 @@ struct ThemePickerView: View {
                 Toggle("Liquid Glass", isOn: liquidGlass)
                     .accessibilityIdentifier("liquidGlass")
             } footer: {
-                Text(
-                    "\(library.theme(isDark: isDark).name): glass keys over Apple's keyboard background, "
-                        + "light or dark with the iPhone, like Apple's keyboard; off, the theme's own "
-                        + "background and solid keys. On by default for most built-in themes."
-                )
+                Text("""
+                    \(library.theme(isDark: isDark).name): glass keys over Apple's keyboard background, \
+                    light or dark with the iPhone, like Apple's keyboard; off, the theme's own \
+                    background and solid keys. On by default for most built-in themes.
+                    """)
             }
             Section {
                 ForEach(KeyboardTheme.presets) { row($0) }
             } header: {
                 Text("Built in")
             } footer: {
-                Text(
-                    "Colors from Solarized (Ethan Schoonover), gruvbox (Pavel Pertsev), Nord (Sven Greb) "
-                        + "and Dracula (Dracula Theme), used under the MIT License; see About. A few "
-                        + "in-between key shades are Cursive's. Cursive isn't affiliated with these projects."
-                )
+                Text("""
+                    Colors from Solarized (Ethan Schoonover), gruvbox (Pavel Pertsev), Nord (Sven Greb) \
+                    and Dracula (Dracula Theme), used under the MIT License; see About. A few \
+                    in-between key shades are Cursive's. Cursive isn't affiliated with these projects.
+                    """)
             }
             Section {
                 ForEach(library.custom) { theme in
@@ -189,12 +189,14 @@ struct ThemeEditorView: View {
     }
 
     private func colorsFooter(_ theme: KeyboardTheme) -> String {
-        var text = "Suggestions colors the other words in the bar and the keyboard's hints, and "
-            + "can be see-through. Accent colors the swipe trail and switches."
+        var text = String(localized: """
+            Suggestions colors the other words in the bar and the keyboard's hints, and \
+            can be see-through. Accent colors the swipe trail and switches.
+            """)
         let warnings = ThemeContrast.warnings(for: theme)
         if !warnings.isEmpty {
-            text += "\n\nHard to read: " + warnings.joined(separator: "; ")
-                + ". Aim for at least 4.5:1."
+            let list = warnings.joined(separator: "; ")
+            text += "\n\n" + String(localized: "Hard to read: \(list). Aim for at least 4.5:1.")
         }
         return text
     }
@@ -207,9 +209,21 @@ enum ThemeContrast {
     static func warnings(for theme: KeyboardTheme) -> [String] {
         let background = theme[.background]
         let pairs = [
-            Pair(name: "key labels on letter keys", text: theme[.keyText], fill: theme[.keyFill]),
-            Pair(name: "key labels on other keys", text: theme[.keyText], fill: theme[.specialKeyFill]),
-            Pair(name: "suggestions on the background", text: theme[.barText], fill: background),
+            Pair(
+                name: String(localized: "key labels on letter keys"),
+                text: theme[.keyText],
+                fill: theme[.keyFill]
+            ),
+            Pair(
+                name: String(localized: "key labels on other keys"),
+                text: theme[.keyText],
+                fill: theme[.specialKeyFill]
+            ),
+            Pair(
+                name: String(localized: "suggestions on the background"),
+                text: theme[.barText],
+                fill: background
+            ),
         ]
         return pairs.compactMap { pair in
             let fill = pair.fill.composited(over: background)

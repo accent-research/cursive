@@ -217,7 +217,8 @@ extension KeyboardViewController {
                   let word = addableWord(before: result.text, learnsHere: result.learnsHere)
         {
             // Nothing to predict after a word the dictionary doesn't know: offer to add it.
-            suggestionBar.showActions([nil, .init(title: "Add “\(word)”") { [weak self] in self?.addWord(word) }, nil])
+            let addTitle = String(localized: "Add “\(word)”", bundle: KeyboardStrings.bundle)
+            suggestionBar.showActions([nil, .init(title: addTitle) { [weak self] in self?.addWord(word) }, nil])
         } else {
             suggestionBar.showPredictions(new)
         }
