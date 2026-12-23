@@ -58,6 +58,9 @@ struct Acknowledgement: Identifiable {
         ("Colemak", "By Shai Coleman. Public domain."),
         ("Colemak-DH", "Colemak Mod-DH by Steve P. Public domain (CC0)."),
         ("Workman", "Workman keyboard layout originally proposed by OJ Bucao (workmanlayout.org)."),
+        ("BÉPO", "French ergonomic layout standardized by AFNOR NF Z71-300 (bepo.fr)."),
+        ("Neo 2", "German ergonomic layout from the Neo project (neo-layout.org)."),
+        ("Nativo", "Portuguese ergonomic layout by Ari Caldeira (XKB pt(nativo))."),
     ]
 
     /// Color palettes behind the community themes (`KeyboardTheme.community`). Their license
@@ -93,8 +96,8 @@ struct Acknowledgement: Identifiable {
         Acknowledgement(
             name: "C4 (Allen Institute for AI)",
             about: "Everyday web words, hyphenated words, how common they and words with apostrophes "
-                + "are, and the context models (the neural sentence model and the word-pair and "
-                + "triple table).",
+                + "are, the English context models (the neural sentence model and the word-pair and "
+                + "triple table), and optional Wave-1 multilingual language packs.",
             license: "ODC-By 1.0", files: ["C4-NOTICE.txt"]
         ),
         Acknowledgement(

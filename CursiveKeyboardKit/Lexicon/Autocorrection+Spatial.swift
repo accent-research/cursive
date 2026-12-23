@@ -259,7 +259,8 @@ extension Autocorrection {
         if flags.properOnly ? !proper : !(spelling == spelling.lowercased() || proper || isSameLetters) {
             return nil
         }
-        if value.penalty == 0, !spelling.contains(where: { $0 == "'" || $0 == "’" || $0 == "-" }) {
+        let addsAccent = !flags.typedIsWord && !spelling.allSatisfy(\.isASCII)
+        if value.penalty == 0, !addsAccent, !spelling.contains(where: { $0 == "'" || $0 == "’" || $0 == "-" }) {
             return nil
         }
         if isShort, value.frequency < Int(shortMinimumScore) {
