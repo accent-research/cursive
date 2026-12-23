@@ -122,9 +122,12 @@ public nonisolated enum DictionaryPackStore {
     }
 
     /// Compiles a parsed preview into `.lexicon` binary bytes.
-    static func compile(_ preview: DictionaryPackPreview) throws -> Data {
+    static func compile(_ preview: DictionaryPackPreview, language: KeyboardLanguage? = nil) throws -> Data {
         let fixed = preview.hasWeights ? nil : unweightedFrequency
-        return try LexiconBuilder.build(preview.words, fixedFrequency: fixed)
+        let script = language?.script
+            ?? preview.words.lazy.compactMap { ScriptAlphabet.detect(for: $0.spelling) }.first
+            ?? .latin
+        return try LexiconBuilder.build(preview.words, fixedFrequency: fixed, script: script)
     }
 
     /// Compiles and writes a pack `.lexicon` into the App Group and updates the manifest.
@@ -139,7 +142,7 @@ public nonisolated enum DictionaryPackStore {
               let dirURL = directoryURL(container: container)
         else { throw CocoaError(.fileNoSuchFile) }
         try FileManager.default.createDirectory(at: dirURL, withIntermediateDirectories: true)
-        let data = try compile(preview)
+        let data = try compile(preview, language: language)
         let id = UUID()
         let fileName = "\(id.uuidString).lexicon"
         let packURL = dirURL.appending(path: fileName)

@@ -33,6 +33,8 @@ public nonisolated struct TapContext: Equatable, Sendable {
 
 /// The letters layer's keys for each `LetterLayout`, and what typing needs from its geometry.
 extension LetterLayout {
+    public var script: ScriptAlphabet { .latin }
+
     /// QWERTY-shaped layouts: the three rows as typed (punctuation in them is ordinary keys).
     /// Mobile forms: Dvorak keeps ' , . on its top row; Colemak and Workman put ' where the
     /// desktop layouts have ;.
@@ -99,18 +101,20 @@ extension LetterLayout {
         }
     }
 
-    /// Pitch-normalized 2D centres for `a`–`z` matching `KeyboardLayout.upperRows` and
+    /// Pitch-normalized 2D centres for the layout's script matching `KeyboardLayout.upperRows` and
     /// `KeyboardView.layoutSubviews` (7-key bottom rows sit between 1.4-unit shift and backspace,
     /// so `z`–`m` align directly beneath `s`–`k` at `x = 1.5 ... 7.5`).
     public var keyCentres: [TapPoint] {
         let rows = rowStrings.map(Array.init)
-        var centres = [TapPoint](repeating: TapPoint(x: 0, y: 0), count: 26)
+        let alpha = script
+        let sentinel = alpha == .latin ? TapPoint(x: 0, y: 0) : TapPoint(x: .nan, y: .nan)
+        var centres = [TapPoint](repeating: sentinel, count: alpha.alphabetSize)
         if isGrid {
             for (rowIndex, row) in rows.enumerated() {
                 let startX: Float = row.count == 4 ? 1 : 0
                 for (i, char) in row.enumerated() {
-                    if char.isLetter, let ascii = char.asciiValue, ascii >= 97, ascii <= 122 {
-                        centres[Int(ascii - 97)] = TapPoint(x: startX + Float(i), y: Float(rowIndex))
+                    if let idx = alpha.primaryKeyIndex(for: String(char)) {
+                        centres[Int(idx)] = TapPoint(x: startX + Float(i), y: Float(rowIndex))
                     }
                 }
             }
@@ -120,8 +124,8 @@ extension LetterLayout {
         for (rowIndex, row) in rows.enumerated() {
             let startX = (maxColumns - Float(row.count)) * 0.5
             for (i, char) in row.enumerated() {
-                if char.isLetter, let ascii = char.asciiValue, ascii >= 97, ascii <= 122 {
-                    centres[Int(ascii - 97)] = TapPoint(x: startX + Float(i), y: Float(rowIndex))
+                if let idx = alpha.primaryKeyIndex(for: String(char)) {
+                    centres[Int(idx)] = TapPoint(x: startX + Float(i), y: Float(rowIndex))
                 }
             }
         }
@@ -145,12 +149,13 @@ extension LetterLayout {
     func diagonalNeighbours(padFullWidth: Bool) -> [[UInt8]] {
         let standard = neighbourTable(padFullWidth: padFullWidth)
         let centres = keyCentres(padFullWidth: padFullWidth)
-        var extra = [[UInt8]](repeating: [], count: 26)
+        let count = script.alphabetSize
+        var extra = [[UInt8]](repeating: [], count: count)
         guard !isGrid else { return extra }
-        for lhs in 0 ..< 26 {
+        for lhs in 0 ..< count where !centres[lhs].x.isNaN {
             let known = Set(standard[lhs])
             var row: [UInt8] = []
-            for rhs in 0 ..< 26 where rhs != lhs && !known.contains(UInt8(rhs)) {
+            for rhs in 0 ..< count where rhs != lhs && !known.contains(UInt8(rhs)) && !centres[rhs].x.isNaN {
                 if abs(centres[lhs].y - centres[rhs].y) <= 1.01, abs(centres[lhs].x - centres[rhs].x) <= 1.01 {
                     row.append(UInt8(rhs))
                 }
@@ -160,16 +165,17 @@ extension LetterLayout {
         return extra
     }
 
-    /// Each letter's neighbouring keys (letters as 0–25): those touching it.
+    /// Each letter's neighbouring keys: those touching it.
     /// Phone QWERTY-shaped rows use the historical half-stagger table; full-width iPad rows use
     /// physical overlap from `padKeyCentres` (accounting for Tab, Caps Lock, and Shift staggers).
     func neighbourTable(padFullWidth: Bool) -> [[UInt8]] {
         guard padFullWidth, !isGrid else { return neighbourTable }
         let centres = keyCentres(padFullWidth: true)
-        var table = [[UInt8]](repeating: [], count: 26)
-        for lhs in 0 ..< 26 {
+        let count = script.alphabetSize
+        var table = [[UInt8]](repeating: [], count: count)
+        for lhs in 0 ..< count where !centres[lhs].x.isNaN {
             var near: [UInt8] = []
-            for rhs in 0 ..< 26 where rhs != lhs {
+            for rhs in 0 ..< count where rhs != lhs && !centres[rhs].x.isNaN {
                 let dx = abs(centres[lhs].x - centres[rhs].x)
                 let dy = abs(centres[lhs].y - centres[rhs].y)
                 if (dy < 0.5 && dx <= 1.05) || (dy >= 0.5 && dy <= 1.05 && dx < 1.0) {
@@ -181,17 +187,17 @@ extension LetterLayout {
         return table
     }
 
-    /// Each letter's neighbouring keys (letters as 0–25): those touching it.
+    /// Each letter's neighbouring keys: those touching it.
     /// QWERTY-shaped rows are taken as offset by about half a key, so a key touches keys i and
     /// i+1 in the row above and i-1 and i below (QWERTY's table since 2026-11-10, unchanged).
     /// The grid's rows are aligned columns, so all eight keys around one count, diagonals too.
     var neighbourTable: [[UInt8]] {
         let rows = rowStrings.map { Array($0) }
+        let alpha = script
         func letter(_ char: Character) -> UInt8? {
-            guard char.isLetter, let ascii = char.asciiValue, ascii >= 97, ascii <= 122 else { return nil }
-            return ascii - 97
+            alpha.primaryKeyIndex(for: String(char))
         }
-        var table = [[UInt8]](repeating: [], count: 26)
+        var table = [[UInt8]](repeating: [], count: alpha.alphabetSize)
         if isGrid {
             return gridNeighbours(rows: rows, letter: letter)
         }
@@ -221,7 +227,7 @@ extension LetterLayout {
     }
 
     private func gridNeighbours(rows: [[Character]], letter: (Character) -> UInt8?) -> [[UInt8]] {
-        var table = [[UInt8]](repeating: [], count: 26)
+        var table = [[UInt8]](repeating: [], count: script.alphabetSize)
         func column(_ row: Int, _ index: Int) -> Int {
             index + (rows[row].count == 4 ? 1 : 0)
         }
@@ -279,7 +285,7 @@ public nonisolated enum TypingLayout {
         isPadFullWidth: Bool = false,
         keyCentres: [TapPoint]? = nil
     ) {
-        let resolvedCentres = keyCentres?.count == 26 ? keyCentres : nil
+        let resolvedCentres = keyCentres?.count == layout.script.alphabetSize ? keyCentres : nil
         state.withLock { value in
             guard value.layout != layout
                 || value.isPadFullWidth != isPadFullWidth

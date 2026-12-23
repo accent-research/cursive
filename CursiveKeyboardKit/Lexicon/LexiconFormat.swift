@@ -27,21 +27,29 @@ import Foundation
 nonisolated enum LexiconFormat {
     static let magic: UInt32 = 0x584C_5643 // "CVLX" little-endian
     static let version: UInt32 = 1
+    static let versionV2: UInt32 = 2
     static let headerSize = 32
     static let nodeSize = 12
     static let entrySize = 8
     static let rootLetter: UInt8 = 255
     static let alphabetSize = 26
+    static let maxAlphabetSize = 64
 
-    /// The swipeable key for a spelling: letters folded to a–z (accents and case dropped,
-    /// a few ligatures expanded), with apostrophes, hyphens and periods removed. Nil if
-    /// anything else is left (digits, spaces, non-Latin letters) or nothing is.
-    static func key(for word: String) -> [UInt8]? {
+    /// The swipeable key for a spelling: letters folded to the script's canonical key indices
+    /// (accents and case dropped, ligatures expanded), with apostrophes, hyphens and periods
+    /// removed. Nil if anything else is left (digits, spaces, unsupported script) or nothing is.
+    static func key(for word: String, script: ScriptAlphabet? = nil) -> [UInt8]? {
+        if let script, script != .latin {
+            return script.key(for: word)
+        }
         var result: [UInt8] = []
         result.reserveCapacity(word.utf8.count)
         // Fast path for ordinary ASCII words: skips NSString/CFStringFold bridging.
         for byte in word.utf8 {
             if byte >= 0x80 {
+                if script == nil, let detected = ScriptAlphabet.detect(for: word), detected != .latin {
+                    return detected.key(for: word)
+                }
                 return foldedKey(for: word)
             }
             if byte >= 97, byte <= 122 {
@@ -65,7 +73,7 @@ nonisolated enum LexiconFormat {
             switch scalar {
             case "a" ... "z":
                 result.append(UInt8(scalar.value - 97))
-            case "'", "’", "-", ".":
+            case "'", "’", "-", ".", "ʻ", "ʼ":
                 continue
             case "ß":
                 result.append(contentsOf: [18, 18]) // ss
@@ -85,6 +93,10 @@ nonisolated enum LexiconFormat {
                 result.append(contentsOf: [8, 9]) // ij (Dutch ligature)
             case "þ":
                 result.append(contentsOf: [19, 7]) // th (Icelandic)
+            case "ə":
+                result.append(4) // e (Azerbaijani)
+            case "ħ":
+                result.append(7) // h (Maltese)
             default:
                 return nil
             }

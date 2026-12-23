@@ -317,7 +317,7 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         if isCancelled?() == true {
             return nil
         }
-        for extra in extraLexicons {
+        for extra in extraLexicons where extra.script == lexicon.script {
             let extraSearch = CTCBeamSearch(lexicon: extra, parameters: search.parameters)
             candidates += extraSearch.search(
                 output, letterClass: emissions.letterClass, blankClass: emissions.blankClass, limit: Self.searchLimit
@@ -336,7 +336,9 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         to candidates: inout [CTCBeamSearch.Candidate], path: SwipePath, emissions: Emissions
     ) {
         guard usesTemplate, !path.isTwoThumbs,
-              let geometry = SwipeTemplate.Geometry(features: emissions.features, centres: emissions.letterCentres)
+              let geometry = SwipeTemplate.Geometry(
+                  features: emissions.features, centres: emissions.letterCentres, script: lexicon.script
+              )
         else { return }
         for index in candidates.indices {
             if let term = geometry.term(for: candidates[index].spelling) {

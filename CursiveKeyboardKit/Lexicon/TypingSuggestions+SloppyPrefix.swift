@@ -16,7 +16,7 @@ extension TypingSuggestions {
         let key: [UInt8]
         let lexicon: Lexicon
         let neighbours: [[UInt8]]
-        let neighbourMasks: [UInt32]
+        let neighbourMasks: [UInt64]
         let allowTwoSlips: Bool
         var foundPrefixes: [Lexicon.NodeID: Int] = [:]
 
@@ -25,9 +25,9 @@ extension TypingSuggestions {
             self.lexicon = lexicon
             self.neighbours = neighbours
             self.neighbourMasks = neighbours.map { list in
-                var mask: UInt32 = 0
-                for letter in list {
-                    mask |= UInt32(1) << letter
+                var mask: UInt64 = 0
+                for letter in list where letter < LexiconFormat.maxAlphabetSize {
+                    mask |= UInt64(1) << UInt64(letter)
                 }
                 return mask
             }
@@ -49,7 +49,8 @@ extension TypingSuggestions {
             if let exact = lexicon.child(of: node, letter: current) {
                 visitClean(node: exact, index: index + 1)
             }
-            for near in neighbours[Int(current)] {
+            let nearList = Int(current) < neighbours.count ? neighbours[Int(current)] : []
+            for near in nearList {
                 guard let child = lexicon.child(of: node, letter: near) else { continue }
                 if allowTwoSlips {
                     visitOneSlip(node: child, index: index + 1)
@@ -67,10 +68,12 @@ extension TypingSuggestions {
         }
 
         private mutating func visitCleanEdits(node: Lexicon.NodeID, index: Int, current: UInt8) {
-            let skipMask = neighbourMasks[Int(current)] | (UInt32(1) << current)
+            let currentMask: UInt64 = Int(current) < neighbourMasks.count ? neighbourMasks[Int(current)] : 0
+            let skipMask = currentMask | (current < LexiconFormat.maxAlphabetSize ? (UInt64(1) << UInt64(current)) : 0)
             for child in lexicon.children(of: node) {
                 let letter = lexicon.letter(of: child)
-                if (skipMask & (UInt32(1) << letter)) == 0 {
+                let letterBit: UInt64 = letter < LexiconFormat.maxAlphabetSize ? (UInt64(1) << UInt64(letter)) : 0
+                if (skipMask & letterBit) == 0 {
                     finishExactPrefix(from: child, index: index + 1, penalty: editPenalty)
                 }
             }
@@ -89,7 +92,8 @@ extension TypingSuggestions {
             if let exact = lexicon.child(of: node, letter: current) {
                 visitOneSlip(node: exact, index: index + 1)
             }
-            for near in neighbours[Int(current)] {
+            let nearList = Int(current) < neighbours.count ? neighbours[Int(current)] : []
+            for near in nearList {
                 if let child = lexicon.child(of: node, letter: near) {
                     finishExactPrefix(from: child, index: index + 1, penalty: twoSlipPenalty)
                 }

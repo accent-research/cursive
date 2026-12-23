@@ -12,7 +12,7 @@ nonisolated struct TrieEditWalker {
     private let key: [UInt8]
     private let lexicon: Lexicon
     private let neighbours: [[UInt8]]
-    private let neighbourMasks: [UInt32]
+    private let neighbourMasks: [UInt64]
     private let slipsOnly: Bool
     private let allowSlipAfterEdit: Bool
     private let minFrequency: UInt8
@@ -29,9 +29,9 @@ nonisolated struct TrieEditWalker {
         self.lexicon = lexicon
         self.neighbours = neighbours
         self.neighbourMasks = neighbours.map { list in
-            var mask: UInt32 = 0
-            for letter in list {
-                mask |= UInt32(1) << letter
+            var mask: UInt64 = 0
+            for letter in list where letter < LexiconFormat.maxAlphabetSize {
+                mask |= UInt64(1) << UInt64(letter)
             }
             return mask
         }
@@ -113,7 +113,8 @@ nonisolated struct TrieEditWalker {
         {
             return true
         }
-        for near in neighbours[Int(current)] {
+        let nearList = Int(current) < neighbours.count ? neighbours[Int(current)] : []
+        for near in nearList {
             guard let child = lexicon.child(of: node, letter: near) else { continue }
             let stopped = slipsOnly
                 ? finishExact(
@@ -141,10 +142,12 @@ nonisolated struct TrieEditWalker {
         node: Lexicon.NodeID, index: Int, current: UInt8, onNode: (Lexicon.NodeID, Int) -> Bool
     ) -> Bool {
         let editPenalty = TypingSuggestions.editPenalty
-        let skipMask = neighbourMasks[Int(current)] | (UInt32(1) << current)
+        let currentMask: UInt64 = Int(current) < neighbourMasks.count ? neighbourMasks[Int(current)] : 0
+        let skipMask = currentMask | (current < LexiconFormat.maxAlphabetSize ? (UInt64(1) << UInt64(current)) : 0)
         for child in lexicon.children(of: node) {
             let letter = lexicon.letter(of: child)
-            if (skipMask & (UInt32(1) << letter)) == 0,
+            let letterBit: UInt64 = letter < LexiconFormat.maxAlphabetSize ? (UInt64(1) << UInt64(letter)) : 0
+            if (skipMask & letterBit) == 0,
                finishExact(from: child, index: index + 1, penalty: editPenalty, onNode: onNode)
             {
                 return true
@@ -175,7 +178,8 @@ nonisolated struct TrieEditWalker {
         {
             return true
         }
-        for near in neighbours[Int(current)] {
+        let nearList = Int(current) < neighbours.count ? neighbours[Int(current)] : []
+        for near in nearList {
             if let child = lexicon.child(of: node, letter: near),
                finishExact(from: child, index: index + 1, penalty: TypingSuggestions.twoSlipPenalty, onNode: onNode)
             {
@@ -208,7 +212,8 @@ nonisolated struct TrieEditWalker {
             return true
         }
         let editSlipPenalty = TypingSuggestions.editPenalty + TypingSuggestions.neighbourSlipPenalty
-        for near in neighbours[Int(current)] {
+        let nearList = Int(current) < neighbours.count ? neighbours[Int(current)] : []
+        for near in nearList {
             if let child = lexicon.child(of: node, letter: near),
                finishExact(from: child, index: index + 1, penalty: editSlipPenalty, onNode: onNode)
             {

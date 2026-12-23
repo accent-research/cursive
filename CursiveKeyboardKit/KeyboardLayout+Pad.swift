@@ -16,20 +16,23 @@ extension KeyboardLayout {
         return [",", "."].filter { !all.contains($0) }
     }
 
-    /// Pitch-normalized 2D centres for `a`–`z` on the iPad's full-width keyboard (`1.5`-unit Tab,
-    /// `1.8`-unit Caps Lock, `2.0`-unit Shift on QWERTY), using the same row framing as `padUpperRows`.
+    /// Pitch-normalized 2D centres for the layout's script on the iPad's full-width keyboard
+    /// (`1.5`-unit Tab, `1.8`-unit Caps Lock, `2.0`-unit Shift on QWERTY), using the same row
+    /// framing as `padUpperRows`.
     nonisolated static func padKeyCentres(for letters: LetterLayout) -> [TapPoint] {
         guard !letters.isGrid else { return letters.keyCentres }
         let rows = letters.rowStrings.map(Array.init)
         let extraCount = padExtraPunctuation(for: letters).count
-        var centres = [TapPoint](repeating: TapPoint(x: 0, y: 0), count: 26)
+        let alpha = letters.script
+        let sentinel = alpha == .latin ? TapPoint(x: 0, y: 0) : TapPoint(x: .nan, y: .nan)
+        var centres = [TapPoint](repeating: sentinel, count: alpha.alphabetSize)
         for (rowIndex, row) in rows.enumerated() {
             let keyCount = CGFloat(row.count + (rowIndex == 2 ? extraCount : 0))
             let leftWidth = (padRowUnits - keyCount) * padLetterLeftShares[rowIndex]
             let startX = Float(leftWidth + 0.5)
             for (i, char) in row.enumerated() {
-                if char.isLetter, let ascii = char.asciiValue, ascii >= 97, ascii <= 122 {
-                    centres[Int(ascii - 97)] = TapPoint(x: startX + Float(i), y: Float(rowIndex))
+                if let idx = alpha.primaryKeyIndex(for: String(char)) {
+                    centres[Int(idx)] = TapPoint(x: startX + Float(i), y: Float(rowIndex))
                 }
             }
         }

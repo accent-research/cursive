@@ -20,18 +20,23 @@ extension SwipeDecoderEngine {
 
     func encode(_ path: SwipePath, keys: [SwipeKey], timing: inout Timing) -> Emissions? {
         let start = ProcessInfo.processInfo.systemUptime
-        let asciiLetters = keys.filter { $0.label.count == 1 && ("a" ... "z").contains($0.label) }
-            .sorted { $0.label < $1.label }
+        let script = lexicon.script
+        let primaryKeys = keys.compactMap { key -> (UInt8, SwipeKey)? in
+            guard let index = script.primaryKeyIndex(for: key.label) else { return nil }
+            return (index, key)
+        }.sorted { lhs, rhs in
+            lhs.0 != rhs.0 ? lhs.0 < rhs.0 : lhs.1.label < rhs.1.label
+        }.map(\.1)
         let extraLetters = keys.filter {
-            $0.label.count == 1 && $0.label.first?.isLetter == true && !("a" ... "z").contains($0.label)
+            $0.label.count == 1 && $0.label.first?.isLetter == true && script.primaryKeyIndex(for: $0.label) == nil
         }.sorted { $0.label < $1.label }
-        let letters = asciiLetters + extraLetters
+        let letters = primaryKeys + extraLetters
         guard path.points.count > 1, !letters.isEmpty, letters.count <= Self.maxKeys,
               let frame = LetterFrame(keys: letters)
         else { return nil }
 
         let features = Self.pathFeatures(path.points, frame: frame)
-        let built = Self.buildKeyInputs(letters: letters, frame: frame)
+        let built = Self.buildKeyInputs(letters: letters, frame: frame, script: script)
         let afterPreprocess = ProcessInfo.processInfo.systemUptime
 
         let output = encoderLock.withLock { runEncoder(features, built.inputs) }
@@ -64,26 +69,29 @@ extension SwipeDecoderEngine {
         var extras: [ExtraLetterKey]
     }
 
-    private static func buildKeyInputs(letters: [SwipeKey], frame: LetterFrame) -> BuiltKeyInputs {
+    private static func buildKeyInputs(
+        letters: [SwipeKey], frame: LetterFrame, script: ScriptAlphabet
+    ) -> BuiltKeyInputs {
         var keyCentres = [Float](repeating: 0, count: maxKeys * 2)
         var mask = [Bool](repeating: false, count: maxKeys)
-        var letterClass = [Int?](repeating: nil, count: LexiconFormat.alphabetSize)
-        var letterCentres = [SwipeTemplate.Point?](repeating: nil, count: LexiconFormat.alphabetSize)
+        var letterClass = [Int?](repeating: nil, count: script.alphabetSize)
+        var letterCentres = [SwipeTemplate.Point?](repeating: nil, count: script.alphabetSize)
         var extras: [ExtraLetterKey] = []
         for (index, key) in letters.enumerated() {
             let centre = frame.map(x: key.center.x, y: key.center.y, time: 0)
             keyCentres[index * 2] = Float(centre.x)
             keyCentres[index * 2 + 1] = Float(centre.y)
             mask[index] = true
-            if let scalar = key.label.unicodeScalars.first, key.label.unicodeScalars.count == 1,
-               ("a" ... "z").contains(scalar)
-            {
-                let idx = Int(scalar.value - 97)
-                letterClass[idx] = index
-                letterCentres[idx] = SwipeTemplate.Point(x: centre.x, y: centre.y)
+            if let primary = script.primaryKeyIndex(for: key.label), letterClass[Int(primary)] == nil {
+                letterClass[Int(primary)] = index
+                letterCentres[Int(primary)] = SwipeTemplate.Point(x: centre.x, y: centre.y)
             } else if let char = key.label.first {
-                let folded = LexiconFormat.key(for: key.label)
+                let folded = LexiconFormat.key(for: key.label, script: script)
                 let baseClass = folded?.count == 1 ? Int(folded?[0] ?? 0) : nil
+                if let baseClass, baseClass < script.alphabetSize, letterClass[baseClass] == nil {
+                    letterClass[baseClass] = index
+                    letterCentres[baseClass] = SwipeTemplate.Point(x: centre.x, y: centre.y)
+                }
                 extras.append(ExtraLetterKey(slot: index, character: char, baseClass: baseClass))
             }
         }
