@@ -10,6 +10,15 @@ Commands:
                                  Xcode looks (a new Mac or CI runner; read-only on the account).
                                  Xcode's -allowProvisioningUpdates doesn't download them: it only
                                  fetches profiles it manages (2026-11-28, on the CI machine)
+    create-profile <bundle_id> <name> [--development]
+                                 create and install a provisioning profile for <bundle_id>,
+                                 verifying the group.net.willis936.cursive App Group entitlement
+    asset-packs <dist_dir> [--force]
+                                 upload all *.aar Apple-hosted Managed Background Assets in
+                                 <dist_dir>, wait for COMPLETE, and print release states
+    share-beta <build> <group>... [--version <marketing_version>]
+                                 attach a build to the named beta groups and submit for external
+                                 Beta App Review when an external group is included
     media <dir> <kind>           replace the App Store version's screenshots and preview for one
                                  device size (kind: iphone or ipad) with <dir>/*.png and preview.mp4,
                                  made by scripts/app-store-media.sh
@@ -20,6 +29,7 @@ import base64
 import hashlib
 import json
 import os
+import plistlib
 import re
 import sys
 import time
@@ -31,6 +41,7 @@ from pathlib import Path
 import jwt
 
 BUNDLE_ID = "net.willis936.Cursive"
+APP_GROUP_ID = "group.net.willis936.cursive"
 API = "https://api.appstoreconnect.apple.com/v1"
 
 
@@ -49,7 +60,7 @@ def token(cfg: dict) -> str:
     )
 
 
-def call(method: str, path: str, body: dict | None = None) -> dict:
+def call_raw(method: str, path: str, body: dict | None = None) -> tuple[int, dict]:
     url = path if path.startswith("http") else API + path
     data = json.dumps(body).encode() if body is not None else None
     req = urllib.request.Request(url, data=data, method=method, headers={
@@ -57,9 +68,21 @@ def call(method: str, path: str, body: dict | None = None) -> dict:
     try:
         with urllib.request.urlopen(req) as r:
             raw = r.read()
-            return json.loads(raw) if raw else {}
+            return r.status, json.loads(raw) if raw else {}
     except urllib.error.HTTPError as e:
-        sys.exit(f"{method} {path}: {e.code} {e.read().decode()[:500]}")
+        raw = e.read().decode()
+        try:
+            payload = json.loads(raw) if raw else {}
+        except json.JSONDecodeError:
+            payload = {"raw": raw[:500]}
+        return e.code, payload
+
+
+def call(method: str, path: str, body: dict | None = None) -> dict:
+    status, payload = call_raw(method, path, body)
+    if status >= 400:
+        sys.exit(f"{method} {path}: {status} {json.dumps(payload)[:500]}")
+    return payload
 
 
 def app_id() -> str:
@@ -107,6 +130,32 @@ def main():
             print(f"{a['name']} ({kind}): {len(testers)} testers")
     elif cmd == "profiles":
         install_profiles(args)
+    elif cmd == "create-profile":
+        development = "--development" in args
+        positional = [arg for arg in args if arg != "--development"]
+        if len(positional) != 2:
+            sys.exit("usage: create-profile <bundle_id> <name> [--development]")
+        create_profile(positional[0], positional[1], development=development)
+    elif cmd == "asset-packs":
+        force = "--force" in args
+        positional = [arg for arg in args if arg != "--force"]
+        if len(positional) != 1:
+            sys.exit("usage: asset-packs <dist_dir> [--force]")
+        upload_asset_packs(Path(positional[0]), force=force)
+    elif cmd == "share-beta":
+        marketing_version = None
+        positional: list[str] = []
+        idx = 0
+        while idx < len(args):
+            if args[idx] == "--version" and idx + 1 < len(args):
+                marketing_version = args[idx + 1]
+                idx += 2
+            else:
+                positional.append(args[idx])
+                idx += 1
+        if len(positional) < 2:
+            sys.exit("usage: share-beta <build> <group>... [--version <marketing_version>]")
+        share_beta(positional[0], positional[1:], marketing_version=marketing_version)
     elif cmd == "media":
         upload_media(Path(args[0]), args[1])
     else:
@@ -126,6 +175,192 @@ def install_profiles(names: list[str]) -> None:
             a = p["attributes"]
             (folder / f"{a['uuid']}.mobileprovision").write_bytes(base64.b64decode(a["profileContent"]))
             print(f"{name}: installed ({a['profileType']}, expires {a['expirationDate'][:10]})")
+
+
+def create_profile(bundle_identifier: str, profile_name: str, development: bool = False) -> None:
+    found = call("GET", f"/bundleIds?filter[identifier]={urllib.parse.quote(bundle_identifier)}")["data"]
+    if not found:
+        sys.exit(f"bundle ID not found: {bundle_identifier}")
+    bid = found[0]["id"]
+    certs = call("GET", "/certificates?limit=50")["data"]
+    wanted_types = ("DEVELOPMENT", "IOS_DEVELOPMENT") if development else ("DISTRIBUTION", "IOS_DISTRIBUTION")
+    cert = next((c for c in certs if c["attributes"]["certificateType"] in wanted_types), None)
+    if cert is None:
+        sys.exit(f"no certificate of type {wanted_types}")
+    existing = [p for p in call("GET", f"/profiles?filter[name]={urllib.parse.quote(profile_name)}&limit=20")["data"]
+                if p["attributes"]["name"] == profile_name]
+    for old in existing:
+        old_id = old["id"]
+        call("DELETE", f"/profiles/{old_id}")
+    profile_type = "IOS_APP_DEVELOPMENT" if development else "IOS_APP_STORE"
+    relationships: dict = {
+        "bundleId": {"data": {"type": "bundleIds", "id": bid}},
+        "certificates": {"data": [{"type": "certificates", "id": cert["id"]}]},
+    }
+    if development:
+        devices = call("GET", "/devices?filter[status]=ENABLED&limit=50")["data"]
+        relationships["devices"] = {"data": [{"type": "devices", "id": d["id"]} for d in devices]}
+    prof = call("POST", "/profiles", {"data": {
+        "type": "profiles",
+        "attributes": {"name": profile_name, "profileType": profile_type},
+        "relationships": relationships,
+    }})["data"]
+    pid = prof["id"]
+    raw = base64.b64decode(prof["attributes"]["profileContent"])
+    plist = plistlib.loads(raw[raw.find(b"<?xml"):raw.find(b"</plist>") + 8])
+    groups = plist.get("Entitlements", {}).get("com.apple.security.application-groups", [])
+    if APP_GROUP_ID not in groups:
+        call("DELETE", f"/profiles/{pid}")
+        sys.exit(
+            f"{profile_name}: missing {APP_GROUP_ID} in com.apple.security.application-groups "
+            f"(got {groups}); deleted incomplete profile {pid}"
+        )
+    folder = Path.home() / "Library/Developer/Xcode/UserData/Provisioning Profiles"
+    folder.mkdir(parents=True, exist_ok=True)
+    uuid = plist["UUID"]
+    (folder / f"{uuid}.mobileprovision").write_bytes(raw)
+    print(f"{profile_name}: created and installed ({profile_type}, uuid={uuid}, groups={groups})")
+
+
+def upload_asset_packs(dist_dir: Path, force: bool = False) -> None:
+    archives = sorted(dist_dir.glob("*.aar"))
+    if not archives:
+        sys.exit(f"no .aar archives found in {dist_dir}")
+    aid = app_id()
+    existing_assets = {
+        item["attributes"]["assetPackIdentifier"]: item["id"]
+        for item in call("GET", f"/apps/{aid}/backgroundAssets?limit=50")["data"]
+    }
+    tracked: list[tuple[str, str]] = []
+    for aar in archives:
+        pack_id = aar.stem
+        ba_id = existing_assets.get(pack_id)
+        if not ba_id:
+            created = call("POST", "/backgroundAssets", {"data": {
+                "type": "backgroundAssets",
+                "attributes": {"assetPackIdentifier": pack_id},
+                "relationships": {"app": {"data": {"type": "apps", "id": aid}}},
+            }})["data"]
+            ba_id = created["id"]
+            existing_assets[pack_id] = ba_id
+            print(f"{pack_id}: created backgroundAsset {ba_id}")
+        versions = call(
+            "GET",
+            f"/backgroundAssets/{ba_id}/versions?limit=20&include=internalBetaRelease,externalBetaRelease",
+        )["data"]
+        reusable = next(
+            (v for v in versions if v["attributes"].get("state") in ("COMPLETE", "PROCESSING")),
+            None,
+        )
+        if reusable and not force:
+            print(f"{pack_id}: reusing version {reusable['attributes'].get('version')} ({reusable['attributes'].get('state')})")
+            tracked.append((pack_id, reusable["id"]))
+            continue
+        ver = call("POST", "/backgroundAssetVersions", {"data": {
+            "type": "backgroundAssetVersions",
+            "relationships": {"backgroundAsset": {"data": {"type": "backgroundAssets", "id": ba_id}}},
+        }})["data"]
+        ver_id = ver["id"]
+        data = aar.read_bytes()
+        upload = call("POST", "/backgroundAssetUploadFiles", {"data": {
+            "type": "backgroundAssetUploadFiles",
+            "attributes": {"assetType": "ASSET", "fileName": aar.name, "fileSize": len(data)},
+            "relationships": {"backgroundAssetVersion": {"data": {"type": "backgroundAssetVersions", "id": ver_id}}},
+        }})["data"]
+        for op in upload["attributes"]["uploadOperations"]:
+            part = data[op["offset"]:op["offset"] + op["length"]]
+            req = urllib.request.Request(
+                op["url"], data=part, method=op["method"],
+                headers={h["name"]: h["value"] for h in op["requestHeaders"]},
+            )
+            urllib.request.urlopen(req, timeout=120).read()
+        upload_id = upload["id"]
+        call("PATCH", f"/backgroundAssetUploadFiles/{upload_id}", {"data": {
+            "type": "backgroundAssetUploadFiles",
+            "id": upload_id,
+            "attributes": {
+                "uploaded": True,
+                "sourceFileChecksums": {
+                    "file": {"hash": hashlib.md5(data).hexdigest(), "algorithm": "MD5"},
+                },
+            },
+        }})
+        print(f"{pack_id}: uploaded {aar.name} ({len(data) // 1024} KB) -> version {ver_id}")
+        tracked.append((pack_id, ver_id))
+
+    deadline = time.time() + 900
+    while True:
+        pending = []
+        summaries = []
+        for pack_id, ver_id in tracked:
+            res = call("GET", f"/backgroundAssetVersions/{ver_id}?include=internalBetaRelease,externalBetaRelease")
+            attrs = res["data"]["attributes"]
+            state = attrs.get("state")
+            inc = {(item["type"], item["id"]): item["attributes"].get("state") for item in res.get("included", [])}
+            rels = res["data"].get("relationships", {})
+            int_ref = rels.get("internalBetaRelease", {}).get("data")
+            ext_ref = rels.get("externalBetaRelease", {}).get("data")
+            int_state = inc.get((int_ref["type"], int_ref["id"])) if int_ref else None
+            ext_state = inc.get((ext_ref["type"], ext_ref["id"])) if ext_ref else None
+            if state == "FAILED":
+                sys.exit(f"{pack_id}: version {ver_id} FAILED: {json.dumps(attrs.get('stateDetails'))}")
+            if state != "COMPLETE":
+                pending.append(f"{pack_id}={state}")
+            summaries.append(
+                f"{pack_id}: v{attrs.get('version')} state={state} "
+                f"internal={int_state or '-'} external={ext_state or '-'}"
+            )
+        if not pending:
+            for line in summaries:
+                print(line)
+            return
+        if time.time() >= deadline:
+            sys.exit(f"timed out waiting for asset packs: {', '.join(pending)}")
+        print(f"waiting for {len(pending)} pack(s): {', '.join(pending)}")
+        time.sleep(10)
+
+
+def share_beta(build_number: str, group_names: list[str], marketing_version: str | None = None) -> None:
+    bid = build_id(build_number, marketing_version)
+    groups = call("GET", f"/apps/{app_id()}/betaGroups?limit=50")["data"]
+    by_name = {g["attributes"]["name"]: g for g in groups}
+    for name in group_names:
+        group = by_name.get(name)
+        if group is None:
+            sys.exit(f"beta group not found: {name}")
+        gid = group["id"]
+        call("POST", f"/betaGroups/{gid}/relationships/builds", {"data": [{"type": "builds", "id": bid}]})
+        print(f"attached build {build_number} to {name}")
+        if not group["attributes"]["isInternalGroup"]:
+            sub = call("GET", f"/builds/{bid}/betaAppReviewSubmission").get("data")
+            if sub is not None:
+                print(f"build {build_number} beta review state: {sub['attributes'].get('betaReviewState')}")
+                continue
+            status, payload = call_raw("POST", "/betaAppReviewSubmissions", {"data": {
+                "type": "betaAppReviewSubmissions",
+                "relationships": {"build": {"data": {"type": "builds", "id": bid}}},
+            }})
+            if status == 409:
+                older = call("GET", f"/betaGroups/{gid}/builds?limit=10")["data"]
+                for old_build in older:
+                    old_id = old_build["id"]
+                    if old_id == bid:
+                        continue
+                    old_sub = call("GET", f"/builds/{old_id}/betaAppReviewSubmission").get("data")
+                    if old_sub and old_sub["attributes"].get("betaReviewState") == "WAITING_FOR_REVIEW":
+                        call("DELETE", f"/betaGroups/{gid}/relationships/builds", {
+                            "data": [{"type": "builds", "id": old_id}]
+                        })
+                        print(f"removed WAITING_FOR_REVIEW build {old_build['attributes']['version']} from {name}")
+                call("POST", "/betaAppReviewSubmissions", {"data": {
+                    "type": "betaAppReviewSubmissions",
+                    "relationships": {"build": {"data": {"type": "builds", "id": bid}}},
+                }})
+                print(f"submitted build {build_number} for external Beta App Review")
+            elif status >= 400:
+                sys.exit(f"POST /betaAppReviewSubmissions: {status} {json.dumps(payload)[:500]}")
+            else:
+                print(f"submitted build {build_number} for external Beta App Review")
 
 
 # Display types for the sizes App Store Connect requires; smaller devices are scaled from these.
