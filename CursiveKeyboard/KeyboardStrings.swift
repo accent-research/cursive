@@ -1,5 +1,7 @@
+import CursiveKeyboardKit
 import Foundation
 
 nonisolated enum KeyboardStrings {
-    static let bundle = Bundle(for: KeyboardViewController.self)
+    static let baseBundle = Bundle(for: KeyboardViewController.self)
+    static var bundle: Bundle { KeyboardKitStrings.localizedBundle(for: baseBundle) }
 }

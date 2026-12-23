@@ -206,6 +206,7 @@ final class LanguagePackManager {
             let fallback = settings.enabledLanguages.first ?? .enUS
             settings.primaryLanguage = fallback
             settings.letterLayout = settings.layout(for: fallback)
+            KeyboardKitStrings.setActiveLanguage(fallback)
         }
         settings.enabledLanguages = KeyboardSettings.normalizedEnabledLanguages(
             settings.enabledLanguages,

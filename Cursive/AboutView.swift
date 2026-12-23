@@ -8,7 +8,7 @@ struct AboutView: View {
             Section {
                 LabeledContent("Version", value: BuildInfo.version)
                 LabeledContent("Commit") {
-                    Text(BuildInfo.commit ?? String(localized: "Unknown"))
+                    Text(BuildInfo.commit ?? String(localized: "Unknown", bundle: AppStrings.bundle))
                         .monospaced()
                         .textSelection(.enabled)
                 }
@@ -146,7 +146,7 @@ struct LicenseTextView: View {
                     item.text.map(Self.reflow)
                         ?? String(localized: """
                             This build doesn't include the license text. Run the fetch scripts and rebuild.
-                            """)
+                            """, bundle: AppStrings.bundle)
                 )
                 .font(.footnote)
                 .textSelection(.enabled)

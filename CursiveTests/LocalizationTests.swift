@@ -22,7 +22,7 @@ struct LocalizationTests {
         let bundles: [(String, Bundle)] = [
             ("Cursive", .main),
             ("CursiveKeyboard.appex", appexBundle),
-            ("CursiveKeyboardKit", KeyboardKitStrings.bundle),
+            ("CursiveKeyboardKit", KeyboardKitStrings.baseBundle),
         ]
         for (name, bundle) in bundles {
             let locs = Set(bundle.localizations)
@@ -107,5 +107,37 @@ struct LocalizationTests {
         let cell = panel.tableView(table, cellForRowAt: IndexPath(row: 0, section: 0))
         #expect(cell.accessibilityIdentifier == "wordList-My added words")
         #expect(KeyboardPanelView.Page.added.identifier == "My added words")
+    }
+
+    @Test func dynamicActiveLanguageLocalizesBundleTitlesAndPanel() throws {
+        defer { KeyboardKitStrings.setActiveLanguage(nil) }
+
+        KeyboardKitStrings.setActiveLanguage(.es)
+        let learned = String(localized: "Learned words", bundle: KeyboardKitStrings.bundle)
+        #expect(learned != "Learned words")
+        let esDone = String(localized: "Done", bundle: KeyboardKitStrings.bundle)
+        #expect(esDone != "Done")
+        let esTurkishTitle = KeyboardLanguage.tr.title
+        #expect(esTurkishTitle.lowercased().contains("turc"))
+
+        let panel = KeyboardPanelView(theme: .light)
+        panel.frame = CGRect(x: 0, y: 0, width: 430, height: 400)
+        panel.show(.init(
+            privateMode: false,
+            learningEnabled: true,
+            learnedWords: [],
+            activeLanguage: .es,
+            availableLanguages: [.enUS, .es]
+        ))
+        let doneButton = try #require(panel.subviews.compactMap { $0 as? UIButton }
+            .first { $0.accessibilityIdentifier == "panelDone" })
+        #expect(doneButton.attributedTitle(for: .normal)?.string == esDone)
+        let table = try #require(panel.subviews.compactMap { $0 as? UITableView }.first)
+        let wordsCell = panel.tableView(table, cellForRowAt: IndexPath(row: 0, section: 2))
+        #expect(wordsCell.textLabel?.text == learned)
+
+        KeyboardKitStrings.setActiveLanguage(.tr)
+        #expect(KeyboardLanguage.tr.uiLocalizationCode == nil)
+        #expect(KeyboardKitStrings.locale == .current)
     }
 }

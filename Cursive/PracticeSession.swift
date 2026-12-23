@@ -16,9 +16,9 @@ nonisolated struct PracticeSession {
 
     static func difficultyTitle(_ tier: Int) -> String {
         switch tier {
-        case 0: String(localized: "Easy")
-        case 1: String(localized: "Medium")
-        default: String(localized: "Hard")
+        case 0: String(localized: "Easy", bundle: AppStrings.bundle)
+        case 1: String(localized: "Medium", bundle: AppStrings.bundle)
+        default: String(localized: "Hard", bundle: AppStrings.bundle)
         }
     }
     static let passingAccuracy = 0.9

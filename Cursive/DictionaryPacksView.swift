@@ -90,7 +90,10 @@ struct DictionaryPacksView: View {
             case let .success(url):
                 readPack(url)
             case let .failure(error):
-                message = String(localized: "The file couldn't be opened: \(error.localizedDescription)")
+                message = String(
+                    localized: "The file couldn't be opened: \(error.localizedDescription)",
+                    bundle: AppStrings.bundle
+                )
             }
         }
         .fileExporter(
@@ -100,7 +103,10 @@ struct DictionaryPacksView: View {
             defaultFilename: exportingName
         ) { result in
             if case let .failure(error) = result {
-                message = String(localized: "The file couldn't be saved: \(error.localizedDescription)")
+                message = String(
+                    localized: "The file couldn't be saved: \(error.localizedDescription)",
+                    bundle: AppStrings.bundle
+                )
             }
         }
     }
@@ -136,12 +142,14 @@ struct DictionaryPacksView: View {
             Compiled into fast, memory-mapped dictionaries in your iPhone's App Group without the \
             \(PersonalDictionary.capacity.formatted())-word limit of your personal list. Active packs \
             work right away, even in private mode, and preserve frequency rankings when supplied.
-            """)
+            """, bundle: AppStrings.bundle)
     }
 
     private func packDetails(_ pack: DictionaryPack) -> String {
         let size = ByteCountFormatter.string(fromByteCount: Int64(pack.byteCount), countStyle: .file)
-        let kind = pack.hasWeights ? String(localized: "weighted") : String(localized: "unweighted")
-        return String(localized: "\(pack.wordCount.formatted()) words · \(size) · \(kind)")
+        let kind = pack.hasWeights
+            ? String(localized: "weighted", bundle: AppStrings.bundle)
+            : String(localized: "unweighted", bundle: AppStrings.bundle)
+        return String(localized: "\(pack.wordCount.formatted()) words · \(size) · \(kind)", bundle: AppStrings.bundle)
     }
 }

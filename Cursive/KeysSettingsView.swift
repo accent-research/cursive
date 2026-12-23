@@ -124,7 +124,7 @@ private extension KeysSettingsView {
                 the QWERTY key in its place (the top row is 1–0). Keyboard height scales the keys. \
                 Always show uppercase keys keeps letter key caps in A–Z block capitals even when \
                 unshifted without changing what typing inserts. Credits are in About.
-                """),
+                """, bundle: AppStrings.bundle),
         ]
         if isPad {
             parts.append(String(localized: """
@@ -132,14 +132,14 @@ private extension KeysSettingsView {
                 hide-keyboard key; Compact keeps them to a block in the middle, shorter to swipe \
                 across; Split puts half at each edge for your thumbs (swipe across the gap as if it \
                 weren't there).
-                """))
+                """, bundle: AppStrings.bundle))
         }
         if isWidePhone {
             parts.append(String(localized: """
                 Wide screen (the iPhone Duo unfolded): Split puts half the keys at each edge for two \
                 thumbs; a thumb on the other half carries on the word you're swiping. Half open, use \
                 the keyboard's split button: keyboards can't tell the iPhone is folded.
-                """))
+                """, bundle: AppStrings.bundle))
         }
         return parts.joined(separator: " ")
     }

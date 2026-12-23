@@ -11,7 +11,10 @@ extension DictionaryPacksView {
         do {
             packs = try DictionaryPackStore.setEnabled(id, enabled: enabled)
         } catch {
-            message = String(localized: "Couldn't update that dictionary pack: \(error.localizedDescription)")
+            message = String(
+                localized: "Couldn't update that dictionary pack: \(error.localizedDescription)",
+                bundle: AppStrings.bundle
+            )
         }
     }
 
@@ -21,7 +24,10 @@ extension DictionaryPacksView {
         do {
             packs = try DictionaryPackStore.rename(pack.id, to: editName)
         } catch {
-            message = String(localized: "Couldn't rename that dictionary pack: \(error.localizedDescription)")
+            message = String(
+                localized: "Couldn't rename that dictionary pack: \(error.localizedDescription)",
+                bundle: AppStrings.bundle
+            )
         }
     }
 
@@ -35,13 +41,16 @@ extension DictionaryPacksView {
         do {
             packs = try DictionaryPackStore.remove(id)
         } catch {
-            message = String(localized: "Couldn't delete that dictionary pack: \(error.localizedDescription)")
+            message = String(
+                localized: "Couldn't delete that dictionary pack: \(error.localizedDescription)",
+                bundle: AppStrings.bundle
+            )
         }
     }
 
     func exportPack(_ pack: DictionaryPack) {
         guard let text = DictionaryPackStore.exportText(for: pack) else {
-            message = String(localized: "That dictionary pack couldn't be read for export.")
+            message = String(localized: "That dictionary pack couldn't be read for export.", bundle: AppStrings.bundle)
             return
         }
         exportingName = pack.name
@@ -50,7 +59,7 @@ extension DictionaryPacksView {
     }
 
     func readPack(_ url: URL) {
-        progressLabel = String(localized: "Reading dictionary…")
+        progressLabel = String(localized: "Reading dictionary…", bundle: AppStrings.bundle)
         let fallbackName = url.deletingPathExtension().lastPathComponent
         Task.detached(priority: .userInitiated) {
             let outcome = Self.parseFile(at: url, defaultName: fallbackName)
@@ -90,33 +99,39 @@ extension DictionaryPacksView {
     private func handleParsed(_ outcome: Result<DictionaryPackPreview, ImportError>) {
         switch outcome {
         case let .success(preview) where preview.wordCount == 0:
-            message = String(localized: "No words a swipe can spell were found in that file.")
+            message = String(
+                localized: "No words a swipe can spell were found in that file.",
+                bundle: AppStrings.bundle
+            )
         case let .success(preview):
             pendingImport = preview
         case .failure(.tooBig):
-            message = String(localized: "That file is over 200 MB. Use a smaller word list.")
+            message = String(localized: "That file is over 200 MB. Use a smaller word list.", bundle: AppStrings.bundle)
         case .failure(.unreadable), .failure(.archive(.unreadable)):
             message = String(localized: """
                 That file couldn't be read. If it's compressed, it may be damaged or use a \
                 format Cursive doesn't open (it reads .zip, .gz and .tar.gz).
-                """)
+                """, bundle: AppStrings.bundle)
         case .failure(.archive(.notText)):
             message = String(localized: """
                 That isn't a text word list. Cursive reads text files (one word per line, \
                 frequency lists, Android, Hunspell, Gboard), also inside .zip, .gz and .tar.gz.
-                """)
+                """, bundle: AppStrings.bundle)
         case .failure(.archive(.noWordList)):
             message = String(localized: """
                 No word list was found inside that archive (looked for files like \
                 …-words.txt, dictionary.txt, .combined, .dic or .txt).
-                """)
+                """, bundle: AppStrings.bundle)
         case .failure(.archive(.tooBig)):
-            message = String(localized: "The word list inside is over 150 MB. Use a smaller one.")
+            message = String(
+                localized: "The word list inside is over 150 MB. Use a smaller one.",
+                bundle: AppStrings.bundle
+            )
         }
     }
 
     func install(_ preview: DictionaryPackPreview) {
-        progressLabel = String(localized: "Compiling dictionary…")
+        progressLabel = String(localized: "Compiling dictionary…", bundle: AppStrings.bundle)
         Task.detached(priority: .userInitiated) {
             let result = Result { try DictionaryPackStore.install(preview: preview) }
             await MainActor.run {
@@ -125,7 +140,10 @@ extension DictionaryPacksView {
                 case let .success(pack):
                     packs.append(pack)
                 case let .failure(error):
-                    message = String(localized: "Couldn't compile that dictionary pack: \(error.localizedDescription)")
+                    message = String(
+                        localized: "Couldn't compile that dictionary pack: \(error.localizedDescription)",
+                        bundle: AppStrings.bundle
+                    )
                 }
             }
         }
@@ -134,23 +152,28 @@ extension DictionaryPacksView {
     func previewSummary(_ preview: DictionaryPackPreview) -> String {
         var lines: [String] = []
         let from = preview.source.map { " (\($0))" } ?? ""
-        let weights = preview.hasWeights ? String(localized: ", with frequencies") : String(localized: ", unweighted")
+        let weights = preview.hasWeights
+            ? String(localized: ", with frequencies", bundle: AppStrings.bundle)
+            : String(localized: ", unweighted", bundle: AppStrings.bundle)
         lines.append("\(preview.format.rawValue)\(from)\(weights).")
         lines.append(String(localized: """
             \(preview.wordCount.formatted()) unique words compiled into “\(preview.name)”.
-            """))
+            """, bundle: AppStrings.bundle))
         if preview.overCapacity > 0 {
             let cap = DictionaryPackStore.maxWords.formatted()
             lines.append(String(localized: """
                 \(preview.overCapacity.formatted()) left out at the \(cap)-word pack limit.
-                """))
+                """, bundle: AppStrings.bundle))
         }
         if !preview.sampleWords.isEmpty {
             let sample = preview.sampleWords.joined(separator: ", ")
-            lines.append(String(localized: "Sample: \(sample)…"))
+            lines.append(String(localized: "Sample: \(sample)…", bundle: AppStrings.bundle))
         }
         if preview.unusable > 0 {
-            lines.append(String(localized: "\(preview.unusable.formatted()) skipped (phrases, digits, or non-Latin)."))
+            lines.append(String(
+                localized: "\(preview.unusable.formatted()) skipped (phrases, digits, or non-Latin).",
+                bundle: AppStrings.bundle
+            ))
         }
         return lines.joined(separator: " ")
     }

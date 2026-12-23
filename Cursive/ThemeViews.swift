@@ -192,11 +192,14 @@ struct ThemeEditorView: View {
         var text = String(localized: """
             Suggestions colors the other words in the bar and the keyboard's hints, and \
             can be see-through. Accent colors the swipe trail and switches.
-            """)
+            """, bundle: AppStrings.bundle)
         let warnings = ThemeContrast.warnings(for: theme)
         if !warnings.isEmpty {
             let list = warnings.joined(separator: "; ")
-            text += "\n\n" + String(localized: "Hard to read: \(list). Aim for at least 4.5:1.")
+            text += "\n\n" + String(
+                localized: "Hard to read: \(list). Aim for at least 4.5:1.",
+                bundle: AppStrings.bundle
+            )
         }
         return text
     }
@@ -210,17 +213,17 @@ enum ThemeContrast {
         let background = theme[.background]
         let pairs = [
             Pair(
-                name: String(localized: "key labels on letter keys"),
+                name: String(localized: "key labels on letter keys", bundle: AppStrings.bundle),
                 text: theme[.keyText],
                 fill: theme[.keyFill]
             ),
             Pair(
-                name: String(localized: "key labels on other keys"),
+                name: String(localized: "key labels on other keys", bundle: AppStrings.bundle),
                 text: theme[.keyText],
                 fill: theme[.specialKeyFill]
             ),
             Pair(
-                name: String(localized: "suggestions on the background"),
+                name: String(localized: "suggestions on the background", bundle: AppStrings.bundle),
                 text: theme[.barText],
                 fill: background
             ),

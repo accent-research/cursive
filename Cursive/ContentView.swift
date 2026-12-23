@@ -211,9 +211,11 @@ struct ContentView: View {
             KeyboardSettings.writeSharedFile()
         }
         .onChange(of: settings) { _, newValue in
+            KeyboardKitStrings.setActiveLanguage(newValue.primaryLanguage)
             newValue.save()
             KeyboardSettings.writeSharedFile()
         }
+        .environment(\.locale, settings.primaryLanguage.uiLocale)
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 SystemAccessibility.syncCurrent()
@@ -267,25 +269,25 @@ struct SettingSlider: View {
         switch unit {
         case .seconds:
             let amount = value.formatted(.number.precision(.fractionLength(2)))
-            return String(localized: "\(amount) s")
+            return String(localized: "\(amount) s", bundle: AppStrings.bundle)
         case .lettersPerSecond:
-            return String(localized: "\(Int(value.rounded())) letters/s")
+            return String(localized: "\(Int(value.rounded())) letters/s", bundle: AppStrings.bundle)
         case .wordsPerSecond:
-            return String(localized: "\(Int(value.rounded())) words/s")
+            return String(localized: "\(Int(value.rounded())) words/s", bundle: AppStrings.bundle)
         case .perSecondSquared:
-            return String(localized: "+\(Int(value.rounded())) words/s each second")
+            return String(localized: "+\(Int(value.rounded())) words/s each second", bundle: AppStrings.bundle)
         case .multiplier:
             let amount = value.formatted(.number.precision(.fractionLength(2)))
-            return String(localized: "\(amount)×")
+            return String(localized: "\(amount)×", bundle: AppStrings.bundle)
         case .uses:
-            return String(localized: "\(Int(value.rounded())) uses")
+            return String(localized: "\(Int(value.rounded())) uses", bundle: AppStrings.bundle)
         case .points:
-            return String(localized: "\(Int(value.rounded())) pt")
+            return String(localized: "\(Int(value.rounded())) pt", bundle: AppStrings.bundle)
         case .percent:
-            return String(localized: "\(Int((value * 100).rounded()))%")
+            return String(localized: "\(Int((value * 100).rounded()))%", bundle: AppStrings.bundle)
         case .keyWidths:
             let amount = value.formatted(.number.precision(.fractionLength(1)))
-            return String(localized: "\(amount) keys")
+            return String(localized: "\(amount) keys", bundle: AppStrings.bundle)
         }
     }
 }

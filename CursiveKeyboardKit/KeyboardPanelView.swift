@@ -174,30 +174,38 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
 
     /// Done, Hide keyboard.
     private func setUpButtons() {
-        let doneTitle = String(localized: "Done", bundle: KeyboardKitStrings.bundle)
-        doneButton.setTitle(doneTitle, for: .normal)
         doneButton.titleLabel?.font = UIFontMetrics(forTextStyle: .headline)
             .scaledFont(for: .systemFont(ofSize: 17, weight: .semibold), maximumPointSize: 22)
         doneButton.titleLabel?.adjustsFontForContentSizeCategory = true
-        let closeTitle = String(localized: "Close", bundle: KeyboardKitStrings.bundle)
-        doneButton.accessibilityUserInputLabels = KeyAccessibility.uniqueLabels([
-            doneTitle, closeTitle, "Done", "Close",
-        ])
         doneButton.accessibilityIdentifier = "panelDone"
         doneButton.addAction(UIAction { [weak self] _ in self?.onAction?(.close) }, for: .touchUpInside)
         // Puts the keyboard away (user, 2026-11-12; some apps give no other way). Next to Done
         // on the right (user, 2026-11-13: long page titles clipped it in the middle).
         hideKeyboardButton.setImage(UIImage(systemName: "keyboard.chevron.compact.down"), for: .normal)
+        hideKeyboardButton.accessibilityIdentifier = "panelHideKeyboard"
+        hideKeyboardButton.addAction(
+            UIAction { [weak self] _ in self?.onAction?(.hideKeyboard) }, for: .touchUpInside
+        )
+        applyLocalizedChrome()
+    }
+
+    private func applyLocalizedChrome() {
+        applyButtonShapes()
+        let doneTitle = String(localized: "Done", bundle: KeyboardKitStrings.bundle)
+        let closeTitle = String(localized: "Close", bundle: KeyboardKitStrings.bundle)
+        doneButton.accessibilityUserInputLabels = KeyAccessibility.uniqueLabels([
+            doneTitle, closeTitle, "Done", "Close",
+        ])
         let hideTitle = String(localized: "Hide keyboard", bundle: KeyboardKitStrings.bundle)
         let dismissTitle = String(localized: "Dismiss keyboard", bundle: KeyboardKitStrings.bundle)
         hideKeyboardButton.accessibilityLabel = hideTitle
         hideKeyboardButton.accessibilityUserInputLabels = KeyAccessibility.uniqueLabels([
             hideTitle, dismissTitle, "Hide keyboard", "Dismiss keyboard",
         ])
-        hideKeyboardButton.accessibilityIdentifier = "panelHideKeyboard"
-        hideKeyboardButton.addAction(
-            UIAction { [weak self] _ in self?.onAction?(.hideKeyboard) }, for: .touchUpInside
-        )
+        titleLabel.text = page.title
+        backControl.accessibilityLabel = page == .main
+            ? page.title
+            : String(localized: "Back to \(page.parent.title)", bundle: KeyboardKitStrings.bundle)
     }
 
     private func setUpTable() {
@@ -264,6 +272,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     public func show(_ newState: State) {
         state = newState
         armed = nil
+        applyLocalizedChrome()
         table.reloadData()
     }
 
@@ -284,10 +293,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
         }
         backChevron.isHidden = newPage == .main
         backControl.isEnabled = newPage != .main
-        backControl.accessibilityLabel = newPage == .main
-            ? newPage.title
-            : String(localized: "Back to \(newPage.parent.title)", bundle: KeyboardKitStrings.bundle)
-        titleLabel.text = newPage.title
+        applyLocalizedChrome()
         table.reloadData()
         if table.numberOfSections > 0 {
             table.setContentOffset(CGPoint(x: 0, y: -table.adjustedContentInset.top), animated: false)

@@ -188,6 +188,9 @@ enum KeyboardLayout {
         var more: [String] = []
         if layer == .letters {
             more += language.preferredAccents[character] ?? []
+            if language == .es || language == .ca, let secondary, secondary == "?" || secondary == "!" {
+                more += variants[secondary] ?? []
+            }
         }
         more += variants[character] ?? []
         if layer == .letters, variants[character] == nil, character.count == 1,

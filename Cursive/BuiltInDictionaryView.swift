@@ -103,10 +103,10 @@ struct BuiltInDictionaryView: View {
         let count = PersonalDictionaryView.words(visible.count)
         if onlyChanged {
             return search.isEmpty
-                ? String(localized: "\(count) changed")
-                : String(localized: "\(count) changed, found")
+                ? String(localized: "\(count) changed", bundle: AppStrings.bundle)
+                : String(localized: "\(count) changed, found", bundle: AppStrings.bundle)
         }
-        return search.isEmpty ? count : String(localized: "\(count) found")
+        return search.isEmpty ? count : String(localized: "\(count) found", bundle: AppStrings.bundle)
     }
 
     private func row(_ word: String) -> some View {
@@ -146,7 +146,10 @@ struct BuiltInDictionaryView: View {
         do {
             try changes.save()
         } catch {
-            saveError = String(localized: "The change couldn't be saved: \(error.localizedDescription)")
+            saveError = String(
+                localized: "The change couldn't be saved: \(error.localizedDescription)",
+                bundle: AppStrings.bundle
+            )
         }
     }
 

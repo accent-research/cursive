@@ -43,6 +43,20 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
         "tr", "pl", "sv", "no", "da", "fi", "cs", "sk", "hu", "ro", "ca", "id", "vi", "ms",
     ]
 
+    /// Learning scopes that ship translated `.xcstrings` UI catalogs across app, keyboard, and kit.
+    public static let uiLocalizedScopes: Set<String> = ["en", "es", "fr", "de", "pt", "it", "nl"]
+
+    /// The `.lproj` code for this language's UI translation, or `nil` when Cursive falls back to
+    /// the device's system language.
+    public var uiLocalizationCode: String? {
+        Self.uiLocalizedScopes.contains(learningScopeID) ? learningScopeID : nil
+    }
+
+    /// Locale to apply to SwiftUI views for this language, falling back to `.current` when untranslated.
+    public var uiLocale: Locale {
+        uiLocalizationCode != nil ? Locale(identifier: rawValue) : .current
+    }
+
     public var title: String {
         switch self {
         case .enUS: String(localized: "English (US)", bundle: KeyboardKitStrings.bundle)
@@ -57,7 +71,7 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
         case .it: String(localized: "Italian", bundle: KeyboardKitStrings.bundle)
         case .nl: String(localized: "Dutch", bundle: KeyboardKitStrings.bundle)
         default:
-            Locale.current.localizedString(forLanguageCode: rawValue)?.localizedCapitalized ?? nativeTitle
+            KeyboardKitStrings.locale.localizedString(forLanguageCode: rawValue)?.localizedCapitalized ?? nativeTitle
         }
     }
 
