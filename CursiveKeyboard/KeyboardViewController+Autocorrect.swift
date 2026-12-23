@@ -132,11 +132,11 @@ extension KeyboardViewController {
             proxy.deleteBackward()
         }
         proxy.insertText(replacement)
-        return AutocorrectTurn(
-            correction: LastCorrection(original: typed, replacement: replacement, separator: separator),
-            nextTapContext: taps.calibrated,
-            nextAtSentenceStart: finished.atSentenceStart
+        let nextStart = finished.atSentenceStart
+        let turn = capitalizePrecedingProperNounPhrase(
+            stem: stem, typed: typed, replacement: replacement, separator: separator
         )
+        return AutocorrectTurn(correction: turn, nextTapContext: taps.calibrated, nextAtSentenceStart: nextStart)
     }
 
     private func takeCalibratedTapContext(
@@ -172,8 +172,8 @@ extension KeyboardViewController {
         if let pronoun = capitalizePronoun(before: separator) {
             return pronoun
         }
-        guard isAutocorrectActive, let decoder = decoderEngine else { return nil }
-        return fixCapitals(before: separator, lexicons: decoder.lexiconsForTyping)
+        guard isAutocorrectActive, allowsPronounFix, let decoder = decoderEngine else { return nil }
+        return fixProperNounCapitals(before: separator, lexicons: decoder.lexiconsForTyping)
     }
 
     private struct ContextScorers {
@@ -270,32 +270,6 @@ extension KeyboardViewController {
     /// lowercase word (typed where the fix is off) don't count.
     func keepsOwnCasing(_ typed: String) -> Bool {
         isLearningActive && learnedWords.keptCasings[typed, default: 0] >= LearnedWords.newWordThreshold
-    }
-
-    /// With "Correct typos automatically" on: "THe" → "The", and lowercase days and months
-    /// capitalised ("monday" → "Monday"). Undone like a correction.
-    private func fixCapitals(before separator: String, lexicons: [Lexicon]) -> LastCorrection? {
-        let proxy = textDocumentProxy
-        let before = proxy.documentContextBeforeInput ?? ""
-        guard !wordContinuesPastCursor else { return nil }
-        let typed = String(before.reversed().prefix(while: FinishedWord.isWordCharacter).reversed())
-        guard !typed.isEmpty, !keptOriginals.contains(typed.lowercased()) else { return nil }
-        let learned = learnedWords
-        let isKnown = { (word: String) in
-            lexicons.contains { LearnedWords.isKnown(word, in: $0) } || learned.count(of: word) > 0
-        }
-        guard let replacement = Autocorrection.fixedDoubleCapital(typed, isKnown: isKnown)
-            ?? (keepsOwnCasing(typed) ? nil : Autocorrection.capitalizedName(typed))
-        else { return nil }
-        if keptLowercaseAt == before {
-            keptLowercaseBeingFinished = true
-            return nil
-        }
-        for _ in 0 ..< typed.count {
-            proxy.deleteBackward()
-        }
-        proxy.insertText(replacement)
-        return LastCorrection(original: typed, replacement: replacement, separator: separator)
     }
 
     /// Puts the original back. A backspace tap drops the separator too (the user is

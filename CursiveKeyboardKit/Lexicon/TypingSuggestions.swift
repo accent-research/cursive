@@ -58,9 +58,19 @@ public nonisolated enum TypingSuggestions {
         }
         let extra = isKnown ? knownWordPenalty : 0
         let allowsCapitalised = typed.first?.isUppercase == true
+        if let proper = Autocorrection.capitalizedProperNoun(typed, in: lexicons) {
+            offer(proper, properNounFrequency(for: proper, in: lexicons))
+        }
         for (spelling, score) in correctionScores(for: key, lexicons: lexicons) {
             if allowsCapitalised || spelling == spelling.lowercased() {
                 offer(spelling, score - extra)
+            }
+        }
+        for (spelling, candidate) in sloppyPrefixCandidates(for: key, lexicons: lexicons, limit: limit + 4) {
+            if allowsCapitalised || spelling == spelling.lowercased()
+                || (key.count >= 5 && Autocorrection.isProperNoun(spelling, in: lexicons))
+            {
+                offer(spelling, candidate.frequency - (candidate.penalty + extra))
             }
         }
         let ranked = scores.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }.map(\.key)
@@ -133,6 +143,11 @@ public nonisolated enum TypingSuggestions {
     /// each node's best frequency below to skip whole branches).
     static func completions(of key: [UInt8], in lexicon: Lexicon, limit: Int) -> [(String, Int)] {
         guard let start = lexicon.node(forKey: key) else { return [] }
+        return completions(below: start, in: lexicon, limit: limit)
+    }
+
+    /// The most frequent words strictly below `start` (best-first search using subtree upper bounds).
+    static func completions(below start: Lexicon.NodeID, in lexicon: Lexicon, limit: Int) -> [(String, Int)] {
         var best: [(String, Int)] = []
         func worst() -> Int {
             best.count < limit ? -1 : best[best.count - 1].1
