@@ -261,7 +261,7 @@ extension KeyboardViewController {
 
     private func casedInsertedCharacter(_ char: String, in view: KeyboardView) -> String {
         guard view.currentLayer == .letters, view.shiftState != .off, char.count == 1 else { return char }
-        return char == "ß" ? "ẞ" : char.uppercased()
+        return activeLanguage.uppercasedCharacter(char)
     }
 
     private func shouldKeepPendingSpace(

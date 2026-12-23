@@ -1,8 +1,8 @@
 import Foundation
 
-/// Languages supported by Cursive's keyboard engine, Wave 1 (`docs/roadmap.md` §6.4).
+/// Languages supported by Cursive's keyboard engine (`docs/roadmap.md` §6.4).
 /// `en-US` is bundled offline inside the app; other packs live under `LanguagePacks/<id>/`
-/// in the shared App Group (populated by Managed Background Assets in Phase 3).
+/// in the shared App Group (populated on demand by Apple-hosted Managed Background Assets).
 public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendable {
     // swiftlint:disable identifier_name
     case enUS = "en-US"
@@ -16,6 +16,21 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
     case pt
     case it
     case nl
+    // Tier-1 Latin expansion
+    case tr
+    case pl
+    case sv
+    case no
+    case da
+    case fi
+    case cs
+    case sk
+    case hu
+    case ro
+    case ca
+    case id
+    case vi
+    case ms
     // swiftlint:enable identifier_name
 
     public static let primaryKey = "primaryLanguage"
@@ -23,7 +38,10 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
     public static let layoutsKey = "languageLayouts"
     public static let defaultValue = KeyboardLanguage.enUS
 
-    public static let allLearningScopes: [String] = ["en", "es", "fr", "de", "pt", "it", "nl"]
+    public static let allLearningScopes: [String] = [
+        "en", "es", "fr", "de", "pt", "it", "nl",
+        "tr", "pl", "sv", "no", "da", "fi", "cs", "sk", "hu", "ro", "ca", "id", "vi", "ms",
+    ]
 
     public var title: String {
         switch self {
@@ -38,6 +56,8 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
         case .pt: String(localized: "Portuguese", bundle: KeyboardKitStrings.bundle)
         case .it: String(localized: "Italian", bundle: KeyboardKitStrings.bundle)
         case .nl: String(localized: "Dutch", bundle: KeyboardKitStrings.bundle)
+        default:
+            Locale.current.localizedString(forLanguageCode: rawValue)?.localizedCapitalized ?? nativeTitle
         }
     }
 
@@ -50,6 +70,20 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
         case .pt: "espaço"
         case .it: "spazio"
         case .nl: "spatie"
+        case .tr: "boşluk"
+        case .pl: "spacja"
+        case .sv: "mellanslag"
+        case .no: "mellomrom"
+        case .da: "mellemrum"
+        case .fi: "väli"
+        case .cs: "mezera"
+        case .sk: "medzera"
+        case .hu: "szóköz"
+        case .ro: "spațiu"
+        case .ca: "espai"
+        case .id: "spasi"
+        case .vi: "dấu cách"
+        case .ms: "ruang"
         }
     }
 
@@ -61,6 +95,14 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
         case .de: "Eingabe"
         case .pt: "retorno"
         case .it: "invio"
+        case .tr: "giriş"
+        case .pl: "powrót"
+        case .sv, .no, .da, .ro: "retur"
+        case .fi: "rivinvaihto"
+        case .cs, .sk, .hu, .id: "enter"
+        case .ca: "retorn"
+        case .vi: "nhập"
+        case .ms: "masuk"
         }
     }
 
@@ -77,6 +119,20 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
         case .pt: "Português"
         case .it: "Italiano"
         case .nl: "Nederlands"
+        case .tr: "Türkçe"
+        case .pl: "Polski"
+        case .sv: "Svenska"
+        case .no: "Norsk"
+        case .da: "Dansk"
+        case .fi: "Suomi"
+        case .cs: "Čeština"
+        case .sk: "Slovenčina"
+        case .hu: "Magyar"
+        case .ro: "Română"
+        case .ca: "Català"
+        case .id: "Bahasa Indonesia"
+        case .vi: "Tiếng Việt"
+        case .ms: "Bahasa Melayu"
         }
     }
 
@@ -86,13 +142,9 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
         case .enGB: "EN-GB"
         case .enCA: "EN-CA"
         case .enAU: "EN-AU"
-        case .es: "ES"
         case .frFR: "FR"
         case .frCA: "FR-CA"
-        case .de: "DE"
-        case .pt: "PT"
-        case .it: "IT"
-        case .nl: "NL"
+        default: rawValue.uppercased()
         }
     }
 
@@ -115,122 +167,17 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
         switch self {
         case .enUS, .enGB, .enCA, .enAU: "en"
         case .frFR, .frCA: "fr"
-        case .es: "es"
-        case .de: "de"
-        case .pt: "pt"
-        case .it: "it"
-        case .nl: "nl"
+        default: rawValue
         }
     }
 
-    /// Layouts authentic and appropriate for this language (strict per-language filtering).
-    public var allowedLayouts: [LetterLayout] {
-        switch self {
-        case .enUS, .enGB, .enCA, .enAU:
-            [.qwerty, .dvorak, .colemak, .colemakDH, .workman, .kasroz, .clearflow]
-        case .es:
-            [.qwertySpanish, .dvorakSpanish]
-        case .frFR:
-            [.azerty, .bepo]
-        case .frCA:
-            [.qwerty, .azerty, .bepo]
-        case .de:
-            [.qwertz, .qwertzUmlaut, .neo2, .dvorakGerman]
-        case .pt:
-            [.qwerty, .nativo]
-        case .it:
-            [.qwerty, .dvorak]
-        case .nl:
-            [.qwerty, .azerty, .dvorak, .colemak]
+    /// Language-aware uppercase conversion for a single key character (Turkish `i` → `İ`, German `ß` → `ẞ`).
+    public func uppercasedCharacter(_ char: String) -> String {
+        if self == .tr {
+            if char == "i" { return "İ" }
+            if char == "ı" { return "I" }
         }
-    }
-
-    public var defaultLayout: LetterLayout {
-        allowedLayouts[0]
-    }
-
-    public var currencySymbol: String {
-        switch self {
-        case .enGB: "£"
-        case .es, .frFR, .de, .pt, .it, .nl: "€"
-        case .enUS, .enCA, .enAU, .frCA: "$"
-        }
-    }
-
-    public var doubleQuotes: (opening: String, closing: String) {
-        switch self {
-        case .frFR, .frCA: ("«", "»")
-        case .de: ("„", "“")
-        default: ("“", "”")
-        }
-    }
-
-    public var singleQuotes: (opening: String, closing: String) {
-        switch self {
-        case .frFR, .frCA: ("‹", "›")
-        case .de: ("‚", "‘")
-        default: ("‘", "’")
-        }
-    }
-
-    /// Language-prioritized accent variants placed first after the key's secondary symbol.
-    /// Empty for English so default pop-up ordering stays unchanged.
-    public var preferredAccents: [String: [String]] {
-        switch self {
-        case .enUS, .enGB, .enCA, .enAU:
-            [:]
-        case .es:
-            ["a": ["á"], "e": ["é"], "i": ["í"], "n": ["ñ"], "o": ["ó"], "u": ["ú", "ü"]]
-        case .frFR, .frCA:
-            [
-                "a": ["à", "â", "æ"], "c": ["ç"], "e": ["é", "è", "ê", "ë"],
-                "i": ["î", "ï"], "o": ["ô", "œ"], "u": ["ù", "û", "ü"], "y": ["ÿ"],
-            ]
-        case .de:
-            ["a": ["ä"], "o": ["ö"], "s": ["ß"], "u": ["ü"]]
-        case .pt:
-            [
-                "a": ["ã", "á", "â", "à"], "c": ["ç"], "e": ["é", "ê"],
-                "i": ["í"], "o": ["õ", "ó", "ô"], "u": ["ú"],
-            ]
-        case .it:
-            ["a": ["à"], "e": ["è", "é"], "i": ["ì", "î"], "o": ["ò", "ó"], "u": ["ù", "ú"]]
-        case .nl:
-            ["e": ["ë", "é", "è"], "i": ["ï"], "o": ["ö"], "u": ["ü"]]
-        }
-    }
-
-    public var usesApostropheElisions: Bool {
-        self == .frFR || self == .frCA || self == .it
-    }
-
-    /// Common apostrophe elision prefixes (lowercase, no apostrophe), ordered longest-first.
-    public var elisionPrefixes: [String] {
-        switch self {
-        case .frFR, .frCA:
-            ["jusqu", "lorsqu", "puisqu", "quoiqu", "qu", "c", "d", "j", "l", "m", "n", "s", "t"]
-        case .it:
-            [
-                "quest", "quell", "anch", "bell", "dall", "dell", "nell", "sant", "sull",
-                "all", "com", "un", "c", "d", "l", "m", "n", "s", "t", "v",
-            ]
-        default:
-            []
-        }
-    }
-
-    /// Splits a French/Italian elided token (e.g. `"L’arbre"` → `("L’", "arbre")`).
-    public func splitElision(_ word: String) -> (prefix: String, stem: String)? {
-        guard usesApostropheElisions, let markIndex = word.firstIndex(where: { $0 == "'" || $0 == "’" }) else {
-            return nil
-        }
-        let stemStart = word.index(after: markIndex)
-        guard stemStart < word.endIndex else { return nil }
-        let stem = String(word[stemStart...])
-        guard stem.first?.isLetter == true else { return nil }
-        let rawPrefix = word[..<markIndex].lowercased()
-        guard elisionPrefixes.contains(rawPrefix) else { return nil }
-        return (String(word[...markIndex]), stem)
+        return char == "ß" ? "ẞ" : char.uppercased()
     }
 }
 

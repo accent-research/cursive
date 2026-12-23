@@ -22,6 +22,7 @@ import unicodedata
 
 SUPPORTED_LANGS = {
     "en-GB", "en-CA", "en-AU", "es", "fr-FR", "fr-CA", "de", "pt", "it", "nl",
+    "tr", "pl", "sv", "no", "da", "fi", "cs", "sk", "hu", "ro", "ca", "id", "vi", "ms",
 }
 ELISION_PREFIXES = {
     "fr-FR": ("jusqu", "lorsqu", "puisqu", "quoiqu", "qu", "c", "d", "j", "l", "m", "n", "s", "t"),
@@ -30,10 +31,11 @@ ELISION_PREFIXES = {
         "quest", "quell", "anch", "bell", "dall", "dell", "nell", "sant", "sull",
         "all", "com", "un", "c", "d", "l", "m", "n", "s", "t", "v",
     ),
+    "ca": ("l", "d", "s", "m", "t", "n"),
 }
 SENTENCE_SPLIT = re.compile(r"(?<=[.!?])[\"')\]]*\s+|\n+")
 TOKEN_RE = re.compile(r"[^\W\d_]+(?:['’-][^\W\d_]+)*", re.UNICODE)
-LATIN_LETTER_RE = re.compile(r"^[A-Za-zÀ-ÖØ-öø-ÿŒœẞß'’-]+$")
+LATIN_LETTER_RE = re.compile(r"^[A-Za-zÀ-ÖØ-öø-ÿ\u0100-\u024F\u1E00-\u1EFF'’-]+$")
 
 START_TOKEN = "<s>"
 UNK_TOKEN = "<unk>"
@@ -96,6 +98,12 @@ def tokenize_sentences(text: str, lang: str) -> list[list[str]]:
     return sentences
 
 
+def lowercase_token(tok: str, lang: str) -> str:
+    if lang == "tr":
+        return tok.replace("İ", "i").replace("I", "ı").lower()
+    return tok.lower()
+
+
 def count_unigrams(
     corpora: list[Path], lang: str, max_docs: int | None
 ) -> tuple[Counter[str], dict[str, Counter[str]], int]:
@@ -109,7 +117,7 @@ def count_unigrams(
             docs += 1
             for sent in tokenize_sentences(text, lang):
                 for idx, tok in enumerate(sent):
-                    low = tok.lower()
+                    low = lowercase_token(tok, lang)
                     uni_counts[low] += 1
                     # Exclude sentence-initial words from casing votes so German nouns keep
                     # their capital while ordinary words ("der", "le", "el") stay lowercase.
@@ -144,7 +152,7 @@ def count_id_ngrams(
                 prev2 = -1
                 prev = start_id
                 for tok in sent:
-                    wid = ids.get(tok.lower(), unk_id)
+                    wid = ids.get(lowercase_token(tok, lang), unk_id)
                     uni[wid] += 1
                     if wid != unk_id:
                         if prev != unk_id:

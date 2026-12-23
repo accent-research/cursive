@@ -185,17 +185,23 @@ public nonisolated enum LanguagePackStore {
         }
     }
 
-    /// Enabled languages whose offline pack (or bundled fallback) is present.
+    /// All installed languages (always including bundled `en-US`), ordered with `primaryLanguage`
+    /// first, then remaining `enabledLanguages`, then any other installed pack in declaration order.
     public static func availableLanguages(
         for settings: KeyboardSettings,
         bundle: Bundle = .main,
         container: URL? = defaultContainerURL()
     ) -> [KeyboardLanguage] {
-        let normalized = KeyboardSettings.normalizedEnabledLanguages(
-            settings.enabledLanguages,
-            primary: settings.primaryLanguage
-        )
-        let installed = normalized.filter { isInstalled($0, bundle: bundle, container: container) }
-        return installed.isEmpty ? [.enUS] : installed
+        var seen = Set<KeyboardLanguage>()
+        var result: [KeyboardLanguage] = []
+        let candidates = [settings.primaryLanguage] + settings.enabledLanguages + KeyboardLanguage.allCases
+        for language in candidates where seen.insert(language).inserted {
+            if hasDedicatedPack(language, container: container)
+                || (language.isBundled && bundle.url(forResource: "en-US", withExtension: "lexicon") != nil)
+            {
+                result.append(language)
+            }
+        }
+        return result.isEmpty ? [.enUS] : result
     }
 }

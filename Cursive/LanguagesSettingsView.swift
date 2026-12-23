@@ -30,8 +30,9 @@ struct LanguagesSettingsView: View {
                 Text("Installed")
             } footer: {
                 Text("""
-                    Only layouts suited to each language are offered. When more than one language is \
-                    enabled, a Language dropdown appears at the top of the keyboard's settings menu.
+                    Tap an installed language to set it as the default. Only layouts suited to each \
+                    language are offered, and every installed language appears automatically in the \
+                    keyboard's settings menu when more than one is installed.
                     """)
             }
 
@@ -71,10 +72,6 @@ struct LanguagesSettingsView: View {
                 }
             }
             .font(.subheadline)
-            if settings.primaryLanguage != language {
-                Toggle("Show in keyboard menu", isOn: menuToggleBinding(for: language))
-                    .font(.subheadline)
-            }
         }
         .padding(.vertical, 2)
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {
@@ -177,22 +174,5 @@ struct LanguagesSettingsView: View {
             ByteCountFormatter.string(fromByteCount: bytes, countStyle: .file)
         default: ""
         }
-    }
-
-    private func menuToggleBinding(for language: KeyboardLanguage) -> Binding<Bool> {
-        Binding(
-            get: { settings.enabledLanguages.contains(language) },
-            set: { included in
-                if included {
-                    LanguagePackManager.applyInstalled(language, to: &settings)
-                } else {
-                    settings.enabledLanguages.removeAll { $0 == language }
-                    settings.enabledLanguages = KeyboardSettings.normalizedEnabledLanguages(
-                        settings.enabledLanguages,
-                        primary: settings.primaryLanguage
-                    )
-                }
-            }
-        )
     }
 }

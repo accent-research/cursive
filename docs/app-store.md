@@ -58,7 +58,7 @@ Builds expire 90 days after upload.
 - **Age rating:** 9+ (profanity "Infrequent/Mild": the dictionary keeps vulgar words at their real frequencies, unfiltered; everything else "None"). `decisions.md`, 2026-11-15.
 - **Keywords (100 characters, staged on `1.2`):** `autocorrect,privacy,glide,typing,azerty,qwertz,dvorak,colemak,bepo,multilingual,dictionary,theme`
 - **What's New in `1.2` (staged across `en-US`, `es-ES`, `fr-FR`, `de-DE`, `pt-PT`/`pt-BR`, `it`, `nl-NL`):**
-  - `en-US`: Optional on-demand Apple-hosted language packs for 10 additional languages (`en-GB`, `en-CA`, `en-AU`, `es`, `fr-FR`, `fr-CA`, `de`, `pt`, `it`, `nl`) alongside bundled `en-US`, 16 regional and ergonomic layouts (`AZERTY`, `BÉPO`, `QWERTZ`, `Neo 2`, `QWERTY (Ñ)`, `Dvorak (Ñ)`, `Nativo`, and more), full UI localization in 7 languages, proper-noun auto-capitalization, sloppy prefix completions, full-hold backspace undo with drag-off swipe reinterpretation, and long-press special-character spacing. Requires iOS/iPadOS 26.0+.
+  - `en-US`: Optional on-demand Apple-hosted language packs for 24 additional Latin-script languages (including Turkish, Polish, Nordic, Czech, Slovak, Hungarian, Romanian, Catalan, Indonesian, Vietnamese, Malay, Spanish, French, German, Portuguese, Italian, Dutch, and UK/CA/AU English) alongside bundled `en-US`, 21 regional and ergonomic layouts (`Türkçe Q`, `Türkçe F`, `AZERTY`, `BÉPO`, `QWERTZ`, `Neo 2`, `QWERTY (ÅÄÖ/ÅØÆ/ÅÆØ)`, `QWERTY (Ñ)`, `Dvorak (Ñ)`, `Nativo`, and more), Apple-template language punctuation (`¿`/`¡`, AZERTY `'`, localized `.com` TLDs), Turkish `i`/`İ` and `ı`/`I` casing, full UI localization in 7 languages, proper-noun auto-capitalization, sloppy prefix completions, and full-hold backspace undo with drag-off swipe reinterpretation. Requires iOS/iPadOS 26.0+.
   - `es-ES`: Paquetes de idioma opcionales bajo demanda alojados por Apple para 10 idiomas adicionales (junto con `en-US` integrado), 16 disposiciones regionales y ergonómicas, interfaz localizada en 7 idiomas, mayúsculas automáticas en nombres propios, sugerencias ampliadas, deshacer borrado completo y espaciado mejorado. Requiere iOS/iPadOS 26.0+.
   - `fr-FR`: Packs de langue optionnels à la demande hébergés par Apple pour 10 langues supplémentaires (avec `en-US` inclus), 16 dispositions régionales et ergonomiques (`AZERTY`, `BÉPO`…), interface traduite en 7 langues, majuscules automatiques des noms propres, complétions améliorées et annulation complète de suppression. Nécessite iOS/iPadOS 26.0+.
   - `de-DE`: Optionale, von Apple gehostete Sprachpakete auf Abruf für 10 weitere Sprachen (zuzüglich integriertem `en-US`), 16 regionale und ergonomische Belegungen (`QWERTZ`, `Neo 2`…), Benutzeroberfläche in 7 Sprachen, automatische Großschreibung von Eigennamen, erweiterte Wortvorschläge und vollständiges Rückgängigmachen beim Löschen. Erfordert iOS/iPadOS 26.0+.
@@ -83,8 +83,8 @@ Builds expire 90 days after upload.
   > • Open source under Apache 2.0 at github.com/accent-research/cursive — inspect every line of code and how the models are built.
   >
   > LANGUAGES & LAYOUTS
-  > • Bundled English (US) offline, plus optional on-demand Apple-hosted packs for English (UK, Canada, Australia), Spanish, French (France, Canada), German, Portuguese, Italian, and Dutch.
-  > • 16 regional and ergonomic layouts tailored to each language: QWERTY, QWERTY (Ñ), QWERTZ, QWERTZ (ÄÖÜ), AZERTY, BÉPO, Neo 2, Dvorak, Dvorak (DE), Dvorak (Ñ), Nativo, Colemak, Colemak-DH, Workman, plus KASROZ and ClearFlow with built-in practice levels.
+  > • Bundled English (US) offline, plus 24 optional on-demand Apple-hosted packs: English (UK, Canada, Australia), Spanish, French (France, Canada), German, Portuguese, Italian, Dutch, Turkish, Polish, Swedish, Norwegian, Danish, Finnish, Czech, Slovak, Hungarian, Romanian, Catalan, Indonesian, Vietnamese, and Malay.
+  > • 21 regional and ergonomic layouts tailored to each language: QWERTY, QWERTY (Ñ), Türkçe Q, Türkçe F, QWERTY (ÅÄÖ/ÅØÆ/ÅÆØ), QWERTZ, QWERTZ (ÄÖÜ), AZERTY, BÉPO, Neo 2, Dvorak, Dvorak (DE), Dvorak (Ñ), Nativo, Colemak, Colemak-DH, Workman, plus KASROZ and ClearFlow with built-in practice levels.
   > • Localized app and keyboard interface in 7 languages: English, Spanish, French, German, Portuguese, Italian, and Dutch.
   >
   > SWIPING & AUTOCORRECT
@@ -101,7 +101,7 @@ Builds expire 90 days after upload.
   >
   > iPad
   > • Full-width, compact and split keyboards. On the split keyboard, both thumbs can swipe one word.
-- **Promotional text** (changeable without review; live on `1.0` and staged on `1.2`): Open-source swipe-to-text keyboard in 11 languages that types what you mean. Nothing you type leaves your device: no Full Access, no keyboard network access, no tracking.
+- **Promotional text** (changeable without review; live on `1.0` and staged on `1.2`): Open-source swipe-to-text keyboard in 25 languages that types what you mean. Nothing you type leaves your device: no Full Access, no keyboard network access, no tracking.
 - **App Review Notes:**
   > Cursive is a third-party swipe and tap keyboard (iOS/iPadOS 26.0+) that works completely offline without Full Access (RequestsOpenAccess = NO). Because Cursive never requests Full Access, iOS intentionally does not show an "Allow Full Access" switch for it in Settings.
   >

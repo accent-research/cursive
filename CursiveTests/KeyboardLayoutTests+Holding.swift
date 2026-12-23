@@ -26,7 +26,7 @@ extension KeyboardLayoutTests {
         let key = try hold("l", on: view)
         let popup = try #require(view.popup)
         #expect(popup.selectedVariant == nil, "nothing chosen until the finger moves up")
-        #expect(popup.variants == ["@", "ł"], "the symbol letting go types, then the accents")
+        #expect(popup.variants == ["@", "ł", "ľ", "ĺ"], "the symbol letting go types, then the accents")
         // "l" is near the right edge, so its pop-up runs right to left: "ł" is one cell left.
         #expect(popup.isRightToLeft)
         let accentCell = CGPoint(x: popup.frame.maxX - 4 - key.bounds.width * 1.5, y: popup.frame.midY)
@@ -151,7 +151,7 @@ extension KeyboardLayoutTests {
     @Test func numberKeysOfferTheirSymbolsRelatedCharacterNext() {
         // Holding 6 offers % (letting go), then ‰ further along the pop-up.
         #expect(KeyboardLayout.popupCharacters(for: "6", layer: .numbers) == ["%", "‰"])
-        #expect(KeyboardLayout.popupCharacters(for: "$", layer: .numbers) == ["€", "£", "¥", "¢", "₩"])
+        #expect(KeyboardLayout.popupCharacters(for: "$", layer: .numbers) == ["€", "£", "¥", "¢", "₩", "₺", "₫"])
     }
 
     @Test func sectionSignIsOfferedAcrossAllThreeKeyboards() {

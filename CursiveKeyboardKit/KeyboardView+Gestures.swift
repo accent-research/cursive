@@ -120,10 +120,12 @@ extension KeyboardView {
         // edge, starting over it and running left instead, so the first cells stay near the
         // finger. Above the top row it may cover the suggestions bar (`popupHeadroom`), but
         // no further.
-        let width = CGFloat(cells.count) * key.bounds.width + 8
+        let maxCellWidth = max(20, (bounds.width - 12) / CGFloat(max(cells.count, 1)))
+        let cellSize = CGSize(width: min(key.bounds.width, maxCellWidth), height: key.bounds.height)
+        let width = CGFloat(cells.count) * cellSize.width + 8
         let isRightToLeft = key.frame.minX - 4 + width > bounds.maxX - 2
         let popup = VariantPopupView(
-            variants: cells, shifted: shifted, cellSize: key.bounds.size, theme: theme,
+            variants: cells, shifted: shifted, cellSize: cellSize, theme: theme,
             isRightToLeft: isRightToLeft
         )
         popup.keyIndex = symbol == nil ? nil : 0

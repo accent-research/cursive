@@ -40,9 +40,14 @@ extension LetterLayout {
         switch self {
         case .qwerty: ["qwertyuiop", "asdfghjkl", "zxcvbnm"]
         case .qwertySpanish: ["qwertyuiop", "asdfghjklñ", "zxcvbnm"]
+        case .qwertyTurkish: ["qwertyuıopğü", "asdfghjklşi", "zxcvbnmöç"]
+        case .turkishF: ["fgğıodrnhpqw", "uieaütkmlyş", "jövcçzsbx"]
+        case .qwertyNordicAao: ["qwertyuiopå", "asdfghjklöä", "zxcvbnm"]
+        case .qwertyNorwegian: ["qwertyuiopå", "asdfghjkløæ", "zxcvbnm"]
+        case .qwertyDanish: ["qwertyuiopå", "asdfghjklæø", "zxcvbnm"]
         case .qwertz: ["qwertzuiop", "asdfghjkl", "yxcvbnm"]
         case .qwertzUmlaut: ["qwertzuiopü", "asdfghjklöä", "yxcvbnm"]
-        case .azerty: ["azertyuiop", "qsdfghjklm", "wxcvbn"]
+        case .azerty: ["azertyuiop", "qsdfghjklm", "wxcvbn'"]
         case .bepo: ["bépoèvdljzw", "auiectsrnmç", "êàyxkqghf"]
         case .neo2: ["xvlcwkhgfqß", "uiaeosnrtdy", "üöäpzbmj"]
         case .dvorak: ["',.pyfgcrl", "aoeuidhtns", "qjkxbmwvz"]
@@ -77,7 +82,10 @@ extension LetterLayout {
     /// (`Autocorrection.spaceSlip`).
     public var spaceBarNeighbours: Set<Character> {
         switch self {
-        case .qwerty, .qwertySpanish, .qwertz, .qwertzUmlaut: Set("xcvbnm")
+        case .qwerty, .qwertySpanish, .qwertyTurkish, .qwertyNordicAao, .qwertyNorwegian, .qwertyDanish,
+             .qwertz, .qwertzUmlaut:
+            Set("xcvbnm")
+        case .turkishF: Set("vcçzsb")
         case .azerty: Set("xcvbn")
         case .bepo: Set("yxkqgh")
         case .neo2: Set("äpzbm")
