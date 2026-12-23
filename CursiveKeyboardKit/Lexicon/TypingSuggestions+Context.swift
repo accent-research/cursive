@@ -9,13 +9,12 @@ extension TypingSuggestions {
         var staticScore: Int
     }
 
-    static func contextualSuggestions(
+    private static func contextualCandidates(
         for typed: String,
         key: [UInt8],
         lexicons: [Lexicon],
-        limit: Int,
-        contextScores: ([String]) -> [Float]?
-    ) -> [String]? {
+        limit: Int
+    ) -> [CandidateScore] {
         let isKnown = lexicons.contains { lexicon in
             lexicon.lookup(typed).contains { $0.spelling == typed || $0.spelling == typed.lowercased() }
         }
@@ -37,19 +36,38 @@ extension TypingSuggestions {
                 offer(spelling, channel: 0, staticScore: frequency)
             }
         }
+        if let proper = Autocorrection.capitalizedProperNoun(typed, in: lexicons) {
+            offer(proper, channel: 0, staticScore: properNounFrequency(for: proper, in: lexicons))
+        }
         for (spelling, candidate) in correctionCandidates(for: key, lexicons: lexicons)
             where allowsCapitalised || spelling == spelling.lowercased()
         {
             let penalty = candidate.penalty == 0 ? 0 : candidate.penalty + extra
-            let channel = penalty == 0
-                ? Float(0)
-                : contextualTypoPrior - Float(penalty) * contextualNatsPerPoint
+            let channel = penalty == 0 ? Float(0) : contextualTypoPrior - Float(penalty) * contextualNatsPerPoint
             offer(spelling, channel: channel, staticScore: candidate.frequency - penalty)
         }
-        guard !bestByWord.isEmpty else { return [] }
-        let entries = bestByWord.map {
+        for (spelling, candidate) in sloppyPrefixCandidates(for: key, lexicons: lexicons, limit: min(poolLimit, 16))
+            where allowsCapitalised || spelling == spelling.lowercased()
+            || (key.count >= 5 && Autocorrection.isProperNoun(spelling, in: lexicons))
+        {
+            let penalty = candidate.penalty + extra
+            let channel = contextualTypoPrior - Float(penalty) * contextualNatsPerPoint
+            offer(spelling, channel: channel, staticScore: candidate.frequency - penalty)
+        }
+        return bestByWord.map {
             CandidateScore(word: $0.key, channel: $0.value.channel, staticScore: $0.value.staticScore)
         }
+    }
+
+    static func contextualSuggestions(
+        for typed: String,
+        key: [UInt8],
+        lexicons: [Lexicon],
+        limit: Int,
+        contextScores: ([String]) -> [Float]?
+    ) -> [String]? {
+        let entries = contextualCandidates(for: typed, key: key, lexicons: lexicons, limit: limit)
+        guard !entries.isEmpty else { return [] }
         guard let logProbs = contextScores(entries.map(\.word)), logProbs.count == entries.count else { return nil }
         let ranked = entries.indices.sorted { lhs, rhs in
             let left = entries[lhs], right = entries[rhs]

@@ -311,7 +311,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         }
     }
 
-    func keyboardView(_ view: KeyboardView, didSwipe path: SwipePath, candidates: [String]) {
+    private func clearStateForSwipe() {
         isHoldingBackspace = false
         isDeletingWords = false
         deletedWordsBuffer = ""
@@ -322,13 +322,17 @@ extension KeyboardViewController: KeyboardViewDelegate {
         pendingPunctuationSpace = nil
         doubleSpacePeriodContext = nil
         smartPunctuationUndo = nil
+    }
+
+    func keyboardView(_ view: KeyboardView, didSwipe path: SwipePath, candidates: [String]) {
+        clearStateForSwipe()
         guard !swipeIntoSearch(candidates) else { return }
         // Settings were checked just before the decode (`keyboardViewSwipeContext`): not again
         // here (0.9 ms a swipe on the phone, item 19, 2026-11-19).
         // The swipe before, if this one follows its word (pair decoding).
-        let restoredBefore = restoredBackspaceBefore
+        var restoredBefore = restoredBackspaceBefore
         restoredBackspaceBefore = nil
-        let textBefore = restoredBefore ?? textDocumentProxy.documentContextBeforeInput ?? ""
+        var textBefore = restoredBefore ?? textDocumentProxy.documentContextBeforeInput ?? ""
         let previousSwipe = isRecalled || suggestions?.isStillCurrent(textBeforeCursor: textBefore) != true
             ? nil : suggestions
         finishSwipeCorrection()
@@ -351,6 +355,9 @@ extension KeyboardViewController: KeyboardViewDelegate {
         new.swipeScores = decoderEngine?.lastSwipeScores ?? [:]
         let previousUncorrected = takeUncorrectedWord()
         revisePreviousSwipe(previousSwipe, new: &new, textBefore: textBefore)
+        applySwipeProperNounCasing(
+            to: &new, textBefore: &textBefore, restoredBefore: &restoredBefore, casing: casing.casing
+        )
         insertSwipedWord(new.current, after: restoredBefore)
         announceFinishedSwipe(new.current)
         noteSwipedWord(new)
