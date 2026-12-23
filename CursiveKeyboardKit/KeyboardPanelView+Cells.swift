@@ -5,6 +5,8 @@ extension KeyboardPanelView {
 
     func fill(_ cell: UITableViewCell, at indexPath: IndexPath) {
         switch section(indexPath.section) {
+        case .language:
+            configureLanguageDropdown(cell)
         case .learning:
             configureSwitch(
                 cell, title: "Private mode", isOn: state.privateMode,
@@ -40,6 +42,40 @@ extension KeyboardPanelView {
         case nil:
             break
         }
+    }
+
+    private func configureLanguageDropdown(_ cell: UITableViewCell) {
+        cell.textLabel?.text = "Language"
+        cell.textLabel?.textColor = theme.keyText
+        let button = UIButton(type: .system)
+        var config = UIButton.Configuration.plain()
+        config.title = state.activeLanguage.title
+        config.image = UIImage(
+            systemName: "chevron.up.chevron.down",
+            withConfiguration: UIImage.SymbolConfiguration(pointSize: 13, weight: .semibold)
+        )
+        config.imagePlacement = .trailing
+        config.imagePadding = 6
+        config.contentInsets = NSDirectionalEdgeInsets(top: 6, leading: 10, bottom: 6, trailing: 4)
+        config.baseForegroundColor = theme.swipeTrail
+        button.configuration = config
+        button.showsMenuAsPrimaryAction = true
+        button.changesSelectionAsPrimaryAction = false
+        button.accessibilityIdentifier = "languageDropdown"
+        button.accessibilityLabel = "Language"
+        button.accessibilityValue = state.activeLanguage.title
+        let actions = state.availableLanguages.map { lang in
+            UIAction(
+                title: lang.title,
+                subtitle: lang.nativeTitle != lang.title ? lang.nativeTitle : nil,
+                state: lang == state.activeLanguage ? .on : .off
+            ) { [weak self] _ in
+                self?.onAction?(.selectLanguage(lang))
+            }
+        }
+        button.menu = UIMenu(children: actions)
+        button.sizeToFit()
+        cell.accessoryView = button
     }
 
     private func configureWordListLink(_ cell: UITableViewCell, page: Page) {

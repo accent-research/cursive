@@ -6,6 +6,8 @@ import UIKit
 final class BackgroundIOState {
     var learnedWords: LearnedWords
     var learnedPhrases: LearnedPhrases
+    var learningScope = "en"
+    var activeLanguage: KeyboardLanguage = .enUS
     var didLoadLearningStores: Bool
     var isLoadingLearningStores = false
     var learningWipeGeneration: UInt64 = 0
@@ -71,6 +73,23 @@ final class BackgroundIOState {
         }
         learnedPhrases.save(inBackground: true)
         return removed
+    }
+
+    func switchLearningScope(to scope: String, directory: URL?, loadSynchronously: Bool) {
+        if learnedWords.hasLoadedFromDisk {
+            learnedWords.save(inBackground: true)
+        }
+        if learnedPhrases.hasLoadedFromDisk {
+            learnedPhrases.save(inBackground: true)
+        }
+        learningScope = scope
+        learningWipeGeneration &+= 1
+        isLoadingLearningStores = false
+        pendingPersonalWordsForDiff = nil
+        learnedWords = LearnedWords(directory: directory, scope: scope, loadFromDisk: loadSynchronously)
+        learnedPhrases = LearnedPhrases(directory: directory, scope: scope, loadFromDisk: loadSynchronously)
+        didLoadLearningStores = loadSynchronously
+        dictionaryPacksStamp = nil
     }
 }
 
@@ -186,6 +205,7 @@ extension KeyboardViewController {
         var changesURL: URL?
         var packsManifestURL: URL?
         var packsDirectoryURL: URL?
+        var activeLanguage: KeyboardLanguage
         var personalStamp: Date??
         var changesStamp: Date??
         var packsStamp: Date??
@@ -196,6 +216,7 @@ extension KeyboardViewController {
             changesURL = state.dictionaryChangesURL()
             packsManifestURL = state.dictionaryPacksManifestURL()
             packsDirectoryURL = state.dictionaryPacksDirectoryURL()
+            activeLanguage = state.activeLanguage
             personalStamp = state.personalDictionaryStamp
             changesStamp = state.dictionaryChangesStamp
             packsStamp = state.dictionaryPacksStamp
@@ -212,6 +233,7 @@ extension KeyboardViewController {
         let kStamp = DictionaryPackStore.modificationDate(at: targets.packsManifestURL)
         let loadedPacks: [Lexicon]? = targets.packsStamp != .some(kStamp)
             ? DictionaryPackStore.loadEnabledLexicons(
+                for: targets.activeLanguage,
                 manifestURL: targets.packsManifestURL, directoryURL: targets.packsDirectoryURL
             )
             : nil
@@ -301,6 +323,7 @@ extension KeyboardViewController {
         if state.dictionaryPacksStamp != .some(kStamp) {
             state.dictionaryPacksStamp = .some(kStamp)
             let packs = DictionaryPackStore.loadEnabledLexicons(
+                for: state.activeLanguage,
                 manifestURL: packsURL, directoryURL: state.dictionaryPacksDirectoryURL()
             )
             state.dictionaryPackLexicons = packs

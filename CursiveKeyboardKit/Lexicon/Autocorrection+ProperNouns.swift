@@ -16,16 +16,20 @@ extension Autocorrection {
     /// Capitalizes a lowercase single-word proper noun if unambiguous: checks days/months,
     /// `unambiguousProperNouns`, and then entries that exist only capitalized (or non-acronym
     /// mixed-case) in `lexicons`. Returns nil if the word is also known in lowercase.
-    public static func capitalizedProperNoun(_ word: String, in lexicons: [Lexicon]) -> String? {
+    public static func capitalizedProperNoun(
+        _ word: String, in lexicons: [Lexicon], isEnglish: Bool = true
+    ) -> String? {
         guard !word.isEmpty,
               word == word.lowercased(),
               word.allSatisfy({ $0.isLetter || $0 == "'" || $0 == "’" })
         else { return nil }
-        if let name = capitalizedName(word) {
-            return name
-        }
-        if let curated = unambiguousProperNouns[word] {
-            return curated
+        if isEnglish {
+            if let name = capitalizedName(word) {
+                return name
+            }
+            if let curated = unambiguousProperNouns[word] {
+                return curated
+            }
         }
         let normalised = word.replacingOccurrences(of: "’", with: "'")
         guard !hasLowercaseEntry(normalised, in: referenceLexicons(in: lexicons)) else { return nil }

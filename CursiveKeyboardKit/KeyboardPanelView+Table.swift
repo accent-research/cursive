@@ -9,7 +9,7 @@ public extension KeyboardPanelView {
 
     func tableView(_: UITableView, numberOfRowsInSection section: Int) -> Int {
         switch self.section(section) {
-        case .learning, .wordsLink: 1
+        case .language, .learning, .wordsLink: 1
         case .search, .sort: 1
         case .words: max(learnedShown.count, 1)
         case .wordLists: wordListPages.count
@@ -97,8 +97,8 @@ public extension KeyboardPanelView {
         switch self.section(section) {
         case .learning: "Privacy"
         case .words: isSearching ? "Matches (\(learnedShown.count))" : "Swipeable (\(state.learnedWords.count))"
-        case .wordsLink, .wordLists, .notYetSwipeable, .demoted, .deleteAll, .typeAdded, .addedWords, .search, .sort,
-             nil: nil
+        case .language, .wordsLink, .wordLists, .notYetSwipeable, .demoted, .deleteAll, .typeAdded, .addedWords,
+             .search, .sort, nil: nil
         }
     }
 
@@ -108,6 +108,7 @@ public extension KeyboardPanelView {
             return nil
         }
         return switch self.section(section) {
+        case .language: nil
         case .learning where state.privateModeIsAutomatic:
             "On by itself in this field (passwords, email, numbers and the like): nothing is learned or "
                 + "logged and learned words aren't used. Your personal dictionary still works."

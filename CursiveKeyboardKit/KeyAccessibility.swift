@@ -245,7 +245,9 @@ extension KeyboardView {
     }
 
     private func characterAccessibilityActions(for char: String) -> [UIAccessibilityCustomAction]? {
-        guard let cells = KeyboardLayout.popupCharacters(for: char, layer: currentLayer, letters: letterLayout),
+        guard let cells = KeyboardLayout.popupCharacters(
+            for: char, layer: currentLayer, letters: letterLayout, language: language
+        ),
               !cells.isEmpty
         else { return nil }
         let shifted = currentLayer == .letters && shiftState != .off

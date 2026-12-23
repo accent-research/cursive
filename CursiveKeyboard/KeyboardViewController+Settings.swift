@@ -12,6 +12,7 @@ extension KeyboardViewController {
         #if DEBUG
             if let testEnvironment {
                 keyboardView.settings = testEnvironment.settings
+                applyActiveLanguage(resolvedActiveLanguage())
                 applyHand()
                 applyLetterLayout()
                 if testEnvironment.systemAccessibilityURL != nil {
@@ -35,6 +36,7 @@ extension KeyboardViewController {
             keyboardView.settings = KeyboardSettings.loadShared()
             themeLibrary = ThemeLibrary.loadShared()
         }
+        applyActiveLanguage(resolvedActiveLanguage())
         applyHand()
         applyLetterLayout()
         updateTheme()
@@ -60,7 +62,10 @@ extension KeyboardViewController {
         let settings = KeyboardSettings.loadShared()
         initialSettings = settings
         keyboardView.settings = settings
-        keyboardView.letterLayout = settings.letterLayout
+        let initialLanguage = resolvedActiveLanguage()
+        activeLanguage = initialLanguage
+        keyboardView.language = initialLanguage
+        keyboardView.letterLayout = settings.layout(for: initialLanguage)
         settingsDocument = currentDocumentIdentifier
         settingsStamp = KeyboardSettings.sharedFileModificationDate()
     }

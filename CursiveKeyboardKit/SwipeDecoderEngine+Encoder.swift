@@ -10,25 +10,66 @@ extension SwipeDecoderEngine {
         return encode(path, keys: keys, timing: &timing)
     }
 
+    private struct ExtraLetterKey {
+        var slot: Int
+        var character: Character
+        var baseClass: Int?
+    }
+
+    private static let peakedAccentThreshold: Float = -1.8
+
     func encode(_ path: SwipePath, keys: [SwipeKey], timing: inout Timing) -> Emissions? {
         let start = ProcessInfo.processInfo.systemUptime
-        // The letters only: the encoder knows nothing of punctuation keys (Dvorak's ' , .).
-        let letters = keys.filter { $0.label.count == 1 && ("a" ... "z").contains($0.label) }
+        let asciiLetters = keys.filter { $0.label.count == 1 && ("a" ... "z").contains($0.label) }
             .sorted { $0.label < $1.label }
+        let extraLetters = keys.filter {
+            $0.label.count == 1 && $0.label.first?.isLetter == true && !("a" ... "z").contains($0.label)
+        }.sorted { $0.label < $1.label }
+        let letters = asciiLetters + extraLetters
         guard path.points.count > 1, !letters.isEmpty, letters.count <= Self.maxKeys,
               let frame = LetterFrame(keys: letters)
         else { return nil }
 
-        let resampled = Self.resample(path.points.map { frame.map(x: $0.x, y: $0.y, time: $0.time) })
-        var features = [Float](repeating: 0, count: 2 * Self.pointCount)
+        let features = Self.pathFeatures(path.points, frame: frame)
+        let built = Self.buildKeyInputs(letters: letters, frame: frame)
+        let afterPreprocess = ProcessInfo.processInfo.systemUptime
+
+        let output = encoderLock.withLock { runEncoder(features, built.inputs) }
+        timing.preprocess = (afterPreprocess - start) * 1000
+        timing.inference = (ProcessInfo.processInfo.systemUptime - afterPreprocess) * 1000
+        guard let output else { return nil }
+        let folded = Self.foldExtraLetters(
+            output: output, letterClass: built.inputs.letterClass, extraKeys: built.extras
+        )
+        return Emissions(
+            logProbs: folded.logProbs, steps: output.steps, classes: output.classes,
+            letterClass: built.inputs.letterClass, blankClass: output.classes - 1, features: features,
+            letterCentres: built.letterCentres, peakedAccents: folded.peaked
+        )
+    }
+
+    private static func pathFeatures(_ points: [SwipePoint], frame: LetterFrame) -> [Float] {
+        let resampled = resample(points.map { frame.map(x: $0.x, y: $0.y, time: $0.time) })
+        var features = [Float](repeating: 0, count: 2 * pointCount)
         for (index, point) in resampled.enumerated() {
             features[index] = Float(point.x)
-            features[Self.pointCount + index] = Float(point.y)
+            features[pointCount + index] = Float(point.y)
         }
-        var keyCentres = [Float](repeating: 0, count: Self.maxKeys * 2)
-        var mask = [Bool](repeating: false, count: Self.maxKeys)
+        return features
+    }
+
+    private struct BuiltKeyInputs {
+        var inputs: KeyInputs
+        var letterCentres: [SwipeTemplate.Point?]
+        var extras: [ExtraLetterKey]
+    }
+
+    private static func buildKeyInputs(letters: [SwipeKey], frame: LetterFrame) -> BuiltKeyInputs {
+        var keyCentres = [Float](repeating: 0, count: maxKeys * 2)
+        var mask = [Bool](repeating: false, count: maxKeys)
         var letterClass = [Int?](repeating: nil, count: LexiconFormat.alphabetSize)
         var letterCentres = [SwipeTemplate.Point?](repeating: nil, count: LexiconFormat.alphabetSize)
+        var extras: [ExtraLetterKey] = []
         for (index, key) in letters.enumerated() {
             let centre = frame.map(x: key.center.x, y: key.center.y, time: 0)
             keyCentres[index * 2] = Float(centre.x)
@@ -37,22 +78,62 @@ extension SwipeDecoderEngine {
             if let scalar = key.label.unicodeScalars.first, key.label.unicodeScalars.count == 1,
                ("a" ... "z").contains(scalar)
             {
-                letterClass[Int(scalar.value - 97)] = index
-                letterCentres[Int(scalar.value - 97)] = SwipeTemplate.Point(x: centre.x, y: centre.y)
+                let idx = Int(scalar.value - 97)
+                letterClass[idx] = index
+                letterCentres[idx] = SwipeTemplate.Point(x: centre.x, y: centre.y)
+            } else if let char = key.label.first {
+                let folded = LexiconFormat.key(for: key.label)
+                let baseClass = folded?.count == 1 ? Int(folded?[0] ?? 0) : nil
+                extras.append(ExtraLetterKey(slot: index, character: char, baseClass: baseClass))
             }
         }
-        let inputs = KeyInputs(centres: keyCentres, mask: mask, letterClass: letterClass)
-        let afterPreprocess = ProcessInfo.processInfo.systemUptime
-
-        let output = encoderLock.withLock { runEncoder(features, inputs) }
-        timing.preprocess = (afterPreprocess - start) * 1000
-        timing.inference = (ProcessInfo.processInfo.systemUptime - afterPreprocess) * 1000
-        guard let output else { return nil }
-        return Emissions(
-            logProbs: output.logProbs, steps: output.steps, classes: output.classes,
-            letterClass: letterClass, blankClass: output.classes - 1, features: features,
-            letterCentres: letterCentres
+        return BuiltKeyInputs(
+            inputs: KeyInputs(centres: keyCentres, mask: mask, letterClass: letterClass),
+            letterCentres: letterCentres,
+            extras: extras
         )
+    }
+
+    func applyPeakedAccentBonus(to candidates: inout [CTCBeamSearch.Candidate], peaked: Set<Character>) {
+        for index in candidates.indices {
+            let lower = candidates[index].spelling.lowercased()
+            let hits = peaked.count { lower.contains($0) }
+            if hits > 0 {
+                candidates[index].score += 0.75 * Double(hits)
+            }
+        }
+    }
+
+    private static func foldExtraLetters(
+        output: EncoderOutput, letterClass: [Int?], extraKeys: [ExtraLetterKey]
+    ) -> (logProbs: [Float], peaked: Set<Character>) {
+        guard !extraKeys.isEmpty else { return (output.logProbs, []) }
+        var logProbs = output.logProbs
+        var peaked = Set<Character>()
+        let classes = output.classes
+        for extra in extraKeys {
+            var maxProb = -Float.infinity
+            let baseSlot = extra.baseClass.flatMap { letterClass[$0] }
+            for step in 0 ..< output.steps {
+                let offset = step * classes
+                let extraProb = logProbs[offset + extra.slot]
+                if extraProb > maxProb { maxProb = extraProb }
+                if let baseSlot {
+                    let baseProb = logProbs[offset + baseSlot]
+                    logProbs[offset + baseSlot] = logAdd(baseProb, extraProb)
+                }
+            }
+            if maxProb > peakedAccentThreshold {
+                peaked.insert(extra.character)
+            }
+        }
+        return (logProbs, peaked)
+    }
+
+    private static func logAdd(_ lhs: Float, _ rhs: Float) -> Float {
+        let high = max(lhs, rhs)
+        let low = min(lhs, rhs)
+        return high + Float(log1p(Double(exp(low - high))))
     }
 
     /// Per-step argmax, repeats merged, blank (the last class) dropped. Kept as a debugging
@@ -105,5 +186,39 @@ extension SwipeDecoderEngine {
         let span = rhs.time - lhs.time
         let fraction = span > 0 ? (time - lhs.time) / span : 0
         return SwipePoint(x: lhs.x + (rhs.x - lhs.x) * fraction, y: lhs.y + (rhs.y - lhs.y) * fraction, time: time)
+    }
+}
+
+/// Maps our key-area coordinates into the frame FUTO's encoder was trained on, by matching the
+/// letter keys' centres. QWERTY-shaped layouts: the three letter rows span y 1/6…5/6 and the
+/// widest row's end keys sit at x 0.05…0.95 (FUTO's `qwerty.json`). The five-row grid
+/// (KASROZ, ClearFlow): columns at x 0.1875…0.8125 and rows at y 0.1…0.9, as in their
+/// `kasroz.json`. x and y are scaled separately, so a narrower or taller keyboard reads the same.
+nonisolated struct LetterFrame {
+    let originX: Double
+    let xScale: Double
+    let originY: Double
+    let yScale: Double
+    let target: (minX: Double, minY: Double)
+
+    init?(keys: [SwipeKey]) {
+        let centres = keys.filter { $0.label.count == 1 && $0.label.first?.isLetter == true }.map(\.center)
+        guard let minX = centres.map(\.x).min(), let maxX = centres.map(\.x).max(),
+              let minY = centres.map(\.y).min(), let maxY = centres.map(\.y).max(),
+              maxX > minX, maxY > minY
+        else { return nil }
+        let rows = Set(centres.map { ($0.y * 1000).rounded() }).count
+        let target = rows >= 5
+            ? (minX: 0.1875, maxX: 0.8125, minY: 0.1, maxY: 0.9)
+            : (minX: 0.05, maxX: 0.95, minY: 1.0 / 6.0, maxY: 5.0 / 6.0)
+        originX = Double(minX)
+        xScale = (target.maxX - target.minX) / Double(maxX - minX)
+        originY = Double(minY)
+        yScale = (target.maxY - target.minY) / Double(maxY - minY)
+        self.target = (target.minX, target.minY)
+    }
+
+    func map(x: Double, y: Double, time: Double) -> SwipePoint {
+        SwipePoint(x: target.minX + (x - originX) * xScale, y: target.minY + (y - originY) * yScale, time: time)
     }
 }

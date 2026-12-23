@@ -9,7 +9,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     public var onAction: ((Action) -> Void)?
 
     enum Section {
-        case learning, wordsLink // main page
+        case language, learning, wordsLink // main page
         case wordLists, deleteAll, words // learned-words page (its list: swipeable words)
         case notYetSwipeable, demoted // one list per page
         case search // above each long list
@@ -56,7 +56,8 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     var page = Page.main
     var sections: [Section] {
         switch page {
-        case .main: [.learning, .wordsLink]
+        case .main:
+            state.availableLanguages.count > 1 ? [.language, .learning, .wordsLink] : [.learning, .wordsLink]
         // The swipeable words are this page's own list (user, 2026-11-13), last: long lists
         // go at the bottom of a page, with every row and button above them.
         case .words: isSearching ? [.search, .words] : [.wordLists, .deleteAll, .sort, .search, .words]

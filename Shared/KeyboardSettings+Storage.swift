@@ -65,8 +65,24 @@ public extension KeyboardSettings {
 
     private static func loadLayoutSettings(_ settings: inout KeyboardSettings, _ value: (String) -> Any?) {
         settings.hand = (value(Hand.key) as? String).flatMap(Hand.init(rawValue:)) ?? Hand.defaultValue
+        settings.primaryLanguage = (value(KeyboardLanguage.primaryKey) as? String)
+            .flatMap(KeyboardLanguage.init(rawValue:)) ?? KeyboardLanguage.defaultValue
+        let storedEnabled = (value(KeyboardLanguage.enabledKey) as? [String])?
+            .compactMap(KeyboardLanguage.init(rawValue:)) ?? []
+        settings.enabledLanguages = normalizedEnabledLanguages(storedEnabled, primary: settings.primaryLanguage)
+        if let rawLayouts = value(KeyboardLanguage.layoutsKey) as? [String: String] {
+            var validated: [KeyboardLanguage: LetterLayout] = [:]
+            for (langRaw, layoutRaw) in rawLayouts {
+                guard let lang = KeyboardLanguage(rawValue: langRaw),
+                      let layout = LetterLayout(rawValue: layoutRaw),
+                      lang.allowedLayouts.contains(layout)
+                else { continue }
+                validated[lang] = layout
+            }
+            settings.languageLayouts = validated
+        }
         settings.letterLayout = (value(LetterLayout.key) as? String).flatMap(LetterLayout.init(rawValue:))
-            ?? LetterLayout.defaultValue
+            ?? settings.primaryLanguage.defaultLayout
         settings.uppercaseKeys = boolValue(value(BoolKey.uppercaseKeys)) ?? false
         settings.keyHapticsEnabled = boolValue(value(BoolKey.keyHapticsEnabled)) ?? false
         settings.twoThumbSwiping = boolValue(value(BoolKey.twoThumbSwiping))
@@ -144,6 +160,16 @@ public extension KeyboardSettings {
 
     private func saveLayoutSettings(to store: UserDefaults) {
         store.set(hand.rawValue, forKey: Hand.key)
+        store.set(primaryLanguage.rawValue, forKey: KeyboardLanguage.primaryKey)
+        store.set(
+            Self.normalizedEnabledLanguages(enabledLanguages, primary: primaryLanguage).map(\.rawValue),
+            forKey: KeyboardLanguage.enabledKey
+        )
+        let encodedLayouts = Dictionary(uniqueKeysWithValues: languageLayouts.compactMap { pair -> (String, String)? in
+            guard pair.key.allowedLayouts.contains(pair.value) else { return nil }
+            return (pair.key.rawValue, pair.value.rawValue)
+        })
+        store.set(encodedLayouts, forKey: KeyboardLanguage.layoutsKey)
         store.set(letterLayout.rawValue, forKey: LetterLayout.key)
         store.set(padKeyWidth.rawValue, forKey: PadKeyWidth.key)
         store.set(wideScreenKeys.rawValue, forKey: WideScreenKeys.key)
@@ -204,7 +230,8 @@ public extension KeyboardSettings {
             BoolKey.smartPunctuationEnabled,
             BoolKey.liveSwipePreview, BoolKey.swipeUpToCapitalize,
             BoolKey.symbolHintsShown, BoolKey.uppercaseKeys, BoolKey.stickyShift, BoolKey.stickyNumbers,
-            Hand.key, LetterLayout.key,
+            Hand.key, KeyboardLanguage.primaryKey, KeyboardLanguage.enabledKey, KeyboardLanguage.layoutsKey,
+            LetterLayout.key,
             PadKeyWidth.key, WideScreenKeys.key, WideScreenKeys.portraitKey, BoolKey.keyHapticsEnabled,
             BoolKey.twoThumbSwiping, learnedDataWipeRequestKey, themesKey,
         ]

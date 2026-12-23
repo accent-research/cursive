@@ -111,7 +111,9 @@ extension KeyboardView {
         popupTouch = touch
         // Above the key: the symbol letting go types (highlighted while the finger is on the
         // key), then any accents.
-        guard let cells = KeyboardLayout.popupCharacters(for: character, layer: currentLayer, letters: letterLayout)
+        guard let cells = KeyboardLayout.popupCharacters(
+            for: character, layer: currentLayer, letters: letterLayout, language: language
+        )
         else { return }
         let shifted = currentLayer == .letters && shiftState != .off
         // Above the key, starting over it and running right; if that would run off the right

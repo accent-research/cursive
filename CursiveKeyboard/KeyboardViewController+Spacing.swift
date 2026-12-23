@@ -155,7 +155,8 @@ extension KeyboardViewController {
         // A field that turns smart punctuation off is respected, like the system keyboard does
         // (some apps and websites do; an override was tried and dropped, 2026-11-12).
         return PunctuationSpacing.smartReplacement(
-            for: char, after: text, dashes: proxy.smartDashesType != .no, quotes: proxy.smartQuotesType != .no
+            for: char, after: text, dashes: proxy.smartDashesType != .no, quotes: proxy.smartQuotesType != .no,
+            language: activeLanguage
         )
     }
 
@@ -240,8 +241,7 @@ extension KeyboardViewController {
         }
         let beforeInserted = before
         let spacesAfter = !movesSpace && addsSpaceAfter(typed, before: before)
-        let inserted = view.currentLayer == .letters && view.shiftState != .off && char.count == 1
-            ? char.uppercased() : char
+        let inserted = casedInsertedCharacter(char, in: view)
         proxy.insertText(inserted)
         before += inserted
         let defersSpace = (movesSpace || spacesAfter || shouldKeepPendingSpace(
@@ -259,6 +259,11 @@ extension KeyboardViewController {
         return false
     }
 
+    private func casedInsertedCharacter(_ char: String, in view: KeyboardView) -> String {
+        guard view.currentLayer == .letters, view.shiftState != .off, char.count == 1 else { return char }
+        return char == "ß" ? "ẞ" : char.uppercased()
+    }
+
     private func shouldKeepPendingSpace(
         typed: String, inserted: String, beforeInserted: String, afterPending: Bool
     ) -> Bool {
@@ -272,7 +277,8 @@ extension KeyboardViewController {
 
     private func closesOpenSingleQuote(after before: String) -> Bool {
         let paragraph = before.split(separator: "\n", omittingEmptySubsequences: false).last ?? ""
-        return paragraph.count { $0 == "‘" } > paragraph.count { $0 == "’" }
+        let pair = activeLanguage.singleQuotes
+        return paragraph.count { String($0) == pair.opening } > paragraph.count { String($0) == pair.closing }
     }
 
     private func materializesPendingSpace(before char: String, after before: String) -> Bool {
@@ -283,7 +289,10 @@ extension KeyboardViewController {
     private func keepsPendingSpace(after rawTyped: String, inserted: String, beforeInserted: String) -> Bool {
         if Self.attachingPunctuation.contains(rawTyped) { return true }
         if PunctuationSpacing.role(of: rawTyped, after: beforeInserted) == .closing { return true }
-        return inserted == "”" || (rawTyped == "'" && inserted == "’")
+        if PunctuationSpacing.role(of: inserted, after: beforeInserted) == .closing { return true }
+        return inserted == "”" || inserted == activeLanguage.doubleQuotes.closing
+            || (rawTyped == "'" && inserted == activeLanguage.singleQuotes.closing)
+            || (rawTyped == "'" && inserted == "’")
     }
 
     private func handleDuplicateAbbreviationPeriod(

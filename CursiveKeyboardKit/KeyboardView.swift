@@ -182,6 +182,15 @@ public final class KeyboardView: UIView {
         }
     }
 
+    /// The active language (currency key and language-prioritized accent pop-ups).
+    public var language = KeyboardLanguage.enUS {
+        didSet {
+            if language != oldValue {
+                rebuild()
+            }
+        }
+    }
+
     /// The letters' layout (see `LetterLayout`).
     public var letterLayout = LetterLayout.qwerty {
         didSet {
@@ -292,7 +301,9 @@ public final class KeyboardView: UIView {
     /// Holding this character's key opens a pop-up: every letter (its symbol, user
     /// 2026-11-12; before, only letters with accents did) and characters with variants.
     func holdOpensPopup(for character: String) -> Bool {
-        KeyboardLayout.popupCharacters(for: character, layer: currentLayer, letters: letterLayout) != nil
+        KeyboardLayout.popupCharacters(
+            for: character, layer: currentLayer, letters: letterLayout, language: language
+        ) != nil
     }
 
     public func setLayer(_ newLayer: KeyboardLayer) {
@@ -326,7 +337,7 @@ public final class KeyboardView: UIView {
         keyViews = KeyboardLayout.rows(
             for: currentLayer, showGlobe: showGlobe, mirrored: isMirrored, letters: letterLayout,
             pad: padKeyWidth == .fullWidth, dismissKey: hasDismissKey, decimal: digitsDecimal,
-            fieldKeys: fieldKeys
+            fieldKeys: fieldKeys, language: language
         ).map { row in
             row.map { spec in
                 let view = KeyCapView(spec: spec, theme: theme)

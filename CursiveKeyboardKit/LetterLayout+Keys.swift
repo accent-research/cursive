@@ -39,7 +39,16 @@ extension LetterLayout {
     public var rowStrings: [String] {
         switch self {
         case .qwerty: ["qwertyuiop", "asdfghjkl", "zxcvbnm"]
+        case .qwertySpanish: ["qwertyuiop", "asdfghjklñ", "zxcvbnm"]
+        case .qwertz: ["qwertzuiop", "asdfghjkl", "yxcvbnm"]
+        case .qwertzUmlaut: ["qwertzuiopü", "asdfghjklöä", "yxcvbnm"]
+        case .azerty: ["azertyuiop", "qsdfghjklm", "wxcvbn"]
+        case .bepo: ["bépoèvdljzw", "auiectsrnmç", "êàyxkqghf"]
+        case .neo2: ["xvlcwkhgfqß", "uiaeosnrtdy", "üöäpzbmj"]
         case .dvorak: ["',.pyfgcrl", "aoeuidhtns", "qjkxbmwvz"]
+        case .dvorakGerman: ["äöüpyfgcrl", "aoeuidhtns", "qjkxbmwvz"]
+        case .dvorakSpanish: ["',.pyfgchl", "aoeuidrtnsñ", "qjkxbmwvz"]
+        case .nativo: ["ç,.hxwltcp", "ieaoumdsrn", "yjbkqvgfz"]
         case .colemak: ["qwfpgjluy'", "arstdhneio", "zxcvbkm"]
         case .colemakDH: ["qwfpbjluy'", "arstgmneio", "zxcdvkh"]
         case .workman: ["qdrwbjfup'", "ashtgyneoi", "zxmcvkl"]
@@ -68,8 +77,12 @@ extension LetterLayout {
     /// (`Autocorrection.spaceSlip`).
     public var spaceBarNeighbours: Set<Character> {
         switch self {
-        case .qwerty: Set("xcvbnm")
-        case .dvorak: Set("jkxbmw")
+        case .qwerty, .qwertySpanish, .qwertz, .qwertzUmlaut: Set("xcvbnm")
+        case .azerty: Set("xcvbn")
+        case .bepo: Set("yxkqgh")
+        case .neo2: Set("äpzbm")
+        case .dvorak, .dvorakGerman, .dvorakSpanish: Set("jkxbmw")
+        case .nativo: Set("jbkqvg")
         case .colemak: Set("xcvbkm")
         case .colemakDH: Set("xcdvkh")
         case .workman: Set("xmcvkl")
@@ -95,13 +108,9 @@ extension LetterLayout {
             }
             return centres
         }
-        let maxColumns: Float = rows[2].count > 7 ? 11 : 10
+        let maxColumns = Float(max(10, rows[0].count, rows[1].count, rows[2].count >= 9 ? rows[2].count + 2 : 10))
         for (rowIndex, row) in rows.enumerated() {
-            let startX: Float = if rowIndex == 2 {
-                rows[2].count > 7 ? 1.0 : 1.5
-            } else {
-                (maxColumns - Float(row.count)) * 0.5
-            }
+            let startX = (maxColumns - Float(row.count)) * 0.5
             for (i, char) in row.enumerated() {
                 if char.isLetter, let ascii = char.asciiValue, ascii >= 97, ascii <= 122 {
                     centres[Int(ascii - 97)] = TapPoint(x: startX + Float(i), y: Float(rowIndex))
@@ -171,7 +180,7 @@ extension LetterLayout {
     var neighbourTable: [[UInt8]] {
         let rows = rowStrings.map { Array($0) }
         func letter(_ char: Character) -> UInt8? {
-            guard char.isLetter, let ascii = char.asciiValue else { return nil }
+            guard char.isLetter, let ascii = char.asciiValue, ascii >= 97, ascii <= 122 else { return nil }
             return ascii - 97
         }
         var table = [[UInt8]](repeating: [], count: 26)

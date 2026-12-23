@@ -97,6 +97,8 @@ enum KeyboardLayout {
         "0": ["°"],
         "-": ["–", "—", "•"],
         "$": ["€", "£", "¥", "¢", "₩"],
+        "€": ["$", "£", "¥", "¢", "₩"],
+        "£": ["€", "$", "¥", "¢", "₩"],
         "&": ["§"],
         "#": ["§"],
         "\"": ["“", "”", "„", "«", "»"],
@@ -127,7 +129,8 @@ enum KeyboardLayout {
     /// on the #+= layer, by position.
     static let numberSymbols: [String: String] = [
         "1": "[", "2": "]", "3": "{", "4": "}", "5": "#", "6": "%", "7": "^", "8": "*", "9": "+", "0": "=",
-        "-": "_", "/": "\\", ":": "|", ";": "~", "(": "<", ")": ">", "$": "€", "&": "£", "@": "¥", "\"": "•",
+        "-": "_", "/": "\\", ":": "|", ";": "~", "(": "<", ")": ">", "$": "€", "€": "$", "£": "€",
+        "&": "£", "@": "¥", "\"": "•",
     ]
 
     /// A related character for some of those symbols (user, 2026-11-12: "% with a secondary
@@ -165,14 +168,28 @@ enum KeyboardLayout {
     static func popupCharacters(
         for character: String,
         layer: KeyboardLayer,
-        letters: LetterLayout = .qwerty
+        letters: LetterLayout = .qwerty,
+        language: KeyboardLanguage = .enUS
     ) -> [String]? {
         var characters: [String] = []
         let secondary = secondary(for: character, layer: layer, letters: letters)
         if let secondary {
             characters.append(secondary)
         }
-        var more = variants[character] ?? []
+        var more: [String] = []
+        if layer == .letters {
+            more += language.preferredAccents[character] ?? []
+        }
+        more += variants[character] ?? []
+        if layer == .letters, variants[character] == nil, character.count == 1,
+           character.first?.isLetter == true, character.first?.isASCII == false,
+           let folded = LexiconFormat.key(for: character), folded.count == 1
+        {
+            let base = String(UnicodeScalar(folded[0] + 97))
+            more.append(base)
+            more += language.preferredAccents[base] ?? []
+            more += variants[base] ?? []
+        }
         if layer == .numbers, let secondary {
             more += [symbolSecondaries[secondary]].compactMap(\.self) + (variants[secondary] ?? [])
         }
@@ -182,22 +199,29 @@ enum KeyboardLayout {
         return characters.isEmpty ? nil : characters
     }
 
+    static func numbersMiddleRow(for language: KeyboardLanguage) -> String {
+        "-/:;()\(language.currencySymbol)&@\""
+    }
+
     /// `mirrored` (left hand) reverses the bottom row, putting return under the left thumb;
     /// the letter rows stay as they are. `pad`: the iPad's full-width keyboard (`padRows`).
     static func rows(
         for layer: KeyboardLayer, showGlobe: Bool, mirrored: Bool = false, letters: LetterLayout = .qwerty,
-        pad: Bool = false, dismissKey: Bool = false, decimal: String? = nil, fieldKeys: FieldKeys = .standard
+        pad: Bool = false, dismissKey: Bool = false, decimal: String? = nil, fieldKeys: FieldKeys = .standard,
+        language: KeyboardLanguage = .enUS
     ) -> [[KeySpec]] {
         if layer == .digits {
             return digitRows(showGlobe: showGlobe, mirrored: mirrored, decimal: decimal)
         }
         if pad, !(layer == .letters && letters.isGrid) {
-            return padRows(for: layer, showGlobe: showGlobe, mirrored: mirrored, letters: letters)
+            return padRows(
+                for: layer, showGlobe: showGlobe, mirrored: mirrored, letters: letters, language: language
+            )
         }
         let bottom = layer == .letters && fieldKeys != .standard
             ? fieldBottomRow(fieldKeys, showGlobe: showGlobe, mirrored: mirrored, dismissKey: dismissKey)
             : bottomRow(for: layer, showGlobe: showGlobe, mirrored: mirrored, dismissKey: dismissKey)
-        return upperRows(for: layer, letters: letters) + [bottom]
+        return upperRows(for: layer, letters: letters, language: language) + [bottom]
     }
 
     /// The number pad: digits in a 3×3 grid with 0 below, as on Apple's number pad, and a
@@ -300,7 +324,9 @@ enum KeyboardLayout {
     }
 
     /// The phone's rows above the bottom one.
-    private static func upperRows(for layer: KeyboardLayer, letters: LetterLayout) -> [[KeySpec]] {
+    private static func upperRows(
+        for layer: KeyboardLayer, letters: LetterLayout, language: KeyboardLanguage
+    ) -> [[KeySpec]] {
         switch layer {
         case .letters where letters.isGrid:
             // FUTO's grid, 8 key widths wide: the 4-key rows leave two widths each side, for
@@ -315,8 +341,13 @@ enum KeyboardLayout {
             ]
         case .letters:
             let rows = letters.rowStrings
-            // Dvorak's bottom row has nine letters: narrower shift and backspace.
-            let side: CGFloat = rows[2].count > 7 ? 1 : 1.4
+            // Dvorak/BÉPO/Nativo have 9 bottom letters, Neo 2 has 8, AZERTY has 6, others have 7.
+            let side: CGFloat = switch rows[2].count {
+            case 9...: 1.0
+            case 8: 1.3
+            case 6: 1.5
+            default: 1.4
+            }
             return [
                 KeySpec.chars(rows[0]),
                 KeySpec.chars(rows[1]),
@@ -325,7 +356,7 @@ enum KeyboardLayout {
         case .numbers:
             return [
                 KeySpec.chars("1234567890"),
-                KeySpec.chars("-/:;()$&@\""),
+                KeySpec.chars(numbersMiddleRow(for: language)),
                 // Like the system keyboard: #+= and backspace line up with shift and backspace
                 // on the letters layer; the five punctuation keys widen to fill.
                 [KeySpec(.switchLayer(.symbols), width: 1.4)] + KeySpec.chars(".,?!'", flexible: true)

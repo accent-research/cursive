@@ -20,6 +20,7 @@ public final nonisolated class LearnedPhrases {
 
     /// Previous word (lowercased) → next word (as learned) → uses.
     public private(set) var counts: [String: [String: Int]] = [:]
+    public let scope: String
     public let fileURL: URL
     public private(set) var hasLoadedFromDisk = false
     private var pendingSaveAfterLoad = false
@@ -42,11 +43,14 @@ public final nonisolated class LearnedPhrases {
         return stored
     }
 
-    /// `directory` is for tests; `loadFromDisk: false` defers JSON decoding off the main thread.
-    public init(directory: URL? = nil, loadFromDisk: Bool = true) {
+    /// `directory` is for tests; `scope` isolates non-English pairs under `Learning/<scope>/`;
+    /// `loadFromDisk: false` defers JSON decoding off the main thread.
+    public init(directory: URL? = nil, scope: String = "en", loadFromDisk: Bool = true) {
+        self.scope = scope
         let base = directory
             ?? FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-        fileURL = base.appending(path: "Learning/phrases.json")
+        let subpath = scope == "en" ? "Learning/phrases.json" : "Learning/\(scope)/phrases.json"
+        fileURL = base.appending(path: subpath)
         if loadFromDisk {
             finishLoadingCounts(Self.loadCounts(from: fileURL), flushPendingSave: false)
         }

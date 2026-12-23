@@ -88,9 +88,40 @@ public nonisolated enum Autocorrection {
         pairLogProbability: ((String, String) -> Float?)? = nil,
         pairUpperBound: ((String, String) -> (upper: Float, fallback: Float)?)? = nil,
         tapContext: TapContext? = nil,
-        model: ChannelModel = .standard
+        model: ChannelModel = .standard,
+        language: KeyboardLanguage = .enUS
     ) -> String? {
-        noisyChannelCorrection(
+        if language.usesApostropheElisions, let split = language.splitElision(typed),
+           !referenceLexicons(in: lexicons).contains(where: {
+               LearnedWords.isKnown(typed, in: $0) || LearnedWords.isKnown(typed.lowercased(), in: $0)
+           })
+        {
+            if isUserWord(split.stem) || isUserWord(split.stem.lowercased())
+                || referenceLexicons(in: lexicons).contains(where: {
+                    LearnedWords.isKnown(split.stem, in: $0)
+                        || LearnedWords.isKnown(split.stem.lowercased(), in: $0)
+                })
+            {
+                return nil
+            }
+            let stemTaps = tapContext.flatMap { ctx -> TapContext? in
+                guard ctx.points.count == typed.count else { return nil }
+                return TapContext(
+                    points: Array(ctx.points.dropFirst(split.prefix.count)),
+                    keyCentres: ctx.keyCentres,
+                    calibratedCentres: ctx.calibratedCentres
+                )
+            }
+            guard let fixed = noisyChannelCorrection(
+                for: split.stem, lexicons: lexicons, strength: strength, isUserWord: isUserWord,
+                isDemoted: isDemoted, demotionPenalty: demotionPenalty, learnedUses: learnedUses,
+                atSentenceStart: false, contextLogProbabilities: contextLogProbabilities,
+                pairLogProbability: pairLogProbability, pairUpperBound: pairUpperBound,
+                tapContext: stemTaps, model: model
+            ) else { return nil }
+            return split.prefix + fixed
+        }
+        return noisyChannelCorrection(
             for: typed, lexicons: lexicons, strength: strength, isUserWord: isUserWord, isDemoted: isDemoted,
             demotionPenalty: demotionPenalty, learnedUses: learnedUses, atSentenceStart: atSentenceStart,
             contextLogProbabilities: contextLogProbabilities, pairLogProbability: pairLogProbability,
