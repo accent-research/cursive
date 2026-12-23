@@ -61,4 +61,19 @@ struct PunctuationSpacingTests {
         #expect(PunctuationSpacing.smartReplacement(for: "\"", after: "a ", dashes: true, quotes: false) == nil)
         #expect(PunctuationSpacing.smartReplacement(for: "-", after: "a-", dashes: false, quotes: true) == nil)
     }
+
+    @Test func popupDelimitersAndStartsNewToken() {
+        for char in ["«", "„", "⟨", "¡", "¿"] {
+            #expect(PunctuationSpacing.role(of: char, after: "word") == .opening, "\(char)")
+        }
+        for char in ["»", "⟩"] {
+            #expect(PunctuationSpacing.role(of: char, after: "word") == .closing, "\(char)")
+        }
+        for char in ["§", "№", "$", "€", "@", "#", "&", "«", "¡", "¿", "‘", "ß", "é"] {
+            #expect(PunctuationSpacing.startsNewToken(char, after: "See"), "\(char)")
+        }
+        for char in [".", ",", "%", "°", "…", "-", "»", "⟩", "'", "’"] {
+            #expect(!PunctuationSpacing.startsNewToken(char, after: "See"), "\(char)")
+        }
+    }
 }

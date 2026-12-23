@@ -10,10 +10,12 @@ public nonisolated enum PunctuationSpacing {
         case other
     }
 
-    static let opening: Set<Character> = ["(", "[", "{", "“"]
-    static let closing: Set<Character> = [")", "]", "}", "”"]
+    static let opening: Set<Character> = ["(", "[", "{", "“", "«", "„", "⟨", "¡", "¿"]
+    static let closing: Set<Character> = [")", "]", "}", "”", "»", "⟩"]
     /// Punctuation after which a swiped word gets a space ("word," + swipe → "word, next").
     static let endsClause: Set<Character> = [".", ",", "!", "?", ";", ":"]
+    /// Symbols that start a token after a swiped word or deferred post-punctuation space.
+    static let leadingWordSymbols: Set<Character> = ["§", "№", "¶", "@", "#", "&", "•"]
 
     /// The role of `char` typed after `text`. A straight double quote opens when the current
     /// paragraph has an even number of them so far, and closes otherwise.
@@ -38,6 +40,22 @@ public nonisolated enum PunctuationSpacing {
             return true
         }
         return role(of: String(last), after: String(text.dropLast())) == .closing
+    }
+
+    /// Whether typing `char` after a swiped word or deferred post-punctuation space should
+    /// insert a space before `char` (letters, digits, currency, opening delimiters/quotes,
+    /// prefix symbols such as `§`/`№`/`@`/`#`/`&`, or emoji).
+    public static func startsNewToken(_ char: String, after text: String) -> Bool {
+        guard let first = char.first else { return false }
+        if first.isLetter || first.isNumber || first.isCurrencySymbol || leadingWordSymbols.contains(first) {
+            return true
+        }
+        if role(of: char, after: text) == .opening || char == "‘" {
+            return true
+        }
+        return char.unicodeScalars.contains {
+            $0.properties.isEmojiPresentation || ($0.properties.isEmoji && !$0.isASCII)
+        }
     }
 
     /// Double quotes so far in the current paragraph, straight or curly (smart punctuation
