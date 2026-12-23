@@ -15,6 +15,7 @@ import json
 import math
 from pathlib import Path
 import re
+import statistics
 import struct
 import subprocess
 import unicodedata
@@ -40,6 +41,9 @@ STEP = 0.1
 BACKOFF = math.log(0.4)
 ID_BITS = 18
 ID_MASK = (1 << ID_BITS) - 1
+ID_BITS_2 = 2 * ID_BITS
+PRUNE_EVERY_DOCS = 40_000
+MAX_TRIGRAM_ENTRIES = 2_500_000
 
 
 def pad4(data: bytes) -> bytes:
@@ -92,18 +96,18 @@ def tokenize_sentences(text: str, lang: str) -> list[list[str]]:
     return sentences
 
 
-def count_corpora(corpora: list[Path], lang: str, max_docs: int | None):
+def count_unigrams(
+    corpora: list[Path], lang: str, max_docs: int | None
+) -> tuple[Counter[str], dict[str, Counter[str]], int]:
+    """Pass 1: count lowercase unigrams and non-sentence-initial casing votes."""
     uni_counts: Counter[str] = Counter()
     casing_votes: dict[str, Counter[str]] = defaultdict(Counter)
-    bi_counts: Counter[tuple[str, str]] = Counter()
-    tri_counts: Counter[tuple[str, str, str]] = Counter()
     docs = 0
 
     for corpus in corpora:
         for text in iter_texts(corpus):
             docs += 1
             for sent in tokenize_sentences(text, lang):
-                lower_sent = [START_TOKEN]
                 for idx, tok in enumerate(sent):
                     low = tok.lower()
                     uni_counts[low] += 1
@@ -111,16 +115,49 @@ def count_corpora(corpora: list[Path], lang: str, max_docs: int | None):
                     # their capital while ordinary words ("der", "le", "el") stay lowercase.
                     if idx > 0:
                         casing_votes[low][tok] += 1
-                    lower_sent.append(low)
-                for idx in range(1, len(lower_sent)):
-                    prev = lower_sent[idx - 1]
-                    curr = lower_sent[idx]
-                    bi_counts[(prev, curr)] += 1
-                    if idx >= 2:
-                        tri_counts[(lower_sent[idx - 2], prev, curr)] += 1
             if max_docs is not None and docs >= max_docs:
-                return uni_counts, casing_votes, bi_counts, tri_counts, docs
-    return uni_counts, casing_votes, bi_counts, tri_counts, docs
+                return uni_counts, casing_votes, docs
+    return uni_counts, casing_votes, docs
+
+
+def count_id_ngrams(
+    corpora: list[Path],
+    lang: str,
+    ids: dict[str, int],
+    vocab_size: int,
+    start_id: int,
+    unk_id: int,
+    max_docs: int | None,
+) -> tuple[list[int], Counter[int], Counter[int], int]:
+    """Pass 2: stream corpora directly into packed integer-ID unigram, bigram, and trigram counts."""
+    if vocab_size > (1 << ID_BITS):
+        raise SystemExit(f"vocab_size {vocab_size} exceeds {ID_BITS}-bit ID limit ({1 << ID_BITS})")
+    uni = [0] * vocab_size
+    id_bi: Counter[int] = Counter()
+    id_tri: Counter[int] = Counter()
+    docs = 0
+
+    for corpus in corpora:
+        for text in iter_texts(corpus):
+            docs += 1
+            for sent in tokenize_sentences(text, lang):
+                prev2 = -1
+                prev = start_id
+                for tok in sent:
+                    wid = ids.get(tok.lower(), unk_id)
+                    uni[wid] += 1
+                    if wid != unk_id:
+                        if prev != unk_id:
+                            id_bi[(prev << ID_BITS) | wid] += 1
+                            if prev2 != -1 and prev2 != unk_id:
+                                id_tri[(prev2 << ID_BITS_2) | (prev << ID_BITS) | wid] += 1
+                    prev2 = prev
+                    prev = wid
+            if docs % PRUNE_EVERY_DOCS == 0 and len(id_tri) > MAX_TRIGRAM_ENTRIES:
+                id_tri = Counter({key: count for key, count in id_tri.items() if count > 1})
+            if max_docs is not None and docs >= max_docs:
+                return uni, id_bi, id_tri, docs
+    return uni, id_bi, id_tri, docs
 
 
 def choose_display_spelling(low: str, casing_votes: dict[str, Counter[str]]) -> str:
@@ -227,73 +264,64 @@ def build_starts(keys_first: list[int], vocab_size: int) -> bytes:
 
 
 def write_cng3_v4(
-    lexicon_path: Path,
     out_ngram: Path,
-    uni_counts: Counter[str],
-    bi_counts: Counter[tuple[str, str]],
-    tri_counts: Counter[tuple[str, str, str]],
+    lex_entries: int,
+    lex_pool: int,
+    uni: list[int],
+    id_bi: Counter[int],
+    id_tri: Counter[int],
     min_bigram: int,
     min_trigram: int,
     prune: float,
     bits: int,
 ) -> tuple[int, int, int]:
-    ids, lex_entries, lex_pool = read_lexicon_ids(lexicon_path)
     vocab_size = lex_entries + 2
-    start_id, unk_id = lex_entries, lex_entries + 1
-
-    def map_id(word: str) -> int:
-        if word == START_TOKEN:
-            return start_id
-        return ids.get(word, unk_id)
-
-    uni = [0] * vocab_size
-    for word, count in uni_counts.items():
-        uni[map_id(word)] += count
+    start_id = lex_entries
     total = max(1, sum(uni) - uni[start_id])
     uni_logp = [math.log(max(count, 1) / total) for count in uni]
     uni_q = bytes(min(255, max(0, round(-lp / STEP))) for lp in uni_logp)
     uni_norm = math.log(max(1e-30, sum(math.exp(-q * STEP) for q in uni_q[:-2])))
 
-    id_bi: Counter[tuple[int, int]] = Counter()
-    for (u_word, w_word), count in bi_counts.items():
-        id_bi[(map_id(u_word), map_id(w_word))] += count
-    kept_bi: dict[tuple[int, int], float] = {}
-    for (u_id, w_id), count in id_bi.items():
+    kept_bi: dict[int, float] = {}
+    for bi_key, count in id_bi.items():
         if count < min_bigram:
             continue
+        u_id = bi_key >> ID_BITS
+        w_id = bi_key & ID_MASK
         score = math.log(min(1.0, count / max(uni[u_id], 1)))
         if count * abs(score - (BACKOFF + uni_logp[w_id])) >= prune:
-            kept_bi[(u_id, w_id)] = score
+            kept_bi[bi_key] = score
 
-    id_tri: Counter[tuple[int, int, int]] = Counter()
-    for (u_word, v_word, w_word), count in tri_counts.items():
-        id_tri[(map_id(u_word), map_id(v_word), map_id(w_word))] += count
-    kept_tri: dict[tuple[int, int, int], float] = {}
-    for (u_id, v_id, w_id), count in id_tri.items():
+    kept_tri: dict[int, float] = {}
+    for tri_key, count in id_tri.items():
         if count < min_trigram:
             continue
-        ctx_count = id_bi.get((u_id, v_id), 0)
+        ctx_key = tri_key >> ID_BITS
+        ctx_count = id_bi.get(ctx_key, 0)
         if ctx_count <= 0:
             continue
+        v_id = ctx_key & ID_MASK
+        w_id = tri_key & ID_MASK
         score = math.log(min(1.0, count / ctx_count))
-        fallback = BACKOFF + kept_bi[(v_id, w_id)] if (v_id, w_id) in kept_bi else 2 * BACKOFF + uni_logp[w_id]
+        vw_key = (v_id << ID_BITS) | w_id
+        fallback = BACKOFF + kept_bi[vw_key] if vw_key in kept_bi else 2 * BACKOFF + uni_logp[w_id]
         if count * abs(score - fallback) >= prune:
-            kept_tri[(u_id, v_id, w_id)] = score
+            kept_tri[tri_key] = score
 
     levels = 1 << bits
     b_book = lloyd_codebook(list(kept_bi.values()), levels)
     t_book = lloyd_codebook(list(kept_tri.values()), levels)
 
     sorted_bi = sorted(kept_bi.items())
-    b_u = [pair[0] for pair, _ in sorted_bi]
-    b_entries = [(pair[1], quantize_code(score, b_book)) for pair, score in sorted_bi]
+    b_u = [bi_key >> ID_BITS for bi_key, _ in sorted_bi]
+    b_entries = [(bi_key & ID_MASK, quantize_code(score, b_book)) for bi_key, score in sorted_bi]
 
-    contexts_map: dict[tuple[int, int], list[tuple[int, int]]] = defaultdict(list)
-    for (u_id, v_id, w_id), score in sorted(kept_tri.items()):
-        contexts_map[(u_id, v_id)].append((w_id, quantize_code(score, t_book)))
+    contexts_map: dict[int, list[tuple[int, int]]] = defaultdict(list)
+    for tri_key, score in sorted(kept_tri.items()):
+        contexts_map[tri_key >> ID_BITS].append((tri_key & ID_MASK, quantize_code(score, t_book)))
     sorted_contexts = sorted(contexts_map.items())
-    c_u = [ctx[0] for ctx, _ in sorted_contexts]
-    c_entries = [(ctx[1], 0) for ctx, _ in sorted_contexts]
+    c_u = [ctx_key >> ID_BITS for ctx_key, _ in sorted_contexts]
+    c_entries = [(ctx_key & ID_MASK, 0) for ctx_key, _ in sorted_contexts]
     t_starts: list[int] = []
     t_entries: list[tuple[int, int]] = []
     for _, entries in sorted_contexts:
@@ -365,8 +393,12 @@ def main() -> None:
         parser.error("at least one of --corpus or --wordlist is required")
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    uni_counts, casing_votes, bi_counts, tri_counts, docs = count_corpora(args.corpus, args.lang, args.max_docs)
     wordlist = load_wordlist(args.wordlist) if args.wordlist else None
+    uni_counts: Counter[str] = Counter()
+    casing_votes: dict[str, Counter[str]] = {}
+    docs = 0
+    if wordlist is None:
+        uni_counts, casing_votes, docs = count_unigrams(args.corpus, args.lang, args.max_docs)
 
     out_tsv = args.out_dir / f"{args.lang}.tsv"
     out_lex = args.out_dir / f"{args.lang}.lexicon"
@@ -374,12 +406,40 @@ def main() -> None:
     out_manifest = args.out_dir / f"{args.lang}-manifest.json"
 
     rows = write_tsv(out_tsv, wordlist, uni_counts, casing_votes, args.min_count, args.max_words)
-    if wordlist is not None and not args.corpus:
-        uni_counts = Counter({word.lower(): int(max(1, round(count))) for word, count in rows})
-
     subprocess.run([str(args.lexicon_compiler), str(out_tsv), str(out_lex), str(args.max_words)], check=True)
+
+    ids, lex_entries, lex_pool = read_lexicon_ids(out_lex)
+    vocab_size = lex_entries + 2
+    start_id, unk_id = lex_entries, lex_entries + 1
+    if vocab_size > (1 << ID_BITS):
+        raise SystemExit(f"vocab_size {vocab_size} exceeds {ID_BITS}-bit ID limit ({1 << ID_BITS})")
+
+    if args.corpus:
+        uni, id_bi, id_tri, docs = count_id_ngrams(
+            args.corpus, args.lang, ids, vocab_size, start_id, unk_id, args.max_docs
+        )
+        if wordlist is not None:
+            ratios = [
+                uni[ids[word.lower()]] / count
+                for word, count in rows
+                if word.lower() in ids and count > 0 and uni[ids[word.lower()]] >= 20
+            ]
+            scale = statistics.median(ratios) if ratios else 1e-3
+            for word, count in rows:
+                wid = ids.get(word.lower())
+                if wid is not None and uni[wid] == 0:
+                    uni[wid] = max(1, round(count * scale))
+    else:
+        uni = [0] * vocab_size
+        id_bi = Counter()
+        id_tri = Counter()
+        for word, count in rows:
+            wid = ids.get(word.lower())
+            if wid is not None:
+                uni[wid] += int(max(1, round(count)))
+
     nb, nc, nt = write_cng3_v4(
-        out_lex, out_ngram, uni_counts, bi_counts, tri_counts, args.min_bigram, args.min_trigram, args.prune, args.bits
+        out_ngram, lex_entries, lex_pool, uni, id_bi, id_tri, args.min_bigram, args.min_trigram, args.prune, args.bits
     )
     write_ba_manifest(out_manifest, args.lang, args.out_dir)
 

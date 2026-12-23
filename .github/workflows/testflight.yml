@@ -47,7 +47,7 @@ jobs:
           version=$(sed -n 's/.*"MARKETING_VERSION": "\([^"]*\)".*/\1/p' Cursive.xcodeproj/project.xcproj | head -1)
           echo "Building $version ($(git rev-list --count HEAD)) at $(git rev-parse --short HEAD)"
       - name: App Store profiles
-        run: uv run --no-project --with 'pyjwt[crypto]' python scripts/asc.py profiles "Cursive App Store" "Cursive Keyboard App Store"
+        run: uv run --no-project --with 'pyjwt[crypto]' python scripts/asc.py profiles "Cursive App Store" "Cursive Keyboard App Store" "Cursive Asset Downloader App Store"
       - name: Fetched data (cached on the runner)
         run: ./scripts/ci-fetch.sh
       - name: Upload to TestFlight

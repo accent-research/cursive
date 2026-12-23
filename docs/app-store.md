@@ -18,7 +18,7 @@ What Cursive needs in App Store Connect, ready to paste (2026-11-14). The privac
 
 ## One-time setup (the developer, at appstoreconnect.apple.com)
 
-1. **Bundle IDs.** Xcode's automatic signing has already registered `net.willis936.Cursive` and `net.willis936.Cursive.CursiveKeyboard` (and the App Group `group.net.willis936.cursive`) under the team when it first signed a device build. Check them under developer.apple.com → Certificates, Identifiers & Profiles → Identifiers; nothing to create by hand.
+1. **Bundle IDs.** `net.willis936.Cursive`, `net.willis936.Cursive.CursiveKeyboard`, and `net.willis936.Cursive.CursiveAssetDownloader` (all sharing App Group `group.net.willis936.cursive`) are registered under the team. Manual App Store export uses `"Cursive App Store"`, `"Cursive Keyboard App Store"`, and `"Cursive Asset Downloader App Store"`. Note that Apple's legacy App Groups endpoint rejects App Store Connect API keys, so attaching `group.net.willis936.cursive` to a new Bundle ID is done once via `developer.apple.com` (or Xcode signed into an Apple Account), after which `scripts/asc.py create-profile` can mint and verify the profiles.
 2. **The app record.** App Store Connect → Apps → + → New App: platforms iOS (iPad comes with it), name (below), primary language English (U.S.), bundle ID `net.willis936.Cursive`, SKU (any private string, e.g. `cursive`), full access. The keyboard ships inside the app; it gets no record of its own.
 3. **Upload a build:** `scripts/testflight.sh --upload` (archives a Release build, build number = commit count, signs and uploads with the App Store Connect API key in the gitignored `scripts/appstoreconnect.env`, else the Xcode account). Processing takes a few minutes to an hour; the build then appears under TestFlight.
 4. **Internal testing** (the developer and App Store Connect users on the team, up to 100): add them to an internal group; no review.
@@ -29,7 +29,8 @@ Builds expire 90 days after upload.
 ## Scripts
 
 - `scripts/testflight.sh [--upload]`: archive and export or upload. The first upload went through Xcode's Organizer (2026-11-14: the App Manager key can't use cloud-managed distribution certificates; start Xcode from the Dock, not a terminal, or Homebrew's rsync breaks packaging).
-- `scripts/asc.py builds | what-to-test <build> <text> | groups`: the App Store Connect API with the same key (`uv run --no-project --with 'pyjwt[crypto]' python scripts/asc.py …`). Inviting team users needs an Admin key or the website.
+- `scripts/build-language-packs.sh`: builds the 10 Wave-1 `.aar` Apple-hosted Managed Background Assets archives (`en-GB`, `en-CA`, `en-AU` from regional SCOWL `B`/`C`/`D` + English C4 shard `00000`; `es`, `fr-FR`, `fr-CA`, `de`, `pt`, `it`, `nl` from pinned C4 multilingual shards).
+- `scripts/asc.py builds | what-to-test <build> <text> | groups | profiles <name>... | create-profile <bundle_id> <name> [--development] | asset-packs <dist_dir> [--force] | share-beta <build> <group>... [--version <v>]`: the App Store Connect API with the same key (`uv run --no-project --with 'pyjwt[crypto]' python scripts/asc.py …`). Inviting team users needs an Admin key or the website.
 
 ## Test Information (TestFlight → Test Information)
 

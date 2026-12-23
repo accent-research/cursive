@@ -3,9 +3,9 @@
 #   scripts/testflight.sh            archive and export (an .ipa in build/testflight/), no upload
 #   scripts/testflight.sh --upload   archive and upload to App Store Connect
 # Exports with the Apple Distribution certificate in the keychain and the App Store
-# profiles "Cursive App Store" and "Cursive Keyboard App Store" (made 2026-11-14 with the API
-# key; remake them when the certificate is renewed; on another Mac or the CI runner, install them with
-# `scripts/asc.py profiles`), and uploads with the App Store Connect API
+# profiles "Cursive App Store", "Cursive Keyboard App Store", and "Cursive Asset Downloader App Store"
+# (made with the API key; remake them when the certificate is renewed; on another Mac or the CI runner,
+# install them with `scripts/asc.py profiles`), and uploads with the App Store Connect API
 # key in scripts/appstoreconnect.env. The build number is
 # the commit count, so every commit uploads with a higher one; the version is the project's
 # MARKETING_VERSION. Build from a clean, pushed commit so a build maps to one commit.
@@ -45,7 +45,7 @@ mkdir -p "$out"
 echo "Archiving build $build ($commit)..."
 xcodebuild archive -scheme Cursive -configuration Release -destination 'generic/platform=iOS' \
     -archivePath "$archive" -derivedDataPath "$out/DerivedData" -allowProvisioningUpdates $auth \
-    CURRENT_PROJECT_VERSION="$build" -quiet
+    CURRENT_PROJECT_VERSION="$build" REGISTER_APP_GROUPS=NO -quiet
 
 options="$out/ExportOptions.plist"
 destination=export
@@ -63,6 +63,7 @@ cat > "$options" <<PLIST
     <dict>
         <key>net.willis936.Cursive</key><string>Cursive App Store</string>
         <key>net.willis936.Cursive.CursiveKeyboard</key><string>Cursive Keyboard App Store</string>
+        <key>net.willis936.Cursive.CursiveAssetDownloader</key><string>Cursive Asset Downloader App Store</string>
     </dict>
     <key>teamID</key><string>NA7YBHWA2V</string>
     <key>manageAppVersionAndBuildNumber</key><false/>
