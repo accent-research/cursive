@@ -204,7 +204,7 @@ final class KeyCapView: UIView {
         switch spec.action {
         case let .character(char):
             // Keys that type more than one character (".com") stay as they are with shift, smaller.
-            let upper = (shift != .off || showsUppercaseLetters) && char.count == 1
+            let upper = (shift != .off || (showsUppercaseLetters && language.script.hasCase)) && char.count == 1
             label.text = heldText ?? (upper ? language.uppercasedCharacter(char) : char)
             let size = KeyAccessibility.scaledFontSize(
                 base: char.count > 1 ? 18 : 23,

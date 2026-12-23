@@ -171,12 +171,13 @@ nonisolated enum SwipeUpTutorial {
         let centers = Dictionary(uniqueKeysWithValues: tiles.map {
             ($0.character, CGPoint(x: $0.frame.midX, y: $0.frame.midY))
         })
-        guard let origin = centers[demoLetter] else { return [] }
+        let sequence = demoCharacters(for: layout)
+        guard let originChar = sequence.first, let origin = centers[originChar] else { return [] }
         let barApexY = barHeight * 0.5
         if mode == .singleLetter {
             return interpolateSegment(from: origin, to: CGPoint(x: origin.x, y: barApexY), steps: 14)
         }
-        let restCenters = demoLetters.dropFirst().compactMap { centers[$0] }
+        let restCenters = sequence.dropFirst().compactMap { centers[$0] }
         let firstNext = restCenters.first ?? origin
         let shiftDirection: CGFloat = firstNext.x >= origin.x ? 1 : -1
         let preferredOffset = min(max((firstNext.x - origin.x) * 0.18, -14), 14)
@@ -251,5 +252,28 @@ nonisolated enum SwipeUpTutorial {
             let frac = CGFloat(step) / CGFloat(steps)
             return CGPoint(x: start.x + (end.x - start.x) * frac, y: start.y + (end.y - start.y) * frac)
         }
+    }
+}
+
+nonisolated extension SwipeUpTutorial {
+    /// Demo key sequence for `layout`: `"cursive"` on Latin layouts containing those letters,
+    /// or five distinct keys sampled across the layout's rows on non-Latin scripts.
+    static func demoCharacters(for layout: LetterLayout) -> [Character] {
+        let all = Set(layout.rowStrings.joined())
+        if demoLetters.allSatisfy(all.contains) {
+            return demoLetters
+        }
+        let rows = layout.rowStrings.map(Array.init)
+        var picked: [Character] = []
+        if let last = rows.last, let start = last.first {
+            picked.append(start)
+        }
+        for row in rows {
+            for char in row where !picked.contains(char) {
+                picked.append(char)
+                if picked.count >= 5 { return picked }
+            }
+        }
+        return picked
     }
 }

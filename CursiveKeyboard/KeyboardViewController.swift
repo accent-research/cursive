@@ -92,6 +92,7 @@ final class KeyboardViewController: UIInputViewController {
     }
     var activeLanguage: KeyboardLanguage = .enUS
     var decoderLanguage: KeyboardLanguage = .enUS
+    var isComposingHangul = false
     var learnedPhrases: LearnedPhrases {
         #if DEBUG
             if let background = testEnvironment?.backgroundIO { return background.learnedPhrases }

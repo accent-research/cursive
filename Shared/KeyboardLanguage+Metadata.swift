@@ -1,183 +1,196 @@
 import Foundation
 
-/// Per-language layout filtering, punctuation, localized TLDs, preferred accent ordering,
-/// and apostrophe elisions for `KeyboardLanguage`.
+/// Per-language layout filtering, punctuation, localized TLDs, and apostrophe elisions
+/// for `KeyboardLanguage`.
 public extension KeyboardLanguage {
+    private static let layoutTable: [KeyboardLanguage: [LetterLayout]] = [
+        .enUS: [.qwerty, .dvorak, .colemak, .colemakDH, .workman, .kasroz, .clearflow],
+        .enGB: [.qwerty, .dvorak, .colemak, .colemakDH, .workman, .kasroz, .clearflow],
+        .enCA: [.qwerty, .dvorak, .colemak, .colemakDH, .workman, .kasroz, .clearflow],
+        .enAU: [.qwerty, .dvorak, .colemak, .colemakDH, .workman, .kasroz, .clearflow],
+        .es: [.qwertySpanish, .dvorakSpanish],
+        .frFR: [.azerty, .bepo],
+        .frCA: [.qwerty, .azerty, .bepo],
+        .de: [.qwertz, .qwertzUmlaut, .neo2, .dvorakGerman],
+        .pt: [.qwerty, .nativo],
+        .it: [.qwerty, .dvorak],
+        .nl: [.qwerty, .azerty, .dvorak, .colemak],
+        .tr: [.qwerty, .qwertyTurkish, .turkishF],
+        .pl: [.qwerty, .dvorak],
+        .sv: [.qwertyNordicAao, .qwerty],
+        .fi: [.qwertyNordicAao, .qwerty],
+        .no: [.qwertyNorwegian, .qwerty],
+        .da: [.qwertyDanish, .qwerty],
+        .cs: [.qwertz, .qwerty],
+        .sk: [.qwertz, .qwerty],
+        .hu: [.qwertz, .qwerty],
+        .ro: [.qwerty, .qwertz],
+        .ca: [.qwertySpanish, .qwerty],
+        .id: [.qwerty], .vi: [.qwerty], .ms: [.qwerty],
+        .ru: [.jcuken, .jcukenFull],
+        .kk: [.kazakhCyrillic, .jcuken],
+        .uk: [.ukrainianJcuken],
+        .be: [.belarusianJcuken],
+        .bg: [.bulgarianPhonetic, .bulgarianBDS],
+        .sr: [.serbianCyrillic],
+        .mk: [.macedonianCyrillic],
+        .ky: [.jcuken, .jcukenFull],
+        .tg: [.jcuken, .jcukenFull],
+        .mn: [.mongolianCyrillic, .jcuken],
+        .el: [.greek],
+        .hy: [.armenian],
+        .ka: [.georgian, .georgianFull],
+        .sl: [.qwertz, .qwerty],
+        .sq: [.qwertz, .qwerty],
+        .lt: [.qwerty], .lv: [.qwerty], .cy: [.qwerty],
+        .ga: [.qwerty], .mt: [.qwerty], .af: [.qwerty], .sw: [.qwerty],
+        .et: [.qwertyEstonian, .qwerty],
+        .is: [.icelandic, .qwerty],
+        .eu: [.qwertySpanish, .qwerty],
+        .gl: [.qwertySpanish, .qwerty],
+        .fil: [.qwerty, .qwertySpanish],
+        .az: [.azerbaijani, .qwerty],
+        .uz: [.uzbekLatin, .qwerty],
+        .he: [.hebrew],
+        .ar: [.arabic],
+        .fa: [.persian],
+        .ur: [.urdu],
+        .ko: [.korean2Beolsik],
+    ]
+
     /// Layouts authentic and appropriate for this language (strict per-language filtering).
     var allowedLayouts: [LetterLayout] {
-        switch self {
-        case .enUS, .enGB, .enCA, .enAU:
-            [.qwerty, .dvorak, .colemak, .colemakDH, .workman, .kasroz, .clearflow]
-        case .es:
-            [.qwertySpanish, .dvorakSpanish]
-        case .frFR:
-            [.azerty, .bepo]
-        case .frCA:
-            [.qwerty, .azerty, .bepo]
-        case .de:
-            [.qwertz, .qwertzUmlaut, .neo2, .dvorakGerman]
-        case .pt:
-            [.qwerty, .nativo]
-        case .it:
-            [.qwerty, .dvorak]
-        case .nl:
-            [.qwerty, .azerty, .dvorak, .colemak]
-        case .tr:
-            [.qwerty, .qwertyTurkish, .turkishF]
-        case .pl:
-            [.qwerty, .dvorak]
-        case .sv, .fi:
-            [.qwertyNordicAao, .qwerty]
-        case .no:
-            [.qwertyNorwegian, .qwerty]
-        case .da:
-            [.qwertyDanish, .qwerty]
-        case .cs, .sk, .hu:
-            [.qwertz, .qwerty]
-        case .ro:
-            [.qwerty, .qwertz]
-        case .ca:
-            [.qwertySpanish, .qwerty]
-        case .id, .vi, .ms:
-            [.qwerty]
-        }
+        Self.layoutTable[self] ?? [.qwerty]
     }
 
     var defaultLayout: LetterLayout {
         allowedLayouts[0]
     }
 
+    private static let currencyTable: [KeyboardLanguage: String] = [
+        .enGB: "£", .cy: "£",
+        .tr: "₺", .vi: "₫",
+        .ru: "₽", .be: "₽",
+        .kk: "₸", .uk: "₴", .mn: "₮",
+        .hy: "֏", .ka: "₾", .az: "₼",
+        .he: "₪", .ar: "﷼", .fa: "﷼", .ur: "₨",
+        .ko: "₩", .fil: "₱",
+        .enUS: "$", .enCA: "$", .enAU: "$", .frCA: "$", .id: "$", .ms: "$",
+        .ky: "$", .tg: "$", .uz: "$", .af: "$", .sw: "$",
+    ]
+
+    /// Single-character currency symbol displayed on the `123` layer.
     var currencySymbol: String {
-        switch self {
-        case .enGB: "£"
-        case .tr: "₺"
-        case .vi: "₫"
-        case .enUS, .enCA, .enAU, .frCA, .id, .ms: "$"
-        case .es, .frFR, .de, .pt, .it, .nl, .pl, .sv, .no, .da, .fi, .cs, .sk, .hu, .ro, .ca: "€"
-        }
+        Self.currencyTable[self] ?? "€"
     }
 
     var doubleQuotes: (opening: String, closing: String) {
         switch self {
-        case .frFR, .frCA, .no, .ca: ("«", "»")
-        case .de, .cs, .sk, .da: ("„", "“")
-        case .pl, .hu, .ro: ("„", "”")
-        case .sv, .fi: ("”", "”")
-        default: ("“", "”")
+        case .frFR, .frCA, .no, .ca, .ru, .uk, .be, .kk, .ky, .mn, .tg, .el, .hy, .sq, .eu, .gl, .ar, .fa:
+            ("«", "»")
+        case .de, .cs, .sk, .da, .bg, .sr, .mk, .ka, .sl, .lt, .lv, .et, .is:
+            ("„", "“")
+        case .pl, .hu, .ro:
+            ("„", "”")
+        case .sv, .fi, .he:
+            ("”", "”")
+        default:
+            ("“", "”")
         }
     }
 
     var singleQuotes: (opening: String, closing: String) {
         switch self {
-        case .frFR, .frCA, .no, .ca: ("‹", "›")
-        case .de, .cs, .sk, .da: ("‚", "‘")
-        case .pl, .hu, .ro: ("‚", "’")
-        case .sv, .fi: ("’", "’")
-        default: ("‘", "’")
+        case .frFR, .frCA, .no, .ca, .ru, .uk, .be, .kk, .ky, .mn, .tg, .el, .hy, .sq, .eu, .gl, .ar, .fa:
+            ("‹", "›")
+        case .de, .cs, .sk, .da, .bg, .sr, .mk, .ka, .sl, .lt, .lv, .et, .is:
+            ("‚", "‘")
+        case .pl, .hu, .ro:
+            ("‚", "’")
+        case .sv, .fi, .he:
+            ("’", "’")
+        default:
+            ("‘", "’")
         }
     }
 
     /// Bottom-row punctuation on the `123` and `#+=` layers (matches Apple's template).
     var numbersPunctuationRow: String {
         switch self {
-        case .es, .ca: ".,¿?¡!'"
+        case .es, .ca, .eu, .gl: ".,¿?¡!'"
+        case .ar, .fa: ".,،؟!'"
+        case .ur: ".,،؟۔'"
+        case .el: ".,;!'"
+        case .hy: ".,՞՜։'"
         default: ".,?!'"
         }
     }
 
+    private static let tldTable: [KeyboardLanguage: [String]] = [
+        .enUS: [".org", ".net", ".edu", ".us"],
+        .enGB: [".co.uk", ".uk", ".org", ".net"],
+        .enCA: [".ca", ".org", ".net", ".edu"],
+        .frCA: [".ca", ".org", ".net", ".edu"],
+        .enAU: [".com.au", ".au", ".org", ".net"],
+        .es: [".es", ".mx", ".org", ".net"],
+        .frFR: [".fr", ".org", ".net", ".eu"],
+        .de: [".de", ".at", ".ch", ".org"],
+        .pt: [".pt", ".br", ".org", ".net"],
+        .it: [".it", ".org", ".net", ".eu"],
+        .nl: [".nl", ".be", ".org", ".net"],
+        .tr: [".tr", ".com.tr", ".org", ".net"],
+        .pl: [".pl", ".org", ".net", ".eu"],
+        .sv: [".se", ".org", ".net", ".eu"],
+        .no: [".no", ".org", ".net", ".eu"],
+        .da: [".dk", ".org", ".net", ".eu"],
+        .fi: [".fi", ".org", ".net", ".eu"],
+        .cs: [".cz", ".org", ".net", ".eu"],
+        .sk: [".sk", ".org", ".net", ".eu"],
+        .hu: [".hu", ".org", ".net", ".eu"],
+        .ro: [".ro", ".org", ".net", ".eu"],
+        .ca: [".cat", ".es", ".org", ".net"],
+        .id: [".id", ".co.id", ".org", ".net"],
+        .vi: [".vn", ".org", ".net", ".edu"],
+        .ms: [".my", ".org", ".net", ".edu"],
+        .ru: [".ru", ".org", ".net", ".рф"],
+        .kk: [".kz", ".org", ".net", ".ru"],
+        .uk: [".ua", ".org", ".net", ".eu"],
+        .bg: [".bg", ".org", ".net", ".eu"],
+        .be: [".by", ".org", ".net", ".eu"],
+        .sr: [".rs", ".org", ".net", ".eu"],
+        .mk: [".mk", ".org", ".net", ".eu"],
+        .ky: [".kg", ".org", ".net", ".ru"],
+        .mn: [".mn", ".org", ".net", ".edu"],
+        .tg: [".tj", ".org", ".net", ".ru"],
+        .el: [".gr", ".org", ".net", ".eu"],
+        .hy: [".am", ".org", ".net", ".edu"],
+        .ka: [".ge", ".org", ".net", ".eu"],
+        .sl: [".si", ".org", ".net", ".eu"],
+        .lt: [".lt", ".org", ".net", ".eu"],
+        .lv: [".lv", ".org", ".net", ".eu"],
+        .et: [".ee", ".org", ".net", ".eu"],
+        .is: [".is", ".org", ".net", ".eu"],
+        .sq: [".al", ".org", ".net", ".eu"],
+        .eu: [".eus", ".es", ".org", ".net"],
+        .gl: [".gal", ".es", ".org", ".net"],
+        .cy: [".cymru", ".uk", ".org", ".net"],
+        .ga: [".ie", ".org", ".net", ".eu"],
+        .mt: [".mt", ".org", ".net", ".eu"],
+        .af: [".za", ".co.za", ".org", ".net"],
+        .sw: [".ke", ".tz", ".org", ".net"],
+        .fil: [".ph", ".com.ph", ".org", ".net"],
+        .az: [".az", ".org", ".net", ".eu"],
+        .uz: [".uz", ".org", ".net", ".edu"],
+        .ar: [".sa", ".ae", ".eg", ".org"],
+        .he: [".il", ".co.il", ".org", ".net"],
+        .fa: [".ir", ".org", ".net", ".edu"],
+        .ur: [".pk", ".org", ".net", ".edu"],
+        .ko: [".kr", ".co.kr", ".org", ".net"],
+    ]
+
     /// Localized TLDs offered when holding the `.com` URL key.
     var preferredTLDs: [String] {
-        switch self {
-        case .enGB: [".co.uk", ".uk", ".org", ".net"]
-        case .enCA, .frCA: [".ca", ".org", ".net", ".edu"]
-        case .enAU: [".com.au", ".au", ".org", ".net"]
-        case .es: [".es", ".mx", ".org", ".net"]
-        case .frFR: [".fr", ".org", ".net", ".eu"]
-        case .de: [".de", ".at", ".ch", ".org"]
-        case .pt: [".pt", ".br", ".org", ".net"]
-        case .it: [".it", ".org", ".net", ".eu"]
-        case .nl: [".nl", ".be", ".org", ".net"]
-        case .tr: [".tr", ".com.tr", ".org", ".net"]
-        case .pl: [".pl", ".org", ".net", ".eu"]
-        case .sv: [".se", ".org", ".net", ".eu"]
-        case .no: [".no", ".org", ".net", ".eu"]
-        case .da: [".dk", ".org", ".net", ".eu"]
-        case .fi: [".fi", ".org", ".net", ".eu"]
-        case .cs: [".cz", ".org", ".net", ".eu"]
-        case .sk: [".sk", ".org", ".net", ".eu"]
-        case .hu: [".hu", ".org", ".net", ".eu"]
-        case .ro: [".ro", ".org", ".net", ".eu"]
-        case .ca: [".cat", ".es", ".org", ".net"]
-        case .id: [".id", ".co.id", ".org", ".net"]
-        case .vi: [".vn", ".org", ".net", ".edu"]
-        case .ms: [".my", ".org", ".net", ".edu"]
-        case .enUS: [".org", ".net", ".edu", ".us"]
-        }
-    }
-
-    /// Language-prioritized accent variants placed first after the key's secondary symbol.
-    /// Empty for English, Indonesian, and Malay so default pop-up ordering stays unchanged.
-    var preferredAccents: [String: [String]] {
-        switch self {
-        case .enUS, .enGB, .enCA, .enAU, .id, .ms:
-            [:]
-        case .es:
-            ["a": ["á"], "e": ["é"], "i": ["í"], "n": ["ñ"], "o": ["ó"], "u": ["ú", "ü"], "v": ["¿"]]
-        case .frFR, .frCA:
-            [
-                "a": ["à", "â", "æ"], "c": ["ç"], "e": ["é", "è", "ê", "ë"],
-                "i": ["î", "ï"], "o": ["ô", "œ"], "u": ["ù", "û", "ü"], "y": ["ÿ"],
-            ]
-        case .de:
-            ["a": ["ä"], "o": ["ö"], "s": ["ß"], "u": ["ü"]]
-        case .pt:
-            [
-                "a": ["ã", "á", "â", "à"], "c": ["ç"], "e": ["é", "ê"],
-                "i": ["í"], "o": ["õ", "ó", "ô"], "u": ["ú"],
-            ]
-        case .it:
-            ["a": ["à"], "e": ["è", "é"], "i": ["ì", "î"], "o": ["ò", "ó"], "u": ["ù", "ú"]]
-        case .nl:
-            ["e": ["ë", "é", "è"], "i": ["ï"], "o": ["ö"], "u": ["ü"]]
-        case .tr:
-            ["c": ["ç"], "g": ["ğ"], "i": ["ı", "î"], "o": ["ö"], "s": ["ş"], "u": ["ü", "û"]]
-        case .pl:
-            [
-                "a": ["ą"], "c": ["ć"], "e": ["ę"], "l": ["ł"], "n": ["ń"],
-                "o": ["ó"], "s": ["ś"], "z": ["ż", "ź"],
-            ]
-        case .sv, .fi:
-            ["a": ["å", "ä"], "o": ["ö"]]
-        case .no:
-            ["a": ["å", "æ"], "o": ["ø"]]
-        case .da:
-            ["a": ["æ", "å"], "o": ["ø"]]
-        case .cs:
-            [
-                "a": ["á"], "c": ["č"], "d": ["ď"], "e": ["ě", "é"], "i": ["í"],
-                "n": ["ň"], "o": ["ó"], "r": ["ř"], "s": ["š"], "t": ["ť"],
-                "u": ["ů", "ú"], "y": ["ý"], "z": ["ž"],
-            ]
-        case .sk:
-            [
-                "a": ["á", "ä"], "c": ["č"], "d": ["ď"], "e": ["é"], "i": ["í"],
-                "l": ["ĺ", "ľ"], "n": ["ň"], "o": ["ó", "ô"], "r": ["ŕ"],
-                "s": ["š"], "t": ["ť"], "u": ["ú"], "y": ["ý"], "z": ["ž"],
-            ]
-        case .hu:
-            ["a": ["á"], "e": ["é"], "i": ["í"], "o": ["ö", "ő", "ó"], "u": ["ü", "ű", "ú"]]
-        case .ro:
-            ["a": ["ă", "â"], "i": ["î"], "s": ["ș", "ş"], "t": ["ț", "ţ"]]
-        case .ca:
-            ["a": ["à"], "c": ["ç"], "e": ["è", "é"], "i": ["í", "ï"], "o": ["ò", "ó"], "u": ["ú", "ü"], "v": ["¿"]]
-        case .vi:
-            [
-                "a": ["ă", "â", "á", "à", "ả", "ã", "ạ"], "d": ["đ"],
-                "e": ["ê", "é", "è", "ẻ", "ẽ", "ẹ"], "i": ["í", "ì", "ỉ", "ĩ", "ị"],
-                "o": ["ô", "ơ", "ó", "ò", "ỏ", "õ", "ọ"], "u": ["ư", "ú", "ù", "ủ", "ũ", "ụ"],
-                "y": ["ý", "ỳ", "ỷ", "ỹ", "ỵ"],
-            ]
-        }
+        Self.tldTable[self] ?? [".org", ".net", ".edu"]
     }
 
     var usesApostropheElisions: Bool {

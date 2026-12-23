@@ -6,8 +6,9 @@ extension KeyboardLayout {
     /// Every iPad row is this many letter widths wide, so the rows' ends line up.
     nonisolated static let padRowUnits: CGFloat = 13
 
-    /// Left-key share of the spare width on the iPad's three letter rows (Tab, Caps Lock, Shift).
+    /// Left-key share of the spare width on the iPad's three or four letter rows.
     nonisolated static let padLetterLeftShares: [CGFloat] = [0.5, 0.45, 0.5]
+    nonisolated static let padFourRowLeftShares: [CGFloat] = [0.5, 0.5, 0.45, 0.5]
 
     /// Comma and period added after the bottom letters on the iPad, unless the layout already has them
     /// (Dvorak's top row).
@@ -23,12 +24,14 @@ extension KeyboardLayout {
         guard !letters.isGrid else { return letters.keyCentres }
         let rows = letters.rowStrings.map(Array.init)
         let extraCount = padExtraPunctuation(for: letters).count
+        let shares = rows.count == 4 ? padFourRowLeftShares : padLetterLeftShares
+        let units = padUnits(for: letters)
         let alpha = letters.script
         let sentinel = alpha == .latin ? TapPoint(x: 0, y: 0) : TapPoint(x: .nan, y: .nan)
         var centres = [TapPoint](repeating: sentinel, count: alpha.alphabetSize)
         for (rowIndex, row) in rows.enumerated() {
-            let keyCount = CGFloat(row.count + (rowIndex == 2 ? extraCount : 0))
-            let leftWidth = (padRowUnits - keyCount) * padLetterLeftShares[rowIndex]
+            let keyCount = CGFloat(row.count + (rowIndex == rows.count - 1 ? extraCount : 0))
+            let leftWidth = (units - keyCount) * shares[rowIndex]
             let startX = Float(leftWidth + 0.5)
             for (i, char) in row.enumerated() {
                 if let idx = alpha.primaryKeyIndex(for: String(char)) {
@@ -57,12 +60,13 @@ extension KeyboardLayout {
         )]
     }
 
-    private static func padUnits(for letters: LetterLayout) -> CGFloat {
+    nonisolated static func padUnits(for letters: LetterLayout) -> CGFloat {
         guard !letters.isGrid else { return padRowUnits }
         let rows = letters.rowStrings
         let extra = padExtraPunctuation(for: letters).count
-        let maxRowKeys = max(rows[0].count, rows[1].count, rows[2].count + extra)
-        return max(padRowUnits, CGFloat(maxRowKeys + 2))
+        let maxUpper = rows.dropLast().map(\.count).max() ?? 10
+        let lastRowKeys = (rows.last?.count ?? 0) + extra
+        return max(padRowUnits, CGFloat(max(maxUpper, lastRowKeys) + 2))
     }
 
     private static func padBottomRow(
@@ -96,19 +100,7 @@ extension KeyboardLayout {
     ) -> [[KeySpec]] {
         switch layer {
         case .letters:
-            let rows = letters.rowStrings
-            let punctuation = padExtraPunctuation(for: letters)
-            return [
-                framed(.tab, KeySpec.chars(rows[0]), .backspace, leftShare: padLetterLeftShares[0], units: units),
-                framed(.capsLock, KeySpec.chars(rows[1]), .returnKey, leftShare: padLetterLeftShares[1], units: units),
-                framed(
-                    .shift,
-                    KeySpec.chars(rows[2]) + punctuation.map { KeySpec(.character($0)) },
-                    .shift,
-                    leftShare: padLetterLeftShares[2],
-                    units: units
-                ),
-            ]
+            return padLetterRows(letters: letters, units: units)
         case .numbers:
             return [
                 framed(.tab, KeySpec.chars("1234567890"), .backspace, units: units),
@@ -135,5 +127,32 @@ extension KeyboardLayout {
         case .digits:
             return Array(digitRows(showGlobe: false, mirrored: false, decimal: nil).dropLast())
         }
+    }
+
+    private static func padLetterRows(letters: LetterLayout, units: CGFloat) -> [[KeySpec]] {
+        let rows = letters.rowStrings
+        let punctuation = padExtraPunctuation(for: letters)
+        let leadShift: KeyAction = letters.hasShiftKey ? .shift : .switchLayer(.symbols)
+        let capsAction: KeyAction = letters.hasShiftKey ? .capsLock : .switchLayer(.numbers)
+        let bottomKeys = KeySpec.chars(rows[rows.count - 1]) + punctuation.map { KeySpec(.character($0)) }
+        if rows.count == 4 {
+            return [
+                framed(.tab, KeySpec.chars(rows[0]), .backspace, leftShare: padFourRowLeftShares[0], units: units),
+                framed(
+                    .switchLayer(.numbers), KeySpec.chars(rows[1]), .switchLayer(.symbols),
+                    leftShare: padFourRowLeftShares[1], units: units
+                ),
+                framed(
+                    capsAction, KeySpec.chars(rows[2]), .returnKey,
+                    leftShare: padFourRowLeftShares[2], units: units
+                ),
+                framed(leadShift, bottomKeys, leadShift, leftShare: padFourRowLeftShares[3], units: units),
+            ]
+        }
+        return [
+            framed(.tab, KeySpec.chars(rows[0]), .backspace, leftShare: padLetterLeftShares[0], units: units),
+            framed(capsAction, KeySpec.chars(rows[1]), .returnKey, leftShare: padLetterLeftShares[1], units: units),
+            framed(leadShift, bottomKeys, leadShift, leftShare: padLetterLeftShares[2], units: units),
+        ]
     }
 }

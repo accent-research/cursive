@@ -160,39 +160,32 @@ public nonisolated enum LetterLayout: String, CaseIterable, Sendable {
     case workman
     case kasroz
     case clearflow
+    // Cyrillic (1.2.1)
+    case jcuken, jcukenFull, kazakhCyrillic, ukrainianJcuken, belarusianJcuken
+    case bulgarianPhonetic, bulgarianBDS, serbianCyrillic, macedonianCyrillic, mongolianCyrillic
+    // Non-Latin LTR (1.2.1)
+    case greek, armenian, georgian, georgianFull
+    // RTL (1.2.1)
+    case hebrew, arabic, persian, urdu
+    // Korean (1.2.1)
+    case korean2Beolsik
+    // Regional Latin (1.2.1)
+    case qwertyEstonian, icelandic, azerbaijani, uzbekLatin
 
     public static let key = "letterLayout"
     public static let defaultValue = LetterLayout.qwerty
 
-    public var title: String {
-        switch self {
-        case .qwerty: "QWERTY"
-        case .qwertySpanish: "QWERTY (Ñ)"
-        case .qwertyTurkish: "Türkçe Q"
-        case .turkishF: "Türkçe F"
-        case .qwertyNordicAao: "QWERTY (ÅÄÖ)"
-        case .qwertyNorwegian: "QWERTY (ÅØÆ)"
-        case .qwertyDanish: "QWERTY (ÅÆØ)"
-        case .qwertz: "QWERTZ"
-        case .qwertzUmlaut: "QWERTZ (ÄÖÜ)"
-        case .azerty: "AZERTY"
-        case .bepo: "BÉPO"
-        case .neo2: "Neo 2"
-        case .dvorak: "Dvorak"
-        case .dvorakGerman: "Dvorak (DE)"
-        case .dvorakSpanish: "Dvorak (Ñ)"
-        case .nativo: "Nativo"
-        case .colemak: "Colemak"
-        case .colemakDH: "Colemak-DH"
-        case .workman: "Workman"
-        case .kasroz: "KASROZ"
-        case .clearflow: "ClearFlow"
-        }
-    }
-
     /// FUTO's five-row grid rather than QWERTY's three rows.
     public var isGrid: Bool {
         self == .kasroz || self == .clearflow
+    }
+
+    /// Non-grid layouts with four letter rows (plus the bottom spacebar row = 5 total rows).
+    public var hasFourLetterRows: Bool {
+        switch self {
+        case .kazakhCyrillic, .armenian, .georgianFull, .urdu: true
+        default: false
+        }
     }
 }
 

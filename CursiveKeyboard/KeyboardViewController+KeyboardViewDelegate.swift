@@ -185,8 +185,10 @@ extension KeyboardViewController: KeyboardViewDelegate {
         case .backspace:
             deleteBackward(typed)
         case .space:
+            isComposingHangul = false
             typeSpace(in: view, space: typed.space)
         case .returnKey:
+            isComposingHangul = false
             if typed.space.afterAutomaticSpace,
                textDocumentProxy.documentContextBeforeInput?.hasSuffix(" ") == true
                || typed.space.previousSpace?.isLaggedAtInsert == true
@@ -195,8 +197,10 @@ extension KeyboardViewController: KeyboardViewDelegate {
             }
             textDocumentProxy.insertText("\n")
         case .tab:
+            isComposingHangul = false
             textDocumentProxy.insertText("\t")
         case let .switchLayer(layer):
+            isComposingHangul = false
             switchKeyboardLayer(to: layer, in: view)
             return false
         case .nextKeyboard:
@@ -222,6 +226,9 @@ extension KeyboardViewController: KeyboardViewDelegate {
     }
 
     private func deleteBackward(_ typed: KeyPress) {
+        if handleHangulBackspaceIfComposing(backspaceCount: typed.backspaceCount) {
+            return
+        }
         recordCharacterBackspaceDeletion(count: typed.backspaceCount)
         let proxy = textDocumentProxy
         for _ in 0 ..< typed.backspaceCount {
@@ -312,6 +319,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
     }
 
     private func clearStateForSwipe() {
+        isComposingHangul = false
         isHoldingBackspace = false
         isDeletingWords = false
         deletedWordsBuffer = ""
@@ -382,19 +390,5 @@ extension KeyboardViewController: KeyboardViewDelegate {
         // Not from a field whose report isn't what was typed into it.
         guard !isFieldBlind else { return [] }
         return SwipeContext.words(before: textDocumentProxy.documentContextBeforeInput ?? "")
-    }
-
-    func keyboardViewNextKeyboard(_: KeyboardView, from: UIView, with event: UIEvent) {
-        handleInputModeList(from: from, with: event)
-    }
-
-    func keyboardViewAdvanceToNextInputMode(_: KeyboardView) {
-        advanceToNextInputMode()
-    }
-
-    func keyboardView(_: KeyboardView, moveCursorBy offset: Int) {
-        guard !isPanelSearching, !isEmojiSearching else { return }
-        clearSuggestions()
-        textDocumentProxy.adjustTextPosition(byCharacterOffset: offset)
     }
 }

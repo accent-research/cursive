@@ -95,11 +95,34 @@ extension SwipeDecoderEngine {
                 extras.append(ExtraLetterKey(slot: index, character: char, baseClass: baseClass))
             }
         }
+        if script == .georgian {
+            aliasGeorgianShiftedKeys(letterClass: &letterClass, letterCentres: &letterCentres)
+        }
         return BuiltKeyInputs(
             inputs: KeyInputs(centres: keyCentres, mask: mask, letterClass: letterClass),
             letterCentres: letterCentres,
             extras: extras
         )
+    }
+
+    private static let georgianShiftedPairs: [(base: String, shifted: String)] = [
+        ("წ", "ჭ"), ("რ", "ღ"), ("ტ", "თ"), ("ს", "შ"), ("ჯ", "ჟ"), ("ზ", "ძ"), ("ც", "ჩ"),
+    ]
+
+    private static func aliasGeorgianShiftedKeys(
+        letterClass: inout [Int?],
+        letterCentres: inout [SwipeTemplate.Point?]
+    ) {
+        let script = ScriptAlphabet.georgian
+        for pair in georgianShiftedPairs {
+            guard let baseIdx = script.primaryKeyIndex(for: pair.base).map(Int.init),
+                  let shiftedIdx = script.primaryKeyIndex(for: pair.shifted).map(Int.init),
+                  letterClass[shiftedIdx] == nil,
+                  let baseSlot = letterClass[baseIdx]
+            else { continue }
+            letterClass[shiftedIdx] = baseSlot
+            letterCentres[shiftedIdx] = letterCentres[baseIdx]
+        }
     }
 
     func applyPeakedAccentBonus(to candidates: inout [CTCBeamSearch.Candidate], peaked: Set<Character>) {
@@ -126,7 +149,7 @@ extension SwipeDecoderEngine {
                 let offset = step * classes
                 let extraProb = logProbs[offset + extra.slot]
                 if extraProb > maxProb { maxProb = extraProb }
-                if let baseSlot {
+                if let baseSlot, baseSlot != extra.slot {
                     let baseProb = logProbs[offset + baseSlot]
                     logProbs[offset + baseSlot] = logAdd(baseProb, extraProb)
                 }

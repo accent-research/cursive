@@ -10,6 +10,7 @@ public nonisolated struct FinishedWord: Equatable, Sendable {
 
     public static func isWordCharacter(_ char: Character) -> Bool {
         char.isLetter || char.isNumber || char == "'" || char == "’" || char == "-"
+            || char == "׳" || char == "״"
     }
 
     /// The last `count` words of `text` (oldest first), ignoring spaces and punctuation

@@ -253,6 +253,7 @@ extension KeyboardViewController {
     /// itself was tapped). At the end of the text a space follows, like the system keyboard;
     /// inside the text the cursor ends up after the word.
     func replaceTypedWord(_ typed: String, with word: String) {
+        isComposingHangul = false
         pendingPunctuationSpace = nil
         let proxy = textDocumentProxy
         let after = proxy.documentContextAfterInput ?? ""
@@ -312,6 +313,7 @@ extension KeyboardViewController {
         }
         suggestions = nil
         isRecalled = false
+        isComposingHangul = false
         recalledAfterCount = 0
         pendingPunctuationSpace = nil
         automaticSpace = nil
@@ -342,6 +344,7 @@ extension KeyboardViewController {
 
     /// Swaps the swiped word for the tapped alternative.
     func replaceSwipedWord(with word: String) {
+        isComposingHangul = false
         pendingPunctuationSpace = nil
         guard var current = suggestions else { return }
         let proxy = textDocumentProxy

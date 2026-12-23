@@ -24,16 +24,24 @@ struct LetterLayoutTests {
     func everyLetterOnceInBoundsAndNoOverlaps(layout: LetterLayout, landscape: Bool) {
         let view = keyboard(layout, landscape: landscape)
         let keys = view.keyViews.joined()
-        let letters = keys.compactMap { key -> String? in
-            if case let .character(char) = key.spec.action, char.count == 1,
-               ("a" ... "z").contains(char)
-            {
-                char
-            } else {
-                nil
+        if layout.script == .latin {
+            let letters = keys.compactMap { key -> String? in
+                if case let .character(char) = key.spec.action, char.count == 1,
+                   ("a" ... "z").contains(char)
+                {
+                    char
+                } else {
+                    nil
+                }
             }
+            #expect(letters.sorted() == "abcdefghijklmnopqrstuvwxyz".map(String.init))
+        } else {
+            let chars = keys.compactMap { key -> String? in
+                if case let .character(char) = key.spec.action { char } else { nil }
+            }
+            #expect(Set(chars).count == chars.count, "\(layout): duplicate character keys")
+            #expect(chars.count >= 24, "\(layout): expected >=24 keys, got \(chars.count)")
         }
-        #expect(letters.sorted() == "abcdefghijklmnopqrstuvwxyz".map(String.init))
         for key in keys {
             #expect(
                 view.bounds.insetBy(dx: -0.5, dy: -0.5).contains(key.frame),
@@ -88,7 +96,10 @@ struct LetterLayoutTests {
     /// Ideal swipes (straight through each letter's centre with a minimum-jerk velocity profile,
     /// per `training/cursive_train/synth.py`) of common words, decoded by the real model on every
     /// layout. Prints top-1 per layout; each must get most right.
-    @Test(.enabled(if: TestModels.encoderURL != nil), arguments: LetterLayout.allCases)
+    @Test(
+        .enabled(if: TestModels.encoderURL != nil),
+        arguments: LetterLayout.allCases.filter { $0.script == .latin }
+    )
     func idealSwipesDecode(layout: LetterLayout) throws {
         let appex = try #require(TestModels.appex)
         let lexicon = try #require(Lexicon(contentsOf: appex.appending(path: "en-US.lexicon")))

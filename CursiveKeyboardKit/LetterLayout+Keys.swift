@@ -33,9 +33,35 @@ public nonisolated struct TapContext: Equatable, Sendable {
 
 /// The letters layer's keys for each `LetterLayout`, and what typing needs from its geometry.
 extension LetterLayout {
-    public var script: ScriptAlphabet { .latin }
+    public var script: ScriptAlphabet {
+        switch self {
+        case .jcuken, .jcukenFull, .kazakhCyrillic, .ukrainianJcuken, .belarusianJcuken,
+             .bulgarianPhonetic, .bulgarianBDS, .serbianCyrillic, .macedonianCyrillic, .mongolianCyrillic:
+            .cyrillic
+        case .greek:
+            .greek
+        case .armenian:
+            .armenian
+        case .georgian, .georgianFull:
+            .georgian
+        case .hebrew:
+            .hebrew
+        case .arabic, .persian, .urdu:
+            .arabic
+        case .korean2Beolsik:
+            .hangul
+        default:
+            .latin
+        }
+    }
 
-    /// QWERTY-shaped layouts: the three rows as typed (punctuation in them is ordinary keys).
+    /// True when the layout displays a Shift key (hidden only for truly unicameral layouts
+    /// without shifted letter variants: Hebrew, Arabic-script, and 33-key Georgian).
+    public var hasShiftKey: Bool {
+        script != .hebrew && script != .arabic && self != .georgianFull
+    }
+
+    /// QWERTY-shaped and non-Latin rows as typed (punctuation in them is ordinary keys).
     /// Mobile forms: Dvorak keeps ' , . on its top row; Colemak and Workman put ' where the
     /// desktop layouts have ;.
     public var rowStrings: [String] {
@@ -62,6 +88,36 @@ extension LetterLayout {
         // FUTO's grid (`swipe-5/layouts/*.json`): 4, 6, 6, 6, 4 keys.
         case .kasroz: ["gdnm", "kasroz", "hetiuf", "yclpbq", "wvxj"]
         case .clearflow: ["qwcj", "yohevu", "xrtalb", "fsindz", "pmgk"]
+        default: Self.extendedRowStrings(for: self)
+        }
+    }
+
+    private static func extendedRowStrings(for layout: LetterLayout) -> [String] {
+        switch layout {
+        case .jcuken: ["йцукенгшщзх", "фывапролджэ", "ячсмитьбю"]
+        case .jcukenFull: ["йцукенгшщзхъ", "фывапролджэ", "ячсмитьбюё"]
+        case .kazakhCyrillic: ["әіңғүұқөһ", "йцукенгшщзх", "фывапролджэ", "ячсмитьбю"]
+        case .ukrainianJcuken: ["йцукенгшщзхї", "фівапролджє", "ячсмитьбю"]
+        case .belarusianJcuken: ["йцукенгшўзх'", "фывапролджэ", "ячсмітьбю"]
+        case .bulgarianPhonetic: ["явертъуиопш", "асдфгхйклчщ", "зьцжбнмю"]
+        case .bulgarianBDS: ["уеишщксдзц", "ьяаожгтнвмч", "юйъфхпрлб"]
+        case .serbianCyrillic: ["љњертзуиопш", "асдфгхјклчћ", "џцвбнмђж"]
+        case .macedonianCyrillic: ["љњертѕуиопш", "асдфгхјклчќ", "џцвбнмѓжз"]
+        case .mongolianCyrillic: ["фцужэнгшүзк", "йыбөахролдп", "ячёсмитьвю"]
+        case .greek: ["ςερτυθιοπ", "ασδφγηξκλ", "ζχψωβνμ"]
+        case .armenian: ["էթփձջևռչճժ", "քոերտըւիօպ", "ասդֆգհյկլխ", "զղցվբնմշծ"]
+        case .georgian: ["ქწერტყუიოპ", "ასდფგჰჯკლ", "ზხცვბნმ"]
+        case .georgianFull: ["ჭღთშჟძჩ", "ქწერტყუიოპ", "ასდფგჰჯკლ", "ზხცვბნმ"]
+        case .hebrew: ["קראטוןםפ", "שדגכעיחלךף", "זסבהנמצתץ"]
+        case .arabic: ["ضصثقفغعهخحجد", "شسيبلاتنمكط", "ئءؤرذىةوزظ"]
+        case .persian: ["ضصثقفغعهخحجچ", "شسیبلاتنمکگ", "ظطزرذدپوژء"]
+        case .urdu: ["قوعرتےءیہپ", "اسدفگحجکلٹ", "زشچطبنمڈڑھ", "ذصضظثخغژں"]
+        case .korean2Beolsik: ["ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ", "ㅁㄴㅇㄹㅎㅗㅓㅏㅣ", "ㅋㅌㅊㅍㅠㅜㅡ"]
+        case .qwertyEstonian: ["qwertyuiopüõ", "asdfghjklöä", "zxcvbnm"]
+        case .icelandic: ["qwertyuiopð", "asdfghjklæ", "zxcvbnmþ"]
+        case .azerbaijani: ["qwertyuiopöğ", "asdfghjklıəç", "zxcvbnmşü"]
+        case .uzbekLatin: ["qwertyuiopʻ", "asdfghjkl", "zxcvbnm"]
+        default: ["qwertyuiop", "asdfghjkl", "zxcvbnm"]
         }
     }
 
@@ -74,7 +130,11 @@ extension LetterLayout {
         let qwerty = LetterLayout.qwerty.rowStrings.map(Array.init)
         for (rowIndex, row) in rows.enumerated() {
             if let index = row.firstIndex(of: char) {
-                return qwerty[rowIndex].indices.contains(index) ? String(qwerty[rowIndex][index]) : nil
+                let qwertyRow = rows.count == 4 ? rowIndex - 1 : rowIndex
+                guard qwerty.indices.contains(qwertyRow), qwerty[qwertyRow].indices.contains(index) else {
+                    return nil
+                }
+                return String(qwerty[qwertyRow][index])
             }
         }
         return character
@@ -85,7 +145,7 @@ extension LetterLayout {
     public var spaceBarNeighbours: Set<Character> {
         switch self {
         case .qwerty, .qwertySpanish, .qwertyTurkish, .qwertyNordicAao, .qwertyNorwegian, .qwertyDanish,
-             .qwertz, .qwertzUmlaut:
+             .qwertz, .qwertzUmlaut, .qwertyEstonian, .icelandic, .azerbaijani, .uzbekLatin:
             Set("xcvbnm")
         case .turkishF: Set("vcçzsb")
         case .azerty: Set("xcvbn")
@@ -98,7 +158,15 @@ extension LetterLayout {
         case .workman: Set("xmcvkl")
         case .kasroz: Set("wvxj")
         case .clearflow: Set("pmgk")
+        default:
+            Self.defaultSpaceBarNeighbours(for: rowStrings.last ?? "")
         }
+    }
+
+    private static func defaultSpaceBarNeighbours(for bottomRow: String) -> Set<Character> {
+        let chars = Array(bottomRow)
+        guard chars.count > 2 else { return Set(chars) }
+        return Set(chars.dropFirst().dropLast(chars.count >= 9 ? 1 : 0))
     }
 
     /// Pitch-normalized 2D centres for the layout's script matching `KeyboardLayout.upperRows` and
@@ -120,7 +188,9 @@ extension LetterLayout {
             }
             return centres
         }
-        let maxColumns = Float(max(10, rows[0].count, rows[1].count, rows[2].count >= 9 ? rows[2].count + 2 : 10))
+        let lastCount = rows.last?.count ?? 7
+        let maxUpper = rows.dropLast().map(\.count).max() ?? 10
+        let maxColumns = Float(max(10, maxUpper, lastCount >= 9 ? lastCount + 2 : 10))
         for (rowIndex, row) in rows.enumerated() {
             let startX = (maxColumns - Float(row.count)) * 0.5
             for (i, char) in row.enumerated() {

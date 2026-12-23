@@ -16,7 +16,7 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
     case pt
     case it
     case nl
-    // Tier-1 Latin expansion
+    // Tier-1 Latin expansion (1.2)
     case tr
     case pl
     case sv
@@ -31,6 +31,45 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
     case id
     case vi
     case ms
+    // Tier-1 Cyrillic (1.2.1)
+    case ru
+    case kk
+    case uk
+    case bg
+    case be
+    case sr
+    case mk
+    case ky
+    case mn
+    case tg
+    // Tier-1 Non-Latin LTR alphabetic (1.2.1)
+    case el
+    case hy
+    case ka
+    // Tier-1 Additional Latin (1.2.1)
+    case sl
+    case lt
+    case lv
+    case et
+    case `is`
+    case sq
+    case eu
+    case gl
+    case cy
+    case ga
+    case mt
+    case af
+    case sw
+    case fil
+    case az
+    case uz
+    // Tier-1 RTL abjads (1.2.1)
+    case ar
+    case he
+    case fa
+    case ur
+    // Tier-1 Korean Hangul (1.2.1)
+    case ko
     // swiftlint:enable identifier_name
 
     public static let primaryKey = "primaryLanguage"
@@ -41,6 +80,11 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
     public static let allLearningScopes: [String] = [
         "en", "es", "fr", "de", "pt", "it", "nl",
         "tr", "pl", "sv", "no", "da", "fi", "cs", "sk", "hu", "ro", "ca", "id", "vi", "ms",
+        "ru", "kk", "uk", "bg", "be", "sr", "mk", "ky", "mn", "tg",
+        "el", "hy", "ka",
+        "sl", "lt", "lv", "et", "is", "sq", "eu", "gl", "cy", "ga", "mt", "af", "sw", "fil", "az", "uz",
+        "ar", "he", "fa", "ur",
+        "ko",
     ]
 
     /// Learning scopes that ship translated `.xcstrings` UI catalogs across app, keyboard, and kit.
@@ -72,81 +116,6 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
         case .nl: String(localized: "Dutch", bundle: KeyboardKitStrings.bundle)
         default:
             KeyboardKitStrings.locale.localizedString(forLanguageCode: rawValue)?.localizedCapitalized ?? nativeTitle
-        }
-    }
-
-    public var spaceKeyLabel: String {
-        switch self {
-        case .enUS, .enGB, .enCA, .enAU: "space"
-        case .es: "espacio"
-        case .frFR, .frCA: "espace"
-        case .de: "Leerzeichen"
-        case .pt: "espaço"
-        case .it: "spazio"
-        case .nl: "spatie"
-        case .tr: "boşluk"
-        case .pl: "spacja"
-        case .sv: "mellanslag"
-        case .no: "mellomrom"
-        case .da: "mellemrum"
-        case .fi: "väli"
-        case .cs: "mezera"
-        case .sk: "medzera"
-        case .hu: "szóköz"
-        case .ro: "spațiu"
-        case .ca: "espai"
-        case .id: "spasi"
-        case .vi: "dấu cách"
-        case .ms: "ruang"
-        }
-    }
-
-    public var returnKeyLabel: String {
-        switch self {
-        case .enUS, .enGB, .enCA, .enAU, .nl: "return"
-        case .es: "intro"
-        case .frFR, .frCA: "retour"
-        case .de: "Eingabe"
-        case .pt: "retorno"
-        case .it: "invio"
-        case .tr: "giriş"
-        case .pl: "powrót"
-        case .sv, .no, .da, .ro: "retur"
-        case .fi: "rivinvaihto"
-        case .cs, .sk, .hu, .id: "enter"
-        case .ca: "retorn"
-        case .vi: "nhập"
-        case .ms: "masuk"
-        }
-    }
-
-    public var nativeTitle: String {
-        switch self {
-        case .enUS: "English (US)"
-        case .enGB: "English (UK)"
-        case .enCA: "English (Canada)"
-        case .enAU: "English (Australia)"
-        case .es: "Español"
-        case .frFR: "Français (France)"
-        case .frCA: "Français (Canada)"
-        case .de: "Deutsch"
-        case .pt: "Português"
-        case .it: "Italiano"
-        case .nl: "Nederlands"
-        case .tr: "Türkçe"
-        case .pl: "Polski"
-        case .sv: "Svenska"
-        case .no: "Norsk"
-        case .da: "Dansk"
-        case .fi: "Suomi"
-        case .cs: "Čeština"
-        case .sk: "Slovenčina"
-        case .hu: "Magyar"
-        case .ro: "Română"
-        case .ca: "Català"
-        case .id: "Bahasa Indonesia"
-        case .vi: "Tiếng Việt"
-        case .ms: "Bahasa Melayu"
         }
     }
 
@@ -185,13 +154,30 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
         }
     }
 
-    /// Language-aware uppercase conversion for a single key character (Turkish `i` → `İ`, German `ß` → `ẞ`).
+    private static let koreanShiftMap: [String: String] = [
+        "ㅂ": "ㅃ", "ㅈ": "ㅉ", "ㄷ": "ㄸ", "ㄱ": "ㄲ", "ㅅ": "ㅆ", "ㅐ": "ㅒ", "ㅔ": "ㅖ",
+    ]
+
+    private static let georgianShiftMap: [String: String] = [
+        "წ": "ჭ", "რ": "ღ", "ტ": "თ", "ს": "შ", "ჯ": "ჟ", "ზ": "ძ", "ც": "ჩ",
+    ]
+
+    /// Language-aware uppercase / shifted conversion for a single key character.
     public func uppercasedCharacter(_ char: String) -> String {
-        if self == .tr {
+        switch self {
+        case .tr, .az:
             if char == "i" { return "İ" }
             if char == "ı" { return "I" }
+            return char.uppercased()
+        case .ko:
+            return Self.koreanShiftMap[char] ?? char
+        case .ka:
+            return Self.georgianShiftMap[char] ?? char
+        case .he, .ar, .fa, .ur:
+            return char
+        default:
+            return char == "ß" ? "ẞ" : char.uppercased()
         }
-        return char == "ß" ? "ẞ" : char.uppercased()
     }
 }
 

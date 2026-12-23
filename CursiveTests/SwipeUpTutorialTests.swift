@@ -41,13 +41,16 @@ struct SwipeUpTutorialTests {
 
     @Test(arguments: LetterLayout.allCases)
     func diagramPlacesAllLettersAndValidSwipePathAcrossLayouts(layout: LetterLayout) throws {
-        let size = CGSize(width: 320, height: layout.isGrid ? 166 : 128)
+        let height: CGFloat = layout.isGrid ? 166 : (layout.hasFourLetterRows ? 148 : 128)
+        let size = CGSize(width: 320, height: height)
         let barHeight: CGFloat = 28
         let barGap: CGFloat = 8
         let tiles = SwipeUpTutorial.keyTiles(for: layout, in: size, barHeight: barHeight, barGap: barGap)
         #expect(tiles.count == layout.rowStrings.joined().count)
-        #expect(tiles.count { $0.character.isASCII && $0.character.isLetter } == 26)
-        #expect(tiles.count { $0.character.isLetter } >= 26)
+        if layout.rowStrings.joined().contains("a") {
+            #expect(tiles.count { $0.character.isASCII && $0.character.isLetter } == 26)
+        }
+        #expect(tiles.count { $0.character.isLetter } >= 24)
         let bounds = CGRect(origin: .zero, size: size)
         for tile in tiles {
             #expect(tile.frame.width > 0 && tile.frame.height > 0)
@@ -55,8 +58,11 @@ struct SwipeUpTutorialTests {
             #expect(tile.frame.minY >= barHeight + barGap, "\(layout) tile \(tile.character) overlaps bar")
         }
 
-        let originTile = try #require(tiles.first { $0.character == "c" })
-        let endTile = try #require(tiles.first { $0.character == "e" })
+        let sequence = SwipeUpTutorial.demoCharacters(for: layout)
+        let originChar = try #require(sequence.first)
+        let endChar = try #require(sequence.last)
+        let originTile = try #require(tiles.first { $0.character == originChar })
+        let endTile = try #require(tiles.first { $0.character == endChar })
 
         let wordPath = SwipeUpTutorial.sampledPath(
             for: layout, mode: .word, in: size, barHeight: barHeight, barGap: barGap

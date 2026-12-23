@@ -6,7 +6,9 @@ import UIKit
 /// (picking a suggestion or prediction) goes before that space.
 extension KeyboardViewController {
     /// Punctuation that attaches to the word before it.
-    static let attachingPunctuation: Set<String> = [".", ",", "!", "?", ";", ":"]
+    static let attachingPunctuation: Set<String> = [
+        ".", ",", "!", "?", ";", ":", "،", "؛", "؟", "۔", "։", "՞", "՜", "՛", "·",
+    ]
 
     /// A deferred space goes after this punctuation typed right after a typed word
     /// ("word" + "." → "word." + pending space), after a closing quote/bracket ("(thanks)."),
@@ -163,7 +165,7 @@ extension KeyboardViewController {
     /// A word swiped after `text` (where a space goes in first) starts a sentence there:
     /// "really?" + a swipe → "really? Then". Auto-shift only turns on once the space is typed.
     func swipeStartsSentence(after text: String) -> Bool {
-        guard needsSpaceBeforeSwipedWord(after: text) else { return false }
+        guard activeLanguage.script.hasCase, needsSpaceBeforeSwipedWord(after: text) else { return false }
         switch textDocumentProxy.autocapitalizationType ?? .sentences {
         case .words: return true
         case .sentences: return PunctuationSpacing.capitalizesNextWord(after: text)
@@ -241,9 +243,7 @@ extension KeyboardViewController {
         }
         let beforeInserted = before
         let spacesAfter = !movesSpace && addsSpaceAfter(typed, before: before)
-        let inserted = casedInsertedCharacter(char, in: view)
-        proxy.insertText(inserted)
-        before += inserted
+        let inserted = insertCasedOrHangul(char, before: &before, in: view)
         let defersSpace = (movesSpace || spacesAfter || shouldKeepPendingSpace(
             typed: typed, inserted: inserted, beforeInserted: beforeInserted, afterPending: space.afterPendingSpace
         )) && !(typed == "." && suppressesPeriodAutoSpace(before: beforeInserted))
@@ -256,6 +256,40 @@ extension KeyboardViewController {
         }
         if view.shiftState == .once { view.shiftState = .off }
         if view.currentLayer != .letters, typed == "'" { view.setLayer(.letters) }
+        return false
+    }
+
+    private func insertCasedOrHangul(_ char: String, before: inout String, in view: KeyboardView) -> String {
+        let inserted = casedInsertedCharacter(char, in: view)
+        guard activeLanguage == .ko, view.currentLayer == .letters,
+              inserted.count == 1, let jamo = inserted.first, HangulComposer.isJamo(jamo)
+        else {
+            isComposingHangul = false
+            textDocumentProxy.insertText(inserted)
+            before += inserted
+            return inserted
+        }
+        let step = HangulComposer.compose(jamo: jamo, after: isComposingHangul ? before.last : nil)
+        if step.deletePrevious {
+            textDocumentProxy.deleteBackward()
+            before = String(before.dropLast())
+        }
+        textDocumentProxy.insertText(step.insert)
+        before += step.insert
+        isComposingHangul = true
+        return inserted
+    }
+
+    func handleHangulBackspaceIfComposing(backspaceCount: Int) -> Bool {
+        guard activeLanguage == .ko, isComposingHangul, !isHoldingBackspace, backspaceCount == 1,
+              let previous = textDocumentProxy.documentContextBeforeInput?.last
+        else { return false }
+        if let reduced = HangulComposer.decomposeOnBackspace(previous) {
+            textDocumentProxy.deleteBackward()
+            textDocumentProxy.insertText(reduced)
+            return true
+        }
+        isComposingHangul = false
         return false
     }
 

@@ -245,7 +245,8 @@ extension KeyboardView {
     }
 
     func updateSwipeUpCapitalization(_ tracking: inout SwipeTracking, with new: [(CGPoint, TimeInterval)]) {
-        guard settings.swipeUpToCapitalize, currentLayer == .letters, !tracking.isTwoThumbs else { return }
+        guard language.script.hasCase, settings.swipeUpToCapitalize, currentLayer == .letters, !tracking.isTwoThumbs
+        else { return }
         let capY = swipeUpCapY(for: tracking.originKey)
         let keyWidth = tracking.originKey.bounds.width
         let minY = topKeyMinY
