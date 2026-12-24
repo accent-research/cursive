@@ -142,32 +142,20 @@ struct MultilanguageEngineTests {
         return engine.decode(path, keys: keys, context: [])
     }
 
-    @Test func panelLanguageDropdownShowsOnlyWithMultipleLanguages() throws {
+    @Test func panelDoesNotShowLanguageDropdownAndTracksPrimaryLanguage() throws {
         let panel = KeyboardPanelView(theme: .light)
         panel.frame = CGRect(x: 0, y: 0, width: 430, height: 400)
         let table = try #require(panel.subviews.compactMap { $0 as? UITableView }.first)
 
         panel.show(.init(privateMode: false, learningEnabled: true, learnedWords: []))
         #expect(panel.numberOfSections(in: table) == 2)
-
-        panel.show(.init(
-            privateMode: false, learningEnabled: true, learnedWords: [],
-            activeLanguage: .enUS, availableLanguages: [.enUS, .frFR, .de]
-        ))
-        #expect(panel.numberOfSections(in: table) == 3)
         let cell = panel.tableView(table, cellForRowAt: IndexPath(row: 0, section: 0))
-        #expect(cell.textLabel?.text == "Language")
-        let button = try #require(cell.accessoryView as? UIButton)
-        #expect(button.accessibilityIdentifier == "languageDropdown")
-        #expect(button.menu?.children.count == 3)
-        var picked: KeyboardLanguage?
-        panel.onAction = {
-            if case let .selectLanguage(lang) = $0 { picked = lang }
-        }
-        let frAction = try #require(button.menu?.children.compactMap { $0 as? UIAction }
-            .first { $0.title == "French (France)" })
-        frAction.performWithSender(nil, target: nil)
-        #expect(picked == .frFR)
+        #expect(cell.accessoryView?.accessibilityIdentifier != "languageDropdown")
+
+        var settings = KeyboardHarness.testSettings
+        settings.primaryLanguage = .enUS
+        let harness = try KeyboardHarness(settings: settings)
+        #expect(harness.controller.resolvedActiveLanguage() == .enUS)
     }
 
     @Test func smartQuotesFollowLanguageAndEszettCapitalizes() {
@@ -257,7 +245,12 @@ struct MultilanguageEngineTests {
         let enWordsURL = learningDir.appending(path: "Learning/words.json")
         #expect(FileManager.default.fileExists(atPath: enWordsURL.path))
 
-        harness.controller.selectActiveLanguage(.frFR)
+        harness.controller.keyboardView.settings.primaryLanguage = .frFR
+        let next = harness.controller.resolvedActiveLanguage()
+        harness.controller.applyActiveLanguage(next)
+        harness.controller.applyLetterLayout()
+        harness.controller.updatePersonalization()
+        harness.controller.updatePredictions()
         #expect(harness.controller.activeLanguage == KeyboardLanguage.frFR)
         #expect(harness.controller.keyboardView.letterLayout == LetterLayout.azerty)
         #expect(harness.controller.learnedWords.scope == "fr")

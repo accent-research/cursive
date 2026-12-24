@@ -6,29 +6,35 @@ import UIKit
 /// clearly, never an automatic correction, and a word the user has used is as usual again.
 extension KeyboardViewController {
     /// Loaded once per keyboard process, the first time the setting asks for it (nothing is
-    /// loaded with it off). Tests set it directly.
+    /// loaded with it off). Tests set `sharedOffensiveWords` directly.
     nonisolated(unsafe) static var sharedOffensiveWordsVersion: UInt64 = 0
     nonisolated(unsafe) static var sharedOffensiveWords: OffensiveWordList? {
         didSet { sharedOffensiveWordsVersion &+= 1 }
     }
 
-    private var offensiveWordList: OffensiveWordList {
-        if let list = Self.sharedOffensiveWords {
-            return list
+    nonisolated(unsafe) static var sharedOffensiveWordsByScope: [String: OffensiveWordList] = [:]
+
+    private func offensiveWordList(for scope: String) -> OffensiveWordList {
+        if let injected = Self.sharedOffensiveWords {
+            return injected
+        }
+        if let cached = Self.sharedOffensiveWordsByScope[scope] {
+            return cached
         }
         let bundle = Bundle(for: KeyboardViewController.self)
-        let list = bundle.url(forResource: "OffensiveWords", withExtension: "tsv")
+        let resourceName = scope == "en" ? "OffensiveWords" : "OffensiveWords-\(scope)"
+        let list = bundle.url(forResource: resourceName, withExtension: "tsv")
             .flatMap { OffensiveWordList(contentsOf: $0) } ?? OffensiveWordList(kinds: [:])
-        Self.sharedOffensiveWords = list
+        Self.sharedOffensiveWordsByScope[scope] = list
         return list
     }
 
-    /// The offensive words to suggest less with the current setting.
+    /// The offensive words to suggest less with the current setting and active language.
     var offensiveWordsToSuggestLess: Set<String> {
-        guard activeLanguage.isEnglish else { return [] }
         let setting = keyboardView.settings.offensiveWords
         guard setting != .asUsual else { return [] }
         let learned = learnedWords
-        return offensiveWordList.words(for: setting) { learned.count(of: $0) > 0 }
+        return offensiveWordList(for: activeLanguage.learningScopeID)
+            .words(for: setting) { learned.count(of: $0) > 0 }
     }
 }

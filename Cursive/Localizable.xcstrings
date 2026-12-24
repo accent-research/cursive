@@ -33866,6 +33866,170 @@
           }
         }
       }
+    },
+    "Search languages" : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Search languages"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Buscar idiomas"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Rechercher des langues"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sprachen suchen"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Pesquisar idiomas"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cerca lingue"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Talen zoeken"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Поиск языков"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dil ara"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Szukaj języków"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "البحث عن لغات"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "언어 검색"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Пошук мов"
+          }
+        }
+      }
+    },
+    "Tap an installed language to set it as the active language. Only layouts suited to each language are offered." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tap an installed language to set it as the active language. Only layouts suited to each language are offered."
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toca un idioma instalado para establecerlo como idioma activo. Solo se ofrecen las disposiciones adecuadas para cada idioma."
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Touchez une langue installée pour la définir comme langue active. Seules les dispositions adaptées à chaque langue sont proposées."
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tippe auf eine installierte Sprache, um sie als aktive Sprache festzulegen. Es werden nur passende Tastaturlayouts angeboten."
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Toque em um idioma instalado para defini-lo como o idioma ativo. Apenas layouts adequados a cada idioma são oferecidos."
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tocca una lingua installata per impostarla come lingua attiva. Vengono mostrati solo i layout adatti a ciascuna lingua."
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tik op een geïnstalleerde taal om deze als actieve taal in te stellen. Alleen indelingen die bij elke taal passen worden getoond."
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Нажмите на установленный язык, чтобы сделать его активным. Показываются только подходящие для языка раскладки."
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Etkin dil olarak ayarlamak için yüklü bir dile dokunun. Yalnızca her dile uygun düzenler sunulur."
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Stuknij zainstalowany język, aby ustawić go jako aktywny. Pokazywane są tylko układy odpowiednie dla danego języka."
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اضغط على لغة مثبّتة لتعيينها لغة نشطة. لا تُعرض إلا التخطيطات المناسبة لكل لغة."
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "설치된 언어를 탭하여 활성 언어로 설정하세요. 각 언어에 맞는 자판 배열만 제공됩니다."
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Торкніться встановленої мови, щоб зробити її активною. Пропонуються лише розкладки, що підходять для цієї мови."
+          }
+        }
+      }
     }
   },
   "version" : "1.0"

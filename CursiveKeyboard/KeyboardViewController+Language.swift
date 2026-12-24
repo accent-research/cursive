@@ -4,8 +4,6 @@ import UIKit
 /// Active language selection, per-language learning store switching, and offline pack decoder
 /// swapping (`RequestsOpenAccess = NO`).
 extension KeyboardViewController {
-    static let activeLanguageKey = "activeLanguageOverride"
-
     var resourceBundle: Bundle {
         #if DEBUG
             if let testBundle = testEnvironment?.resourceBundle { return testBundle }
@@ -27,15 +25,6 @@ extension KeyboardViewController {
         return nil
     }
 
-    var settingsLanguageBasis: String {
-        let settings = keyboardView.settings
-        let enabled = KeyboardSettings.normalizedEnabledLanguages(
-            settings.enabledLanguages,
-            primary: settings.primaryLanguage
-        ).map(\.rawValue).joined(separator: ",")
-        return "\(settings.primaryLanguage.rawValue):\(enabled)"
-    }
-
     var availableLanguages: [KeyboardLanguage] {
         LanguagePackStore.availableLanguages(
             for: keyboardView.settings,
@@ -46,32 +35,9 @@ extension KeyboardViewController {
 
     func resolvedActiveLanguage() -> KeyboardLanguage {
         let available = availableLanguages
-        if let stored = keyboardDefaults.dictionary(forKey: Self.activeLanguageKey),
-           let raw = stored["language"] as? String,
-           let lang = KeyboardLanguage(rawValue: raw),
-           available.contains(lang)
-        {
-            let basis = stored["basis"] as? String
-            let storedPrimary = basis?.split(separator: ":").first.map(String.init)
-            if basis == settingsLanguageBasis || storedPrimary == keyboardView.settings.primaryLanguage.rawValue {
-                return lang
-            }
-        }
         return available.contains(keyboardView.settings.primaryLanguage)
             ? keyboardView.settings.primaryLanguage
             : available[0]
-    }
-
-    func selectActiveLanguage(_ language: KeyboardLanguage) {
-        guard availableLanguages.contains(language) else { return }
-        keyboardDefaults.set(
-            ["language": language.rawValue, "basis": settingsLanguageBasis],
-            forKey: Self.activeLanguageKey
-        )
-        applyActiveLanguage(language)
-        applyLetterLayout()
-        updatePersonalization()
-        updatePredictions()
     }
 
     func applyActiveLanguage(_ language: KeyboardLanguage) {

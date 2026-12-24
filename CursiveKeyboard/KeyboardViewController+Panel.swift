@@ -95,9 +95,7 @@ extension KeyboardViewController {
             notYetSwipeable: words.notYetSwipeable
                 .map { KeyboardPanelView.LearnedWord(word: $0.word, count: $0.count) },
             addedNotInPersonalDictionary: isSensitiveField ? [] : learnedWords.addedNotInPersonalDictionary,
-            demotedWords: learnedWords.rankedLower().sorted(),
-            activeLanguage: activeLanguage,
-            availableLanguages: availableLanguages
+            demotedWords: learnedWords.rankedLower().sorted()
         )
         var shown = state
         shown.hasEmojiHistory = !emojiHistory.recents.isEmpty || !emojiHistory.tones.isEmpty
@@ -135,8 +133,6 @@ extension KeyboardViewController {
             endPanelSearch()
             hideKeyboard()
             return
-        case let .selectLanguage(language):
-            selectActiveLanguage(language)
         case let .setPrivateMode(isOn):
             setPrivateMode(isOn)
         case let .forget(word):

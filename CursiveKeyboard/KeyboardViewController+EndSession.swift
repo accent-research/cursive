@@ -25,5 +25,6 @@ extension KeyboardViewController {
         decoderEngine?.contextModel?.clearCache()
         Self.sharedEmojiCatalog = nil
         Self.sharedOffensiveWords = nil
+        Self.sharedOffensiveWordsByScope.removeAll()
     }
 }
