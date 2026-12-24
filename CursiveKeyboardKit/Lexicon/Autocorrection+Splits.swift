@@ -249,12 +249,14 @@ extension Autocorrection {
             y: geom.bottomY + spaceSeamOffsetY
         )
         let seamLL = tapLogLikelihood(
-            point, centre: seamCentre, inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: model.motorMuY
+            point, centre: seamCentre, inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2,
+            muY: model.motorMuY, tailDF: model.motorTailDF
         )
         let effective = tapContext.effectiveCentres
         let keyLL = tapLogLikelihood(
             point, centre: effective[Int(typedAscii - 97)],
-            inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: model.motorMuY
+            inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2,
+            muY: model.motorMuY, tailDF: model.motorTailDF
         )
         let seamTerm = min(0, seamLL - keyLL + 0.35)
         let leftDelta = sliceMotorDelta(

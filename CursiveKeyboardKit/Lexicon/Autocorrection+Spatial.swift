@@ -28,12 +28,13 @@ extension Autocorrection {
         let inv2SigmaX2 = 0.5 / (model.motorSigmaX * model.motorSigmaX)
         let inv2SigmaY2 = 0.5 / (model.motorSigmaY * model.motorSigmaY)
         let muY = model.motorMuY
+        let tailDF = model.motorTailDF
         let typedLogLikes = typedKey.indices.map { idx in
             let letter = Int(typedKey[idx])
             guard letter < centres.count else { return Float(-7.5) }
             return tapLogLikelihood(
                 points[idx], centre: centres[letter],
-                inv2SigmaX2: inv2SigmaX2, inv2SigmaY2: inv2SigmaY2, muY: muY
+                inv2SigmaX2: inv2SigmaX2, inv2SigmaY2: inv2SigmaY2, muY: muY, tailDF: tailDF
             )
         }
         let typedTotal = typedLogLikes.reduce(0, +)
@@ -55,12 +56,18 @@ extension Autocorrection {
         centre: TapPoint,
         inv2SigmaX2: Float,
         inv2SigmaY2: Float,
-        muY: Float
+        muY: Float,
+        tailDF: Float = ChannelModel.standard.motorTailDF
     ) -> Float {
         guard !centre.x.isNaN, !centre.y.isNaN else { return -7.5 }
         let dx = point.x - centre.x
         let dy = point.y - centre.y - muY
-        let value = -(dx * dx * inv2SigmaX2 + dy * dy * inv2SigmaY2)
+        let sqDist = dx * dx * inv2SigmaX2 + dy * dy * inv2SigmaY2
+        let value: Float = if tailDF > 0 {
+            -0.5 * (tailDF + 2) * log(1 + (2 * sqDist) / tailDF)
+        } else {
+            -sqDist
+        }
         return max(value, -7.5)
     }
 
@@ -77,6 +84,7 @@ extension Autocorrection {
         let inv2SX2 = 0.5 / (model.motorSigmaX * model.motorSigmaX)
         let inv2SY2 = 0.5 / (model.motorSigmaY * model.motorSigmaY)
         let muY = model.motorMuY
+        let tailDF = model.motorTailDF
         let negInf: Float = -1e9
         var bestTotal = [Float](repeating: negInf, count: count + 1)
         var bestRaw = [Float](repeating: negInf, count: count + 1)
@@ -86,7 +94,7 @@ extension Autocorrection {
         for idx in 0 ..< count where bestTotal[idx] > negInf * 0.5 {
             let directLL = tapLogLikelihood(
                 points[idx], centre: centres[Int(candidateKey[idx])],
-                inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: muY
+                inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: muY, tailDF: tailDF
             )
             let isDiff = candidateKey[idx] == typedKey[idx] ? 0 : 1
             let directTotal = bestTotal[idx] + directLL - model.motorDiffCost * Float(isDiff)
@@ -98,10 +106,10 @@ extension Autocorrection {
             if idx + 1 < count, candidateKey[idx] != candidateKey[idx + 1] {
                 let swapLL = tapLogLikelihood(
                     points[idx], centre: centres[Int(candidateKey[idx + 1])],
-                    inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: muY
+                    inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: muY, tailDF: tailDF
                 ) + tapLogLikelihood(
                     points[idx + 1], centre: centres[Int(candidateKey[idx])],
-                    inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: muY
+                    inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: muY, tailDF: tailDF
                 )
                 let swapTotal = bestTotal[idx] + swapLL - model.motorSwapPenalty
                 if swapTotal > bestTotal[idx + 2] {
@@ -130,6 +138,7 @@ extension Autocorrection {
         let inv2SX2 = 0.5 / (model.motorSigmaX * model.motorSigmaX)
         let inv2SY2 = 0.5 / (model.motorSigmaY * model.motorSigmaY)
         let muY = model.motorMuY
+        let tailDF = model.motorTailDF
         let offCentreThreshold = -(muY * muY * inv2SY2) - 0.30
         let typedTotal = typedLogLikes.reduce(0, +)
         let negInf: Float = -1e9
@@ -143,7 +152,7 @@ extension Autocorrection {
                 if i < tapCount, j < candCount {
                     let subLL = tapLogLikelihood(
                         points[i], centre: centres[Int(candidateKey[j])],
-                        inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: muY
+                        inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: muY, tailDF: tailDF
                     )
                     let diffCost = candidateKey[j] == typedKey[i] ? 0 : model.motorDiffCost
                     table[i + 1][j + 1] = max(table[i + 1][j + 1], current + subLL - diffCost)
@@ -178,7 +187,7 @@ extension Autocorrection {
         if indices.cand > 0, typedLetter != keys.candidate[indices.cand - 1],
            tapLogLikelihood(
                point, centre: centres[Int(keys.candidate[indices.cand - 1])],
-               inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: model.motorMuY
+               inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: model.motorMuY, tailDF: model.motorTailDF
            ) > -2.2
         {
             return true
@@ -186,7 +195,7 @@ extension Autocorrection {
         if indices.cand < keys.candidate.count, typedLetter != keys.candidate[indices.cand],
            tapLogLikelihood(
                point, centre: centres[Int(keys.candidate[indices.cand])],
-               inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: model.motorMuY
+               inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: model.motorMuY, tailDF: model.motorTailDF
            ) > -2.2
         {
             return true

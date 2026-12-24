@@ -143,14 +143,14 @@ Deferred behind the active `1.2` roadmap items (Priorities `5.2`, `6.3a`, and §
 - **Drag-off abort (§6.1a — Built):** Cancels backspace repeat immediately if the touch drifts beyond `tapDriftThreshold` outside `⌫`, un-presses `⌫`, offers `"Undo …"`, and prevents lifting onto a letter key from typing it.
 - **Drag-off swipe reinterpretation (§6.1b — Built):** When `keyboardWasIdle` on `.letters` (outside Private Mode and panel/emoji search) and the touch exits `⌫` past `tapDriftThreshold` within `0.25 s` before any repeat tick, buffers coalesced `(point, time)` samples and uses a two-phase handoff with `trimmed_entry` (dropping samples before the first `.character` key): lifting on the first letter keeps §6.1a's deletion + `"Undo …"` chip, while gliding onto a second letter triggers `becomeSwipe`, restores the aborted touch-down deletion via the FIFO outbox before decoding, and decodes the trimmed swipe (`swipe-1` `dev` benchmark across `500` perturbed `L`/`M`-initial swipes with `models-1.2-beta1`: `trimmed_entry` `74.4%` top-1 / `80.4%` top-3 vs. `75.4%` baseline, `73.4%` entry-snapped, `67.2%` raw, and `55.0%` nearest-letter-snapped).
 
-### 6.2 Elastic Word-Boundary Decoding & Heavy-Tailed Sloppy Typing R&D
-(`KeyboardView+TapContext.swift`, `Autocorrection+Splits.swift`, `Autocorrection+Retroactive.swift`, `Autocorrection+SloppySearch.swift`)
-- **Elastic word boundaries:** Record normalized `(x, y)` touch points on `.space` taps and retain `(rawOriginal, tapContext, spaceTapPoint)` across the last committed boundary so 2-turn span rescoring evaluates:
-  1. **Space-for-letter substitution:** `left + {z,x,c,v,b,n,m} + right` → 1 word weighted by 2D top-edge spacebar proximity.
-  2. **Spurious space deletion / word merge:** `left + right` → 1 word.
-  3. **Cross-thumb space-letter transposition:** `"th e"` → `"the"`, `"wi th"` → `"with"`, `"an d"` → `"and"`.
-  - Keep all boundary revisions reversible via undo chip and 1-backspace undo.
-- **Heavy-tailed motor channel & 2-indel search:** Replace the quadratic Gaussian tail penalty in `plausibleLettersPerTap` / `Autocorrection+Spatial` with a heavy-tailed Student-`t` or Gaussian + uniform outlier mixture so a single wild tap does not veto high-posterior words, and evaluate a pruned `edits <= 2` structural-edit budget on longer words (`length >= 6`) on `noisy_typing_eval` `dev` → `test`.
+### 6.2 Elastic Word-Boundary Decoding & Heavy-Tailed Sloppy Typing (Built)
+(`KeyboardView+TapContext.swift`, `Autocorrection+ElasticBoundary.swift`, `Autocorrection+Splits.swift`, `Autocorrection+Spatial.swift`, `Autocorrection+SloppySearch.swift`, `KeyboardViewController+Retroactive.swift`)
+- **Elastic word boundaries (Built):** Records pitch-normalized `(x, y)` coordinates on `.space` taps (`KeyboardView.lastSpaceTap`) and retains `(spaceTapPoint, spaceKeyCentres)` on `UncorrectedWord` so 2-turn rescoring evaluates:
+  1. **Spurious space merge:** `"th e"` → `"the"`, `"wi th"` → `"with"`, `"an d"` → `"and"`, `"to gether"` → `"together"`, `"bec ause"` → `"because"`.
+  2. **Space-for-letter substitution:** `left + {z,x,c,v,b,n,m} + right` → 1 word weighted by 2D proximity to the `.space` tap.
+  3. **Cross-thumb boundary shift:** `"an dthe"` → `"and the"`, `"thec at"` → `"the cat"` (when at least one side is unknown/fragment).
+  - Reversible via the retroactive undo chip (`"Undo “…”"`) and 1-backspace undo; unlearns broken fragments from `LearnedWords`/`SessionCache` and respects `keptOriginals`.
+- **Heavy-tailed motor channel & 2-indel search (Built):** Replaced the Gaussian quadratic tail in `tapLogLikelihood` with a 2D Student-`t` density (`motorTailDF = 5.0`, peak-relative, capped at `-7.5`) and enabled a high-frequency-gated (`freq >= 120`) `edits <= 2` budget in `DiscreteSloppyWalker` and `SpatialTrieWalker` for words of `length >= 6`.
 
 ### 6.3 Field Literature Survey, SOTA Assessment & Friction-Reduction R&D Report
 (`docs/`)
