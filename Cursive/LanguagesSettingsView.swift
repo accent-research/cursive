@@ -67,11 +67,15 @@ struct LanguagesSettingsView: View {
                 }
             }
         }
-        .searchable(text: $searchText, prompt: "Search languages")
+        .searchable(
+            text: $searchText,
+            prompt: Text(String(localized: "Search languages", bundle: AppStrings.bundle))
+        )
         .accessibilityIdentifier("languagesList")
-        .navigationTitle("Languages")
+        .navigationTitle(String(localized: "Languages", bundle: AppStrings.bundle))
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { manager.refresh() }
+        .id(settings.primaryLanguage)
     }
 
     private func installedRow(for language: KeyboardLanguage) -> some View {
