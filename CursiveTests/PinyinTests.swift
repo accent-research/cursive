@@ -167,6 +167,27 @@ struct PinyinTests {
         #expect(SwipeContext.words(before: "hello world") == ["hello", "world"])
     }
 
+    @Test func privateModeComposesWithoutLearningAndDeprioritizesOffensiveWords() throws {
+        let lexicon = try Self.makePinyinLexicon()
+        let demoted = PinyinComposer.candidates(
+            for: "nihao",
+            lexicons: [lexicon],
+            deprioritized: ["你好"]
+        )
+        #expect(demoted.first?.text == "拟好")
+        #expect(demoted.last?.text == "nihao")
+        #expect(demoted.contains { $0.text == "你好" })
+
+        let harness = try makeHarness(lexicon: lexicon)
+        harness.controller.isPrivateMode = true
+        harness.type("nihao")
+        #expect(harness.controller.pinyinBuffer == "nihao")
+        harness.tap(.space)
+        #expect(harness.text == "你好")
+        #expect(harness.controller.pinyinBuffer.isEmpty)
+        #expect(harness.controller.learnedWords.count(of: "你好") == 0)
+    }
+
     private func idealSwipePoints(for word: String, in view: KeyboardView) throws -> [SwipePoint] {
         let centres = try word.map { letter -> CGPoint in
             let cap = try #require(view.keyViews.joined().first {

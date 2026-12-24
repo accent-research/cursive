@@ -5,7 +5,7 @@
 #     Shutterstock, CC BY 4.0), pinned to a commit
 # Output:
 #   - CursiveKeyboard/OffensiveWords/OffensiveWords.tsv (English, filtered against en-US.tsv)
-#   - CursiveKeyboard/OffensiveWords/OffensiveWords-<scope>.tsv (19 additional LDNOOBW scopes)
+#   - CursiveKeyboard/OffensiveWords/OffensiveWords-<scope>.tsv (20 additional LDNOOBW scopes)
 #   - ThirdParty/OffensiveWords/LDNOOBW-LICENSE.txt for the app's About screen
 #
 # Run after cloning and whenever a pin below changes, after scripts/fetch-dictionary.sh; then run that
@@ -41,6 +41,7 @@ $BASE/pt 05ef524b0bb7f83f87257f6ec4dabf70e16b8bb6930f769fb93deaf608ff196d pt
 $BASE/ru 2598adabd2b761733d72a68d8ee4fcc1d2c38f2f85b6ff489985c6ce1d93bf75 ru
 $BASE/sv 77f3f99a89bd3b2bde6a654741bacfcb3acca3f5c804af4d8d3fea11e09ea562 sv
 $BASE/tr 6c7ae03baee0f3fdc22eed169030567669005dad9a1923e0b571c4bd4f2f2ab5 tr
+$BASE/zh a1d9aa037c8b039ef3b40148b3364ce2ca62ce4a955b7082a16ad99f6cbd1bc0 zh
 $BASE/LICENSE 55bfbc1759943f7d19acfc68e35644b7fbe10cd8d39ab3551ce5ecff5dda9979 LDNOOBW-LICENSE.txt
 "
 
@@ -67,3 +68,6 @@ for scope in ar cs da de es fa fi fil fr hu it ko nl no pl pt ru sv tr; do
     python3 scripts/offensive/build_offensive.py --multilang "$scope" "$DIR/$scope" \
         scripts/offensive/slurs-multilang.sha256 "CursiveKeyboard/OffensiveWords/OffensiveWords-$scope.tsv"
 done
+python3 scripts/offensive/build_offensive.py --multilang zh-Hans "$DIR/zh" \
+    scripts/offensive/slurs-multilang.sha256 "CursiveKeyboard/OffensiveWords/OffensiveWords-zh-Hans.tsv" \
+    --everyday scripts/offensive/everyday-zh-Hans.txt

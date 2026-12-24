@@ -332,6 +332,12 @@
             "state" : "translated",
             "value" : "%@ جنہیں سوائپ سے لکھا جا سکتا ہے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "滑动可拼写 %@ 个词。"
+          }
         }
       }
     },
@@ -665,6 +671,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ پہلے سے موجود ہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已存在 %@。"
           }
         }
       }
@@ -1000,6 +1012,12 @@
             "state" : "translated",
             "value" : "%@ تبدیل شدہ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已修改 %@"
+          }
         }
       }
     },
@@ -1333,6 +1351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ تبدیل شدہ، مل گئے"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已修改，找到 %@"
           }
         }
       }
@@ -1668,6 +1692,12 @@
             "state" : "translated",
             "value" : "%@ مل گئے"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找到 %@"
+          }
         }
       }
     },
@@ -2001,6 +2031,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ کھلا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@已解锁。"
           }
         }
       }
@@ -2336,6 +2372,12 @@
             "state" : "translated",
             "value" : "%@ کلیدیں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 键盘"
+          }
         }
       }
     },
@@ -2669,6 +2711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ الفاظ کو %@ الفاظ کی پیک حد کے باعث چھوڑ دیا گیا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "因词典包上限为 %2$@ 词，已略过 %1$@ 词。"
           }
         }
       }
@@ -3004,6 +3052,12 @@
             "state" : "translated",
             "value" : "%@ الفاظ کو %@ الفاظ کی حد میں رہنے کے لیے چھوڑ دیا گیا (فائل کے آخری الفاظ)۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为控制在 %2$@ 词以内，已略过 %1$@ 词（文件末尾）。"
+          }
         }
       }
     },
@@ -3337,6 +3391,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ الفاظ کو %@ الفاظ کی حد میں رہنے کے لیے چھوڑ دیا گیا (سب سے کم استعمال ہونے والے)۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为控制在 %2$@ 词以内，已略过 %1$@ 词（词频最低）。"
           }
         }
       }
@@ -3672,6 +3732,12 @@
             "state" : "translated",
             "value" : "%@ سیکنڈ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 秒"
+          }
         }
       }
     },
@@ -4005,6 +4071,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ کو نظرانداز کر دیا گیا (فقرے، ہندسے یا غیر لاطینی حروف)۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已跳过 %@（短语、数字或非拉丁字符）。"
           }
         }
       }
@@ -4340,6 +4412,12 @@
             "state" : "translated",
             "value" : "%@ کو نظرانداز کر دیا گیا: فقرے، اعداد یا ایسے حروف جنہیں یہ کی بورڈ سوائپ نہیں کر سکتا (اس میں انگریزی حروف ہیں؛ اعراب والے حروف سادہ حروف کے طور پر سوائپ ہوتے ہیں)۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已跳过 %@：短语、数字或此键盘无法滑动的字母（仅含英文字母，重音字母按普通字母滑动）。"
+          }
         }
       }
     },
@@ -4673,6 +4751,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ منفرد الفاظ کو “%@” میں مرتب کیا گیا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将 %1$@ 个不重复词条编译至“%2$@”。"
           }
         }
       }
@@ -5008,6 +5092,12 @@
             "state" : "translated",
             "value" : "%@ لفظ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 个词"
+          }
         }
       }
     },
@@ -5341,6 +5431,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ الفاظ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 个词"
           }
         }
       }
@@ -5676,6 +5772,12 @@
             "state" : "translated",
             "value" : "%@ الفاظ · %@ · %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 词 · %2$@ · %3$@"
+          }
         }
       }
     },
@@ -6009,6 +6111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ · %2$@"
           }
         }
       }
@@ -6344,6 +6452,12 @@
             "state" : "translated",
             "value" : "%@، %@ فی لفظ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@，每词 %2$@"
+          }
         }
       }
     },
@@ -6677,6 +6791,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@: %@ فی لفظ۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@：每词 %2$@。"
           }
         }
       }
@@ -7012,6 +7132,12 @@
             "state" : "translated",
             "value" : "%@: Apple کے کی بورڈ پسِ منظر پر شیشے کی کلیدیں، iPhone کے مطابق ہلکی یا گہری، Apple کے کی بورڈ کی طرح؛ بند ہونے پر تھیم کا اپنا پسِ منظر اور ٹھوس کلیدیں۔ زیادہ تر بلٹ ان تھیمز میں بطورِ ڈیفالٹ چالو۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@：在 Apple 键盘背景上显示玻璃质感按键，随 iPhone 自动切换浅色或深色，效果类似系统键盘；关闭后使用主题自身的背景与实体按键。大多数内置主题默认开启。"
+          }
         }
       }
     },
@@ -7342,6 +7468,12 @@
           }
         },
         "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@×"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@×"
@@ -7680,6 +7812,12 @@
             "state" : "translated",
             "value" : "%lld"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld"
+          }
         }
       }
     },
@@ -8013,6 +8151,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld حروف/سیکنڈ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 字母/秒"
           }
         }
       }
@@ -8348,6 +8492,12 @@
             "state" : "translated",
             "value" : "%lld (کل %lld میں سے)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$lld / %2$lld"
+          }
         }
       }
     },
@@ -8681,6 +8831,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "3 میں سے %lld ستارے"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld / 3 星"
           }
         }
       }
@@ -9016,6 +9172,12 @@
             "state" : "translated",
             "value" : "%lld پوائنٹ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld pt"
+          }
         }
       }
     },
@@ -9349,6 +9511,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld درست"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正确 %lld 个"
           }
         }
       }
@@ -9684,6 +9852,12 @@
             "state" : "translated",
             "value" : "%lld بار استعمال"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用 %lld 次"
+          }
         }
       }
     },
@@ -10017,6 +10191,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld الفاظ فی منٹ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每分钟 %lld 词"
           }
         }
       }
@@ -10352,6 +10532,12 @@
             "state" : "translated",
             "value" : "%lld الفاظ/سیکنڈ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 词/秒"
+          }
         }
       }
     },
@@ -10682,6 +10868,12 @@
           }
         },
         "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%%"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld%%"
@@ -11020,6 +11212,12 @@
             "state" : "translated",
             "value" : "+%lld الفاظ/سیکنڈ ہر سیکنڈ میں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每秒加速 +%lld 词/秒"
+          }
         }
       }
     },
@@ -11353,6 +11551,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "، غیر وزنی"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "，无词频权重"
           }
         }
       }
@@ -11688,6 +11892,12 @@
             "state" : "translated",
             "value" : "، تعدد کے ساتھ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "，含词频"
+          }
         }
       }
     },
@@ -12021,6 +12231,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "90 % درست ہونے پر ایک ستارہ ملتا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正确率达到 90% 即可获得一颗星。"
           }
         }
       }
@@ -12356,6 +12572,12 @@
             "state" : "translated",
             "value" : "وقت پر 90 % درست ہونے سے ستارہ ملتا ہے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在限时内达到 90% 正确率即可获得该星。"
+          }
         }
       }
     },
@@ -12689,6 +12911,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایک معیار: اپنی رفتار اور درستگی کا موازنہ کرنے کے لیے یہاں اور KASROZ یا ClearFlow پر ایک ہی لیولز کھیلیں (آپ کے بہترین نتائج)۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基准对照：在此处以及 KASROZ 或 ClearFlow 上玩相同的关卡，对比你的速度与准确率（你的最佳成绩）。"
           }
         }
       }
@@ -13024,6 +13252,12 @@
             "state" : "translated",
             "value" : "نئی تھیم یہاں منتخب کردہ تھیم کی نقل کے طور پر شروع ہوتی ہے۔ بلٹ ان تھیمز کو تبدیل نہیں کیا جا سکتا۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新主题将作为当前所选主题的副本创建。内置主题无法修改。"
+          }
         }
       }
     },
@@ -13357,6 +13591,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "دو بار استعمال کرنے کے بعد نیا لفظ تجویز کیا جاتا ہے۔ کسی عام لفظ سے ایک یا دو ٹائپنگ غلطیوں کے فاصلے پر موجود لفظ (\"spaxr\") کے لیے اس کے بجائے 24 گھنٹوں میں اوپر دی گئی تعداد کے برابر استعمال ضروری ہے۔ تجاویز بار میں “word” شامل کریں پر ٹیپ کرنے سے وہ فوراً شامل ہو جاتا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新词使用两次后会被提示添加。与常用词仅差一两个误按字母的词（如 \"spaxr\"）则需在 24 小时内达到上述使用次数。轻点建议栏中的“添加“word””可立即添加。"
           }
         }
       }
@@ -13692,6 +13932,12 @@
             "state" : "translated",
             "value" : "%@ پر ایک ستارہ %@ کو کھولتا ہے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 %1$@ 获得星星即可解锁 %2$@。"
+          }
         }
       }
     },
@@ -14025,6 +14271,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "جب انگلی کسی کلید پر رکھی جائے (ہر سوائپ میں ایک بار) اور دبائے رکھنے سے حذف ہونے والے ہر لفظ پر ہلکی جھنکار۔ فریقِ ثالث کی بورڈ iPhone کی اپنی کی بورڈ فیڈبیک ← ہیپٹک ترتیب کی پیروی نہیں کر سکتے، اس لیے اسے یہاں سیٹ کیا جاتا ہے۔ کلید کی آواز ترتیبات ← آوازیں اور ہیپٹکس ← کی بورڈ فیڈبیک ← آواز کی پیروی کرتی ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手指落到按键上时（每次滑动触发一次）以及长按退格键每删除一个词时提供轻触震动。第三方键盘无法跟随 iPhone 自带的“键盘反馈 → 触感”设置，因此需在此处设置。按键音跟随“设置 → 声音与触感 → 键盘反馈 → 声音”。"
           }
         }
       }
@@ -14360,6 +14612,12 @@
             "state" : "translated",
             "value" : "تعارف"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关于"
+          }
         }
       }
     },
@@ -14693,6 +14951,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "روزمرہ تحریر کا تقریباً ایک تہائی حصہ۔ پہلے ان کی شکلیں سیکھیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "约占日常文本的三分之一，先熟悉它们的滑动轨迹。"
           }
         }
       }
@@ -15028,6 +15292,12 @@
             "state" : "translated",
             "value" : "آپ کی لکھی ہوئی تقریباً نصف تحریر۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "约占你日常输入内容的一半。"
+          }
         }
       }
     },
@@ -15361,6 +15631,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تیزی"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加速度"
           }
         }
       }
@@ -15696,6 +15972,12 @@
             "state" : "translated",
             "value" : "شامل کریں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加"
+          }
         }
       }
     },
@@ -16029,6 +16311,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ شامل کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加 %@"
           }
         }
       }
@@ -16364,6 +16652,12 @@
             "state" : "translated",
             "value" : "الفاظ شامل کریں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加词汇"
+          }
         }
       }
     },
@@ -16697,6 +16991,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ شامل کیے گئے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加 %@。"
           }
         }
       }
@@ -17032,6 +17332,12 @@
             "state" : "translated",
             "value" : "حروف کے کچھ دیر تک دوہرائے جانے کے بعد، بیک اسپیس پورے الفاظ حذف کرتا ہے اور ابتدائی رفتار سے زیادہ سے زیادہ رفتار تک تیز ہوتا ہے۔ ابتدائی رفتار سے کم حدِ رفتار کو نظرانداز کر دیا جاتا ہے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连续删除字母一段时间后，退格键会改为整词删除，并从起始速度加速至最高速度。若最高速度低于起始速度，则忽略最高速度设置。"
+          }
         }
       }
     },
@@ -17365,6 +17671,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "دوبارہ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再来一次"
           }
         }
       }
@@ -17700,6 +18012,12 @@
             "state" : "translated",
             "value" : "یہ بھی سیکھتا ہے کہ آپ کس لفظ کے بعد کون سا لفظ استعمال کرتے ہیں (\"see you\", \"on my way\")، تاکہ آپ کا اگلا لفظ پیش گوئی کرے اور سوائپس و اصلاحات کو آپ کے انداز کے مطابق درجہ دے۔ %lld بار استعمال کرنے پر ایک جوڑا شمار ہوتا ہے۔ الفاظ کے جوڑے اکیلے الفاظ سے زیادہ آپ کی تحریر کے بارے میں بتاتے ہیں، اس لیے جب تک آپ اسے چالو نہ کریں یہ بند رہتا ہے۔ یہ آپ کے سیکھے ہوئے الفاظ کے ساتھ رکھا اور انہی کے ساتھ حذف کیا جاتا ہے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "同时学习你的用词搭配（如 \"see you\"、\"on my way\"），用于预测下一个词，并按你的习惯排序滑动结果和纠错建议。使用 %lld 次后才会记录该词对。相比单词，词对能反映更多输入内容，因此默认关闭，需手动开启。它将与已学词汇一并保存和删除。"
+          }
         }
       }
     },
@@ -18033,6 +18351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "کلیدیں ہمیشہ بڑے حروف میں دکھائیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "始终显示大写字母键"
           }
         }
       }
@@ -18368,6 +18692,12 @@
             "state" : "translated",
             "value" : "متحرک خاکہ جو C سے شروع ہونے والے سوائپ، تجاویز بار تک اوپر جانے اور بڑا حرف C درج کرنے کے لیے انگلی اٹھانے کو دکھاتا ہے"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "动画示意图：从 C 键开始上滑进入建议栏并松手，以输入大写字母 C"
+          }
         }
       }
     },
@@ -18701,6 +19031,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "متحرک خاکہ جو C سے شروع ہونے والے سوائپ، تجاویز بار تک اوپر جانے اور Cursive لکھنے کے لیے کلیدوں پر واپس آنے کو دکھاتا ہے"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "动画示意图：从 C 键开始上滑进入建议栏，再返回键盘滑动拼写 Cursive"
           }
         }
       }
@@ -19036,6 +19372,12 @@
             "state" : "translated",
             "value" : "دستیاب زبان پیک"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可用语言包"
+          }
         }
       }
     },
@@ -19369,6 +19711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اپنی سوائپنگ کا موازنہ کرنے کے لیے ہر لیول اور لے آؤٹ کا بہترین درست فیصد اور الفاظ فی منٹ۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各关卡与各布局下的最高正确率（%）和每分钟词数，便于对比你的滑动表现。"
           }
         }
       }
@@ -19704,6 +20052,12 @@
             "state" : "translated",
             "value" : "بہترین: %lld %% درست، %lld الفاظ فی منٹ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最佳：正确率 %lld%%，每分钟 %lld 词"
+          }
         }
       }
     },
@@ -20037,6 +20391,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "روزمرہ الفاظ کے لیے KASROZ اور ClearFlow دونوں QWERTY کے مقابلے میں تقریباً 40 % کم کلیدوں سے گزرتے ہیں۔ Cursive میں ان کی کلیدیں بڑی ہیں، اس لیے انگلی تقریباً اتنا ہی فاصلہ طے کرتی ہے، مگر ہر کلید بڑا ہدف ہوتی ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对于日常词汇，KASROZ 和 ClearFlow 经过的按键数比 QWERTY 少约 40%。在 Cursive 上它们的按键更大，因此手指移动距离相近，但每个按键的点击目标更大。"
           }
         }
       }
@@ -20372,6 +20732,12 @@
             "state" : "translated",
             "value" : "بلٹ ان"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内置"
+          }
         }
       }
     },
@@ -20705,6 +21071,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "بلٹ ان لغت"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内置词典"
           }
         }
       }
@@ -21040,6 +21412,12 @@
             "state" : "translated",
             "value" : "ساتھ شامل"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已内置"
+          }
         }
       }
     },
@@ -21373,6 +21751,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "آگسٹ ڈووراک اور ولیم ڈیلے کی جانب سے (1936)۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由 August Dvorak 与 William Dealey 设计（1936 年）。"
           }
         }
       }
@@ -21708,6 +22092,12 @@
             "state" : "translated",
             "value" : "FUTO کی جانب سے، سوائپ درستگی کے لیے لے آؤٹس تلاش کر کے حاصل کیا گیا؛ FUTO کے سوائپ ڈیٹاسیٹ (MIT) سے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由 FUTO 针对滑动准确率搜索布局所得；源自 FUTO 滑动数据集（MIT）。"
+          }
         }
       }
     },
@@ -22041,6 +22431,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "شائی کولمین کی جانب سے۔ پبلک ڈومین۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由 Shai Coleman 设计。公有领域。"
           }
         }
       }
@@ -22376,6 +22772,12 @@
             "state" : "translated",
             "value" : "منسوخ کریں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
         }
       }
     },
@@ -22709,6 +23111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لفظ کا پہلا حرف بڑا کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "首字母大写"
           }
         }
       }
@@ -23044,6 +23452,12 @@
             "state" : "translated",
             "value" : "“%@” کا پہلا حرف بڑا کر دیا گیا!"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已将“%@”首字母大写！"
+          }
         }
       }
     },
@@ -23377,6 +23791,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تبدیلیاں اگلی بار کی بورڈ کھلنے پر لاگو ہوں گی۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更改将在下次打开键盘时生效。"
           }
         }
       }
@@ -23712,6 +24132,12 @@
             "state" : "translated",
             "value" : "صاف کریں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清除"
+          }
         }
       }
     },
@@ -24045,6 +24471,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ClearFlow اشاروں سے ٹائپنگ کے کی بورڈز پر تحقیق (Smith، Bi اور Zhai، 2015) سے ماخوذ ہے۔ حروف کو اس طرح ترتیب دیا گیا کہ ہر لفظ کا سوائپ دیگر الفاظ کی شکلوں سے مختلف شکل بنائے اور سوائپس مختصر رہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClearFlow 源自手势输入键盘研究（Smith、Bi 与 Zhai，2015）。其字母排列使每个词的滑动轨迹尽量与其他词区分开来，同时保持滑动路径简短。"
           }
         }
       }
@@ -24380,6 +24812,12 @@
             "state" : "translated",
             "value" : "ClearFlow پبلک ڈومین میں ہے؛ یہ Gboard اور FUTO Keyboard میں بھی موجود ہے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClearFlow 属于公有领域；Gboard 和 FUTO Keyboard 也内置了此布局。"
+          }
         }
       }
     },
@@ -24713,6 +25151,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Colemak Mod-DH از Steve P. پبلک ڈومین (CC0)۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Colemak Mod-DH 由 Steve P. 设计。公有领域（CC0）。"
           }
         }
       }
@@ -25048,6 +25492,12 @@
             "state" : "translated",
             "value" : "رنگ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "颜色"
+          }
         }
       }
     },
@@ -25381,6 +25831,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solarized (Ethan Schoonover)، gruvbox (Pavel Pertsev)، Nord (Sven Greb) اور Dracula (Dracula Theme) کے رنگ MIT لائسنس کے تحت استعمال کیے گئے ہیں؛ تعارف دیکھیں۔ چند درمیانی کلید شیڈز Cursive کے اپنے ہیں۔ Cursive ان منصوبوں سے وابستہ نہیں ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配色源自 Solarized（Ethan Schoonover）、gruvbox（Pavel Pertsev）、Nord（Sven Greb）及 Dracula（Dracula Theme），依据 MIT 许可证使用；详情见“关于”。少数过渡色阶由 Cursive 调制。Cursive 与这些项目无隶属关系。"
           }
         }
       }
@@ -25716,6 +26172,12 @@
             "state" : "translated",
             "value" : "Dracula تھیم کے رنگ۔ از Dracula Theme۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dracula 主题配色。由 Dracula Theme 提供。"
+          }
         }
       }
     },
@@ -26049,6 +26511,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gruvbox ڈارک اور لائٹ تھیمز کے رنگ۔ از Pavel Pertsev (morhetz)۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gruvbox 深色与浅色主题配色。由 Pavel Pertsev（morhetz）提供。"
           }
         }
       }
@@ -26384,6 +26852,12 @@
             "state" : "translated",
             "value" : "Nord تھیم کے رنگ۔ از Sven Greb۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nord 主题配色。由 Sven Greb 提供。"
+          }
         }
       }
     },
@@ -26717,6 +27191,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solarized ڈارک اور لائٹ تھیمز کے رنگ۔ از Ethan Schoonover۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solarized 深色与浅色主题配色。由 Ethan Schoonover 提供。"
           }
         }
       }
@@ -27052,6 +27532,12 @@
             "state" : "translated",
             "value" : "نافذ کریں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "提交"
+          }
         }
       }
     },
@@ -27385,6 +27871,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "عام الفاظ جو کم استعمال ہونے والی کلیدوں تک پہنچتے ہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会用到较不常用按键的常见词汇。"
           }
         }
       }
@@ -27720,6 +28212,12 @@
             "state" : "translated",
             "value" : "آپ کی ذاتی فہرست کی %@ الفاظ کی حد کے بغیر، آپ کے iPhone کے App Group میں تیز رفتار، میموری میپ شدہ لغات میں مرتب کیے جاتے ہیں۔ فعال پیک فوراً کام کرتے ہیں، حتیٰ کہ نجی موڈ میں بھی، اور فراہم کیے جانے پر تعدد کی درجہ بندی برقرار رکھتے ہیں۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编译为快速的内存映射词典，保存在 iPhone 的 App Group 中，不受个人词表 %@ 词的上限限制。已启用的词典包会立即生效（隐私模式下同样可用），并在提供词频数据时保留词频排序。"
+          }
         }
       }
     },
@@ -28053,6 +28551,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لغت مرتب کی جا رہی ہے…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在编译词典…"
           }
         }
       }
@@ -28388,6 +28892,12 @@
             "state" : "translated",
             "value" : "ٹائپنگ کی غلطیاں خودکار درست کریں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自动纠正拼写错误"
+          }
         }
       }
     },
@@ -28721,6 +29231,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "درستگیاں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "纠错"
           }
         }
       }
@@ -29056,6 +29572,12 @@
             "state" : "translated",
             "value" : "وہ لغت پیک مرتب نہیں ہو سکا: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法编译该词典包：%@"
+          }
         }
       }
     },
@@ -29389,6 +29911,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "وہ لغت پیک حذف نہیں ہو سکا: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法删除该词典包：%@"
           }
         }
       }
@@ -29724,6 +30252,12 @@
             "state" : "translated",
             "value" : "اس لغت پیک کا نام تبدیل نہیں ہو سکا: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法重命名该词典包：%@"
+          }
         }
       }
     },
@@ -30058,6 +30592,12 @@
             "state" : "translated",
             "value" : "وہ لغت پیک اپ ڈیٹ نہیں ہو سکا: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法更新该词典包：%@"
+          }
         }
       }
     },
@@ -30388,6 +30928,12 @@
           }
         },
         "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cursive"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cursive"
@@ -30726,6 +31272,12 @@
             "state" : "translated",
             "value" : "Cursive ان میں سے کسی کو شامل یا ڈاؤن لوڈ نہیں کرتا۔ صفحہ Safari میں کھولنے کے لیے لنک پر ٹیپ کریں، فائل محفوظ کریں، پھر فائلز سے درآمد کریں استعمال کریں (کمپریسڈ .zip، .gz اور .tar.gz فائلیں جوں کی توں کام کرتی ہیں)۔ ہر فہرست کے لائسنس کی پابندی آپ کی ذمہ داری ہے۔ ذاتی لغت سب سے زیادہ مستعمل الفاظ کو ترجیح دیتے ہوئے %@ الفاظ تک محفوظ رکھتی ہے؛ لغت پیک اس حد کے بغیر بڑی فہرستیں مرتب کرتے ہیں۔ اعراب والے حروف سادہ حروف کے طور پر سوائپ ہوتے ہیں؛ دیگر حروفِ تہجی نظرانداز کر دیے جاتے ہیں۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cursive 不内置也不下载这些词表。轻点链接在 Safari 中打开页面并保存文件，然后使用“从文件导入”（可直接导入 .zip、.gz 和 .tar.gz 压缩包）。请自行遵守各词表的许可证。个人词典最多保留 %@ 个词（优先保留高频词）；词典包可编译更大的词表且不受此上限限制。重音字母按普通字母滑动，其他字母表将被跳过。"
+          }
         }
       }
     },
@@ -31059,6 +31611,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cursive آپ کی ٹائپ کردہ تحریر کو اسی %@ پر رکھتا ہے۔ کی بورڈ مکمل رسائی بند ہونے کے ساتھ کام کرتا ہے، اس لیے iOS خود اسے نیٹ ورک سے روکتا ہے۔ ایپ میں کوئی تجزیات، اشتہارات، ٹریکنگ یا کسٹم سرورز نہیں ہیں؛ اس کی واحد نیٹ ورک سرگرمی ترتیبات ← زبانیں میں زبان شامل کرنے پر Apple کے میزبان کردہ زبان پیک کا اختیاری، طلب پر ڈاؤن لوڈ ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cursive 将你输入的内容仅保存在这台 %@ 上。键盘在关闭“完全访问”的情况下运行，由 iOS 系统直接阻止其联网。本应用不含分析、广告、追踪或自有服务器；唯一的网络活动是在“设置 → 语言”中按需手动下载 Apple 托管的语言包。"
           }
         }
       }
@@ -31394,6 +31952,12 @@
             "state" : "translated",
             "value" : "Cursive کبھی مکمل رسائی نہیں مانگتا، اس لیے iOS کی بورڈ کو نیٹ ورک سے روک دیتا ہے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cursive 从不请求“完全访问”，因此 iOS 会阻止键盘联网。"
+          }
         }
       }
     },
@@ -31727,6 +32291,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cursive کا سوائپ ماڈل FUTO کے عوامی سوائپ ڈیٹا (swipe.futo.org) پر تربیت یافتہ ہے۔ کاپی رائٹ (c) 2025 FUTO۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cursive 的滑动模型基于 FUTO 的公开滑动数据（swipe.futo.org）训练。Copyright (c) 2025 FUTO。"
           }
         }
       }
@@ -32062,6 +32632,12 @@
             "state" : "translated",
             "value" : "کرسر"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "光标"
+          }
         }
       }
     },
@@ -32395,6 +32971,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ڈارک موڈ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "深色模式"
           }
         }
       }
@@ -32730,6 +33312,12 @@
             "state" : "translated",
             "value" : "دہراؤ سے پہلے تاخیر"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重复前延迟"
+          }
         }
       }
     },
@@ -33063,6 +33651,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "حذف کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除"
           }
         }
       }
@@ -33398,6 +33992,12 @@
             "state" : "translated",
             "value" : "تھیم حذف کریں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除主题"
+          }
         }
       }
     },
@@ -33731,6 +34331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تمام %lld الفاظ حذف کریں؟"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除全部 %lld 个词？"
           }
         }
       }
@@ -34066,6 +34672,12 @@
             "state" : "translated",
             "value" : "تمام الفاظ حذف کریں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除所有词汇"
+          }
         }
       }
     },
@@ -34399,6 +35011,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "کی بورڈ نے جو کچھ سیکھا ہے سب حذف کریں؟"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除键盘已学的所有内容？"
           }
         }
       }
@@ -34734,6 +35352,12 @@
             "state" : "translated",
             "value" : "سیکھا ہوا ڈیٹا حذف کریں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除已学数据"
+          }
         }
       }
     },
@@ -35067,6 +35691,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "پورے الفاظ حذف کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整词删除"
           }
         }
       }
@@ -35402,6 +36032,12 @@
             "state" : "translated",
             "value" : "“%@” کو حذف کریں؟"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "删除“%@”？"
+          }
         }
       }
     },
@@ -35735,6 +36371,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "حذف کرنے کی درخواست کر دی گئی: اگلی بار کھلنے پر کی بورڈ اپنا سیکھا ہوا ڈیٹا حذف کر دے گا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已请求删除：键盘将在下次打开时清除其已学数据。"
           }
         }
       }
@@ -36070,6 +36712,12 @@
             "state" : "translated",
             "value" : "لغت"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "词典"
+          }
         }
       }
     },
@@ -36403,6 +37051,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لغت پیک"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "词典包"
           }
         }
       }
@@ -36738,6 +37392,12 @@
             "state" : "translated",
             "value" : "مشکل کی سطح"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "难度"
+          }
         }
       }
     },
@@ -37071,6 +37731,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "مکمل"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
           }
         }
       }
@@ -37406,6 +38072,12 @@
             "state" : "translated",
             "value" : "نقطے کے لیے دوہرا اسپیس"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "连按两下空格输入句号"
+          }
         }
       }
     },
@@ -37739,6 +38411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "نقطے کے لیے دوہرا اسپیس لفظ کے بعد (یا بند بریکٹ یا واوین کے بعد) دو اسپیسز کو نقطے اور اسپیس میں بدل دیتا ہے۔ اسمارٹ رموزِ اوقاف -- کو —، ... کو … اور سیدھے واوین کو مڑے ہوئے واوین میں بدل دیتا ہے، سوائے وہاں جہاں کوئی ایپ یا ویب سائٹ اپنی فیلڈ کے لیے اسے بند کر دے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“连按两下空格输入句号”会在单词（或右括号、右引号）后连续输入两个空格时，将其转换为句号加空格。“智能标点”会将 -- 转为 —、... 转为 …、直引号转为弯引号（应用或网站在特定输入框中禁用该功能时除外）。"
           }
         }
       }
@@ -38074,6 +38752,12 @@
             "state" : "translated",
             "value" : "ڈاؤن لوڈ کریں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下载"
+          }
         }
       }
     },
@@ -38407,6 +39091,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اسپیس بار کو گھسیٹنے یا دبائے رکھنے سے کرسر بائیں اور دائیں حرکت کرتا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拖动或长按空格键可左右移动光标。"
           }
         }
       }
@@ -38742,6 +39432,12 @@
             "state" : "translated",
             "value" : "تھیم کی نقل بنائیں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "复制主题"
+          }
         }
       }
     },
@@ -39075,6 +39771,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "آسان"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "简单"
           }
         }
       }
@@ -39410,6 +40112,12 @@
             "state" : "translated",
             "value" : "%@ میں ترمیم کریں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑 %@"
+          }
         }
       }
     },
@@ -39743,6 +40451,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لفظ میں ترمیم کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "编辑词汇"
           }
         }
       }
@@ -40078,6 +40792,12 @@
             "state" : "translated",
             "value" : "ہر لفظ کا وقت مقرر ہے۔ آسان (فی لفظ 8 سیکنڈ)، درمیانہ (3.5 سیکنڈ) اور مشکل (2.5 سیکنڈ) میں سے ہر ایک 90 %% درست ہونے پر ایک ستارہ دلاتا ہے؛ ستارہ اگلی مشکل سطح اور اگلا لیول کھولتا ہے۔ مشق کے دوران کی بورڈ %@ پر منتقل ہو جاتا ہے اور باہر نکلنے پر واپس آ جاتا ہے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每个词都有计时。简单（每词 8 秒）、中等（3.5 秒）和困难（2.5 秒）达到 90%% 正确率各可获得一颗星；获得星星即可解锁下一难度与下一关卡。练习时键盘会切换为 %@，退出后恢复原布局。"
+          }
         }
       }
     },
@@ -40411,6 +41131,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "روزمرہ اور جدید انگریزی، اور کئی زبانیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日常与现代英语，以及多种语言"
           }
         }
       }
@@ -40746,6 +41472,12 @@
             "state" : "translated",
             "value" : "روزمرہ ویب الفاظ، ہائفن والے الفاظ، ان کی اور اپوسٹرافی والے الفاظ کی تعدد، انگریزی سیاق و سباق کے ماڈلز (نیورل جملہ ماڈل اور لفظی جوڑوں و تہرے الفاظ کا جدول)، اور اختیاری Wave-1 کثیر لسانی زبان پیک۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日常网页词汇、连字符词、它们与带撇号词汇的词频、英语上下文模型（神经句子模型以及二元/三元词表），以及可选的第一批多语言包。"
+          }
         }
       }
     },
@@ -41079,6 +41811,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "روزمرہ الفاظ QWERTY پر تقریباً 14 کلیدوں اور KASROZ و ClearFlow پر تقریباً 9 کلیدوں سے گزرتے ہیں، جن کی بڑی کلیدوں پر انگلی تقریباً اتنا ہی فاصلہ طے کرتی ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日常词汇在 QWERTY 上约经过 14 个按键，在 KASROZ 和 ClearFlow 上约经过 9 个按键；后者按键更大，因此手指移动距离相近。"
           }
         }
       }
@@ -41414,6 +42152,12 @@
             "state" : "translated",
             "value" : "اگر آپ انہیں واپس چاہتے ہیں تو پہلے برآمد کر لیں۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如果之后可能还需要，请先导出备份。"
+          }
         }
       }
     },
@@ -41747,6 +42491,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "فائلز میں برآمد کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导出到文件"
           }
         }
       }
@@ -42082,6 +42832,12 @@
             "state" : "translated",
             "value" : "FUTO نے اس پانچ قطاروں والے گرڈ پر حروف کی تقریباً 800,000 ترتیبیں تلاش کیں، کلیدوں کو بدلا اور ہر مفید تبدیلی کو برقرار رکھا۔ ہر ترتیب کو اس بنیاد پر اسکور دیا گیا کہ FUTO کا سوائپ پڑھنے والا نیورل نیٹ ورک تقریباً 160,000 انگریزی الفاظ کے مثالی سوائپس کو کتنے یقین سے پہچانتا ہے، جس میں ہر لفظ کے عام ہونے کے لحاظ سے وزن اور سوائپس کے وقت کا چوتھائی حصہ شامل تھا۔ KASROZ نے بہترین اسکور حاصل کیا؛ اس کا نام اس کی دوسری قطار پر رکھا گیا ہے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FUTO 在这个五行网格上搜索了约 80 万种字母排列，通过交换键位并保留有效改进不断优化。每种排列均按 FUTO 滑动识别神经网络对约 16 万个英语词理想滑动路径的置信度（按词频加权）打分，其中四分之一权重用于衡量滑动耗时。KASROZ 得分最高，名称取自其第二行字母。"
+          }
         }
       }
     },
@@ -42415,6 +43171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "مدھم ہونے کا وقت"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "渐隐时间"
           }
         }
       }
@@ -42750,6 +43512,12 @@
             "state" : "translated",
             "value" : "فیڈبیک"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "反馈"
+          }
         }
       }
     },
@@ -43083,6 +43851,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لفظ تلاش کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "查找词汇"
           }
         }
       }
@@ -43418,6 +44192,12 @@
             "state" : "translated",
             "value" : "پہلے: %@…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "前几项：%@…"
+          }
         }
       }
     },
@@ -43751,6 +44531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "AFNOR NF Z71-300 (bepo.fr) کا معیاری فرانسیسی ایرگونومک لے آؤٹ۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "经 AFNOR NF Z71-300 标准化的法语人体工学布局（bepo.fr）。"
           }
         }
       }
@@ -44086,6 +44872,12 @@
             "state" : "translated",
             "value" : "تعدد کی فہرست"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "词频表"
+          }
         }
       }
     },
@@ -44419,6 +45211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gboard برآمدگی"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gboard 导出文件"
           }
         }
       }
@@ -44754,6 +45552,12 @@
             "state" : "translated",
             "value" : "Gboard کی ترتیبات ← لغت ← ذاتی لغت میں برآمد کا اختیار ہے۔ اس کی محفوظ کردہ zip فائل درآمد کریں۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gboard 的“设置 → 词典 → 个人词典”中提供导出选项，导入其保存的 zip 文件即可。"
+          }
         }
       }
     },
@@ -45087,6 +45891,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neo پروجیکٹ (neo-layout.org) کا جرمن ایرگونومک لے آؤٹ۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "源自 Neo 项目的德语人体工学布局（neo-layout.org）。"
           }
         }
       }
@@ -45422,6 +46232,12 @@
             "state" : "translated",
             "value" : "اشارہ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手势"
+          }
         }
       }
     },
@@ -45755,6 +46571,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ہاتھ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "惯用手"
           }
         }
       }
@@ -46090,6 +46912,12 @@
             "state" : "translated",
             "value" : "مشکل"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "困难"
+          }
         }
       }
     },
@@ -46423,6 +47251,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "پڑھنے میں مشکل: %@۔ کم از کم 4.5:1 کا ہدف رکھیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "对比度偏低：%@。建议至少达到 4.5:1。"
           }
         }
       }
@@ -46758,6 +47592,12 @@
             "state" : "translated",
             "value" : "نمایاں کردہ: انگریزی میں سب سے زیادہ استعمال ہونے والے دس حروف، جہاں آپ کے زیادہ تر سوائپس ہوں گے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高亮显示：英语中最常用的十个字母，你大多数滑动都会经过这里。"
+          }
         }
       }
     },
@@ -47091,6 +47931,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "دبائے رکھنے کا وقت"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "长按时间"
           }
         }
       }
@@ -47426,6 +48272,12 @@
             "state" : "translated",
             "value" : "کسی کلید کو دبائے رکھنے پر مقررہ وقت کے بعد اس کا پاپ اپ کھل جاتا ہے۔ ہر حرف کا پاپ اپ ایک عدد یا علامت (q–p سے 1–0) سے شروع ہوتا ہے، جو پہلے ہی منتخب ہوتا ہے، اس لیے ٹائپ کرنے کے لیے دبا کر چھوڑ دیں؛ اس کے بعد اعراب والے حروف آتے ہیں۔ کلیدوں پر علامات دکھائیں ہر حرف کے کونے میں اس کی علامت ظاہر کرتا ہے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住按键超过长按时间后会打开弹出菜单。每个字母的弹出菜单首位为数字或符号（q–p 对应 1–0）并默认选中，按住后松手即可输入；其后为重音字母。“在按键上显示符号”会在每个字母键的角落标出对应符号。"
+          }
         }
       }
     },
@@ -47759,6 +48611,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "بیک اسپیس دبائے رکھنے سے یہ دہرایا جاتا ہے؛ چھوڑنے پر بار میں کالعدم کریں نظر آتا ہے، اور کلید سے انگلی سرکانے پر دہراؤ رک جاتا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "长按退格键会连续删除；松手后建议栏会提供“撤销”，手指滑出按键则停止连续删除。"
           }
         }
       }
@@ -48094,6 +48952,12 @@
             "state" : "translated",
             "value" : "ہر لفظ کتنا عام ہے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "用于衡量每个词的使用频率。"
+          }
         }
       }
     },
@@ -48427,6 +49291,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ٹیپ کے سوائپ بننے، لانگ پریس منسوخ ہونے یا اسپیس بار کرسر ڈریگ سے پہلے انگلی کو کتنا سرکنا ہوگا۔ اسے 1.0 کلید سے زیادہ بڑھانے سے قریبی کلید پر پھسلنے والے غیر مستحکم ٹیپس غلطی سے سوائپ شروع نہیں کرتے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "手指滑动多远后，轻点才会转为滑动输入、取消长按或触发空格键光标拖动。调高至超过 1.0 个键宽可防止轻点时手抖漂移到相邻按键而误触发滑动。"
           }
         }
       }
@@ -48762,6 +49632,12 @@
             "state" : "translated",
             "value" : "یہ کیسے بنایا گیا"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设计原理"
+          }
         }
       }
     },
@@ -49095,6 +49971,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "یہ کیسے کام کرتا ہے اور آزمائیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "原理与试用"
           }
         }
       }
@@ -49430,6 +50312,12 @@
             "state" : "translated",
             "value" : "مشق کیسے کریں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "练习建议"
+          }
         }
       }
     },
@@ -49763,6 +50651,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "فائلز سے لغت درآمد کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从文件导入词典"
           }
         }
       }
@@ -50098,6 +50992,12 @@
             "state" : "translated",
             "value" : "فائلز سے درآمد کریں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从文件导入"
+          }
         }
       }
     },
@@ -50431,6 +51331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الفاظ درآمد کریں؟"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "导入词汇？"
           }
         }
       }
@@ -50766,6 +51672,12 @@
             "state" : "translated",
             "value" : "بیک اپ میں شامل کریں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包含在备份中"
+          }
         }
       }
     },
@@ -51099,6 +52011,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ڈیوائس بیک اپ میں شامل کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "包含在设备备份中"
           }
         }
       }
@@ -51434,6 +52352,12 @@
             "state" : "translated",
             "value" : "سیکھا ہوا ڈیٹا بیک اپ میں شامل کریں؟"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将已学数据包含在备份中？"
+          }
         }
       }
     },
@@ -51767,6 +52691,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "انسٹال کریں (%@ الفاظ)"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装（%@ 词）"
           }
         }
       }
@@ -52102,6 +53032,12 @@
             "state" : "translated",
             "value" : "لغت پیک انسٹال کریں؟"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "安装词典包？"
+          }
         }
       }
     },
@@ -52435,6 +53371,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "انسٹال شدہ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已安装"
           }
         }
       }
@@ -52770,6 +53712,12 @@
             "state" : "translated",
             "value" : "انسٹال شدہ پیک"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已安装的词典包"
+          }
         }
       }
     },
@@ -53103,6 +54051,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اس کا ستارہ حاصل ہو چکا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已获得此星。"
           }
         }
       }
@@ -53438,6 +54392,12 @@
             "state" : "translated",
             "value" : "KASROZ، FUTO کا ہے، اس کے FUTO Keyboard سے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KASROZ 由 FUTO 设计，源自 FUTO Keyboard。"
+          }
         }
       }
     },
@@ -53771,6 +54731,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "کلید کا دہراؤ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按键重复"
           }
         }
       }
@@ -54106,6 +55072,12 @@
             "state" : "translated",
             "value" : "کی بورڈ کی اونچائی"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "键盘高度"
+          }
         }
       }
     },
@@ -54439,6 +55411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "کی بورڈ لے آؤٹس"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "键盘布局"
           }
         }
       }
@@ -54774,6 +55752,12 @@
             "state" : "translated",
             "value" : "کلیدیں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按键"
+          }
         }
       }
     },
@@ -55107,6 +56091,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "زبان پیک Apple کی میزبانی میں ہیں اور صرف ڈاؤن لوڈ پر ٹیپ کرنے پر ڈاؤن لوڈ ہوتے ہیں۔ کچھ بھی خودکار ڈاؤن لوڈ نہیں ہوتا، اور کی بورڈ کو خود کبھی نیٹ ورک تک رسائی حاصل نہیں ہوتی۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语言包由 Apple 托管，仅在你轻点“下载”时才会下载。不会自动下载任何内容，且键盘本身永远没有网络访问权限。"
           }
         }
       }
@@ -55442,6 +56432,12 @@
             "state" : "translated",
             "value" : "زبانیں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "语言"
+          }
         }
       }
     },
@@ -55775,6 +56771,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لے آؤٹ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "布局"
           }
         }
       }
@@ -56110,6 +57112,12 @@
             "state" : "translated",
             "value" : "اسے ایک بار سیکھیں: یہ Gboard اور FUTO Keyboard میں بھی ہے، اس لیے یہ مہارت آپ کے ساتھ رہتی ہے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学一次即可受用：Gboard 和 FUTO Keyboard 也支持该布局，随时延续手感。"
+          }
         }
       }
     },
@@ -56443,6 +57451,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "میرے الفاظ سیکھیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学习我的用词"
           }
         }
       }
@@ -56778,6 +57792,12 @@
             "state" : "translated",
             "value" : "الفاظ کے جوڑے سیکھیں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学习词对"
+          }
         }
       }
     },
@@ -57111,6 +58131,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "سیکھنا"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学习"
           }
         }
       }
@@ -57446,6 +58472,12 @@
             "state" : "translated",
             "value" : "بائیں اختیار کی بورڈ کے ترتیبات بٹن، اس کے پینل کے بٹنوں اور ریٹرن کو بائیں جانب لے جاتا ہے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择“左侧”会将键盘设置按钮、面板按钮及换行键移至左侧。"
+          }
         }
       }
     },
@@ -57779,6 +58811,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "بائیں اختیار کی بورڈ کے ترتیبات بٹن، اس کے پینل کے بٹنوں اور ریٹرن کو بائیں جانب لے جاتا ہے۔ ایک ہاتھ والا موڈ کلیدوں کو اس ہاتھ کی طرف سمیٹتا ہے: اسے کی بورڈ کی ترتیبات (کلیدوں کے اوپر سلائیڈرز بٹن) میں چھپانے کے بٹن کے ساتھ چالو اور بند کریں۔ سمٹی ہوئی کلیدوں کے برابر، ایک بٹن انہیں دوسری طرف منتقل کرتا ہے اور دوسرا انہیں دوبارہ چوڑا کرتا ہے۔ صرف پورٹریٹ میں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "选择“左侧”会将键盘设置按钮、面板按钮及换行键移至左侧。单手模式会将键盘向该侧收窄：可在键盘设置（按键上方的滑块按钮）中的隐藏按钮旁开关。收窄后的按键旁有两个按钮，分别用于切换到另一侧和恢复全宽。仅限竖屏。"
           }
         }
       }
@@ -58114,6 +59152,12 @@
             "state" : "translated",
             "value" : "حروف"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字母"
+          }
         }
       }
     },
@@ -58447,6 +59491,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لیول"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关卡"
           }
         }
       }
@@ -58782,6 +59832,12 @@
             "state" : "translated",
             "value" : "لیولز"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关卡"
+          }
         }
       }
     },
@@ -59115,6 +60171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لائسنس"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "许可证"
           }
         }
       }
@@ -59450,6 +60512,12 @@
             "state" : "translated",
             "value" : "لائٹ موڈ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "浅色模式"
+          }
         }
       }
     },
@@ -59783,6 +60851,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Liquid Glass"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "液态玻璃"
           }
         }
       }
@@ -60118,6 +61192,12 @@
             "state" : "translated",
             "value" : "لائیو پیش منظر"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "实时预览"
+          }
         }
       }
     },
@@ -60451,6 +61531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "دیر تک دبانا"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "长按"
           }
         }
       }
@@ -60786,6 +61872,12 @@
             "state" : "translated",
             "value" : "طویل ترین تسلسل"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最长连对"
+          }
         }
       }
     },
@@ -61119,6 +62211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "درمیانہ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "中等"
           }
         }
       }
@@ -61454,6 +62552,12 @@
             "state" : "translated",
             "value" : "سب سے زیادہ مستعمل: %@…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最高频：%@…"
+          }
         }
       }
     },
@@ -61787,6 +62891,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "میری تھیمز"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的主题"
           }
         }
       }
@@ -62122,6 +63232,12 @@
             "state" : "translated",
             "value" : "نام"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名称"
+          }
         }
       }
     },
@@ -62455,6 +63571,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "نئی تھیم"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新建主题"
           }
         }
       }
@@ -62790,6 +63912,12 @@
             "state" : "translated",
             "value" : "نیا ذاتی ریکارڈ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新的个人最佳"
+          }
         }
       }
     },
@@ -63123,6 +64251,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "نیا ستارہ!"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "获得新星！"
           }
         }
       }
@@ -63458,6 +64592,12 @@
             "state" : "translated",
             "value" : "نئے الفاظ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新词"
+          }
         }
       }
     },
@@ -63791,6 +64931,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "نیا: %@۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新增：%@。"
           }
         }
       }
@@ -64126,6 +65272,12 @@
             "state" : "translated",
             "value" : "اگلا لیول"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一关"
+          }
         }
       }
     },
@@ -64459,6 +65611,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "کوئی تبدیل شدہ الفاظ نہیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "没有已修改的词"
           }
         }
       }
@@ -64794,6 +65952,12 @@
             "state" : "translated",
             "value" : "ابھی تک کوئی لغت پیک انسٹال نہیں ہے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未安装任何词典包。"
+          }
         }
       }
     },
@@ -65127,6 +66291,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "کوئی نتائج نہیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无结果"
           }
         }
       }
@@ -65462,6 +66632,12 @@
             "state" : "translated",
             "value" : "اس آرکائیو کے اندر الفاظ کی کوئی فہرست نہیں ملی (…-words.txt، dictionary.txt، .combined، .dic یا .txt جیسی فائلیں تلاش کی گئیں)۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在该压缩包中未找到词表（已查找如 …-words.txt、dictionary.txt、.combined、.dic 或 .txt 等文件）。"
+          }
         }
       }
     },
@@ -65795,6 +66971,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اس فائل میں ایسے الفاظ نہیں ملے جنہیں سوائپ سے لکھا جا سکے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该文件中未找到可通过滑动拼写的词汇。"
           }
         }
       }
@@ -66130,6 +67312,12 @@
             "state" : "translated",
             "value" : "ابھی تک کوئی الفاظ نہیں۔ کچھ شامل کریں، یا فائلز سے الفاظ کی فہرست درآمد کریں۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "还没有词汇。请手动添加，或从“文件”导入词表。"
+          }
         }
       }
     },
@@ -66463,6 +67651,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "سیکھنے کے لیے کچھ نیا نہیں: آپ پہلے ہی جانتے ہیں کہ ہر کلید کہاں ہے، اس لیے یہاں مشق خود سوائپنگ کے بارے میں ہے، جو شروع کرنے کی جگہ ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无需从头记键位：你已经熟悉每个按键的位置，所以这里的练习专注于滑动本身，最适合作为起点。"
           }
         }
       }
@@ -66798,6 +67992,12 @@
             "state" : "translated",
             "value" : "نمبر پیڈ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数字小键盘"
+          }
         }
       }
     },
@@ -67131,6 +68331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ٹھیک ہے"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "好"
           }
         }
       }
@@ -67466,6 +68672,12 @@
             "state" : "translated",
             "value" : "بند"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭"
+          }
         }
       }
     },
@@ -67799,6 +69011,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "بند (تجویز کردہ) سیکھے ہوئے الفاظ، الفاظ کے جوڑے اور حالیہ ایموجی صرف اسی %@ پر رکھتا ہے۔ چالو کرنے سے یہ اس کے بیک اپ میں شامل ہو جاتے ہیں تاکہ نئے ڈیوائس پر منتقل ہو سکیں۔ رازداری کا خطرہ: iCloud بیک اپ صرف ایڈوانسڈ ڈیٹا پروٹیکشن چالو ہونے پر اینڈ ٹو اینڈ انکرپٹڈ ہوتا ہے (ترتیبات ← آپ کا نام ← iCloud)۔ اس کے بغیر، Apple کے پاس کلیدیں ہوتی ہیں اور وہ آپ کے بیک اپ پڑھ سکتا ہے، مثلاً قانون کے تقاضے پر۔ کمپیوٹر پر بیک اپ صرف مقامی بیک اپ انکرپٹ کریں چالو ہونے پر انکرپٹ ہوتا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关闭（推荐）仅将已学词汇、词对及最近使用的表情符号保存在这台 %@ 上。开启后它们会随备份迁移至新设备。隐私风险：iCloud 云备份仅在开启“高级数据保护”（设置 → 你的姓名 → iCloud）时才采用端到端加密。未开启时，Apple 持有密钥并可能读取你的备份（例如按法律要求）。电脑备份仅在开启“加密本地备份”时才会加密。"
           }
         }
       }
@@ -68134,6 +69352,12 @@
             "state" : "translated",
             "value" : "نازیبا الفاظ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "冒犯性词汇"
+          }
         }
       }
     },
@@ -68467,6 +69691,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "چالو"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开启"
           }
         }
       }
@@ -68802,6 +70032,12 @@
             "state" : "translated",
             "value" : "FUTO کے عوامی ڈیٹا سے 1,047 حقیقی KASROZ سوائپس پر، Cursive پہلی بار میں 98.9 %% درست پڑھتا ہے (%@)۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 FUTO 公开数据的 1,047 次真实 KASROZ 滑动中，Cursive 首次识别准确率达 98.9%%（%@）。"
+          }
         }
       }
     },
@@ -69135,6 +70371,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "FUTO کے عوامی ڈیٹا سے 11,514 حقیقی ClearFlow سوائپس پر، Cursive پہلی بار میں 98.4 %% درست پڑھتا ہے (%@)۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 FUTO 公开数据的 11,514 次真实 ClearFlow 滑动中，Cursive 首次识别准确率达 98.4%%（%@）。"
           }
         }
       }
@@ -69470,6 +70712,12 @@
             "state" : "translated",
             "value" : "FUTO کے عوامی ڈیٹا سے 49,208 حقیقی QWERTY سوائپس پر، Cursive پہلی بار میں 96.0 % درست پڑھتا ہے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 FUTO 公开数据的 49,208 次真实 QWERTY 滑动中，Cursive 首次识别准确率达 96.0%。"
+          }
         }
       }
     },
@@ -69803,6 +71051,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "حقیقی سوائپس پر"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "真实滑动表现"
           }
         }
       }
@@ -70138,6 +71392,12 @@
             "state" : "translated",
             "value" : "اسی %@ پر، کی بورڈ کے اندر۔ جب تک آپ بیک اپ چالو نہ کریں، سیکھے ہوئے الفاظ %@ کے بیک اپ سے باہر رہتے ہیں۔ انہیں کی بورڈ کی ترتیبات میں دیکھیں اور حذف کریں، یا سیکھا ہوا ڈیٹا حذف کریں سے سب کچھ مٹا دیں۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存在这台 %1$@ 的键盘内部。除非你手动开启备份，否则已学词汇不会进入 %2$@ 备份。可在键盘设置中查看和删除它们，或通过“删除已学数据”一键清空。"
+          }
         }
       }
     },
@@ -70471,6 +71731,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ہر سطر میں ایک لفظ، یا اسپیس یا کوما سے الگ کیا ہوا۔ بڑے حروف صرف وہیں لکھیں جہاں وہ ہمیشہ بڑے ہوتے ہیں (نام)۔ کی بورڈ میں “word” شامل کریں سے شامل کیے گئے الفاظ لانے کے لیے، کی بورڈ کی ترتیبات (سلائیڈرز بٹن) ← سیکھے ہوئے الفاظ ← میرے شامل کردہ الفاظ ← ٹائپ کھولیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每行一个词，或用空格、逗号分隔。仅在固定需要大写时（如人名）使用大写字母。如需迁移在键盘中通过“添加“word””加入的词，请打开键盘设置（滑块按钮）→ 已学词汇 → 我添加的词 → 键入。"
           }
         }
       }
@@ -70806,6 +72072,12 @@
             "state" : "translated",
             "value" : "ایک ہاتھ کی چوڑائی"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "单手宽度"
+          }
         }
       }
     },
@@ -71139,6 +72411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "صرف تبدیل شدہ الفاظ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅显示已修改的词"
           }
         }
       }
@@ -71474,6 +72752,12 @@
             "state" : "translated",
             "value" : "ہر زبان کے لیے صرف موزوں لے آؤٹس پیش کیے جاتے ہیں۔ جب ایک سے زیادہ زبانیں فعال ہوں، تو کی بورڈ کے ترتیبات مینو کے اوپر زبان کا ڈراپ ڈاؤن ظاہر ہوتا ہے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅提供适合对应语言的布局。启用多种语言后，键盘设置菜单顶部会显示语言下拉菜单。"
+          }
         }
       }
     },
@@ -71807,6 +73091,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "صرف تب جب میرے الفاظ سیکھیں چالو ہو۔ نجی موڈ میں کبھی نہیں، اور پاس ورڈ، ای میل، ویب پتہ، نمبر یا دیگر حساس فیلڈز میں کبھی نہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅在开启“学习我的用词”时学习。在隐私模式以及密码、电子邮箱、网址、数字或其他敏感输入框中从不学习。"
           }
         }
       }
@@ -72142,6 +73432,12 @@
             "state" : "translated",
             "value" : "صرف وہ الفاظ جنہیں آپ ٹائپ یا سوائپ کر کے مکمل کرتے ہیں، اور آپ انہیں کتنی بار استعمال کرتے ہیں، تاکہ یہ انہیں تجویز کر سکے اور نئے سوائپ کر سکے؛ الفاظ کے جوڑے سیکھیں چالو ہونے پر یہ بھی کہ آپ کس لفظ کے بعد کون سا لفظ استعمال کرتے ہیں۔ نیز آپ کی ذاتی لغت، درآمد کردہ لغت پیک، وہ الفاظ جنہیں آپ نے مسترد کیا یا کم دیکھنے کو کہا، حالیہ ایموجی اور آپ کی ترتیبات۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅保存你完成键入或滑动的词汇及其使用频率，以便提供建议和支持滑动新词；开启“学习词对”后，还会保存词与词的先后搭配。此外还包括你的个人词典、导入的词典包、你忽略或要求减少推荐的词、最近使用的表情符号及你的设置。"
+          }
         }
       }
     },
@@ -72475,6 +73771,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "شفافیت"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不透明度"
           }
         }
       }
@@ -72810,6 +74112,12 @@
             "state" : "translated",
             "value" : "ترتیبات میں Cursive کھولیں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“设置”中打开 Cursive"
+          }
         }
       }
     },
@@ -73143,6 +74451,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Safari میں کھولیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Safari 中打开"
           }
         }
       }
@@ -73478,6 +74792,12 @@
             "state" : "translated",
             "value" : "Safari میں %@ کا صفحہ کھولتا ہے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 Safari 中打开 %@ 的页面。"
+          }
         }
       }
     },
@@ -73811,6 +75131,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "وقت ختم"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "时间到"
           }
         }
       }
@@ -74146,6 +75472,12 @@
             "state" : "translated",
             "value" : "وقت ختم ہو گیا۔ آگے بڑھنے کے لیے کوئی بھی لفظ سوائپ کریں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "时间到。滑动任意词汇继续"
+          }
         }
       }
     },
@@ -74479,6 +75811,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "وقت ختم: “%@”"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "时间到：“%@”"
           }
         }
       }
@@ -74814,6 +76152,12 @@
             "state" : "translated",
             "value" : "پیک کا نام"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "词典包名称"
+          }
         }
       }
     },
@@ -75147,6 +76491,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "زبان کے مطابق: MIT، BSD، MPL، LGPL، GPL…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "视语言而定：MIT、BSD、MPL、LGPL、GPL…"
           }
         }
       }
@@ -75482,6 +76832,12 @@
             "state" : "translated",
             "value" : "آزاد لائسنس (MIT جیسا)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "宽松许可（类 MIT）"
+          }
         }
       }
     },
@@ -75815,6 +77171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ذاتی لغت"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "个人词典"
           }
         }
       }
@@ -76150,6 +77512,12 @@
             "state" : "translated",
             "value" : "آری کالڈیرا (XKB pt(nativo)) کا پرتگالی ایرگونومک لے آؤٹ۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由 Ari Caldeira 设计的葡萄牙语人体工学布局（XKB pt(nativo)）。"
+          }
         }
       }
     },
@@ -76483,6 +77851,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ کی مشق کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "练习 %@"
           }
         }
       }
@@ -76818,6 +78192,12 @@
             "state" : "translated",
             "value" : "مشق سے کی بورڈ کچھ نہیں سیکھتا اور جو کچھ آپ یہاں ٹائپ کرتے ہیں وہ محفوظ نہیں ہوتا، صرف آپ کے اسکور محفوظ رہتے ہیں۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "练习不会让键盘学习任何内容，你在此输入的内容也不会被保留，仅记录成绩。"
+          }
         }
       }
     },
@@ -77151,6 +78531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "سوائپنگ کی مشق"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "滑动练习"
           }
         }
       }
@@ -77486,6 +78872,12 @@
             "state" : "translated",
             "value" : "اگلے لفظ کی پیش گوئی کریں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "预测下一个词"
+          }
         }
       }
     },
@@ -77819,6 +79211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "رازداری"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隐私"
           }
         }
       }
@@ -78154,6 +79552,12 @@
             "state" : "translated",
             "value" : "پراپرٹی لسٹ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "属性列表"
+          }
         }
       }
     },
@@ -78487,6 +79891,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "پبلک ڈومین، کسی بھی کی بورڈ کے لیے مفت۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "公有领域，任何键盘均可自由使用。"
           }
         }
       }
@@ -78822,6 +80232,12 @@
             "state" : "translated",
             "value" : "رموزِ اوقاف"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "标点"
+          }
         }
       }
     },
@@ -79155,6 +80571,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "QWERTY ان ٹائپ رائٹرز سے آیا ہے جو کرسٹوفر لیتھم شولز اور ان کے ساتھیوں نے 1870 کی دہائی میں بنائے تھے، اور تب سے یہ معیار ہے۔ اسے مکینیکل کلیدوں پر ٹائپنگ کے لیے ترتیب دیا گیا تھا، اس سے بہت پہلے جب کسی نے سوائپ کرنا شروع کیا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QWERTY 源自 1870 年代 Christopher Latham Sholes 及其同事打造的打字机，并一直沿用至今。它早在滑动输入出现之前，为机械按键打字而设计。"
           }
         }
       }
@@ -79490,6 +80912,12 @@
             "state" : "translated",
             "value" : "QWERTY، 49,208 سوائپس: 96.0 %"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QWERTY，49,208 次滑动：96.0%"
+          }
         }
       }
     },
@@ -79823,6 +81251,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "App Store پر Cursive کی درجہ بندی کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 App Store 为 Cursive 评分"
           }
         }
       }
@@ -80158,6 +81592,12 @@
             "state" : "translated",
             "value" : "لغت پڑھی جا رہی ہے…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在读取词典…"
+          }
         }
       }
     },
@@ -80491,6 +81931,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لغت پڑھی جا رہی ہے…"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在读取词典…"
           }
         }
       }
@@ -80826,6 +82272,12 @@
             "state" : "translated",
             "value" : "فائل پڑھی جا رہی ہے…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正在读取文件…"
+          }
         }
       }
     },
@@ -81159,6 +82611,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ہٹائیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除"
           }
         }
       }
@@ -81494,6 +82952,12 @@
             "state" : "translated",
             "value" : "سیکھے ہوئے الفاظ اور وہ الفاظ ہٹاتا ہے جنہیں آپ نے کم دیکھنے کو کہا تھا۔ آپ کی ذاتی لغت برقرار رہتی ہے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "移除已学词汇及你要求减少推荐的词汇。你的个人词典会保留。"
+          }
         }
       }
     },
@@ -81827,6 +83291,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "نام بدلیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重命名"
           }
         }
       }
@@ -82162,6 +83632,12 @@
             "state" : "translated",
             "value" : "لغت پیک کا نام بدلیں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重命名词典包"
+          }
         }
       }
     },
@@ -82495,6 +83971,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "دہراؤ کی رفتار"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重复速度"
           }
         }
       }
@@ -82830,6 +84312,12 @@
             "state" : "translated",
             "value" : "تمام ترتیبات کو ان کے ڈیفالٹ پر بحال کریں؟"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将所有设置重置为默认值？"
+          }
         }
       }
     },
@@ -83163,6 +84651,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ترتیبات بحال کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "重置设置"
           }
         }
       }
@@ -83498,6 +84992,12 @@
             "state" : "translated",
             "value" : "ترتیبات ڈیفالٹ پر بحال کریں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "将设置恢复默认"
+          }
         }
       }
     },
@@ -83831,6 +85331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "بحال کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复"
           }
         }
       }
@@ -84166,6 +85672,12 @@
             "state" : "translated",
             "value" : "تمام %lld تبدیل شدہ الفاظ بحال کریں؟"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复全部 %lld 个已修改的词？"
+          }
         }
       }
     },
@@ -84499,6 +86011,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تمام الفاظ بحال کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "恢复所有词汇"
           }
         }
       }
@@ -84834,6 +86352,12 @@
             "state" : "translated",
             "value" : "نتیجہ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "结果"
+          }
         }
       }
     },
@@ -85167,6 +86691,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "دائیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右侧"
           }
         }
       }
@@ -85502,6 +87032,12 @@
             "state" : "translated",
             "value" : "نمونہ: %@…"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "示例：%@…"
+          }
         }
       }
     },
@@ -85835,6 +87371,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "محفوظ کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存"
           }
         }
       }
@@ -86170,6 +87712,12 @@
             "state" : "translated",
             "value" : "تلاش برائے: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索：%@"
+          }
         }
       }
     },
@@ -86503,6 +88051,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "سسٹم ترتیبات ← کی بورڈ ← ٹیکسٹ ریپلیسمنٹس میں اندراجات منتخب کریں، انہیں ڈیسک ٹاپ پر گھسیٹیں، اور .plist درآمد کریں۔ ایک لفظ پر مشتمل اندراجات پڑھے جاتے ہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在“系统设置 → 键盘 → 文本替换”中选中条目，拖到桌面后导入该 .plist 文件。仅读取单词条目。"
           }
         }
       }
@@ -86838,6 +88392,12 @@
             "state" : "translated",
             "value" : "منتخب کردہ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已选"
+          }
         }
       }
     },
@@ -87171,6 +88731,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "جملے"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "句子"
           }
         }
       }
@@ -87506,6 +89072,12 @@
             "state" : "translated",
             "value" : "ترتیبات"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置"
+          }
         }
       }
     },
@@ -87839,6 +89411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایسی شکلیں جنہیں آپ آنکھ سے الگ پہچان سکیں: اسے اس طرح بنایا گیا ہے کہ QWERTY پر تقریباً ایک جیسا راستہ بنانے والے الفاظ واضح طور پر مختلف شکلیں بنائیں، جیسے “bit” اور “but”، “our” اور “or”، یا “there” اور “three”۔ اس سے سوائپ پڑھنے والے نظام کو مدد ملتی ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "肉眼即可区分的轨迹形状：设计目的是让在 QWERTY 上路径几乎相同的词（如 “bit” 与 “but”、“our” 与 “or”、“there” 与 “three”）产生明显不同的轨迹，从而帮助任何滑动识别算法。"
           }
         }
       }
@@ -88174,6 +89752,12 @@
             "state" : "translated",
             "value" : "کی بورڈ مینو میں دکھائیں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在键盘菜单中显示"
+          }
         }
       }
     },
@@ -88507,6 +90091,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "کلیدوں پر علامات دکھائیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在按键上显示符号"
           }
         }
       }
@@ -88842,6 +90432,12 @@
             "state" : "translated",
             "value" : "واحد کیپیٹل حرف"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "单个大写字母"
+          }
         }
       }
     },
@@ -89175,6 +90771,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لفظ کا پہلا حرف بڑا کرنے کے لیے اس کے پہلے حرف سے اوپر تجاویز بار میں سلائیڈ کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "从单词的首字母上滑进入建议栏即可将其首字母大写。"
           }
         }
       }
@@ -89510,6 +91112,12 @@
             "state" : "translated",
             "value" : "توہین آمیز الفاظ کم (ڈیفالٹ) اور گالیاں اور فحش الفاظ کم ان الفاظ کو نچلا درجہ دیتے ہیں تاکہ وہ عام الفاظ سے قریبی مقابلے میں ہار جائیں اور کبھی خودکار درستگی نہ بنیں؛ غیر فلٹر شدہ ہر لفظ کو معمول کے مطابق اسکور دیتا ہے۔ کچھ بھی کبھی ہٹایا نہیں جاتا: واضح طور پر سوائپ کیا گیا لفظ پھر بھی آتا ہے، اور جو لفظ آپ استعمال کرتے ہیں وہ دوبارہ معمول کے مطابق تجویز ہوتا ہے۔ لفظوں کی فہرست: LDNOOBW (تعارف دیکھیں)۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“减少冒犯性用语”（默认）与“减少冒犯性用语和粗口”会降低这类词的排序，使其在与普通词难以区分时靠后显示，且永不作为自动纠错结果；“不过滤”会按正常规则为所有词评分。不会移除任何词汇：清晰滑动该词仍会出现，你使用过的词也会恢复正常推荐。词表来源：LDNOOBW（见“关于”）。"
+          }
         }
       }
     },
@@ -89843,6 +91451,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اسمارٹ رموزِ اوقاف"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "智能标点"
           }
         }
       }
@@ -90178,6 +91792,12 @@
             "state" : "translated",
             "value" : "اسپیس بار کرسر کی رفتار"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空格键光标速度"
+          }
         }
       }
     },
@@ -90511,6 +92131,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "رفتار"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "速度"
           }
         }
       }
@@ -90846,6 +92472,12 @@
             "state" : "translated",
             "value" : "املا چیکر لغات"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拼写检查词典"
+          }
         }
       }
     },
@@ -91179,6 +92811,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "زیادہ تر زبانوں کے لیے املا چیکر لغات (index.dic)۔ صرف بنیادی الفاظ، اس لیے زیادہ لفظی لاحقوں والی زبانوں کے لیے تعدد کی فہرست بہتر ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "覆盖大多数语言的拼写检查词典（index.dic）。仅含词干，因此对于词尾变化丰富的语言，词频表效果更好。"
           }
         }
       }
@@ -91514,6 +93152,12 @@
             "state" : "translated",
             "value" : "حجم کے درجات میں املا چیکر الفاظ کی فہرستیں (جہاں سے Cursive کی اپنی لغت آتی ہے)۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分级大小的拼写检查词表（Cursive 内置词典即源于此）。"
+          }
         }
       }
     },
@@ -91847,6 +93491,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "شروع کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开始"
           }
         }
       }
@@ -92182,6 +93832,12 @@
             "state" : "translated",
             "value" : "ابتدائی رفتار"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "起始速度"
+          }
         }
       }
     },
@@ -92515,6 +94171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اسٹکی 123"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "粘滞 123"
           }
         }
       }
@@ -92850,6 +94512,12 @@
             "state" : "translated",
             "value" : "اسٹکی شفٹ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "粘滞 Shift"
+          }
         }
       }
     },
@@ -93183,6 +94851,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اسٹکی شفٹ تیز دوہرے ٹیپ کے بغیر کسی بھی رفتار سے دوسرے ٹیپ پر کیپس لاک کو لاک کر دیتا ہے۔ اسٹکی 123 ایک عدد یا علامت کے بعد خودکار طور پر حروف پر واپس آ جاتا ہے؛ اسپیس یا ABC تک اعداد کو لاک کرنے کے لیے 123 کو دبائے رکھیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“粘滞 Shift”允许以任意速度再次轻点 Shift 锁定大写，无需快速双击。“粘滞 123”在输入一个数字或符号后自动切回字母；长按 123 可锁定数字键盘，直到按下空格键或 ABC。"
           }
         }
       }
@@ -93518,6 +95192,12 @@
             "state" : "translated",
             "value" : "اسٹکی کلیدیں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "粘滞键"
+          }
         }
       }
     },
@@ -93851,6 +95531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "شدت"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "强度"
           }
         }
       }
@@ -94186,6 +95872,12 @@
             "state" : "translated",
             "value" : "کم تجویز کریں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "减少推荐"
+          }
         }
       }
     },
@@ -94519,6 +96211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ٹائپ کرتے وقت الفاظ تجویز کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "键入时提供词汇建议"
           }
         }
       }
@@ -94854,6 +96552,12 @@
             "state" : "translated",
             "value" : "کم تجویز کردہ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已减少推荐"
+          }
         }
       }
     },
@@ -95187,6 +96891,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تجاویز"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建议"
           }
         }
       }
@@ -95522,6 +97232,12 @@
             "state" : "translated",
             "value" : "تجاویز بار"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建议栏"
+          }
         }
       }
     },
@@ -95855,6 +97571,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تجاویز بار میں موجود دیگر الفاظ اور کی بورڈ کے اشاروں کو رنگ دیتا ہے، اور نیم شفاف ہو سکتا ہے۔ نمایاں رنگ سوائپ کی لکیر اور سوئچز کو رنگ دیتا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“建议”用于设置建议栏中的其他候选词及键盘提示颜色，支持半透明。“强调色”用于设置滑动轨迹和开关颜色。"
           }
         }
       }
@@ -96190,6 +97912,12 @@
             "state" : "translated",
             "value" : "ایک ہی حرکت میں سوائپ کریں: پہلے حرف کو چھوئیں، اوپر تجاویز بار میں سلائیڈ کریں، پھر باقی لفظ سوائپ کریں۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一笔完成滑动：按住首字母，上滑进入建议栏，再滑回键盘完成其余字母。"
+          }
         }
       }
     },
@@ -96523,6 +98251,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "یہاں سوائپ کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此处滑动输入"
           }
         }
       }
@@ -96858,6 +98592,12 @@
             "state" : "translated",
             "value" : "سوائپ کی شناخت"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "滑动识别"
+          }
         }
       }
     },
@@ -97191,6 +98931,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "سوائپ کی شناخت FUTO کی سوائپ ٹائپنگ تحقیق اور ڈیٹا پر مبنی ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "滑动识别基于 FUTO 的滑动输入研究与数据构建。"
           }
         }
       }
@@ -97526,6 +99272,12 @@
             "state" : "translated",
             "value" : "سوائپ شروع ہونے کا فاصلہ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "滑动触发距离"
+          }
         }
       }
     },
@@ -97859,6 +99611,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "یہاں جملہ سوائپ کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此处滑动输入句子"
           }
         }
       }
@@ -98194,6 +99952,12 @@
             "state" : "translated",
             "value" : "سوائپ کی لکیر"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "滑动轨迹"
+          }
         }
       }
     },
@@ -98527,6 +100291,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اوپر سوائپ کریں اور بار میں اٹھائیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上滑并在建议栏松手"
           }
         }
       }
@@ -98862,6 +100632,12 @@
             "state" : "translated",
             "value" : "بڑے حرف کے لیے اوپر سوائپ کریں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上滑首字母大写"
+          }
         }
       }
     },
@@ -99195,6 +100971,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "بڑے حرف کے لیے اوپر سوائپ کریں بند ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“上滑首字母大写”已关闭。"
           }
         }
       }
@@ -99530,6 +101312,12 @@
             "state" : "translated",
             "value" : "“Cursive” (یا کوئی بھی لفظ) سوائپ کریں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "滑动输入“Cursive”（或任意词）"
+          }
         }
       }
     },
@@ -99863,6 +101651,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "سوائپنگ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "滑动"
           }
         }
       }
@@ -100198,6 +101992,12 @@
             "state" : "translated",
             "value" : "سوائپنگ ہر لے آؤٹ کے ساتھ کام کرتی ہے۔ KASROZ اور ClearFlow پانچ قطاروں والے گرڈ ہیں جو اونچے کی بورڈ پر سوائپنگ کے لیے بنائے گئے ہیں۔ QWERTY جیسی شکل والے لے آؤٹس پر کلید کو دبائے رکھنے سے اس کی جگہ موجود QWERTY کلید کی علامت آتی ہے (اوپری قطار 1–0 ہے)۔ کی بورڈ کی اونچائی کلیدوں کا سائز بدلتی ہے۔ کلیدیں ہمیشہ بڑے حروف میں دکھائیں بغیر شفٹ کے بھی حروف کی کلیدوں کو A–Z بڑے حروف میں رکھتا ہے، ٹائپ ہونے والی تحریر بدلے بغیر۔ کریڈٹس تعارف میں ہیں۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "所有布局均支持滑动输入。KASROZ 和 ClearFlow 是专为滑动设计的五行网格，键盘高度更高。在类 QWERTY 布局上，长按按键会显示对应 QWERTY 位置的符号（顶行为 1–0）。“键盘高度”可缩放按键大小。“始终显示大写字母键”会在未按 Shift 时也让字母键帽保持 A–Z 大写显示，不影响实际输入内容。致谢信息见“关于”。"
+          }
         }
       }
     },
@@ -100531,6 +102331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الفاظ پر منتقل ہوں بعد"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "切换到整词删除的延迟"
           }
         }
       }
@@ -100866,6 +102672,12 @@
             "state" : "translated",
             "value" : "کی بورڈز پر ٹیپ کریں اور Cursive چالو کریں، یا ترتیبات ← عمومی ← کی بورڈ ← کی بورڈز ← نیا کی بورڈ شامل کریں… ← Cursive کھولیں۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点“键盘”并开启 Cursive，或前往“设置 → 通用 → 键盘 → 键盘 → 添加新键盘… → Cursive”。"
+          }
         }
       }
     },
@@ -101199,6 +103011,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ٹیپ کی لغزش"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点容差"
           }
         }
       }
@@ -101534,6 +103352,12 @@
             "state" : "translated",
             "value" : "ایک طویل نشست سے روزانہ دس منٹ زیادہ بہتر کام کرتے ہیں۔ شروع میں آہستہ سوائپ کریں اور لکیر کو دیکھیں: رفتار سے زیادہ صاف شکل اہم ہے، اور رفتار خود آ جاتی ہے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "每天练十分钟，效果胜过一次练很久。刚开始放慢速度并观察轨迹：清晰的形状比速度更重要，速度会自然跟上。"
+          }
         }
       }
     },
@@ -101867,6 +103691,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لوگوں کے ساتھ آزمایا گیا: اس کے مصنفین QWERTY کے مقابلے میں 37.5 % کم بیک اسپیس درستگیاں اور 41.6 % کم انگلی کی حرکت کی اطلاع دیتے ہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "经真人测试：作者报告相比 QWERTY，退格修改减少 37.5%，手指移动距离减少 41.6%。"
           }
         }
       }
@@ -102202,6 +104032,12 @@
             "state" : "translated",
             "value" : "سوائپ ٹائپنگ تحقیق اور اپنے ماڈلز، ڈیٹا و طریقے کھلے عام شائع کرنے پر FUTO کا شکریہ۔ ان کے بغیر Cursive کا وجود نہ ہوتا۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "感谢 FUTO 的滑动输入研究，以及他们公开模型、数据与方法的贡献。没有他们，就没有 Cursive。"
+          }
         }
       }
     },
@@ -102535,6 +104371,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "برآمدگی کے لیے وہ لغت پیک پڑھا نہیں جا سکا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取该词典包以供导出。"
           }
         }
       }
@@ -102870,6 +104712,12 @@
             "state" : "translated",
             "value" : "وہ فائل پڑھی نہیں جا سکی۔ اگر یہ کمپریسڈ ہے، تو خراب ہو سکتی ہے یا ایسا فارمیٹ ہو سکتا ہے جسے Cursive نہیں کھولتا (یہ .zip، .gz اور .tar.gz پڑھتا ہے)۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法读取该文件。如果是压缩文件，可能已损坏或使用了 Cursive 不支持的格式（支持 .zip、.gz 和 .tar.gz）。"
+          }
         }
       }
     },
@@ -103203,6 +105051,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "وہ فائل 200 MB سے زیادہ ہے۔ الفاظ کی چھوٹی فہرست استعمال کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该文件超过 200 MB，请使用更小的词表。"
           }
         }
       }
@@ -103538,6 +105392,12 @@
             "state" : "translated",
             "value" : "یہ ٹیکسٹ الفاظ کی فہرست نہیں ہے۔ Cursive ٹیکسٹ فائلیں (ہر سطر میں ایک لفظ، تعدد کی فہرستیں، Android، Hunspell، Gboard) پڑھتا ہے، .zip، .gz اور .tar.gz کے اندر بھی۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "该文件不是文本词表。Cursive 支持读取文本文件（每行一词、词频表、Android、Hunspell、Gboard），也支持 .zip、.gz 和 .tar.gz 压缩包内的文件。"
+          }
         }
       }
     },
@@ -103871,6 +105731,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اس نے “%@” سوائپ کیا — واحد بڑے حرف کے لیے، انگلی تب اٹھائیں جب وہ ابھی تجاویز بار میں ہو۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刚才滑动输入了“%@”——如需输入单个大写字母，请在手指仍位于建议栏内时松手。"
           }
         }
       }
@@ -104206,6 +106072,12 @@
             "state" : "translated",
             "value" : "وہ “%@” تھا"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刚才输入的是“%@”"
+          }
         }
       }
     },
@@ -104539,6 +106411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "سب سے عام 100 الفاظ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最常用的 100 个词"
           }
         }
       }
@@ -104874,6 +106752,12 @@
             "state" : "translated",
             "value" : "سب سے عام 25 الفاظ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最常用的 25 个词"
+          }
         }
       }
     },
@@ -105207,6 +107091,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "انگریزی الفاظ کی فہرست۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "英语词表。"
           }
         }
       }
@@ -105542,6 +107432,12 @@
             "state" : "translated",
             "value" : "بغیر تعدد کے، بول چال اور نئے الفاظ کا وسیع ترین ذریعہ۔ ایک چھوٹا اقتباس استعمال کریں: مکمل فائلیں گیگا بائٹس میں ہیں۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最广泛的俚语与新词来源，不含词频。请使用小型精简版：完整文件达数 GB。"
+          }
         }
       }
     },
@@ -105875,6 +107771,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "سب سے مصروف کلیدیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最繁忙的按键"
           }
         }
       }
@@ -106210,6 +108112,12 @@
             "state" : "translated",
             "value" : "تبدیلی محفوظ نہیں ہو سکی: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存更改：%@"
+          }
         }
       }
     },
@@ -106543,6 +108451,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "گھڑی لفظ کے ظاہر ہونے سے اس کے درج ہونے تک چلتی ہے، اس لیے جتنی جلدی ہو سکے سوائپ کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "计时从单词出现开始，直到输入完成停止，因此请尽快滑动。"
           }
         }
       }
@@ -106878,6 +108792,12 @@
             "state" : "translated",
             "value" : "ایموجی، ان کی ترتیب اور جلد کے رنگ (Emoji 16.0)، اور ان کے نام و تلاش کے الفاظ (CLDR 46)۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表情符号、排列顺序与肤色（Emoji 16.0），以及名称与搜索词（CLDR 46）。"
+          }
         }
       }
     },
@@ -107211,6 +109131,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "فائل کھولی نہیں جا سکی: %@"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法打开文件：%@"
           }
         }
       }
@@ -107546,6 +109472,12 @@
             "state" : "translated",
             "value" : "فائل محفوظ نہیں کی جا سکی: %@"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无法保存文件：%@"
+          }
         }
       }
     },
@@ -107879,6 +109811,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "کی بورڈ iPhone کی ظاہری شکل کی پیروی کرتا ہے۔ ہر وقت استعمال کرنے کے لیے دونوں میں ایک ہی تھیم منتخب کریں۔ لائٹ اور ڈارک موڈ کے درمیان سوئچ کرنے کے بعد، کی بورڈ اگلی بار کھلنے پر تبدیل ہوتا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "键盘外观跟随 iPhone 自动切换。若想始终使用同一主题，请为两者选择相同主题。切换浅色与深色模式后，键盘将在下次打开时变更。"
           }
         }
       }
@@ -108214,6 +110152,12 @@
             "state" : "translated",
             "value" : "کی بورڈ صرف یہ سیکھتا ہے کہ آپ کون سے الفاظ استعمال کرتے ہیں، اور کچھ نہیں، تاکہ تجاویز کو درجہ دے اور نئے الفاظ پیش کرے۔ یہ اسی %@ پر رہتا ہے؛ اسے کی بورڈ کی ترتیبات (کلیدوں کے اوپر سلائیڈرز بٹن) میں دیکھیں اور ترمیم کریں، جہاں نجی موڈ اسے روک دیتا ہے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "键盘仅学习你使用的词汇（不记录其他内容），用于排序建议并提示新词。数据仅保存在这台 %@ 上；可在键盘设置（按键上方的滑块按钮）中查看、编辑，也可开启隐私模式暂停学习。"
+          }
         }
       }
     },
@@ -108547,6 +110491,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لے آؤٹ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "布局介绍"
           }
         }
       }
@@ -108882,6 +110832,12 @@
             "state" : "translated",
             "value" : "تقریباً ہر کی بورڈ پر موجود لے آؤٹ، چاہے طبعی ہو یا اسکرین پر۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "几乎所有实体键盘和屏幕键盘都在使用的布局。"
+          }
         }
       }
     },
@@ -109215,6 +111171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "وہ لکیر جو سوائپ کرتے وقت آپ کی انگلی بناتی ہے، تھیم کے نمایاں رنگ میں۔ چوڑائی انگلی کے مقام پر ہوتی ہے؛ مدھم ہونے کے وقت کے دوران پیچھے کی طرف لکیر پتلی ہو کر غائب ہو جاتی ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "滑动时手指留下的轨迹线，使用主题强调色。“宽度”指手指处的线条粗细；线条会在渐隐时间内向后收窄并消失。"
           }
         }
       }
@@ -109550,6 +111512,12 @@
             "state" : "translated",
             "value" : "اگر آپ اسے واپس چاہیں تو چھوٹے حروف والا لفظ تجاویز بار میں رہتا ہے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "如需改回小写，小写版本仍会保留在建议栏中。"
+          }
         }
       }
     },
@@ -109883,6 +111851,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "دونوں میں سے نیا (2026)، تقریباً 800,000 امیدوار لے آؤٹس میں سے تلاش کیا گیا۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "两者中较新的一款（2026 年），从约 80 万个候选布局中搜索得出。"
           }
         }
       }
@@ -110218,6 +112192,12 @@
             "state" : "translated",
             "value" : "دیگر کلیدیں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他按键"
+          }
         }
       }
     },
@@ -110551,6 +112531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "آپ کے سوائپس کی شکل، آپ کے ٹیپس کہاں لگے، آپ کے جملے (زیادہ سے زیادہ دو الفاظ کا جوڑا، اگر آپ اسے چالو کریں)، یا کسی لفظ کے ارد گرد کا متن۔ کرسر سے پہلے کے الفاظ، آپ کے رابطوں کے نام اور iOS ٹیکسٹ ریپلیسمنٹس صرف میموری میں پڑھے جاتے ہیں اور کبھی ڈسک پر نہیں لکھے جاتے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不保存你的滑动轨迹形状、点击位置、完整句子（开启词对学习时最多仅记录两个词）或词汇上下文。光标前的文字、通讯录姓名及 iOS 文本替换仅在内存中读取，从不写入磁盘。"
           }
         }
       }
@@ -110886,6 +112872,12 @@
             "state" : "translated",
             "value" : "ہر لے آؤٹ کے لیے سوائپس مختلف رضاکاروں اور الفاظ سے آئے ہیں، اس لیے یہ موازنہ عمومی ہے۔ Cursive کے سوائپ ریڈر نے کبھی KASROZ یا ClearFlow پر تربیت حاصل نہیں کی۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各布局的滑动数据来自不同志愿者与不同词汇，因此仅供参考对比。Cursive 的滑动识别器从未在 KASROZ 或 ClearFlow 上训练。"
+          }
         }
       }
     },
@@ -111219,6 +113211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اندر موجود الفاظ کی فہرست 150 MB سے زیادہ ہے۔ چھوٹی فہرست استعمال کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "压缩包内的词表超过 150 MB，请使用更小的词表。"
           }
         }
       }
@@ -111554,6 +113552,12 @@
             "state" : "translated",
             "value" : "تعدد کے ساتھ HeliBoard اور Android (AOSP) کی بورڈز کی الفاظ کی فہرستیں۔ تقریباً 100 زبانیں۔ اپنی زبان کی فائل (main_en_US.combined، main_de.combined…) پر ٹیپ کریں، پھر Raw کو دیر تک دبائیں ← منسلک فائل ڈاؤن لوڈ کریں: یہ 5–40 MB کی ہیں، صفحے کے طور پر کھولنے کے لیے بہت بڑی ہیں۔ ہر فائل کے ساتھ موجود .source فائل اس کا لائسنس بتاتی ہے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HeliBoard 和 Android（AOSP）键盘使用的词表，包含词频，覆盖约 100 种语言。轻点你所需语言的文件（如 main_en_US.combined、main_de.combined…），然后长按 Raw → 下载链接的文件（文件约 5–40 MB，过大无法直接作为网页打开）。同目录下的 .source 文件载有对应许可证。"
+          }
         }
       }
     },
@@ -111887,6 +113891,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "وہ الفاظ جو Cursive شروع سے جانتا ہے: سبھی سوائپ کے قابل ہیں، اور ٹائپنگ کو انہی کی طرف درست کیا جاتا ہے۔ کسی لفظ کو کم تجویز کرنے (دیگر الفاظ سے نیچے درجہ بند، پھر بھی سوائپ کے قابل) یا بند کرنے (کبھی سوائپ، تجویز یا درست نہ ہو) کے لیے اس پر بائیں سوائپ کریں؛ بحال کرنے کے لیے دائیں سوائپ کریں۔ تلاش بڑے حروف، اعراب، اپوسٹرافی اور ہائفن کو نظرانداز کرتی ہے، اس لیے “dont” سے “don't” مل جاتا ہے۔ جو لفظ یہاں نہیں ہے وہ آپ کی ذاتی لغت میں جا سکتا ہے۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cursive 开箱即识的词汇：全部支持滑动输入，也是纠错的目标词。向左轻扫词汇可“减少推荐”（排序靠后，仍可滑动）或“停用”（不再被滑动、建议或纠错选中）；向右轻扫可恢复。搜索会忽略大小写、重音符号、撇号与连字符，因此搜索“dont”也能找到“don't”。此处没有的词可加入个人词典。"
           }
         }
       }
@@ -112222,6 +114232,12 @@
             "state" : "translated",
             "value" : "وہ الفاظ جنہیں سیکھنا ← نازیبا الفاظ کم تجویز کرتا ہے۔ © 2012–2020 Shutterstock, Inc.; github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words۔ تبدیلیاں: صرف لغت میں موجود واحد الفاظ، توہین آمیز اور فحش الفاظ میں تقسیم، عام روزمرہ الفاظ نکالے گئے، اور فہرست میں غیر موجود چند توہین آمیز الفاظ شامل کیے گئے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“学习 → 冒犯性词汇”用于减少推荐的词表。© 2012–2020 Shutterstock, Inc.；github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words。修改内容：仅保留词典中收录的单词，分类为冒犯性用语和粗口，剔除日常用语，并补充了原表缺失的少数冒犯性用语。"
+          }
         }
       }
     },
@@ -112555,6 +114571,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تھیم"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主题"
           }
         }
       }
@@ -112890,6 +114912,12 @@
             "state" : "translated",
             "value" : "تھیم حذف ہو گئی"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主题已删除"
+          }
         }
       }
     },
@@ -113223,6 +115251,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تھیم کے رنگ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主题配色"
           }
         }
       }
@@ -113558,6 +115592,12 @@
             "state" : "translated",
             "value" : "تھیمز، آپ کی لغت اور سیکھا ہوا ڈیٹا جوں کا توں رہتا ہے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "主题、词典及已学数据将保持不变。"
+          }
         }
       }
     },
@@ -113891,6 +115931,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اس بلڈ میں لائسنس کا متن شامل نہیں ہے۔ فیچ اسکرپٹس چلائیں اور دوبارہ بلڈ کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此构建未包含许可证文本。请运行 fetch 脚本并重新构建。"
           }
         }
       }
@@ -114226,6 +116272,12 @@
             "state" : "translated",
             "value" : "اسے کالعدم نہیں کیا جا سکتا۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此操作无法撤销。"
+          }
         }
       }
     },
@@ -114559,6 +116611,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اسے کالعدم نہیں کیا جا سکتا۔ آپ کی ترتیبات اور ذاتی لغت جوں کی توں رہتی ہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "此操作无法撤销。你的设置与个人词典将保持不变。"
           }
         }
       }
@@ -114894,6 +116952,12 @@
             "state" : "translated",
             "value" : "وقت"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "时间"
+          }
         }
       }
     },
@@ -115227,6 +117291,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "QWERTY، KASROZ اور ClearFlow پر وقت کے ساتھ مشق کے لیولز، نیز تجاویز بار میں اوپر سوائپ کر کے الفاظ کا پہلا حرف بڑا کرنے کا انٹرایکٹو گائیڈ۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在 QWERTY、KASROZ 和 ClearFlow 上提供限时练习关卡，并附有上滑至建议栏实现首字母大写的交互式指南。"
           }
         }
       }
@@ -115562,6 +117632,12 @@
             "state" : "translated",
             "value" : "مشق سے باہر اسے برقرار رکھنے کے لیے۔ تبدیلیاں اگلی بار کی بورڈ کھلنے پر لاگو ہوں گی؛ آپ کلیدوں میں واپس سوئچ کر سکتے ہیں۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "以便在练习之外继续使用。更改将在下次打开键盘时生效，你随时可以在“按键”中切换回来。"
+          }
         }
       }
     },
@@ -115895,6 +117971,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "زیادہ سے زیادہ رفتار"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最高速度"
           }
         }
       }
@@ -116230,6 +118312,12 @@
             "state" : "translated",
             "value" : "کسی حرف کو چھوئیں، اوپر تجاویز بار میں سلائیڈ کریں، اور صرف وہی بڑا حرف ٹائپ کرنے کے لیے کلیدوں کے اوپر اپنی انگلی اٹھا لیں۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住一个字母，上滑进入建议栏，然后在按键区域上方松手，即可只输入该大写字母。"
+          }
         }
       }
     },
@@ -116563,6 +118651,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لفظ کے پہلے حرف کو چھوئیں، کلیدوں کے اوپر تجاویز بار میں سلائیڈ کریں، اور باقی لفظ پر سوائپ جاری رکھیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按住单词的首字母，上滑进入按键上方的建议栏，再继续滑动其余字母。"
           }
         }
       }
@@ -116898,6 +118992,12 @@
             "state" : "translated",
             "value" : "آزمائیں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "试一试"
+          }
         }
       }
     },
@@ -117231,6 +119331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "نیورل نیٹ ورک کے سوائپس پڑھنے کے انداز کے مطابق ڈھالا گیا: اسے اس بنیاد پر چنا گیا کہ Cursive جیسا سوائپ ریڈر ہر لفظ کو کتنے یقین سے پہچانتا ہے، اس لیے یہ ان حروف کے سلسلوں کو الگ کر دیتا ہے جو QWERTY پر ایسے ریڈرز کو الجھاتے ہیں، جیسے “stream” اور “steam”۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "针对神经网络识别滑动的方式调优：根据类似 Cursive 的滑动识别器对每个词的识别置信度选出，因此能拉开在 QWERTY 上容易混淆的字母序列（如 “stream” 和 “steam”）。"
           }
         }
       }
@@ -117566,6 +119672,12 @@
             "state" : "translated",
             "value" : "بند کریں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "停用"
+          }
         }
       }
     },
@@ -117899,6 +120011,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "چالو کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启用"
           }
         }
       }
@@ -118234,6 +120352,12 @@
             "state" : "translated",
             "value" : "کی بورڈ چالو کریں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "启用键盘"
+          }
         }
       }
     },
@@ -118567,6 +120691,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "دو انگوٹھے"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "双拇指"
           }
         }
       }
@@ -118902,6 +121032,12 @@
             "state" : "translated",
             "value" : "دو انگوٹھوں سے سوائپنگ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "双拇指滑动"
+          }
         }
       }
     },
@@ -119235,6 +121371,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "یہاں ٹائپ کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此输入"
           }
         }
       }
@@ -119570,6 +121712,12 @@
             "state" : "translated",
             "value" : "بڑا حرف “%@” ٹائپ کیا گیا!"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已输入大写字母“%@”！"
+          }
         }
       }
     },
@@ -119903,6 +122051,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” ٹائپ ہوا — پورے لفظ کا پہلا حرف بڑا کرنے کے لیے، انگلی اٹھانے سے پہلے کلیدوں پر واپس آئیں اور باقی لفظ سوائپ کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已输入“%@”——如需让整个单词首字母大写，请滑回按键区域并滑动其余字母后再松手。"
           }
         }
       }
@@ -120238,6 +122392,12 @@
             "state" : "translated",
             "value" : "ٹائپنگ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "键入"
+          }
         }
       }
     },
@@ -120571,6 +122731,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "نامعلوم"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未知"
           }
         }
       }
@@ -120906,6 +123072,12 @@
             "state" : "translated",
             "value" : "%@ الفاظ تک، ہمیشہ سوائپ کے قابل (حتیٰ کہ نجی موڈ میں بھی) اور کبھی خودکار درست نہیں کیے جاتے۔ تبدیلیاں فوراً کی بورڈ تک پہنچتی ہیں۔ درآمد سادہ الفاظ کی فہرستیں، تعدد کی فہرستیں، Android (AOSP، HeliBoard)، Hunspell .dic اور Gboard فائلیں پڑھتا ہے، .zip، .gz اور .tar.gz کے اندر بھی؛ برآمد ہر سطر میں ایک لفظ محفوظ کرتا ہے۔ فہرست میں، ترمیم کرنے کے لیے لفظ پر ٹیپ کریں، حذف کرنے کے لیے بائیں سوائپ کریں۔\n\nجو الفاظ کی بورڈ آپ کی ٹائپنگ سے سیکھتا ہے وہ الگ سے کی بورڈ کے اندر رکھے جاتے ہیں: انہیں اس کی ترتیبات (کلیدوں کے اوپر سلائیڈرز بٹن) ← سیکھے ہوئے الفاظ میں دیکھیں۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最多支持 %@ 个词，始终支持滑动输入（隐私模式下同样可用）且永不被自动纠错。更改会立即同步至键盘。支持导入纯词表、词频表、Android（AOSP、HeliBoard）、Hunspell .dic 及 Gboard 文件（包括 .zip、.gz 和 .tar.gz 压缩包内的文件）；导出格式为每行一词。在列表中轻点词汇即可编辑，向左轻扫即可删除。\n\n键盘从你的日常输入中学习的词汇独立保存在键盘内部：请在键盘设置（按键上方的滑块按钮）→ 已学词汇中查看。"
+          }
         }
       }
     },
@@ -121239,6 +123411,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "کی بورڈ پر %@ استعمال کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在键盘中使用 %@"
           }
         }
       }
@@ -121574,6 +123752,12 @@
             "state" : "translated",
             "value" : "ڈارک موڈ میں استعمال کریں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在深色模式中使用"
+          }
         }
       }
     },
@@ -121907,6 +124091,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لائٹ موڈ میں استعمال کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在浅色模式中使用"
           }
         }
       }
@@ -122242,6 +124432,12 @@
             "state" : "translated",
             "value" : "اصل پیغامات کے لیے بھی یہ لے آؤٹ استعمال کریں، اور درمیان میں واپس نہ بدلیں۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日常发消息时也坚持使用这个布局，期间不要来回切换。"
+          }
         }
       }
     },
@@ -122575,6 +124771,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ممکنہ ٹائپنگ غلطی سیکھنے کے لیے ایک دن میں استعمال کی تعداد"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "单日内学习疑似误拼词所需次数"
           }
         }
       }
@@ -122910,6 +125112,12 @@
             "state" : "translated",
             "value" : "فہرست کے مطابق مختلف (Apache 2.0، CC BY 4.0، دیگر)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "因词表而异（Apache 2.0、CC BY 4.0 等）"
+          }
         }
       }
     },
@@ -123243,6 +125451,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ورژن"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "版本"
           }
         }
       }
@@ -123578,6 +125792,12 @@
             "state" : "translated",
             "value" : "کلید دبانے پر وائبریشن"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按键时震动"
+          }
         }
       }
     },
@@ -123911,6 +126131,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "یہ کیا محفوظ رکھتا ہے"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "会保存什么"
           }
         }
       }
@@ -124246,6 +126472,12 @@
             "state" : "translated",
             "value" : "یہ کیا کبھی محفوظ نہیں رکھتا"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "绝不保存什么"
+          }
         }
       }
     },
@@ -124579,6 +126811,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "کب"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "时机"
           }
         }
       }
@@ -124914,6 +127152,12 @@
             "state" : "translated",
             "value" : "جب آپ کوئی ایسا لفظ مکمل کرتے ہیں جسے لغت نہیں جانتی، تو اسے درست کر دیا جاتا ہے اگر ایک درستگی واضح طور پر سب سے زیادہ ممکن ہو (محتاط)، قریبی معاملات میں بھی (متوازن)، یا تقریباً ہر ممکنہ درستگی کے لیے (مستعد)۔ اصل لفظ بار میں رہتا ہے، اور فوراً بیک اسپیس دبانے پر واپس آ جاتا ہے۔ یہ \"THe\" کو بھی درست کرتا ہے اور دنوں و مہینوں کے پہلے حرف بڑے کرتا ہے۔ آپ کے شامل کردہ یا رکھے گئے الفاظ کبھی تبدیل نہیں ہوتے۔ لگاتار دو سوائپ کیے گئے الفاظ کو بھی ایک ساتھ پڑھا جاتا ہے: جب جوڑا واضح طور پر زیادہ ممکن ہو تو دوسرا پہلے کو بدل سکتا ہے (\"in sorry\" ← \"I'm sorry\")، جتنی مضبوط ترتیب ہوگی اتنی آسانی سے؛ فوراً بیک اسپیس دبانے پر دونوں واپس آ جاتے ہیں۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "当你完成一个词典未收录的词时：仅当某个修正明显最可能时纠正（谨慎）、在相近选项间也尝试纠正（均衡），或几乎对所有可能修正都进行纠正（积极）。原始输入会保留在建议栏中，紧接着按退格键即可还原。此外还会修正 \"THe\" 并将星期和月份首字母大写。你添加或保留的词永不会被改动。连续滑动两个词时也会联合判定：当组合明显更合理时，第二个词可修正第一个词（如 \"in sorry\" → \"I'm sorry\"），强度越高越积极；紧接着按退格键可同时还原两个词。"
+          }
         }
       }
     },
@@ -125247,6 +127491,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "یہ کہاں رہتا ہے"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存在哪里"
           }
         }
       }
@@ -125582,6 +127832,12 @@
             "state" : "translated",
             "value" : "الفاظ کی فہرستیں کہاں ملیں گی"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "词表获取来源"
+          }
         }
       }
     },
@@ -125915,6 +128171,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "جب آپ کوئی لفظ سوائپ کر رہے ہوں، تو کسی حرف پر آنے والا انگوٹھا لفظ کو آگے بڑھاتا ہے: دونوں انگوٹھوں سے سوائپ کریں، ہر ایک کی بورڈ کا اپنا حصہ سنبھالتا ہے۔ دوسرے انگوٹھے کے حرکت کرنے کے دوران کسی کلید کو ہلکا سا چھونے والی انگلی کو نظرانداز کر دیا جاتا ہے۔ ٹیپس متاثر نہیں ہوتے۔ iPhone Duo تہہ شدہ حالت میں بطورِ ڈیفالٹ چالو، باقی جگہوں پر بند؛ تقسیم شدہ کلیدیں ہمیشہ دونوں انگوٹھوں کو قبول کرتی ہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "滑动单词时，另一只拇指落到字母上即可接力完成该词：双拇指各管键盘一侧。一只拇指滑动时，另一只手指轻擦按键会被忽略。正常轻点不受影响。在 iPhone Duo 折叠状态下默认开启，其他设备默认关闭；拆分键盘始终支持双拇指滑动。"
           }
         }
       }
@@ -126250,6 +128512,12 @@
             "state" : "translated",
             "value" : "جب آپ سوائپ کرتے ہیں، تو تجاویز بار ہلکے سرمئی رنگ میں وہ لفظ دکھاتی ہے جو ابھی انگلی چھوڑنے پر ملے گا۔ انگلی اٹھانے پر یہ حقیقی تجاویز بن جاتا ہے۔ بڑے حرف کے لیے اوپر سوائپ کریں آپ کو لفظ کے پہلے حرف سے اوپر تجاویز بار میں سلائیڈ کرنے اور اس کا پہلا حرف بڑا کرنے کے لیے واپس کلیدوں پر آنے، یا وہ بڑا حرف ٹائپ کرنے کے لیے کلیدوں کے اوپر انگلی اٹھانے کی سہولت دیتا ہے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "滑动过程中，建议栏会以灰色预览当前松手将会输入的词，松手后变为正式候选词。“上滑首字母大写”让你从单词首字母上滑进入建议栏再回到按键继续滑动以使首字母大写，或在按键上方直接松手输入该大写字母。"
+          }
         }
       }
     },
@@ -126583,6 +128851,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "جب آپ کوئی لفظ ٹائپ کرتے ہیں، تو بار تکمیل اور ٹائپنگ غلطیوں کی درستگیاں پیش کرتی ہے؛ استعمال کرنے کے لیے کسی ایک پر ٹیپ کریں۔ اگلے لفظ کی پیش گوئیاں کرسر سے پہلے کے الفاظ سے اسی %@ پر نکالی جاتی ہیں، اس لیے اسکرین دیکھنے والا کوئی شخص آپ کی تحریر کا اندازہ لگا سکتا ہے۔ سوائپ کے متبادلات ہمیشہ دکھائے جاتے ہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "键入单词时，建议栏会提供补全和拼写纠错，轻点即可使用。下一词预测会在这台 %@ 本地根据光标前的文字计算，因此旁观屏幕的人可能会借此推测你之前输入的内容。滑动候选词始终显示。"
           }
         }
       }
@@ -126918,6 +129192,12 @@
             "state" : "translated",
             "value" : "مکمل جملے، لفظ بہ لفظ، بغیر رکے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完整句子，逐词连贯滑动输入。"
+          }
         }
       }
     },
@@ -127251,6 +129531,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اسے کیوں استعمال کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "为何选择它"
           }
         }
       }
@@ -127586,6 +129872,12 @@
             "state" : "translated",
             "value" : "چوڑی اسکرین (iPhone Duo کھلا ہوا): تقسیم شدہ موڈ دونوں انگوٹھوں کے لیے آدھی کلیدیں ہر کنارے پر رکھتا ہے؛ دوسرے نصف پر انگوٹھا آپ کے سوائپ کیے جانے والے لفظ کو آگے بڑھاتا ہے۔ آدھا کھلا ہونے پر، کی بورڈ کا تقسیم بٹن استعمال کریں: کی بورڈ یہ نہیں جان سکتے کہ iPhone تہہ ہے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "宽屏（iPhone Duo 展开状态）：“拆分”将按键均分至两侧边缘便于双拇指操作，另一侧拇指可接力完成正在滑动的单词。半折状态请使用键盘上的拆分按钮：键盘无法检测 iPhone 的折叠状态。"
+          }
         }
       }
     },
@@ -127919,6 +130211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لینڈ اسکیپ میں چوڑی اسکرین"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "横屏宽屏"
           }
         }
       }
@@ -128254,6 +130552,12 @@
             "state" : "translated",
             "value" : "پورٹریٹ میں چوڑی اسکرین"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "竖屏宽屏"
+          }
         }
       }
     },
@@ -128587,6 +130891,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "چوڑائی"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "宽度"
           }
         }
       }
@@ -128922,6 +131232,12 @@
             "state" : "translated",
             "value" : "لفظ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "词汇"
+          }
         }
       }
     },
@@ -129255,6 +131571,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "فلموں اور ٹی وی سب ٹائٹلز سے الفاظ کی گنتی: بول چال کے انداز میں، عامیانہ الفاظ کے ساتھ۔ 62 زبانیں۔ پورا ریپوزٹری ڈاؤن لوڈ نہ کریں (یہ بہت بڑا ہے): اپنی زبان کا فولڈر کھولیں، اس کی …_50k.txt فائل پر ٹیپ کریں، Raw پر ٹیپ کریں، پھر شیئر ← فائلز میں محفوظ کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "源自影视字幕的词频统计：口语化且含俚语，覆盖 62 种语言。请勿下载整个仓库（体积巨大）：打开对应语言文件夹，轻点其 …_50k.txt 文件，轻点 Raw，再通过“共享 → 存储到文件”保存。"
           }
         }
       }
@@ -129590,6 +131912,12 @@
             "state" : "translated",
             "value" : "250+ زبانوں میں خبروں، ویب اور ویکیپیڈیا کے متن سے الفاظ کی گنتی۔ ڈاؤن لوڈ کردہ .tar.gz کو جوں کا توں درآمد کریں: Cursive اس کی …-words.txt فائل پڑھتا ہے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "源自 250 多种语言的新闻、网页与维基百科文本词频统计。直接导入下载的 .tar.gz 文件即可：Cursive 会读取其中的 …-words.txt 文件。"
+          }
         }
       }
     },
@@ -129923,6 +132251,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لفظ حذف کرنا"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "整词删除"
           }
         }
       }
@@ -130258,6 +132592,12 @@
             "state" : "translated",
             "value" : "الفاظ کی فہرست"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "词表"
+          }
         }
       }
     },
@@ -130591,6 +132931,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "الفاظ کی فہرستیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "词表"
           }
         }
       }
@@ -130926,6 +133272,12 @@
             "state" : "translated",
             "value" : "الفاظ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "词汇"
+          }
         }
       }
     },
@@ -131259,6 +133611,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "صرف سب سے زیادہ استعمال ہونے والے دس حروف سے بنے الفاظ، جہاں زیادہ تر سوائپس ہوتے ہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仅由最常用的十个字母组成的词汇，覆盖绝大多数滑动路径。"
           }
         }
       }
@@ -131594,6 +133952,12 @@
             "state" : "translated",
             "value" : "یہاں کم تجویز کیے گئے یا بند کیے گئے الفاظ معمول پر واپس آ جاتے ہیں۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此减少推荐或停用的词汇将恢复正常。"
+          }
         }
       }
     },
@@ -131927,6 +134291,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "وہ الفاظ جو آپ خود شامل کرتے ہیں یا فائل سے درآمد کرتے ہیں: ہمیشہ سوائپ کے قابل، کبھی خودکار درست نہیں ہوتے۔ لغت پیک 10,000 الفاظ کی حد کے بغیر فائلز سے بڑی فہرستیں مرتب کرتے ہیں۔ ذاتی الفاظ کو دوسرے فون پر منتقل کرنے کے لیے برآمد کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你手动添加或从文件导入的词汇：始终可滑动输入，永不被纠错。词典包可从“文件”编译大型词表，不受 10,000 词上限限制。导出个人词汇即可迁移到另一台手机。"
           }
         }
       }
@@ -132262,6 +134632,12 @@
             "state" : "translated",
             "value" : "Workman کی بورڈ لے آؤٹ جو اصل میں OJ Bucao (workmanlayout.org) نے تجویز کیا تھا۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "由 OJ Bucao 最初提出的 Workman 键盘布局（workmanlayout.org）。"
+          }
         }
       }
     },
@@ -132595,6 +134971,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "آپ کے بہترین نتائج"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的最佳成绩"
           }
         }
       }
@@ -132930,6 +135312,12 @@
             "state" : "translated",
             "value" : "آپ کا کی بورڈ %@ استعمال کرتا ہے۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的键盘当前使用 %@。"
+          }
         }
       }
     },
@@ -133263,6 +135651,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "آپ کے سیکھے ہوئے الفاظ، اور اگر آپ انہیں سیکھتے ہیں تو الفاظ کے جوڑے، آپ کی تحریر کے بارے میں بہت کچھ بتاتے ہیں۔ ایڈوانسڈ ڈیٹا پروٹیکشن کے بغیر، Apple iCloud بیک اپ پڑھ سکتا ہے، مثلاً قانون کے تقاضے پر؛ مقامی بیک اپ انکرپٹ کریں کے بغیر کمپیوٹر بیک اپ کو کمپیوٹر تک رسائی رکھنے والا کوئی بھی شخص پڑھ سکتا ہے۔ اسے صرف تب چالو کریں جب آپ کے بیک اپ ایڈوانسڈ ڈیٹا پروٹیکشن یا انکرپٹڈ کمپیوٹر بیک اپ استعمال کرتے ہوں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你的已学词汇（以及词对，若已开启）会透露大量输入内容。未开启“高级数据保护”时，Apple 可以读取 iCloud 云备份（例如按法律要求）；未开启“加密本地备份”的电脑备份可被任何使用该电脑的人读取。请仅在备份启用了高级数据保护或加密电脑备份时开启此项。"
           }
         }
       }
@@ -133598,6 +135992,12 @@
             "state" : "translated",
             "value" : "آپ کی اپنی سوائپنگ FUTO کے رضاکاروں سے مختلف ہوگی۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "你自己的滑动习惯会与 FUTO 志愿者有所不同。"
+          }
         }
       }
     },
@@ -133931,6 +136331,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "آپ کے اپنے الفاظ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自定义词汇"
           }
         }
       }
@@ -134266,6 +136672,12 @@
             "state" : "translated",
             "value" : "دیگر کی بورڈز سے آپ کے الفاظ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "来自其他键盘的词汇"
+          }
         }
       }
     },
@@ -134599,6 +137011,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPad کلیدیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPad 按键"
           }
         }
       }
@@ -134934,6 +137352,12 @@
             "state" : "translated",
             "value" : "iPad کلیدیں: مکمل چوڑائی انہیں ٹیب، کیپس لاک اور کی بورڈ چھپانے کی کلید کے ساتھ پوری اسکرین پر پھیلاتی ہے؛ مختصر انہیں درمیان میں ایک بلاک تک محدود رکھتی ہے، جہاں سوائپ کرنا چھوٹا ہوتا ہے؛ تقسیم شدہ آپ کے انگوٹھوں کے لیے ہر کنارے پر آدھی کلیدیں رکھتی ہے (درمیانی خلا پر یوں سوائپ کریں جیسے وہ موجود ہی نہ ہو)۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPad 按键：“全宽”铺满整个屏幕，包含 Tab、大写锁定和收起键盘键；“紧凑”将按键集中在中间，滑动距离更短；“拆分”将按键分置两侧边缘便于拇指操作（滑动时直接跨越中间空隙即可）。"
+          }
         }
       }
     },
@@ -135267,6 +137691,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "حروف کی کلیدوں پر کلید لیبل"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字母键上的键面文字"
           }
         }
       }
@@ -135602,6 +138032,12 @@
             "state" : "translated",
             "value" : "دیگر کلیدوں پر کلید لیبل"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他按键上的键面文字"
+          }
         }
       }
     },
@@ -135935,6 +138371,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "پسِ منظر پر تجاویز"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "背景上的建议文字"
           }
         }
       }
@@ -136270,6 +138712,12 @@
             "state" : "translated",
             "value" : "غیر وزنی"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "无词频权重"
+          }
         }
       }
     },
@@ -136604,6 +139052,12 @@
             "state" : "translated",
             "value" : "وزن‌دار"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "含词频权重"
+          }
         }
       }
     },
@@ -136934,6 +139388,12 @@
           }
         },
         "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”"
+          }
+        },
+        "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@”"
@@ -137272,6 +139732,12 @@
             "state" : "translated",
             "value" : "“%@” چھوٹے حروف میں رہا — انگلی اٹھانے سے پہلے اوپری قطار کے اوپر تجاویز بار میں سلائیڈ کریں۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”仍为小写——请在松手前上滑进入顶行上方的建议栏。"
+          }
         }
       }
     },
@@ -137605,6 +140071,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” چھوٹے حروف میں رہا — دائیں بائیں حرکت کرنے سے پہلے بالکل پہلے حرف ہی سے اوپر تجاویز بار میں سلائیڈ کریں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”仍为小写——请在向侧面移动前，直接从首字母上滑进入建议栏。"
           }
         }
       }
@@ -137940,6 +140412,12 @@
             "state" : "translated",
             "value" : "“%@” محفوظ نہیں ہوا: یہ پہلے سے موجود ہے، یا سوائپ اسے لکھ نہیں سکتا (صرف حروف، اپوسٹرافی، ہائفن اور نقطے)۔"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "未能保存“%@”：该词已存在，或无法通过滑动拼写（仅支持字母、撇号、连字符和句点）。"
+          }
         }
       }
     },
@@ -138274,6 +140752,12 @@
             "state" : "translated",
             "value" : "زبانیں تلاش کریں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜索语言"
+          }
         }
       }
     },
@@ -138607,6 +141091,60 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "کسی انسٹال شدہ زبان کو فعال زبان کے طور پر سیٹ کرنے کے لیے اس پر ٹیپ کریں۔ ہر زبان کے لیے صرف موزوں لے آؤٹس پیش کیے جاتے ہیں۔"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "轻点已安装的语言即可将其设为当前语言。仅提供适合对应语言的布局。"
+          }
+        }
+      }
+    },
+    "Traditional-to-Simplified character and phrase tables used offline to build the optional Simplified Chinese language pack from global web text." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Traditional-to-Simplified character and phrase tables used offline to build the optional Simplified Chinese language pack from global web text."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "繁简字词转换表，用于离线从全球网页文本构建可选的简体中文语言包。"
+          }
+        }
+      }
+    },
+    "Mandarin Pinyin readings derived from Unicode Unihan tables and MIT-licensed overrides and phrase readings for the optional Simplified Chinese language pack. Excludes CC BY-SA and non-Unihan dictionary files." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mandarin Pinyin readings derived from Unicode Unihan tables and MIT-licensed overrides and phrase readings for the optional Simplified Chinese language pack. Excludes CC BY-SA and non-Unihan dictionary files."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "源自 Unicode Unihan 数据表以及基于 MIT 许可的修正与词组读音的普通话拼音数据，用于可选的简体中文语言包。不包含 CC BY-SA 及非 Unihan 词典文件。"
+          }
+        }
+      }
+    },
+    "Base Chinese word segmentation dictionary used offline to build the optional Simplified Chinese language pack." : {
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Base Chinese word segmentation dictionary used offline to build the optional Simplified Chinese language pack."
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "基础中文分词词典，用于离线构建可选的简体中文语言包。"
           }
         }
       }

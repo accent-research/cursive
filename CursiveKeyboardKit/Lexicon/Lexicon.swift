@@ -15,11 +15,12 @@ public final nonisolated class Lexicon: @unchecked Sendable {
     public let entryCount: Int
     public let isDictionaryPack: Bool
     public let script: ScriptAlphabet
-    private let bytes: UnsafeRawBufferPointer
+    let bytes: UnsafeRawBufferPointer
     private let release: () -> Void
     private let nodesOffset: Int
-    private let entriesOffset: Int
-    private let poolOffset: Int
+    let entriesOffset: Int
+    let poolOffset: Int
+    let reverseIndex = ReverseSpellingIndex()
 
     public static let root: NodeID = 0
 
@@ -182,7 +183,10 @@ public final nonisolated class Lexicon: @unchecked Sendable {
     /// straight apostrophes, is `word` lowercased: the word's id in an n-gram table that shares
     /// this lexicon's vocabulary (`NGramModel`, format CNG3). "Hill" and "hill" share one id.
     public func entryIndex(ofLowercased word: String) -> Int? {
-        guard let key = LexiconFormat.key(for: word, script: script), let node = node(forKey: key) else { return nil }
+        guard let key = LexiconFormat.key(for: word, script: script) else {
+            return entryIndexBySpelling(word)
+        }
+        guard let node = node(forKey: key) else { return nil }
         let base = nodeBase(node)
         let first = Int(u32(base + 4))
         let count = Int(bytes[base + 10])

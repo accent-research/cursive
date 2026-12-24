@@ -153,5 +153,30 @@ struct Acknowledgement: Identifiable {
                 """, bundle: AppStrings.bundle),
             license: "CC BY 4.0", files: ["LDNOOBW-LICENSE.txt"]
         ),
+        Acknowledgement(
+            name: "OpenCC (Open Chinese Convert)",
+            about: String(localized: """
+                Traditional-to-Simplified character and phrase tables used offline to build the optional \
+                Simplified Chinese language pack from global web text.
+                """, bundle: AppStrings.bundle),
+            license: "Apache License 2.0", files: ["OpenCC-LICENSE.txt"]
+        ),
+        Acknowledgement(
+            name: "mozillazg/pinyin-data and phrase-pinyin-data",
+            about: String(localized: """
+                Mandarin Pinyin readings derived from Unicode Unihan tables and MIT-licensed overrides \
+                and phrase readings for the optional Simplified Chinese language pack. Excludes CC BY-SA \
+                and non-Unihan dictionary files.
+                """, bundle: AppStrings.bundle),
+            license: "MIT / Unicode License v3", files: ["PinyinData-LICENSE.txt", "PhrasePinyinData-LICENSE.txt"]
+        ),
+        Acknowledgement(
+            name: "jieba",
+            about: String(localized: """
+                Base Chinese word segmentation dictionary used offline to build the optional Simplified \
+                Chinese language pack.
+                """, bundle: AppStrings.bundle),
+            license: "MIT", files: ["Jieba-LICENSE.txt"]
+        ),
     ]
 }

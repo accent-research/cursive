@@ -89,10 +89,42 @@ NGRAM_CACHE="$OUT_DIR/cache/ngram-eng-$NGRAM_VERSION-$NGRAM_FIRST_YEAR-$NGRAM_LA
 C4_CACHE="$OUT_DIR/cache/c4-en-${C4_COMMIT%"${C4_COMMIT#????????}"}-min$C4_MIN_COUNT-v2"
 C4_SHARD_LIST=$(echo "$C4_SHARDS" | awk 'NF {print $1}' | tr '\n' ' ')
 LEXICON_DIR="$ROOT/CursiveKeyboard/Lexicon"
-LEXICON_SOURCES="$ROOT/CursiveKeyboardKit/Lexicon/ScriptAlphabet.swift $ROOT/CursiveKeyboardKit/Lexicon/ScriptAlphabet+Tables.swift $ROOT/CursiveKeyboardKit/Lexicon/LexiconFormat.swift $ROOT/CursiveKeyboardKit/Lexicon/LexiconBuilder.swift $ROOT/CursiveKeyboardKit/Lexicon/Lexicon.swift $TOOLS/BuildLexicon.swift"
+LEXICON_SOURCES="$ROOT/CursiveKeyboardKit/Lexicon/ScriptAlphabet.swift $ROOT/CursiveKeyboardKit/Lexicon/ScriptAlphabet+Tables.swift $ROOT/CursiveKeyboardKit/Lexicon/LexiconFormat.swift $ROOT/CursiveKeyboardKit/Lexicon/LexiconBuilder.swift $ROOT/CursiveKeyboardKit/Lexicon/Lexicon.swift $ROOT/CursiveKeyboardKit/Lexicon/Lexicon+ReverseIndex.swift $TOOLS/BuildLexicon.swift"
 # The LDNOOBW list (scripts/fetch-offensive-words.sh) is part of the stamp: it keeps offensive words out
 # of the web words, and that script needs this dictionary first, so a fresh checkout builds this twice.
 STAMP="lexicon-$LEXICON_MAX_SIZE-$LEXICON_EXTRA_SIZE-$LEXICON_EXTRA_MIN_COUNT-$(cat $LEXICON_SOURCES | shasum -a 256 | cut -c1-12) scowl-$SCOWL_COMMIT-$SCOWL_SPELLING$SCOWL_VARIANT-$(echo $SCOWL_SIZES | tr ' ' ,) ngram-$(basename "$NGRAM_CACHE") $(basename "$C4_CACHE")-$(echo $C4_SHARD_LIST | tr ' ' ,) $(cat "$TOOLS"/*.py "$TOOLS"/abbreviations.txt "$TOOLS"/web-exclusions.txt | shasum -a 256 | cut -c1-12) ldnoobw-$(cat "$ROOT/ThirdParty/OffensiveWords/en" 2>/dev/null | shasum -a 256 | cut -c1-12)"
+
+# Pinned permissive licenses for the optional Simplified Chinese Pinyin language pack.
+fetch_zh_license() {
+    name="$1"
+    url="$2"
+    expected_sha="$3"
+    dest="$OUT_DIR/$name"
+    mkdir -p "$OUT_DIR"
+    if [ -f "$dest" ] && [ "$(shasum -a 256 "$dest" | awk '{print $1}')" = "$expected_sha" ]; then
+        return 0
+    fi
+    curl --fail --silent --show-error --location --proto "=https" --tlsv1.2 "$url" -o "$dest.part"
+    actual=$(shasum -a 256 "$dest.part" | awk '{print $1}')
+    if [ "$actual" != "$expected_sha" ]; then
+        rm -f "$dest.part"
+        echo "error: checksum mismatch for $url (expected $expected_sha, got $actual)" >&2
+        exit 1
+    fi
+    mv "$dest.part" "$dest"
+}
+fetch_zh_license "OpenCC-LICENSE.txt" \
+    "https://raw.githubusercontent.com/BYVoid/OpenCC/553a89715de7a5dabcd5706b8987179e7fe82eec/LICENSE" \
+    "b534e465949558eec2597b04f5092b5e161236a68dfbfd04d547592ac3964308"
+fetch_zh_license "PinyinData-LICENSE.txt" \
+    "https://raw.githubusercontent.com/mozillazg/pinyin-data/5294a278fbb187bd8fe966b7e83151e0416f22b3/LICENSE" \
+    "9c048697be2502a16e8bcb282d5d465a07295b2def0ffb05a269c5d39dbe1586"
+fetch_zh_license "PhrasePinyinData-LICENSE.txt" \
+    "https://raw.githubusercontent.com/mozillazg/phrase-pinyin-data/99b9fa87503f6598c94dd7c083c170b71675410b/LICENSE" \
+    "89ac55df747e4776088c3e77531ef61b973a1a59dd8e6a4548a58996da9a4f70"
+fetch_zh_license "Jieba-LICENSE.txt" \
+    "https://raw.githubusercontent.com/fxsjy/jieba/67fa2e36e72f69d9134b8a1037b83fbb070b9775/LICENSE" \
+    "18ba0984839f85853b29fadaf992f7dba8fd0ca0fbeae34de2b8735222dc7a37"
 
 if [ "$(cat "$OUT_DIR/.version" 2>/dev/null || true)" = "$STAMP" ] && [ -f "$LEXICON_DIR/en-US.lexicon" ] &&
     [ "${1:-}" != "--force" ]; then

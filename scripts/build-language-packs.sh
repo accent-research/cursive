@@ -33,7 +33,7 @@ LEXICON_EXTRA_MIN_COUNT=50000
 C4_COMMIT="1588ec454efa1a09f29cd18ddd04fe05fc8653a2"
 C4_EN_BASE="https://huggingface.co/datasets/allenai/c4/resolve/$C4_COMMIT/en"
 C4_MULTI_BASE="https://huggingface.co/datasets/allenai/c4/resolve/$C4_COMMIT/multilingual"
-ALL_LANGS="en-GB en-CA en-AU es fr-FR fr-CA de pt it nl tr pl sv no da fi cs sk hu ro ca id vi ms ru kk uk bg be sr mk ky mn tg el hy ka sl lt lv et is sq eu gl cy ga mt af sw fil az uz ar he fa ur ko"
+ALL_LANGS="en-GB en-CA en-AU es fr-FR fr-CA de pt it nl tr pl sv no da fi cs sk hu ro ca id vi ms ru kk uk bg be sr mk ky mn tg el hy ka sl lt lv et is sq eu gl cy ga mt af sw fil az uz ar he fa ur ko zh-Hans"
 
 TARGET_LANGS="$ALL_LANGS"
 CORPUS_DIR=""
@@ -68,7 +68,7 @@ done
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/cursive-langpacks.XXXXXX")
 trap 'rm -rf "$WORK"' EXIT
 
-LEXICON_SOURCES="$ROOT/CursiveKeyboardKit/Lexicon/ScriptAlphabet.swift $ROOT/CursiveKeyboardKit/Lexicon/ScriptAlphabet+Tables.swift $ROOT/CursiveKeyboardKit/Lexicon/LexiconFormat.swift $ROOT/CursiveKeyboardKit/Lexicon/LexiconBuilder.swift $ROOT/CursiveKeyboardKit/Lexicon/Lexicon.swift $TOOLS/BuildSimpleLexicon.swift"
+LEXICON_SOURCES="$ROOT/CursiveKeyboardKit/Lexicon/ScriptAlphabet.swift $ROOT/CursiveKeyboardKit/Lexicon/ScriptAlphabet+Tables.swift $ROOT/CursiveKeyboardKit/Lexicon/LexiconFormat.swift $ROOT/CursiveKeyboardKit/Lexicon/LexiconBuilder.swift $ROOT/CursiveKeyboardKit/Lexicon/Lexicon.swift $ROOT/CursiveKeyboardKit/Lexicon/Lexicon+ReverseIndex.swift $TOOLS/BuildSimpleLexicon.swift"
 mkdir -p "$WORK/swift-cache" "$OUT_ROOT" "$DIST_DIR" "$CACHE_DIR"
 echo "Compiling BuildSimpleLexicon..."
 TMPDIR="$WORK/swift-cache" CLANG_MODULE_CACHE_PATH="$WORK/swift-cache" \
@@ -162,6 +162,7 @@ shard_info_for_prefix() {
         uk) echo "c4-uk-00000.json.gz|$C4_MULTI_BASE/c4-uk.tfrecord-00000-of-01024.json.gz|cab5315283806c96c699c67489e0b7574f7d324b40689e5aadc86ec115ab422a" ;;
         ur) echo "c4-ur-00000.json.gz|$C4_MULTI_BASE/c4-ur.tfrecord-00000-of-00128.json.gz|e874d202908e9cce0422d27a8f7e6e4a1bda8e83855e16704eee111160d39309" ;;
         uz) echo "c4-uz-00000.json.gz|$C4_MULTI_BASE/c4-uz.tfrecord-00000-of-00032.json.gz|63454856affaf5ba17e070f6aaeed45c0d403ef22bc753c47cbb5648be4e687f" ;;
+        zh) echo "c4-zh-00000.json.gz|$C4_MULTI_BASE/c4-zh.tfrecord-00000-of-01024.json.gz|b58e2bfa1b5319623877a479525affdab7e0e01c26216a7bc2f6c02ec2cca027" ;;
         *) echo "" ;;
     esac
 }
@@ -176,6 +177,7 @@ c4_prefix_for_lang() {
         it) echo "it" ;;
         nl) echo "nl" ;;
         he) echo "iw" ;;
+        zh-Hans) echo "zh" ;;
         tr|pl|sv|no|da|fi|cs|sk|hu|ro|ca|id|vi|ms|ru|kk|uk|bg|be|sr|mk|ky|mn|tg|el|hy|ka|sl|lt|lv|et|is|sq|eu|gl|cy|ga|mt|af|sw|fil|az|uz|ar|fa|ur|ko) echo "$1" ;;
         *) echo "" ;;
     esac
@@ -264,6 +266,49 @@ print(f"  filtered {len(kept)} words into {out_path}", file=sys.stderr)
 PY
 }
 
+fetch_pinned_zh_file() {
+    name="$1"
+    url="$2"
+    expected_sha="$3"
+    dest="$CACHE_DIR/zh/$name"
+    mkdir -p "$CACHE_DIR/zh"
+    if [ -f "$dest" ]; then
+        actual=$(sha256_of "$dest")
+        if [ "$actual" = "$expected_sha" ]; then
+            return 0
+        fi
+        rm -f "$dest"
+    fi
+    echo "Fetching $url..." >&2
+    curl --fail --silent --show-error --location --proto "=https" --tlsv1.2 "$url" -o "$dest.part"
+    actual=$(sha256_of "$dest.part")
+    if [ "$actual" != "$expected_sha" ]; then
+        rm -f "$dest.part"
+        echo "error: checksum mismatch for $url (expected $expected_sha, got $actual)" >&2
+        exit 1
+    fi
+    mv "$dest.part" "$dest"
+}
+
+ensure_zh_sources() {
+    OC="https://raw.githubusercontent.com/BYVoid/OpenCC/553a89715de7a5dabcd5706b8987179e7fe82eec"
+    fetch_pinned_zh_file "TSCharacters.txt" "$OC/data/dictionary/TSCharacters.txt" "9ff46a7d30e5765375eb13d33f2b03a34d298913caf2b120380679f33ae1642d"
+    fetch_pinned_zh_file "TSPhrases.txt" "$OC/data/dictionary/TSPhrases.txt" "1b1e60a3d50492bc088bcd4372152570b5f0ccbe2ded0b66c90b6b8eeb5f849f"
+
+    PD="https://raw.githubusercontent.com/mozillazg/pinyin-data/5294a278fbb187bd8fe966b7e83151e0416f22b3"
+    fetch_pinned_zh_file "kMandarin_8105.txt" "$PD/kMandarin_8105.txt" "3538219db8ef4809e8de51c82655aedabacbc54f92acbe6a0e6925156f845f76"
+    fetch_pinned_zh_file "kMandarin.txt" "$PD/kMandarin.txt" "643c38f4a533ac6f25d16390c3b09df41bac8e8f476da88cd18371fdb299198a"
+    fetch_pinned_zh_file "kTGHZ2013.txt" "$PD/kTGHZ2013.txt" "83be5ecdfe0b8fcc1202ae45882a2f983c013db87ba68369d94a4dad775382bb"
+    fetch_pinned_zh_file "kHanyuPinyin.txt" "$PD/kHanyuPinyin.txt" "edb91d53e81b158242ecc2ea779c70a4ae9391054300eafe7fa60d18ad237504"
+    fetch_pinned_zh_file "pinyin-data-overwrite.txt" "$PD/overwrite.txt" "0315577104e148c60f8069d65a45b28f5bea6e83912efc576f64e043a3840e06"
+
+    PPD="https://raw.githubusercontent.com/mozillazg/phrase-pinyin-data/99b9fa87503f6598c94dd7c083c170b71675410b"
+    fetch_pinned_zh_file "phrase-pinyin.txt" "$PPD/pinyin.txt" "8dc18f4d07772759d8a96ca3a0882d5aa8b5db012fe654c71ed5e48a6a457aa8"
+
+    JB="https://raw.githubusercontent.com/fxsjy/jieba/67fa2e36e72f69d9134b8a1037b83fbb070b9775"
+    fetch_pinned_zh_file "jieba-dict.txt" "$JB/jieba/dict.txt" "7197c3211ddd98962b036cdf40324d1ea2bfaa12bd028e68faa70111a88e12a8"
+}
+
 for lang in $TARGET_LANGS; do
     lang_out="$OUT_ROOT/$lang"
     mkdir -p "$lang_out"
@@ -293,6 +338,17 @@ for lang in $TARGET_LANGS; do
     fi
 
     case "$lang" in
+        zh-Hans)
+            ensure_zh_sources
+            python3 "$TOOLS/build_chinese_pack.py" \
+                --corpus "$corpus_file" \
+                --zh-dir "$CACHE_DIR/zh" \
+                --syllables-swift "$ROOT/CursiveKeyboardKit/Lexicon/PinyinComposer+Syllables.swift" \
+                --max-docs "$MAX_DOCS" \
+                --out-dir "$lang_out" \
+                --lexicon-compiler "$WORK/build-simple-lexicon" \
+                $pkg_args
+            ;;
         en-GB|en-CA|en-AU)
             wordlist="$WORK/wordlist-$lang.tsv"
             if [ -n "$CORPUS_DIR" ] && [ -f "$CORPUS_DIR/$lang.tsv" ]; then

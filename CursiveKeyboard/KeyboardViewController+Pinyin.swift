@@ -34,7 +34,7 @@ extension KeyboardViewController {
     }
 
     func handlePinyinAction(_ action: KeyAction, in view: KeyboardView) -> Bool {
-        guard activeLanguage.usesPinyinComposition, !isPrivateModeOn, !isSensitiveField else {
+        guard activeLanguage.usesPinyinComposition, !isSensitiveField else {
             return false
         }
         switch action {
@@ -124,7 +124,8 @@ extension KeyboardViewController {
             for: pinyinBuffer,
             lexicons: lexicons,
             contextModel: decoderEngine?.contextModel,
-            before: context
+            before: context,
+            deprioritized: offensiveWordsToSuggestLess
         )
         pinyinCandidates = candidates
         typingSession.bar.clearOverlay()
