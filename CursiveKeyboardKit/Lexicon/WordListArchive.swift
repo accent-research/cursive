@@ -30,8 +30,22 @@ public nonisolated enum WordListArchive {
     /// The text file to parse: `data` itself if it's text, or the best word-list member of
     /// an archive (with its name, for the confirmation).
     public static func extract(_ data: Data) throws -> (name: String?, data: Data) {
+        let result = try extractWithAffix(data)
+        return (result.name, result.data)
+    }
+
+    /// Result of extracting a word list and optional companion Hunspell `.aff` from an archive.
+    public struct ExtractedArchive: Equatable, Sendable {
+        public var name: String?
+        public var data: Data
+        public var affixData: Data?
+    }
+
+    /// Like `extract(_:)`, also returning a companion Hunspell `.aff` member from `.zip`,
+    /// `.tar`, or `.tar.gz` archives when the selected word list is a `.dic` file.
+    public static func extractWithAffix(_ data: Data) throws -> ExtractedArchive {
         let bytes = [UInt8](data.prefix(4))
-        let result: (name: String?, data: Data)
+        let result: ExtractedArchive
         if bytes.starts(with: [0x1F, 0x8B]) {
             result = try gunzip(data)
         } else if bytes.starts(with: [0x50, 0x4B, 0x03, 0x04]) || bytes.starts(with: [0x50, 0x4B, 0x05, 0x06]) {
@@ -41,7 +55,7 @@ public nonisolated enum WordListArchive {
             try sink.append(data)
             result = try sink.finish()
         } else {
-            result = (nil, data)
+            result = ExtractedArchive(name: nil, data: data, affixData: nil)
         }
         guard looksLikeText(result.data) else { throw Failure.notText }
         return result
@@ -79,7 +93,7 @@ public nonisolated enum WordListArchive {
 
     // MARK: gzip
 
-    static func gunzip(_ data: Data) throws -> (name: String?, data: Data) {
+    static func gunzip(_ data: Data) throws -> ExtractedArchive {
         let bytes = [UInt8](data.prefix(4096))
         guard bytes.count >= 18, bytes[2] == 8 else { throw Failure.unreadable }
         let flags = bytes[3]
@@ -167,7 +181,7 @@ nonisolated extension WordListArchive {
             }
         }
 
-        mutating func finish() throws -> (name: String?, data: Data) {
+        mutating func finish() throws -> ExtractedArchive {
             if !decided {
                 isTar = false
                 plain = head
@@ -175,7 +189,7 @@ nonisolated extension WordListArchive {
             if isTar {
                 return try (tar ?? TarSink()).finish()
             }
-            return (name, plain)
+            return ExtractedArchive(name: name, data: plain, affixData: nil)
         }
     }
 
@@ -194,9 +208,11 @@ nonisolated extension WordListArchive {
         private var remaining = 0 // bytes left in the current member, padding included
         private var memberSize = 0
         private var keeping = false
+        private var keepingAffix = false
         private var current = Data()
         private var currentName = ""
         private var best: TarMember?
+        private var affixFiles: [String: Data] = [:]
 
         mutating func append(_ chunk: Data) throws {
             buffer.append(chunk)
@@ -205,7 +221,7 @@ nonisolated extension WordListArchive {
                     let take = min(remaining, buffer.count)
                     guard take > 0 else { return }
                     let used = memberSize - (remaining - padding(memberSize))
-                    if keeping, used < memberSize {
+                    if keeping || keepingAffix, used < memberSize {
                         let wanted = min(take, memberSize - used)
                         current.append(buffer.prefix(wanted))
                     }
@@ -234,9 +250,12 @@ nonisolated extension WordListArchive {
                 currentName = prefix.isEmpty ? name : prefix + "/" + name
                 memberSize = size
                 remaining = size + padding(size)
-                let score = (type == 0x30 || type == 0) ? WordListArchive.score(currentName) : 0
+                let isRegular = type == 0x30 || type == 0
+                let score = isRegular ? WordListArchive.score(currentName) : 0
                 let limit = score >= 2 ? WordListArchive.maxMemberBytes : WordListArchive.maxFallbackBytes
                 keeping = score > 0 && score > (best?.score ?? 0) && size <= limit
+                keepingAffix = isRegular && !keeping && WordListArchive.isAffixFile(currentName)
+                    && size <= WordListArchive.maxFallbackBytes
                 current = Data()
                 if remaining == 0 {
                     endMember()
@@ -251,14 +270,18 @@ nonisolated extension WordListArchive {
         private mutating func endMember() {
             if keeping {
                 best = TarMember(name: currentName, score: WordListArchive.score(currentName), data: current)
+            } else if keepingAffix, affixFiles.count < 8 {
+                affixFiles[currentName] = current
             }
             keeping = false
+            keepingAffix = false
             current = Data()
         }
 
-        func finish() throws -> (name: String?, data: Data) {
+        func finish() throws -> ExtractedArchive {
             guard let best else { throw Failure.noWordList }
-            return (best.name, best.data)
+            let affix = WordListArchive.pickAffixData(affixFiles, for: best.name)
+            return ExtractedArchive(name: best.name, data: best.data, affixData: affix)
         }
     }
 }
@@ -329,27 +352,17 @@ nonisolated extension WordListArchive {
         return best
     }
 
-    static func unzip(_ data: Data) throws -> (name: String?, data: Data) {
+    static func unzip(_ data: Data) throws -> ExtractedArchive {
         let bytes = Bytes(data: data)
         let best = try bestZipEntry(in: bytes)
-        guard best.size <= maxMemberBytes else { throw Failure.tooBig }
-        let local = best.local
-        guard local + 30 <= bytes.count, bytes.u32(local) == 0x0403_4B50 else { throw Failure.unreadable }
-        let start = local + 30 + bytes.u16(local + 26) + bytes.u16(local + 28)
-        guard start + best.compressed <= bytes.count else { throw Failure.unreadable }
-        let stored = data[(data.startIndex + start) ..< (data.startIndex + start + best.compressed)]
-        switch best.method {
-        case 0:
-            return (best.name, Data(stored))
-        case 8:
-            var output = Data()
-            try inflate(stored) { chunk in
-                output.append(chunk)
-                guard output.count <= maxMemberBytes else { throw Failure.tooBig }
-            }
-            return (best.name, output)
-        default:
-            throw Failure.unreadable
+        let dicData = try inflateZipEntry(best, from: data, bytes: bytes, limit: maxMemberBytes)
+        var affixData: Data?
+        if let affixEntry = try bestAffixZipEntry(in: bytes, matching: best.name),
+           let inflated = try? inflateZipEntry(affixEntry, from: data, bytes: bytes, limit: maxFallbackBytes),
+           looksLikeText(inflated)
+        {
+            affixData = inflated
         }
+        return ExtractedArchive(name: best.name, data: dicData, affixData: affixData)
     }
 }

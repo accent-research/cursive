@@ -148,16 +148,10 @@ final class SwipeTrailView: UIView {
             if length > 0.01 {
                 let normalX = -dy / length * half
                 let normalY = dx / length * half
-                var corners = [
-                    CGPoint(x: segment.start.x + normalX, y: segment.start.y + normalY),
-                    CGPoint(x: segment.end.x + normalX, y: segment.end.y + normalY),
-                    CGPoint(x: segment.end.x - normalX, y: segment.end.y - normalY),
-                    CGPoint(x: segment.start.x - normalX, y: segment.start.y - normalY),
-                ]
-                if signedArea(corners) < 0 {
-                    corners.reverse()
-                }
-                path.addLines(between: corners)
+                path.move(to: CGPoint(x: segment.start.x - normalX, y: segment.start.y - normalY))
+                path.addLine(to: CGPoint(x: segment.end.x - normalX, y: segment.end.y - normalY))
+                path.addLine(to: CGPoint(x: segment.end.x + normalX, y: segment.end.y + normalY))
+                path.addLine(to: CGPoint(x: segment.start.x + normalX, y: segment.start.y + normalY))
                 path.closeSubpath()
             }
             addDisc(to: path, at: segment.end, radius: half)
@@ -171,10 +165,6 @@ final class SwipeTrailView: UIView {
         path.move(to: CGPoint(x: centre.x + radius, y: centre.y))
         path.addArc(center: centre, radius: radius, startAngle: 0, endAngle: 2 * .pi, clockwise: false)
         path.closeSubpath()
-    }
-
-    private static func signedArea(_ points: [CGPoint]) -> CGFloat {
-        zip(points, points.dropFirst() + points.prefix(1)).reduce(0) { $0 + $1.0.x * $1.1.y - $1.1.x * $1.0.y } / 2
     }
 
     /// A line segment to draw, and how much of its life is left (1 new … 0 gone).
@@ -236,7 +226,9 @@ final class SwipeTrailView: UIView {
     /// A centripetal Catmull–Rom curve through `points` (it doesn't overshoot or loop at the
     /// sharp turns a swipe makes over a letter), sampled about every `step` points, with
     /// times interpolated along it.
-    static func smoothed(_ points: [(CGPoint, TimeInterval)], step: CGFloat) -> [(CGPoint, TimeInterval)] {
+    nonisolated static func smoothed(
+        _ points: [(CGPoint, TimeInterval)], step: CGFloat
+    ) -> [(CGPoint, TimeInterval)] {
         var unique: [(CGPoint, TimeInterval)] = []
         for point in points where unique.last.map({ distance($0.0, point.0) >= 0.5 }) ?? true {
             unique.append(point)
@@ -250,7 +242,7 @@ final class SwipeTrailView: UIView {
         return result
     }
 
-    fileprivate static func sampleSpan(
+    nonisolated fileprivate static func sampleSpan(
         at index: Int, in unique: [(CGPoint, TimeInterval)], step: CGFloat
     ) -> [(CGPoint, TimeInterval)] {
         let p1 = unique[index].0
@@ -270,9 +262,9 @@ final class SwipeTrailView: UIView {
     }
 
     /// The point `fraction` of the way from `p1` to `p2` (Barry–Goldman, alpha 0.5).
-    private static func catmullRom(_ p0: CGPoint, _ p1: CGPoint, _ p2: CGPoint, _ p3: CGPoint, _ fraction: CGFloat)
-        -> CGPoint
-    {
+    nonisolated private static func catmullRom(
+        _ p0: CGPoint, _ p1: CGPoint, _ p2: CGPoint, _ p3: CGPoint, _ fraction: CGFloat
+    ) -> CGPoint {
         func knot(_ a: CGPoint, _ b: CGPoint) -> CGFloat {
             max(sqrt(distance(a, b)), 1e-4)
         }
@@ -293,7 +285,7 @@ final class SwipeTrailView: UIView {
         return mix(b1, b2, t1, t2, t)
     }
 
-    fileprivate static func distance(_ a: CGPoint, _ b: CGPoint) -> CGFloat {
+    nonisolated fileprivate static func distance(_ a: CGPoint, _ b: CGPoint) -> CGFloat {
         hypot(b.x - a.x, b.y - a.y)
     }
 

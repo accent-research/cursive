@@ -80,12 +80,13 @@ extension DictionaryPacksView {
         guard size <= maxImportBytes else { return .failure(.tooBig) }
         guard let data = try? Data(contentsOf: url, options: .mappedIfSafe) else { return .failure(.unreadable) }
         do {
-            let extracted = try WordListArchive.extract(data)
+            let extracted = try WordListArchive.extractWithAffix(data)
+            let affixData = extracted.affixData ?? Self.loadSiblingAffix(for: url)
             let rawName = extracted.name.map {
                 URL(fileURLWithPath: $0).deletingPathExtension().lastPathComponent
             } ?? defaultName
             return .success(DictionaryPackStore.preview(
-                for: WordListFile(data: extracted.data),
+                for: WordListFile(data: extracted.data, affixData: affixData),
                 name: rawName,
                 source: extracted.name
             ))
@@ -94,6 +95,14 @@ extension DictionaryPacksView {
         } catch {
             return .failure(.unreadable)
         }
+    }
+
+    private nonisolated static func loadSiblingAffix(for url: URL) -> Data? {
+        guard url.pathExtension.lowercased() == "dic" else { return nil }
+        let sibling = url.deletingPathExtension().appendingPathExtension("aff")
+        let size = (try? sibling.resourceValues(forKeys: [.fileSizeKey]))?.fileSize ?? 0
+        guard size > 0, size <= maxImportBytes else { return nil }
+        return try? Data(contentsOf: sibling, options: .mappedIfSafe)
     }
 
     private func handleParsed(_ outcome: Result<DictionaryPackPreview, ImportError>) {

@@ -48,6 +48,8 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     static let maxKeys = 64
     /// Candidates kept from the search for reranking, and how many are returned.
     static let searchLimit = 16
+    /// Lighter beam width for 10 Hz live mid-swipe previews (`docs/roadmap.md` §5.3.3).
+    static let previewBeamWidth = 32
     /// Words a finished swipe returns: room for the bar to scroll to more than three (user,
     /// 2026-11-19). The search already finds `searchLimit`; this only keeps more of them.
     static let resultLimit = 12
@@ -275,6 +277,9 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         // The n-gram model scores sentence starts too, so context is used whenever it's loaded.
         let useContext = contextModel != nil
         search.parameters = useContext ? .withContextModel : .encoderOnly
+        if !recording {
+            search.parameters.beamWidth = Self.previewBeamWidth
+        }
         search.parameters.doubleLetterPenalty = doubleLetterPenalty
         search.parameters.capitalizedPenalty = capitalizedPenalty
 

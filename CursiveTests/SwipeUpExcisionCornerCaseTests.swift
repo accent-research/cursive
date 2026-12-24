@@ -233,3 +233,82 @@ struct SwipeUpExcisionCornerCaseTests {
         }
     }
 }
+
+extension SwipeUpExcisionCornerCaseTests {
+    @Test func collinearVerticalDiveWithRowOneDecelerationPreservesSecondLetter() throws {
+        let lexicon = try #require(TestModels.sharedLexicon)
+        let engine = try #require(TestModels.engine(lexicon: lexicon, contextModel: TestModels.sharedNGram))
+        let view = makeKeyboard()
+
+        for word in ["Bed", "Before"] {
+            let letters = word.lowercased().map(String.init)
+            let first = try keyCap(named: letters[0], in: view)
+            let second = try keyCap(named: letters[1], in: view)
+            let third = try keyCap(named: letters[2], in: view)
+            let apexY = view.swipeUpCapY(for: first) - 8
+            let launchApex = CGPoint(x: first.center.x, y: apexY)
+            let diveApex = CGPoint(x: second.center.x, y: apexY)
+            var time: TimeInterval = 0
+            var samples: [(CGPoint, TimeInterval)] = [(first.center, 0)]
+            appendSegment(
+                from: first.center, to: launchApex, steps: 6, stepDuration: 0.008, into: &samples, time: &time
+            )
+            appendSegment(
+                from: launchApex, to: diveApex, steps: 5, stepDuration: 0.008, into: &samples, time: &time
+            )
+            // Fast drop onto Row-0 `e`, intentional deceleration/dwell, then straight down to `d`/`f`.
+            appendSegment(from: diveApex, to: second.center, steps: 5, stepDuration: 0.007, into: &samples, time: &time)
+            for _ in 0 ..< 4 {
+                time += 0.012
+                samples.append((CGPoint(x: second.center.x, y: second.center.y + 1), time))
+            }
+            appendSegment(
+                from: second.center, to: third.center, steps: 5, stepDuration: 0.008, into: &samples, time: &time
+            )
+            var cursor = third.center
+            for nextLetter in letters.dropFirst(3) {
+                let nextKey = try keyCap(named: nextLetter, in: view)
+                appendSegment(from: cursor, to: nextKey.center, steps: 8, into: &samples, time: &time)
+                cursor = nextKey.center
+            }
+            samples.append((cursor, time + 0.016))
+            let (decoded, _) = try decodePrepared(samples: samples, originKey: first, in: view, engine: engine)
+            let shown = try #require(
+                SwipeSuggestions(candidates: decoded, casing: .capitalized, includeUncasedCurrent: true)
+            )
+            #expect(shown.current == word, "velocity knee \(word) decoded as \(decoded.prefix(5))")
+        }
+    }
+
+    @Test func uniformSpeedCollinearFlyoverSkipsRowOne() throws {
+        let lexicon = try #require(TestModels.sharedLexicon)
+        let engine = try #require(TestModels.engine(lexicon: lexicon, contextModel: TestModels.sharedNGram))
+        let view = makeKeyboard()
+        let keyB = try keyCap(named: "b", in: view)
+        let keyA = try keyCap(named: "a", in: view)
+        let keyD = try keyCap(named: "d", in: view)
+        let apexYBad = view.swipeUpCapY(for: keyB) - 8
+        let launchBad = CGPoint(x: keyB.center.x, y: apexYBad)
+        let diveBad = CGPoint(x: keyA.center.x, y: apexYBad)
+        var timeBad: TimeInterval = 0
+        var samplesBad: [(CGPoint, TimeInterval)] = [(keyB.center, 0)]
+        appendSegment(
+            from: keyB.center, to: launchBad, steps: 6, stepDuration: 0.008, into: &samplesBad, time: &timeBad
+        )
+        appendSegment(
+            from: launchBad, to: diveBad, steps: 5, stepDuration: 0.008, into: &samplesBad, time: &timeBad
+        )
+        appendSegment(
+            from: diveBad, to: keyA.center, steps: 10, stepDuration: 0.008, into: &samplesBad, time: &timeBad
+        )
+        appendSegment(
+            from: keyA.center, to: keyD.center, steps: 10, stepDuration: 0.008, into: &samplesBad, time: &timeBad
+        )
+        samplesBad.append((keyD.center, timeBad + 0.016))
+        let (decodedBad, _) = try decodePrepared(samples: samplesBad, originKey: keyB, in: view, engine: engine)
+        let shownBad = try #require(
+            SwipeSuggestions(candidates: decodedBad, casing: .capitalized, includeUncasedCurrent: true)
+        )
+        #expect(shownBad.current == "Bad", "flyover Bad decoded as \(decodedBad.prefix(5))")
+    }
+}
