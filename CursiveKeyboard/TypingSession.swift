@@ -275,8 +275,11 @@ struct TypingSession {
     /// reinterpreted swipe (§6.1b), so a 1-step lagging proxy still inserts a leading space.
     var restoredBackspaceBefore: String?
     /// Exact text before the cursor after Backspace deleted a trailing space, suppressing the
-    /// next swipe's automatic leading space (e.g., `P ` → `⌫` → swipe-up `R` → `PR`).
+    /// next single-letter swipe-up's automatic leading space (e.g., `P ` → `⌫` → swipe-up `R` → `PR`).
     var suppressSpaceBeforeSwipeAt: String?
+    /// Exact text before the cursor immediately after a single-letter swipe-up capital, so a
+    /// consecutive single-letter swipe-up chains without a space without affecting words like `NASA`.
+    var lastSingleLetterSwipeUpBefore: String?
     var isHoldingBackspace = false
     var isDeletingWords = false
     var deletedWordsBuffer = ""
@@ -316,6 +319,7 @@ struct TypingSession {
         deletedSwipe = nil
         restoredBackspaceBefore = nil
         suppressSpaceBeforeSwipeAt = nil
+        lastSingleLetterSwipeUpBefore = nil
         automaticSpace = nil
         pendingPunctuationSpace = nil
         doubleSpacePeriodContext = nil

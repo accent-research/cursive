@@ -126,6 +126,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
             lastPairRevision = nil
             pendingWordDeleteUndo = nil
             suppressSpaceBeforeSwipeAt = nil
+            lastSingleLetterSwipeUpBefore = nil
             switch action {
             case let .character(char) where char.first.map(FinishedWord.isWordCharacter) == true:
                 break
@@ -316,10 +317,12 @@ extension KeyboardViewController: KeyboardViewDelegate {
         doubleSpacePeriodContext = nil
         smartPunctuationUndo = nil
         suppressSpaceBeforeSwipeAt = nil
+        lastSingleLetterSwipeUpBefore = nil
     }
 
     func keyboardView(_ view: KeyboardView, didSwipe path: SwipePath, candidates: [String]) {
         let suppressedSpaceAt = suppressSpaceBeforeSwipeAt
+        let chainedCapAt = lastSingleLetterSwipeUpBefore
         clearStateForSwipe()
         guard !swipeIntoSearch(candidates) else { return }
         // Settings were checked just before the decode (`keyboardViewSwipeContext`): not again
@@ -353,12 +356,12 @@ extension KeyboardViewController: KeyboardViewDelegate {
         applySwipeProperNounCasing(
             to: &new, textBefore: &textBefore, restoredBefore: &restoredBefore, casing: casing.casing
         )
-        let spacingBefore = restoredBefore ?? textBeforeForSpacing
-        let suppressSpace = shouldSuppressSwipeSpace(
+        insertSwipedToken(
             path: path, word: new.current, candidates: candidates,
-            before: spacingBefore, suppressedAt: suppressedSpaceAt, in: view
+            restoredBefore: restoredBefore,
+            spacing: .init(suppressedAt: suppressedSpaceAt, chainedCapAt: chainedCapAt),
+            in: view
         )
-        insertSwipedWord(new.current, after: restoredBefore, suppressLeadingSpace: suppressSpace)
         announceFinishedSwipe(new.current)
         noteSwipedWord(new)
         scheduleRetroactiveCorrection(of: previousUncorrected)

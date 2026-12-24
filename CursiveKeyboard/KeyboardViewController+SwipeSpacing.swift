@@ -10,22 +10,50 @@ extension KeyboardViewController {
         }
     }
 
-    func shouldSuppressSwipeSpace( // swiftlint:disable:this function_parameter_count
+    struct SwipeSpacingState {
+        var suppressedAt: String?
+        var chainedCapAt: String?
+    }
+
+    func insertSwipedToken( // swiftlint:disable:this function_parameter_count
         path: SwipePath, word: String, candidates: [String],
-        before: String, suppressedAt: String?, in view: KeyboardView
+        restoredBefore: String?, spacing: SwipeSpacingState, in view: KeyboardView
+    ) {
+        let isSingleLetterSwipeUp = path.capitalizesFirstLetter && candidates.count == 1 && word.count == 1
+        let spacingBefore = restoredBefore ?? textBeforeForSpacing
+        let suppressSpace = shouldSuppressSwipeSpace(
+            isSingleLetterSwipeUp: isSingleLetterSwipeUp,
+            before: spacingBefore,
+            suppressedAt: spacing.suppressedAt,
+            chainedCapAt: spacing.chainedCapAt,
+            in: view
+        )
+        let spaced = insertSwipedWord(word, after: restoredBefore, suppressLeadingSpace: suppressSpace)
+        if isSingleLetterSwipeUp {
+            lastSingleLetterSwipeUpBefore = spacingBefore + (spaced ? " " : "") + word
+        }
+    }
+
+    func shouldSuppressSwipeSpace(
+        isSingleLetterSwipeUp: Bool,
+        before: String,
+        suppressedAt: String?,
+        chainedCapAt: String?,
+        in view: KeyboardView
     ) -> Bool {
+        guard isSingleLetterSwipeUp else { return false }
         if suppressedAt == before {
             return true
         }
-        let isSingleLetterSwipeUp = path.capitalizesFirstLetter && candidates.count == 1 && word.count == 1
-        return isSingleLetterSwipeUp && view.shiftState != .locked
-            && before.last.map { $0.isLetter && $0.isUppercase } == true
+        return view.shiftState != .locked && chainedCapAt == before
     }
 
-    /// Puts a swiped word in, with a space before it where one belongs.
+    /// Puts a swiped word in, with a space before it where one belongs. Returns whether a leading
+    /// space was inserted.
+    @discardableResult
     func insertSwipedWord(
         _ word: String, after knownBefore: String? = nil, suppressLeadingSpace: Bool = false
-    ) {
+    ) -> Bool {
         let proxy = textDocumentProxy
         let spaced = !suppressLeadingSpace && needsSpaceBeforeSwipedWord(after: knownBefore ?? textBeforeForSpacing)
         if spaced {
@@ -36,5 +64,6 @@ extension KeyboardViewController {
         }
         proxy.insertText(word)
         checkFieldShows(inserted: (spaced ? " " : "") + word)
+        return spaced
     }
 }

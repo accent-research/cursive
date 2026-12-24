@@ -63,17 +63,29 @@ extension SwipeUpCapitalizationIntegrationTests {
         mixedCase.controller.textDidChange(nil)
         #expect(mixedCase.text == "iOS")
 
-        let compound = try KeyboardHarness(text: "black ")
-        compound.controller.keyboardView.shiftState = .off
-        compound.tap(.backspace)
-        compound.controller.keyboardView(compound.controller.keyboardView, didSwipe: wordPath, candidates: ["bird"])
-        compound.controller.textDidChange(nil)
-        #expect(compound.text == "blackbird")
+        let overBackspacedWord = try KeyboardHarness(text: "hello ")
+        overBackspacedWord.controller.keyboardView.shiftState = .off
+        overBackspacedWord.tap(.backspace)
+        overBackspacedWord.controller.keyboardView(
+            overBackspacedWord.controller.keyboardView, didSwipe: wordPath, candidates: ["there"]
+        )
+        overBackspacedWord.controller.textDidChange(nil)
+        #expect(overBackspacedWord.text == "hello there")
 
-        let capsLocked = try KeyboardHarness(text: "HELLO")
+        let afterAllCapsWord = try KeyboardHarness(text: "At NASA")
+        afterAllCapsWord.controller.keyboardView.shiftState = .off
+        afterAllCapsWord.controller.keyboardView(
+            afterAllCapsWord.controller.keyboardView, didSwipe: capPath, candidates: ["i"]
+        )
+        afterAllCapsWord.controller.textDidChange(nil)
+        #expect(afterAllCapsWord.text == "At NASA I")
+
+        let capsLocked = try KeyboardHarness(text: "")
         capsLocked.controller.keyboardView.shiftState = .locked
-        capsLocked.controller.keyboardView(capsLocked.controller.keyboardView, didSwipe: capPath, candidates: ["a"])
+        capsLocked.controller.keyboardView(capsLocked.controller.keyboardView, didSwipe: capPath, candidates: ["p"])
         capsLocked.controller.textDidChange(nil)
-        #expect(capsLocked.text == "HELLO A")
+        capsLocked.controller.keyboardView(capsLocked.controller.keyboardView, didSwipe: capPath, candidates: ["r"])
+        capsLocked.controller.textDidChange(nil)
+        #expect(capsLocked.text == "P R")
     }
 }
