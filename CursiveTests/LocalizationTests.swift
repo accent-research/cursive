@@ -6,10 +6,7 @@ import UIKit
 
 @MainActor
 struct LocalizationTests {
-    private static let supportedLocales = [
-        "en", "es", "fr", "de", "pt", "it", "nl",
-        "ru", "tr", "pl", "ar", "ko", "uk",
-    ]
+    private static let supportedLocales = KeyboardLanguage.allLearningScopes.map { $0 == "no" ? "nb" : $0 }
 
     private struct KeyCapExpectation {
         var language: KeyboardLanguage
@@ -86,6 +83,8 @@ struct LocalizationTests {
             .init(language: .ko, space: "스페이스", returnTitle: "이동"),
             .init(language: .uk, space: "пробіл", returnTitle: "ввід"),
             .init(language: .kk, space: "бос орын", returnTitle: "енгізу"),
+            .init(language: .sw, space: "nafasi", returnTitle: "ingiza"),
+            .init(language: .he, space: "רווח", returnTitle: "החזר"),
         ]
         for item in expectations {
             #expect(item.language.spaceKeyLabel == item.space)
@@ -157,9 +156,20 @@ struct LocalizationTests {
             #expect(trDone != "Done")
         }
 
-        KeyboardKitStrings.withActiveLanguage(.kk) {
-            #expect(KeyboardLanguage.kk.uiLocalizationCode == nil)
-            #expect(KeyboardKitStrings.locale == .current)
+        #expect(KeyboardLanguage.allCases.allSatisfy { $0.uiLocalizationCode != nil })
+
+        for lang in [KeyboardLanguage.sw, .he, .kk, .no] {
+            KeyboardKitStrings.withActiveLanguage(lang) {
+                let learned = String(localized: "Learned words", bundle: KeyboardKitStrings.bundle)
+                #expect(learned != "Learned words", "Expected localized Learned words for \(lang.rawValue)")
+                let done = String(localized: "Done", bundle: KeyboardKitStrings.bundle)
+                #expect(done != "Done", "Expected localized Done for \(lang.rawValue)")
+                let appLanguages = String(
+                    localized: "Languages",
+                    bundle: KeyboardKitStrings.localizedBundle(for: .main)
+                )
+                #expect(appLanguages != "Languages", "Expected localized Languages for \(lang.rawValue)")
+            }
         }
     }
 }
