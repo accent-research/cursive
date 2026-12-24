@@ -172,6 +172,58 @@ struct LanguagePackPipelineTests {
         #expect(ngram.predictions(after: ["bonjour"], limit: 1) == ["monde"])
     }
 
+    @Test func nonLatinCVLXv2PacksRoundTripWithCompactNGramModel() throws {
+        struct NonLatinCase {
+            var language: KeyboardLanguage
+            var script: ScriptAlphabet
+            var words: [String]
+        }
+        let cases: [NonLatinCase] = [
+            .init(language: .kk, script: .cyrillic, words: ["сәлем", "әлем", "кітап"]),
+            .init(language: .ru, script: .cyrillic, words: ["привет", "мир", "дом"]),
+            .init(language: .ar, script: .arabic, words: ["مرحبا", "عالم", "كتاب"]),
+            .init(language: .ko, script: .hangul, words: ["안녕", "세계", "책"]),
+        ]
+        for item in cases {
+            let container = FileManager.default.temporaryDirectory
+                .appending(path: "pack-v2-\(item.language.rawValue)-\(UUID().uuidString)")
+            defer { try? FileManager.default.removeItem(at: container) }
+
+            let lexData = try LexiconBuilder.build(
+                item.words.enumerated().map { .init(spelling: $0.element, count: Double(500 - $0.offset * 100)) },
+                script: item.script
+            )
+            let lexicon = try #require(Lexicon(data: lexData))
+            #expect(lexicon.script == item.script)
+            let first = item.words[0]
+            let second = item.words[1]
+            let third = item.words[2]
+            let firstID = try #require(lexicon.entryIndex(ofLowercased: first))
+            let secondID = try #require(lexicon.entryIndex(ofLowercased: second))
+            let ngramData = Self.makeTinyCNG3v4(
+                lexicon: lexicon,
+                bigram: BigramEdge(from: firstID, to: secondID, logProb: -0.2)
+            )
+            try LanguagePackStore.installPack(
+                for: item.language,
+                lexiconData: lexData,
+                ngramData: ngramData,
+                container: container
+            )
+            let resources = try #require(LanguagePackStore.resolveResources(for: item.language, container: container))
+            let loadedLex = try #require(Lexicon(contentsOf: resources.lexiconURL))
+            #expect(loadedLex.script == item.script)
+            let ngramURL = try #require(resources.ngramURL)
+            let ngram = try #require(NGramModel(contentsOf: ngramURL, lexicon: loadedLex))
+            let scores = ngram.logProbabilities(of: [second, third], after: [first])
+            #expect(scores.count == 2)
+            #expect(scores[0] > scores[1])
+            #expect(ngram.predictions(after: [first], limit: 1) == [second])
+        }
+    }
+}
+
+extension LanguagePackPipelineTests {
     private struct BigramEdge {
         var from: Int
         var to: Int

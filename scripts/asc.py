@@ -227,10 +227,13 @@ def upload_asset_packs(dist_dir: Path, force: bool = False) -> None:
     if not archives:
         sys.exit(f"no .aar archives found in {dist_dir}")
     aid = app_id()
-    existing_assets = {
-        item["attributes"]["assetPackIdentifier"]: item["id"]
-        for item in call("GET", f"/apps/{aid}/backgroundAssets?limit=50")["data"]
-    }
+    existing_assets: dict[str, str] = {}
+    next_url: str | None = f"/apps/{aid}/backgroundAssets?limit=200"
+    while next_url:
+        page = call("GET", next_url)
+        for item in page["data"]:
+            existing_assets[item["attributes"]["assetPackIdentifier"]] = item["id"]
+        next_url = page.get("links", {}).get("next")
     tracked: list[tuple[str, str]] = []
     for aar in archives:
         pack_id = aar.stem
