@@ -6,7 +6,10 @@ import UIKit
 
 @MainActor
 struct LocalizationTests {
-    private static let supportedLocales = ["en", "es", "fr", "de", "pt", "it", "nl"]
+    private static let supportedLocales = [
+        "en", "es", "fr", "de", "pt", "it", "nl",
+        "ru", "tr", "pl", "ar", "ko", "uk",
+    ]
 
     private struct KeyCapExpectation {
         var language: KeyboardLanguage
@@ -76,6 +79,13 @@ struct LocalizationTests {
             .init(language: .pt, space: "espaço", returnTitle: "retorno"),
             .init(language: .it, space: "spazio", returnTitle: "invio"),
             .init(language: .nl, space: "spatie", returnTitle: "return"),
+            .init(language: .ru, space: "пробел", returnTitle: "ввод"),
+            .init(language: .tr, space: "boşluk", returnTitle: "giriş"),
+            .init(language: .pl, space: "spacja", returnTitle: "powrót"),
+            .init(language: .ar, space: "مسافة", returnTitle: "إدخال"),
+            .init(language: .ko, space: "스페이스", returnTitle: "이동"),
+            .init(language: .uk, space: "пробіл", returnTitle: "ввід"),
+            .init(language: .kk, space: "бос орын", returnTitle: "енгізу"),
         ]
         for item in expectations {
             #expect(item.language.spaceKeyLabel == item.space)
@@ -135,8 +145,22 @@ struct LocalizationTests {
             #expect(wordsCell.textLabel?.text == learned)
         }
 
+        KeyboardKitStrings.withActiveLanguage(.ru) {
+            let learned = String(localized: "Learned words", bundle: KeyboardKitStrings.bundle)
+            #expect(learned != "Learned words")
+            let ruDone = String(localized: "Done", bundle: KeyboardKitStrings.bundle)
+            #expect(ruDone != "Done")
+        }
+
         KeyboardKitStrings.withActiveLanguage(.tr) {
-            #expect(KeyboardLanguage.tr.uiLocalizationCode == nil)
+            let learned = String(localized: "Learned words", bundle: KeyboardKitStrings.bundle)
+            #expect(learned != "Learned words")
+            let trDone = String(localized: "Done", bundle: KeyboardKitStrings.bundle)
+            #expect(trDone != "Done")
+        }
+
+        KeyboardKitStrings.withActiveLanguage(.kk) {
+            #expect(KeyboardLanguage.kk.uiLocalizationCode == nil)
             #expect(KeyboardKitStrings.locale == .current)
         }
     }

@@ -33,7 +33,7 @@ LEXICON_EXTRA_MIN_COUNT=50000
 C4_COMMIT="1588ec454efa1a09f29cd18ddd04fe05fc8653a2"
 C4_EN_BASE="https://huggingface.co/datasets/allenai/c4/resolve/$C4_COMMIT/en"
 C4_MULTI_BASE="https://huggingface.co/datasets/allenai/c4/resolve/$C4_COMMIT/multilingual"
-ALL_LANGS="en-GB en-CA en-AU es fr-FR fr-CA de pt it nl tr pl sv no da fi cs sk hu ro ca id vi ms"
+ALL_LANGS="en-GB en-CA en-AU es fr-FR fr-CA de pt it nl tr pl sv no da fi cs sk hu ro ca id vi ms ru kk uk bg be sr mk ky mn tg el hy ka sl lt lv et is sq eu gl cy ga mt af sw fil az uz ar he fa ur ko"
 
 TARGET_LANGS="$ALL_LANGS"
 CORPUS_DIR=""
@@ -128,6 +128,40 @@ shard_info_for_prefix() {
         id) echo "c4-id-00000.json.gz|$C4_MULTI_BASE/c4-id.tfrecord-00000-of-01024.json.gz|4d564ade593184a46f5da652bc46156eac423384ae611e3af1b8ca50b3c2a284" ;;
         vi) echo "c4-vi-00000.json.gz|$C4_MULTI_BASE/c4-vi.tfrecord-00000-of-01024.json.gz|98e17b40ae10573ff3f1e39117902671296ff365924039093403ccf9941fb68f" ;;
         ms) echo "c4-ms-00000.json.gz|$C4_MULTI_BASE/c4-ms.tfrecord-00000-of-00512.json.gz|92be572b85ecdf45a718973a9fa6b1078898d6e27406b9e5c41256672c8b921a" ;;
+        af) echo "c4-af-00000.json.gz|$C4_MULTI_BASE/c4-af.tfrecord-00000-of-00064.json.gz|a9222d9694768e4e3cc2e9fed8ce0367e380db46aa029374ea52bb7e6108b47c" ;;
+        ar) echo "c4-ar-00000.json.gz|$C4_MULTI_BASE/c4-ar.tfrecord-00000-of-01024.json.gz|31fa473d51e076e9282b314308181afcff4da988239a7a4fe64d230c5970c72a" ;;
+        az) echo "c4-az-00000.json.gz|$C4_MULTI_BASE/c4-az.tfrecord-00000-of-00256.json.gz|28211973e50df4854ae0a9830b22dd8307b13ebdba0e2831c56a34e97225c660" ;;
+        be) echo "c4-be-00000.json.gz|$C4_MULTI_BASE/c4-be.tfrecord-00000-of-00128.json.gz|d42d71f2dbedb152c96f3a8944fb68b4d1ed2ec4a9c21dd609e313e3b9f4a2b5" ;;
+        bg) echo "c4-bg-00000.json.gz|$C4_MULTI_BASE/c4-bg.tfrecord-00000-of-01024.json.gz|cfed6eb87f4d52e1d67b452f2debe33507012d72a3d4d6c4e2572a5e39c0ba55" ;;
+        cy) echo "c4-cy-00000.json.gz|$C4_MULTI_BASE/c4-cy.tfrecord-00000-of-00256.json.gz|c01b2b8d46343302f9adca32f173f5275bb521831ce1c25fe58914906b6a6a8a" ;;
+        el) echo "c4-el-00000.json.gz|$C4_MULTI_BASE/c4-el.tfrecord-00000-of-01024.json.gz|1ca2f0eff1f23b2c4c310c90d1892db4c7daaebef367aee575aecc3f08ee6215" ;;
+        et) echo "c4-et-00000.json.gz|$C4_MULTI_BASE/c4-et.tfrecord-00000-of-00256.json.gz|1410032b023767e30dcb89a1f03cda3e44c379e71f20bf4db0f5dd7677bcb2b5" ;;
+        eu) echo "c4-eu-00000.json.gz|$C4_MULTI_BASE/c4-eu.tfrecord-00000-of-00064.json.gz|41f94cbbebafe7f86ed470a41050d6f775821734b7f4c6d8ab30dec8edd2b216" ;;
+        fa) echo "c4-fa-00000.json.gz|$C4_MULTI_BASE/c4-fa.tfrecord-00000-of-01024.json.gz|8dc00c5ffcd4f18c64a0085b2976b48857912f5ac0a424da9cecf3b7249672ea" ;;
+        fil) echo "c4-fil-00000.json.gz|$C4_MULTI_BASE/c4-fil.tfrecord-00000-of-00064.json.gz|e0c8b2453fc2d7ca8a12313ae406a20bae317251761ac433c2b875c8116d5f76" ;;
+        ga) echo "c4-ga-00000.json.gz|$C4_MULTI_BASE/c4-ga.tfrecord-00000-of-00016.json.gz|79fa25b6f85e27a3a8770dcd89d5629fd58906b47e666d715e29825c789c7ec4" ;;
+        gl) echo "c4-gl-00000.json.gz|$C4_MULTI_BASE/c4-gl.tfrecord-00000-of-00128.json.gz|0b17fbacf41b9cb851cf97f3436a6c9b3bb64111147bd2bd3a416f101f906fa0" ;;
+        iw) echo "c4-iw-00000.json.gz|$C4_MULTI_BASE/c4-iw.tfrecord-00000-of-01024.json.gz|cdb2def8da7ef270fef8b0a36a468f889c1571758e1dd976c5dc86db39a8ee77" ;;
+        hy) echo "c4-hy-00000.json.gz|$C4_MULTI_BASE/c4-hy.tfrecord-00000-of-00128.json.gz|dcf26fe53027bed48c9d29a80374a9ba10e02c920c597d2a93c4100e9c0cd8ea" ;;
+        is) echo "c4-is-00000.json.gz|$C4_MULTI_BASE/c4-is.tfrecord-00000-of-00128.json.gz|716ab180d73834cec7ba7e0fb9914114f383dd1b628ac5e0fc780502fb851990" ;;
+        ka) echo "c4-ka-00000.json.gz|$C4_MULTI_BASE/c4-ka.tfrecord-00000-of-00256.json.gz|6088154926f23a7aae3bd732d385a5ab36929933d6a7dab38b72aadca393d030" ;;
+        kk) echo "c4-kk-00000.json.gz|$C4_MULTI_BASE/c4-kk.tfrecord-00000-of-00256.json.gz|26c292834eebfe9d9a22a6804a7c79d29b6fdb4b0c48f45cf6f60dad74745e52" ;;
+        ko) echo "c4-ko-00000.json.gz|$C4_MULTI_BASE/c4-ko.tfrecord-00000-of-01024.json.gz|47d642be5f06bab43f33a9241551791d9ae8a76f8b93f936c20f6958a9c7de57" ;;
+        ky) echo "c4-ky-00000.json.gz|$C4_MULTI_BASE/c4-ky.tfrecord-00000-of-00064.json.gz|63fe62bb4719815fbf077954d972ee8e052aaf0a925d42b9f65a17454aa32cbf" ;;
+        lt) echo "c4-lt-00000.json.gz|$C4_MULTI_BASE/c4-lt.tfrecord-00000-of-00512.json.gz|e836e3f9fdf5113da9206fc22f156192815f4f349350f38b350acbcd9fe9a940" ;;
+        lv) echo "c4-lv-00000.json.gz|$C4_MULTI_BASE/c4-lv.tfrecord-00000-of-00256.json.gz|952aa1fc29f9bbec62740c9d099c21868b9672ccc8ea8b0b5bcd056a5b136ebb" ;;
+        mk) echo "c4-mk-00000.json.gz|$C4_MULTI_BASE/c4-mk.tfrecord-00000-of-00128.json.gz|2082d53b6f1d10dbc52f93bc1429cd9eea66eed6b513a9f704767cce587214ad" ;;
+        mn) echo "c4-mn-00000.json.gz|$C4_MULTI_BASE/c4-mn.tfrecord-00000-of-00128.json.gz|0ee5abb6a5c592137a88eec0978669e9bccf96b62c779fbd76046a9ffd1fd596" ;;
+        mt) echo "c4-mt-00000.json.gz|$C4_MULTI_BASE/c4-mt.tfrecord-00000-of-00128.json.gz|567c439d515a45da4947eea8c5d4466a6e2203be0ac0b0fcbbb6c5c5c11651cc" ;;
+        ru) echo "c4-ru-00000.json.gz|$C4_MULTI_BASE/c4-ru.tfrecord-00000-of-04096.json.gz|37cea4fe38a2420df4bdd0620b707107a489f07d130613d2a86055ff894fbd46" ;;
+        sl) echo "c4-sl-00000.json.gz|$C4_MULTI_BASE/c4-sl.tfrecord-00000-of-00256.json.gz|357c5b833393225e129145a979fa83fdf46a1e4600f8d221effe908cf20bcf67" ;;
+        sq) echo "c4-sq-00000.json.gz|$C4_MULTI_BASE/c4-sq.tfrecord-00000-of-00128.json.gz|dff00c26368ceea6675374676211eb196e575ec4c3b68a8b2675fb8276f8d4e0" ;;
+        sr) echo "c4-sr-00000.json.gz|$C4_MULTI_BASE/c4-sr.tfrecord-00000-of-00256.json.gz|2e3d295505af35856166dd1958b995a6f8a7d025c9dfef611dad13d2bb49f598" ;;
+        sw) echo "c4-sw-00000.json.gz|$C4_MULTI_BASE/c4-sw.tfrecord-00000-of-00032.json.gz|523f2ee59144230dc9d37a3255478498635f829a8421fd2a8780a68e8b5b889a" ;;
+        tg) echo "c4-tg-00000.json.gz|$C4_MULTI_BASE/c4-tg.tfrecord-00000-of-00064.json.gz|b4009d7eb7c33453a5c4251bba7cb388e09548b249caddd11b2e7400bdc8b686" ;;
+        uk) echo "c4-uk-00000.json.gz|$C4_MULTI_BASE/c4-uk.tfrecord-00000-of-01024.json.gz|cab5315283806c96c699c67489e0b7574f7d324b40689e5aadc86ec115ab422a" ;;
+        ur) echo "c4-ur-00000.json.gz|$C4_MULTI_BASE/c4-ur.tfrecord-00000-of-00128.json.gz|e874d202908e9cce0422d27a8f7e6e4a1bda8e83855e16704eee111160d39309" ;;
+        uz) echo "c4-uz-00000.json.gz|$C4_MULTI_BASE/c4-uz.tfrecord-00000-of-00032.json.gz|63454856affaf5ba17e070f6aaeed45c0d403ef22bc753c47cbb5648be4e687f" ;;
         *) echo "" ;;
     esac
 }
@@ -141,7 +175,8 @@ c4_prefix_for_lang() {
         pt) echo "pt" ;;
         it) echo "it" ;;
         nl) echo "nl" ;;
-        tr|pl|sv|no|da|fi|cs|sk|hu|ro|ca|id|vi|ms) echo "$1" ;;
+        he) echo "iw" ;;
+        tr|pl|sv|no|da|fi|cs|sk|hu|ro|ca|id|vi|ms|ru|kk|uk|bg|be|sr|mk|ky|mn|tg|el|hy|ka|sl|lt|lv|et|is|sq|eu|gl|cy|ga|mt|af|sw|fil|az|uz|ar|fa|ur|ko) echo "$1" ;;
         *) echo "" ;;
     esac
 }

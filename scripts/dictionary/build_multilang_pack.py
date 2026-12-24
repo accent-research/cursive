@@ -20,10 +20,27 @@ import struct
 import subprocess
 import unicodedata
 
-SUPPORTED_LANGS = {
-    "en-GB", "en-CA", "en-AU", "es", "fr-FR", "fr-CA", "de", "pt", "it", "nl",
-    "tr", "pl", "sv", "no", "da", "fi", "cs", "sk", "hu", "ro", "ca", "id", "vi", "ms",
+LANG_SCRIPT: dict[str, str] = {
+    # Latin (40 packs)
+    "en-GB": "latin", "en-CA": "latin", "en-AU": "latin",
+    "es": "latin", "fr-FR": "latin", "fr-CA": "latin", "de": "latin", "pt": "latin", "it": "latin", "nl": "latin",
+    "tr": "latin", "pl": "latin", "sv": "latin", "no": "latin", "da": "latin", "fi": "latin",
+    "cs": "latin", "sk": "latin", "hu": "latin", "ro": "latin", "ca": "latin", "id": "latin",
+    "vi": "latin", "ms": "latin",
+    "sl": "latin", "lt": "latin", "lv": "latin", "et": "latin", "is": "latin", "sq": "latin",
+    "eu": "latin", "gl": "latin", "cy": "latin", "ga": "latin", "mt": "latin", "af": "latin",
+    "sw": "latin", "fil": "latin", "az": "latin", "uz": "latin",
+    # Cyrillic (10 packs)
+    "ru": "cyrillic", "kk": "cyrillic", "uk": "cyrillic", "bg": "cyrillic", "be": "cyrillic",
+    "sr": "cyrillic", "mk": "cyrillic", "ky": "cyrillic", "mn": "cyrillic", "tg": "cyrillic",
+    # Non-Latin LTR alphabetic (3 packs)
+    "el": "greek", "hy": "armenian", "ka": "georgian",
+    # RTL abjads (4 packs)
+    "ar": "arabic", "he": "hebrew", "fa": "arabic", "ur": "arabic",
+    # Korean Hangul (1 pack)
+    "ko": "hangul",
 }
+CASED_SCRIPTS = {"latin", "cyrillic", "greek", "armenian"}
 ELISION_PREFIXES = {
     "fr-FR": ("jusqu", "lorsqu", "puisqu", "quoiqu", "qu", "c", "d", "j", "l", "m", "n", "s", "t"),
     "fr-CA": ("jusqu", "lorsqu", "puisqu", "quoiqu", "qu", "c", "d", "j", "l", "m", "n", "s", "t"),
@@ -33,9 +50,20 @@ ELISION_PREFIXES = {
     ),
     "ca": ("l", "d", "s", "m", "t", "n"),
 }
-SENTENCE_SPLIT = re.compile(r"(?<=[.!?])[\"')\]]*\s+|\n+")
-TOKEN_RE = re.compile(r"[^\W\d_]+(?:['’-][^\W\d_]+)*", re.UNICODE)
-LATIN_LETTER_RE = re.compile(r"^[A-Za-zÀ-ÖØ-öø-ÿ\u0100-\u024F\u1E00-\u1EFF'’-]+$")
+SENTENCE_SPLIT = re.compile(r"(?<=[.!?؟۔։՞՜])[\"')\]]*\s+|\n+")
+TOKEN_RE = re.compile(r"[^\W\d_]+(?:['’ʻʼ\u200c\u05f3\u05f4-][^\W\d_]+)*", re.UNICODE)
+ARABIC_MARKS_RE = re.compile(r"[\u0640\u064B-\u065F\u0670\u06D6-\u06ED]")
+HEBREW_MARKS_RE = re.compile(r"[\u0591-\u05C7]")
+SCRIPT_LETTER_RE: dict[str, re.Pattern[str]] = {
+    "latin": re.compile(r"^[A-Za-zÀ-ÖØ-öø-ÿ\u0100-\u024F\u1E00-\u1EFF'’ʻʼ-]+$"),
+    "cyrillic": re.compile(r"^[\u0400-\u052F\u2DE0-\u2DFF'’-]+$"),
+    "greek": re.compile(r"^[\u0370-\u03FF\u1F00-\u1FFF'’-]+$"),
+    "armenian": re.compile(r"^[\u0530-\u058F'’-]+$"),
+    "georgian": re.compile(r"^[\u10A0-\u10FF\u1C90-\u1CBF'’-]+$"),
+    "hebrew": re.compile(r"^[\u05D0-\u05F4\u05BE'’-]+$"),
+    "arabic": re.compile(r"^[\u0600-\u06FF\u0750-\u077F\u08A0-\u08FF\u200C'’-]+$"),
+    "hangul": re.compile(r"^[\u1100-\u11FF\u3130-\u318F\uAC00-\uD7A3]+$"),
+}
 
 START_TOKEN = "<s>"
 UNK_TOKEN = "<unk>"
@@ -85,13 +113,19 @@ def strip_elision(token: str, lang: str) -> str:
 
 
 def tokenize_sentences(text: str, lang: str) -> list[list[str]]:
+    script = LANG_SCRIPT[lang]
     text = unicodedata.normalize("NFC", text).replace("’", "'").replace("‘", "'")
+    if script == "arabic":
+        text = ARABIC_MARKS_RE.sub("", text)
+    elif script == "hebrew":
+        text = HEBREW_MARKS_RE.sub("", text)
+    letter_re = SCRIPT_LETTER_RE[script]
     sentences: list[list[str]] = []
     for raw_sent in SENTENCE_SPLIT.split(text):
         words: list[str] = []
         for tok in TOKEN_RE.findall(raw_sent):
-            tok = strip_elision(tok, lang).strip("'-")
-            if tok and len(tok) <= 32 and LATIN_LETTER_RE.fullmatch(tok):
+            tok = strip_elision(tok, lang).strip("'-ʻʼ\u200c")
+            if tok and len(tok) <= 32 and letter_re.fullmatch(tok):
                 words.append(tok)
         if words:
             sentences.append(words)
@@ -99,7 +133,9 @@ def tokenize_sentences(text: str, lang: str) -> list[list[str]]:
 
 
 def lowercase_token(tok: str, lang: str) -> str:
-    if lang == "tr":
+    if LANG_SCRIPT[lang] not in CASED_SCRIPTS:
+        return tok
+    if lang in ("tr", "az"):
         return tok.replace("İ", "i").replace("I", "ı").lower()
     return tok.lower()
 
@@ -168,7 +204,9 @@ def count_id_ngrams(
     return uni, id_bi, id_tri, docs
 
 
-def choose_display_spelling(low: str, casing_votes: dict[str, Counter[str]]) -> str:
+def choose_display_spelling(low: str, casing_votes: dict[str, Counter[str]], lang: str) -> str:
+    if LANG_SCRIPT[lang] not in CASED_SCRIPTS:
+        return low
     votes = casing_votes.get(low)
     if not votes:
         return low
@@ -201,12 +239,13 @@ def write_tsv(
     casing_votes: dict[str, Counter[str]],
     min_count: int,
     max_words: int,
+    lang: str,
 ) -> list[tuple[str, float]]:
     if wordlist is not None:
         rows = sorted(wordlist, key=lambda item: (-item[1], item[0]))[:max_words]
     else:
         rows = [
-            (choose_display_spelling(low, casing_votes), float(count))
+            (choose_display_spelling(low, casing_votes, lang), float(count))
             for low, count in uni_counts.most_common()
             if count >= min_count and low != START_TOKEN and low != UNK_TOKEN
         ][:max_words]
@@ -214,17 +253,18 @@ def write_tsv(
     return rows
 
 
-def read_lexicon_ids(lexicon_path: Path) -> tuple[dict[str, int], int, int]:
+def read_lexicon_ids(lexicon_path: Path, lang: str) -> tuple[dict[str, int], int, int]:
     data = lexicon_path.read_bytes()
     magic, version, nodes, entries, pool = struct.unpack_from("<5I", data, 0)
-    if magic != 0x584C5643 or version != 1:
-        raise SystemExit(f"{lexicon_path}: not a CVLX v1 lexicon")
+    if magic != 0x584C5643 or version not in (1, 2):
+        raise SystemExit(f"{lexicon_path}: not a CVLX v1/v2 lexicon (version={version})")
     entries_at = 32 + 12 * nodes
     pool_at = entries_at + 8 * entries
     ids: dict[str, int] = {}
     for index in range(entries):
         offset, length = struct.unpack_from("<IB", data, entries_at + 8 * index)
-        word = data[pool_at + offset : pool_at + offset + length].decode("utf-8").replace("’", "'").lower()
+        raw = data[pool_at + offset : pool_at + offset + length].decode("utf-8").replace("’", "'")
+        word = lowercase_token(raw, lang)
         ids.setdefault(word, index)
     return ids, entries, pool
 
@@ -382,7 +422,7 @@ def write_ba_manifest(manifest_path: Path, lang: str, out_dir: Path) -> None:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--lang", required=True, choices=sorted(SUPPORTED_LANGS))
+    parser.add_argument("--lang", required=True, choices=sorted(LANG_SCRIPT))
     parser.add_argument("--corpus", action="append", default=[], type=Path)
     parser.add_argument("--wordlist", type=Path)
     parser.add_argument("--out-dir", required=True, type=Path)
@@ -413,10 +453,14 @@ def main() -> None:
     out_ngram = args.out_dir / f"{args.lang}.ngram"
     out_manifest = args.out_dir / f"{args.lang}-manifest.json"
 
-    rows = write_tsv(out_tsv, wordlist, uni_counts, casing_votes, args.min_count, args.max_words)
-    subprocess.run([str(args.lexicon_compiler), str(out_tsv), str(out_lex), str(args.max_words)], check=True)
+    script = LANG_SCRIPT[args.lang]
+    rows = write_tsv(out_tsv, wordlist, uni_counts, casing_votes, args.min_count, args.max_words, args.lang)
+    subprocess.run(
+        [str(args.lexicon_compiler), str(out_tsv), str(out_lex), str(args.max_words), "--script", script],
+        check=True,
+    )
 
-    ids, lex_entries, lex_pool = read_lexicon_ids(out_lex)
+    ids, lex_entries, lex_pool = read_lexicon_ids(out_lex, args.lang)
     vocab_size = lex_entries + 2
     start_id, unk_id = lex_entries, lex_entries + 1
     if vocab_size > (1 << ID_BITS):
@@ -428,13 +472,14 @@ def main() -> None:
         )
         if wordlist is not None:
             ratios = [
-                uni[ids[word.lower()]] / count
+                uni[ids[lowercase_token(word, args.lang)]] / count
                 for word, count in rows
-                if word.lower() in ids and count > 0 and uni[ids[word.lower()]] >= 20
+                if lowercase_token(word, args.lang) in ids and count > 0
+                and uni[ids[lowercase_token(word, args.lang)]] >= 20
             ]
             scale = statistics.median(ratios) if ratios else 1e-3
             for word, count in rows:
-                wid = ids.get(word.lower())
+                wid = ids.get(lowercase_token(word, args.lang))
                 if wid is not None and uni[wid] == 0:
                     uni[wid] = max(1, round(count * scale))
     else:
@@ -442,7 +487,7 @@ def main() -> None:
         id_bi = Counter()
         id_tri = Counter()
         for word, count in rows:
-            wid = ids.get(word.lower())
+            wid = ids.get(lowercase_token(word, args.lang))
             if wid is not None:
                 uni[wid] += int(max(1, round(count)))
 
