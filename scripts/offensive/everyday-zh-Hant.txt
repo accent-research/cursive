@@ -1,0 +1,22 @@
+# Everyday, medical, and non-profane words in LDNOOBW's zh list (Traditional + Simplified)
+# that "Slurs and profanity less" leaves alone. Audited 2026-12-24; one entry per line.
+奶
+乳
+卵
+性
+成人
+激情
+祖宗
+老二
+處女
+处女
+月經
+月经
+精子
+私服
+九游
+干
+幹
+逼
+爛
+烂

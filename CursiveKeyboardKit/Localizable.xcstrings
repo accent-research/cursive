@@ -333,6 +333,12 @@
             "value" : "%@ کی کاپی"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 副本"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -671,6 +677,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · %lld زیرِ انتظار"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %lld 個待處理"
           }
         },
         "zh-Hans" : {
@@ -1013,6 +1025,12 @@
             "value" : "نمایاں رنگ"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "強調色"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -1351,6 +1369,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "سرگرمی"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "活動"
           }
         },
         "zh-Hans" : {
@@ -1693,6 +1717,12 @@
             "value" : "ابھی شامل کریں"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "立即加入"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2031,6 +2061,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "جانور اور فطرت"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "動物與自然"
           }
         },
         "zh-Hans" : {
@@ -2373,6 +2409,12 @@
             "value" : "ا–ے"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A–Z"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -2711,6 +2753,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ پر واپس جائیں"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "返回%@"
           }
         },
         "zh-Hans" : {
@@ -3053,6 +3101,12 @@
             "value" : "پسِ منظر"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "背景"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -3391,6 +3445,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "بیک اسپیس"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "退格"
           }
         },
         "zh-Hans" : {
@@ -3733,6 +3793,12 @@
             "value" : "متوازن"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "平衡"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4071,6 +4137,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "استعمال کے لحاظ سے"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按使用頻率"
           }
         },
         "zh-Hans" : {
@@ -4413,6 +4485,12 @@
             "value" : "تلاش منسوخ کریں"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消搜尋"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -4751,6 +4829,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "کیپس لاک"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大寫鎖定"
           }
         },
         "zh-Hans" : {
@@ -5093,6 +5177,12 @@
             "value" : "کیپس لاک چالو ہے"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大寫鎖定已開啟"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -5431,6 +5521,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "محتاط"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "謹慎"
           }
         },
         "zh-Hans" : {
@@ -5773,6 +5869,12 @@
             "value" : "بند کریں"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關閉"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6111,6 +6213,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "مختصر"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "緊湊"
           }
         },
         "zh-Hans" : {
@@ -6453,6 +6561,12 @@
             "value" : "موجودہ لفظ"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "目前字詞"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -6791,6 +6905,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "حذف کریں"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除"
           }
         },
         "zh-Hans" : {
@@ -7133,6 +7253,12 @@
             "value" : "سیکھا ہوا تمام ڈیٹا حذف کریں"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "刪除所有已學習的資料"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -7471,6 +7597,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "کی بورڈ بند کریں"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "收起鍵盤"
           }
         },
         "zh-Hans" : {
@@ -7813,6 +7945,12 @@
             "value" : "مکمل"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完成"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8151,6 +8289,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ڈچ"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "荷蘭文"
           }
         },
         "zh-Hans" : {
@@ -8493,6 +8637,12 @@
             "value" : "مستعد"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "積極"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -8831,6 +8981,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایموجی"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表情符號"
           }
         },
         "zh-Hans" : {
@@ -9173,6 +9329,12 @@
             "value" : "انگریزی (آسٹریلیا)"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "英文（澳洲）"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -9511,6 +9673,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "انگریزی (کینیڈا)"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "英文（加拿大）"
           }
         },
         "zh-Hans" : {
@@ -9853,6 +10021,12 @@
             "value" : "انگریزی (برطانیہ)"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "英文（英國）"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10191,6 +10365,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "انگریزی (امریکہ)"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "英文（美國）"
           }
         },
         "zh-Hans" : {
@@ -10533,6 +10713,12 @@
             "value" : "جھنڈے"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "旗幟"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -10871,6 +11057,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "کھانا اور پینا"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "食物與飲料"
           }
         },
         "zh-Hans" : {
@@ -11213,6 +11405,12 @@
             "value" : "بھول جائیں"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "忘記"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -11551,6 +11749,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "فرانسیسی (کینیڈا)"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "法文（加拿大）"
           }
         },
         "zh-Hans" : {
@@ -11893,6 +12097,12 @@
             "value" : "فرانسیسی (فرانس)"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "法文（法國）"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12231,6 +12441,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اکثر استعمال ہونے والے"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "常用"
           }
         },
         "zh-Hans" : {
@@ -12573,6 +12789,12 @@
             "value" : "مکمل چوڑائی"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全寬"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -12911,6 +13133,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "مکمل چوڑائی والا کی بورڈ"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "全寬鍵盤"
           }
         },
         "zh-Hans" : {
@@ -13253,6 +13481,12 @@
             "value" : "جرمن"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "德文"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -13591,6 +13825,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "کی بورڈ چھپائیں"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱藏鍵盤"
           }
         },
         "zh-Hans" : {
@@ -13933,6 +14173,12 @@
             "value" : "اطالوی"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "義大利文"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14271,6 +14517,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "کلیدوں کے لیبل"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按鍵標籤"
           }
         },
         "zh-Hans" : {
@@ -14613,6 +14865,12 @@
             "value" : "زبان"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "語言"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -14951,6 +15209,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cursive ایپ میں “میرے الفاظ سیکھیں” بند ہے۔"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cursive App 中的「學習我的用詞」已關閉。"
           }
         },
         "zh-Hans" : {
@@ -15293,6 +15557,12 @@
             "value" : "سیکھے ہوئے الفاظ"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已學習的詞"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -15631,6 +15901,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "بائیں"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "左側"
           }
         },
         "zh-Hans" : {
@@ -15973,6 +16249,12 @@
             "value" : "چھوڑ دیا گیا"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已排除"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16311,6 +16593,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "حروف کی کلیدیں"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字母鍵"
           }
         },
         "zh-Hans" : {
@@ -16653,6 +16941,12 @@
             "value" : "حروف"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字母"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -16991,6 +17285,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "مطابقتیں (%lld)"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "符合項目（%lld）"
           }
         },
         "zh-Hans" : {
@@ -17333,6 +17633,12 @@
             "value" : "ریاضی کی علامات"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "數學符號"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -17671,6 +17977,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "کی بورڈ بائیں منتقل کریں"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將鍵盤移至左側"
           }
         },
         "zh-Hans" : {
@@ -18013,6 +18325,12 @@
             "value" : "کی بورڈ دائیں منتقل کریں"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將鍵盤移至右側"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -18351,6 +18669,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "میرا %@"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我的%@"
           }
         },
         "zh-Hans" : {
@@ -18693,6 +19017,12 @@
             "value" : "میرے شامل کردہ الفاظ"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "我加入的詞"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19031,6 +19361,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "نئے الفاظ جو ایک بار دیکھے گئے، اور ممکنہ ٹائپنگ کی غلطیاں (عام لفظ سے ایک حرف کا فرق) جب تک کہ وہ ایک دن میں 4 بار استعمال نہ ہوں۔ یہ سوائپنگ کو تبدیل نہیں کرتے۔ ابھی شامل کرنے کے لیے دائیں سوائپ کریں۔"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅出現過一次的新詞以及可能的拼字錯誤（與常見詞相差一個字母），在一天內使用滿 4 次之前不會影響滑動輸入。向右滑動即可立即加入。"
           }
         },
         "zh-Hans" : {
@@ -19373,6 +19709,12 @@
             "value" : "اگلا کی بورڈ"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "下一個鍵盤"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -19711,6 +20053,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "کوئی ایموجی نہیں ملا"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "找不到表情符號"
           }
         },
         "zh-Hans" : {
@@ -20053,6 +20401,12 @@
             "value" : "کوئی مطابقت نہیں"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無符合項目"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -20391,6 +20745,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "کوئی نہیں"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "無"
           }
         },
         "zh-Hans" : {
@@ -20733,6 +21093,12 @@
             "value" : "ابھی سوائپ کے قابل نہیں"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "暫無法滑動輸入"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21071,6 +21437,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ابھی کچھ نہیں سیکھا گیا"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "尚未學習任何字詞"
           }
         },
         "zh-Hans" : {
@@ -21413,6 +21785,12 @@
             "value" : "نمبر پیڈ"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "數字鍵盤"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -21751,6 +22129,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اعداد"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "數字"
           }
         },
         "zh-Hans" : {
@@ -22093,6 +22477,12 @@
             "value" : "اشیاء"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "物品"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -22431,6 +22821,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "بند"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "關"
           }
         },
         "zh-Hans" : {
@@ -22773,6 +23169,12 @@
             "value" : "چالو"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23111,6 +23513,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اس فیلڈ میں خود بخود چالو ہوتا ہے (پاس ورڈ، ای میل، نمبر وغیرہ): کچھ بھی سیکھا یا لاگ نہیں کیا جاتا اور سیکھے ہوئے الفاظ استعمال نہیں ہوتے۔ آپ کی ذاتی لغت پھر بھی کام کرتی ہے۔"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "在此欄位（密碼、電子郵件、數字等）中會自動開啟：不會學習或記錄任何內容，也不會使用已學習的詞。你的個人辭典仍可正常使用。"
           }
         },
         "zh-Hans" : {
@@ -23453,6 +23861,12 @@
             "value" : "دیگر کلیدیں"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "其他按鍵"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -23791,6 +24205,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "پرتگالی"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "葡萄牙文"
           }
         },
         "zh-Hans" : {
@@ -24133,6 +24553,12 @@
             "value" : "دبائی گئی کلید"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "按下的鍵"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -24471,6 +24897,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "رازداری"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱私權"
           }
         },
         "zh-Hans" : {
@@ -24813,6 +25245,12 @@
             "value" : "نجی موڈ"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱私模式"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25151,6 +25589,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "نجی موڈ سیکھنے کو روک دیتا ہے اور جب تک آپ اسے بند نہ کریں سیکھے ہوئے الفاظ استعمال کرنا بند کر دیتا ہے (آپ کی ذاتی لغت پھر بھی کام کرتی ہے)۔ یہ پاس ورڈ، ای میل، نمبر اور اس جیسی فیلڈز میں خود بخود چالو ہو جاتا ہے۔"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "隱私模式會暫停學習並停用已學習的詞，直到你將其關閉（你的個人辭典仍可正常使用）。在密碼、電子郵件、數字等欄位中會自動開啟。"
           }
         },
         "zh-Hans" : {
@@ -25493,6 +25937,12 @@
             "value" : "کم درجہ بند: آپ کی درخواست پر، یا حال ہی میں مسترد کردہ۔ جن الفاظ کو آپ نے صرف تھوڑا سا مسترد کیا ہے وہ اب بھی سوائپ کے قابل ہیں اور استعمال سے بحال ہو جاتے ہیں۔ کسی کو بحال کرنے کے لیے بائیں سوائپ کریں۔"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "排序已降低：由你手動設定，或最近多次未選用。僅輕微降權的詞仍可滑動輸入，並會隨著使用逐漸恢復排序。向左滑動即可還原。"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -25831,6 +26281,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "بحال کریں"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "還原"
           }
         },
         "zh-Hans" : {
@@ -26173,6 +26629,12 @@
             "value" : "ریٹرن"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "換行"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -26511,6 +26973,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "دائیں"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右側"
           }
         },
         "zh-Hans" : {
@@ -26853,6 +27321,12 @@
             "value" : "تلاش کریں"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27191,6 +27665,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایموجی تلاش کریں"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋表情符號"
           }
         },
         "zh-Hans" : {
@@ -27533,6 +28013,12 @@
             "value" : "تلاش: %@"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "搜尋：%@"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -27871,6 +28357,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "شفٹ"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shift"
           }
         },
         "zh-Hans" : {
@@ -28213,6 +28705,12 @@
             "value" : "کیپیٹل فعال"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已切換大寫"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -28551,6 +29049,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "گالیاں اور فحش الفاظ کم"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "減少侮辱性與粗俗用語"
           }
         },
         "zh-Hans" : {
@@ -28893,6 +29397,12 @@
             "value" : "توہین آمیز الفاظ کم"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "減少侮辱性用語"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -29231,6 +29741,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اسمائلیز اور لوگ"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "笑臉與人物"
           }
         },
         "zh-Hans" : {
@@ -29573,6 +30089,12 @@
             "value" : "ترتیب"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "排序"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -29911,6 +30433,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "اسپیس"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "空白"
           }
         },
         "zh-Hans" : {
@@ -30253,6 +30781,12 @@
             "value" : "ہسپانوی"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "西班牙文"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -30591,6 +31125,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تقسیم شدہ"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分離"
           }
         },
         "zh-Hans" : {
@@ -30933,6 +31473,12 @@
             "value" : "کم تجویز کردہ"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "減少建議的詞"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -31271,6 +31817,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تجویز %lld"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建議詞 %lld"
           }
         },
         "zh-Hans" : {
@@ -31613,6 +32165,12 @@
             "value" : "تجاویز"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "建議"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -31951,6 +32509,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "سوائپ کے قابل (%lld)"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "可滑動輸入（%lld）"
           }
         },
         "zh-Hans" : {
@@ -32293,6 +32857,12 @@
             "value" : "علامات"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "符號"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -32631,6 +33201,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ٹیب"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab"
           }
         },
         "zh-Hans" : {
@@ -32973,6 +33549,12 @@
             "value" : "تصدیق کے لیے دوبارہ ٹیپ کریں"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "再點一下以確認"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -33311,6 +33893,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تلاش روکنے کے لیے ٹیپ کریں۔"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "點一下以停止搜尋。"
           }
         },
         "zh-Hans" : {
@@ -33653,6 +34241,12 @@
             "value" : "سفر اور مقامات"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "旅遊與地點"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -33991,6 +34585,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld الفاظ ٹائپ کریں"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸入 %lld 個詞"
           }
         },
         "zh-Hans" : {
@@ -34333,6 +34933,12 @@
             "value" : "1 لفظ ٹائپ کریں"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸入 1 個詞"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -34671,6 +35277,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "تلاش کے لیے ٹائپ کریں|"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "輸入以搜尋|"
           }
         },
         "zh-Hans" : {
@@ -35013,6 +35625,12 @@
             "value" : "لفظ تلاش کرنے کے لیے کی بورڈ سے ٹائپ کریں۔"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用鍵盤輸入以尋找字詞。"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -35351,6 +35969,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ٹک کیے گئے الفاظ کو ٹیکسٹ فیلڈ میں، ہر سطر میں ایک لفظ کے حساب سے ٹائپ کرتا ہے: انہیں وہاں محفوظ رکھنے کے لیے Cursive ایپ میں ذاتی لغت ← الفاظ شامل کریں میں جا کر یہ کریں۔ کسی لفظ کو چھوڑنے کے لیے اس پر ٹیپ کریں؛ بھولنے کے لیے بائیں سوائپ کریں۔"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將勾選的詞逐行輸入到文字欄位中：如需保留，請在 Cursive App 的「個人辭典」→「加入字詞」中操作。點一下字詞即可排除，向左滑動即可忘記。"
           }
         },
         "zh-Hans" : {
@@ -35693,6 +36317,12 @@
             "value" : "غیر فلٹر شدہ"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不過濾"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -36031,6 +36661,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ٹائپ کیا جائے گا"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "將被輸入"
           }
         },
         "zh-Hans" : {
@@ -36373,6 +37009,12 @@
             "value" : "لفظ کے اختیارات"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "字詞選項"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -36711,6 +37353,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "صرف الفاظ اور ان کے استعمال کی تعدد، اور کچھ نہیں۔ اسی %@ پر رہتا ہے۔ وہ الفاظ جو آپ خود شامل کرتے ہیں یا کسی فائل سے درآمد کرتے ہیں، Cursive ایپ کی ذاتی لغت میں ہوتے ہیں۔"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "僅記錄你使用的詞及其使用頻率，不含其他資訊，且僅保留在此 %@ 上。你主動加入或從檔案匯入的詞會儲存在 Cursive App 的「個人辭典」中。"
           }
         },
         "zh-Hans" : {
@@ -37053,6 +37701,12 @@
             "value" : "آپ کی ٹائپنگ سے سیکھے گئے الفاظ، جنہیں اب آپ سوائپ کر سکتے ہیں۔ کسی لفظ کو بھولنے کے لیے بائیں سوائپ کریں، یا تجاویز بار میں اسے دیر تک دبائیں۔"
           }
         },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "從你的輸入中學習到的詞，現在可以滑動輸入。向左滑動即可忘記字詞，也可在建議列中長按該字詞。"
+          }
+        },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
@@ -37391,6 +38045,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "شامل کردہ · %lld"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已加入 · %lld"
           }
         },
         "zh-Hans" : {

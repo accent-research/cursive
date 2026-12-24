@@ -33,7 +33,7 @@ LEXICON_EXTRA_MIN_COUNT=50000
 C4_COMMIT="1588ec454efa1a09f29cd18ddd04fe05fc8653a2"
 C4_EN_BASE="https://huggingface.co/datasets/allenai/c4/resolve/$C4_COMMIT/en"
 C4_MULTI_BASE="https://huggingface.co/datasets/allenai/c4/resolve/$C4_COMMIT/multilingual"
-ALL_LANGS="en-GB en-CA en-AU es fr-FR fr-CA de pt it nl tr pl sv no da fi cs sk hu ro ca id vi ms ru kk uk bg be sr mk ky mn tg el hy ka sl lt lv et is sq eu gl cy ga mt af sw fil az uz ar he fa ur ko zh-Hans"
+ALL_LANGS="en-GB en-CA en-AU es fr-FR fr-CA de pt it nl tr pl sv no da fi cs sk hu ro ca id vi ms ru kk uk bg be sr mk ky mn tg el hy ka sl lt lv et is sq eu gl cy ga mt af sw fil az uz ar he fa ur ko zh-Hans zh-Hant"
 
 TARGET_LANGS="$ALL_LANGS"
 CORPUS_DIR=""
@@ -177,7 +177,7 @@ c4_prefix_for_lang() {
         it) echo "it" ;;
         nl) echo "nl" ;;
         he) echo "iw" ;;
-        zh-Hans) echo "zh" ;;
+        zh-Hans|zh-Hant) echo "zh" ;;
         tr|pl|sv|no|da|fi|cs|sk|hu|ro|ca|id|vi|ms|ru|kk|uk|bg|be|sr|mk|ky|mn|tg|el|hy|ka|sl|lt|lv|et|is|sq|eu|gl|cy|ga|mt|af|sw|fil|az|uz|ar|fa|ur|ko) echo "$1" ;;
         *) echo "" ;;
     esac
@@ -294,6 +294,11 @@ ensure_zh_sources() {
     OC="https://raw.githubusercontent.com/BYVoid/OpenCC/553a89715de7a5dabcd5706b8987179e7fe82eec"
     fetch_pinned_zh_file "TSCharacters.txt" "$OC/data/dictionary/TSCharacters.txt" "9ff46a7d30e5765375eb13d33f2b03a34d298913caf2b120380679f33ae1642d"
     fetch_pinned_zh_file "TSPhrases.txt" "$OC/data/dictionary/TSPhrases.txt" "1b1e60a3d50492bc088bcd4372152570b5f0ccbe2ded0b66c90b6b8eeb5f849f"
+    fetch_pinned_zh_file "STCharacters.txt" "$OC/data/dictionary/STCharacters.txt" "12db6e837e7c68a3055360aa7cb49e80e23e0ea4704fdce78a7ccda3730b4016"
+    fetch_pinned_zh_file "STPhrases.txt" "$OC/data/dictionary/STPhrases.txt" "581f03ac1d3059c83629178febe74acfa23c37a8d768ac5f54d8c84828577158"
+    fetch_pinned_zh_file "TWPhrases.txt" "$OC/data/dictionary/TWPhrases.txt" "b075a7b59abda2a27e97c0c05d2d1614933eb0eebd4539b6e5770f96832156c9"
+    fetch_pinned_zh_file "TWVariants.txt" "$OC/data/dictionary/TWVariants.txt" "245b94eb5842957e735dd44b7e7d4ff469a3643126cc8fa511adda5281e9cb86"
+    fetch_pinned_zh_file "TWVariantsPhrases.txt" "$OC/data/dictionary/TWVariantsPhrases.txt" "ce4de3641c92911f8b879fc2c596950e98917583c4d302387c76c6c292521aeb"
 
     PD="https://raw.githubusercontent.com/mozillazg/pinyin-data/5294a278fbb187bd8fe966b7e83151e0416f22b3"
     fetch_pinned_zh_file "kMandarin_8105.txt" "$PD/kMandarin_8105.txt" "3538219db8ef4809e8de51c82655aedabacbc54f92acbe6a0e6925156f845f76"
@@ -338,9 +343,10 @@ for lang in $TARGET_LANGS; do
     fi
 
     case "$lang" in
-        zh-Hans)
+        zh-Hans|zh-Hant)
             ensure_zh_sources
             python3 "$TOOLS/build_chinese_pack.py" \
+                --variant "$lang" \
                 --corpus "$corpus_file" \
                 --zh-dir "$CACHE_DIR/zh" \
                 --syllables-swift "$ROOT/CursiveKeyboardKit/Lexicon/PinyinComposer+Syllables.swift" \

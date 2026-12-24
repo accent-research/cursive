@@ -20,6 +20,7 @@ public extension LetterLayout {
         .georgian: "ქართული", .georgianFull: "ქართული (33)",
         .hebrew: "עברית", .arabic: "العربية", .persian: "فارسی", .urdu: "اردو",
         .korean2Beolsik: "두벌식",
+        .zhuyin: "注音",
         .qwertyEstonian: "QWERTY (ÕÄÖÜ)", .icelandic: "QWERTY (ÐÆÞ)",
         .azerbaijani: "Azərbaycan", .uzbekLatin: "Oʻzbek (ʻ)",
     ]

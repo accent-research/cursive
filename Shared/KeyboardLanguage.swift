@@ -70,8 +70,9 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
     case ur
     // Tier-1 Korean Hangul (1.2.1)
     case ko
-    // Complex scripts — Chinese Pinyin
+    // Complex scripts — Chinese Pinyin & Traditional Chinese (Pinyin / Zhuyin)
     case zhHans = "zh-Hans"
+    case zhHant = "zh-Hant"
     // swiftlint:enable identifier_name
 
     public static let primaryKey = "primaryLanguage"
@@ -88,6 +89,7 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
         "ar", "he", "fa", "ur",
         "ko",
         "zh-Hans",
+        "zh-Hant",
     ]
 
     /// Learning scopes that ship translated `.xcstrings` UI catalogs across app, keyboard, and kit.
@@ -118,7 +120,11 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
         case .pt: String(localized: "Portuguese", bundle: KeyboardKitStrings.bundle)
         case .it: String(localized: "Italian", bundle: KeyboardKitStrings.bundle)
         case .nl: String(localized: "Dutch", bundle: KeyboardKitStrings.bundle)
-        case .zhHans: String(localized: "Chinese (Simplified)", bundle: KeyboardKitStrings.bundle)
+        case .zhHans, .zhHant:
+            KeyboardKitStrings.locale.language.languageCode?.identifier == "en"
+                ? (self == .zhHans ? "Chinese (Simplified)" : "Chinese (Traditional)")
+                : (KeyboardKitStrings.locale.localizedString(forIdentifier: rawValue)?.localizedCapitalized
+                    ?? nativeTitle)
         default:
             KeyboardKitStrings.locale.localizedString(forLanguageCode: rawValue)?.localizedCapitalized ?? nativeTitle
         }
@@ -133,6 +139,7 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
         case .frFR: "FR"
         case .frCA: "FR-CA"
         case .zhHans: "拼音"
+        case .zhHant: "繁體"
         default: rawValue.uppercased()
         }
     }
@@ -152,11 +159,11 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
     }
 
     public var usesWordSpaces: Bool {
-        self != .zhHans
+        self != .zhHans && self != .zhHant
     }
 
     public var usesPinyinComposition: Bool {
-        self == .zhHans
+        self == .zhHans || self == .zhHant
     }
 
     /// Learning-store folder scope (`en` keeps the legacy `Learning/` root).
