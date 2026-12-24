@@ -174,15 +174,17 @@ struct LanguagesSettingsView: View {
     }
 
     private func languageTitleStack(for language: KeyboardLanguage, detail: String?) -> some View {
-        VStack(alignment: .leading, spacing: 2) {
+        VStack(alignment: .leading, spacing: 3) {
             Text(language.title)
+                .font(.body.weight(.medium))
                 .foregroundStyle(.primary)
-            let subtitle = [
-                language.nativeTitle != language.title ? language.nativeTitle : nil,
-                detail,
-            ].compactMap(\.self).joined(separator: " · ")
-            if !subtitle.isEmpty {
-                Text(subtitle)
+            if language.nativeTitle != language.title {
+                Text(language.nativeTitle)
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+            }
+            if let detail, !detail.isEmpty {
+                Text(detail)
                     .font(.caption)
                     .foregroundStyle(.secondary)
             }
