@@ -125,6 +125,8 @@ extension KeyboardViewController: KeyboardViewDelegate {
             }
             lastPairRevision = nil
             pendingWordDeleteUndo = nil
+            suppressSpaceBeforeSwipeAt = nil
+            lastSingleLetterSwipeUpBefore = nil
             switch action {
             case let .character(char) where char.first.map(FinishedWord.isWordCharacter) == true:
                 break
@@ -231,9 +233,12 @@ extension KeyboardViewController: KeyboardViewDelegate {
         }
         recordCharacterBackspaceDeletion(count: typed.backspaceCount)
         let proxy = textDocumentProxy
+        let beforeDelete = proxy.documentContextBeforeInput ?? ""
+        let hasSelection = !(proxy.selectedText ?? "").isEmpty
         for _ in 0 ..< typed.backspaceCount {
             proxy.deleteBackward()
         }
+        noteDeletedSpace(before: beforeDelete, hasSelection: hasSelection, count: typed.backspaceCount)
         if let swipeBeingDeleted = typed.swipeBeingDeleted {
             deletedSwipe = (swipeBeingDeleted, proxy.documentContextBeforeInput ?? "")
         }
@@ -255,25 +260,6 @@ extension KeyboardViewController: KeyboardViewDelegate {
             return true
         }
         return false
-    }
-
-    /// Puts a swiped word in, with a space before it where one belongs.
-    private func insertSwipedWord(_ word: String, after knownBefore: String? = nil) {
-        let proxy = textDocumentProxy
-        // Swiped words are separated automatically, like other swipe keyboards.
-        // After a word, or punctuation that ends one ("word," or a closing quote), but not
-        // after an opening quote or bracket.
-        // A field that doesn't show its text: going by what the keyboard typed there, so
-        // swiped words don't run together.
-        let spaced = needsSpaceBeforeSwipedWord(after: knownBefore ?? textBeforeForSpacing)
-        if spaced {
-            // "i" then a swiped word: capitalise it as the space does.
-            _ = capitalizePronoun(before: " ")
-            learnFinishedWord()
-            proxy.insertText(" ")
-        }
-        proxy.insertText(word)
-        checkFieldShows(inserted: (spaced ? " " : "") + word)
     }
 
     /// How a swiped word is cased: by shift, swipe-up excursion, or sentence start.
@@ -330,9 +316,13 @@ extension KeyboardViewController: KeyboardViewDelegate {
         pendingPunctuationSpace = nil
         doubleSpacePeriodContext = nil
         smartPunctuationUndo = nil
+        suppressSpaceBeforeSwipeAt = nil
+        lastSingleLetterSwipeUpBefore = nil
     }
 
     func keyboardView(_ view: KeyboardView, didSwipe path: SwipePath, candidates: [String]) {
+        let suppressedSpaceAt = suppressSpaceBeforeSwipeAt
+        let chainedCapAt = lastSingleLetterSwipeUpBefore
         clearStateForSwipe()
         guard !swipeIntoSearch(candidates) else { return }
         // Settings were checked just before the decode (`keyboardViewSwipeContext`): not again
@@ -366,7 +356,12 @@ extension KeyboardViewController: KeyboardViewDelegate {
         applySwipeProperNounCasing(
             to: &new, textBefore: &textBefore, restoredBefore: &restoredBefore, casing: casing.casing
         )
-        insertSwipedWord(new.current, after: restoredBefore)
+        insertSwipedToken(
+            path: path, word: new.current, candidates: candidates,
+            restoredBefore: restoredBefore,
+            spacing: .init(suppressedAt: suppressedSpaceAt, chainedCapAt: chainedCapAt),
+            in: view
+        )
         announceFinishedSwipe(new.current)
         noteSwipedWord(new)
         scheduleRetroactiveCorrection(of: previousUncorrected)

@@ -165,6 +165,16 @@ extension KeyboardViewController {
         set { typingSession.restoredBackspaceBefore = newValue }
     }
 
+    var suppressSpaceBeforeSwipeAt: String? {
+        get { typingSession.suppressSpaceBeforeSwipeAt }
+        set { typingSession.suppressSpaceBeforeSwipeAt = newValue }
+    }
+
+    var lastSingleLetterSwipeUpBefore: String? {
+        get { typingSession.lastSingleLetterSwipeUpBefore }
+        set { typingSession.lastSingleLetterSwipeUpBefore = newValue }
+    }
+
     var isHoldingBackspace: Bool {
         get { typingSession.isHoldingBackspace }
         set { typingSession.isHoldingBackspace = newValue }
