@@ -133,15 +133,13 @@ struct LocalizationTests {
             panel.show(.init(
                 privateMode: false,
                 learningEnabled: true,
-                learnedWords: [],
-                activeLanguage: .es,
-                availableLanguages: [.enUS, .es]
+                learnedWords: []
             ))
             let doneButton = try #require(panel.subviews.compactMap { $0 as? UIButton }
                 .first { $0.accessibilityIdentifier == "panelDone" })
             #expect(doneButton.attributedTitle(for: .normal)?.string == esDone)
             let table = try #require(panel.subviews.compactMap { $0 as? UITableView }.first)
-            let wordsCell = panel.tableView(table, cellForRowAt: IndexPath(row: 0, section: 2))
+            let wordsCell = panel.tableView(table, cellForRowAt: IndexPath(row: 0, section: 1))
             #expect(wordsCell.textLabel?.text == learned)
         }
 

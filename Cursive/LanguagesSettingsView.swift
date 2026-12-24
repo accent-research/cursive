@@ -1,39 +1,55 @@
 import CursiveKeyboardKit
 import SwiftUI
 
-/// Settings → Languages: choose primary language, filter per-language layouts, manage quick-switch
-/// languages in the keyboard's top-bar menu, and download/remove Apple-hosted language packs on demand.
+/// Settings → Languages: choose the active language, filter per-language layouts, and
+/// download/remove Apple-hosted language packs on demand.
 struct LanguagesSettingsView: View {
     @Binding var settings: KeyboardSettings
     @State private var manager: LanguagePackManager
+    @State private var searchText = ""
 
     init(settings: Binding<KeyboardSettings>, manager: LanguagePackManager? = nil) {
         _settings = settings
         _manager = State(initialValue: manager ?? LanguagePackManager())
     }
 
+    private func sortedAndFiltered(_ languages: [KeyboardLanguage]) -> [KeyboardLanguage] {
+        let trimmed = searchText.trimmingCharacters(in: .whitespacesAndNewlines)
+        return languages
+            .filter { language in
+                trimmed.isEmpty
+                    || language.title.localizedCaseInsensitiveContains(trimmed)
+                    || language.nativeTitle.localizedCaseInsensitiveContains(trimmed)
+                    || language.rawValue.localizedCaseInsensitiveContains(trimmed)
+            }
+            .sorted { lhs, rhs in
+                lhs.title.localizedStandardCompare(rhs.title) == .orderedAscending
+            }
+    }
+
     private var installedLanguages: [KeyboardLanguage] {
-        KeyboardLanguage.allCases.filter { manager.isInstalled($0) }
+        sortedAndFiltered(KeyboardLanguage.allCases.filter { manager.isInstalled($0) })
     }
 
     private var availableLanguages: [KeyboardLanguage] {
-        KeyboardLanguage.allCases.filter { !manager.isInstalled($0) }
+        sortedAndFiltered(KeyboardLanguage.allCases.filter { !manager.isInstalled($0) })
     }
 
     var body: some View {
         Form {
-            Section {
-                ForEach(installedLanguages, id: \.self) { language in
-                    installedRow(for: language)
+            if !installedLanguages.isEmpty {
+                Section {
+                    ForEach(installedLanguages, id: \.self) { language in
+                        installedRow(for: language)
+                    }
+                } header: {
+                    Text("Installed")
+                } footer: {
+                    Text("""
+                        Tap an installed language to set it as the active language. \
+                        Only layouts suited to each language are offered.
+                        """)
                 }
-            } header: {
-                Text("Installed")
-            } footer: {
-                Text("""
-                    Tap an installed language to set it as the default. Only layouts suited to each \
-                    language are offered, and every installed language appears automatically in the \
-                    keyboard's settings menu when more than one is installed.
-                    """)
             }
 
             if !availableLanguages.isEmpty {
@@ -51,6 +67,7 @@ struct LanguagesSettingsView: View {
                 }
             }
         }
+        .searchable(text: $searchText, prompt: "Search languages")
         .accessibilityIdentifier("languagesList")
         .navigationTitle("Languages")
         .navigationBarTitleDisplayMode(.inline)

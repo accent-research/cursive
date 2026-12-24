@@ -20,9 +20,6 @@ public extension KeyboardPanelView {
 
         /// The emoji picker remembers recent emoji or skin tones (deleted with the rest).
         public var hasEmojiHistory = false
-        /// Currently active keyboard language and installed selectable languages.
-        public var activeLanguage: KeyboardLanguage = .enUS
-        public var availableLanguages: [KeyboardLanguage] = [.enUS]
 
         public var hasLearnedData: Bool {
             !learnedWords.isEmpty || !notYetSwipeable.isEmpty || !demotedWords.isEmpty || hasEmojiHistory
@@ -32,9 +29,7 @@ public extension KeyboardPanelView {
             privateMode: Bool, privateModeIsAutomatic: Bool = false, learningEnabled: Bool,
             learnedWords: [LearnedWord],
             notYetSwipeable: [LearnedWord] = [],
-            addedNotInPersonalDictionary: [String] = [], demotedWords: [String] = [],
-            activeLanguage: KeyboardLanguage = .enUS,
-            availableLanguages: [KeyboardLanguage] = [.enUS]
+            addedNotInPersonalDictionary: [String] = [], demotedWords: [String] = []
         ) {
             self.demotedWords = demotedWords
             self.addedNotInPersonalDictionary = addedNotInPersonalDictionary
@@ -43,8 +38,6 @@ public extension KeyboardPanelView {
             self.learningEnabled = learningEnabled
             self.learnedWords = learnedWords
             self.notYetSwipeable = notYetSwipeable
-            self.activeLanguage = activeLanguage
-            self.availableLanguages = availableLanguages
         }
     }
 
@@ -80,7 +73,5 @@ public extension KeyboardPanelView {
         case endSearch
         /// The learned-word lists by use (true) or alphabetically; for the keyboard to keep.
         case setSortByUse(Bool)
-        /// Switch the active keyboard language from the top-bar menu dropdown.
-        case selectLanguage(KeyboardLanguage)
     }
 }

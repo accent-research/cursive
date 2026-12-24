@@ -91,4 +91,30 @@ struct OffensiveWordsTests {
         #expect(!slurs.contains(first) && !slurs.contains(first.lowercased()))
         #expect(first.lowercased() == "bigger")
     }
+
+    @Test(.enabled(if: TestModels.appex != nil)) func nonEnglishBundledListsLoadAndHandleMissingScopes() throws {
+        let appex = try #require(TestModels.appex)
+        let saved = KeyboardViewController.sharedOffensiveWords
+        let savedByScope = KeyboardViewController.sharedOffensiveWordsByScope
+        KeyboardViewController.sharedOffensiveWords = nil
+        KeyboardViewController.sharedOffensiveWordsByScope = [:]
+        defer {
+            KeyboardViewController.sharedOffensiveWords = saved
+            KeyboardViewController.sharedOffensiveWordsByScope = savedByScope
+        }
+        let scopes = ["es", "de", "ru", "tr", "ar", "ko"]
+        for scope in scopes {
+            let list = try #require(
+                OffensiveWordList(contentsOf: appex.appending(path: "OffensiveWords-\(scope).tsv")),
+                "Missing bundled OffensiveWords-\(scope).tsv"
+            )
+            let allWords = list.words(for: .slursAndProfanity) { _ in false }
+            #expect(!allWords.isEmpty, "Expected entries in OffensiveWords-\(scope).tsv")
+        }
+        var settings = KeyboardHarness.testSettings
+        settings.offensiveWords = .slursAndProfanity
+        let harness = try KeyboardHarness(settings: settings)
+        harness.controller.activeLanguage = .kk
+        #expect(harness.controller.offensiveWordsToSuggestLess.isEmpty)
+    }
 }

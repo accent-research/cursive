@@ -113,6 +113,7 @@ extension KeyboardViewController {
             Self.sharedEmojiCatalog = nil
         }
         Self.sharedOffensiveWords = nil
+        Self.sharedOffensiveWordsByScope.removeAll()
     }
 
     /// The neural context model's share of the blend, fitted on the evaluations (2026-11-24,

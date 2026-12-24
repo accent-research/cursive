@@ -9,7 +9,7 @@ public extension KeyboardPanelView {
 
     func tableView(_: UITableView, numberOfRowsInSection section: Int) -> Int {
         switch self.section(section) {
-        case .language, .learning, .wordsLink: 1
+        case .learning, .wordsLink: 1
         case .search, .sort: 1
         case .words: max(learnedShown.count, 1)
         case .wordLists: wordListPages.count
@@ -101,7 +101,7 @@ public extension KeyboardPanelView {
                 return String(localized: "Matches (\(learnedShown.count))", bundle: KeyboardKitStrings.bundle)
             }
             return String(localized: "Swipeable (\(state.learnedWords.count))", bundle: KeyboardKitStrings.bundle)
-        case .language, .wordsLink, .wordLists, .notYetSwipeable, .demoted, .deleteAll, .typeAdded, .addedWords,
+        case .wordsLink, .wordLists, .notYetSwipeable, .demoted, .deleteAll, .typeAdded, .addedWords,
              .search, .sort, nil: return nil
         }
     }
@@ -112,7 +112,6 @@ public extension KeyboardPanelView {
             return nil
         }
         switch self.section(section) {
-        case .language: return nil
         case .learning where state.privateModeIsAutomatic:
             return String(localized: """
                 On by itself in this field (passwords, email, numbers and the like): nothing is learned or \
