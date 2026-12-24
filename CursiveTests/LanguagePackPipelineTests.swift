@@ -221,6 +221,48 @@ struct LanguagePackPipelineTests {
             #expect(ngram.predictions(after: [first], limit: 1) == [second])
         }
     }
+
+    @Test func chinesePinyinExplicitKeyPackRoundTripsWithCompactNGramModel() throws {
+        let container = FileManager.default.temporaryDirectory
+            .appending(path: "pack-zh-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: container) }
+
+        let lexData = try LexiconBuilder.build([
+            .init(spelling: "你好", count: 500, explicitKey: "nihao"),
+            .init(spelling: "中国", count: 300, explicitKey: "zhongguo"),
+            .init(spelling: "世界", count: 200, explicitKey: "shijie"),
+            .init(spelling: "行", count: 400, explicitKey: "xing"),
+            .init(spelling: "行", count: 100, explicitKey: "hang"),
+        ])
+        let lexicon = try #require(Lexicon(data: lexData))
+        #expect(lexicon.script == .latin)
+
+        let firstID = try #require(lexicon.entryIndex(ofLowercased: "你好"))
+        let secondID = try #require(lexicon.entryIndex(ofLowercased: "世界"))
+        let polyFirstID = try #require(lexicon.entryIndex(ofLowercased: "行"))
+        // Polyphonic lookup returns the first (smallest) global entry index, matching the pack builder.
+        #expect(lexicon.spelling(atEntry: polyFirstID) == "行")
+        let ngramData = Self.makeTinyCNG3v4(
+            lexicon: lexicon,
+            bigram: BigramEdge(from: firstID, to: secondID, logProb: -0.2)
+        )
+
+        try LanguagePackStore.installPack(
+            for: .zhHans,
+            lexiconData: lexData,
+            ngramData: ngramData,
+            container: container
+        )
+        let resources = try #require(LanguagePackStore.resolveResources(for: .zhHans, container: container))
+        let loadedLex = try #require(Lexicon(contentsOf: resources.lexiconURL))
+        let ngramURL = try #require(resources.ngramURL)
+        let ngram = try #require(NGramModel(contentsOf: ngramURL, lexicon: loadedLex))
+
+        let scores = ngram.logProbabilities(of: ["世界", "中国"], after: ["你好"])
+        #expect(scores.count == 2)
+        #expect(scores[0] > scores[1])
+        #expect(ngram.predictions(after: ["你好"], limit: 1) == ["世界"])
+    }
 }
 
 extension LanguagePackPipelineTests {

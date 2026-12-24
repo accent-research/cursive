@@ -2,7 +2,7 @@
 
 Usage:
   English:   build_offensive.py <LDNOOBW en> <dictionary en-US.tsv> <slurs.sha256> <everyday.txt> <out>
-  Multilang: build_offensive.py --multilang <scope> <LDNOOBW file> <slurs-multilang.sha256> <out>
+  Multilang: build_offensive.py --multilang <scope> <LDNOOBW file> <slurs-multilang.sha256> <out> [--everyday <file>]
 
 Output lines: "<spelling>\t<slur|profanity>". LDNOOBW phrases are dropped (a swipe is one word).
 English keeps only words the dictionary has; multilang keeps NFC single-word letter tokens and
@@ -55,12 +55,13 @@ def build_english(ldnoobw: str, dictionary: str, slur_file: str, everyday_file: 
     print(f"OffensiveWords.tsv: {counts['slur']} slur and {counts['profanity']} profanity spellings")
 
 
-def build_multilang(scope: str, ldnoobw: str, slur_file: str, out: str) -> None:
+def build_multilang(scope: str, ldnoobw: str, slur_file: str, out: str, everyday_file: str | None = None) -> None:
     slur_hashes: set[str] = set()
     for line in lines(slur_file):
         parts = line.split("\t")
         if len(parts) == 2 and parts[0] == scope:
             slur_hashes.add(parts[1])
+    everyday = {lower_for(word, scope) for word in lines(everyday_file)} if everyday_file else set()
 
     levels: dict[str, str] = {}
     for raw in lines(ldnoobw):
@@ -68,6 +69,8 @@ def build_multilang(scope: str, ldnoobw: str, slur_file: str, out: str) -> None:
         if not word or " " in word or not all(ch.isalpha() or ch in "-'" for ch in word):
             continue
         low = lower_for(word, scope)
+        if low in everyday:
+            continue
         digest = hashlib.sha256(low.encode("utf-8")).hexdigest()
         levels[low] = "slur" if digest in slur_hashes else "profanity"
 
@@ -80,6 +83,8 @@ def build_multilang(scope: str, ldnoobw: str, slur_file: str, out: str) -> None:
 
 if len(sys.argv) == 6 and sys.argv[1] == "--multilang":
     build_multilang(*sys.argv[2:])
+elif len(sys.argv) == 8 and sys.argv[1] == "--multilang" and sys.argv[6] == "--everyday":
+    build_multilang(*sys.argv[2:6], everyday_file=sys.argv[7])
 elif len(sys.argv) == 6:
     build_english(*sys.argv[1:])
 else:

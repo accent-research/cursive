@@ -332,6 +332,12 @@
             "state" : "translated",
             "value" : "“%@” شامل کریں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "添加“%@”"
+          }
         }
       }
     },
@@ -665,6 +671,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” شامل کر دیا گیا"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "已添加“%@”"
           }
         }
       }
@@ -1000,6 +1012,12 @@
             "state" : "translated",
             "value" : "منسوخ کریں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "取消"
+          }
         }
       }
     },
@@ -1333,6 +1351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@” بھول جائیں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "忘记“%@”"
           }
         }
       }
@@ -1668,6 +1692,12 @@
             "state" : "translated",
             "value" : "کی بورڈ کی ترتیبات"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "键盘设置"
+          }
         }
       }
     },
@@ -2001,6 +2031,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "بند"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "关"
           }
         }
       }
@@ -2336,6 +2372,12 @@
             "state" : "translated",
             "value" : "چالو"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "开"
+          }
         }
       }
     },
@@ -2669,6 +2711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ایک ہاتھ والا کی بورڈ"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "单手键盘"
           }
         }
       }
@@ -3004,6 +3052,12 @@
             "state" : "translated",
             "value" : "نجی موڈ چالو ہے"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "私密模式已开启"
+          }
         }
       }
     },
@@ -3337,6 +3391,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ترتیبات"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "设置"
           }
         }
       }
@@ -3672,6 +3732,12 @@
             "state" : "translated",
             "value" : "تقسیم شدہ کی بورڈ"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "拆分键盘"
+          }
         }
       }
     },
@@ -4005,6 +4071,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "معمول کے مطابق تجویز کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正常推荐"
           }
         }
       }
@@ -4340,6 +4412,12 @@
             "state" : "translated",
             "value" : "“%@” کم تجویز کریں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "减少推荐“%@”"
+          }
         }
       }
     },
@@ -4673,6 +4751,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "حذف کو کالعدم کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤销删除"
           }
         }
       }
@@ -5008,6 +5092,12 @@
             "state" : "translated",
             "value" : "حذف کو کالعدم کریں (%lld الفاظ)"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤销删除（%lld 个词）"
+          }
         }
       }
     },
@@ -5342,6 +5432,12 @@
             "state" : "translated",
             "value" : "“%@” کالعدم کریں"
           }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "撤销“%@”"
+          }
         }
       }
     },
@@ -5675,6 +5771,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "لنک صاف کریں"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "清理链接"
           }
         }
       }

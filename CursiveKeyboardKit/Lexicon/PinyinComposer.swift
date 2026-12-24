@@ -53,6 +53,7 @@ public nonisolated enum PinyinComposer {
         lexicons: [Lexicon],
         contextModel: (any ContextModel)? = nil,
         before context: [String] = [],
+        deprioritized: Set<String> = [],
         limit: Int = 12
     ) -> [Candidate] {
         guard !raw.isEmpty, limit > 0 else { return [] }
@@ -98,7 +99,23 @@ public nonisolated enum PinyinComposer {
         if collector.items.count < limit {
             collector.add(raw, consumed: raw.count)
         }
-        return collector.items
+        return demoteDeprioritized(collector.items, raw: raw, deprioritized: deprioritized)
+    }
+
+    private static func demoteDeprioritized(
+        _ items: [Candidate],
+        raw: String,
+        deprioritized: Set<String>
+    ) -> [Candidate] {
+        guard !deprioritized.isEmpty else { return items }
+        let hasRaw = items.last?.text == raw
+        let core = hasRaw ? items.dropLast() : items[...]
+        var result = core.filter { !deprioritized.contains($0.text) }
+        result.append(contentsOf: core.filter { deprioritized.contains($0.text) })
+        if hasRaw, let last = items.last {
+            result.append(last)
+        }
+        return result
     }
 
     private static func cleanKeyAndMap(for raw: String) -> CleanMapping {

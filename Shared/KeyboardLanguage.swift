@@ -91,7 +91,7 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
     ]
 
     /// Learning scopes that ship translated `.xcstrings` UI catalogs across app, keyboard, and kit.
-    public static let uiLocalizedScopes: Set<String> = Set(allLearningScopes).subtracting(["zh-Hans"])
+    public static let uiLocalizedScopes: Set<String> = Set(allLearningScopes)
 
     /// The `.lproj` code for this language's UI translation, or `nil` when Cursive falls back to
     /// the device's system language. Apple's `.xcstrings` compiler emits Norwegian (`no`) as `nb.lproj`.

@@ -86,6 +86,7 @@ struct LocalizationTests {
             .init(language: .kk, space: "бос орын", returnTitle: "енгізу"),
             .init(language: .sw, space: "nafasi", returnTitle: "ingiza"),
             .init(language: .he, space: "רווח", returnTitle: "החזר"),
+            .init(language: .zhHans, space: "空格", returnTitle: "换行"),
         ]
         for item in expectations {
             #expect(item.language.spaceKeyLabel == item.space)
@@ -157,9 +158,9 @@ struct LocalizationTests {
             #expect(trDone != "Done")
         }
 
-        #expect(KeyboardLanguage.allCases.filter { $0 != .zhHans }.allSatisfy { $0.uiLocalizationCode != nil })
+        #expect(KeyboardLanguage.allCases.allSatisfy { $0.uiLocalizationCode != nil })
 
-        for lang in [KeyboardLanguage.sw, .he, .kk, .no] {
+        for lang in [KeyboardLanguage.sw, .he, .kk, .no, .zhHans] {
             KeyboardKitStrings.withActiveLanguage(lang) {
                 let learned = String(localized: "Learned words", bundle: KeyboardKitStrings.bundle)
                 #expect(learned != "Learned words", "Expected localized Learned words for \(lang.rawValue)")
