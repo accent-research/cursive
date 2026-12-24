@@ -45,6 +45,10 @@ extension KeyboardView {
         var canTriggerSwipeUpCap = true
         /// True once the finger has dipped above the top key row from the first letter.
         var capitalizedBySwipeUp = false
+        /// True once a loop or double-dip above the top row upgraded the swipe to `ALL CAPS`.
+        var allCapsBySwipeUp = false
+        var swipeUpReturnedToKeys = false
+        var swipeUpLoopPoints: [CGPoint] = []
         /// True while waiting to confirm a drag-off from `⌫` into a real swipe.
         var reinterpretsBackspaceHold = false
     }
@@ -52,6 +56,11 @@ extension KeyboardView {
     /// Whether the active swipe in progress was capitalized via swipe-up excursion.
     public var isCurrentSwipeCapitalized: Bool {
         swipeTracking?.capitalizedBySwipeUp == true
+    }
+
+    /// Whether the active swipe in progress was uppercased via loop or double-dip excursion.
+    public var isCurrentSwipeAllCaps: Bool {
+        swipeTracking?.allCapsBySwipeUp == true
     }
 
     /// A finger that landed on a letter while a swipe was under way on an unsplit layout and

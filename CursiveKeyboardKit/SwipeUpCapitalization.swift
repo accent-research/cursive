@@ -67,15 +67,19 @@ nonisolated enum SwipeUpCapitalization {
     static func prepare(
         samples: [(CGPoint, TimeInterval)],
         geometry: Geometry,
+        allCaps: Bool = false,
         visitsOtherKeyAfter: (Int) -> Bool
     ) -> PreparedSwipe {
-        guard let peakTrigger = samples.firstIndex(where: { $0.0.y <= geometry.capY })
+        guard let firstPeak = samples.firstIndex(where: { $0.0.y <= geometry.capY })
             ?? samples.firstIndex(where: { $0.0.y < geometry.topKeyMinY })
         else { return .word(samples) }
 
-        let excursionStart = samples[..<peakTrigger].lastIndex { $0.0.y >= geometry.topKeyMinY } ?? 0
-        guard peakTrigger + 1 < samples.count,
-              let firstReentry = samples[(peakTrigger + 1)...].firstIndex(where: { $0.0.y >= geometry.topKeyMinY }),
+        let excursionStart = samples[..<firstPeak].lastIndex { $0.0.y >= geometry.topKeyMinY } ?? 0
+        let endPeak = allCaps
+            ? finalPeakIndex(in: samples, firstPeak: firstPeak, originX: geometry.originFrame.midX, geometry: geometry)
+            : firstPeak
+        guard endPeak + 1 < samples.count,
+              let firstReentry = samples[(endPeak + 1)...].firstIndex(where: { $0.0.y >= geometry.topKeyMinY }),
               isMultiKeyContinuation(
                   samples: samples, firstReentry: firstReentry, geometry: geometry,
                   visitsOtherKeyAfter: visitsOtherKeyAfter
@@ -87,7 +91,7 @@ nonisolated enum SwipeUpCapitalization {
         let originBounds = geometry.originFrame.insetBy(dx: -originHitMargin, dy: -originHitMargin)
         let launchIndex = samples[...excursionStart].lastIndex { originBounds.contains($0.0) } ?? 0
         let apexPoint = samples[excursionStart ... firstReentry].min { $0.0.y < $1.0.y }?.0
-            ?? samples[peakTrigger].0
+            ?? samples[endPeak].0
         let landingIndex = findLandingIndex(
             samples: samples, firstReentry: firstReentry, apexPoint: apexPoint, geometry: geometry
         )
@@ -256,11 +260,42 @@ extension KeyboardView {
         let keyWidth = tracking.originKey.bounds.width
         let minY = topKeyMinY
         for (point, _) in new {
-            if tracking.capitalizedBySwipeUp || !tracking.canTriggerSwipeUpCap { break }
-            if point.y <= capY {
-                tracking.capitalizedBySwipeUp = true
+            if tracking.allCapsBySwipeUp { break }
+            if !tracking.capitalizedBySwipeUp {
+                guard tracking.canTriggerSwipeUpCap else { break }
+                if point.y <= capY {
+                    tracking.capitalizedBySwipeUp = true
+                    tracking.swipeUpLoopPoints = [point]
+                    playSwipeUpCapitalizeTap()
+                } else if !SwipeUpCapitalization.allowsTrigger(
+                    at: point, originX: tracking.origin.x, keyWidth: keyWidth, topKeyMinY: minY
+                ) {
+                    tracking.canTriggerSwipeUpCap = false
+                }
+            } else {
+                updateAllCapsState(&tracking, at: point, capY: capY, keyWidth: keyWidth, minY: minY)
+            }
+        }
+    }
+
+    private func updateAllCapsState(
+        _ tracking: inout SwipeTracking, at point: CGPoint, capY: CGFloat, keyWidth: CGFloat, minY: CGFloat
+    ) {
+        if point.y < minY {
+            if tracking.swipeUpReturnedToKeys, tracking.canTriggerSwipeUpCap, point.y <= capY {
+                tracking.allCapsBySwipeUp = true
                 playSwipeUpCapitalizeTap()
-            } else if !SwipeUpCapitalization.allowsTrigger(
+            } else if !tracking.swipeUpReturnedToKeys {
+                SwipeUpCapitalization.appendLoopSample(point, to: &tracking.swipeUpLoopPoints, keyWidth: keyWidth)
+                if SwipeUpCapitalization.detectsLoop(in: tracking.swipeUpLoopPoints, keyWidth: keyWidth) {
+                    tracking.allCapsBySwipeUp = true
+                    playSwipeUpCapitalizeTap()
+                }
+            }
+        } else {
+            tracking.swipeUpReturnedToKeys = true
+            tracking.swipeUpLoopPoints.removeAll(keepingCapacity: false)
+            if !SwipeUpCapitalization.allowsTrigger(
                 at: point, originX: tracking.origin.x, keyWidth: keyWidth, topKeyMinY: minY
             ) {
                 tracking.canTriggerSwipeUpCap = false
@@ -296,7 +331,8 @@ extension KeyboardView {
                     capY: capY,
                     keyWidth: tracking.originKey.bounds.width,
                     rowHeight: topRowHeight
-                )
+                ),
+                allCaps: tracking.allCapsBySwipeUp
             ) { startIndex in
                 samples[startIndex...].contains { point, _ in
                     if let hit = key(at: point) { return hit !== tracking.originKey }
@@ -317,6 +353,7 @@ extension KeyboardView {
                 )
                 path.isTwoThumbs = isTwoThumbs
                 path.capitalizesFirstLetter = true
+                path.capitalizesAllLetters = tracking.allCapsBySwipeUp
                 return (path, nil)
             }
         }

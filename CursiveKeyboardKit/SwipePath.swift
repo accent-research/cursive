@@ -32,6 +32,8 @@ public nonisolated struct SwipePath: Equatable, Codable, Sendable {
     public var isTwoThumbs = false
     /// Capitalized by sliding from the first letter up above the top row (`SwipeUpCapitalization`).
     public var capitalizesFirstLetter = false
+    /// Uppercased by looping or double-dipping above the top row (`SwipeUpCapitalization+Loop`).
+    public var capitalizesAllLetters = false
 
     private enum CodingKeys: String, CodingKey {
         case points, width, height
