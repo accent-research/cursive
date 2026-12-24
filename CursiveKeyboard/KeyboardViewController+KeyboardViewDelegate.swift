@@ -262,10 +262,19 @@ extension KeyboardViewController: KeyboardViewDelegate {
         return false
     }
 
+    func swipeCasing(
+        _ view: KeyboardView, for path: SwipePath
+    ) -> (casing: SwipeSuggestions.Casing, includeUncased: Bool) {
+        swipeCasing(view, gestureCapitalized: path.capitalizesFirstLetter, gestureAllCaps: path.capitalizesAllLetters)
+    }
+
     /// How a swiped word is cased: by shift, swipe-up excursion, or sentence start.
     func swipeCasing(
-        _ view: KeyboardView, gestureCapitalized: Bool = false
+        _ view: KeyboardView, gestureCapitalized: Bool = false, gestureAllCaps: Bool = false
     ) -> (casing: SwipeSuggestions.Casing, includeUncased: Bool) {
+        if gestureAllCaps {
+            return (.upper, true)
+        }
         let base: SwipeSuggestions.Casing = switch view.shiftState {
         case .off: .asIs
         case .once: .capitalized
@@ -288,7 +297,9 @@ extension KeyboardViewController: KeyboardViewDelegate {
             return
         }
         let changes = dictionaryChanges
-        let casing = swipeCasing(view, gestureCapitalized: view.isCurrentSwipeCapitalized)
+        let casing = swipeCasing(
+            view, gestureCapitalized: view.isCurrentSwipeCapitalized, gestureAllCaps: view.isCurrentSwipeAllCaps
+        )
         if let candidates = candidates.map({ changes.isEmpty ? $0 : $0.filter { !changes.isTurnedOff($0) } }),
            !candidates.isEmpty
         {
@@ -341,7 +352,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         // Words turned off in the app's Built-in dictionary page never come up.
         let changes = dictionaryChanges
         let candidates = changes.isEmpty ? candidates : candidates.filter { !changes.isTurnedOff($0) }
-        let casing = swipeCasing(view, gestureCapitalized: path.capitalizesFirstLetter)
+        let casing = swipeCasing(view, for: path)
         guard let swiped = SwipeSuggestions(
             candidates: candidates, casing: casing.casing, includeUncasedCurrent: casing.includeUncased
         ), !swiped.current.isEmpty
