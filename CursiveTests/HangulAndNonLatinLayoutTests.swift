@@ -6,8 +6,8 @@ import UIKit
 
 @MainActor
 struct HangulAndNonLatinLayoutTests {
-    @Test func all59LanguagesHaveConsistentMetadataAndLayouts() {
-        #expect(KeyboardLanguage.allCases.count == 59)
+    @Test func allLanguagesHaveConsistentMetadataAndLayouts() {
+        #expect(KeyboardLanguage.allCases.count == 60)
         let scopes = Set(KeyboardLanguage.allLearningScopes)
         for language in KeyboardLanguage.allCases {
             #expect(!language.nativeTitle.isEmpty, "\(language) missing nativeTitle")

@@ -17,6 +17,8 @@ extension KeyboardViewController {
             discardPendingBarWork()
             if typingSession.bar.selectionSuggestions != nil {
                 replaceSelection(with: word)
+            } else if selectPinyinCandidate(word) {
+                return
             } else if selectInCorrectionBar(word) {
                 return
             } else {
@@ -130,7 +132,7 @@ extension KeyboardViewController {
         guard !isConfirmingForget else { return }
         fieldSnapshot.invalidate()
         barGeneration += 1
-        guard !hasActiveUndoChip else { return }
+        guard !hasActiveUndoChip, !isComposingPinyin else { return }
         guard !isDeletingWords else {
             showNothingInBar()
             return

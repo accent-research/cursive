@@ -17,6 +17,7 @@ extension KeyboardViewController {
         learnedWords.save(inBackground: saveInBackground)
         learnedPhrases.save(inBackground: saveInBackground)
         clearSessionCache()
+        clearPinyinComposition()
         clearSuggestions()
         typingSession.clearTransientEditingState()
         recordsSinceSave = 0

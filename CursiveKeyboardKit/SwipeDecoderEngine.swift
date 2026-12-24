@@ -346,9 +346,9 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
               )
         else { return }
         for index in candidates.indices {
-            if let term = geometry.term(for: candidates[index].spelling) {
-                candidates[index].score += term
-            }
+            candidates[index].score += (candidates[index].key.isEmpty
+                ? geometry.term(for: candidates[index].spelling)
+                : geometry.term(forKey: candidates[index].key)) ?? 0
         }
     }
 

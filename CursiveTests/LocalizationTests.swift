@@ -6,7 +6,8 @@ import UIKit
 
 @MainActor
 struct LocalizationTests {
-    private static let supportedLocales = KeyboardLanguage.allLearningScopes.map { $0 == "no" ? "nb" : $0 }
+    private static let supportedLocales = Array(KeyboardLanguage.uiLocalizedScopes).sorted()
+        .map { $0 == "no" ? "nb" : $0 }
 
     private struct KeyCapExpectation {
         var language: KeyboardLanguage
@@ -156,7 +157,7 @@ struct LocalizationTests {
             #expect(trDone != "Done")
         }
 
-        #expect(KeyboardLanguage.allCases.allSatisfy { $0.uiLocalizationCode != nil })
+        #expect(KeyboardLanguage.allCases.filter { $0 != .zhHans }.allSatisfy { $0.uiLocalizationCode != nil })
 
         for lang in [KeyboardLanguage.sw, .he, .kk, .no] {
             KeyboardKitStrings.withActiveLanguage(lang) {

@@ -106,7 +106,31 @@ public nonisolated enum SwipeContext {
             .split { !($0.isLetter || $0.isNumber || $0 == "'" || $0 == "’") }
             .map { $0.replacingOccurrences(of: "’", with: "'") }
             .filter { $0.contains { $0.isLetter || $0.isNumber } }
-        return Array(words.suffix(maxWords))
+        var tokens: [String] = []
+        tokens.reserveCapacity(words.count)
+        for word in words {
+            if word.unicodeScalars.contains(where: isCJKIdeograph) {
+                tokens.append(contentsOf: cjkContextTokens(from: word))
+            } else {
+                tokens.append(word)
+            }
+        }
+        return Array(tokens.suffix(maxWords))
+    }
+
+    private static func isCJKIdeograph(_ scalar: UnicodeScalar) -> Bool {
+        let value = scalar.value
+        return (0x4E00 ... 0x9FFF).contains(value) || (0x3400 ... 0x4DBF).contains(value)
+    }
+
+    private static func cjkContextTokens(from word: String) -> [String] {
+        let chars = Array(word)
+        guard chars.count > 4 else { return [word] }
+        var result = chars.suffix(2).map { String($0) }
+        if chars.count >= 2 {
+            result.insert(String(chars.suffix(2)), at: 0)
+        }
+        return result
     }
 }
 

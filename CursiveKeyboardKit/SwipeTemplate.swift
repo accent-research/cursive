@@ -52,6 +52,12 @@ nonisolated enum SwipeTemplate {
         /// The weighted term for a word, nil if one of its letters has no key.
         func term(for word: String) -> Double? {
             guard let key = LexiconFormat.key(for: word, script: script), !key.isEmpty else { return nil }
+            return term(forKey: key)
+        }
+
+        /// The weighted term for explicit trie key bytes (e.g. Latin Pinyin keys for Hanzi).
+        func term(forKey key: [UInt8]) -> Double? {
+            guard !key.isEmpty else { return nil }
             var ideal: [Point] = []
             for letter in key {
                 guard Int(letter) < centres.count, let centre = centres[Int(letter)] else { return nil }
