@@ -56,6 +56,7 @@ public extension KeyboardLanguage {
         .fa: [.persian],
         .ur: [.urdu],
         .ko: [.korean2Beolsik],
+        .zhHans: [.qwerty],
     ]
 
     /// Layouts authentic and appropriate for this language (strict per-language filtering).
@@ -74,7 +75,7 @@ public extension KeyboardLanguage {
         .kk: "₸", .uk: "₴", .mn: "₮",
         .hy: "֏", .ka: "₾", .az: "₼",
         .he: "₪", .ar: "﷼", .fa: "﷼", .ur: "₨",
-        .ko: "₩", .fil: "₱",
+        .ko: "₩", .fil: "₱", .zhHans: "¥",
         .enUS: "$", .enCA: "$", .enAU: "$", .frCA: "$", .id: "$", .ms: "$",
         .ky: "$", .tg: "$", .uz: "$", .af: "$", .sw: "$",
     ]
@@ -122,6 +123,7 @@ public extension KeyboardLanguage {
         case .ur: ".,،؟۔'"
         case .el: ".,;!'"
         case .hy: ".,՞՜։'"
+        case .zhHans: "。，？！、'"
         default: ".,?!'"
         }
     }
@@ -186,6 +188,7 @@ public extension KeyboardLanguage {
         .fa: [".ir", ".org", ".net", ".edu"],
         .ur: [".pk", ".org", ".net", ".edu"],
         .ko: [".kr", ".co.kr", ".org", ".net"],
+        .zhHans: [".cn", ".com.cn", ".org", ".net"],
     ]
 
     /// Localized TLDs offered when holding the `.com` URL key.

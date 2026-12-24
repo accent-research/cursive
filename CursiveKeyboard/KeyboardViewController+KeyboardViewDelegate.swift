@@ -8,15 +8,8 @@ extension KeyboardViewController: KeyboardViewDelegate {
     }
 
     func keyboardView(_ view: KeyboardView, didTrigger action: KeyAction) {
-        if isPanelSearching {
-            typeIntoPanelSearch(action, in: view)
-            return
-        }
-        if isEmojiSearching {
-            typeIntoEmojiSearch(action, in: view)
-            return
-        }
         refreshSettingsIfChanged()
+        if handleSpecialModeAction(action, in: view) { return }
         noteTypingPosition(for: action)
         if case .backspace = action, undoPairRevision() {
             updateAutoShift()
@@ -316,6 +309,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
     }
 
     private func clearStateForSwipe() {
+        commitPinyinBeforeSwipe()
         isComposingHangul = false
         isHoldingBackspace = false
         isDeletingWords = false

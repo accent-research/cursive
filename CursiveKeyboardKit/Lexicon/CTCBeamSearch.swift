@@ -58,6 +58,9 @@ nonisolated struct CTCBeamSearch {
         var ctcLogProb: Double
         /// Everything but the context model's term.
         var score: Double
+        /// Matched trie key bytes (populated during search so explicit-key lexicons like Pinyin
+        /// can score `SwipeTemplate` against Latin key positions instead of Hanzi spellings).
+        var key: [UInt8] = []
     }
 
     let lexicon: Lexicon
@@ -99,6 +102,7 @@ nonisolated struct CTCBeamSearch {
         }
         var beams = [Beam(node: Lexicon.root, depth: 0, blank: 0, letter: -.infinity)]
         var next = NextBeams(capacity: parameters.beamWidth * 8)
+        var parentEdge: [Lexicon.NodeID: (parent: Lexicon.NodeID, letter: UInt8)] = [:]
         let emissions = Emissions(logProbs: logProbs, letterClass: letterClass, blankClass: blankClass)
         for step in 0 ..< steps {
             if let isCancelled, isCancelled() {
@@ -107,7 +111,7 @@ nonisolated struct CTCBeamSearch {
             let row = step * classes
             next.reset()
             for beam in beams {
-                extend(beam, row: row, emissions, into: &next)
+                extend(beam, row: row, emissions, into: &next, parentEdge: &parentEdge)
             }
             if next.beams.count > parameters.beamWidth {
                 let ranked = next.beams.map { ($0, pruneScore($0)) }.sorted { $0.1 > $1.1 }
@@ -116,7 +120,7 @@ nonisolated struct CTCBeamSearch {
                 beams = next.beams
             }
         }
-        return rankedCandidates(beams, limit: limit)
+        return rankedCandidates(beams, limit: limit, parentEdge: parentEdge)
     }
 
     /// The encoder's output as the search reads it.
@@ -160,7 +164,8 @@ nonisolated struct CTCBeamSearch {
     /// (and maybe a double letter from one emission).
     @inline(__always)
     private func extend(
-        _ beam: Beam, row: Int, _ emissions: Emissions, into next: inout NextBeams
+        _ beam: Beam, row: Int, _ emissions: Emissions, into next: inout NextBeams,
+        parentEdge: inout [Lexicon.NodeID: (parent: Lexicon.NodeID, letter: UInt8)]
     ) {
         let logProbs = emissions.logProbs, letterClass = emissions.letterClass
         let total = beam.total
@@ -187,6 +192,9 @@ nonisolated struct CTCBeamSearch {
             let from = letter == lastLetter ? beam.blank : total
             let probability = from + emission
             next.add(child, depth: beam.depth + 1, doubles: beam.doubles, blank: -.infinity, letter: probability)
+            if parentEdge[child] == nil {
+                parentEdge[child] = (beam.node, letter)
+            }
             // One emission may also stand for a double letter ("l" → "ll"), at a cost.
             if letter != lastLetter, let penalty = parameters.doubleLetterPenalty,
                let double = lexicon.child(of: child, letter: letter)
@@ -195,18 +203,25 @@ nonisolated struct CTCBeamSearch {
                     double, depth: beam.depth + 2, doubles: beam.doubles + 1, blank: -.infinity,
                     letter: probability + penalty
                 )
+                if parentEdge[double] == nil {
+                    parentEdge[double] = (child, letter)
+                }
             }
         }
     }
 
     /// The words at the final beams' nodes, scored (CTC, length, frequency), best first.
-    private func rankedCandidates(_ beams: [Beam], limit: Int) -> [Candidate] {
+    private func rankedCandidates(
+        _ beams: [Beam], limit: Int,
+        parentEdge: [Lexicon.NodeID: (parent: Lexicon.NodeID, letter: UInt8)]
+    ) -> [Candidate] {
         var candidates: [Candidate] = []
         for beam in beams where lexicon.entryCount(of: beam.node) > 0 {
             let ctc = Double(beam.total)
             guard ctc.isFinite else { continue }
             let length = Double(beam.scoringLength)
             let base = ctc / pow(max(length, 1), parameters.gamma) + parameters.beta * length
+            let key = keyBytes(for: beam.node, parentEdge: parentEdge)
             let entries = lexicon.entries(of: beam.node)
             let hasLowercase = entries.contains { $0.spelling.first?.isLowercase == true }
             for entry in entries {
@@ -215,12 +230,26 @@ nonisolated struct CTCBeamSearch {
                     score -= parameters.capitalizedPenalty
                 }
                 candidates.append(Candidate(
-                    spelling: entry.spelling, frequency: entry.frequency, ctcLogProb: ctc, score: score
+                    spelling: entry.spelling, frequency: entry.frequency, ctcLogProb: ctc, score: score, key: key
                 ))
             }
         }
         candidates.sort { $0.score > $1.score }
         return Array(candidates.prefix(limit))
+    }
+
+    private func keyBytes(
+        for node: Lexicon.NodeID,
+        parentEdge: [Lexicon.NodeID: (parent: Lexicon.NodeID, letter: UInt8)]
+    ) -> [UInt8] {
+        var reversed: [UInt8] = []
+        var current = node
+        while current != Lexicon.root, let edge = parentEdge[current] {
+            reversed.append(edge.letter)
+            current = edge.parent
+        }
+        reversed.reverse()
+        return reversed
     }
 
     private func pruneScore(_ beam: Beam) -> Double {

@@ -71,6 +71,7 @@ extension KeyboardViewController {
 
     /// Whether a swiped word after `text` should be preceded by an automatic space.
     func needsSpaceBeforeSwipedWord(after text: String) -> Bool {
+        guard activeLanguage.usesWordSpaces else { return false }
         if text.last == ".", suppressesPeriodAutoSpace(before: String(text.dropLast())) {
             return false
         }

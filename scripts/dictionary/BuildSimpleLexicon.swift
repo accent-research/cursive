@@ -63,13 +63,25 @@ struct BuildSimpleLexicon {
         var skipped = 0
         for line in text.split(separator: "\n") {
             let fields = line.split(separator: "\t")
-            guard fields.count >= 2, let count = Double(fields[1]), count > 0 else { continue }
-            let spelling = String(fields[0])
-            guard LexiconFormat.key(for: spelling, script: opts.script) != nil else {
+            let explicitKey: String?
+            let spelling: String
+            let count: Double
+            if fields.count >= 3, let parsedCount = Double(fields[2]), parsedCount > 0 {
+                explicitKey = String(fields[0])
+                spelling = String(fields[1])
+                count = parsedCount
+            } else if fields.count == 2, let parsedCount = Double(fields[1]), parsedCount > 0 {
+                explicitKey = nil
+                spelling = String(fields[0])
+                count = parsedCount
+            } else {
+                continue
+            }
+            guard LexiconFormat.key(for: explicitKey ?? spelling, script: opts.script) != nil else {
                 skipped += 1
                 continue
             }
-            words.append(LexiconBuilder.Word(spelling: spelling, count: count))
+            words.append(LexiconBuilder.Word(spelling: spelling, count: count, explicitKey: explicitKey))
         }
         if let maxWords = opts.maxWords, words.count > maxWords {
             words.sort { lhs, rhs in

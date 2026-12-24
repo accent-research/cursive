@@ -280,6 +280,9 @@ struct TypingSession {
     /// Exact text before the cursor immediately after a single-letter swipe-up capital, so a
     /// consecutive single-letter swipe-up chains without a space without affecting words like `NASA`.
     var lastSingleLetterSwipeUpBefore: String?
+    /// Active Simplified Chinese Pinyin pre-edit buffer and its ranked candidates.
+    var pinyinBuffer = ""
+    var pinyinCandidates: [PinyinComposer.Candidate] = []
     var isHoldingBackspace = false
     var isDeletingWords = false
     var deletedWordsBuffer = ""
@@ -320,6 +323,8 @@ struct TypingSession {
         restoredBackspaceBefore = nil
         suppressSpaceBeforeSwipeAt = nil
         lastSingleLetterSwipeUpBefore = nil
+        pinyinBuffer = ""
+        pinyinCandidates = []
         automaticSpace = nil
         pendingPunctuationSpace = nil
         doubleSpacePeriodContext = nil

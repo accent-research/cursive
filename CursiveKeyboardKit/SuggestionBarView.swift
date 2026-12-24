@@ -316,3 +316,22 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
         setNeedsLayout()
     }
 }
+
+public extension SuggestionBarView {
+    /// Shows composition candidates left-to-right (up to `maxSlots`), highlighting slot 0 as
+    /// the Space-commit target (e.g. Simplified Chinese Pinyin).
+    func showComposition(_ candidates: [String]) {
+        guard !candidates.isEmpty else {
+            show(slots: Array(repeating: nil, count: SwipeSuggestions.slotCount))
+            return
+        }
+        let limited = candidates.prefix(Self.maxSlots)
+        let slots: [SwipeSuggestions.Slot?] = limited.enumerated().map { index, word in
+            SwipeSuggestions.Slot(word: word, isCurrent: index == 0)
+        }
+        let padded = slots.count < SwipeSuggestions.slotCount
+            ? slots + Array(repeating: nil, count: SwipeSuggestions.slotCount - slots.count)
+            : slots
+        show(slots: padded)
+    }
+}

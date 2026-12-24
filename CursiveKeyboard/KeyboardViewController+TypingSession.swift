@@ -175,6 +175,16 @@ extension KeyboardViewController {
         set { typingSession.lastSingleLetterSwipeUpBefore = newValue }
     }
 
+    var pinyinBuffer: String {
+        get { typingSession.pinyinBuffer }
+        set { typingSession.pinyinBuffer = newValue }
+    }
+
+    var pinyinCandidates: [PinyinComposer.Candidate] {
+        get { typingSession.pinyinCandidates }
+        set { typingSession.pinyinCandidates = newValue }
+    }
+
     var isHoldingBackspace: Bool {
         get { typingSession.isHoldingBackspace }
         set { typingSession.isHoldingBackspace = newValue }

@@ -16,6 +16,7 @@ extension KeyboardViewController {
     /// ("e.g.", "U.S."), not after digits before `.`, `,`, or `:` (`3.14`, `1,000`, `5:45`),
     /// not before text that follows the cursor, not in sensitive or blind fields.
     func addsSpaceAfter(_ char: String, before: String) -> Bool {
+        guard activeLanguage.usesWordSpaces else { return false }
         guard Self.attachingPunctuation.contains(char), !isSensitiveField, !isFieldBlind else { return false }
         if char == ".", suppressesPeriodAutoSpace(before: before) { return false }
         let after = textDocumentProxy.documentContextAfterInput ?? ""
@@ -234,7 +235,7 @@ extension KeyboardViewController {
         }
         let smart = smartReplacement(for: char, after: before)
         let smartRawDeleted = applySmartReplacement(smart, to: &char, before: &before)
-        if followsSwipe, !space.afterPendingSpace,
+        if followsSwipe, activeLanguage.usesWordSpaces, !space.afterPendingSpace,
            PunctuationSpacing.startsNewToken(char, after: before)
         {
             learnFinishedWord()

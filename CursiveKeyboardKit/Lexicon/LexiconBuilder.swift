@@ -5,11 +5,23 @@ nonisolated enum LexiconBuilder {
     struct Word {
         var spelling: String
         var count: Double
+        var explicitKey: String?
+
+        init(spelling: String, count: Double, explicitKey: String? = nil) {
+            self.spelling = spelling
+            self.count = count
+            self.explicitKey = explicitKey
+        }
     }
 
     enum BuildError: Error, Equatable {
         case empty
         case tooManyEntries(key: String)
+    }
+
+    private struct KeyedSpelling: Hashable {
+        var key: [UInt8]
+        var spelling: String
     }
 
     private final class Node {
@@ -19,37 +31,43 @@ nonisolated enum LexiconBuilder {
     }
 
     /// Words whose key can't be swiped (see `LexiconFormat.key(for:)`) are skipped; duplicate
-    /// spellings keep the larger count. With `fixedFrequency`, every word gets that frequency
-    /// instead of one scaled from the counts (small lexicons, such as learned words, where
-    /// relative scaling would be meaningless).
+    /// `(key, spelling)` entries keep the larger count. With `fixedFrequency`, every word gets
+    /// that frequency instead of one scaled from the counts (small lexicons, such as learned
+    /// words, where relative scaling would be meaningless).
     static func build(_ words: [Word], fixedFrequency: UInt8? = nil, script: ScriptAlphabet = .latin) throws -> Data {
-        var bestCount: [String: Double] = [:]
-        for word in words where LexiconFormat.key(for: word.spelling, script: script) != nil {
-            bestCount[word.spelling] = max(bestCount[word.spelling] ?? 0, word.count)
+        var bestCount: [KeyedSpelling: Double] = [:]
+        for word in words {
+            guard let keyBytes = LexiconFormat.key(for: word.explicitKey ?? word.spelling, script: script) else {
+                continue
+            }
+            let entryKey = KeyedSpelling(key: keyBytes, spelling: word.spelling)
+            bestCount[entryKey] = max(bestCount[entryKey] ?? 0, word.count)
         }
         guard !bestCount.isEmpty else { throw BuildError.empty }
-        let spellings = bestCount.keys.sorted()
-        let frequencies = fixedFrequency.map { fixed in spellings.map { _ in fixed } }
-            ?? LexiconFormat.frequencies(for: spellings.map { bestCount[$0] ?? 1 })
+        let items = bestCount.keys.sorted { lhs, rhs in
+            if lhs.spelling != rhs.spelling { return lhs.spelling < rhs.spelling }
+            return lhs.key.lexicographicallyPrecedes(rhs.key)
+        }
+        let frequencies = fixedFrequency.map { fixed in items.map { _ in fixed } }
+            ?? LexiconFormat.frequencies(for: items.map { bestCount[$0] ?? 1 })
 
-        let order = breadthFirst(trie(spellings, frequencies, script: script))
+        let order = breadthFirst(trie(items, frequencies))
         return try encode(order, script: script)
     }
 
     /// The words in a trie by their swipe keys, each node with the best frequency below it.
-    private static func trie(_ spellings: [String], _ frequencies: [UInt8], script: ScriptAlphabet) -> Node {
+    private static func trie(_ items: [KeyedSpelling], _ frequencies: [UInt8]) -> Node {
         let root = Node()
-        for (spelling, frequency) in zip(spellings, frequencies) {
-            guard let key = LexiconFormat.key(for: spelling, script: script) else { continue }
+        for (item, frequency) in zip(items, frequencies) {
             var node = root
             node.bestFrequency = max(node.bestFrequency, frequency)
-            for letter in key {
+            for letter in item.key {
                 let next = node.children[letter] ?? Node()
                 node.children[letter] = next
                 node = next
                 node.bestFrequency = max(node.bestFrequency, frequency)
             }
-            node.entries.append((spelling, frequency))
+            node.entries.append((item.spelling, frequency))
         }
         return root
     }

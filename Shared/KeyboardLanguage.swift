@@ -70,6 +70,8 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
     case ur
     // Tier-1 Korean Hangul (1.2.1)
     case ko
+    // Complex scripts — Chinese Pinyin
+    case zhHans = "zh-Hans"
     // swiftlint:enable identifier_name
 
     public static let primaryKey = "primaryLanguage"
@@ -85,10 +87,11 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
         "sl", "lt", "lv", "et", "is", "sq", "eu", "gl", "cy", "ga", "mt", "af", "sw", "fil", "az", "uz",
         "ar", "he", "fa", "ur",
         "ko",
+        "zh-Hans",
     ]
 
     /// Learning scopes that ship translated `.xcstrings` UI catalogs across app, keyboard, and kit.
-    public static let uiLocalizedScopes: Set<String> = Set(allLearningScopes)
+    public static let uiLocalizedScopes: Set<String> = Set(allLearningScopes).subtracting(["zh-Hans"])
 
     /// The `.lproj` code for this language's UI translation, or `nil` when Cursive falls back to
     /// the device's system language. Apple's `.xcstrings` compiler emits Norwegian (`no`) as `nb.lproj`.
@@ -115,6 +118,7 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
         case .pt: String(localized: "Portuguese", bundle: KeyboardKitStrings.bundle)
         case .it: String(localized: "Italian", bundle: KeyboardKitStrings.bundle)
         case .nl: String(localized: "Dutch", bundle: KeyboardKitStrings.bundle)
+        case .zhHans: String(localized: "Chinese (Simplified)", bundle: KeyboardKitStrings.bundle)
         default:
             KeyboardKitStrings.locale.localizedString(forLanguageCode: rawValue)?.localizedCapitalized ?? nativeTitle
         }
@@ -128,6 +132,7 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
         case .enAU: "EN-AU"
         case .frFR: "FR"
         case .frCA: "FR-CA"
+        case .zhHans: "拼音"
         default: rawValue.uppercased()
         }
     }
@@ -144,6 +149,14 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
         case .enUS, .enGB, .enCA, .enAU: true
         default: false
         }
+    }
+
+    public var usesWordSpaces: Bool {
+        self != .zhHans
+    }
+
+    public var usesPinyinComposition: Bool {
+        self == .zhHans
     }
 
     /// Learning-store folder scope (`en` keeps the legacy `Learning/` root).
