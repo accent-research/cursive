@@ -53,10 +53,18 @@ public nonisolated struct WordListFile: Equatable, Sendable {
     }
 
     public init(data: Data) {
-        self.init(text: Self.text(from: data))
+        self.init(data: data, affixData: nil)
+    }
+
+    public init(data: Data, affixData: Data?) {
+        self.init(text: Self.text(from: data), affixText: affixData.map(Self.text(from:)))
     }
 
     public init(text: String) {
+        self.init(text: text, affixText: nil)
+    }
+
+    public init(text: String, affixText: String?) {
         if text.hasPrefix("<?xml"), text.contains("<plist") {
             format = .textReplacements
             (entries, skipped) = Self.parseTextReplacements(text)
@@ -68,9 +76,10 @@ public nonisolated struct WordListFile: Equatable, Sendable {
         }
         let format = Self.detectFormat(lines)
         self.format = format
+        let affix = (format == .hunspell) ? affixText.map(HunspellAffix.init(text:)) : nil
         (entries, skipped) = switch format {
         case .aosp: Self.parseAOSP(lines)
-        case .hunspell: Self.parseHunspell(lines)
+        case .hunspell: Self.parseHunspell(lines, affix: affix)
         case .gboard: Self.parseGboard(lines)
         case .jsonLines: Self.parseJSONLines(lines)
         case .textReplacements: ([], 0)
@@ -227,40 +236,6 @@ public nonisolated struct WordListFile: Equatable, Sendable {
         return (entries, skipped)
     }
 
-    /// Hunspell `.dic`: a word count, then `word/FLAGS` or `word` per line, sometimes with
-    /// tab-separated morphology (`word/FLAGS<TAB>po:noun`). Only the stems are read: affix
-    /// rules (in the `.aff` file) that make "walks" and "walked" from "walk" aren't applied.
-    static func parseHunspell(_ lines: [Substring]) -> ([Entry], Int) {
-        var entries: [Entry] = []
-        var skipped = 0
-        for line in lines.dropFirst() {
-            // Entries start at the line's first character; indented lines are comments
-            // (the German dictionaries have some).
-            guard let first = line.first, !first.isWhitespace, first != "#" else { continue }
-            let trimmed = line.trimmingCharacters(in: .whitespaces)
-            var word = ""
-            var escaped = false
-            for character in trimmed {
-                if escaped {
-                    word.append(character)
-                    escaped = false
-                } else if character == "\\" {
-                    escaped = true
-                } else if character == "/" || character == "\t" || character == " " {
-                    break
-                } else {
-                    word.append(character)
-                }
-            }
-            if word.isEmpty {
-                skipped += 1
-            } else {
-                entries.append(Entry(word: word, weight: nil))
-            }
-        }
-        return (entries, skipped)
-    }
-
     /// Gboard's personal-dictionary export (`dictionary.txt` in the zip; unzip it first):
     ///
     ///     # Gboard Dictionary version:2
@@ -304,7 +279,58 @@ public nonisolated struct WordListFile: Equatable, Sendable {
     }
 }
 
-extension WordListFile {
+nonisolated extension WordListFile {
+    /// Hunspell `.dic`: a word count, then `word/FLAGS` or `word` per line, sometimes with
+    /// tab-separated morphology (`word/FLAGS<TAB>po:noun`). When a companion `.aff` is provided,
+    /// `PFX`/`SFX` rules are expanded up to `expansionBudget` entries.
+    static func parseHunspell(_ lines: [Substring], affix: HunspellAffix? = nil) -> ([Entry], Int) {
+        var entries: [Entry] = []
+        var skipped = 0
+        let expansionBudget = DictionaryPackStore.maxWords * 2
+        for line in lines.dropFirst() {
+            guard let first = line.first, !first.isWhitespace, first != "#" else { continue }
+            let (word, flags) = splitHunspellLine(line.trimmingCharacters(in: .whitespaces))
+            guard !word.isEmpty else {
+                skipped += 1
+                continue
+            }
+            if let affix {
+                let remaining = expansionBudget - entries.count
+                guard remaining > 0 else { break }
+                for form in affix.expand(stem: word, rawFlags: flags, maxOut: remaining) {
+                    entries.append(Entry(word: form, weight: nil))
+                }
+            } else {
+                entries.append(Entry(word: word, weight: nil))
+            }
+        }
+        return (entries, skipped)
+    }
+
+    private static func splitHunspellLine(_ trimmed: String) -> (word: String, flags: Substring?) {
+        var word = ""
+        var escaped = false
+        var index = trimmed.startIndex
+        while index < trimmed.endIndex {
+            let character = trimmed[index]
+            if escaped {
+                word.append(character)
+                escaped = false
+            } else if character == "\\" {
+                escaped = true
+            } else if character == "/" {
+                let rest = trimmed[trimmed.index(after: index)...].prefix { !$0.isWhitespace }
+                return (word, rest.isEmpty ? nil : rest)
+            } else if character == "\t" || character == " " {
+                break
+            } else {
+                word.append(character)
+            }
+            index = trimmed.index(after: index)
+        }
+        return (word, nil)
+    }
+
     /// macOS text replacements dragged out of System Settings → Keyboard → Text Replacements
     /// (`Text Substitutions.plist`): an array of `phrase` / `shortcut` dictionaries. The
     /// phrases that are single words are read; shortcuts aren't words.

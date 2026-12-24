@@ -144,6 +144,11 @@ nonisolated enum SwipeUpCapitalization {
                 )
             }
         }
+        if let velocityKnee = findRowOneVelocityKnee(
+            samples: samples, firstReentry: firstReentry, endClusterStart: endClusterStart, geometry: geometry
+        ) {
+            return velocityKnee
+        }
         if min(geometry.originFrame.midY, lastPoint.y) > geometry.topRowMidY + 0.30 * geometry.rowHeight {
             return endClusterStart
         }

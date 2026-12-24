@@ -156,6 +156,8 @@ struct SwipePreviewTests {
         let expected = words.map { engine.decode(path($0), keys: keys, context: []) }
         let previewPath = path("keyboard")
         let previewExpected = engine.preview(previewPath, keys: keys, context: [])
+        #expect(SwipeDecoderEngine.previewBeamWidth == 32)
+        #expect(engine.preview(path("hello"), keys: keys, context: []).first == "hello")
         let previewer = Task.detached {
             var results: [[String]] = []
             for _ in 0 ..< 40 {
