@@ -16,8 +16,9 @@ extension Autocorrection {
         let standardNeighbours: [[UInt8]]
         let diagonalNeighbours: [[UInt8]]
         let maxPenalty: Int
+        let maxEdits: Int
         var bestByState: [UInt64: Int] = [:]
-        var foundNodes: [Lexicon.NodeID: Int] = [:]
+        var foundNodes: [Lexicon.NodeID: (penalty: Int, edits: Int)] = [:]
 
         init(key: [UInt8], lexicon: Lexicon, standardNeighbours: [[UInt8]], diagonalNeighbours: [[UInt8]]) {
             self.key = key
@@ -25,9 +26,11 @@ extension Autocorrection {
             self.standardNeighbours = standardNeighbours
             self.diagonalNeighbours = diagonalNeighbours
             maxPenalty = key.count <= 5 ? 105 : (key.count <= 7 ? 135 : 195)
+            maxEdits = key.count >= 6 ? 2 : 1
         }
 
-        static func minFrequency(for penalty: Int) -> UInt8 {
+        static func minFrequency(for penalty: Int, edits: Int = 0) -> UInt8 {
+            if edits >= 2 { return 120 }
             if penalty <= 75 { return 1 }
             if penalty <= 110 { return 85 }
             if penalty <= 140 { return 105 }
@@ -36,7 +39,7 @@ extension Autocorrection {
 
         mutating func visit(node: Lexicon.NodeID, index: Int, penalty: Int, slips: Int, edits: Int) {
             guard penalty <= maxPenalty,
-                  lexicon.bestFrequency(below: node) >= Self.minFrequency(for: penalty)
+                  lexicon.bestFrequency(below: node) >= Self.minFrequency(for: penalty, edits: edits)
             else { return }
             let stateKey = UInt64(node) << 8 | UInt64(index) << 2 | UInt64(edits)
             if let best = bestByState[stateKey], best <= penalty { return }
@@ -48,21 +51,29 @@ extension Autocorrection {
             }
             stepSubstitutions(node: node, index: index, penalty: penalty, slips: slips, edits: edits)
             stepSwaps(node: node, index: index, penalty: penalty, slips: slips, edits: edits)
-            if edits == 0, slips <= 1, penalty + 50 <= maxPenalty {
-                visit(node: node, index: index + 1, penalty: penalty + 50, slips: slips, edits: 1)
+            let editCost = edits == 0 ? 50 : 55
+            if edits < maxEdits, slips == 0 || (edits == 0 && slips <= 1), penalty + editCost <= maxPenalty {
+                visit(node: node, index: index + 1, penalty: penalty + editCost, slips: slips, edits: edits + 1)
                 for child in lexicon.children(of: node) {
-                    visit(node: child, index: index, penalty: penalty + 50, slips: slips, edits: 1)
+                    visit(node: child, index: index, penalty: penalty + editCost, slips: slips, edits: edits + 1)
                 }
             }
         }
 
         private mutating func recordEnd(node: Lexicon.NodeID, penalty: Int, slips: Int, edits: Int) {
             if lexicon.entryCount(of: node) > 0 {
-                foundNodes[node] = min(foundNodes[node] ?? .max, penalty)
+                if let old = foundNodes[node] {
+                    if penalty < old.penalty || (penalty == old.penalty && edits < old.edits) {
+                        foundNodes[node] = (penalty, edits)
+                    }
+                } else {
+                    foundNodes[node] = (penalty, edits)
+                }
             }
-            if edits == 0, slips <= 1, penalty + 50 <= maxPenalty {
+            let editCost = edits == 0 ? 50 : 55
+            if edits < maxEdits, slips == 0 || (edits == 0 && slips <= 1), penalty + editCost <= maxPenalty {
                 for child in lexicon.children(of: node) {
-                    visit(node: child, index: key.count, penalty: penalty + 50, slips: slips, edits: 1)
+                    visit(node: child, index: key.count, penalty: penalty + editCost, slips: slips, edits: edits + 1)
                 }
             }
         }
@@ -145,14 +156,14 @@ extension Autocorrection {
                 key: key, lexicon: lexicon, standardNeighbours: standard, diagonalNeighbours: diagonal
             )
             walker.visit(node: Lexicon.root, index: 0, penalty: 0, slips: 0, edits: 0)
-            for (node, penalty) in walker.foundNodes {
-                let req = Int(DiscreteSloppyWalker.minFrequency(for: penalty))
+            for (node, result) in walker.foundNodes {
+                let req = Int(DiscreteSloppyWalker.minFrequency(for: result.penalty, edits: result.edits))
                 for entry in lexicon.entries(of: node)
                     where Int(entry.frequency) >= req && entry.spelling == entry.spelling.lowercased()
                 {
                     let old = found[entry.spelling]
                     found[entry.spelling] = (
-                        max(old?.frequency ?? 0, Int(entry.frequency)), min(old?.penalty ?? .max, penalty)
+                        max(old?.frequency ?? 0, Int(entry.frequency)), min(old?.penalty ?? .max, result.penalty)
                     )
                 }
             }
@@ -164,22 +175,35 @@ extension Autocorrection {
         let perTap: [[(cost: Float, letter: UInt8)]]
         let lexicon: Lexicon
         let maxCost: Float
+        let maxEdits: Int
         var bestByState: [UInt64: Float] = [:]
-        var foundNodes: [Lexicon.NodeID: Float] = [:]
+        var foundNodes: [Lexicon.NodeID: (cost: Float, edits: Int)] = [:]
 
         mutating func visit(node: Lexicon.NodeID, index: Int, cost: Float, edits: Int) {
-            guard cost <= maxCost, !(cost > 4.5 && lexicon.bestFrequency(below: node) < 80) else { return }
+            guard cost <= maxCost,
+                  !(edits >= 2 && lexicon.bestFrequency(below: node) < 120),
+                  !(cost > 4.5 && lexicon.bestFrequency(below: node) < 80)
+            else { return }
             let stateKey = UInt64(node) << 8 | UInt64(index) << 2 | UInt64(edits)
             if let best = bestByState[stateKey], best <= cost { return }
             bestByState[stateKey] = cost
 
             if index == perTap.count {
                 if lexicon.entryCount(of: node) > 0 {
-                    foundNodes[node] = min(foundNodes[node] ?? .infinity, cost)
+                    if let old = foundNodes[node] {
+                        if cost < old.cost || (cost == old.cost && edits < old.edits) {
+                            foundNodes[node] = (cost, edits)
+                        }
+                    } else {
+                        foundNodes[node] = (cost, edits)
+                    }
                 }
-                if edits == 0, cost + 2.8 <= maxCost {
+                let insertCost: Float = edits == 0 ? 2.8 : 3.0
+                if edits < maxEdits, cost + insertCost <= maxCost,
+                   !(edits >= 1 && lexicon.bestFrequency(below: node) < 120)
+                {
                     for child in lexicon.children(of: node) {
-                        visit(node: child, index: index, cost: cost + 2.8, edits: 1)
+                        visit(node: child, index: index, cost: cost + insertCost, edits: edits + 1)
                     }
                 }
                 return
@@ -193,8 +217,7 @@ extension Autocorrection {
         }
 
         private mutating func stepSwapsAndEdits(node: Lexicon.NodeID, index: Int, cost: Float, edits: Int) {
-            guard edits == 0 else { return }
-            if index + 1 < perTap.count {
+            if edits == 0, index + 1 < perTap.count {
                 for firstOpt in perTap[index + 1].prefix(3) {
                     guard let mid = lexicon.child(of: node, letter: firstOpt.letter) else { continue }
                     for secondOpt in perTap[index].prefix(3) where firstOpt.letter != secondOpt.letter {
@@ -207,10 +230,15 @@ extension Autocorrection {
                     }
                 }
             }
-            if cost + 2.6 <= maxCost {
-                visit(node: node, index: index + 1, cost: cost + 2.6, edits: 1)
+            guard edits < maxEdits, !(edits >= 1 && lexicon.bestFrequency(below: node) < 120) else { return }
+            let deleteCost: Float = edits == 0 ? 2.6 : 3.0
+            if cost + deleteCost <= maxCost {
+                visit(node: node, index: index + 1, cost: cost + deleteCost, edits: edits + 1)
+            }
+            let insertCost: Float = edits == 0 ? 2.8 : 3.0
+            if cost + insertCost <= maxCost {
                 for child in lexicon.children(of: node) {
-                    visit(node: child, index: index, cost: cost + 2.8, edits: 1)
+                    visit(node: child, index: index, cost: cost + insertCost, edits: edits + 1)
                 }
             }
         }
@@ -232,12 +260,13 @@ extension Autocorrection {
             return twoLetterSpatialCandidates(perTap: perTap, lexicons: lexicons)
         }
         let maxCost = 2.8 + 0.95 * Float(count)
+        let maxEdits = count >= 6 ? 2 : 1
         var found: [String: (frequency: Int, penalty: Int)] = [:]
         for lexicon in lexicons {
-            var walker = SpatialTrieWalker(perTap: perTap, lexicon: lexicon, maxCost: maxCost)
+            var walker = SpatialTrieWalker(perTap: perTap, lexicon: lexicon, maxCost: maxCost, maxEdits: maxEdits)
             walker.visit(node: Lexicon.root, index: 0, cost: 0, edits: 0)
-            for (node, cost) in walker.foundNodes {
-                let minFreq = cost > 4.5 ? 80 : 1
+            for (node, result) in walker.foundNodes {
+                let minFreq = result.edits >= 2 ? 120 : (result.cost > 4.5 ? 80 : 1)
                 for entry in lexicon.entries(of: node) where Int(entry.frequency) >= minFreq {
                     let old = found[entry.spelling]
                     found[entry.spelling] = (
@@ -258,6 +287,7 @@ extension Autocorrection {
         let inv2SX2 = 0.5 / (model.motorSigmaX * model.motorSigmaX)
         let inv2SY2 = 0.5 / (model.motorSigmaY * model.motorSigmaY)
         let muY = model.motorMuY
+        let tailDF = model.motorTailDF
         let offCentreLimit = -(muY * muY * inv2SY2) - 0.20
         let centres = tapContext.effectiveCentres
         var anyOffCentre = false
@@ -267,7 +297,7 @@ extension Autocorrection {
             let typedLetter = typedKey[idx]
             let typedLL = tapLogLikelihood(
                 point, centre: centres[Int(typedLetter)],
-                inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: muY
+                inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: muY, tailDF: tailDF
             )
             if typedLL < offCentreLimit {
                 anyOffCentre = true
@@ -276,7 +306,7 @@ extension Autocorrection {
             for candidate in UInt8(0) ..< 26 where candidate != typedLetter {
                 let candLL = tapLogLikelihood(
                     point, centre: centres[Int(candidate)],
-                    inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: muY
+                    inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: muY, tailDF: tailDF
                 )
                 let relative = max(0, typedLL - candLL)
                 if relative <= 2.35 || candLL >= -2.8 {

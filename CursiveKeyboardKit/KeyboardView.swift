@@ -158,6 +158,8 @@ public final class KeyboardView: UIView {
     var outbox = Outbox()
     /// Ephemeral pitch-normalized tap positions for the word currently being typed (`+TapContext.swift`).
     var wordTaps = WordTapBuffer()
+    /// Ephemeral pitch-normalized position of the most recent `.space` tap (`+TapContext.swift`).
+    var lastSpaceTap: (point: TapPoint, keyCentres: [TapPoint])?
     /// Decode finished swipes off the main thread (the keyboard turns it on; tests that drive
     /// the view directly get their swipes at once).
     public var decodesInBackground = false

@@ -12,6 +12,8 @@ extension KeyboardViewController {
         var atSentenceStart: Bool
         var context: [String]
         var tapContext: TapContext?
+        var spaceTapPoint: TapPoint?
+        var spaceKeyCentres: [TapPoint]?
     }
 
     struct RetroactiveCorrection {
@@ -51,30 +53,80 @@ extension KeyboardViewController {
             .union(offensiveWordsToSuggestLess).union(dictionaryChanges.changes.keys)
         let penalties = isLearningActive ? learnedWords.rejectionPenalties() : [:]
         let supplementary = supplementaryLexicon
+        let kept = keptOriginals
         let nextWord = next.word
         let work = retroWork
         let generation = retroGeneration
+        let boundaryOriginal = previous.word + " " + nextWord
+        let boundary = Autocorrection.ElasticBoundaryContext(
+            leftWord: previous.word, rightWord: nextWord,
+            leftTapContext: previous.tapContext, rightTapContext: nextTapContext,
+            spaceTapPoint: previous.spaceTapPoint,
+            keyCentres: previous.spaceKeyCentres ?? previous.tapContext?.keyCentres ?? nextTapContext?.keyCentres
+        )
+        let input = RetroQueryInput(
+            previous: previous, nextWord: nextWord, nextAtSentenceStart: nextAtSentenceStart,
+            nextTapContext: nextTapContext, boundary: boundary, boundaryOriginal: boundaryOriginal,
+            lexicons: lexicons, strength: strength, counts: counts, suggestedLess: suggestedLess,
+            penalties: penalties, supplementary: supplementary, kept: kept, model: model
+        )
         work.queue.async { [weak self] in
-            let replacement = Autocorrection.retroactiveCorrection(
-                for: previous.word, lexicons: lexicons, strength: strength,
-                isUserWord: { (counts[$0] ?? 0) >= LearnedWords.newWordThreshold || supplementary.containsWord($0) },
-                isDemoted: { suggestedLess.contains($0) },
-                demotionPenalty: { Float(penalties[$0] ?? 0) },
-                learnedUses: { counts[$0] ?? 0 },
-                atSentenceStart: previous.atSentenceStart,
-                before: previous.context, next: nextWord,
-                nextAtSentenceStart: nextAtSentenceStart, nextTapContext: nextTapContext,
-                model: model, tapContext: previous.tapContext
-            )
-            guard let replacement else { return }
-            work.store(.init(
-                original: previous.word, replacement: replacement, middle: middle,
-                atSentenceStart: previous.atSentenceStart, generation: generation
-            ))
+            guard let found = Self.evaluateRetroactive(input, generation: generation) else { return }
+            work.store(found)
             DispatchQueue.main.async { [weak self] in
                 MainActor.assumeIsolated { self?.applyRetroactiveCorrection() }
             }
         }
+    }
+
+    private struct RetroQueryInput {
+        var previous: UncorrectedWord
+        var nextWord: String
+        var nextAtSentenceStart: Bool
+        var nextTapContext: TapContext?
+        var boundary: Autocorrection.ElasticBoundaryContext
+        var boundaryOriginal: String
+        var lexicons: [Lexicon]
+        var strength: CorrectionStrength
+        var counts: [String: Int]
+        var suggestedLess: Set<String>
+        var penalties: [String: Double]
+        var supplementary: SupplementaryLexicon
+        var kept: Set<String>
+        var model: any ContextModel
+    }
+
+    private nonisolated static func evaluateRetroactive(_ input: RetroQueryInput, generation: Int) -> RetroWork.Found? {
+        let isUser: (String) -> Bool = {
+            (input.counts[$0] ?? 0) >= LearnedWords.newWordThreshold || input.supplementary.containsWord($0)
+        }
+        let isDemoted: (String) -> Bool = { input.suggestedLess.contains($0) }
+        if !input.kept.contains(input.boundaryOriginal.lowercased()),
+           let revision = Autocorrection.elasticBoundaryCorrection(
+               for: input.boundary, lexicons: input.lexicons, strength: input.strength,
+               isUserWord: isUser, isDemoted: isDemoted,
+               atSentenceStart: input.previous.atSentenceStart, before: input.previous.context, model: input.model
+           )
+        {
+            return .init(
+                original: input.boundaryOriginal, replacement: revision.replacement, middle: "",
+                atSentenceStart: input.previous.atSentenceStart, generation: generation
+            )
+        }
+        guard let replacement = Autocorrection.retroactiveCorrection(
+            for: input.previous.word, lexicons: input.lexicons, strength: input.strength,
+            isUserWord: isUser, isDemoted: isDemoted,
+            demotionPenalty: { Float(input.penalties[$0] ?? 0) },
+            learnedUses: { input.counts[$0] ?? 0 },
+            atSentenceStart: input.previous.atSentenceStart,
+            before: input.previous.context, next: input.nextWord,
+            nextAtSentenceStart: input.nextAtSentenceStart, nextTapContext: input.nextTapContext,
+            model: input.model, tapContext: input.previous.tapContext
+        ) else { return nil }
+        return .init(
+            original: input.previous.word, replacement: replacement,
+            middle: " " + input.nextWord, atSentenceStart: input.previous.atSentenceStart, generation: generation
+        )
     }
 
     /// Puts in a correction worked out by `scheduleRetroactiveCorrection`, if the text still
@@ -96,6 +148,40 @@ extension KeyboardViewController {
             proxy.deleteBackward()
         }
         proxy.insertText(found.replacement + tail)
+        unlearnRetroactiveOriginal(found, stem: stem, tail: tail)
+        let correction = RetroactiveCorrection(
+            original: found.original, replacement: found.replacement, tail: tail
+        )
+        lastRetroactiveCorrection = correction
+        retroactiveUndoBar = correction
+        noteRecentCorrection(original: found.original, replacement: found.replacement)
+        announceCorrection(from: found.original, to: found.replacement)
+        showRetroactiveUndoChip(correction)
+        noteOwnEdit()
+    }
+
+    private func unlearnRetroactiveOriginal(_ found: RetroWork.Found, stem: String, tail: String) {
+        if found.original.contains(" ") {
+            let parts = found.original.split(separator: " ").map(String.init)
+            for part in parts {
+                let oldSpelling = learnedWords.knows(part) ? part : part.lowercased()
+                learnedWords.unlearn(oldSpelling)
+                unrecordSessionWord(oldSpelling, weight: 1)
+            }
+            decoderEngine?.refreshLearnedCounts()
+            if let pending = pendingPrevious,
+               parts.contains(where: { $0.lowercased() == pending.previous.lowercased() })
+            {
+                let newPrevious = SwipeContext.words(before: found.replacement).last ?? found.replacement
+                pendingPrevious = (pending.word, newPrevious)
+            }
+            if let pending = pendingWord,
+               parts.contains(where: { $0.lowercased() == pending.word.lowercased() })
+            {
+                pendingWord = nil
+            }
+            return
+        }
         // It was learned as the next word went in: take that use back from persistent and session
         // stores, and move learned pairs / `pendingPrevious` to the corrected word.
         let oldSpelling = learnedWords.knows(found.original) ? found.original : found.original.lowercased()
@@ -118,15 +204,6 @@ extension KeyboardViewController {
         if let index = swipedWords.lastIndex(where: { $0.position == oldSwipePos }) {
             swipedWords[index].position = WordPosition.before(stem + found.replacement + " ")
         }
-        let correction = RetroactiveCorrection(
-            original: found.original, replacement: found.replacement, tail: tail
-        )
-        lastRetroactiveCorrection = correction
-        retroactiveUndoBar = correction
-        noteRecentCorrection(original: found.original, replacement: found.replacement)
-        announceCorrection(from: found.original, to: found.replacement)
-        showRetroactiveUndoChip(correction)
-        noteOwnEdit()
     }
 
     /// The text after `found.original` up to the cursor, if `text` still ends with

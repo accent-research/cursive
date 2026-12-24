@@ -36,6 +36,8 @@ extension Autocorrection {
         var motorSigmaX: Float = 0.40
         var motorSigmaY: Float = 0.34
         var motorMuY: Float = 0.14
+        /// Degrees of freedom for the 2D Student-`t` motor density (`<= 0` falls back to Gaussian).
+        var motorTailDF: Float = 5.0
         var motorPrior: Float = -2.0
         var motorDiffCost: Float = 0.35
         var motorSwapPenalty: Float = 3.2

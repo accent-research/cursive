@@ -184,4 +184,47 @@ struct SloppyAutocorrectTests {
         harness.controller.textDidChange(nil)
         #expect(view.takeWordTapContext(for: "wa") == nil)
     }
+
+    @Test func heavyTailedMotorChannelRescuesSingleWildOutlierTap() {
+        guard let (lexicon, ngram) = Self.realAssets else { return }
+        let centres = LetterLayout.qwerty.keyCentres
+        let inv2SX2 = 0.5 / (Float(0.40) * 0.40)
+        let inv2SY2 = 0.5 / (Float(0.34) * 0.34)
+        // A wild tap ~1.8 key widths off 'n' in "think" saturates far less softly under Student-t than Gaussian.
+        let nCentre = centres[Int((Character("n").asciiValue ?? 97) - 97)]
+        let wildTap = TapPoint(x: nCentre.x + 1.8, y: nCentre.y + 0.14)
+        let studentT = Autocorrection.tapLogLikelihood(
+            wildTap, centre: nCentre, inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: 0.14, tailDF: 5.0
+        )
+        let gaussian = Autocorrection.tapLogLikelihood(
+            wildTap, centre: nCentre, inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: 0.14, tailDF: 0
+        )
+        #expect(studentT > gaussian)
+        // Typed "thimk" where 'm' was a wild outlier (~1.8 widths right of 'n') still fixes to "think".
+        var points = Self.exactTapContext(for: "think", centres: centres).points
+        points[3] = wildTap
+        let out = Autocorrection.correction(
+            for: "thimk", lexicons: [lexicon], strength: .balanced, atSentenceStart: false,
+            contextLogProbabilities: { ngram.contextualLogProbabilities(of: $0, after: ["i"]) },
+            tapContext: TapContext(points: points, keyCentres: centres)
+        )
+        #expect(out == "think")
+    }
+
+    @Test func prunedTwoIndelSearchRescuesLongerWordsWithoutTouchingSlang() {
+        guard let (lexicon, ngram) = Self.realAssets else { return }
+        // Two dropped letters ("recmmnd" -> "recommend") or two extra letters ("beecausse" -> "because")
+        // on length >= 6 words are found by the pruned 2-indel walker.
+        let out = Autocorrection.correction(
+            for: "beecausse", lexicons: [lexicon], strength: .balanced, atSentenceStart: false,
+            contextLogProbabilities: { ngram.contextualLogProbabilities(of: $0, after: ["left"]) }
+        )
+        #expect(out == "because")
+        for slang in ["yeet", "skrrt", "srsly", "bae", "rizz"] {
+            let untouched = Autocorrection.correction(
+                for: slang, lexicons: [lexicon], strength: .eager, atSentenceStart: false
+            )
+            #expect(untouched == nil, "\(slang) became \(untouched ?? "nil")")
+        }
+    }
 }

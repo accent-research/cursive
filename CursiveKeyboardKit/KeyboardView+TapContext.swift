@@ -41,6 +41,13 @@ extension KeyboardView {
 
     public func clearWordTaps() {
         wordTaps.reset()
+        lastSpaceTap = nil
+    }
+
+    /// Reads and clears the most recent pitch-normalized `.space` tap coordinate.
+    public func takeLastSpaceTap() -> (point: TapPoint, keyCentres: [TapPoint])? {
+        defer { lastSpaceTap = nil }
+        return lastSpaceTap
     }
 
     /// Reads and clears the current word's tap coordinates when they match `word` letter-for-letter.
@@ -92,6 +99,16 @@ extension KeyboardView {
             wordTaps.keyCentres = frame.centres
             wordTaps.letters.append(letter)
             wordTaps.points.append(mapped)
+        case .space:
+            if currentLayer == .letters, let point, let frame = currentPitchFrame() {
+                let mapped = TapPoint(
+                    x: Float((point.x - frame.origin.x) / frame.pitchX),
+                    y: Float((point.y - frame.origin.y) / frame.pitchY)
+                )
+                lastSpaceTap = (mapped, frame.centres)
+            } else {
+                lastSpaceTap = nil
+            }
         default:
             return
         }
@@ -99,12 +116,13 @@ extension KeyboardView {
 
     func recordTapAfterTrigger(_ action: KeyAction) {
         switch action {
-        case .shift, .capsLock, .backspace:
+        case .shift, .capsLock, .backspace, .space:
             return
         case let .character(char) where singleLetterIndex(char) != nil:
             return
         default:
             wordTaps.reset()
+            lastSpaceTap = nil
         }
     }
 

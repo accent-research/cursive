@@ -110,10 +110,10 @@ extension KeyboardViewController {
             return AutocorrectTurn()
         }
         let typed = finished.word, stem = String(before.dropLast(typed.count))
+        let spaceTap = separator == " " ? keyboardView.takeLastSpaceTap() : nil
         let taps = takeCalibratedTapContext(for: typed, stem: stem), context = SwipeContext.words(before: stem)
         let learned = learnedWords, active = isLearningActive, suggestedLess = manualSuggestedLessWords
-        let supplementary = supplementaryLexicon
-        let penalties = active ? learnedWords.rejectionPenalties() : [:]
+        let supplementary = supplementaryLexicon, penalties = active ? learnedWords.rejectionPenalties() : [:]
         let scorers = Self.contextScores(decoder, after: context)
         guard let replacement = Autocorrection.correction(
             for: typed, lexicons: decoder.lexiconsForTyping, strength: keyboardView.settings.correctionStrength,
@@ -127,7 +127,7 @@ extension KeyboardViewController {
             stagePendingTouchTurn(word: typed, raw: taps.raw, lexicons: decoder.lexiconsForTyping, corrected: false)
             uncorrectedWord = .init(
                 word: typed, before: stem, atSentenceStart: finished.atSentenceStart, context: context,
-                tapContext: taps.calibrated
+                tapContext: taps.calibrated, spaceTapPoint: spaceTap?.point, spaceKeyCentres: spaceTap?.keyCentres
             )
             return AutocorrectTurn(nextTapContext: taps.calibrated, nextAtSentenceStart: finished.atSentenceStart)
         }
