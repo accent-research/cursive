@@ -12,6 +12,7 @@ extension KeyboardViewController {
     }
 
     func shouldAutoCapitalize() -> Bool {
+        guard activeLanguage.script.hasCase else { return false }
         let proxy = textDocumentProxy
         switch proxy.autocapitalizationType ?? .sentences {
         case .none:
@@ -81,5 +82,20 @@ extension KeyboardViewController {
     func keyboardViewLockNumbers(_ view: KeyboardView) {
         isOneShotNumbers = false
         view.setLayer(.numbers)
+    }
+
+    func keyboardViewNextKeyboard(_: KeyboardView, from: UIView, with event: UIEvent) {
+        handleInputModeList(from: from, with: event)
+    }
+
+    func keyboardViewAdvanceToNextInputMode(_: KeyboardView) {
+        advanceToNextInputMode()
+    }
+
+    func keyboardView(_: KeyboardView, moveCursorBy offset: Int) {
+        guard !isPanelSearching, !isEmojiSearching else { return }
+        isComposingHangul = false
+        clearSuggestions()
+        textDocumentProxy.adjustTextPosition(byCharacterOffset: offset)
     }
 }

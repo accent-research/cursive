@@ -1,6 +1,25 @@
 import Foundation
 
-/// Script family used by each `KeyboardLanguage` (expanded in Phase 2 as non-Latin languages land).
+/// Script family used by each `KeyboardLanguage`.
 public extension KeyboardLanguage {
-    var script: ScriptAlphabet { .latin }
+    var script: ScriptAlphabet {
+        switch self {
+        case .ru, .kk, .uk, .bg, .be, .sr, .mk, .ky, .mn, .tg:
+            .cyrillic
+        case .el:
+            .greek
+        case .hy:
+            .armenian
+        case .ka:
+            .georgian
+        case .he:
+            .hebrew
+        case .ar, .fa, .ur:
+            .arabic
+        case .ko:
+            .hangul
+        default:
+            .latin
+        }
+    }
 }

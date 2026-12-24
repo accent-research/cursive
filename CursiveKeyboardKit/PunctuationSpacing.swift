@@ -13,7 +13,10 @@ public nonisolated enum PunctuationSpacing {
     static let opening: Set<Character> = ["(", "[", "{", "“", "«", "„", "‹", "‚", "⟨", "¡", "¿"]
     static let closing: Set<Character> = [")", "]", "}", "”", "»", "›", "⟩"]
     /// Punctuation after which a swiped word gets a space ("word," + swipe → "word, next").
-    static let endsClause: Set<Character> = [".", ",", "!", "?", ";", ":"]
+    static let endsClause: Set<Character> = [
+        ".", ",", "!", "?", ";", ":", "،", "؛", "؟", "۔", "։", "՞", "՜", "՛", "·",
+    ]
+    static let sentenceTerminators: Set<Character> = [".", "!", "?", "؟", "۔", "։"]
     /// Symbols that start a token after a swiped word or deferred post-punctuation space.
     static let leadingWordSymbols: Set<Character> = ["§", "№", "¶", "@", "#", "&", "•"]
 
@@ -85,7 +88,7 @@ public nonisolated enum PunctuationSpacing {
         {
             rest = rest.dropLast()
         }
-        guard let last = rest.last, ".!?".contains(last) else { return false }
+        guard let last = rest.last, sentenceTerminators.contains(last) else { return false }
         return last != "." || abbreviation(endingWith: rest) == nil
     }
 
@@ -140,7 +143,7 @@ public nonisolated enum PunctuationSpacing {
             if char == "\n" {
                 return text.index(after: index)
             }
-            guard ".!?".contains(char) else { continue }
+            guard sentenceTerminators.contains(char) else { continue }
             let next = text.index(after: index)
             if next < text.endIndex, text[next].isLetter {
                 continue

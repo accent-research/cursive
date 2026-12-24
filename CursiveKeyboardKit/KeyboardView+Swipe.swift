@@ -198,7 +198,7 @@ extension KeyboardView {
             // Two thumbs on a split keyboard: any real movement makes it a swipe.
             return distanceSquared(point, start) > Self.handoffSlop * Self.handoffSlop
         }
-        if currentLayer == .letters, settings.swipeUpToCapitalize {
+        if currentLayer == .letters, language.script.hasCase, settings.swipeUpToCapitalize {
             let triggerHit = tracking.canTriggerSwipeUpCap && point.y <= swipeUpCapY(for: tracking.originKey)
             if tracking.capitalizedBySwipeUp || triggerHit {
                 return true

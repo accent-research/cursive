@@ -103,8 +103,13 @@ enum KeyboardLayout {
         "$": ["€", "£", "¥", "¢", "₩", "₺", "₫"],
         "€": ["$", "£", "¥", "¢", "₩", "₺", "₫"],
         "£": ["€", "$", "¥", "¢", "₩", "₺", "₫"],
-        "₺": ["$", "€", "£", "¥"],
-        "₫": ["$", "€", "£", "¥"],
+        "₺": ["$", "€", "£", "¥"], "₫": ["$", "€", "£", "¥"],
+        "₽": ["$", "€", "£", "¥"], "₸": ["$", "€", "£", "¥"],
+        "₴": ["$", "€", "£", "¥"], "₮": ["$", "€", "£", "¥"],
+        "֏": ["$", "€", "£", "¥"], "₾": ["$", "€", "£", "¥"],
+        "₼": ["$", "€", "£", "¥"], "₪": ["$", "€", "£", "¥"],
+        "﷼": ["$", "€", "£", "¥"], "₨": ["$", "€", "£", "¥"],
+        "₩": ["$", "€", "£", "¥"], "₱": ["$", "€", "£", "¥"],
         "&": ["§"],
         "#": ["§"],
         "\"": ["“", "”", "„", "«", "»"],
@@ -136,6 +141,8 @@ enum KeyboardLayout {
     static let numberSymbols: [String: String] = [
         "1": "[", "2": "]", "3": "{", "4": "}", "5": "#", "6": "%", "7": "^", "8": "*", "9": "+", "0": "=",
         "-": "_", "/": "\\", ":": "|", ";": "~", "(": "<", ")": ">", "$": "€", "€": "$", "£": "€",
+        "₽": "$", "₸": "$", "₴": "$", "₮": "$", "֏": "$", "₾": "$", "₼": "$",
+        "₪": "$", "﷼": "$", "₨": "$", "₩": "$", "₱": "$",
         "&": "£", "@": "¥", "\"": "•",
     ]
 
@@ -188,14 +195,14 @@ enum KeyboardLayout {
         var more: [String] = []
         if layer == .letters {
             more += language.preferredAccents[character] ?? []
-            if language == .es || language == .ca, let secondary, secondary == "?" || secondary == "!" {
+            if [.es, .ca, .eu, .gl].contains(language), let secondary, secondary == "?" || secondary == "!" {
                 more += variants[secondary] ?? []
             }
         }
         more += variants[character] ?? []
-        if layer == .letters, variants[character] == nil, character.count == 1,
+        if layer == .letters, letters.script == .latin, variants[character] == nil, character.count == 1,
            character.first?.isLetter == true, character.first?.isASCII == false,
-           let folded = LexiconFormat.key(for: character), folded.count == 1
+           let folded = LexiconFormat.key(for: character, script: .latin), folded.count == 1
         {
             let base = String(UnicodeScalar(folded[0] + 97))
             more.append(base)
@@ -355,17 +362,11 @@ extension KeyboardLayout {
             ]
         case .letters:
             let rows = letters.rowStrings
-            // Dvorak/BÉPO/Nativo have 9 bottom letters, Neo 2 has 8, AZERTY has 6, others have 7.
-            let side: CGFloat = switch rows[2].count {
-            case 9...: 1.0
-            case 8: 1.3
-            case 6: 1.5
-            default: 1.4
-            }
-            return [
-                KeySpec.chars(rows[0]),
-                KeySpec.chars(rows[1]),
-                [KeySpec(.shift, width: side)] + KeySpec.chars(rows[2]) + [KeySpec(.backspace, width: side)],
+            let lastRow = rows[rows.count - 1]
+            let side: CGFloat = lastRow.count >= 9 ? 1.0 : lastRow.count == 8 ? 1.3 : lastRow.count == 6 ? 1.5 : 1.4
+            let leadAction: KeyAction = letters.hasShiftKey ? .shift : .switchLayer(.symbols)
+            return rows.dropLast().map { KeySpec.chars($0) } + [
+                [KeySpec(leadAction, width: side)] + KeySpec.chars(lastRow) + [KeySpec(.backspace, width: side)],
             ]
         case .numbers:
             return [

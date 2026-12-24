@@ -86,6 +86,7 @@ extension KeyboardViewController {
         if languageChanged {
             pendingWord = nil
             lastCorrection = nil
+            isComposingHangul = false
             clearSuggestions()
             activeLanguage = language
         }

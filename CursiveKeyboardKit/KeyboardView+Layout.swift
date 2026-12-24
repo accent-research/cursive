@@ -134,13 +134,17 @@ public extension KeyboardView {
         // The grid layouts have five letter rows: taller, so keys stay a usable size (user,
         // 2026-11-13: not too tall, the grid is meant for one hand).
         let base: CGFloat = if isPad, !isSplit {
-            layout.isGrid ? 380 : 310
+            layout.isGrid ? 380 : (layout.hasFourLetterRows ? 345 : 310)
+        } else if layout.isGrid {
+            isLandscape ? 230 : 320
+        } else if layout.hasFourLetterRows {
+            isLandscape ? 215 : 295
         } else {
-            layout.isGrid ? (isLandscape ? 230 : 320) : (isLandscape ? 200 : 270)
+            isLandscape ? 200 : 270
         }
         // Never so short that a row of keys gets thinner than `minimumKeyHeight` (the grid's six
         // rows in landscape at the smallest height did, 2026-11-13).
-        let rows: CGFloat = layout.isGrid ? 6 : 4
+        let rows: CGFloat = layout.isGrid ? 6 : (layout.hasFourLetterRows ? 5 : 4)
         let keys = max(((base - topBarHeight) * CGFloat(scale)).rounded(), rows * (minimumKeyHeight + 8))
         return topBarHeight + keys
     }

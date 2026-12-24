@@ -14,7 +14,10 @@ extension KeyboardViewController {
 
     /// Punctuation that finishes a word and triggers a correction (not hyphens, slashes and
     /// the like, which join words and names).
-    static let correctingPunctuation: Set<String> = [".", ",", "!", "?", ";", ":", ")", "\"", "”"]
+    static let correctingPunctuation: Set<String> = [
+        ".", ",", "!", "?", ";", ":", ")", "\"", "”",
+        "،", "؛", "؟", "۔", "։", "՞", "՜", "՛", "·",
+    ]
 
     /// On in the app, the field allows it, and nothing private is going on.
     var isAutocorrectActive: Bool {
