@@ -164,4 +164,27 @@ struct URLBarTests {
             })
         }
     }
+
+    @Test func cleanLinkChipStripsTrackingParamsAndUndoesWithOneBackspace() throws {
+        let dirty = Self.https + "example.com/article?id=42&utm_source=social&fbclid=abc#top"
+        let clean = Self.https + "example.com/article?id=42#top"
+
+        for keyboardType in [UIKeyboardType.default, .URL] {
+            try withHarness(text: dirty, configure: { $0.keyboardType = keyboardType }, body: { keyboard in
+                let bar = keyboard.controller.suggestionBar
+                #expect(bar.shownTitles == [nil, "Clean link", nil])
+                #expect(bar.tapAction(at: 1))
+                keyboard.controller.flushBarWork()
+                #expect(keyboard.text == clean)
+                #expect(bar.shownTitles != [nil, "Clean link", nil])
+
+                keyboard.tap(.backspace)
+                #expect(keyboard.text == dirty)
+            })
+        }
+
+        try withHarness(text: dirty, configure: { $0.isSecureTextEntry = true }, body: { keyboard in
+            #expect(keyboard.controller.suggestionBar.shownTitles == [nil, nil, nil])
+        })
+    }
 }

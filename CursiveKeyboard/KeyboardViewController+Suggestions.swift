@@ -203,7 +203,11 @@ extension KeyboardViewController {
         else { return }
         let new = result.predictions
         typingSession.bar.showPredictions(new)
-        if new.isEmpty, let suggestions {
+        if suggestions == nil, let chips = result.urlBarChips,
+           chips.contains(where: { $0?.undoOriginal != nil })
+        {
+            showURLBarChips(chips)
+        } else if new.isEmpty, let suggestions {
             suggestionBar.show(suggestions)
         } else if new.isEmpty, suggestions == nil, let chips = result.urlBarChips {
             showURLBarChips(chips)

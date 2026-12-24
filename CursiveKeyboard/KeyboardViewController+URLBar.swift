@@ -22,6 +22,7 @@ extension KeyboardViewController {
         var title: String
         var deleteCount: Int
         var insertText: String
+        var undoOriginal: String?
     }
 
     /// True for address, URL, search, and browser-omnibox fields where static URL chips belong.
@@ -87,13 +88,26 @@ extension KeyboardViewController {
         return lower.contains("://") || lower == "www" || lower.hasPrefix(wwwPrefix)
     }
 
-    /// Computes URL quick-insert chips from a synchronous snapshot of field state and text.
+    /// Computes URL quick-insert chips (and offline `"Clean link"`) from a synchronous snapshot.
     static func urlBarChips(
-        isURLBar: Bool, allowsInlineScheme: Bool, before: String, after: String
+        isURLBar: Bool, allowsInlineScheme: Bool, before: String, after: String,
+        cleanLinkTitle: String? = nil
     ) -> [URLBarChip?]? {
         guard !WordAtCursor.startsWord(after),
               after.isEmpty || after.first?.isWhitespace == true
         else { return nil }
+        if let cleanLinkTitle, let clean = URLCleaner.cleanTrailingURL(in: before) {
+            return [
+                nil,
+                .init(
+                    title: cleanLinkTitle,
+                    deleteCount: clean.deleteCount,
+                    insertText: clean.replacement,
+                    undoOriginal: clean.original
+                ),
+                nil,
+            ]
+        }
         if isURLBar {
             return urlFieldChips(for: before)
         }
@@ -166,11 +180,17 @@ extension KeyboardViewController {
     }
 
     func currentURLBarChips(before text: String, after: String) -> [URLBarChip?]? {
-        suggestions == nil
-            ? Self.urlBarChips(
-                isURLBar: isURLBarField, allowsInlineScheme: allowsInlineURLSchemeBar, before: text, after: after
-            )
+        guard suggestions == nil else { return nil }
+        let cleanTitle: String? = !isFieldBlind && textDocumentProxy.isSecureTextEntry != true
+            ? String(localized: "Clean link", bundle: KeyboardStrings.bundle)
             : nil
+        return Self.urlBarChips(
+            isURLBar: isURLBarField,
+            allowsInlineScheme: allowsInlineURLSchemeBar,
+            before: text,
+            after: after,
+            cleanLinkTitle: cleanTitle
+        )
     }
 
     func showURLBarChips(_ chips: [URLBarChip?]) {
@@ -189,11 +209,23 @@ extension KeyboardViewController {
         pendingPunctuationSpace = nil
         automaticSpace = nil
         doubleSpacePeriodContext = nil
-        smartPunctuationUndo = nil
+        let before = textDocumentProxy.documentContextBeforeInput ?? ""
         for _ in 0 ..< chip.deleteCount {
             textDocumentProxy.deleteBackward()
         }
         textDocumentProxy.insertText(chip.insertText)
+        if let undoOriginal = chip.undoOriginal {
+            let expectedBefore = String(before.dropLast(min(chip.deleteCount, before.count))) + chip.insertText
+            smartPunctuationUndo = SmartPunctuationUndo(
+                expectedBefore: expectedBefore,
+                replacement: chip.insertText,
+                original: undoOriginal,
+                hadAutomaticSpace: false,
+                hadPendingPunctuationSpace: false
+            )
+        } else {
+            smartPunctuationUndo = nil
+        }
         updateAutoShift()
         updatePredictions()
         noteOwnEdit()
