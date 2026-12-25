@@ -19,6 +19,8 @@ extension KeyboardViewController {
                 replaceSelection(with: word)
             } else if selectPinyinCandidate(word) {
                 return
+            } else if selectJapaneseCandidate(word) {
+                return
             } else if selectInCorrectionBar(word) {
                 return
             } else {
@@ -132,7 +134,7 @@ extension KeyboardViewController {
         guard !isConfirmingForget else { return }
         fieldSnapshot.invalidate()
         barGeneration += 1
-        guard !hasActiveUndoChip, !isComposingPinyin else { return }
+        guard !hasActiveUndoChip, !isComposingPinyin, !isComposingJapanese else { return }
         guard !isDeletingWords else {
             showNothingInBar()
             return

@@ -98,9 +98,12 @@ public extension KeyboardView {
                 startHold(touch: id, at: point)
             }
             // The number pad swipes too: its start, knees and end type (`DigitSwipe`).
-            // Zhuyin (Bopomofo) is tap-composed on a 4-row grid rather than swiped.
-            if keyboardWasIdle,
-               (currentLayer == .letters && letterLayout != .zhuyin) || currentLayer == .digits
+            // Zhuyin (Bopomofo) and 12-key Japanese Kana are tap/flick-composed rather than swiped.
+            if keyboardWasIdle, currentLayer == .letters, letterLayout == .japaneseKana {
+                beginKanaFlickIfNeeded(id: id, at: point, on: key, char: char)
+            } else if keyboardWasIdle,
+                      (currentLayer == .letters && letterLayout != .zhuyin && letterLayout != .japaneseKana)
+                      || currentLayer == .digits
             {
                 beginSwipeTracking(touch, on: key)
             }
@@ -133,7 +136,7 @@ public extension KeyboardView {
             if swipeTracking?.touch == id, swipeTracking?.isTouchDown == true, trackSwipe(touch, with: event) {
                 continue
             }
-            if updateBackspaceHold(id: id, touch: touch, with: event) {
+            if updateKanaFlick(id: id, at: point) || updateBackspaceHold(id: id, touch: touch, with: event) {
                 continue
             }
             if activeTouches[id]?.spec.action == .nextKeyboard, let event {
@@ -166,6 +169,9 @@ public extension KeyboardView {
             touchRecords.removeValue(forKey: id)
             if holdCandidate?.touch == id {
                 cancelHold()
+            }
+            if finishKanaFlick(id: id, at: touch.location(in: self)) {
+                continue
             }
             if liftThumb(touch) {
                 continue
@@ -232,6 +238,7 @@ public extension KeyboardView {
             delegate?.keyboardView(self, previewSwipe: nil)
         }
         swipeTracking = nil
+        cancelKanaFlick()
         trailView.clear()
         if spaceDrag?.isMovingCursor == true {
             setCursorMode(false)

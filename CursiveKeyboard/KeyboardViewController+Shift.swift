@@ -12,7 +12,7 @@ extension KeyboardViewController {
     }
 
     func shouldAutoCapitalize() -> Bool {
-        guard activeLanguage.script.hasCase, !activeLanguage.usesPinyinComposition else { return false }
+        guard activeLanguage.script.hasCase, !activeLanguage.usesComposition else { return false }
         let proxy = textDocumentProxy
         switch proxy.autocapitalizationType ?? .sentences {
         case .none:
@@ -96,6 +96,7 @@ extension KeyboardViewController {
         guard !isPanelSearching, !isEmojiSearching else { return }
         isComposingHangul = false
         clearPinyinComposition()
+        clearJapaneseComposition()
         clearSuggestions()
         textDocumentProxy.adjustTextPosition(byCharacterOffset: offset)
     }

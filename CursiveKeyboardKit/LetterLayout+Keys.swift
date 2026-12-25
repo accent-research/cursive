@@ -58,7 +58,7 @@ extension LetterLayout {
     /// True when the layout displays a Shift key (hidden only for truly unicameral layouts
     /// without shifted letter variants: Hebrew, Arabic-script, and 33-key Georgian).
     public var hasShiftKey: Bool {
-        script != .hebrew && script != .arabic && self != .georgianFull && self != .zhuyin
+        script != .hebrew && script != .arabic && self != .georgianFull && self != .zhuyin && self != .japaneseKana
     }
 
     /// QWERTY-shaped and non-Latin rows as typed (punctuation in them is ordinary keys).
@@ -114,6 +114,7 @@ extension LetterLayout {
         case .urdu: ["قوعرتےءیہپ", "اسدفگحجکلٹ", "زشچطبنمڈڑھ", "ذصضظثخغژں"]
         case .korean2Beolsik: ["ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ", "ㅁㄴㅇㄹㅎㅗㅓㅏㅣ", "ㅋㅌㅊㅍㅠㅜㅡ"]
         case .zhuyin: ["ㄅㄉˇˋㄓˊ˙ㄚㄞㄢㄦ", "ㄆㄊㄍㄐㄔㄗㄧㄛㄟㄣ", "ㄇㄋㄎㄑㄕㄘㄨㄜㄠㄤ", "ㄈㄌㄏㄒㄖㄙㄩㄝㄡㄥ"]
+        case .japaneseKana: ["あかさ", "たなは", "まやら", "゛わ、"]
         case .qwertyEstonian: ["qwertyuiopüõ", "asdfghjklöä", "zxcvbnm"]
         case .icelandic: ["qwertyuiopð", "asdfghjklæ", "zxcvbnmþ"]
         case .azerbaijani: ["qwertyuiopöğ", "asdfghjklıəç", "zxcvbnmşü"]

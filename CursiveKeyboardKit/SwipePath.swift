@@ -109,7 +109,7 @@ public nonisolated enum SwipeContext {
         var tokens: [String] = []
         tokens.reserveCapacity(words.count)
         for word in words {
-            if word.unicodeScalars.contains(where: isCJKIdeograph) {
+            if word.unicodeScalars.contains(where: isCJKOrKana) {
                 tokens.append(contentsOf: cjkContextTokens(from: word))
             } else {
                 tokens.append(word)
@@ -118,9 +118,12 @@ public nonisolated enum SwipeContext {
         return Array(tokens.suffix(maxWords))
     }
 
-    private static func isCJKIdeograph(_ scalar: UnicodeScalar) -> Bool {
+    private static func isCJKOrKana(_ scalar: UnicodeScalar) -> Bool {
         let value = scalar.value
-        return (0x4E00 ... 0x9FFF).contains(value) || (0x3400 ... 0x4DBF).contains(value)
+        return (0x4E00 ... 0x9FFF).contains(value)
+            || (0x3400 ... 0x4DBF).contains(value)
+            || (0x3040 ... 0x30FF).contains(value)
+            || (0x31F0 ... 0x31FF).contains(value)
     }
 
     private static func cjkContextTokens(from word: String) -> [String] {

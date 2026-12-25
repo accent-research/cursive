@@ -70,9 +70,10 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
     case ur
     // Tier-1 Korean Hangul (1.2.1)
     case ko
-    // Complex scripts — Chinese Pinyin & Traditional Chinese (Pinyin / Zhuyin)
+    // Complex scripts — Chinese Pinyin & Traditional Chinese (Pinyin / Zhuyin), Japanese
     case zhHans = "zh-Hans"
     case zhHant = "zh-Hant"
+    case ja
     // swiftlint:enable identifier_name
 
     public static let primaryKey = "primaryLanguage"
@@ -90,10 +91,11 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
         "ko",
         "zh-Hans",
         "zh-Hant",
+        "ja",
     ]
 
     /// Learning scopes that ship translated `.xcstrings` UI catalogs across app, keyboard, and kit.
-    public static let uiLocalizedScopes: Set<String> = Set(allLearningScopes)
+    public static let uiLocalizedScopes: Set<String> = Set(allLearningScopes).subtracting(["ja"])
 
     /// The `.lproj` code for this language's UI translation, or `nil` when Cursive falls back to
     /// the device's system language. Apple's `.xcstrings` compiler emits Norwegian (`no`) as `nb.lproj`.
@@ -140,6 +142,7 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
         case .frCA: "FR-CA"
         case .zhHans: "拼音"
         case .zhHant: "繁體"
+        case .ja: "あ"
         default: rawValue.uppercased()
         }
     }
@@ -159,11 +162,19 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
     }
 
     public var usesWordSpaces: Bool {
-        self != .zhHans && self != .zhHant
+        self != .zhHans && self != .zhHant && self != .ja
     }
 
     public var usesPinyinComposition: Bool {
         self == .zhHans || self == .zhHant
+    }
+
+    public var usesJapaneseComposition: Bool {
+        self == .ja
+    }
+
+    public var usesComposition: Bool {
+        usesPinyinComposition || usesJapaneseComposition
     }
 
     /// Learning-store folder scope (`en` keeps the legacy `Learning/` root).

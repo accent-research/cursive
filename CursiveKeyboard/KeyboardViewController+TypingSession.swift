@@ -205,6 +205,31 @@ extension KeyboardViewController {
         set { typingSession.pendingWordDeleteUndo = newValue }
     }
 
+    var japaneseRomajiRaw: String {
+        get { typingSession.japaneseRomajiRaw }
+        set { typingSession.japaneseRomajiRaw = newValue }
+    }
+
+    var japaneseDisplayBuffer: String {
+        get { typingSession.japaneseDisplayBuffer }
+        set { typingSession.japaneseDisplayBuffer = newValue }
+    }
+
+    var japaneseCandidates: [JapaneseComposer.Candidate] {
+        get { typingSession.japaneseCandidates }
+        set { typingSession.japaneseCandidates = newValue }
+    }
+
+    var lastKanaTapBase: String? {
+        get { typingSession.lastKanaTapBase }
+        set { typingSession.lastKanaTapBase = newValue }
+    }
+
+    var lastKanaTapTime: TimeInterval {
+        get { typingSession.lastKanaTapTime }
+        set { typingSession.lastKanaTapTime = newValue }
+    }
+
     var recentSwipes: [SwipeSuggestions] {
         get { typingSession.recentSwipes }
         set { typingSession.recentSwipes = newValue }
