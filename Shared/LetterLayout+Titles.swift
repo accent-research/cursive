@@ -21,6 +21,7 @@ public extension LetterLayout {
         .hebrew: "עברית", .arabic: "العربية", .persian: "فارسی", .urdu: "اردو",
         .korean2Beolsik: "두벌식",
         .zhuyin: "注音",
+        .japaneseKana: "かな",
         .qwertyEstonian: "QWERTY (ÕÄÖÜ)", .icelandic: "QWERTY (ÐÆÞ)",
         .azerbaijani: "Azərbaycan", .uzbekLatin: "Oʻzbek (ʻ)",
     ]

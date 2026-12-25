@@ -54,6 +54,7 @@ extension KeyboardViewController {
             lastCorrection = nil
             isComposingHangul = false
             clearPinyinComposition()
+            clearJapaneseComposition()
             clearSuggestions()
             activeLanguage = language
         }

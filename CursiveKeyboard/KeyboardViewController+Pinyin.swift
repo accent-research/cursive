@@ -30,6 +30,10 @@ extension KeyboardViewController {
             noteOwnEdit()
             return true
         }
+        if handleJapaneseAction(action, in: view) {
+            noteOwnEdit()
+            return true
+        }
         return false
     }
 

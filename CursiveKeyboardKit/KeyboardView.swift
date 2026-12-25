@@ -148,6 +148,8 @@ public final class KeyboardView: UIView {
     var popup: VariantPopupView?
     var popupTouch: ObjectIdentifier?
     var heldKey: HeldKey?
+    var kanaFlickTracking: KanaFlickTracking?
+    public internal(set) var lastActionWasKanaFlick = false
     var spaceDrag: SpaceDrag?
 
     var swipeTracking: SwipeTracking?

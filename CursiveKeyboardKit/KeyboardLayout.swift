@@ -184,9 +184,8 @@ enum KeyboardLayout {
         letters: LetterLayout = .qwerty,
         language: KeyboardLanguage = .enUS
     ) -> [String]? {
-        if character == ".com" {
-            return language.preferredTLDs
-        }
+        if character == ".com" { return language.preferredTLDs }
+        if layer == .letters, letters == .japaneseKana { return JapaneseKanaFlick.variants(for: character) }
         var characters: [String] = []
         let secondary = secondary(for: character, layer: layer, letters: letters)
         if let secondary {

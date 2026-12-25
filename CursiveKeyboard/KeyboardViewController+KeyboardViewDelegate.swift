@@ -310,6 +310,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
 
     private func clearStateForSwipe() {
         commitPinyinBeforeSwipe()
+        commitJapaneseBeforeSwipe()
         isComposingHangul = false
         isHoldingBackspace = false
         isDeletingWords = false

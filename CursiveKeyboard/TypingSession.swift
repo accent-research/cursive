@@ -280,9 +280,15 @@ struct TypingSession {
     /// Exact text before the cursor immediately after a single-letter swipe-up capital, so a
     /// consecutive single-letter swipe-up chains without a space without affecting words like `NASA`.
     var lastSingleLetterSwipeUpBefore: String?
-    /// Active Simplified Chinese Pinyin pre-edit buffer and its ranked candidates.
+    /// Active Simplified/Traditional Chinese Pinyin pre-edit buffer and its ranked candidates.
     var pinyinBuffer = ""
     var pinyinCandidates: [PinyinComposer.Candidate] = []
+    /// Active Japanese Romaji/Kana pre-edit state and its ranked candidates.
+    var japaneseRomajiRaw = ""
+    var japaneseDisplayBuffer = ""
+    var japaneseCandidates: [JapaneseComposer.Candidate] = []
+    var lastKanaTapBase: String?
+    var lastKanaTapTime: TimeInterval = 0
     var isHoldingBackspace = false
     var isDeletingWords = false
     var deletedWordsBuffer = ""
@@ -325,6 +331,11 @@ struct TypingSession {
         lastSingleLetterSwipeUpBefore = nil
         pinyinBuffer = ""
         pinyinCandidates = []
+        japaneseRomajiRaw = ""
+        japaneseDisplayBuffer = ""
+        japaneseCandidates = []
+        lastKanaTapBase = nil
+        lastKanaTapTime = 0
         automaticSpace = nil
         pendingPunctuationSpace = nil
         doubleSpacePeriodContext = nil

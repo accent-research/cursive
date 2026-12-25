@@ -50,7 +50,8 @@ struct SwipeUpTutorialTests {
         if layout.rowStrings.joined().contains("a") {
             #expect(tiles.count { $0.character.isASCII && $0.character.isLetter } == 26)
         }
-        #expect(tiles.count { $0.character.isLetter } >= 24)
+        let minLetters = layout == .japaneseKana ? 10 : 24
+        #expect(tiles.count { $0.character.isLetter } >= minLetters)
         let bounds = CGRect(origin: .zero, size: size)
         for tile in tiles {
             #expect(tile.frame.width > 0 && tile.frame.height > 0)

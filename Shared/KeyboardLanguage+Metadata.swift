@@ -58,6 +58,7 @@ public extension KeyboardLanguage {
         .ko: [.korean2Beolsik],
         .zhHans: [.qwerty],
         .zhHant: [.qwerty, .zhuyin],
+        .ja: [.qwerty, .japaneseKana],
     ]
 
     /// Layouts authentic and appropriate for this language (strict per-language filtering).
@@ -76,7 +77,7 @@ public extension KeyboardLanguage {
         .kk: "₸", .uk: "₴", .mn: "₮",
         .hy: "֏", .ka: "₾", .az: "₼",
         .he: "₪", .ar: "﷼", .fa: "﷼", .ur: "₨",
-        .ko: "₩", .fil: "₱", .zhHans: "¥", .zhHant: "$",
+        .ko: "₩", .fil: "₱", .zhHans: "¥", .zhHant: "$", .ja: "¥",
         .enUS: "$", .enCA: "$", .enAU: "$", .frCA: "$", .id: "$", .ms: "$",
         .ky: "$", .tg: "$", .uz: "$", .af: "$", .sw: "$",
     ]
@@ -96,7 +97,7 @@ public extension KeyboardLanguage {
             ("„", "”")
         case .sv, .fi, .he:
             ("”", "”")
-        case .zhHant:
+        case .zhHant, .ja:
             ("「", "」")
         default:
             ("“", "”")
@@ -113,7 +114,7 @@ public extension KeyboardLanguage {
             ("‚", "’")
         case .sv, .fi, .he:
             ("’", "’")
-        case .zhHant:
+        case .zhHant, .ja:
             ("『", "』")
         default:
             ("‘", "’")
@@ -129,6 +130,7 @@ public extension KeyboardLanguage {
         case .el: ".,;!'"
         case .hy: ".,՞՜։'"
         case .zhHans, .zhHant: "。，？！、'"
+        case .ja: "。、？！ー'"
         default: ".,?!'"
         }
     }
@@ -195,6 +197,7 @@ public extension KeyboardLanguage {
         .ko: [".kr", ".co.kr", ".org", ".net"],
         .zhHans: [".cn", ".com.cn", ".org", ".net"],
         .zhHant: [".tw", ".hk", ".com.tw", ".org"],
+        .ja: [".jp", ".co.jp", ".org", ".net"],
     ]
 
     /// Localized TLDs offered when holding the `.com` URL key.
