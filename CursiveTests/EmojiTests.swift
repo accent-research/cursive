@@ -41,6 +41,25 @@ struct EmojiTests {
         #expect(catalog.byCategory[.flags]?.contains { $0.character == "🇺🇸" } == true)
     }
 
+    @Test func categoriesMatchAppleFirstPartyTabs() throws {
+        let catalog = try Self.bundledCatalog()
+        let checks: [(EmojiCatalog.Category, [String])] = [
+            (.people, ["😀", "👕", "💋"]),
+            (.nature, ["☀️", "🌍", "✨", "🔥", "💥"]),
+            (.activities, ["🎸", "🎤", "🎧", "⛹️", "🧗", "🧘", "🎪"]),
+            (.travel, ["🎆"]),
+            (.objects, ["🎉", "⌚", "📯", "🕳️"]),
+            (.symbols, ["❤️", "💯", "🎵", "🎶", "🕒", "💬"]),
+        ]
+        for (category, emojis) in checks {
+            let set = Set(catalog.byCategory[category]?.map(\.character) ?? [])
+            for emoji in emojis {
+                let bare = emoji.replacingOccurrences(of: "\u{FE0F}", with: "")
+                #expect(set.contains(emoji) || set.contains(bare), "\(emoji) should be in \(category)")
+            }
+        }
+    }
+
     @Test func searchFindsByNameThenKeyword() throws {
         let catalog = try Self.bundledCatalog()
         #expect(catalog.search("thumbs up").first?.character == "👍")

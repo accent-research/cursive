@@ -86,6 +86,32 @@ struct LexiconTests {
         }
     }
 
+    @Test func realDictionaryHasDataDrivenWebSlangAndNoTitleCaseFunctionCollisions() {
+        let url = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
+            .appending(path: "CursiveKeyboard/Lexicon/en-US.lexicon")
+        guard let lexicon = Lexicon(contentsOf: url) else { return }
+        for slang in [
+            "omg", "wtf", "tbh", "smh", "idk", "lmao", "irl", "fomo", "gifs", "dms",
+            "obd", "pid", "bmp", "json", "png",
+        ] {
+            let entries = lexicon.lookup(slang)
+            #expect(entries.contains { $0.spelling == slang }, "\(slang) should be present lowercase")
+        }
+        for typo in ["teh", "adn", "hte", "tge", "thr"] {
+            let entries = lexicon.lookup(typo)
+            #expect(!entries.contains { $0.spelling == typo }, "\(typo) should not be admitted")
+        }
+        for (lower, title) in [
+            ("it", "It"), ("in", "In"), ("he", "He"), ("as", "As"),
+            ("no", "No"), ("at", "At"), ("is", "Is"),
+        ] {
+            let spellings = lexicon.lookup(lower).map(\.spelling)
+            #expect(spellings.contains(lower), "\(lower) should be present")
+            #expect(!spellings.contains(title), "\(title) should be folded into \(lower)")
+        }
+        #expect(lexicon.lookup("it").contains { $0.spelling == "IT" }, "ALL-CAPS IT stays present")
+    }
+
     @Test func nodesAreBreadthFirstWithSortedChildren() throws {
         let lexicon = try makeLexicon([("ab", 1), ("ac", 1), ("b", 1)])
         let rootChildren = lexicon.children(of: Lexicon.root)

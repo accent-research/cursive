@@ -66,6 +66,15 @@ WEB_MIN_LOWERCASE = 0.6  # names and brands are mostly capitalised
 WEB_MAX_SPLIT = 8.0  # "every time" ≥ 8× "everytime": a run-together, not a word
 WEB_TYPO_RATIO = 20  # one slip from a word this many times as common: a typo
 WEB_LENGTHS = range(3, 25)
+# Short acronyms, initialisms, and chat slang ("omg", "obd", "pid", "bmp", "json", "gifs",
+# "fomo", "lmao", "idk", "brb") appear mostly lowercase + ALL-CAPS (or "GIFs") with low
+# Title-Case share, unlike brands/proper nouns ("Spotify", "Xbox"). Emitted lowercase.
+WEB_ACRO_MAX_LENGTH = 6
+WEB_ACRO_MIN_COMBINED = 0.70
+WEB_ACRO_MIN_UPPER = 0.20
+WEB_ACRO_MIN_LOWER = 0.02
+WEB_ACRO_MIN_ENGLISH = 0.22
+WEB_ACRO_TYPO_RATIO = 1000
 NOT_IN_SCOWL = 99
 
 
@@ -175,12 +184,14 @@ def web_rows(
 
     Web text is noisy, so a word must pass every filter: used often, on enough pages and not
     crammed into a few (spam); next to English function words often enough (foreign words and
-    keyword spam aren't); lowercase mostly (names, brands); letters only; not a run-together
-    ("everytime"), a stretched word ("soooo"), a contraction without its apostrophe ("dont"), a
-    slip of a much more common word ("teh"), or a British or variant spelling SCOWL knows (the
-    dictionary is US spelling, variant level 1); not on the review's exclusion list, LDNOOBW's
-    list or the slur hashes. Returns the new rows (replacing SCOWL size-80 rows of the same
-    word) and every rejected candidate with its reason, for the review.
+    keyword spam aren't); lowercase mostly (names, brands) — or a short acronym/initialism/slang
+    term (`WEB_ACRO_*`) used in lowercase + ALL-CAPS (or plural acronym like "GIFs") with low
+    Title-Case share, emitted lowercase; letters only; not a run-together ("everytime"), a
+    stretched word ("soooo"), a contraction without its apostrophe ("dont"), a slip of a much
+    more common word ("teh"), or a British or variant spelling SCOWL knows (the dictionary is US
+    spelling, variant level 1); not on the review's exclusion list, LDNOOBW's list or the slur
+    hashes. Returns the new rows (replacing SCOWL size-80 rows of the same word) and every
+    rejected candidate with its reason, for the review.
     """
     known: dict[str, int] = {}
     for word, _, size, _ in rows:
@@ -197,6 +208,16 @@ def web_rows(
         reason = None
         if not (word.isascii() and word.isalpha() and len(word) in WEB_LENGTHS):
             continue
+        low_share, acro_share, comb_share = casing_shares(c4, word)
+        is_acronym = (
+            len(word) <= WEB_ACRO_MAX_LENGTH
+            and comb_share >= WEB_ACRO_MIN_COMBINED
+            and acro_share >= WEB_ACRO_MIN_UPPER
+            and low_share >= WEB_ACRO_MIN_LOWER
+        )
+        acro_only = is_acronym and low_share < WEB_MIN_LOWERCASE
+        min_english = WEB_ACRO_MIN_ENGLISH if acro_only else WEB_MIN_ENGLISH
+        typo_ratio = WEB_ACRO_TYPO_RATIO if acro_only else WEB_TYPO_RATIO
         if any(word[i] == word[i + 1] == word[i + 2] for i in range(len(word) - 2)):
             reason = "stretched"
         elif word in blocked or hashlib.sha256(word.encode()).hexdigest() in slur_hashes:
@@ -205,15 +226,15 @@ def web_rows(
             reason = "variant"
         elif word in with_apostrophe:
             reason = "apostrophe"
-        elif lowercase_share(c4, word) < WEB_MIN_LOWERCASE:
+        elif low_share < WEB_MIN_LOWERCASE and not is_acronym:
             reason = "capitalised"
         elif documents < WEB_MIN_DOCUMENTS or uses / documents > WEB_MAX_PER_DOCUMENT:
             reason = "few pages"
-        elif english / uses < WEB_MIN_ENGLISH:
+        elif english / uses < min_english:
             reason = "not English"
         elif split >= WEB_MAX_SPLIT * uses:
             reason = "two words"
-        elif any(known.get(slip, 0) >= WEB_TYPO_RATIO * uses for slip in one_slip(word)):
+        elif any(known.get(slip, 0) >= typo_ratio * uses for slip in one_slip(word)):
             reason = "typo"
         if reason:
             rejected.append((word, reason, [uses, documents, english, split]))
@@ -225,10 +246,16 @@ def web_rows(
     return added, rejected
 
 
-def lowercase_share(c4: Counts, word: str) -> float:
+def casing_shares(c4: Counts, word: str) -> tuple[float, float, float]:
+    """Returns `(lower_share, acro_share, lower_share + acro_share)` across all C4 casings."""
     forms = c4.by_lower.get(word, [])
     total = sum(c4.counts[form] for form in forms)
-    return c4.counts.get(word, 0) / total if total else 0.0
+    if not total:
+        return 0.0, 0.0, 0.0
+    lower_share = c4.counts.get(word, 0) / total
+    plural_acro = c4.counts.get(word[:-1].upper() + "s", 0) if word.endswith("s") and len(word) >= 3 else 0
+    acro_share = (c4.counts.get(word.upper(), 0) + plural_acro) / total
+    return lower_share, acro_share, lower_share + acro_share
 
 
 def abbreviation_rows(
@@ -298,6 +325,19 @@ def main() -> None:
                 size_of[word] = size
 
     ngram = Counts(ngram_path, size_of)
+    # Drop 2-letter Title-Case SCOWL entries (e.g. chemical symbols In/He/As/No/At/Be/Am/Re and
+    # It/So/Is/Me) that collide with SCOWL size-35 function words, so Counts.get folds all
+    # sentence-start Ngram/C4 occurrences into the lowercase word.
+    folded_titles = sorted(
+        w for w, size in size_of.items()
+        if len(w) == 2 and w[0].isupper() and w[1].islower()
+        and size > 35 and size_of.get(w.lower()) == 35
+        and ngram.counts.get(w, 0) < ngram.counts.get(w.lower(), 0)
+    )
+    for w in folded_titles:
+        del size_of[w]
+    if folded_titles:
+        print(f"folded {len(folded_titles)} 2-letter Title-Case SCOWL collisions: {' '.join(folded_titles)}", file=sys.stderr)
     c4 = Counts(c4_path, size_of)
 
     # Scale C4 counts to Ngram units: median ratio over common apostrophe-free words.
