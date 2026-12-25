@@ -313,7 +313,7 @@ extension KeyboardView {
 
     private func startReinterpretedSwipeIfEligible(id: ObjectIdentifier, hold: BackspaceHold) {
         let elapsed = ProcessInfo.processInfo.systemUptime - hold.startUptime
-        guard !hold.didRepeat, hold.canReinterpretAsSwipe, currentLayer == .letters,
+        guard !hold.didRepeat, hold.canReinterpretAsSwipe, currentLayer == .letters, letterLayout != .zhuyin,
               elapsed <= Self.backspaceSwipeReinterpretWindow,
               delegate?.keyboardViewCanReinterpretBackspaceAsSwipe(self) ?? true
         else { return }

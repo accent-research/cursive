@@ -21,6 +21,7 @@ public extension KeyboardLanguage {
         .ar: "مسافة", .he: "רווח", .fa: "فاصله", .ur: "وقفہ",
         .ko: "스페이스",
         .zhHans: "空格",
+        .zhHant: "空白",
     ]
 
     private static let returnLabels: [KeyboardLanguage: String] = [
@@ -42,6 +43,7 @@ public extension KeyboardLanguage {
         .ar: "إدخال", .he: "החזר", .fa: "ورود", .ur: "داخل کریں",
         .ko: "이동",
         .zhHans: "换行",
+        .zhHant: "換行",
     ]
 
     private static let nativeTitles: [KeyboardLanguage: String] = [
@@ -63,6 +65,7 @@ public extension KeyboardLanguage {
         .ar: "العربية", .he: "עברית", .fa: "فارسی", .ur: "اردو",
         .ko: "한국어",
         .zhHans: "简体中文 (拼音)",
+        .zhHant: "繁體中文",
     ]
 
     var spaceKeyLabel: String {

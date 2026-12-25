@@ -2,7 +2,7 @@
 
 Usage:
   English:   build_offensive.py <LDNOOBW en> <dictionary en-US.tsv> <slurs.sha256> <everyday.txt> <out>
-  Multilang: build_offensive.py --multilang <scope> <LDNOOBW file> <slurs-multilang.sha256> <out> [--everyday <file>]
+  Multilang: build_offensive.py --multilang <scope> <LDNOOBW file> <slurs-multilang.sha256> <out> [--everyday <file>] [--opencc-chars <file>]
 
 Output lines: "<spelling>\t<slur|profanity>". LDNOOBW phrases are dropped (a swipe is one word).
 English keeps only words the dictionary has; multilang keeps NFC single-word letter tokens and
@@ -55,17 +55,39 @@ def build_english(ldnoobw: str, dictionary: str, slur_file: str, everyday_file: 
     print(f"OffensiveWords.tsv: {counts['slur']} slur and {counts['profanity']} profanity spellings")
 
 
-def build_multilang(scope: str, ldnoobw: str, slur_file: str, out: str, everyday_file: str | None = None) -> None:
+def load_opencc_chars(path: str) -> dict[int, str]:
+    mapping: dict[int, str] = {}
+    for raw in lines(path):
+        if "\t" not in raw:
+            continue
+        src, dst = raw.split("\t", 1)
+        target = dst.split()[0]
+        if len(src) == 1 and target and target != src:
+            mapping[ord(src)] = target
+    return str.maketrans(mapping)
+
+
+def build_multilang(
+    scope: str,
+    ldnoobw: str,
+    slur_file: str,
+    out: str,
+    everyday_file: str | None = None,
+    opencc_chars_file: str | None = None,
+) -> None:
     slur_hashes: set[str] = set()
     for line in lines(slur_file):
         parts = line.split("\t")
         if len(parts) == 2 and parts[0] == scope:
             slur_hashes.add(parts[1])
     everyday = {lower_for(word, scope) for word in lines(everyday_file)} if everyday_file else set()
+    char_table = load_opencc_chars(opencc_chars_file) if opencc_chars_file else None
 
     levels: dict[str, str] = {}
     for raw in lines(ldnoobw):
         word = unicodedata.normalize("NFC", raw)
+        if char_table is not None:
+            word = word.translate(char_table)
         if not word or " " in word or not all(ch.isalpha() or ch in "-'" for ch in word):
             continue
         low = lower_for(word, scope)
@@ -81,10 +103,25 @@ def build_multilang(scope: str, ldnoobw: str, slur_file: str, out: str, everyday
     print(f"OffensiveWords-{scope}.tsv: {counts['slur']} slur and {counts['profanity']} profanity spellings")
 
 
-if len(sys.argv) == 6 and sys.argv[1] == "--multilang":
-    build_multilang(*sys.argv[2:])
-elif len(sys.argv) == 8 and sys.argv[1] == "--multilang" and sys.argv[6] == "--everyday":
-    build_multilang(*sys.argv[2:6], everyday_file=sys.argv[7])
+def parse_multilang_args(args: list[str]) -> tuple[str, str, str, str, str | None, str | None]:
+    scope, ldnoobw, slur_file, out = args[:4]
+    everyday_file = None
+    opencc_chars_file = None
+    idx = 4
+    while idx < len(args):
+        if args[idx] == "--everyday" and idx + 1 < len(args):
+            everyday_file = args[idx + 1]
+            idx += 2
+        elif args[idx] == "--opencc-chars" and idx + 1 < len(args):
+            opencc_chars_file = args[idx + 1]
+            idx += 2
+        else:
+            raise SystemExit(__doc__)
+    return scope, ldnoobw, slur_file, out, everyday_file, opencc_chars_file
+
+
+if len(sys.argv) >= 6 and sys.argv[1] == "--multilang":
+    build_multilang(*parse_multilang_args(sys.argv[2:]))
 elif len(sys.argv) == 6:
     build_english(*sys.argv[1:])
 else:

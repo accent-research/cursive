@@ -39,25 +39,7 @@ extension KeyboardViewController {
         }
         switch action {
         case let .character(char):
-            if isComposingPinyin, char == "'" {
-                appendPinyinCharacter("'")
-                return true
-            }
-            if isComposingPinyin, Self.pinyinCommitPunctuation.contains(char) {
-                commitTopPinyinCandidate(fallbackToRaw: true)
-                return false
-            }
-            guard view.currentLayer == .letters, view.shiftState == .off,
-                  char.count == 1, let scalar = char.unicodeScalars.first,
-                  scalar.value >= 97, scalar.value <= 122
-            else {
-                if isComposingPinyin {
-                    commitTopPinyinCandidate(fallbackToRaw: true)
-                }
-                return false
-            }
-            appendPinyinCharacter(char)
-            return true
+            return handlePinyinCharacter(char, in: view)
         case .backspace:
             guard isComposingPinyin else { return false }
             textDocumentProxy.deleteBackward()
@@ -104,6 +86,40 @@ extension KeyboardViewController {
         pinyinCandidates = []
     }
 
+    private func handlePinyinCharacter(_ char: String, in view: KeyboardView) -> Bool {
+        if isComposingPinyin, Self.pinyinCommitPunctuation.contains(char) {
+            commitTopPinyinCandidate(fallbackToRaw: true)
+            return false
+        }
+        if view.letterLayout == .zhuyin {
+            guard view.currentLayer == .letters, char.count == 1,
+                  let scalar = char.unicodeScalars.first, ZhuyinConverter.isZhuyinScalar(scalar)
+            else {
+                if isComposingPinyin {
+                    commitTopPinyinCandidate(fallbackToRaw: true)
+                }
+                return false
+            }
+            appendPinyinCharacter(char)
+            return true
+        }
+        if isComposingPinyin, char == "'" {
+            appendPinyinCharacter("'")
+            return true
+        }
+        guard view.currentLayer == .letters, view.shiftState == .off,
+              char.count == 1, let scalar = char.unicodeScalars.first,
+              scalar.value >= 97, scalar.value <= 122
+        else {
+            if isComposingPinyin {
+                commitTopPinyinCandidate(fallbackToRaw: true)
+            }
+            return false
+        }
+        appendPinyinCharacter(char)
+        return true
+    }
+
     private func appendPinyinCharacter(_ char: String) {
         clearSuggestions()
         pinyinBuffer.append(char)
@@ -120,13 +136,24 @@ extension KeyboardViewController {
         let lexicons = decoderEngine?.lexiconsForTyping ?? []
         let context = SwipeContext.words(before: String((textDocumentProxy.documentContextBeforeInput ?? "")
             .dropLast(pinyinBuffer.count)))
-        let candidates = PinyinComposer.candidates(
-            for: pinyinBuffer,
-            lexicons: lexicons,
-            contextModel: decoderEngine?.contextModel,
-            before: context,
-            deprioritized: offensiveWordsToSuggestLess
-        )
+        let candidates: [PinyinComposer.Candidate]
+        if keyboardView.letterLayout == .zhuyin {
+            candidates = PinyinComposer.candidates(
+                forZhuyin: pinyinBuffer,
+                lexicons: lexicons,
+                contextModel: decoderEngine?.contextModel,
+                before: context,
+                deprioritized: offensiveWordsToSuggestLess
+            )
+        } else {
+            candidates = PinyinComposer.candidates(
+                for: pinyinBuffer,
+                lexicons: lexicons,
+                contextModel: decoderEngine?.contextModel,
+                before: context,
+                deprioritized: offensiveWordsToSuggestLess
+            )
+        }
         pinyinCandidates = candidates
         typingSession.bar.clearOverlay()
         suggestionBar.showComposition(candidates.map(\.text))

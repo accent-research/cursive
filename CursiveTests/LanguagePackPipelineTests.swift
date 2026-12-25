@@ -266,13 +266,13 @@ struct LanguagePackPipelineTests {
 }
 
 extension LanguagePackPipelineTests {
-    private struct BigramEdge {
+    struct BigramEdge {
         var from: Int
         var to: Int
         var logProb: Float
     }
 
-    private static func makeTinyCNG3v4(
+    static func makeTinyCNG3v4(
         lexicon: Lexicon,
         bigram: BigramEdge
     ) -> Data {

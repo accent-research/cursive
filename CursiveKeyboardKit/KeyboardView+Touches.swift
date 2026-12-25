@@ -98,7 +98,10 @@ public extension KeyboardView {
                 startHold(touch: id, at: point)
             }
             // The number pad swipes too: its start, knees and end type (`DigitSwipe`).
-            if keyboardWasIdle, currentLayer == .letters || currentLayer == .digits {
+            // Zhuyin (Bopomofo) is tap-composed on a 4-row grid rather than swiped.
+            if keyboardWasIdle,
+               (currentLayer == .letters && letterLayout != .zhuyin) || currentLayer == .digits
+            {
                 beginSwipeTracking(touch, on: key)
             }
         default:

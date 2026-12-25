@@ -92,43 +92,152 @@ def normalize_syllable(raw: str, valid_syllables: set[str]) -> str | None:
 
 
 class OpenCCConverter:
-    """Pure-Python Traditional->Simplified converter built from Apache-2.0 OpenCC tables."""
+    """Pure-Python OpenCC converter built from Apache-2.0 phrase/character tables."""
 
-    def __init__(self, ts_phrases_path: Path, ts_chars_path: Path) -> None:
+    def __init__(self, phrases_path: Path | None, chars_path: Path | None) -> None:
         self.char_map: dict[int, str] = {}
-        self.ts_char_set: set[str] = set()
-        for line in ts_chars_path.read_text(encoding="utf-8").splitlines():
-            if not line or line.startswith("#") or "\t" not in line:
-                continue
-            src, dst = line.split("\t", 1)
-            target = dst.split()[0]
-            if len(src) == 1 and target and target != src:
-                self.char_map[ord(src)] = target
-                self.ts_char_set.add(src)
-        self.char_table = str.maketrans(self.char_map)
+        self.src_char_set: set[str] = set()
+        self.dst_char_set: set[str] = set()
+        if chars_path is not None:
+            for line in chars_path.read_text(encoding="utf-8").splitlines():
+                if not line or line.startswith("#") or "\t" not in line:
+                    continue
+                src, dst = line.split("\t", 1)
+                target = dst.split()[0]
+                if len(src) == 1 and target and target != src:
+                    self.char_map[ord(src)] = target
+                    self.src_char_set.add(src)
+                    self.dst_char_set.add(target)
+        self.char_table = str.maketrans(self.char_map) if self.char_map else None
 
         phrases: list[tuple[str, str]] = []
-        for line in ts_phrases_path.read_text(encoding="utf-8").splitlines():
-            if not line or line.startswith("#") or "\t" not in line:
-                continue
-            src, dst = line.split("\t", 1)
-            target = dst.split()[0]
-            if src and target and src != target:
-                phrases.append((src, target))
-        phrases.sort(key=lambda item: -len(item[0]))
+        if phrases_path is not None:
+            for line in phrases_path.read_text(encoding="utf-8").splitlines():
+                if not line or line.startswith("#") or "\t" not in line:
+                    continue
+                src, dst = line.split("\t", 1)
+                target = dst.split()[0]
+                if src and target and src != target:
+                    phrases.append((src, target))
         self.phrase_map = dict(phrases)
-        self.phrase_re = (
-            re.compile("|".join(re.escape(src) for src, _ in phrases)) if phrases else None
-        )
+        self.phrase_max_by_first: dict[str, int] = {}
+        self.phrase_prefixes: set[str] = set()
+        for src, _ in phrases:
+            first = src[0]
+            slen = len(src)
+            if slen > self.phrase_max_by_first.get(first, 0):
+                self.phrase_max_by_first[first] = slen
+            for k in range(2, slen):
+                self.phrase_prefixes.add(src[:k])
+
+    def _replace_phrases(self, text: str) -> str:
+        phrase_map = self.phrase_map
+        max_by_first = self.phrase_max_by_first
+        prefixes = self.phrase_prefixes
+        n = len(text)
+        out: list[str] = []
+        i = 0
+        last = 0
+        while i < n:
+            max_len = max_by_first.get(text[i])
+            if max_len is not None:
+                best_len = 0
+                best_val = ""
+                limit = min(max_len, n - i)
+                for length in range(2, limit + 1):
+                    sub = text[i : i + length]
+                    val = phrase_map.get(sub)
+                    if val is not None:
+                        best_len = length
+                        best_val = val
+                    elif length < limit and sub not in prefixes:
+                        break
+                if best_len:
+                    if i > last:
+                        out.append(text[last:i])
+                    out.append(best_val)
+                    i += best_len
+                    last = i
+                    continue
+            i += 1
+        if last == 0:
+            return text
+        if last < n:
+            out.append(text[last:])
+        return "".join(out)
 
     def convert(self, text: str) -> tuple[str, bool]:
         if not text:
             return text, False
         original = text
-        if self.phrase_re is not None:
-            text = self.phrase_re.sub(lambda m: self.phrase_map[m.group(0)], text)
-        converted = text.translate(self.char_table)
+        if self.phrase_map:
+            text = self._replace_phrases(text)
+        converted = text.translate(self.char_table) if self.char_table is not None else text
         return converted, converted != original
+
+
+class OpenCCChain:
+    """Sequential chain of `OpenCCConverter` stages (e.g. STPhrases/STChars -> TWPhrases -> TWVariants)."""
+
+    def __init__(self, stages: list[OpenCCConverter]) -> None:
+        self.stages = stages
+
+    def convert(self, text: str) -> tuple[str, bool]:
+        if not text:
+            return text, False
+        original = text
+        for stage in self.stages:
+            text, _ = stage.convert(text)
+        return text, text != original
+
+
+def load_trad_detector(zh_dir: Path) -> tuple[set[str], set[str]]:
+    """Returns (trad_only_chars, simp_only_chars) derived from OpenCC TSCharacters/STCharacters."""
+    ts_src: set[str] = set()
+    ts_dst: set[str] = set()
+    for line in (zh_dir / "TSCharacters.txt").read_text(encoding="utf-8").splitlines():
+        if line and not line.startswith("#") and "\t" in line:
+            src, dst = line.split("\t", 1)
+            target = dst.split()[0]
+            if len(src) == 1 and target and target != src:
+                ts_src.add(src)
+                ts_dst.add(target)
+    st_src: set[str] = set()
+    st_dst: set[str] = set()
+    for line in (zh_dir / "STCharacters.txt").read_text(encoding="utf-8").splitlines():
+        if line and not line.startswith("#") and "\t" in line:
+            src, dst = line.split("\t", 1)
+            target = dst.split()[0]
+            if len(src) == 1 and target and target != src:
+                st_src.add(src)
+                st_dst.add(target)
+    return ts_src - ts_dst, st_src - st_dst
+
+
+def normalize_doc(
+    raw_text: str,
+    variant: str,
+    converter: OpenCCConverter | OpenCCChain,
+    trad_only: set[str],
+    simp_only: set[str],
+    st_chars_only: OpenCCConverter | None = None,
+) -> tuple[str, bool, int]:
+    """Normalizes one corpus doc and returns (text, was_converted_or_native_trad, weight)."""
+    if variant == "zh-Hans":
+        text, changed = converter.convert(raw_text)
+        return text, changed, 1
+    trad_hits = 0
+    simp_hits = 0
+    for ch in raw_text:
+        if ch in trad_only:
+            trad_hits += 1
+        elif ch in simp_only:
+            simp_hits += 1
+    if trad_hits >= 3 and trad_hits > simp_hits:
+        text = st_chars_only.convert(raw_text)[0] if st_chars_only is not None else raw_text
+        return text, True, 3
+    text, _ = converter.convert(raw_text)
+    return text, False, 1
 
 
 def load_char_readings(
@@ -180,7 +289,11 @@ def load_char_readings(
 
 
 def load_phrase_readings(
-    path: Path, converter: OpenCCConverter, valid_syllables: set[str]
+    path: Path,
+    converter: OpenCCConverter | OpenCCChain,
+    valid_syllables: set[str],
+    char_readings: dict[str, list[str]],
+    keep_original: bool = False,
 ) -> dict[str, list[str]]:
     phrases: dict[str, list[str]] = defaultdict(list)
     for line in path.read_text(encoding="utf-8").splitlines():
@@ -188,12 +301,9 @@ def load_phrase_readings(
         if not line or ":" not in line:
             continue
         raw_word, raw_py = line.split(":", 1)
-        word, _ = converter.convert(raw_word.strip())
-        if len(word) < 2 or len(word) > MAX_WORD_LEN or not CJK_RUN_RE.fullmatch(word):
-            continue
+        orig_word = raw_word.strip()
+        conv_word, _ = converter.convert(orig_word)
         parts = raw_py.strip().split()
-        if len(parts) != len(word):
-            continue
         keys: list[str] = []
         valid = True
         for part in parts:
@@ -205,12 +315,24 @@ def load_phrase_readings(
         if not valid:
             continue
         joined = "".join(keys)
-        if KEY_ASCII_RE.fullmatch(joined) and joined not in phrases[word]:
-            phrases[word].append(joined)
+        if not KEY_ASCII_RE.fullmatch(joined):
+            continue
+        targets = [conv_word]
+        if keep_original and orig_word != conv_word:
+            targets.append(orig_word)
+        for word in targets:
+            if (
+                2 <= len(word) <= MAX_WORD_LEN
+                and len(parts) == len(word)
+                and CJK_RUN_RE.fullmatch(word)
+                and joined not in phrases[word]
+                and all(syll in char_readings.get(ch, ()) for ch, syll in zip(word, keys))
+            ):
+                phrases[word].append(joined)
     return phrases
 
 
-def load_jieba_vocab(path: Path, converter: OpenCCConverter) -> dict[str, int]:
+def load_jieba_vocab(path: Path, converter: OpenCCConverter | OpenCCChain) -> dict[str, int]:
     vocab: dict[str, int] = {}
     for line in path.read_text(encoding="utf-8").splitlines():
         parts = line.strip().split()
@@ -252,34 +374,44 @@ def iter_cjk_runs(text: str):
 
 def discover_phrases(
     corpus_path: Path,
-    converter: OpenCCConverter,
+    variant: str,
+    converter: OpenCCConverter | OpenCCChain,
+    trad_only: set[str],
+    simp_only: set[str],
     seed_vocab: set[str],
     max_docs: int | None,
     min_new_phrase: int,
+    st_chars_only: OpenCCConverter | None = None,
 ) -> tuple[Counter[str], Counter[str], int, int]:
     """Pass 1: OpenCC-normalize corpus, count chars and discover cohesive 2-4 char phrases."""
     char_counts: Counter[str] = Counter()
     sub_counts: Counter[str] = Counter()
     total_chars = 0
     docs = 0
-    converted_docs = 0
+    special_docs = 0
     prune_threshold = 2_000_000
 
     for raw_text in iter_c4_texts(corpus_path, max_docs):
         docs += 1
-        text, changed = converter.convert(raw_text)
-        if changed:
-            converted_docs += 1
+        text, flagged, weight = normalize_doc(
+            raw_text, variant, converter, trad_only, simp_only, st_chars_only
+        )
+        if flagged:
+            special_docs += 1
         for run in iter_cjk_runs(text):
             n = len(run)
-            total_chars += n
-            char_counts.update(run)
+            total_chars += n * weight
+            if weight == 1:
+                char_counts.update(run)
+            else:
+                for ch in run:
+                    char_counts[ch] += weight
             if n >= 2:
                 for span in (2, 3, 4):
                     if n >= span:
                         for i in range(n - span + 1):
                             sub = run[i : i + span]
-                            sub_counts[sub] += 1
+                            sub_counts[sub] += weight
         if docs % 10_000 == 0 and len(sub_counts) > prune_threshold:
             sub_counts = Counter({k: v for k, v in sub_counts.items() if v >= 3})
 
@@ -315,7 +447,7 @@ def discover_phrases(
             if min_pmi >= 3.5:
                 promoted[word] = count
 
-    return char_counts, promoted, docs, converted_docs
+    return char_counts, promoted, docs, special_docs
 
 
 def segment_run(run: str, word_logp: dict[str, float], default_char_logp: float) -> list[str]:
@@ -351,16 +483,27 @@ def segment_run(run: str, word_logp: dict[str, float], default_char_logp: float)
 
 def count_segmented_words(
     corpus_path: Path,
-    converter: OpenCCConverter,
+    variant: str,
+    converter: OpenCCConverter | OpenCCChain,
+    trad_only: set[str],
+    simp_only: set[str],
     word_logp: dict[str, float],
     default_char_logp: float,
     max_docs: int | None,
+    st_chars_only: OpenCCConverter | None = None,
 ) -> Counter[str]:
     word_counts: Counter[str] = Counter()
     for raw_text in iter_c4_texts(corpus_path, max_docs):
-        text, _ = converter.convert(raw_text)
+        text, _, weight = normalize_doc(
+            raw_text, variant, converter, trad_only, simp_only, st_chars_only
+        )
         for run in iter_cjk_runs(text):
-            word_counts.update(segment_run(run, word_logp, default_char_logp))
+            tokens = segment_run(run, word_logp, default_char_logp)
+            if weight == 1:
+                word_counts.update(tokens)
+            else:
+                for tok in tokens:
+                    word_counts[tok] += weight
     return word_counts
 
 
@@ -434,12 +577,25 @@ def build_tsv_rows(
     rows_map.update(multi_rows)
     rows = [(key, spelling, count) for (key, spelling), count in rows_map.items()]
     rows.sort(key=lambda item: (-item[2], item[0], item[1]))
-    return rows[:max_words]
+    # CVLX stores per-node entryCount in a UInt8 (max 255 spellings per Pinyin key).
+    per_key: Counter[str] = Counter()
+    capped: list[tuple[str, str, int]] = []
+    for item in rows:
+        if per_key[item[0]] >= 255:
+            continue
+        per_key[item[0]] += 1
+        capped.append(item)
+        if len(capped) >= max_words:
+            break
+    return capped
 
 
 def count_zh_ngrams(
     corpus_path: Path,
-    converter: OpenCCConverter,
+    variant: str,
+    converter: OpenCCConverter | OpenCCChain,
+    trad_only: set[str],
+    simp_only: set[str],
     word_logp: dict[str, float],
     default_char_logp: float,
     ids: dict[str, int],
@@ -447,6 +603,7 @@ def count_zh_ngrams(
     start_id: int,
     unk_id: int,
     max_docs: int | None,
+    st_chars_only: OpenCCConverter | None = None,
 ) -> tuple[list[int], Counter[int], Counter[int]]:
     uni = [0] * vocab_size
     id_bi: Counter[int] = Counter()
@@ -455,19 +612,21 @@ def count_zh_ngrams(
 
     for raw_text in iter_c4_texts(corpus_path, max_docs):
         docs += 1
-        text, _ = converter.convert(raw_text)
+        text, _, weight = normalize_doc(
+            raw_text, variant, converter, trad_only, simp_only, st_chars_only
+        )
         for sentence in SENTENCE_SPLIT_RE.split(text):
             prev2 = -1
             prev = start_id
             for run in CJK_RUN_RE.findall(sentence):
                 for tok in segment_run(run, word_logp, default_char_logp):
                     wid = ids.get(tok, unk_id)
-                    uni[wid] += 1
+                    uni[wid] += weight
                     if wid != unk_id:
                         if prev != unk_id:
-                            id_bi[(prev << ID_BITS) | wid] += 1
+                            id_bi[(prev << ID_BITS) | wid] += weight
                             if prev2 != -1 and prev2 != unk_id:
-                                id_tri[(prev2 << ID_BITS_2) | (prev << ID_BITS) | wid] += 1
+                                id_tri[(prev2 << ID_BITS_2) | (prev << ID_BITS) | wid] += weight
                     prev2 = prev
                     prev = wid
         if docs % PRUNE_EVERY_DOCS == 0 and len(id_tri) > MAX_TRIGRAM_ENTRIES:
@@ -477,6 +636,7 @@ def count_zh_ngrams(
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--variant", default="zh-Hans", choices=("zh-Hans", "zh-Hant"))
     parser.add_argument("--corpus", required=True, type=Path)
     parser.add_argument("--zh-dir", required=True, type=Path)
     parser.add_argument("--syllables-swift", required=True, type=Path)
@@ -493,24 +653,56 @@ def main() -> None:
     parser.add_argument("--package-aar", type=Path)
     args = parser.parse_args()
 
+    variant = args.variant
     args.out_dir.mkdir(parents=True, exist_ok=True)
     valid_syllables = load_valid_syllables(args.syllables_swift)
-    converter = OpenCCConverter(args.zh_dir / "TSPhrases.txt", args.zh_dir / "TSCharacters.txt")
+    trad_only, simp_only = load_trad_detector(args.zh_dir) if variant == "zh-Hant" else (set(), set())
+    if variant == "zh-Hans":
+        converter: OpenCCConverter | OpenCCChain = OpenCCConverter(
+            args.zh_dir / "TSPhrases.txt", args.zh_dir / "TSCharacters.txt"
+        )
+        phrase_converter: OpenCCConverter | OpenCCChain = converter
+        st_chars_only: OpenCCConverter | None = None
+    else:
+        st_stage = OpenCCConverter(args.zh_dir / "STPhrases.txt", args.zh_dir / "STCharacters.txt")
+        tw_variants = OpenCCConverter(args.zh_dir / "TWVariantsPhrases.txt", args.zh_dir / "TWVariants.txt")
+        converter = OpenCCChain([
+            st_stage,
+            OpenCCConverter(args.zh_dir / "TWPhrases.txt", None),
+            tw_variants,
+        ])
+        # Exclude TWPhrases when mapping phrase-pinyin.txt so lexical substitutions
+        # (e.g. 网络->網路, 信息->資訊) never inherit the wrong phrase's pronunciation.
+        phrase_converter = OpenCCChain([st_stage, tw_variants])
+        st_chars_only = OpenCCConverter(None, args.zh_dir / "STCharacters.txt")
+
     char_readings, common_8105 = load_char_readings(args.zh_dir, valid_syllables)
-    phrase_readings = load_phrase_readings(args.zh_dir / "phrase-pinyin.txt", converter, valid_syllables)
+    base_chars = set(common_8105)
+    if variant == "zh-Hant":
+        for ch in list(common_8105):
+            conv, _ = converter.convert(ch)
+            if len(conv) == 1 and "\u4e00" <= conv <= "\u9fff":
+                base_chars.add(conv)
+        base_chars.update({"台", "臺"})
+    phrase_readings = load_phrase_readings(
+        args.zh_dir / "phrase-pinyin.txt", phrase_converter, valid_syllables, char_readings,
+        keep_original=(variant == "zh-Hant"),
+    )
     jieba_vocab = load_jieba_vocab(args.zh_dir / "jieba-dict.txt", converter)
     print(
-        f"[zh-Hans] loaded syllables={len(valid_syllables)} chars={len(char_readings)} "
-        f"8105={len(common_8105)} phrases={len(phrase_readings)} jieba={len(jieba_vocab)}",
+        f"[{variant}] loaded syllables={len(valid_syllables)} chars={len(char_readings)} "
+        f"base_chars={len(base_chars)} phrases={len(phrase_readings)} jieba={len(jieba_vocab)}",
         flush=True,
     )
 
-    seed_vocab = set(jieba_vocab) | set(phrase_readings) | set(common_8105)
-    char_counts, promoted, docs, converted_docs = discover_phrases(
-        args.corpus, converter, seed_vocab, args.max_docs, args.min_new_phrase
+    seed_vocab = set(jieba_vocab) | set(phrase_readings) | base_chars
+    char_counts, promoted, docs, special_docs = discover_phrases(
+        args.corpus, variant, converter, trad_only, simp_only, seed_vocab,
+        args.max_docs, args.min_new_phrase, st_chars_only,
     )
+    label = "opencc_converted_docs" if variant == "zh-Hans" else "native_trad_docs_3x"
     print(
-        f"[zh-Hans] pass1 docs={docs} opencc_converted_docs={converted_docs} "
+        f"[{variant}] pass1 docs={docs} {label}={special_docs} "
         f"unique_chars={len(char_counts)} promoted_phrases={len(promoted)}",
         flush=True,
     )
@@ -532,21 +724,22 @@ def main() -> None:
     default_char_logp = -log_total_w - 2.0
 
     word_counts = count_segmented_words(
-        args.corpus, converter, word_logp, default_char_logp, args.max_docs
+        args.corpus, variant, converter, trad_only, simp_only, word_logp, default_char_logp,
+        args.max_docs, st_chars_only,
     )
     rows = build_tsv_rows(
-        word_counts, char_counts, common_8105, char_readings, phrase_readings,
+        word_counts, char_counts, base_chars, char_readings, phrase_readings,
         args.min_count, args.max_words,
     )
-    out_tsv = args.out_dir / "zh-Hans.tsv"
-    out_lex = args.out_dir / "zh-Hans.lexicon"
-    out_ngram = args.out_dir / "zh-Hans.ngram"
-    out_manifest = args.out_dir / "zh-Hans-manifest.json"
+    out_tsv = args.out_dir / f"{variant}.tsv"
+    out_lex = args.out_dir / f"{variant}.lexicon"
+    out_ngram = args.out_dir / f"{variant}.ngram"
+    out_manifest = args.out_dir / f"{variant}-manifest.json"
     out_tsv.write_text(
         "".join(f"{key}\t{spelling}\t{count}\n" for key, spelling, count in rows),
         encoding="utf-8",
     )
-    print(f"[zh-Hans] pass2 wrote {len(rows)} explicit-key rows to {out_tsv}", flush=True)
+    print(f"[{variant}] pass2 wrote {len(rows)} explicit-key rows to {out_tsv}", flush=True)
 
     subprocess.run(
         [str(args.lexicon_compiler), str(out_tsv), str(out_lex), str(args.max_words), "--script", "latin"],
@@ -560,16 +753,16 @@ def main() -> None:
         raise SystemExit(f"vocab_size {vocab_size} exceeds {ID_BITS}-bit ID limit ({1 << ID_BITS})")
 
     uni, id_bi, id_tri = count_zh_ngrams(
-        args.corpus, converter, word_logp, default_char_logp,
-        ids, vocab_size, start_id, unk_id, args.max_docs,
+        args.corpus, variant, converter, trad_only, simp_only, word_logp, default_char_logp,
+        ids, vocab_size, start_id, unk_id, args.max_docs, st_chars_only,
     )
     nb, nc, nt = write_cng3_v4(
         out_ngram, lex_entries, lex_pool, uni, id_bi, id_tri,
         args.min_bigram, args.min_trigram, args.prune, args.bits,
     )
-    write_ba_manifest(out_manifest, "zh-Hans", args.out_dir)
+    write_ba_manifest(out_manifest, variant, args.out_dir)
     print(
-        f"[zh-Hans] docs={docs} opencc_converted={converted_docs} entries={lex_entries} "
+        f"[{variant}] docs={docs} {label}={special_docs} entries={lex_entries} "
         f"bigrams={nb} contexts={nc} trigrams={nt} "
         f"lex={out_lex.stat().st_size // 1024}KB ngram={out_ngram.stat().st_size // 1024}KB",
         flush=True,
@@ -577,12 +770,13 @@ def main() -> None:
 
     if args.package_aar:
         args.package_aar.parent.mkdir(parents=True, exist_ok=True)
+        args.package_aar.unlink(missing_ok=True)
         subprocess.run(
             ["xcrun", "ba-package", "package", out_manifest.name, "--output-path", str(args.package_aar.resolve())],
             cwd=str(args.out_dir.resolve()),
             check=True,
         )
-        print(f"[zh-Hans] packaged {args.package_aar} ({args.package_aar.stat().st_size // 1024}KB)", flush=True)
+        print(f"[{variant}] packaged {args.package_aar} ({args.package_aar.stat().st_size // 1024}KB)", flush=True)
 
 
 def _read_zh_ids(lexicon_path: Path) -> tuple[dict[str, int], int, int]:
