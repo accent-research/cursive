@@ -178,5 +178,13 @@ struct Acknowledgement: Identifiable {
                 """, bundle: AppStrings.bundle),
             license: "MIT", files: ["Jieba-LICENSE.txt"]
         ),
+        Acknowledgement(
+            name: "Mozc (Google)",
+            about: String(localized: """
+                Japanese Kana-Kanji dictionary used offline to build the optional Japanese language pack. \
+                Includes IPAdic, NAIST Japanese Dictionary, ICOT, and Okinawa Dictionary data.
+                """, bundle: AppStrings.bundle),
+            license: "BSD 3-Clause / IPAdic", files: ["Mozc-LICENSE.txt", "Mozc-Dictionary-README.txt"]
+        ),
     ]
 }

@@ -344,6 +344,12 @@
             "state" : "translated",
             "value" : "%@ 副本"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@のコピー"
+          }
         }
       }
     },
@@ -689,6 +695,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · %lld 个待处理"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %lld件待機中"
           }
         }
       }
@@ -1036,6 +1048,12 @@
             "state" : "translated",
             "value" : "强调色"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アクセント"
+          }
         }
       }
     },
@@ -1381,6 +1399,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "活动"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アクティビティ"
           }
         }
       }
@@ -1728,6 +1752,12 @@
             "state" : "translated",
             "value" : "立即添加"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "今すぐ追加"
+          }
         }
       }
     },
@@ -2074,6 +2104,12 @@
             "state" : "translated",
             "value" : "动物与自然"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "動物と自然"
+          }
         }
       }
     },
@@ -2416,6 +2452,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "A–Z"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "A–Z"
@@ -2766,6 +2808,12 @@
             "state" : "translated",
             "value" : "返回%@"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@に戻る"
+          }
         }
       }
     },
@@ -3108,6 +3156,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "背景"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "背景"
@@ -3458,6 +3512,12 @@
             "state" : "translated",
             "value" : "退格"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バックスペース"
+          }
         }
       }
     },
@@ -3803,6 +3863,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "平衡"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バランス"
           }
         }
       }
@@ -4150,6 +4216,12 @@
             "state" : "translated",
             "value" : "按使用频率"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用頻度順"
+          }
         }
       }
     },
@@ -4495,6 +4567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "取消搜索"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "検索をキャンセル"
           }
         }
       }
@@ -4842,6 +4920,12 @@
             "state" : "translated",
             "value" : "大写锁定"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caps Lock"
+          }
         }
       }
     },
@@ -5187,6 +5271,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "大写锁定已开启"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Caps Lockオン"
           }
         }
       }
@@ -5534,6 +5624,12 @@
             "state" : "translated",
             "value" : "谨慎"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "慎重"
+          }
         }
       }
     },
@@ -5879,6 +5975,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "关闭"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "閉じる"
           }
         }
       }
@@ -6226,6 +6328,12 @@
             "state" : "translated",
             "value" : "紧凑"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "コンパクト"
+          }
         }
       }
     },
@@ -6571,6 +6679,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "当前词"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在の単語"
           }
         }
       }
@@ -6918,6 +7032,12 @@
             "state" : "translated",
             "value" : "删除"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除"
+          }
         }
       }
     },
@@ -7263,6 +7383,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "删除所有已学习的数据"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学習データをすべて削除"
           }
         }
       }
@@ -7610,6 +7736,12 @@
             "state" : "translated",
             "value" : "收起键盘"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーボードを閉じる"
+          }
         }
       }
     },
@@ -7955,6 +8087,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完成"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了"
           }
         }
       }
@@ -8302,6 +8440,12 @@
             "state" : "translated",
             "value" : "荷兰语"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オランダ語"
+          }
         }
       }
     },
@@ -8647,6 +8791,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "积极"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "積極的"
           }
         }
       }
@@ -8994,6 +9144,12 @@
             "state" : "translated",
             "value" : "表情符号"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "絵文字"
+          }
         }
       }
     },
@@ -9339,6 +9495,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "英语（澳大利亚）"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "英語（オーストラリア）"
           }
         }
       }
@@ -9686,6 +9848,12 @@
             "state" : "translated",
             "value" : "英语（加拿大）"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "英語（カナダ）"
+          }
         }
       }
     },
@@ -10031,6 +10199,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "英语（英国）"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "英語（英国）"
           }
         }
       }
@@ -10378,6 +10552,12 @@
             "state" : "translated",
             "value" : "英语（美国）"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "英語（米国）"
+          }
         }
       }
     },
@@ -10723,6 +10903,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "旗帜"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "旗"
           }
         }
       }
@@ -11070,6 +11256,12 @@
             "state" : "translated",
             "value" : "食物与饮料"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "食べ物と飲み物"
+          }
         }
       }
     },
@@ -11415,6 +11607,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "忘记"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "忘れる"
           }
         }
       }
@@ -11762,6 +11960,12 @@
             "state" : "translated",
             "value" : "法语（加拿大）"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フランス語（カナダ）"
+          }
         }
       }
     },
@@ -12107,6 +12311,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "法语（法国）"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フランス語（フランス）"
           }
         }
       }
@@ -12454,6 +12664,12 @@
             "state" : "translated",
             "value" : "常用"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "よく使う項目"
+          }
         }
       }
     },
@@ -12799,6 +13015,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "全宽"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フル幅"
           }
         }
       }
@@ -13146,6 +13368,12 @@
             "state" : "translated",
             "value" : "全宽键盘"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フル幅キーボード"
+          }
         }
       }
     },
@@ -13491,6 +13719,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "德语"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ドイツ語"
           }
         }
       }
@@ -13838,6 +14072,12 @@
             "state" : "translated",
             "value" : "隐藏键盘"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーボードを非表示"
+          }
         }
       }
     },
@@ -14183,6 +14423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "意大利语"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "イタリア語"
           }
         }
       }
@@ -14530,6 +14776,12 @@
             "state" : "translated",
             "value" : "按键标签"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーのラベル"
+          }
         }
       }
     },
@@ -14875,6 +15127,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "语言"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "言語"
           }
         }
       }
@@ -15222,6 +15480,12 @@
             "state" : "translated",
             "value" : "Cursive App 中的“学习我的用词”已关闭。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cursiveアプリで「単語を学習」がオフになっています。"
+          }
         }
       }
     },
@@ -15567,6 +15831,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已学习的词"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学習した単語"
           }
         }
       }
@@ -15914,6 +16184,12 @@
             "state" : "translated",
             "value" : "左侧"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "左"
+          }
         }
       }
     },
@@ -16259,6 +16535,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已排除"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "除外"
           }
         }
       }
@@ -16606,6 +16888,12 @@
             "state" : "translated",
             "value" : "字母键"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字キー"
+          }
         }
       }
     },
@@ -16951,6 +17239,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "字母"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字"
           }
         }
       }
@@ -17298,6 +17592,12 @@
             "state" : "translated",
             "value" : "匹配项（%lld）"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一致（%lld）"
+          }
         }
       }
     },
@@ -17643,6 +17943,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "数学符号"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数学記号"
           }
         }
       }
@@ -17990,6 +18296,12 @@
             "state" : "translated",
             "value" : "将键盘移至左侧"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーボードを左に移動"
+          }
         }
       }
     },
@@ -18335,6 +18647,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "将键盘移至右侧"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーボードを右に移動"
           }
         }
       }
@@ -18682,6 +19000,12 @@
             "state" : "translated",
             "value" : "我的%@"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイ%@"
+          }
         }
       }
     },
@@ -19027,6 +19351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "我添加的词"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加した単語"
           }
         }
       }
@@ -19374,6 +19704,12 @@
             "state" : "translated",
             "value" : "仅出现过一次的新词以及可能是拼写错误的词（与常见词相差一个字母），在一天内使用满 4 次之前不会影响滑动输入。向右轻扫即可立即添加。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一度しか入力していない新しい単語や誤字の可能性がある単語（一般的な単語と1文字違い）です。1日に4回使用されるまでスワイプ入力には影響しません。右にスワイプすると今すぐ追加できます。"
+          }
         }
       }
     },
@@ -19719,6 +20055,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "下一个键盘"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次のキーボード"
           }
         }
       }
@@ -20066,6 +20408,12 @@
             "state" : "translated",
             "value" : "未找到表情符号"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "絵文字が見つかりません"
+          }
         }
       }
     },
@@ -20411,6 +20759,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无匹配项"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一致する項目がありません"
           }
         }
       }
@@ -20758,6 +21112,12 @@
             "state" : "translated",
             "value" : "无"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "なし"
+          }
         }
       }
     },
@@ -21103,6 +21463,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "暂不可滑动输入"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "まだスワイプ不可"
           }
         }
       }
@@ -21450,6 +21816,12 @@
             "state" : "translated",
             "value" : "暂无已学习的词"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学習した単語はまだありません"
+          }
         }
       }
     },
@@ -21796,6 +22168,12 @@
             "state" : "translated",
             "value" : "数字键盘"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テンキー"
+          }
         }
       }
     },
@@ -22138,6 +22516,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "数字"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "数字"
@@ -22488,6 +22872,12 @@
             "state" : "translated",
             "value" : "物品"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もの"
+          }
         }
       }
     },
@@ -22833,6 +23223,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "关"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフ"
           }
         }
       }
@@ -23180,6 +23576,12 @@
             "state" : "translated",
             "value" : "开"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オン"
+          }
         }
       }
     },
@@ -23525,6 +23927,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在此输入框（密码、电子邮件、数字等）中已自动开启：不会学习或记录任何内容，也不会使用已学习的词。你的个人词典仍可正常使用。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この入力欄（パスワード、メール、数字など）では自動的にオンになります。学習や記録は行われず、学習した単語も使用されません。パーソナル辞書は引き続き利用できます。"
           }
         }
       }
@@ -23872,6 +24280,12 @@
             "state" : "translated",
             "value" : "其他按键"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他のキー"
+          }
         }
       }
     },
@@ -24217,6 +24631,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "葡萄牙语"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ポルトガル語"
           }
         }
       }
@@ -24564,6 +24984,12 @@
             "state" : "translated",
             "value" : "按下的键"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "押したキー"
+          }
         }
       }
     },
@@ -24909,6 +25335,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "隐私"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライバシー"
           }
         }
       }
@@ -25256,6 +25688,12 @@
             "state" : "translated",
             "value" : "私密模式"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライベートモード"
+          }
         }
       }
     },
@@ -25601,6 +26039,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "私密模式会暂停学习并停用已学习的词，直到你将其关闭（你的个人词典仍可正常使用）。在密码、电子邮件、数字等输入框中会自动开启。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライベートモードをオフにするまで、学習が一時停止され、学習した単語は使用されません（パーソナル辞書は引き続き利用できます）。パスワード、メール、数字などの入力欄では自動的にオンになります。"
           }
         }
       }
@@ -25948,6 +26392,12 @@
             "state" : "translated",
             "value" : "排名已降低：由你手动设置，或最近多次未选用。仅轻微降权的词仍可滑动输入，并会随着使用逐渐恢复排名。向左轻扫可恢复。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "表示順位を下げている単語です（手動で設定したもの、または最近選ばなかったもの）。少し下げただけの単語は引き続きスワイプ入力でき、使ううちに順位が戻ります。左にスワイプすると元に戻せます。"
+          }
         }
       }
     },
@@ -26293,6 +26743,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "恢复"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "元に戻す"
           }
         }
       }
@@ -26640,6 +27096,12 @@
             "state" : "translated",
             "value" : "换行"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "改行"
+          }
         }
       }
     },
@@ -26985,6 +27447,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "右侧"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右"
           }
         }
       }
@@ -27332,6 +27800,12 @@
             "state" : "translated",
             "value" : "搜索"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "検索"
+          }
         }
       }
     },
@@ -27677,6 +28151,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "搜索表情符号"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "絵文字を検索"
           }
         }
       }
@@ -28024,6 +28504,12 @@
             "state" : "translated",
             "value" : "搜索：%@"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "検索: %@"
+          }
         }
       }
     },
@@ -28366,6 +28852,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shift"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shift"
@@ -28716,6 +29208,12 @@
             "state" : "translated",
             "value" : "已切换大写"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shiftオン"
+          }
         }
       }
     },
@@ -29061,6 +29559,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "减少侮辱性和粗俗用语"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "差別表現や卑語を減らす"
           }
         }
       }
@@ -29408,6 +29912,12 @@
             "state" : "translated",
             "value" : "减少侮辱性用语"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "差別表現を減らす"
+          }
         }
       }
     },
@@ -29753,6 +30263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "笑脸与人物"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スマイリーと人々"
           }
         }
       }
@@ -30100,6 +30616,12 @@
             "state" : "translated",
             "value" : "排序"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "並べ替え"
+          }
         }
       }
     },
@@ -30445,6 +30967,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "空格"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スペース"
           }
         }
       }
@@ -30792,6 +31320,12 @@
             "state" : "translated",
             "value" : "西班牙语"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スペイン語"
+          }
         }
       }
     },
@@ -31137,6 +31671,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "拆分"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分割"
           }
         }
       }
@@ -31484,6 +32024,12 @@
             "state" : "translated",
             "value" : "减少推荐的词"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "候補を減らした単語"
+          }
         }
       }
     },
@@ -31829,6 +32375,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "推荐词 %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "候補 %lld"
           }
         }
       }
@@ -32176,6 +32728,12 @@
             "state" : "translated",
             "value" : "推荐"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "予測候補"
+          }
         }
       }
     },
@@ -32521,6 +33079,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "可滑动输入（%lld）"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スワイプ可能（%lld）"
           }
         }
       }
@@ -32868,6 +33432,12 @@
             "state" : "translated",
             "value" : "符号"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "記号"
+          }
         }
       }
     },
@@ -33210,6 +33780,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Tab"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tab"
@@ -33560,6 +34136,12 @@
             "state" : "translated",
             "value" : "再次轻点以确认"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう一度タップして確認"
+          }
         }
       }
     },
@@ -33905,6 +34487,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "轻点以停止搜索。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タップして検索を終了。"
           }
         }
       }
@@ -34252,6 +34840,12 @@
             "state" : "translated",
             "value" : "旅行与地点"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "旅行と場所"
+          }
         }
       }
     },
@@ -34597,6 +35191,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "输入 %lld 个词"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld語を入力"
           }
         }
       }
@@ -34944,6 +35544,12 @@
             "state" : "translated",
             "value" : "输入 1 个词"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1語を入力"
+          }
         }
       }
     },
@@ -35289,6 +35895,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "输入以搜索|"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入力して検索|"
           }
         }
       }
@@ -35636,6 +36248,12 @@
             "state" : "translated",
             "value" : "使用键盘输入以查找词条。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーボードで入力して単語を検索します。"
+          }
         }
       }
     },
@@ -35981,6 +36599,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "将勾选的词逐行输入到文本框中：如需长期保存，请在 Cursive App 的“个人词典”→“添加词条”中操作。轻点词条可排除，向左轻扫可忘记。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "チェックした単語を1行ずつ入力欄に入力します。保存しておくには、Cursiveアプリの「パーソナル辞書」→「単語を追加」で実行してください。単語をタップすると除外でき、左にスワイプすると忘れます。"
           }
         }
       }
@@ -36328,6 +36952,12 @@
             "state" : "translated",
             "value" : "不过滤"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フィルタなし"
+          }
         }
       }
     },
@@ -36673,6 +37303,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "将被输入"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入力予定"
           }
         }
       }
@@ -37020,6 +37656,12 @@
             "state" : "translated",
             "value" : "词语选项"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単語のオプション"
+          }
         }
       }
     },
@@ -37365,6 +38007,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "仅记录你使用的词及其使用频率，不含其他信息，并仅保留在此 %@ 上。你主动添加或从文件导入的词保存在 Cursive App 的“个人词典”中。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存されるのは単語とその使用頻度のみで、この%@内に保持されます。手動で追加した単語やファイルから読み込んだ単語は、Cursiveアプリの「パーソナル辞書」にあります。"
           }
         }
       }
@@ -37712,6 +38360,12 @@
             "state" : "translated",
             "value" : "从你的输入中学习到的词，现在可以通过滑动输入。向左轻扫可忘记词条，也可在推荐栏中长按该词条。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入力から学習し、スワイプ入力できるようになった単語です。左にスワイプするか、予測候補バーで長押しすると単語を忘れます。"
+          }
         }
       }
     },
@@ -38057,6 +38711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已添加 · %lld"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加済み · %lld"
           }
         }
       }

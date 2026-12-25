@@ -160,9 +160,9 @@ struct LocalizationTests {
             #expect(trDone != "Done")
         }
 
-        #expect(KeyboardLanguage.allCases.filter { $0 != .ja }.allSatisfy { $0.uiLocalizationCode != nil })
+        #expect(KeyboardLanguage.allCases.allSatisfy { $0.uiLocalizationCode != nil })
 
-        for lang in [KeyboardLanguage.sw, .he, .kk, .no, .zhHans, .zhHant] {
+        for lang in [KeyboardLanguage.sw, .he, .kk, .no, .zhHans, .zhHant, .ja] {
             KeyboardKitStrings.withActiveLanguage(lang) {
                 let learned = String(localized: "Learned words", bundle: KeyboardKitStrings.bundle)
                 #expect(learned != "Learned words", "Expected localized Learned words for \(lang.rawValue)")

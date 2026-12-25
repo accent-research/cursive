@@ -102,7 +102,7 @@ struct OffensiveWordsTests {
             KeyboardViewController.sharedOffensiveWords = saved
             KeyboardViewController.sharedOffensiveWordsByScope = savedByScope
         }
-        let scopes = ["es", "de", "ru", "tr", "ar", "ko"]
+        let scopes = ["es", "de", "ru", "tr", "ar", "ko", "zh-Hans", "zh-Hant", "ja"]
         for scope in scopes {
             let list = try #require(
                 OffensiveWordList(contentsOf: appex.appending(path: "OffensiveWords-\(scope).tsv")),
