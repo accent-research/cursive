@@ -46,7 +46,7 @@ struct SwipeUpTutorialTests {
         let barHeight: CGFloat = 28
         let barGap: CGFloat = 8
         let tiles = SwipeUpTutorial.keyTiles(for: layout, in: size, barHeight: barHeight, barGap: barGap)
-        #expect(tiles.count == layout.rowStrings.joined().count)
+        #expect(tiles.count == layout.rowStrings.joined().unicodeScalars.count)
         if layout.rowStrings.joined().contains("a") {
             #expect(tiles.count { $0.character.isASCII && $0.character.isLetter } == 26)
         }

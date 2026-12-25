@@ -142,7 +142,7 @@ nonisolated enum SwipeUpTutorial {
         for layout: LetterLayout, in size: CGSize, barHeight: CGFloat = 28, barGap: CGFloat = 8
     ) -> [KeyTile] {
         guard size.width > 0, size.height > barHeight + barGap else { return [] }
-        let rows = layout.rowStrings.map(Array.init)
+        let rows = layout.rowStrings.map { $0.unicodeScalars.map(Character.init) }
         let maxColumns = CGFloat(rows.map(\.count).max() ?? 1)
         let keyPitchX = size.width / max(maxColumns, 1)
         let gapX = max(2, keyPitchX * 0.14)
@@ -263,7 +263,7 @@ nonisolated extension SwipeUpTutorial {
         if demoLetters.allSatisfy(all.contains) {
             return demoLetters
         }
-        let rows = layout.rowStrings.map(Array.init)
+        let rows = layout.rowStrings.map { $0.unicodeScalars.map(Character.init) }
         var picked: [Character] = []
         if let last = rows.last, let start = last.first {
             picked.append(start)

@@ -103,7 +103,7 @@ public nonisolated enum SwipeContext {
     public static func words(before text: String) -> [String] {
         let sentence = text[PunctuationSpacing.sentenceStart(in: text)...]
         let words = sentence
-            .split { !($0.isLetter || $0.isNumber || $0 == "'" || $0 == "’") }
+            .split { !Self.isContextWordCharacter($0) }
             .map { $0.replacingOccurrences(of: "’", with: "'") }
             .filter { $0.contains { $0.isLetter || $0.isNumber } }
         var tokens: [String] = []
@@ -116,6 +116,11 @@ public nonisolated enum SwipeContext {
             }
         }
         return Array(tokens.suffix(maxWords))
+    }
+
+    private static func isContextWordCharacter(_ char: Character) -> Bool {
+        char.isLetter || char.isNumber || char == "'" || char == "’"
+            || char.unicodeScalars.contains { (0x0900 ... 0x0963).contains($0.value) }
     }
 
     private static func isCJKOrKana(_ scalar: UnicodeScalar) -> Bool {

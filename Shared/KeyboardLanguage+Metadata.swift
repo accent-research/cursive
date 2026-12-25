@@ -59,6 +59,7 @@ public extension KeyboardLanguage {
         .zhHans: [.qwerty],
         .zhHant: [.qwerty, .zhuyin],
         .ja: [.qwerty, .japaneseKana],
+        .hi: [.qwerty, .devanagariInScript],
     ]
 
     /// Layouts authentic and appropriate for this language (strict per-language filtering).
@@ -77,7 +78,7 @@ public extension KeyboardLanguage {
         .kk: "₸", .uk: "₴", .mn: "₮",
         .hy: "֏", .ka: "₾", .az: "₼",
         .he: "₪", .ar: "﷼", .fa: "﷼", .ur: "₨",
-        .ko: "₩", .fil: "₱", .zhHans: "¥", .zhHant: "$", .ja: "¥",
+        .ko: "₩", .fil: "₱", .zhHans: "¥", .zhHant: "$", .ja: "¥", .hi: "₹",
         .enUS: "$", .enCA: "$", .enAU: "$", .frCA: "$", .id: "$", .ms: "$",
         .ky: "$", .tg: "$", .uz: "$", .af: "$", .sw: "$",
     ]
@@ -131,6 +132,7 @@ public extension KeyboardLanguage {
         case .hy: ".,՞՜։'"
         case .zhHans, .zhHant: "。，？！、'"
         case .ja: "。、？！ー'"
+        case .hi: ".,?!।'"
         default: ".,?!'"
         }
     }
@@ -198,6 +200,7 @@ public extension KeyboardLanguage {
         .zhHans: [".cn", ".com.cn", ".org", ".net"],
         .zhHant: [".tw", ".hk", ".com.tw", ".org"],
         .ja: [".jp", ".co.jp", ".org", ".net"],
+        .hi: [".in", ".co.in", ".org", ".net"],
     ]
 
     /// Localized TLDs offered when holding the `.com` URL key.

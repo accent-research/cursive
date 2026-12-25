@@ -17,9 +17,7 @@ extension KeyboardViewController {
             discardPendingBarWork()
             if typingSession.bar.selectionSuggestions != nil {
                 replaceSelection(with: word)
-            } else if selectPinyinCandidate(word) {
-                return
-            } else if selectJapaneseCandidate(word) {
+            } else if selectPinyinCandidate(word) || selectJapaneseCandidate(word) || selectHindiCandidate(word) {
                 return
             } else if selectInCorrectionBar(word) {
                 return

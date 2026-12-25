@@ -131,8 +131,11 @@ final class FakeTextField: NSObject, UITextDocumentProxy {
             text.removeSubrange(index ..< text.index(index, offsetBy: selectionLength))
             selectionLength = 0
         }
+        let beforeCount = text.count
         text.insert(contentsOf: inserted, at: text.index(text.startIndex, offsetBy: cursor))
-        cursor += inserted.count
+        // Combining marks (Devanagari matras, Thai tone marks, emoji ZWJ) merge into the
+        // preceding Character grapheme cluster; keep cursor clamped to actual Character count.
+        cursor = min(max(cursor + (text.count - beforeCount), 0), text.count)
         noteMutation()
     }
 

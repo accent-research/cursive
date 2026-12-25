@@ -55,6 +55,7 @@ extension KeyboardViewController {
             isComposingHangul = false
             clearPinyinComposition()
             clearJapaneseComposition()
+            clearHindiComposition()
             clearSuggestions()
             activeLanguage = language
         }

@@ -62,7 +62,7 @@ struct KeySpec: Equatable {
     }
 
     static func chars(_ string: String, flexible: Bool = false) -> [KeySpec] {
-        string.map { KeySpec(.character(String($0)), isFlexible: flexible) }
+        string.unicodeScalars.map { KeySpec(.character(String($0)), isFlexible: flexible) }
     }
 }
 
@@ -109,7 +109,7 @@ enum KeyboardLayout {
         "֏": ["$", "€", "£", "¥"], "₾": ["$", "€", "£", "¥"],
         "₼": ["$", "€", "£", "¥"], "₪": ["$", "€", "£", "¥"],
         "﷼": ["$", "€", "£", "¥"], "₨": ["$", "€", "£", "¥"],
-        "₩": ["$", "€", "£", "¥"], "₱": ["$", "€", "£", "¥"],
+        "₩": ["$", "€", "£", "¥"], "₱": ["$", "€", "£", "¥"], "₹": ["$", "€", "£", "¥"],
         "&": ["§"],
         "#": ["§"],
         "\"": ["“", "”", "„", "«", "»"],
@@ -142,7 +142,7 @@ enum KeyboardLayout {
         "1": "[", "2": "]", "3": "{", "4": "}", "5": "#", "6": "%", "7": "^", "8": "*", "9": "+", "0": "=",
         "-": "_", "/": "\\", ":": "|", ";": "~", "(": "<", ")": ">", "$": "€", "€": "$", "£": "€",
         "₽": "$", "₸": "$", "₴": "$", "₮": "$", "֏": "$", "₾": "$", "₼": "$",
-        "₪": "$", "﷼": "$", "₨": "$", "₩": "$", "₱": "$",
+        "₪": "$", "﷼": "$", "₨": "$", "₩": "$", "₱": "$", "₹": "$",
         "&": "£", "@": "¥", "\"": "•",
     ]
 
@@ -185,7 +185,7 @@ enum KeyboardLayout {
         language: KeyboardLanguage = .enUS
     ) -> [String]? {
         if character == ".com" { return language.preferredTLDs }
-        if layer == .letters, letters == .japaneseKana { return JapaneseKanaFlick.variants(for: character) }
+        if layer == .letters, let special = specialVariants(character, letters: letters) { return special }
         var characters: [String] = []
         let secondary = secondary(for: character, layer: layer, letters: letters)
         if let secondary {

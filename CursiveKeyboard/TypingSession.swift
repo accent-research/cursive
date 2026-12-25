@@ -289,6 +289,8 @@ struct TypingSession {
     var japaneseCandidates: [JapaneseComposer.Candidate] = []
     var lastKanaTapBase: String?
     var lastKanaTapTime: TimeInterval = 0
+    var hindiBuffer = ""
+    var hindiCandidates: [String] = []
     var isHoldingBackspace = false
     var isDeletingWords = false
     var deletedWordsBuffer = ""
@@ -336,6 +338,8 @@ struct TypingSession {
         japaneseCandidates = []
         lastKanaTapBase = nil
         lastKanaTapTime = 0
+        hindiBuffer = ""
+        hindiCandidates = []
         automaticSpace = nil
         pendingPunctuationSpace = nil
         doubleSpacePeriodContext = nil
