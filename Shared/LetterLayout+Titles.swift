@@ -22,6 +22,7 @@ public extension LetterLayout {
         .korean2Beolsik: "두벌식",
         .zhuyin: "注音",
         .japaneseKana: "かな",
+        .devanagariInScript: "हिन्दी",
         .qwertyEstonian: "QWERTY (ÕÄÖÜ)", .icelandic: "QWERTY (ÐÆÞ)",
         .azerbaijani: "Azərbaycan", .uzbekLatin: "Oʻzbek (ʻ)",
     ]

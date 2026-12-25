@@ -97,6 +97,7 @@ extension KeyboardViewController {
         isComposingHangul = false
         clearPinyinComposition()
         clearJapaneseComposition()
+        clearHindiComposition()
         clearSuggestions()
         textDocumentProxy.adjustTextPosition(byCharacterOffset: offset)
     }

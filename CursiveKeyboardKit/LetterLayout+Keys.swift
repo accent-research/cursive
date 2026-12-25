@@ -115,6 +115,7 @@ extension LetterLayout {
         case .korean2Beolsik: ["ㅂㅈㄷㄱㅅㅛㅕㅑㅐㅔ", "ㅁㄴㅇㄹㅎㅗㅓㅏㅣ", "ㅋㅌㅊㅍㅠㅜㅡ"]
         case .zhuyin: ["ㄅㄉˇˋㄓˊ˙ㄚㄞㄢㄦ", "ㄆㄊㄍㄐㄔㄗㄧㄛㄟㄣ", "ㄇㄋㄎㄑㄕㄘㄨㄜㄠㄤ", "ㄈㄌㄏㄒㄖㄙㄩㄝㄡㄥ"]
         case .japaneseKana: ["あかさ", "たなは", "まやら", "゛わ、"]
+        case .devanagariInScript: ["अआइईउऊएऐओऔ", "ौैाीूबहगदजड", "ोे्िुपरकतचट", "ंमनवलसयश"]
         case .qwertyEstonian: ["qwertyuiopüõ", "asdfghjklöä", "zxcvbnm"]
         case .icelandic: ["qwertyuiopð", "asdfghjklæ", "zxcvbnmþ"]
         case .azerbaijani: ["qwertyuiopöğ", "asdfghjklıəç", "zxcvbnmşü"]

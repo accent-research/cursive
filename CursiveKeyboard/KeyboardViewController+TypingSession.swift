@@ -230,6 +230,16 @@ extension KeyboardViewController {
         set { typingSession.lastKanaTapTime = newValue }
     }
 
+    var hindiBuffer: String {
+        get { typingSession.hindiBuffer }
+        set { typingSession.hindiBuffer = newValue }
+    }
+
+    var hindiCandidates: [String] {
+        get { typingSession.hindiCandidates }
+        set { typingSession.hindiCandidates = newValue }
+    }
+
     var recentSwipes: [SwipeSuggestions] {
         get { typingSession.recentSwipes }
         set { typingSession.recentSwipes = newValue }

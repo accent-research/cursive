@@ -14,9 +14,9 @@ public nonisolated enum PunctuationSpacing {
     static let closing: Set<Character> = [")", "]", "}", "”", "»", "›", "⟩"]
     /// Punctuation after which a swiped word gets a space ("word," + swipe → "word, next").
     static let endsClause: Set<Character> = [
-        ".", ",", "!", "?", ";", ":", "،", "؛", "؟", "۔", "։", "՞", "՜", "՛", "·",
+        ".", ",", "!", "?", ";", ":", "،", "؛", "؟", "۔", "։", "՞", "՜", "՛", "·", "।", "॥",
     ]
-    static let sentenceTerminators: Set<Character> = [".", "!", "?", "؟", "۔", "։"]
+    static let sentenceTerminators: Set<Character> = [".", "!", "?", "؟", "۔", "։", "।"]
     /// Symbols that start a token after a swiped word or deferred post-punctuation space.
     static let leadingWordSymbols: Set<Character> = ["§", "№", "¶", "@", "#", "&", "•"]
 

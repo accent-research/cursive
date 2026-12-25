@@ -89,6 +89,7 @@ struct LocalizationTests {
             .init(language: .zhHans, space: "空格", returnTitle: "换行"),
             .init(language: .zhHant, space: "空白", returnTitle: "換行"),
             .init(language: .ja, space: "空白", returnTitle: "改行"),
+            .init(language: .hi, space: "स्पेस", returnTitle: "रिटर्न"),
         ]
         for item in expectations {
             #expect(item.language.spaceKeyLabel == item.space)
@@ -160,7 +161,7 @@ struct LocalizationTests {
             #expect(trDone != "Done")
         }
 
-        #expect(KeyboardLanguage.allCases.allSatisfy { $0.uiLocalizationCode != nil })
+        #expect(KeyboardLanguage.allCases.filter { $0 != .hi }.allSatisfy { $0.uiLocalizationCode != nil })
 
         for lang in [KeyboardLanguage.sw, .he, .kk, .no, .zhHans, .zhHant, .ja] {
             KeyboardKitStrings.withActiveLanguage(lang) {

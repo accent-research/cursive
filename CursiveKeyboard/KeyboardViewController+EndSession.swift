@@ -19,6 +19,7 @@ extension KeyboardViewController {
         clearSessionCache()
         clearPinyinComposition()
         clearJapaneseComposition()
+        clearHindiComposition()
         clearSuggestions()
         typingSession.clearTransientEditingState()
         recordsSinceSave = 0

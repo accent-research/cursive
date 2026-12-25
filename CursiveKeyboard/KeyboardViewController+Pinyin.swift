@@ -34,6 +34,10 @@ extension KeyboardViewController {
             noteOwnEdit()
             return true
         }
+        if handleHindiAction(action, in: view) {
+            noteOwnEdit()
+            return true
+        }
         return false
     }
 

@@ -24,7 +24,7 @@ struct LetterLayoutTests {
     func everyLetterOnceInBoundsAndNoOverlaps(layout: LetterLayout, landscape: Bool) {
         let view = keyboard(layout, landscape: landscape)
         let keys = view.keyViews.joined()
-        if layout.script == .latin, layout != .zhuyin, layout != .japaneseKana {
+        if layout.script == .latin, layout != .zhuyin, layout != .japaneseKana, layout != .devanagariInScript {
             let letters = keys.compactMap { key -> String? in
                 if case let .character(char) = key.spec.action, char.count == 1,
                    ("a" ... "z").contains(char)
@@ -99,7 +99,9 @@ struct LetterLayoutTests {
     /// layout. Prints top-1 per layout; each must get most right.
     @Test(
         .enabled(if: TestModels.encoderURL != nil),
-        arguments: LetterLayout.allCases.filter { $0.script == .latin && $0 != .zhuyin && $0 != .japaneseKana }
+        arguments: LetterLayout.allCases.filter {
+            $0.script == .latin && $0 != .zhuyin && $0 != .japaneseKana && $0 != .devanagariInScript
+        }
     )
     func idealSwipesDecode(layout: LetterLayout) throws {
         let appex = try #require(TestModels.appex)
