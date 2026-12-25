@@ -33,7 +33,7 @@ LEXICON_EXTRA_MIN_COUNT=50000
 C4_COMMIT="1588ec454efa1a09f29cd18ddd04fe05fc8653a2"
 C4_EN_BASE="https://huggingface.co/datasets/allenai/c4/resolve/$C4_COMMIT/en"
 C4_MULTI_BASE="https://huggingface.co/datasets/allenai/c4/resolve/$C4_COMMIT/multilingual"
-ALL_LANGS="en-GB en-CA en-AU es fr-FR fr-CA de pt it nl tr pl sv no da fi cs sk hu ro ca id vi ms ru kk uk bg be sr mk ky mn tg el hy ka sl lt lv et is sq eu gl cy ga mt af sw fil az uz ar he fa ur ko zh-Hans zh-Hant"
+ALL_LANGS="en-GB en-CA en-AU es fr-FR fr-CA de pt it nl tr pl sv no da fi cs sk hu ro ca id vi ms ru kk uk bg be sr mk ky mn tg el hy ka sl lt lv et is sq eu gl cy ga mt af sw fil az uz ar he fa ur ko zh-Hans zh-Hant ja"
 
 TARGET_LANGS="$ALL_LANGS"
 CORPUS_DIR=""
@@ -144,6 +144,7 @@ shard_info_for_prefix() {
         iw) echo "c4-iw-00000.json.gz|$C4_MULTI_BASE/c4-iw.tfrecord-00000-of-01024.json.gz|cdb2def8da7ef270fef8b0a36a468f889c1571758e1dd976c5dc86db39a8ee77" ;;
         hy) echo "c4-hy-00000.json.gz|$C4_MULTI_BASE/c4-hy.tfrecord-00000-of-00128.json.gz|dcf26fe53027bed48c9d29a80374a9ba10e02c920c597d2a93c4100e9c0cd8ea" ;;
         is) echo "c4-is-00000.json.gz|$C4_MULTI_BASE/c4-is.tfrecord-00000-of-00128.json.gz|716ab180d73834cec7ba7e0fb9914114f383dd1b628ac5e0fc780502fb851990" ;;
+        ja) echo "c4-ja-00000.json.gz|$C4_MULTI_BASE/c4-ja.tfrecord-00000-of-01024.json.gz|fd25c2760018e5e5f336d132e68150c3e6f393a0b04efd7bd4d27da836580c6b" ;;
         ka) echo "c4-ka-00000.json.gz|$C4_MULTI_BASE/c4-ka.tfrecord-00000-of-00256.json.gz|6088154926f23a7aae3bd732d385a5ab36929933d6a7dab38b72aadca393d030" ;;
         kk) echo "c4-kk-00000.json.gz|$C4_MULTI_BASE/c4-kk.tfrecord-00000-of-00256.json.gz|26c292834eebfe9d9a22a6804a7c79d29b6fdb4b0c48f45cf6f60dad74745e52" ;;
         ko) echo "c4-ko-00000.json.gz|$C4_MULTI_BASE/c4-ko.tfrecord-00000-of-01024.json.gz|47d642be5f06bab43f33a9241551791d9ae8a76f8b93f936c20f6958a9c7de57" ;;
@@ -178,7 +179,7 @@ c4_prefix_for_lang() {
         nl) echo "nl" ;;
         he) echo "iw" ;;
         zh-Hans|zh-Hant) echo "zh" ;;
-        tr|pl|sv|no|da|fi|cs|sk|hu|ro|ca|id|vi|ms|ru|kk|uk|bg|be|sr|mk|ky|mn|tg|el|hy|ka|sl|lt|lv|et|is|sq|eu|gl|cy|ga|mt|af|sw|fil|az|uz|ar|fa|ur|ko) echo "$1" ;;
+        tr|pl|sv|no|da|fi|cs|sk|hu|ro|ca|id|vi|ms|ru|kk|uk|bg|be|sr|mk|ky|mn|tg|el|hy|ka|sl|lt|lv|et|is|sq|eu|gl|cy|ga|mt|af|sw|fil|az|uz|ar|fa|ur|ko|ja) echo "$1" ;;
         *) echo "" ;;
     esac
 }
@@ -314,6 +315,44 @@ ensure_zh_sources() {
     fetch_pinned_zh_file "jieba-dict.txt" "$JB/jieba/dict.txt" "7197c3211ddd98962b036cdf40324d1ea2bfaa12bd028e68faa70111a88e12a8"
 }
 
+fetch_pinned_ja_file() {
+    name="$1"
+    url="$2"
+    expected_sha="$3"
+    dest="$CACHE_DIR/ja/$name"
+    mkdir -p "$CACHE_DIR/ja"
+    if [ -f "$dest" ]; then
+        actual=$(sha256_of "$dest")
+        if [ "$actual" = "$expected_sha" ]; then
+            return 0
+        fi
+        rm -f "$dest"
+    fi
+    echo "Fetching $url..." >&2
+    curl --fail --silent --show-error --location --proto "=https" --tlsv1.2 "$url" -o "$dest.part"
+    actual=$(sha256_of "$dest.part")
+    if [ "$actual" != "$expected_sha" ]; then
+        rm -f "$dest.part"
+        echo "error: checksum mismatch for $url (expected $expected_sha, got $actual)" >&2
+        exit 1
+    fi
+    mv "$dest.part" "$dest"
+}
+
+ensure_ja_sources() {
+    MOZC="https://raw.githubusercontent.com/google/mozc/83e3c2bc7dd937cdfaeefc12dffce68a1e4a58bb/src/data/dictionary_oss"
+    fetch_pinned_ja_file "dictionary00.txt" "$MOZC/dictionary00.txt" "5b81c3daccdb4cd61606d61f136ed1f553df64ffde3f3ebcb586e389fb298f83"
+    fetch_pinned_ja_file "dictionary01.txt" "$MOZC/dictionary01.txt" "1cc98c17fb138adacfa380074519923b3509fa6b153eb2bb71ca0889e090c80a"
+    fetch_pinned_ja_file "dictionary02.txt" "$MOZC/dictionary02.txt" "5541d559213a80dfd63c81b1e6976f20d5321342103cdb1e3b8aeb727fb4f99f"
+    fetch_pinned_ja_file "dictionary03.txt" "$MOZC/dictionary03.txt" "2f40116c3fc09edea0989f2856f556a34d25f1cc239b56e7243e175c30290a8f"
+    fetch_pinned_ja_file "dictionary04.txt" "$MOZC/dictionary04.txt" "1b08889c527afc3dad403f89452d1fc60187fed8131eb1101ffadb0ecb82bc9a"
+    fetch_pinned_ja_file "dictionary05.txt" "$MOZC/dictionary05.txt" "614b4b8246173e68d80bfaae897dfb4990eac3ee9c8bb2eedc3c1f2a3d681d00"
+    fetch_pinned_ja_file "dictionary06.txt" "$MOZC/dictionary06.txt" "f22dd6184e46e49ec302b42746626af3d4e0ecd269b3b96316e57343af777c34"
+    fetch_pinned_ja_file "dictionary07.txt" "$MOZC/dictionary07.txt" "d05ecfb3d4e4ae721637dba56ff63057255ebb8e350b0e2996796df9323a5755"
+    fetch_pinned_ja_file "dictionary08.txt" "$MOZC/dictionary08.txt" "b5446c22b68efed2f8b070abd8b127d352a74c21398e59ab40dbf5b4f8ae8906"
+    fetch_pinned_ja_file "dictionary09.txt" "$MOZC/dictionary09.txt" "1258bf824c44186917a6501884f336b7c04aad1983e7d7e60573800ef39aa886"
+}
+
 for lang in $TARGET_LANGS; do
     lang_out="$OUT_ROOT/$lang"
     mkdir -p "$lang_out"
@@ -343,6 +382,16 @@ for lang in $TARGET_LANGS; do
     fi
 
     case "$lang" in
+        ja)
+            ensure_ja_sources
+            python3 "$TOOLS/build_japanese_pack.py" \
+                --corpus "$corpus_file" \
+                --mozc-dir "$CACHE_DIR/ja" \
+                --max-docs "$MAX_DOCS" \
+                --out-dir "$lang_out" \
+                --lexicon-compiler "$WORK/build-simple-lexicon" \
+                $pkg_args
+            ;;
         zh-Hans|zh-Hant)
             ensure_zh_sources
             python3 "$TOOLS/build_chinese_pack.py" \

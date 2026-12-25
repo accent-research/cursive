@@ -344,6 +344,12 @@
             "state" : "translated",
             "value" : "添加“%@”"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」を追加"
+          }
         }
       }
     },
@@ -689,6 +695,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已添加“%@”"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」を追加しました"
           }
         }
       }
@@ -1036,6 +1048,12 @@
             "state" : "translated",
             "value" : "取消"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャンセル"
+          }
         }
       }
     },
@@ -1381,6 +1399,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "忘记“%@”"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」を忘れる"
           }
         }
       }
@@ -1728,6 +1752,12 @@
             "state" : "translated",
             "value" : "键盘设置"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーボード設定"
+          }
         }
       }
     },
@@ -2073,6 +2103,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "关"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフ"
           }
         }
       }
@@ -2420,6 +2456,12 @@
             "state" : "translated",
             "value" : "开"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オン"
+          }
         }
       }
     },
@@ -2765,6 +2807,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "单手键盘"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "片手用キーボード"
           }
         }
       }
@@ -3112,6 +3160,12 @@
             "state" : "translated",
             "value" : "私密模式已开启"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライベートモードがオン"
+          }
         }
       }
     },
@@ -3457,6 +3511,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "设置"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定"
           }
         }
       }
@@ -3804,6 +3864,12 @@
             "state" : "translated",
             "value" : "拆分键盘"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "分割キーボード"
+          }
         }
       }
     },
@@ -4149,6 +4215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正常推荐"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "通常通り候補に表示"
           }
         }
       }
@@ -4496,6 +4568,12 @@
             "state" : "translated",
             "value" : "减少推荐“%@”"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」の候補を減らす"
+          }
         }
       }
     },
@@ -4841,6 +4919,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "撤销删除"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除を取り消す"
           }
         }
       }
@@ -5188,6 +5272,12 @@
             "state" : "translated",
             "value" : "撤销删除（%lld 个词）"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除を取り消す（%lld語）"
+          }
         }
       }
     },
@@ -5534,6 +5624,12 @@
             "state" : "translated",
             "value" : "撤销“%@”"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」を取り消す"
+          }
         }
       }
     },
@@ -5879,6 +5975,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "清理链接"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リンクを整理"
           }
         }
       }

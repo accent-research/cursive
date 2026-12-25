@@ -344,6 +344,12 @@
             "state" : "translated",
             "value" : "滑动可拼写 %@ 个词。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スワイプで入力できる %@。"
+          }
         }
       }
     },
@@ -689,6 +695,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已存在 %@。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 件はすでに登録済みです。"
           }
         }
       }
@@ -1036,6 +1048,12 @@
             "state" : "translated",
             "value" : "已修改 %@"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 件を変更"
+          }
         }
       }
     },
@@ -1381,6 +1399,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已修改，找到 %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 件を変更（検索結果）"
           }
         }
       }
@@ -1728,6 +1752,12 @@
             "state" : "translated",
             "value" : "找到 %@"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 件見つかりました"
+          }
         }
       }
     },
@@ -2073,6 +2103,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@已解锁。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ がアンロックされました。"
           }
         }
       }
@@ -2420,6 +2456,12 @@
             "state" : "translated",
             "value" : "%@ 键盘"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ キー"
+          }
         }
       }
     },
@@ -2765,6 +2807,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "因词典包上限为 %2$@ 词，已略过 %1$@ 词。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ 語のパック上限により、%1$@ 語が除外されました。"
           }
         }
       }
@@ -3112,6 +3160,12 @@
             "state" : "translated",
             "value" : "为控制在 %2$@ 词以内，已略过 %1$@ 词（文件末尾）。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ 語以内に収めるため、%1$@ 語（ファイルの末尾）が除外されました。"
+          }
         }
       }
     },
@@ -3458,6 +3512,12 @@
             "state" : "translated",
             "value" : "为控制在 %2$@ 词以内，已略过 %1$@ 词（词频最低）。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%2$@ 語以内に収めるため、%1$@ 語（使用頻度の低いもの）が除外されました。"
+          }
         }
       }
     },
@@ -3800,6 +3860,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 秒"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 秒"
@@ -4150,6 +4216,12 @@
             "state" : "translated",
             "value" : "已跳过 %@（短语、数字或非拉丁字符）。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 件をスキップしました（フレーズ、数字、または非ラテン文字）。"
+          }
         }
       }
     },
@@ -4495,6 +4567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已跳过 %@：短语、数字或此键盘无法滑动的字母（仅含英文字母，重音字母按普通字母滑动）。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 件をスキップしました（フレーズ、数字、またはこのキーボードでスワイプできない文字。英字のみ対応し、アクセント付き文字は通常の文字としてスワイプされます）。"
           }
         }
       }
@@ -4842,6 +4920,12 @@
             "state" : "translated",
             "value" : "已将 %1$@ 个不重复词条编译至“%2$@”。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%1$@ 個の重複のない単語を「%2$@」にコンパイルしました。"
+          }
         }
       }
     },
@@ -5187,6 +5271,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 个词"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 語"
           }
         }
       }
@@ -5534,6 +5624,12 @@
             "state" : "translated",
             "value" : "%@ 个词"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 語"
+          }
         }
       }
     },
@@ -5879,6 +5975,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ 词 · %2$@ · %3$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ 語 · %@ · %@"
           }
         }
       }
@@ -6226,6 +6328,12 @@
             "state" : "translated",
             "value" : "%1$@ · %2$@"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
         }
       }
     },
@@ -6571,6 +6679,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@，每词 %2$@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@、1語あたり %@"
           }
         }
       }
@@ -6918,6 +7032,12 @@
             "state" : "translated",
             "value" : "%1$@：每词 %2$@。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@：1語あたり %@。"
+          }
         }
       }
     },
@@ -7264,6 +7384,12 @@
             "state" : "translated",
             "value" : "%@：在 Apple 键盘背景上显示玻璃质感按键，随 iPhone 自动切换浅色或深色，效果类似系统键盘；关闭后使用主题自身的背景与实体按键。大多数内置主题默认开启。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@：Apple のキーボード背景の上にガラス調のキーを表示し、iPhone の外観に合わせてライト／ダークを切り替えます（Apple 標準キーボードと同様）。オフにすると、テーマ独自の背景と不透明なキーになります。ほとんどの内蔵テーマではデフォルトでオンです。"
+          }
         }
       }
     },
@@ -7606,6 +7732,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@×"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@×"
@@ -7956,6 +8088,12 @@
             "state" : "translated",
             "value" : "%lld"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld"
+          }
         }
       }
     },
@@ -8301,6 +8439,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 字母/秒"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 文字/秒"
           }
         }
       }
@@ -8648,6 +8792,12 @@
             "state" : "translated",
             "value" : "%1$lld / %2$lld"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld / %lld"
+          }
         }
       }
     },
@@ -8994,6 +9144,12 @@
             "state" : "translated",
             "value" : "%lld / 3 星"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "星 %lld / 3"
+          }
         }
       }
     },
@@ -9336,6 +9492,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld pt"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld pt"
@@ -9686,6 +9848,12 @@
             "state" : "translated",
             "value" : "正确 %lld 个"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 問正解"
+          }
         }
       }
     },
@@ -10031,6 +10199,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用 %lld 次"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 回使用"
           }
         }
       }
@@ -10378,6 +10552,12 @@
             "state" : "translated",
             "value" : "每分钟 %lld 词"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 語/分"
+          }
         }
       }
     },
@@ -10724,6 +10904,12 @@
             "state" : "translated",
             "value" : "%lld 词/秒"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 語/秒"
+          }
         }
       }
     },
@@ -11066,6 +11252,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%%"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld%%"
@@ -11416,6 +11608,12 @@
             "state" : "translated",
             "value" : "每秒加速 +%lld 词/秒"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "毎秒 +%lld 語/秒"
+          }
         }
       }
     },
@@ -11761,6 +11959,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "，无词频权重"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "（頻度なし）"
           }
         }
       }
@@ -12108,6 +12312,12 @@
             "state" : "translated",
             "value" : "，含词频"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "（頻度あり）"
+          }
         }
       }
     },
@@ -12453,6 +12663,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正确率达到 90% 即可获得一颗星。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正答率 90 % で星を 1 つ獲得できます。"
           }
         }
       }
@@ -12800,6 +13016,12 @@
             "state" : "translated",
             "value" : "在限时内达到 90% 正确率即可获得该星。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "制限時間内に正答率 90 % を達成すると星を獲得できます。"
+          }
         }
       }
     },
@@ -13145,6 +13367,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "基准对照：在此处以及 KASROZ 或 ClearFlow 上玩相同的关卡，对比你的速度与准确率（你的最佳成绩）。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ベンチマーク：同じレベルをここでも KASROZ や ClearFlow でもプレイして、ご自身の速度と正確さ（「ベスト記録」）を比較できます。"
           }
         }
       }
@@ -13492,6 +13720,12 @@
             "state" : "translated",
             "value" : "新主题将作为当前所选主题的副本创建。内置主题无法修改。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しいテーマは、現在選択しているテーマの複製として作成されます。内蔵テーマは変更できません。"
+          }
         }
       }
     },
@@ -13837,6 +14071,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新词使用两次后会被提示添加。与常用词仅差一两个误按字母的词（如 \"spaxr\"）则需在 24 小时内达到上述使用次数。轻点建议栏中的“添加“word””可立即添加。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しい単語は 2 回使用すると追加候補に表示されます。よくある単語から 1〜2 文字ずれただけの単語（「spaxr」など）は、代わりに 24 時間以内に上記の回数だけ使用する必要があります。候補バーの「『単語』を追加」をタップするとすぐに追加できます。"
           }
         }
       }
@@ -14184,6 +14424,12 @@
             "state" : "translated",
             "value" : "在 %1$@ 获得星星即可解锁 %2$@。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ で星を獲得すると %@ がアンロックされます。"
+          }
         }
       }
     },
@@ -14529,6 +14775,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "手指落到按键上时（每次滑动触发一次）以及长按退格键每删除一个词时提供轻触震动。第三方键盘无法跟随 iPhone 自带的“键盘反馈 → 触感”设置，因此需在此处设置。按键音跟随“设置 → 声音与触感 → 键盘反馈 → 声音”。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "指がキーに触れたとき（スワイプごとに 1 回）と、削除キーの長押しで単語が消えるたびに軽く振動します。サードパーティ製キーボードは iPhone の「キーボードのフィードバック → 触覚」設定に従えないため、ここで設定します。キークリック音は「設定 → サウンドと触覚 → キーボードのフィードバック → サウンド」に従います。"
           }
         }
       }
@@ -14876,6 +15128,12 @@
             "state" : "translated",
             "value" : "关于"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このアプリについて"
+          }
         }
       }
     },
@@ -15221,6 +15479,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "约占日常文本的三分之一，先熟悉它们的滑动轨迹。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日常的な文章の約 3 分の 1 を占めます。まずはこれらの軌跡を覚えましょう。"
           }
         }
       }
@@ -15568,6 +15832,12 @@
             "state" : "translated",
             "value" : "约占你日常输入内容的一半。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "あなたが書く文章の約半分を占めます。"
+          }
         }
       }
     },
@@ -15910,6 +16180,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "加速度"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "加速度"
@@ -16260,6 +16536,12 @@
             "state" : "translated",
             "value" : "添加"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "追加"
+          }
         }
       }
     },
@@ -16605,6 +16887,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "添加 %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ を追加"
           }
         }
       }
@@ -16952,6 +17240,12 @@
             "state" : "translated",
             "value" : "添加词汇"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単語を追加"
+          }
         }
       }
     },
@@ -17297,6 +17591,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已添加 %@。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ を追加しました。"
           }
         }
       }
@@ -17644,6 +17944,12 @@
             "state" : "translated",
             "value" : "连续删除字母一段时间后，退格键会改为整词删除，并从起始速度加速至最高速度。若最高速度低于起始速度，则忽略最高速度设置。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字がしばらく連続削除されると、バックスペースは単語単位の削除に切り替わり、開始速度から最高速度まで加速します。最高速度が開始速度を下回る場合は無視されます。"
+          }
         }
       }
     },
@@ -17989,6 +18295,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "再来一次"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "もう一度"
           }
         }
       }
@@ -18336,6 +18648,12 @@
             "state" : "translated",
             "value" : "同时学习你的用词搭配（如 \"see you\"、\"on my way\"），用于预测下一个词，并按你的习惯排序滑动结果和纠错建议。使用 %lld 次后才会记录该词对。相比单词，词对能反映更多输入内容，因此默认关闭，需手动开启。它将与已学词汇一并保存和删除。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "どの単語の次にどの単語を使うか（「see you」「on my way」など）も学習し、次の単語を予測したり、スワイプ候補や修正候補をあなたの使い方に合わせて並べ替えます。ペアは %lld 回使用すると記録されます。単語のペアは単一の単語より文章の内容を強く反映するため、オンにするまで無効です。学習済みの単語と一緒に保存・削除されます。"
+          }
         }
       }
     },
@@ -18681,6 +18999,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "始终显示大写字母键"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "常に大文字キーを表示"
           }
         }
       }
@@ -19028,6 +19352,12 @@
             "state" : "translated",
             "value" : "动画示意图：从 C 键开始上滑进入建议栏并松手，以输入大写字母 C"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C からスワイプを始め、候補バーまで上げて指を離し、大文字の C を入力するアニメーション図"
+          }
         }
       }
     },
@@ -19373,6 +19703,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "动画示意图：从 C 键开始上滑进入建议栏，再返回键盘滑动拼写 Cursive"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "C からスワイプを始め、候補バーまで上げてからキー上に戻り、Cursive と綴るアニメーション図"
           }
         }
       }
@@ -19720,6 +20056,12 @@
             "state" : "translated",
             "value" : "可用语言包"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "利用可能な言語パック"
+          }
         }
       }
     },
@@ -20065,6 +20407,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "各关卡与各布局下的最高正确率（%）和每分钟词数，便于对比你的滑动表现。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スワイプを比較するための、レベル・配列ごとの最高正答率（%）と 1 分あたりの入力語数です。"
           }
         }
       }
@@ -20412,6 +20760,12 @@
             "state" : "translated",
             "value" : "最佳：正确率 %lld%%，每分钟 %lld 词"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ベスト：正答率 %lld %%、%lld 語/分"
+          }
         }
       }
     },
@@ -20757,6 +21111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "对于日常词汇，KASROZ 和 ClearFlow 经过的按键数比 QWERTY 少约 40%。在 Cursive 上它们的按键更大，因此手指移动距离相近，但每个按键的点击目标更大。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KASROZ と ClearFlow はどちらも、日常的な単語で通るキーの数が QWERTY より約 40 % 少なくなります。Cursive ではキーが大きいため指の移動距離はほぼ同じですが、各キーの押しやすさが向上します。"
           }
         }
       }
@@ -21104,6 +21464,12 @@
             "state" : "translated",
             "value" : "内置"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内蔵"
+          }
         }
       }
     },
@@ -21449,6 +21815,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "内置词典"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内蔵辞書"
           }
         }
       }
@@ -21796,6 +22168,12 @@
             "state" : "translated",
             "value" : "已内置"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バンドル済み"
+          }
         }
       }
     },
@@ -22141,6 +22519,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "由 August Dvorak 与 William Dealey 设计（1936 年）。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "August Dvorak および William Dealey による設計（1936 年）。"
           }
         }
       }
@@ -22488,6 +22872,12 @@
             "state" : "translated",
             "value" : "由 FUTO 针对滑动准确率搜索布局所得；源自 FUTO 滑动数据集（MIT）。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スワイプ精度を基準に配列を探索して FUTO が作成。FUTO のスワイプデータセット（MIT）より。"
+          }
         }
       }
     },
@@ -22833,6 +23223,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "由 Shai Coleman 设计。公有领域。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Shai Coleman による設計。パブリックドメイン。"
           }
         }
       }
@@ -23180,6 +23576,12 @@
             "state" : "translated",
             "value" : "取消"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キャンセル"
+          }
         }
       }
     },
@@ -23525,6 +23927,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "首字母大写"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単語の先頭を大文字にする"
           }
         }
       }
@@ -23872,6 +24280,12 @@
             "state" : "translated",
             "value" : "已将“%@”首字母大写！"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」を大文字にしました！"
+          }
         }
       }
     },
@@ -24217,6 +24631,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "更改将在下次打开键盘时生效。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変更は次回キーボードを開いたときに適用されます。"
           }
         }
       }
@@ -24564,6 +24984,12 @@
             "state" : "translated",
             "value" : "清除"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "消去"
+          }
         }
       }
     },
@@ -24909,6 +25335,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ClearFlow 源自手势输入键盘研究（Smith、Bi 与 Zhai，2015）。其字母排列使每个词的滑动轨迹尽量与其他词区分开来，同时保持滑动路径简短。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClearFlow はジェスチャー入力キーボードの研究（Smith、Bi、Zhai、2015）から生まれました。スワイプ距離を短く保ちつつ、各単語の軌跡が他の単語と重なりにくくなるよう文字が配置されています。"
           }
         }
       }
@@ -25256,6 +25688,12 @@
             "state" : "translated",
             "value" : "ClearFlow 属于公有领域；Gboard 和 FUTO Keyboard 也内置了此布局。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClearFlow はパブリックドメインです。Gboard や FUTO Keyboard にも採用されています。"
+          }
         }
       }
     },
@@ -25601,6 +26039,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Colemak Mod-DH 由 Steve P. 设计。公有领域（CC0）。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steve P. による Colemak Mod-DH。パブリックドメイン（CC0）。"
           }
         }
       }
@@ -25948,6 +26392,12 @@
             "state" : "translated",
             "value" : "颜色"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カラー"
+          }
         }
       }
     },
@@ -26293,6 +26743,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "配色源自 Solarized（Ethan Schoonover）、gruvbox（Pavel Pertsev）、Nord（Sven Greb）及 Dracula（Dracula Theme），依据 MIT 许可证使用；详情见“关于”。少数过渡色阶由 Cursive 调制。Cursive 与这些项目无隶属关系。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solarized（Ethan Schoonover）、gruvbox（Pavel Pertsev）、Nord（Sven Greb）、Dracula（Dracula Theme）の配色を MIT ライセンスのもとで使用しています（「このアプリについて」を参照）。一部の中間キー色は Cursive 独自のものです。Cursive はこれらのプロジェクトと提携関係にありません。"
           }
         }
       }
@@ -26640,6 +27096,12 @@
             "state" : "translated",
             "value" : "Dracula 主题配色。由 Dracula Theme 提供。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dracula テーマの配色。Dracula Theme 制作。"
+          }
         }
       }
     },
@@ -26985,6 +27447,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gruvbox 深色与浅色主题配色。由 Pavel Pertsev（morhetz）提供。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gruvbox のダークおよびライトテーマの配色。Pavel Pertsev（morhetz）制作。"
           }
         }
       }
@@ -27332,6 +27800,12 @@
             "state" : "translated",
             "value" : "Nord 主题配色。由 Sven Greb 提供。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nord テーマの配色。Sven Greb 制作。"
+          }
         }
       }
     },
@@ -27677,6 +28151,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solarized 深色与浅色主题配色。由 Ethan Schoonover 提供。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solarized のダークおよびライトテーマの配色。Ethan Schoonover 制作。"
           }
         }
       }
@@ -28024,6 +28504,12 @@
             "state" : "translated",
             "value" : "提交"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "確定"
+          }
         }
       }
     },
@@ -28369,6 +28855,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "会用到较不常用按键的常见词汇。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "使用頻度の低いキーも使う定番の単語です。"
           }
         }
       }
@@ -28716,6 +29208,12 @@
             "state" : "translated",
             "value" : "编译为快速的内存映射词典，保存在 iPhone 的 App Group 中，不受个人词表 %@ 词的上限限制。已启用的词典包会立即生效（隐私模式下同样可用），并在提供词频数据时保留词频排序。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPhone の App Group 内に高速なメモリマップ辞書としてコンパイルされ、個人リストの %@ 語上限の制約を受けません。有効にしたパックはプライベートモードを含めすぐに使え、頻度データが含まれていれば順位も維持されます。"
+          }
         }
       }
     },
@@ -29061,6 +29559,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在编译词典…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辞書をコンパイル中…"
           }
         }
       }
@@ -29408,6 +29912,12 @@
             "state" : "translated",
             "value" : "自动纠正拼写错误"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "誤字を自動的に修正"
+          }
         }
       }
     },
@@ -29753,6 +30263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "纠错"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自動修正"
           }
         }
       }
@@ -30100,6 +30616,12 @@
             "state" : "translated",
             "value" : "无法编译该词典包：%@"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その辞書パックをコンパイルできませんでした：%@"
+          }
         }
       }
     },
@@ -30445,6 +30967,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法删除该词典包：%@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その辞書パックを削除できませんでした：%@"
           }
         }
       }
@@ -30792,6 +31320,12 @@
             "state" : "translated",
             "value" : "无法重命名该词典包：%@"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その辞書パックの名前を変更できませんでした：%@"
+          }
         }
       }
     },
@@ -31138,6 +31672,12 @@
             "state" : "translated",
             "value" : "无法更新该词典包：%@"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その辞書パックを更新できませんでした：%@"
+          }
         }
       }
     },
@@ -31480,6 +32020,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cursive"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cursive"
@@ -31830,6 +32376,12 @@
             "state" : "translated",
             "value" : "Cursive 不内置也不下载这些词表。轻点链接在 Safari 中打开页面并保存文件，然后使用“从文件导入”（可直接导入 .zip、.gz 和 .tar.gz 压缩包）。请自行遵守各词表的许可证。个人词典最多保留 %@ 个词（优先保留高频词）；词典包可编译更大的词表且不受此上限限制。重音字母按普通字母滑动，其他字母表将被跳过。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cursive はこれらのリストを含まず、ダウンロードも行いません。リンクをタップして Safari でページを開き、ファイルを保存してから「ファイルから読み込む」を使用してください（.zip、.gz、.tar.gz 圧縮ファイルはそのまま読み込めます）。各リストのライセンス遵守はご自身の責任で行ってください。個人辞書は頻度の高い順に最大 %@ 語まで保存し、辞書パックは上限なしでより大きなリストをコンパイルできます。アクセント付き文字は通常の文字としてスワイプされ、他の文字体系はスキップされます。"
+          }
         }
       }
     },
@@ -32175,6 +32727,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cursive 将你输入的内容仅保存在这台 %@ 上。键盘在关闭“完全访问”的情况下运行，由 iOS 系统直接阻止其联网。本应用不含分析、广告、追踪或自有服务器；唯一的网络活动是在“设置 → 语言”中按需手动下载 Apple 托管的语言包。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cursive は入力内容をこの %@ 内にのみ保存します。キーボードは「フルアクセス」をオフにした状態で動作するため、iOS 自体がネットワークアクセスを遮断します。アプリには解析・広告・トラッキング・独自サーバーは一切なく、ネットワーク通信は「設定 → 言語」で言語の追加を選んだ際の、Apple がホストする言語パックの任意のオンデマンドダウンロードのみです。"
           }
         }
       }
@@ -32522,6 +33080,12 @@
             "state" : "translated",
             "value" : "Cursive 从不请求“完全访问”，因此 iOS 会阻止键盘联网。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cursive は「フルアクセス」を求めないため、iOS がキーボードのネットワーク接続を遮断します。"
+          }
         }
       }
     },
@@ -32867,6 +33431,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cursive 的滑动模型基于 FUTO 的公开滑动数据（swipe.futo.org）训练。Copyright (c) 2025 FUTO。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cursive のスワイプモデルは、FUTO が公開しているスワイプデータ（swipe.futo.org）で学習されています。Copyright (c) 2025 FUTO."
           }
         }
       }
@@ -33214,6 +33784,12 @@
             "state" : "translated",
             "value" : "光标"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "カーソル"
+          }
         }
       }
     },
@@ -33559,6 +34135,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "深色模式"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダークモード"
           }
         }
       }
@@ -33906,6 +34488,12 @@
             "state" : "translated",
             "value" : "重复前延迟"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リピート開始までの遅延"
+          }
         }
       }
     },
@@ -34251,6 +34839,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "删除"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除"
           }
         }
       }
@@ -34598,6 +35192,12 @@
             "state" : "translated",
             "value" : "删除主题"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テーマを削除"
+          }
         }
       }
     },
@@ -34943,6 +35543,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "删除全部 %lld 个词？"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld 語すべてを削除しますか？"
           }
         }
       }
@@ -35290,6 +35896,12 @@
             "state" : "translated",
             "value" : "删除所有词汇"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての単語を削除"
+          }
         }
       }
     },
@@ -35635,6 +36247,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "删除键盘已学的所有内容？"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーボードが学習した内容をすべて削除しますか？"
           }
         }
       }
@@ -35982,6 +36600,12 @@
             "state" : "translated",
             "value" : "删除已学数据"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学習データを削除"
+          }
         }
       }
     },
@@ -36327,6 +36951,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "整词删除"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単語単位で削除"
           }
         }
       }
@@ -36674,6 +37304,12 @@
             "state" : "translated",
             "value" : "删除“%@”？"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」を削除しますか？"
+          }
         }
       }
     },
@@ -37019,6 +37655,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已请求删除：键盘将在下次打开时清除其已学数据。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除をリクエストしました。次回キーボードを開いたときに学習データが削除されます。"
           }
         }
       }
@@ -37366,6 +38008,12 @@
             "state" : "translated",
             "value" : "词典"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辞書"
+          }
         }
       }
     },
@@ -37711,6 +38359,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "词典包"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辞書パック"
           }
         }
       }
@@ -38058,6 +38712,12 @@
             "state" : "translated",
             "value" : "难度"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "難易度"
+          }
         }
       }
     },
@@ -38403,6 +39063,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完成"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "完了"
           }
         }
       }
@@ -38750,6 +39416,12 @@
             "state" : "translated",
             "value" : "连按两下空格输入句号"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スペースバーのダブルタップでピリオド入力"
+          }
         }
       }
     },
@@ -39095,6 +39767,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“连按两下空格输入句号”会在单词（或右括号、右引号）后连续输入两个空格时，将其转换为句号加空格。“智能标点”会将 -- 转为 —、... 转为 …、直引号转为弯引号（应用或网站在特定输入框中禁用该功能时除外）。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「スペースバーのダブルタップでピリオド入力」は、単語（または閉じ括弧・閉じ引用符）の後にスペースを 2 回入力すると、ピリオドとスペースに変換します。「スマート句読点」は -- を — に、... を … に、直線引用符を曲線引用符に変換します（アプリやウェブサイト側で無効化されている入力欄を除く）。"
           }
         }
       }
@@ -39442,6 +40120,12 @@
             "state" : "translated",
             "value" : "下载"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダウンロード"
+          }
         }
       }
     },
@@ -39787,6 +40471,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "拖动或长按空格键可左右移动光标。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スペースバーをドラッグするか長押しすると、カーソルを左右に移動できます。"
           }
         }
       }
@@ -40134,6 +40824,12 @@
             "state" : "translated",
             "value" : "复制主题"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テーマを複製"
+          }
         }
       }
     },
@@ -40479,6 +41175,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "简单"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "簡単"
           }
         }
       }
@@ -40826,6 +41528,12 @@
             "state" : "translated",
             "value" : "编辑 %@"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ を編集"
+          }
         }
       }
     },
@@ -41171,6 +41879,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "编辑词汇"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単語を編集"
           }
         }
       }
@@ -41518,6 +42232,12 @@
             "state" : "translated",
             "value" : "每个词都有计时。简单（每词 8 秒）、中等（3.5 秒）和困难（2.5 秒）达到 90%% 正确率各可获得一颗星；获得星星即可解锁下一难度与下一关卡。练习时键盘会切换为 %@，退出后恢复原布局。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての単語に制限時間があります。簡単（1 語 8 秒）、普通（3.5 秒）、難しい（2.5 秒）のそれぞれで正答率 90 %% 以上を達成すると星を獲得でき、星を取ると次の難易度と次のレベルがアンロックされます。練習中はキーボードが %@ に切り替わり、終了すると元に戻ります。"
+          }
         }
       }
     },
@@ -41863,6 +42583,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日常与现代英语，以及多种语言"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日常的・現代的な英語および多数の言語"
           }
         }
       }
@@ -42210,6 +42936,12 @@
             "state" : "translated",
             "value" : "日常网页词汇、连字符词、它们与带撇号词汇的词频、英语上下文模型（神经句子模型以及二元/三元词表），以及可选的第一批多语言包。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日常的なウェブ上の単語、ハイフン付き単語、それらとアポストロフィ付き単語の使用頻度、英語の文脈モデル（ニューラル文モデルおよび 2 語・3 語テーブル）、ならびに任意の Wave-1 多言語パック。"
+          }
         }
       }
     },
@@ -42555,6 +43287,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日常词汇在 QWERTY 上约经过 14 个按键，在 KASROZ 和 ClearFlow 上约经过 9 个按键；后者按键更大，因此手指移动距离相近。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "日常的な単語で通るキーの数は QWERTY で約 14 個、KASROZ と ClearFlow では約 9 個ですが、後者はキーが大きいため指の移動距離はほぼ同じです。"
           }
         }
       }
@@ -42902,6 +43640,12 @@
             "state" : "translated",
             "value" : "如果之后可能还需要，请先导出备份。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "後で復元する可能性がある場合は、先に書き出してください。"
+          }
         }
       }
     },
@@ -43247,6 +43991,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "导出到文件"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルに書き出す"
           }
         }
       }
@@ -43594,6 +44344,12 @@
             "state" : "translated",
             "value" : "FUTO 在这个五行网格上搜索了约 80 万种字母排列，通过交换键位并保留有效改进不断优化。每种排列均按 FUTO 滑动识别神经网络对约 16 万个英语词理想滑动路径的置信度（按词频加权）打分，其中四分之一权重用于衡量滑动耗时。KASROZ 得分最高，名称取自其第二行字母。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FUTO はこの 5 行グリッド上の約 80 万通りの文字配置を探索し、効果のあったキー入れ替えを残すことで最適化しました。各配置は、FUTO のスワイプ認識ニューラルネットワークが約 16 万語の英単語の理想的なスワイプをどれだけ確実に認識できるか（使用頻度で重み付け）と、スコアの 4 分の 1 にあたるスワイプ所要時間で評価されました。KASROZ は最高スコアを獲得し、2 行目の並びにちなんで名付けられました。"
+          }
         }
       }
     },
@@ -43939,6 +44695,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "渐隐时间"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フェード時間"
           }
         }
       }
@@ -44286,6 +45048,12 @@
             "state" : "translated",
             "value" : "反馈"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "フィードバック"
+          }
         }
       }
     },
@@ -44631,6 +45399,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "查找词汇"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単語を検索"
           }
         }
       }
@@ -44978,6 +45752,12 @@
             "state" : "translated",
             "value" : "前几项：%@…"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "先頭：%@…"
+          }
         }
       }
     },
@@ -45323,6 +46103,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "经 AFNOR NF Z71-300 标准化的法语人体工学布局（bepo.fr）。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AFNOR NF Z71-300 で標準化されたフランス語のエルゴノミクス配列（bepo.fr）。"
           }
         }
       }
@@ -45670,6 +46456,12 @@
             "state" : "translated",
             "value" : "词频表"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "頻度リスト"
+          }
         }
       }
     },
@@ -46015,6 +46807,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gboard 导出文件"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gboard エクスポート"
           }
         }
       }
@@ -46362,6 +47160,12 @@
             "state" : "translated",
             "value" : "Gboard 的“设置 → 词典 → 个人词典”中提供导出选项，导入其保存的 zip 文件即可。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gboard の「設定 → 辞書 → 単語リスト」にエクスポート機能があります。保存された zip ファイルを読み込んでください。"
+          }
         }
       }
     },
@@ -46707,6 +47511,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "源自 Neo 项目的德语人体工学布局（neo-layout.org）。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neo プロジェクトによるドイツ語のエルゴノミクス配列（neo-layout.org）。"
           }
         }
       }
@@ -47054,6 +47864,12 @@
             "state" : "translated",
             "value" : "手势"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ジェスチャー"
+          }
         }
       }
     },
@@ -47399,6 +48215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "惯用手"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "利き手"
           }
         }
       }
@@ -47746,6 +48568,12 @@
             "state" : "translated",
             "value" : "困难"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "難しい"
+          }
         }
       }
     },
@@ -48091,6 +48919,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "对比度偏低：%@。建议至少达到 4.5:1。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "読みにくいコントラスト比です：%@。少なくとも 4.5:1 を目指してください。"
           }
         }
       }
@@ -48438,6 +49272,12 @@
             "state" : "translated",
             "value" : "高亮显示：英语中最常用的十个字母，你大多数滑动都会经过这里。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "強調表示：英語で最もよく使われる 10 文字。ほとんどのスワイプがここを通ります。"
+          }
         }
       }
     },
@@ -48783,6 +49623,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "长按时间"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長押し時間"
           }
         }
       }
@@ -49130,6 +49976,12 @@
             "state" : "translated",
             "value" : "按住按键超过长按时间后会打开弹出菜单。每个字母的弹出菜单首位为数字或符号（q–p 对应 1–0）并默认选中，按住后松手即可输入；其后为重音字母。“在按键上显示符号”会在每个字母键的角落标出对应符号。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーを長押し時間以上押さえるとポップアップが開きます。各文字のポップアップは数字または記号（q〜p は 1〜0）が初期選択されているため、長押しして離すだけで入力でき、後ろにアクセント付き文字が続きます。「キーに記号を表示」を有効にすると、各キーの隅に対応する記号が表示されます。"
+          }
         }
       }
     },
@@ -49475,6 +50327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "长按退格键会连续删除；松手后建议栏会提供“撤销”，手指滑出按键则停止连续删除。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バックスペースを長押しすると連続削除します。離すと候補バーに「取り消す」が表示され、キーから指をスライドして外すと連続削除が止まります。"
           }
         }
       }
@@ -49822,6 +50680,12 @@
             "state" : "translated",
             "value" : "用于衡量每个词的使用频率。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各単語がどの程度よく使われるかを示します。"
+          }
         }
       }
     },
@@ -50167,6 +51031,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "手指滑动多远后，轻点才会转为滑动输入、取消长按或触发空格键光标拖动。调高至超过 1.0 个键宽可防止轻点时手抖漂移到相邻按键而误触发滑动。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タップがスワイプ、長押しキャンセル、またはスペースバーのカーソル移動に切り替わるまでに指を動かす距離です。1.0 キーより大きくすると、タップ時に指が揺れて隣のキーにはみ出しても誤ってスワイプが始まりにくくなります。"
           }
         }
       }
@@ -50514,6 +51384,12 @@
             "state" : "translated",
             "value" : "设计原理"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設計の背景"
+          }
         }
       }
     },
@@ -50859,6 +51735,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "原理与试用"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "仕組みと体験"
           }
         }
       }
@@ -51206,6 +52088,12 @@
             "state" : "translated",
             "value" : "练习建议"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "練習のコツ"
+          }
         }
       }
     },
@@ -51551,6 +52439,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "从文件导入词典"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルから辞書を読み込む"
           }
         }
       }
@@ -51898,6 +52792,12 @@
             "state" : "translated",
             "value" : "从文件导入"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルから読み込む"
+          }
         }
       }
     },
@@ -52243,6 +53143,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "导入词汇？"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単語を読み込みますか？"
           }
         }
       }
@@ -52590,6 +53496,12 @@
             "state" : "translated",
             "value" : "包含在备份中"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バックアップに含める"
+          }
         }
       }
     },
@@ -52935,6 +53847,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "包含在设备备份中"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "デバイスのバックアップに含める"
           }
         }
       }
@@ -53282,6 +54200,12 @@
             "state" : "translated",
             "value" : "将已学数据包含在备份中？"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学習データをバックアップに含めますか？"
+          }
         }
       }
     },
@@ -53627,6 +54551,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "安装（%@ 词）"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インストール（%@ 語）"
           }
         }
       }
@@ -53974,6 +54904,12 @@
             "state" : "translated",
             "value" : "安装词典包？"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辞書パックをインストールしますか？"
+          }
         }
       }
     },
@@ -54319,6 +55255,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已安装"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インストール済み"
           }
         }
       }
@@ -54666,6 +55608,12 @@
             "state" : "translated",
             "value" : "已安装的词典包"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インストール済みのパック"
+          }
         }
       }
     },
@@ -55011,6 +55959,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已获得此星。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この星は獲得済みです。"
           }
         }
       }
@@ -55358,6 +56312,12 @@
             "state" : "translated",
             "value" : "KASROZ 由 FUTO 设计，源自 FUTO Keyboard。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KASROZ は FUTO による配列で、FUTO Keyboard に由来します。"
+          }
         }
       }
     },
@@ -55703,6 +56663,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "按键重复"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーリピート"
           }
         }
       }
@@ -56050,6 +57016,12 @@
             "state" : "translated",
             "value" : "键盘高度"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーボードの高さ"
+          }
         }
       }
     },
@@ -56395,6 +57367,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "键盘布局"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーボード配列"
           }
         }
       }
@@ -56742,6 +57720,12 @@
             "state" : "translated",
             "value" : "按键"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キー"
+          }
         }
       }
     },
@@ -57087,6 +58071,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "语言包由 Apple 托管，仅在你轻点“下载”时才会下载。不会自动下载任何内容，且键盘本身永远没有网络访问权限。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "言語パックは Apple がホストしており、「ダウンロード」をタップしたときのみダウンロードされます。自動でダウンロードされることはなく、キーボード自体がネットワークに接続することもありません。"
           }
         }
       }
@@ -57434,6 +58424,12 @@
             "state" : "translated",
             "value" : "语言"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "言語"
+          }
         }
       }
     },
@@ -57779,6 +58775,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "布局"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配列"
           }
         }
       }
@@ -58126,6 +59128,12 @@
             "state" : "translated",
             "value" : "学一次即可受用：Gboard 和 FUTO Keyboard 也支持该布局，随时延续手感。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一度覚えれば安心です。Gboard や FUTO Keyboard にもあるため、身につけたスキルを活かせます。"
+          }
         }
       }
     },
@@ -58471,6 +59479,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "学习我的用词"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "よく使う単語を学習"
           }
         }
       }
@@ -58818,6 +59832,12 @@
             "state" : "translated",
             "value" : "学习词对"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単語のペアを学習"
+          }
         }
       }
     },
@@ -59163,6 +60183,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "学习"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学習"
           }
         }
       }
@@ -59510,6 +60536,12 @@
             "state" : "translated",
             "value" : "选择“左侧”会将键盘设置按钮、面板按钮及换行键移至左侧。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「左」にすると、キーボードの設定ボタン、パネルのボタン、改行キーが左側に移動します。"
+          }
         }
       }
     },
@@ -59855,6 +60887,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "选择“左侧”会将键盘设置按钮、面板按钮及换行键移至左侧。单手模式会将键盘向该侧收窄：可在键盘设置（按键上方的滑块按钮）中的隐藏按钮旁开关。收窄后的按键旁有两个按钮，分别用于切换到另一侧和恢复全宽。仅限竖屏。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「左」にすると、キーボードの設定ボタン、パネルのボタン、改行キーが左側に移動します。片手モードではキーがこの手の側に寄せられます。オン／オフはキーボードの設定（キー上部のスライダーボタン）にある非表示ボタンの隣で切り替えられます。縮小したキーの横には、反対側へ移動するボタンと元の幅に戻すボタンが表示されます。縦向き専用です。"
           }
         }
       }
@@ -60202,6 +61240,12 @@
             "state" : "translated",
             "value" : "字母"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字"
+          }
         }
       }
     },
@@ -60547,6 +61591,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "关卡"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レベル"
           }
         }
       }
@@ -60894,6 +61944,12 @@
             "state" : "translated",
             "value" : "关卡"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "レベル"
+          }
         }
       }
     },
@@ -61239,6 +62295,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "许可证"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライセンス"
           }
         }
       }
@@ -61586,6 +62648,12 @@
             "state" : "translated",
             "value" : "浅色模式"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライトモード"
+          }
         }
       }
     },
@@ -61931,6 +62999,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "液态玻璃"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liquid Glass"
           }
         }
       }
@@ -62278,6 +63352,12 @@
             "state" : "translated",
             "value" : "实时预览"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライブプレビュー"
+          }
         }
       }
     },
@@ -62623,6 +63703,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "长按"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "長押し"
           }
         }
       }
@@ -62970,6 +64056,12 @@
             "state" : "translated",
             "value" : "最长连对"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最長連続記録"
+          }
         }
       }
     },
@@ -63315,6 +64407,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "中等"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "普通"
           }
         }
       }
@@ -63662,6 +64760,12 @@
             "state" : "translated",
             "value" : "最高频：%@…"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "高頻度：%@…"
+          }
         }
       }
     },
@@ -64007,6 +65111,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "我的主题"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "マイテーマ"
           }
         }
       }
@@ -64354,6 +65464,12 @@
             "state" : "translated",
             "value" : "名称"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前"
+          }
         }
       }
     },
@@ -64699,6 +65815,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新建主题"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新規テーマ"
           }
         }
       }
@@ -65046,6 +66168,12 @@
             "state" : "translated",
             "value" : "新的个人最佳"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自己ベスト更新"
+          }
         }
       }
     },
@@ -65391,6 +66519,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "获得新星！"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しい星を獲得！"
           }
         }
       }
@@ -65738,6 +66872,12 @@
             "state" : "translated",
             "value" : "新词"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しい単語"
+          }
         }
       }
     },
@@ -66083,6 +67223,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新增：%@。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新規：%@。"
           }
         }
       }
@@ -66430,6 +67576,12 @@
             "state" : "translated",
             "value" : "下一关"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次のレベル"
+          }
         }
       }
     },
@@ -66775,6 +67927,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "没有已修改的词"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変更された単語はありません"
           }
         }
       }
@@ -67122,6 +68280,12 @@
             "state" : "translated",
             "value" : "尚未安装任何词典包。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インストール済みの辞書パックはまだありません。"
+          }
         }
       }
     },
@@ -67467,6 +68631,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无结果"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結果なし"
           }
         }
       }
@@ -67814,6 +68984,12 @@
             "state" : "translated",
             "value" : "在该压缩包中未找到词表（已查找如 …-words.txt、dictionary.txt、.combined、.dic 或 .txt 等文件）。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "そのアーカイブ内に単語リストが見つかりませんでした（…-words.txt、dictionary.txt、.combined、.dic、.txt などを検索しました）。"
+          }
         }
       }
     },
@@ -68159,6 +69335,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "该文件中未找到可通过滑动拼写的词汇。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "そのファイルにはスワイプで入力できる単語が見つかりませんでした。"
           }
         }
       }
@@ -68506,6 +69688,12 @@
             "state" : "translated",
             "value" : "还没有词汇。请手动添加，或从“文件”导入词表。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単語はまだありません。追加するか、「ファイル」から単語リストを読み込んでください。"
+          }
         }
       }
     },
@@ -68851,6 +70039,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无需从头记键位：你已经熟悉每个按键的位置，所以这里的练习专注于滑动本身，最适合作为起点。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "新しく覚えることはありません。すでにすべてのキー位置を知っているため、まずはここからスワイプそのものに慣れましょう。"
           }
         }
       }
@@ -69198,6 +70392,12 @@
             "state" : "translated",
             "value" : "数字小键盘"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テンキー"
+          }
         }
       }
     },
@@ -69543,6 +70743,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "好"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OK"
           }
         }
       }
@@ -69890,6 +71096,12 @@
             "state" : "translated",
             "value" : "关闭"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフ"
+          }
         }
       }
     },
@@ -70235,6 +71447,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "关闭（推荐）仅将已学词汇、词对及最近使用的表情符号保存在这台 %@ 上。开启后它们会随备份迁移至新设备。隐私风险：iCloud 云备份仅在开启“高级数据保护”（设置 → 你的姓名 → iCloud）时才采用端到端加密。未开启时，Apple 持有密钥并可能读取你的备份（例如按法律要求）。电脑备份仅在开启“加密本地备份”时才会加密。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフ（推奨）では、学習した単語、単語のペア、最近使った絵文字はこの %@ にのみ保存されます。オンにするとバックアップに含まれ、新しいデバイスへ移行できます。プライバシー上のリスク：iCloud バックアップがエンドツーエンドで暗号化されるのは、「高度なデータ保護」（設定 → 自分の名前 → iCloud）がオンの場合のみです。オフの場合、Apple が鍵を保持するため、法的要請などによりバックアップが読み取られる可能性があります。コンピュータ上のバックアップは「ローカルバックアップを暗号化」がオンの場合のみ暗号化されます。"
           }
         }
       }
@@ -70582,6 +71800,12 @@
             "state" : "translated",
             "value" : "冒犯性词汇"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不適切な表現"
+          }
         }
       }
     },
@@ -70927,6 +72151,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "开启"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オン"
           }
         }
       }
@@ -71274,6 +72504,12 @@
             "state" : "translated",
             "value" : "在 FUTO 公开数据的 1,047 次真实 KASROZ 滑动中，Cursive 首次识别准确率达 98.9%%（%@）。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FUTO 公開データの実際の KASROZ スワイプ 1,047 件において、Cursive は 98.9 %% を一発で正しく認識しました（%@）。"
+          }
         }
       }
     },
@@ -71619,6 +72855,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 FUTO 公开数据的 11,514 次真实 ClearFlow 滑动中，Cursive 首次识别准确率达 98.4%%（%@）。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FUTO 公開データの実際の ClearFlow スワイプ 11,514 件において、Cursive は 98.4 %% を一発で正しく認識しました（%@）。"
           }
         }
       }
@@ -71966,6 +73208,12 @@
             "state" : "translated",
             "value" : "在 FUTO 公开数据的 49,208 次真实 QWERTY 滑动中，Cursive 首次识别准确率达 96.0%。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FUTO 公開データの実際の QWERTY スワイプ 49,208 件において、Cursive は 96.0 % を一発で正しく認識しました。"
+          }
         }
       }
     },
@@ -72311,6 +73559,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "真实滑动表现"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "実データでの精度"
           }
         }
       }
@@ -72658,6 +73912,12 @@
             "state" : "translated",
             "value" : "保存在这台 %1$@ 的键盘内部。除非你手动开启备份，否则已学词汇不会进入 %2$@ 备份。可在键盘设置中查看和删除它们，或通过“删除已学数据”一键清空。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この %@ 上のキーボード内部に保存されます。バックアップをオンにしない限り、学習した単語は %@ のバックアップには含まれません。キーボードの設定で確認・削除できるほか、「学習データを削除」ですべて消去できます。"
+          }
         }
       }
     },
@@ -73003,6 +74263,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "每行一个词，或用空格、逗号分隔。仅在固定需要大写时（如人名）使用大写字母。如需迁移在键盘中通过“添加“word””加入的词，请打开键盘设置（滑块按钮）→ 已学词汇 → 我添加的词 → 键入。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 行に 1 語、またはスペースかカンマ区切りで入力してください。常に大文字になる箇所（固有名詞など）のみ大文字にしてください。キーボードの「『単語』を追加」で登録した単語を移すには、キーボードの設定（スライダーボタン）→ 学習済みの単語 → 追加した単語 → 入力 を開いてください。"
           }
         }
       }
@@ -73350,6 +74616,12 @@
             "state" : "translated",
             "value" : "单手宽度"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "片手モードの幅"
+          }
         }
       }
     },
@@ -73695,6 +74967,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "仅显示已修改的词"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変更された単語のみ"
           }
         }
       }
@@ -74042,6 +75320,12 @@
             "state" : "translated",
             "value" : "仅提供适合对应语言的布局。启用多种语言后，键盘设置菜单顶部会显示语言下拉菜单。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "各言語に適した配列のみが表示されます。複数の言語を有効にすると、キーボード設定メニューの上部に言語のドロップダウンが表示されます。"
+          }
         }
       }
     },
@@ -74387,6 +75671,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "仅在开启“学习我的用词”时学习。在隐私模式以及密码、电子邮箱、网址、数字或其他敏感输入框中从不学习。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「よく使う単語を学習」がオンのときのみ学習します。プライベートモード、およびパスワード・メールアドレス・URL・数値などの機密入力欄では一切学習しません。"
           }
         }
       }
@@ -74734,6 +76024,12 @@
             "state" : "translated",
             "value" : "仅保存你完成键入或滑动的词汇及其使用频率，以便提供建议和支持滑动新词；开启“学习词对”后，还会保存词与词的先后搭配。此外还包括你的个人词典、导入的词典包、你忽略或要求减少推荐的词、最近使用的表情符号及你的设置。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入力またはスワイプを完了した単語とその使用回数のみを保存し、候補表示や新しい単語のスワイプに活用します。「単語のペアを学習」がオンの場合は、どの単語の次にどの単語を使ったかも保存します。ほかに個人辞書、読み込んだ辞書パック、候補から外した／出にくくした単語、最近使った絵文字、設定も保存されます。"
+          }
         }
       }
     },
@@ -75076,6 +76372,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不透明度"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "不透明度"
@@ -75426,6 +76728,12 @@
             "state" : "translated",
             "value" : "在“设置”中打开 Cursive"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「設定」で Cursive を開く"
+          }
         }
       }
     },
@@ -75771,6 +77079,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 Safari 中打开"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari で開く"
           }
         }
       }
@@ -76118,6 +77432,12 @@
             "state" : "translated",
             "value" : "在 Safari 中打开 %@ 的页面。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ のページを Safari で開きます。"
+          }
         }
       }
     },
@@ -76463,6 +77783,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "时间到"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時間切れ"
           }
         }
       }
@@ -76810,6 +78136,12 @@
             "state" : "translated",
             "value" : "时间到。滑动任意词汇继续"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時間切れです。いずれかの単語をスワイプして続けましょう"
+          }
         }
       }
     },
@@ -77155,6 +78487,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "时间到：“%@”"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時間切れ：「%@」"
           }
         }
       }
@@ -77502,6 +78840,12 @@
             "state" : "translated",
             "value" : "词典包名称"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パック名"
+          }
         }
       }
     },
@@ -77847,6 +79191,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "视语言而定：MIT、BSD、MPL、LGPL、GPL…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "言語ごとに異なる：MIT、BSD、MPL、LGPL、GPL…"
           }
         }
       }
@@ -78194,6 +79544,12 @@
             "state" : "translated",
             "value" : "宽松许可（类 MIT）"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "寛容なライセンス（MIT 系）"
+          }
         }
       }
     },
@@ -78539,6 +79895,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "个人词典"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "個人辞書"
           }
         }
       }
@@ -78886,6 +80248,12 @@
             "state" : "translated",
             "value" : "由 Ari Caldeira 设计的葡萄牙语人体工学布局（XKB pt(nativo)）。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ari Caldeira によるポルトガル語のエルゴノミクス配列（XKB pt(nativo)）。"
+          }
         }
       }
     },
@@ -79231,6 +80599,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "练习 %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ を練習"
           }
         }
       }
@@ -79578,6 +80952,12 @@
             "state" : "translated",
             "value" : "练习不会让键盘学习任何内容，你在此输入的内容也不会被保留，仅记录成绩。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "練習内容はキーボードの学習には使われず、ここでの入力は保存されません。記録されるのはスコアのみです。"
+          }
         }
       }
     },
@@ -79923,6 +81303,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "滑动练习"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スワイプを練習"
           }
         }
       }
@@ -80270,6 +81656,12 @@
             "state" : "translated",
             "value" : "预测下一个词"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "次の単語を予測"
+          }
         }
       }
     },
@@ -80615,6 +82007,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "隐私"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プライバシー"
           }
         }
       }
@@ -80962,6 +82360,12 @@
             "state" : "translated",
             "value" : "属性列表"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "プロパティリスト"
+          }
         }
       }
     },
@@ -81307,6 +82711,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "公有领域，任何键盘均可自由使用。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "パブリックドメイン。どのキーボードでも自由に利用できます。"
           }
         }
       }
@@ -81654,6 +83064,12 @@
             "state" : "translated",
             "value" : "标点"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "句読点"
+          }
         }
       }
     },
@@ -81999,6 +83415,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "QWERTY 源自 1870 年代 Christopher Latham Sholes 及其同事打造的打字机，并一直沿用至今。它早在滑动输入出现之前，为机械按键打字而设计。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QWERTY は 1870 年代に Christopher Latham Sholes らが開発したタイプライターに由来し、以来標準として使われてきました。スワイプ入力が生まれるはるか前に、機械式キーでの打鍵向けに配列されたものです。"
           }
         }
       }
@@ -82346,6 +83768,12 @@
             "state" : "translated",
             "value" : "QWERTY，49,208 次滑动：96.0%"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QWERTY、49,208 件のスワイプ：96.0 %"
+          }
         }
       }
     },
@@ -82691,6 +84119,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 App Store 为 Cursive 评分"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store で Cursive を評価"
           }
         }
       }
@@ -83038,6 +84472,12 @@
             "state" : "translated",
             "value" : "正在读取词典…"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辞書を読み込み中…"
+          }
         }
       }
     },
@@ -83383,6 +84823,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正在读取词典…"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辞書を読み込み中…"
           }
         }
       }
@@ -83730,6 +85176,12 @@
             "state" : "translated",
             "value" : "正在读取文件…"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルを読み込み中…"
+          }
         }
       }
     },
@@ -84075,6 +85527,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "移除"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "削除"
           }
         }
       }
@@ -84422,6 +85880,12 @@
             "state" : "translated",
             "value" : "移除已学词汇及你要求减少推荐的词汇。你的个人词典会保留。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学習済みの単語と候補に出にくく設定した単語を削除します。個人辞書は残ります。"
+          }
         }
       }
     },
@@ -84767,6 +86231,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重命名"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "名前を変更"
           }
         }
       }
@@ -85114,6 +86584,12 @@
             "state" : "translated",
             "value" : "重命名词典包"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辞書パックの名前を変更"
+          }
         }
       }
     },
@@ -85459,6 +86935,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重复速度"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リピート速度"
           }
         }
       }
@@ -85806,6 +87288,12 @@
             "state" : "translated",
             "value" : "将所有设置重置为默认值？"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての設定をデフォルトにリセットしますか？"
+          }
         }
       }
     },
@@ -86151,6 +87639,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "重置设置"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定をリセット"
           }
         }
       }
@@ -86498,6 +87992,12 @@
             "state" : "translated",
             "value" : "将设置恢复默认"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定をデフォルトにリセット"
+          }
         }
       }
     },
@@ -86843,6 +88343,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "恢复"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "復元"
           }
         }
       }
@@ -87190,6 +88696,12 @@
             "state" : "translated",
             "value" : "恢复全部 %lld 个已修改的词？"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変更された %lld 語すべてを復元しますか？"
+          }
         }
       }
     },
@@ -87535,6 +89047,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "恢复所有词汇"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "すべての単語を復元"
           }
         }
       }
@@ -87882,6 +89400,12 @@
             "state" : "translated",
             "value" : "结果"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "結果"
+          }
         }
       }
     },
@@ -88227,6 +89751,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "右侧"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "右"
           }
         }
       }
@@ -88574,6 +90104,12 @@
             "state" : "translated",
             "value" : "示例：%@…"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サンプル：%@…"
+          }
         }
       }
     },
@@ -88916,6 +90452,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "保存"
@@ -89266,6 +90808,12 @@
             "state" : "translated",
             "value" : "搜索：%@"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "検索：%@"
+          }
         }
       }
     },
@@ -89611,6 +91159,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在“系统设置 → 键盘 → 文本替换”中选中条目，拖到桌面后导入该 .plist 文件。仅读取单词条目。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「システム設定 → キーボード → ユーザ辞書」で項目を選択し、デスクトップへドラッグして .plist ファイルを読み込んでください。1 語の項目のみ読み込まれます。"
           }
         }
       }
@@ -89958,6 +91512,12 @@
             "state" : "translated",
             "value" : "已选"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選択中"
+          }
         }
       }
     },
@@ -90303,6 +91863,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "句子"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文"
           }
         }
       }
@@ -90650,6 +92216,12 @@
             "state" : "translated",
             "value" : "设置"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "設定"
+          }
         }
       }
     },
@@ -90995,6 +92567,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "肉眼即可区分的轨迹形状：设计目的是让在 QWERTY 上路径几乎相同的词（如 “bit” 与 “but”、“our” 与 “or”、“there” 与 “three”）产生明显不同的轨迹，从而帮助任何滑动识别算法。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "見た目でも区別しやすい軌跡：「bit」と「but」、「our」と「or」、「there」と「three」のように、QWERTY ではほぼ同じ軌道になる単語が大きく異なる形を描くよう設計されています。これにより、あらゆるスワイプ認識エンジンの精度向上に役立ちます。"
           }
         }
       }
@@ -91342,6 +92920,12 @@
             "state" : "translated",
             "value" : "在键盘菜单中显示"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーボードメニューに表示"
+          }
         }
       }
     },
@@ -91687,6 +93271,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在按键上显示符号"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーに記号を表示"
           }
         }
       }
@@ -92034,6 +93624,12 @@
             "state" : "translated",
             "value" : "单个大写字母"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 文字だけ大文字"
+          }
         }
       }
     },
@@ -92379,6 +93975,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "从单词的首字母上滑进入建议栏即可将其首字母大写。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単語の最初の文字から候補バーへ上にスワイプすると、先頭を大文字にできます。"
           }
         }
       }
@@ -92726,6 +94328,12 @@
             "state" : "translated",
             "value" : "“减少冒犯性用语”（默认）与“减少冒犯性用语和粗口”会降低这类词的排序，使其在与普通词难以区分时靠后显示，且永不作为自动纠错结果；“不过滤”会按正常规则为所有词评分。不会移除任何词汇：清晰滑动该词仍会出现，你使用过的词也会恢复正常推荐。词表来源：LDNOOBW（见“关于”）。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「差別的表現を減らす」（デフォルト）と「差別的表現と不適切な表現を減らす」では、該当する単語の順位を下げて通常の単語との僅差で優先されないようにし、自動修正の候補にもしないようにします。「フィルターなし」ではすべての単語を通常どおり評価します。単語が削除されることはなく、明確にスワイプすれば表示され、一度使った単語は再び通常どおり候補に出ます。単語リスト：LDNOOBW（「このアプリについて」を参照）。"
+          }
         }
       }
     },
@@ -93071,6 +94679,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "智能标点"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スマート句読点"
           }
         }
       }
@@ -93418,6 +95032,12 @@
             "state" : "translated",
             "value" : "空格键光标速度"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スペースバーのカーソル速度"
+          }
         }
       }
     },
@@ -93760,6 +95380,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "速度"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "速度"
@@ -94110,6 +95736,12 @@
             "state" : "translated",
             "value" : "拼写检查词典"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スペルチェック辞書"
+          }
         }
       }
     },
@@ -94455,6 +96087,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "覆盖大多数语言的拼写检查词典（index.dic）。仅含词干，因此对于词尾变化丰富的语言，词频表效果更好。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほとんどの言語に対応したスペルチェック辞書（index.dic）。基本形のみのため、語形変化の多い言語には頻度リストの方が適しています。"
           }
         }
       }
@@ -94802,6 +96440,12 @@
             "state" : "translated",
             "value" : "分级大小的拼写检查词表（Cursive 内置词典即源于此）。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "サイズ別に分かれたスペルチェック用単語リスト（Cursive 内蔵辞書の元データ）。"
+          }
         }
       }
     },
@@ -95147,6 +96791,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "开始"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開始"
           }
         }
       }
@@ -95494,6 +97144,12 @@
             "state" : "translated",
             "value" : "起始速度"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "開始速度"
+          }
         }
       }
     },
@@ -95839,6 +97495,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "粘滞 123"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スティッキー 123"
           }
         }
       }
@@ -96186,6 +97848,12 @@
             "state" : "translated",
             "value" : "粘滞 Shift"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スティッキー Shift"
+          }
         }
       }
     },
@@ -96531,6 +98199,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“粘滞 Shift”允许以任意速度再次轻点 Shift 锁定大写，无需快速双击。“粘滞 123”在输入一个数字或符号后自动切回字母；长按 123 可锁定数字键盘，直到按下空格键或 ABC。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「スティッキー Shift」は素早いダブルタップをしなくても、任意の速度で Shift を 2 回タップすれば Caps Lock に固定します。「スティッキー 123」は数字または記号を 1 つ入力すると自動で文字キーに戻ります。スペースまたは ABC を押すまで数字に固定したい場合は 123 を長押ししてください。"
           }
         }
       }
@@ -96878,6 +98552,12 @@
             "state" : "translated",
             "value" : "粘滞键"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スティッキーキー"
+          }
         }
       }
     },
@@ -97223,6 +98903,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "强度"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "強さ"
           }
         }
       }
@@ -97570,6 +99256,12 @@
             "state" : "translated",
             "value" : "减少推荐"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "候補に出にくくする"
+          }
         }
       }
     },
@@ -97915,6 +99607,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "键入时提供词汇建议"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "入力中に単語を候補表示"
           }
         }
       }
@@ -98262,6 +99960,12 @@
             "state" : "translated",
             "value" : "已减少推荐"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "候補に出にくく設定済み"
+          }
         }
       }
     },
@@ -98607,6 +100311,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "建议"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "候補"
           }
         }
       }
@@ -98954,6 +100664,12 @@
             "state" : "translated",
             "value" : "建议栏"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "候補バー"
+          }
         }
       }
     },
@@ -99299,6 +101015,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“建议”用于设置建议栏中的其他候选词及键盘提示颜色，支持半透明。“强调色”用于设置滑动轨迹和开关颜色。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「候補」は候補バー内の他の単語とキーボードのヒントの色で、透過も指定できます。「アクセント」はスワイプの軌跡とスイッチの色です。"
           }
         }
       }
@@ -99646,6 +101368,12 @@
             "state" : "translated",
             "value" : "一笔完成滑动：按住首字母，上滑进入建议栏，再滑回键盘完成其余字母。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一筆書きでスワイプします。最初の文字に触れ、候補バーへ上にスライドしてから、残りの文字をスワイプします。"
+          }
         }
       }
     },
@@ -99991,6 +101719,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在此处滑动输入"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここでスワイプ"
           }
         }
       }
@@ -100338,6 +102072,12 @@
             "state" : "translated",
             "value" : "滑动识别"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スワイプ認識"
+          }
         }
       }
     },
@@ -100683,6 +102423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "滑动识别基于 FUTO 的滑动输入研究与数据构建。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スワイプ認識は FUTO のスワイプ入力研究およびデータをもとに構築されています。"
           }
         }
       }
@@ -101030,6 +102776,12 @@
             "state" : "translated",
             "value" : "滑动触发距离"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スワイプ開始距離"
+          }
         }
       }
     },
@@ -101375,6 +103127,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在此处滑动输入句子"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここで文をスワイプ"
           }
         }
       }
@@ -101722,6 +103480,12 @@
             "state" : "translated",
             "value" : "滑动轨迹"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スワイプの軌跡"
+          }
         }
       }
     },
@@ -102067,6 +103831,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "上滑并在建议栏松手"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上にスワイプして候補バーで離す"
           }
         }
       }
@@ -102414,6 +104184,12 @@
             "state" : "translated",
             "value" : "上滑首字母大写"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "上にスワイプして大文字入力"
+          }
         }
       }
     },
@@ -102759,6 +104535,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“上滑首字母大写”已关闭。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「上にスワイプして大文字入力」がオフになっています。"
           }
         }
       }
@@ -103106,6 +104888,12 @@
             "state" : "translated",
             "value" : "滑动输入“Cursive”（或任意词）"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「Cursive」（または任意の単語）をスワイプ"
+          }
         }
       }
     },
@@ -103451,6 +105239,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "滑动"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スワイプ入力"
           }
         }
       }
@@ -103798,6 +105592,12 @@
             "state" : "translated",
             "value" : "所有布局均支持滑动输入。KASROZ 和 ClearFlow 是专为滑动设计的五行网格，键盘高度更高。在类 QWERTY 布局上，长按按键会显示对应 QWERTY 位置的符号（顶行为 1–0）。“键盘高度”可缩放按键大小。“始终显示大写字母键”会在未按 Shift 时也让字母键帽保持 A–Z 大写显示，不影响实际输入内容。致谢信息见“关于”。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スワイプ入力はすべての配列で使えます。KASROZ と ClearFlow はスワイプ向けに設計された 5 行グリッドで、高さが少し高くなります。QWERTY 型の配列では、各キーを長押しすると同じ位置の QWERTY キーの記号（最上段は 1〜0）を入力できます。「キーボードの高さ」でキーの大きさを調整できます。「常に大文字キーを表示」を有効にすると、入力される文字は変えずに、Shift 未押下時もキー表示を A〜Z の大文字に保ちます。クレジットは「このアプリについて」に記載されています。"
+          }
         }
       }
     },
@@ -104143,6 +105943,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "切换到整词删除的延迟"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単語削除に切り替わるまでの時間"
           }
         }
       }
@@ -104490,6 +106296,12 @@
             "state" : "translated",
             "value" : "轻点“键盘”并开启 Cursive，或前往“设置 → 通用 → 键盘 → 键盘 → 添加新键盘… → Cursive”。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「キーボード」をタップして Cursive をオンにするか、「設定 → 一般 → キーボード → キーボード → 新しいキーボードを追加… → Cursive」を開いてください。"
+          }
         }
       }
     },
@@ -104835,6 +106647,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "轻点容差"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タップの許容ずれ"
           }
         }
       }
@@ -105182,6 +107000,12 @@
             "state" : "translated",
             "value" : "每天练十分钟，效果胜过一次练很久。刚开始放慢速度并观察轨迹：清晰的形状比速度更重要，速度会自然跟上。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "一度に長時間練習するより、毎日 10 分続ける方が効果的です。最初はゆっくりスワイプして軌跡を確認しましょう。速度よりきれいな形が大切で、速度は後からついてきます。"
+          }
         }
       }
     },
@@ -105527,6 +107351,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "经真人测试：作者报告相比 QWERTY，退格修改减少 37.5%，手指移动距离减少 41.6%。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "被験者実験では、QWERTY と比べてバックスペースによる修正が 37.5 % 減少し、指の移動距離が 41.6 % 短くなったと報告されています。"
           }
         }
       }
@@ -105874,6 +107704,12 @@
             "state" : "translated",
             "value" : "感谢 FUTO 的滑动输入研究，以及他们公开模型、数据与方法的贡献。没有他们，就没有 Cursive。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スワイプ入力の研究を行い、モデル・データ・手法をオープンに公開してくださった FUTO に感謝いたします。彼らの貢献なしに Cursive は存在しませんでした。"
+          }
         }
       }
     },
@@ -106219,6 +108055,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法读取该词典包以供导出。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "書き出すための辞書パックを読み込めませんでした。"
           }
         }
       }
@@ -106566,6 +108408,12 @@
             "state" : "translated",
             "value" : "无法读取该文件。如果是压缩文件，可能已损坏或使用了 Cursive 不支持的格式（支持 .zip、.gz 和 .tar.gz）。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "そのファイルを読み込めませんでした。圧縮ファイルの場合は、破損しているか Cursive が対応していない形式の可能性があります（.zip、.gz、.tar.gz に対応）。"
+          }
         }
       }
     },
@@ -106911,6 +108759,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "该文件超过 200 MB，请使用更小的词表。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "そのファイルは 200 MB を超えています。より小さな単語リストを使用してください。"
           }
         }
       }
@@ -107258,6 +109112,12 @@
             "state" : "translated",
             "value" : "该文件不是文本词表。Cursive 支持读取文本文件（每行一词、词频表、Android、Hunspell、Gboard），也支持 .zip、.gz 和 .tar.gz 压缩包内的文件。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "それはテキスト形式の単語リストではありません。Cursive はテキストファイル（1 行 1 語、頻度リスト、Android、Hunspell、Gboard）および .zip、.gz、.tar.gz 内の同形式ファイルを読み込みます。"
+          }
         }
       }
     },
@@ -107603,6 +109463,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "刚才滑动输入了“%@”——如需输入单个大写字母，请在手指仍位于建议栏内时松手。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」がスワイプ入力されました。1 文字だけ大文字にするには、指が候補バー内にあるうちに離してください。"
           }
         }
       }
@@ -107950,6 +109816,12 @@
             "state" : "translated",
             "value" : "刚才输入的是“%@”"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "正解は「%@」でした"
+          }
         }
       }
     },
@@ -108295,6 +110167,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最常用的 100 个词"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最頻出の 100 語"
           }
         }
       }
@@ -108642,6 +110520,12 @@
             "state" : "translated",
             "value" : "最常用的 25 个词"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最頻出の 25 語"
+          }
         }
       }
     },
@@ -108987,6 +110871,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "英语词表。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "英語の単語リスト。"
           }
         }
       }
@@ -109334,6 +111224,12 @@
             "state" : "translated",
             "value" : "最广泛的俚语与新词来源，不含词频。请使用小型精简版：完整文件达数 GB。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スラングや新語を最も広く網羅するデータソース（頻度なし）。全ファイルは数 GB あるため、小さく抽出したものを使用してください。"
+          }
         }
       }
     },
@@ -109679,6 +111575,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最繁忙的按键"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "よく使うキー"
           }
         }
       }
@@ -110026,6 +111928,12 @@
             "state" : "translated",
             "value" : "无法保存更改：%@"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "変更を保存できませんでした：%@"
+          }
         }
       }
     },
@@ -110371,6 +112279,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "计时从单词出现开始，直到输入完成停止，因此请尽快滑动。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単語が表示されてから入力が確定するまで時間が計測されます。できるだけ早くスワイプしましょう。"
           }
         }
       }
@@ -110718,6 +112632,12 @@
             "state" : "translated",
             "value" : "表情符号、排列顺序与肤色（Emoji 16.0），以及名称与搜索词（CLDR 46）。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "絵文字、並び順および肌の色（Emoji 16.0）、ならびに名称と検索語（CLDR 46）。"
+          }
         }
       }
     },
@@ -111063,6 +112983,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "无法打开文件：%@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルを開けませんでした：%@"
           }
         }
       }
@@ -111410,6 +113336,12 @@
             "state" : "translated",
             "value" : "无法保存文件：%@"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ファイルを保存できませんでした：%@"
+          }
         }
       }
     },
@@ -111755,6 +113687,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "键盘外观跟随 iPhone 自动切换。若想始终使用同一主题，请为两者选择相同主题。切换浅色与深色模式后，键盘将在下次打开时变更。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーボードは iPhone の外観設定に従います。常に同じテーマを使いたい場合は、両方に同じテーマを選んでください。ライト／ダークモードを切り替えた後、キーボードは次回開いたときに変更されます。"
           }
         }
       }
@@ -112102,6 +114040,12 @@
             "state" : "translated",
             "value" : "键盘仅学习你使用的词汇（不记录其他内容），用于排序建议并提示新词。数据仅保存在这台 %@ 上；可在键盘设置（按键上方的滑块按钮）中查看、编辑，也可开启隐私模式暂停学习。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーボードは候補の順位付けと新しい単語の提案のため、使用した単語のみを学習します。データはすべてこの %@ に保存され、キーボードの設定（キー上部のスライダーボタン）で確認・編集できるほか、プライベートモードで学習を一時停止できます。"
+          }
         }
       }
     },
@@ -112447,6 +114391,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "布局介绍"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配列について"
           }
         }
       }
@@ -112794,6 +114744,12 @@
             "state" : "translated",
             "value" : "几乎所有实体键盘和屏幕键盘都在使用的布局。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "物理・ソフトウェアを問わず、ほぼすべてのキーボードで使われている配列です。"
+          }
         }
       }
     },
@@ -113139,6 +115095,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "滑动时手指留下的轨迹线，使用主题强调色。“宽度”指手指处的线条粗细；线条会在渐隐时间内向后收窄并消失。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スワイプ中に指が描く線で、テーマのアクセントカラーで表示されます。「幅」は指先の太さで、フェード時間にかけて後方が徐々に細くなり消えていきます。"
           }
         }
       }
@@ -113486,6 +115448,12 @@
             "state" : "translated",
             "value" : "如需改回小写，小写版本仍会保留在建议栏中。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "小文字に戻したい場合は、小文字の単語が候補バーに残っています。"
+          }
         }
       }
     },
@@ -113831,6 +115799,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "两者中较新的一款（2026 年），从约 80 万个候选布局中搜索得出。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "2 つのうち新しい方（2026 年）。約 80 万通りの候補配列から探索されました。"
           }
         }
       }
@@ -114178,6 +116152,12 @@
             "state" : "translated",
             "value" : "其他按键"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他のキー"
+          }
         }
       }
     },
@@ -114523,6 +116503,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不保存你的滑动轨迹形状、点击位置、完整句子（开启词对学习时最多仅记录两个词）或词汇上下文。光标前的文字、通讯录姓名及 iOS 文本替换仅在内存中读取，从不写入磁盘。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スワイプの形状、タップした位置、入力した文章（オンにした場合でも最大 2 語のペアまで）、単語の前後の文脈。カーソル前の単語、連絡先の名前、iOS のユーザ辞書はメモリ上でのみ読み込まれ、ストレージに書き込まれることはありません。"
           }
         }
       }
@@ -114870,6 +116856,12 @@
             "state" : "translated",
             "value" : "各布局的滑动数据来自不同志愿者与不同词汇，因此仅供参考对比。Cursive 的滑动识别器从未在 KASROZ 或 ClearFlow 上训练。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "配列ごとに異なる協力者と単語のスワイプデータを使用しているため、この比較は目安です。Cursive のスワイプ認識モデルは KASROZ や ClearFlow では学習していません。"
+          }
         }
       }
     },
@@ -115215,6 +117207,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "压缩包内的词表超过 150 MB，请使用更小的词表。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "内部の単語リストが 150 MB を超えています。より小さなものを使用してください。"
           }
         }
       }
@@ -115562,6 +117560,12 @@
             "state" : "translated",
             "value" : "HeliBoard 和 Android（AOSP）键盘使用的词表，包含词频，覆盖约 100 种语言。轻点你所需语言的文件（如 main_en_US.combined、main_de.combined…），然后长按 Raw → 下载链接的文件（文件约 5–40 MB，过大无法直接作为网页打开）。同目录下的 .source 文件载有对应许可证。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HeliBoard および Android（AOSP）キーボードの頻度付き単語リスト（約 100 言語）。お使いの言語のファイル（main_en_US.combined、main_de.combined…）をタップし、Raw を長押しして「リンク先のファイルをダウンロード」を選んでください（5〜40 MB あるため、ページとして直接開くには大きすぎます）。各ファイルの隣にある .source にライセンスが記載されています。"
+          }
         }
       }
     },
@@ -115907,6 +117911,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cursive 开箱即识的词汇：全部支持滑动输入，也是纠错的目标词。向左轻扫词汇可“减少推荐”（排序靠后，仍可滑动）或“停用”（不再被滑动、建议或纠错选中）；向右轻扫可恢复。搜索会忽略大小写、重音符号、撇号与连字符，因此搜索“dont”也能找到“don't”。此处没有的词可加入个人词典。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cursive に最初から収録されている単語です。すべてスワイプ可能で、自動修正の対象にもなります。単語を左にスワイプすると「候補に出にくくする」（順位は下がるがスワイプ可能）または「オフにする」（スワイプ・候補・自動修正から除外）、右にスワイプすると復元できます。検索は大文字・小文字、アクセント、アポストロフィ、ハイフンを無視するため、「dont」で「don't」が見つかります。ここにない単語は個人辞書に追加できます。"
           }
         }
       }
@@ -116254,6 +118264,12 @@
             "state" : "translated",
             "value" : "“学习 → 冒犯性词汇”用于减少推荐的词表。© 2012–2020 Shutterstock, Inc.；github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words。修改内容：仅保留词典中收录的单词，分类为冒犯性用语和粗口，剔除日常用语，并补充了原表缺失的少数冒犯性用语。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「学習 → 不適切な表現」で候補に出にくくする単語リスト。© 2012–2020 Shutterstock, Inc.、github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words。変更点：辞書に存在する 1 語の項目のみを抽出し、差別的表現と不適切な表現に分類、日常語を除外し、リストにない一部の差別的表現を追加しました。"
+          }
         }
       }
     },
@@ -116599,6 +118615,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "主题"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テーマ"
           }
         }
       }
@@ -116946,6 +118968,12 @@
             "state" : "translated",
             "value" : "主题已删除"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テーマを削除しました"
+          }
         }
       }
     },
@@ -117291,6 +119319,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "主题配色"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テーマカラー"
           }
         }
       }
@@ -117638,6 +119672,12 @@
             "state" : "translated",
             "value" : "主题、词典及已学数据将保持不变。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "テーマ、辞書、学習データはそのまま残ります。"
+          }
         }
       }
     },
@@ -117983,6 +120023,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此构建未包含许可证文本。请运行 fetch 脚本并重新构建。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "このビルドにはライセンス本文が含まれていません。取得スクリプトを実行して再ビルドしてください。"
           }
         }
       }
@@ -118330,6 +120376,12 @@
             "state" : "translated",
             "value" : "此操作无法撤销。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この操作は取り消せません。"
+          }
         }
       }
     },
@@ -118675,6 +120727,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "此操作无法撤销。你的设置与个人词典将保持不变。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "この操作は取り消せません。設定と個人辞書はそのまま残ります。"
           }
         }
       }
@@ -119022,6 +121080,12 @@
             "state" : "translated",
             "value" : "时间"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "時間"
+          }
         }
       }
     },
@@ -119367,6 +121431,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在 QWERTY、KASROZ 和 ClearFlow 上提供限时练习关卡，并附有上滑至建议栏实现首字母大写的交互式指南。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QWERTY、KASROZ、ClearFlow の時間制限付き練習レベルと、候補バーへ上にスワイプして先頭を大文字にするインタラクティブガイド。"
           }
         }
       }
@@ -119714,6 +121784,12 @@
             "state" : "translated",
             "value" : "以便在练习之外继续使用。更改将在下次打开键盘时生效，你随时可以在“按键”中切换回来。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "練習以外でもこの配列を使うための設定です。変更は次回キーボードを開いたときに適用され、「キー」からいつでも戻せます。"
+          }
         }
       }
     },
@@ -120056,6 +122132,12 @@
           }
         },
         "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最高速度"
+          }
+        },
+        "ja" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "最高速度"
@@ -120406,6 +122488,12 @@
             "state" : "translated",
             "value" : "按住一个字母，上滑进入建议栏，然后在按键区域上方松手，即可只输入该大写字母。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字に触れて候補バーへ上にスライドし、キーより上の位置で指を離すと、その文字だけを大文字で入力できます。"
+          }
         }
       }
     },
@@ -120751,6 +122839,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "按住单词的首字母，上滑进入按键上方的建议栏，再继续滑动其余字母。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単語の最初の文字に触れてキー上部の候補バーへ上にスライドし、そのまま残りの文字をスワイプします。"
           }
         }
       }
@@ -121098,6 +123192,12 @@
             "state" : "translated",
             "value" : "试一试"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "試してみる"
+          }
         }
       }
     },
@@ -121443,6 +123543,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "针对神经网络识别滑动的方式调优：根据类似 Cursive 的滑动识别器对每个词的识别置信度选出，因此能拉开在 QWERTY 上容易混淆的字母序列（如 “stream” 和 “steam”）。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ニューラルネットワークがスワイプを読み取る仕組みに合わせて調整されています。Cursive のようなスワイプ認識モデルが各単語をどれだけ確実に認識できるかで選ばれたため、QWERTY では紛らわしい「stream」と「steam」のような文字並びが区別しやすくなっています。"
           }
         }
       }
@@ -121790,6 +123896,12 @@
             "state" : "translated",
             "value" : "停用"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オフにする"
+          }
         }
       }
     },
@@ -122135,6 +124247,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "启用"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "オンにする"
           }
         }
       }
@@ -122482,6 +124600,12 @@
             "state" : "translated",
             "value" : "启用键盘"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーボードを有効にする"
+          }
         }
       }
     },
@@ -122827,6 +124951,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "双拇指"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "両手の親指"
           }
         }
       }
@@ -123174,6 +125304,12 @@
             "state" : "translated",
             "value" : "双拇指滑动"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "両手親指スワイプ"
+          }
         }
       }
     },
@@ -123519,6 +125655,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在此输入"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここに入力"
           }
         }
       }
@@ -123866,6 +126008,12 @@
             "state" : "translated",
             "value" : "已输入大写字母“%@”！"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "大文字の「%@」を入力しました！"
+          }
         }
       }
     },
@@ -124211,6 +126359,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "已输入“%@”——如需让整个单词首字母大写，请滑回按键区域并滑动其余字母后再松手。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」が入力されました。単語全体の先頭を大文字にするには、指を離さずにキーへ戻り、残りの文字をスワイプしてください。"
           }
         }
       }
@@ -124558,6 +126712,12 @@
             "state" : "translated",
             "value" : "键入"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タイピング"
+          }
         }
       }
     },
@@ -124903,6 +127063,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未知"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "不明"
           }
         }
       }
@@ -125250,6 +127416,12 @@
             "state" : "translated",
             "value" : "最多支持 %@ 个词，始终支持滑动输入（隐私模式下同样可用）且永不被自动纠错。更改会立即同步至键盘。支持导入纯词表、词频表、Android（AOSP、HeliBoard）、Hunspell .dic 及 Gboard 文件（包括 .zip、.gz 和 .tar.gz 压缩包内的文件）；导出格式为每行一词。在列表中轻点词汇即可编辑，向左轻扫即可删除。\n\n键盘从你的日常输入中学习的词汇独立保存在键盘内部：请在键盘设置（按键上方的滑块按钮）→ 已学词汇中查看。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "最大 %@ 語まで登録でき、常にスワイプ可能（プライベートモードを含む）で自動修正もされません。変更はキーボードへ即座に反映されます。読み込みは通常の単語リスト、頻度リスト、Android（AOSP、HeliBoard）、Hunspell .dic、Gboard ファイル（.zip、.gz、.tar.gz 内のものも可）に対応し、書き出しは 1 行 1 語で保存します。リスト内で単語をタップすると編集、左にスワイプすると削除できます。\n\nキーボードが入力から学習した単語はキーボード内部に別で保存されます。キーボードの設定（キー上部のスライダーボタン）→ 学習済みの単語 から確認できます。"
+          }
         }
       }
     },
@@ -125595,6 +127767,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在键盘中使用 %@"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キーボードで %@ を使用"
           }
         }
       }
@@ -125942,6 +128120,12 @@
             "state" : "translated",
             "value" : "在深色模式中使用"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ダークモードで使用"
+          }
         }
       }
     },
@@ -126287,6 +128471,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "在浅色模式中使用"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ライトモードで使用"
           }
         }
       }
@@ -126634,6 +128824,12 @@
             "state" : "translated",
             "value" : "日常发消息时也坚持使用这个布局，期间不要来回切换。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "実際のメッセージ入力でもこの配列を使い、途中で元の配列に戻さないようにしましょう。"
+          }
         }
       }
     },
@@ -126979,6 +129175,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "单日内学习疑似误拼词所需次数"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "誤字の可能性がある単語を学習する 1 日の使用回数"
           }
         }
       }
@@ -127326,6 +129528,12 @@
             "state" : "translated",
             "value" : "因词表而异（Apache 2.0、CC BY 4.0 等）"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "リストにより異なる（Apache 2.0、CC BY 4.0 など）"
+          }
         }
       }
     },
@@ -127671,6 +129879,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "版本"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "バージョン"
           }
         }
       }
@@ -128018,6 +130232,12 @@
             "state" : "translated",
             "value" : "按键时震动"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "キー入力時に振動"
+          }
         }
       }
     },
@@ -128363,6 +130583,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "会保存什么"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存される内容"
           }
         }
       }
@@ -128710,6 +130936,12 @@
             "state" : "translated",
             "value" : "绝不保存什么"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存されない内容"
+          }
         }
       }
     },
@@ -129055,6 +131287,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "时机"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "タイミング"
           }
         }
       }
@@ -129402,6 +131640,12 @@
             "state" : "translated",
             "value" : "当你完成一个词典未收录的词时：仅当某个修正明显最可能时纠正（谨慎）、在相近选项间也尝试纠正（均衡），或几乎对所有可能修正都进行纠正（积极）。原始输入会保留在建议栏中，紧接着按退格键即可还原。此外还会修正 \"THe\" 并将星期和月份首字母大写。你添加或保留的词永不会被改动。连续滑动两个词时也会联合判定：当组合明显更合理时，第二个词可修正第一个词（如 \"in sorry\" → \"I'm sorry\"），强度越高越积极；紧接着按退格键可同时还原两个词。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "辞書にない単語を入力し終えると、最も確からしい候補が明らかな場合のみ修正（慎重）、僅差の候補も修正（バランス）、またはほぼすべての有力候補に修正（積極的）します。元の単語は候補バーに残り、直後にバックスペースを押すと戻せます。「THe」の修正や曜日・月の先頭大文字化も行います。追加または保持した単語は変更されません。連続してスワイプした 2 語もあわせて判定し、組み合わせとして明らかに自然な場合は 2 語目に合わせて 1 語目を修正します（「in sorry」→「I'm sorry」）。設定が強いほど適用されやすくなり、直後にバックスペースを押すと両方とも戻せます。"
+          }
         }
       }
     },
@@ -129747,6 +131991,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "保存在哪里"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "保存場所"
           }
         }
       }
@@ -130094,6 +132344,12 @@
             "state" : "translated",
             "value" : "词表获取来源"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単語リストの入手先"
+          }
         }
       }
     },
@@ -130439,6 +132695,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "滑动单词时，另一只拇指落到字母上即可接力完成该词：双拇指各管键盘一侧。一只拇指滑动时，另一只手指轻擦按键会被忽略。正常轻点不受影响。在 iPhone Duo 折叠状态下默认开启，其他设备默认关闭；拆分键盘始终支持双拇指滑动。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単語をスワイプしている途中で、もう片方の親指を文字に触れると、そのまま単語を続けてスワイプできます。左右それぞれの親指でキーボードの半分を担当します。片方の親指が動いている間に別の指が軽く触れた場合は無視され、タップ操作には影響しません。折りたたみ時の iPhone Duo ではデフォルトでオン、その他ではオフです。分割キーでは常に両手の親指が使えます。"
           }
         }
       }
@@ -130786,6 +133048,12 @@
             "state" : "translated",
             "value" : "滑动过程中，建议栏会以灰色预览当前松手将会输入的词，松手后变为正式候选词。“上滑首字母大写”让你从单词首字母上滑进入建议栏再回到按键继续滑动以使首字母大写，或在按键上方直接松手输入该大写字母。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "スワイプ中は、今指を離した場合に入力される単語が候補バーにグレー表示されます。指を離すと正式な候補になります。「上にスワイプして大文字入力」では、単語の最初の文字から候補バーへ上にスライドしてキー上に戻ると先頭を大文字にでき、キーの上で指を離すとその大文字 1 文字だけを入力できます。"
+          }
         }
       }
     },
@@ -131131,6 +133399,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "键入单词时，建议栏会提供补全和拼写纠错，轻点即可使用。下一词预测会在这台 %@ 本地根据光标前的文字计算，因此旁观屏幕的人可能会借此推测你之前输入的内容。滑动候选词始终显示。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字をタップして入力している間、候補バーに入力補完や誤字の修正候補が表示され、タップして使えます。次の単語の予測は、この %@ 上でカーソル前の単語をもとに計算されるため、画面をのぞき見た人に直前の入力内容が推測される可能性があります。スワイプの代替候補は常に表示されます。"
           }
         }
       }
@@ -131478,6 +133752,12 @@
             "state" : "translated",
             "value" : "完整句子，逐词连贯滑动输入。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文全体を、途中で止めずに 1 語ずつスワイプします。"
+          }
         }
       }
     },
@@ -131823,6 +134103,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "为何选择它"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "選ぶ理由"
           }
         }
       }
@@ -132170,6 +134456,12 @@
             "state" : "translated",
             "value" : "宽屏（iPhone Duo 展开状态）：“拆分”将按键均分至两侧边缘便于双拇指操作，另一侧拇指可接力完成正在滑动的单词。半折状态请使用键盘上的拆分按钮：键盘无法检测 iPhone 的折叠状态。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ワイド画面（展開時の iPhone Duo）：「分割」にするとキーが左右の端に半分ずつ配置され、両手の親指で操作できます。反対側の親指でスワイプ中の単語を引き継げます。半開きで使う場合はキーボードの分割ボタンを使用してください（キーボード側では iPhone が折りたたまれているか判定できません）。"
+          }
         }
       }
     },
@@ -132515,6 +134807,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "横屏宽屏"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "横向きワイド画面"
           }
         }
       }
@@ -132862,6 +135160,12 @@
             "state" : "translated",
             "value" : "竖屏宽屏"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "縦向きワイド画面"
+          }
         }
       }
     },
@@ -133207,6 +135511,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "宽度"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "幅"
           }
         }
       }
@@ -133554,6 +135864,12 @@
             "state" : "translated",
             "value" : "词汇"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単語"
+          }
         }
       }
     },
@@ -133899,6 +136215,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "源自影视字幕的词频统计：口语化且含俚语，覆盖 62 种语言。请勿下载整个仓库（体积巨大）：打开对应语言文件夹，轻点其 …_50k.txt 文件，轻点 Raw，再通过“共享 → 存储到文件”保存。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "映画・テレビ字幕から集計した単語頻度データ（口語・スラングを含む、62 言語）。リポジトリ全体は巨大なためダウンロードせず、お使いの言語のフォルダを開いて …_50k.txt をタップし、Raw をタップしてから「共有 → “ファイル”に保存」を選んでください。"
           }
         }
       }
@@ -134246,6 +136568,12 @@
             "state" : "translated",
             "value" : "源自 250 多种语言的新闻、网页与维基百科文本词频统计。直接导入下载的 .tar.gz 文件即可：Cursive 会读取其中的 …-words.txt 文件。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "250 以上の言語のニュース・ウェブ・Wikipedia から集計した単語頻度データ。ダウンロードした .tar.gz ファイルをそのまま読み込んでください（内部の …-words.txt を読み込みます）。"
+          }
         }
       }
     },
@@ -134591,6 +136919,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "整词删除"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単語削除"
           }
         }
       }
@@ -134938,6 +137272,12 @@
             "state" : "translated",
             "value" : "词表"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単語リスト"
+          }
         }
       }
     },
@@ -135283,6 +137623,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "词表"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単語リスト"
           }
         }
       }
@@ -135630,6 +137976,12 @@
             "state" : "translated",
             "value" : "词汇"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "単語"
+          }
         }
       }
     },
@@ -135975,6 +138327,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "仅由最常用的十个字母组成的词汇，覆盖绝大多数滑动路径。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ほとんどのスワイプが通る、最頻出の 10 文字だけで作られた単語です。"
           }
         }
       }
@@ -136322,6 +138680,12 @@
             "state" : "translated",
             "value" : "在此减少推荐或停用的词汇将恢复正常。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ここで候補に出にくくした単語やオフにした単語が通常に戻ります。"
+          }
         }
       }
     },
@@ -136667,6 +139031,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你手动添加或从文件导入的词汇：始终可滑动输入，永不被纠错。词典包可从“文件”编译大型词表，不受 10,000 词上限限制。导出个人词汇即可迁移到另一台手机。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分で追加した単語やファイルから読み込んだ単語は、常にスワイプでき、自動修正されません。辞書パックでは 10,000 語の上限なしで「ファイル」から大きな単語リストをコンパイルできます。個人用の単語を書き出すと別のスマートフォンへ移行できます。"
           }
         }
       }
@@ -137014,6 +139384,12 @@
             "state" : "translated",
             "value" : "由 OJ Bucao 最初提出的 Workman 键盘布局（workmanlayout.org）。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OJ Bucao が最初に提案した Workman キーボード配列（workmanlayout.org）。"
+          }
         }
       }
     },
@@ -137359,6 +139735,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的最佳成绩"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ベスト記録"
           }
         }
       }
@@ -137706,6 +140088,12 @@
             "state" : "translated",
             "value" : "你的键盘当前使用 %@。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "現在のキーボードは %@ を使用しています。"
+          }
         }
       }
     },
@@ -138051,6 +140439,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "你的已学词汇（以及词对，若已开启）会透露大量输入内容。未开启“高级数据保护”时，Apple 可以读取 iCloud 云备份（例如按法律要求）；未开启“加密本地备份”的电脑备份可被任何使用该电脑的人读取。请仅在备份启用了高级数据保护或加密电脑备份时开启此项。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "学習した単語（およびオンにしている場合は単語のペア）は、あなたの書く内容を大きく反映します。「高度なデータ保護」がオフの場合、法的要請などにより Apple が iCloud バックアップを読み取れる可能性があります。「ローカルバックアップを暗号化」がオフのコンピュータバックアップは、そのコンピュータを使える人なら誰でも読み取れます。高度なデータ保護、または暗号化されたコンピュータバックアップを利用している場合のみオンにしてください。"
           }
         }
       }
@@ -138398,6 +140792,12 @@
             "state" : "translated",
             "value" : "你自己的滑动习惯会与 FUTO 志愿者有所不同。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ご自身のスワイプは FUTO の協力者のデータとは異なる場合があります。"
+          }
         }
       }
     },
@@ -138743,6 +141143,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自定义词汇"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "自分の単語"
           }
         }
       }
@@ -139090,6 +141496,12 @@
             "state" : "translated",
             "value" : "来自其他键盘的词汇"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "他のキーボードの単語"
+          }
         }
       }
     },
@@ -139435,6 +141847,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPad 按键"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPad のキー"
           }
         }
       }
@@ -139782,6 +142200,12 @@
             "state" : "translated",
             "value" : "iPad 按键：“全宽”铺满整个屏幕，包含 Tab、大写锁定和收起键盘键；“紧凑”将按键集中在中间，滑动距离更短；“拆分”将按键分置两侧边缘便于拇指操作（滑动时直接跨越中间空隙即可）。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPad のキー：「フルサイズ」は Tab、Caps Lock、キーボードを隠すキー付きで画面幅いっぱいに配置します。「コンパクト」は中央にまとめてスワイプ距離を短くします。「分割」は両手の親指向けに左右の端に半分ずつ配置します（隙間はないものとして跨いでスワイプできます）。"
+          }
         }
       }
     },
@@ -140127,6 +142551,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "字母键上的键面文字"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "文字キーのラベル"
           }
         }
       }
@@ -140474,6 +142904,12 @@
             "state" : "translated",
             "value" : "其他按键上的键面文字"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "その他のキーのラベル"
+          }
         }
       }
     },
@@ -140819,6 +143255,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "背景上的建议文字"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "背景上の候補"
           }
         }
       }
@@ -141166,6 +143608,12 @@
             "state" : "translated",
             "value" : "无词频权重"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "頻度なし"
+          }
         }
       }
     },
@@ -141511,6 +143959,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "含词频权重"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "頻度あり"
           }
         }
       }
@@ -141858,6 +144312,12 @@
             "state" : "translated",
             "value" : "“%@”"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」"
+          }
         }
       }
     },
@@ -142203,6 +144663,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "“%@”仍为小写——请在松手前上滑进入顶行上方的建议栏。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」は小文字のままです。指を離す前に、最上段の上にある候補バーへスワイプしてください。"
           }
         }
       }
@@ -142550,6 +145016,12 @@
             "state" : "translated",
             "value" : "“%@”仍为小写——请在向侧面移动前，直接从首字母上滑进入建议栏。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」は小文字のままです。横へ動かす前に、最初の文字からそのまま候補バーへ上にスワイプしてください。"
+          }
         }
       }
     },
@@ -142895,6 +145367,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "未能保存“%@”：该词已存在，或无法通过滑动拼写（仅支持字母、撇号、连字符和句点）。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "「%@」を保存できませんでした。すでに登録されているか、スワイプで入力できない文字が含まれています（使用できるのは英字、アポストロフィ、ハイフン、ピリオドのみ）。"
           }
         }
       }
@@ -143242,6 +145720,12 @@
             "state" : "translated",
             "value" : "搜索语言"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "言語を検索"
+          }
         }
       }
     },
@@ -143588,6 +146072,12 @@
             "state" : "translated",
             "value" : "轻点已安装的语言即可将其设为当前语言。仅提供适合对应语言的布局。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "インストール済みの言語をタップして使用中の言語に設定できます。各言語に適した配列のみが表示されます。"
+          }
         }
       }
     },
@@ -143609,6 +146099,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "繁简字词转换表，用于离线从全球网页文本构建可选的简体中文语言包。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "グローバルなウェブテキストから任意の簡体字中国語言語パックをオフラインで構築するための、繁体字から簡体字への文字・語句変換テーブル。"
           }
         }
       }
@@ -143632,6 +146128,12 @@
             "state" : "translated",
             "value" : "源自 Unicode Unihan 数据表以及基于 MIT 许可的修正与词组读音的普通话拼音数据，用于可选的简体中文语言包。不包含 CC BY-SA 及非 Unihan 词典文件。"
           }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任意の簡体字中国語言語パック向けの、Unicode Unihan テーブルおよび MIT ライセンスの上書き・語句読みに基づく標準中国語ピンイン読みデータ。CC BY-SA および非 Unihan 辞書ファイルは除外されています。"
+          }
         }
       }
     },
@@ -143653,6 +146155,29 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "基础中文分词词典，用于离线构建可选的简体中文语言包。"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任意の簡体字中国語言語パックをオフラインで構築するための基礎的な中国語単語分割辞書。"
+          }
+        }
+      }
+    },
+    "Japanese Kana-Kanji dictionary used offline to build the optional Japanese language pack. Includes IPAdic, NAIST Japanese Dictionary, ICOT, and Okinawa Dictionary data." : {
+      "extractionState" : "manual",
+      "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Japanese Kana-Kanji dictionary used offline to build the optional Japanese language pack. Includes IPAdic, NAIST Japanese Dictionary, ICOT, and Okinawa Dictionary data."
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "任意の日本語言語パックをオフラインで構築するために使用される日本語かな漢字辞書。IPAdic、NAIST Japanese Dictionary、ICOT、および Okinawa Dictionary のデータを含みます。"
           }
         }
       }

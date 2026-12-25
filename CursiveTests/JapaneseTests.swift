@@ -128,6 +128,17 @@ struct JapaneseTests {
         )
         #expect(demoted.first?.text == "二本")
         #expect(demoted.contains { $0.text == "日本" })
+
+        let fragLex = try Lexicon(data: LexiconBuilder.build([
+            .init(spelling: "日本語", count: 50_000, explicitKey: "nihongo"),
+            .init(spelling: "に", count: 8_000_000, explicitKey: "ni"),
+            .init(spelling: "ホ", count: 120_000, explicitKey: "ho"),
+            .init(spelling: "ん", count: 500_000, explicitKey: "n"),
+            .init(spelling: "ご", count: 500_000, explicitKey: "go"),
+        ]))
+        let unfragmented = JapaneseComposer.candidates(forHiragana: "にほんご", lexicons: [try #require(fragLex)])
+        #expect(unfragmented.first?.text == "日本語")
+        #expect(!unfragmented.contains { $0.text == "にホんご" })
     }
 
     @Test func romajiHarnessComposesPrefixSpaceReturnBackspaceAndPrivateMode() throws {

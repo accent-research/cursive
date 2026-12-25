@@ -149,15 +149,15 @@ public nonisolated enum JapaneseComposer {
                 let ctx = start == 0 ? context : [dpText[start]]
                 let spanLen = end - start
                 if let best = lookupRanked(spanKey, in: lexicons, contextModel: contextModel, before: ctx).first {
-                    let bonus: Float = spanLen > 1 ? 2.5 * Float(spanLen - 1) : 0
-                    let score = dpScore[start] + Float(best.frequency) * 0.1 + bonus
+                    let wordPenalty: Float = 4.5
+                    let score = dpScore[start] + (Float(best.frequency) - 255.0) * 0.08 - wordPenalty
                     if score > dpScore[end] {
                         dpScore[end] = score
                         dpText[end] = best.spelling
                         dpPrev[end] = start
                     }
                 } else if spanLen == 1 {
-                    let score = dpScore[start] - 1.0
+                    let score = dpScore[start] - 26.0
                     if score > dpScore[end] {
                         dpScore[end] = score
                         dpText[end] = slice
