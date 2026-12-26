@@ -30,11 +30,25 @@ extension KeyboardViewController {
     }
 
     /// The offensive words to suggest less with the current setting and active language.
+    /// Cached per `(learningScope, learnedVersion, offensiveSetting, offensiveVersion)` so
+    /// repeated keystrokes in CJK/Indic composers and `updatePersonalization()` stay O(1).
     var offensiveWordsToSuggestLess: Set<String> {
         let setting = keyboardView.settings.offensiveWords
         guard setting != .asUsual else { return [] }
+        let scope = activeLanguage.learningScopeID
+        let key = OffensiveCacheKey(
+            learningScope: scope,
+            learnedVersion: learnedWords.mutationVersion,
+            offensiveSetting: setting,
+            offensiveVersion: Self.sharedOffensiveWordsVersion
+        )
+        if let cached = suggestedLessCache.offensive, cached.key == key {
+            return cached.words
+        }
         let learned = learnedWords
-        return offensiveWordList(for: activeLanguage.learningScopeID)
+        let words = offensiveWordList(for: scope)
             .words(for: setting) { learned.count(of: $0) > 0 }
+        suggestedLessCache.offensive = (key, words)
+        return words
     }
 }

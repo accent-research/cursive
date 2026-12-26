@@ -93,6 +93,16 @@ public final nonisolated class Lexicon: @unchecked Sendable {
         release()
     }
 
+    /// Drops lazily constructed transient caches (such as the reverse spelling index built for
+    /// explicit-key CJK/Indic lexicons) to lower idle dirty memory.
+    public func clearTransientCaches() {
+        reverseIndex.clearCache()
+    }
+
+    var isReverseIndexBuilt: Bool {
+        reverseIndex.isBuilt
+    }
+
     // MARK: - Nodes
 
     @inline(__always)

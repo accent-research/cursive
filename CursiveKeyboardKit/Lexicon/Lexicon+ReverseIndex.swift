@@ -8,10 +8,38 @@ final nonisolated class ReverseSpellingIndex: @unchecked Sendable {
     private let lock = NSLock()
     private var sortedEntries: [UInt32]?
 
+    var isBuilt: Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        return sortedEntries != nil
+    }
+
+    func clearCache() {
+        lock.lock()
+        sortedEntries = nil
+        lock.unlock()
+    }
+
     func lookup(in lexicon: Lexicon, word: String) -> Int? {
         let entries = index(for: lexicon)
-        let target = Array(word.utf8)
         guard !entries.isEmpty else { return nil }
+        let matched = word.utf8.withContiguousStorageIfAvailable { target in
+            binarySearch(entries: entries, in: lexicon, target: target)
+        }
+        if let matched {
+            return matched
+        }
+        let target = Array(word.utf8)
+        return target.withUnsafeBufferPointer { buffer in
+            binarySearch(entries: entries, in: lexicon, target: buffer)
+        }
+    }
+
+    private func binarySearch(
+        entries: [UInt32],
+        in lexicon: Lexicon,
+        target: UnsafeBufferPointer<UInt8>
+    ) -> Int? {
         var low = 0
         var high = entries.count
         while low < high {
@@ -69,7 +97,7 @@ extension Lexicon {
         return left.length == right.length ? 0 : (left.length < right.length ? -1 : 1)
     }
 
-    fileprivate func comparePoolSpelling(ofEntry index: Int, with target: [UInt8]) -> Int {
+    fileprivate func comparePoolSpelling(ofEntry index: Int, with target: UnsafeBufferPointer<UInt8>) -> Int {
         let range = poolRange(ofEntry: index)
         let shared = min(range.length, target.count)
         for offset in 0 ..< shared {

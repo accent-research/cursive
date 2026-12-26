@@ -43,6 +43,12 @@ public nonisolated enum ScriptAlphabet: UInt32, CaseIterable, Codable, Sendable 
         Self.tables(for: self).primaryScalars
     }
 
+    /// Canonical key index (`0 ..< alphabetSize`) for a single primary scalar, without allocating.
+    public func primaryKeyIndex(for scalar: UnicodeScalar) -> UInt8? {
+        let normalized = self == .georgian ? Self.normalizeGeorgian(scalar) : scalar
+        return Self.tables(for: self).primaryIndex[normalized]
+    }
+
     /// Canonical key index (`0 ..< alphabetSize`) if `label` is a single primary letter for this
     /// script (lowercased for cased scripts), else `nil`.
     public func primaryKeyIndex(for label: String) -> UInt8? {
@@ -50,8 +56,7 @@ public nonisolated enum ScriptAlphabet: UInt32, CaseIterable, Codable, Sendable 
         guard lower.unicodeScalars.count == 1, let scalar = lower.unicodeScalars.first else {
             return nil
         }
-        let normalized = self == .georgian ? Self.normalizeGeorgian(scalar) : scalar
-        return Self.tables(for: self).primaryIndex[normalized]
+        return primaryKeyIndex(for: scalar)
     }
 
     /// Detects the script of the first non-ignored letter scalar in `word`.

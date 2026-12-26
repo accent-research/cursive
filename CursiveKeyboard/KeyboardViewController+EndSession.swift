@@ -26,6 +26,8 @@ extension KeyboardViewController {
         forgetBlindField()
         stopPracticeWatch()
         decoderEngine?.contextModel?.clearCache()
+        decoderEngine?.lexicon.clearTransientCaches()
+        suggestedLessCache = SuggestedLessCache()
         if !isTesting {
             Self.sharedEmojiCatalog = nil
             Self.sharedOffensiveWords = nil

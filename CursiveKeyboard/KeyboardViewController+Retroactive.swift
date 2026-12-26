@@ -49,8 +49,7 @@ extension KeyboardViewController {
         let lexicons = decoder.lexiconsForTyping
         let strength = keyboardView.settings.correctionStrength
         let counts = isLearningActive ? learnedWords.counts : [:]
-        let suggestedLess = learnedWords.suggestedLess(includingAutomatic: false)
-            .union(offensiveWordsToSuggestLess).union(dictionaryChanges.changes.keys)
+        let suggestedLess = manualSuggestedLessWords
         let penalties = isLearningActive ? learnedWords.rejectionPenalties() : [:]
         let supplementary = supplementaryLexicon
         let kept = keptOriginals

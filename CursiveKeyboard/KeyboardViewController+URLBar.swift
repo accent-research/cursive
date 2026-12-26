@@ -182,12 +182,16 @@ extension KeyboardViewController {
 
     func currentURLBarChips(before text: String, after: String) -> [URLBarChip?]? {
         guard suggestions == nil else { return nil }
-        let cleanTitle: String? = !isFieldBlind && textDocumentProxy.isSecureTextEntry != true
+        let proxy = textDocumentProxy
+        let isSecure = proxy.isSecureTextEntry == true
+        let isURLBar = isURLBarField
+        let allowsInline = !isURLBar && !isSensitiveField && !isFieldBlind && proxy.autocorrectionType != .no
+        let cleanTitle: String? = !isFieldBlind && !isSecure
             ? String(localized: "Clean link", bundle: KeyboardStrings.bundle)
             : nil
         return Self.urlBarChips(
-            isURLBar: isURLBarField,
-            allowsInlineScheme: allowsInlineURLSchemeBar,
+            isURLBar: isURLBar,
+            allowsInlineScheme: allowsInline,
             before: text,
             after: after,
             cleanLinkTitle: cleanTitle

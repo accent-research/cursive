@@ -47,6 +47,8 @@ public nonisolated enum ThaiSegmenter {
     private static let maxActivePrefixScalars = 16
     private static let wordBoundaryPenalty = 4.5
     private static let unknownScalarScore = -18.0
+    private static let ignoredScalarCode: UInt8 = 254
+    private static let invalidScalarCode: UInt8 = 255
 
     public static func isThaiScalar(_ scalar: UnicodeScalar) -> Bool {
         (0x0E01 ... 0x0E4E).contains(scalar.value)
@@ -130,57 +132,30 @@ public nonisolated enum ThaiSegmenter {
     private static func priorContextWords(before prefixText: String, lexicons: [Lexicon]) -> [String] {
         let raw = SwipeContext.words(before: prefixText)
         guard !lexicons.isEmpty else { return raw }
-        var expanded: [String] = []
-        expanded.reserveCapacity(raw.count)
-        for token in raw {
+        var expandedReversed: [String] = []
+        expandedReversed.reserveCapacity(SwipeContext.maxWords)
+        for token in raw.reversed() {
             if token.unicodeScalars.contains(where: isThaiScalar),
                token.unicodeScalars.allSatisfy(isThaiScalar)
             {
-                expanded.append(contentsOf: segment(token, lexicons: lexicons))
+                expandedReversed.append(contentsOf: segment(token, lexicons: lexicons).reversed())
             } else {
-                expanded.append(token)
+                expandedReversed.append(token)
+            }
+            if expandedReversed.count >= SwipeContext.maxWords {
+                break
             }
         }
-        return Array(expanded.suffix(SwipeContext.maxWords))
+        return Array(expandedReversed.prefix(SwipeContext.maxWords).reversed())
     }
 
-    private static func computeDP(scalars: [UnicodeScalar], lexicons: [Lexicon]) -> DPResult {
-        let count = scalars.count
-        var scores = [Double](repeating: -.infinity, count: count + 1)
-        var back = [Int](repeating: 0, count: count + 1)
-        var unknownCounts = [Int](repeating: Int.max, count: count + 1)
-        var isUnknownStep = [Bool](repeating: true, count: count + 1)
-        scores[0] = 0
-        unknownCounts[0] = 0
-        isUnknownStep[0] = false
-
-        for start in 0 ..< count where scores[start] > -.infinity {
-            // Single-scalar unknown fallback step.
-            let next = start + 1
-            let fallbackScore = scores[start] + unknownScalarScore
-            let fallbackUnknown = unknownCounts[start] + 1
-            if isBetter(score: fallbackScore, unknown: fallbackUnknown, than: scores[next], unknownCounts[next]) {
-                scores[next] = fallbackScore
-                back[next] = start
-                unknownCounts[next] = fallbackUnknown
-                isUnknownStep[next] = true
+    private static func thaiScalarCodes(for scalars: [UnicodeScalar]) -> [UInt8] {
+        scalars.map { scalar in
+            if ScriptAlphabet.isIgnored(scalar, for: .thai) {
+                return ignoredScalarCode
             }
-            let maxEnd = min(count, start + maxWordScalars)
-            for end in next ... maxEnd {
-                let candidate = String(String.UnicodeScalarView(scalars[start ..< end]))
-                guard let freq = exactFrequency(of: candidate, in: lexicons) else { continue }
-                let stepScore = -max(0.5, Double(256 - Int(freq)) / 25.0) - wordBoundaryPenalty
-                let candScore = scores[start] + stepScore
-                let candUnknown = unknownCounts[start]
-                if isBetter(score: candScore, unknown: candUnknown, than: scores[end], unknownCounts[end]) {
-                    scores[end] = candScore
-                    back[end] = start
-                    unknownCounts[end] = candUnknown
-                    isUnknownStep[end] = false
-                }
-            }
+            return ScriptAlphabet.thai.primaryKeyIndex(for: scalar) ?? invalidScalarCode
         }
-        return DPResult(scores: scores, back: back, unknownCounts: unknownCounts, isUnknownStep: isUnknownStep)
     }
 
     private static func isBetter(score: Double, unknown: Int, than otherScore: Double, _ otherUnknown: Int) -> Bool {
@@ -248,6 +223,127 @@ public nonisolated enum ThaiSegmenter {
 }
 
 extension ThaiSegmenter {
+    private static func computeDP(scalars: [UnicodeScalar], lexicons: [Lexicon]) -> DPResult {
+        let count = scalars.count
+        var result = DPResult(
+            scores: [Double](repeating: -.infinity, count: count + 1),
+            back: [Int](repeating: 0, count: count + 1),
+            unknownCounts: [Int](repeating: Int.max, count: count + 1),
+            isUnknownStep: [Bool](repeating: true, count: count + 1)
+        )
+        result.scores[0] = 0
+        result.unknownCounts[0] = 0
+        result.isUnknownStep[0] = false
+
+        let codes = thaiScalarCodes(for: scalars)
+        let thaiLexicons = lexicons.filter { $0.script == .thai }
+        let otherLexicons = lexicons.filter { $0.script != .thai }
+        var bestFreq = [Int16](repeating: -1, count: maxWordScalars)
+
+        for start in 0 ..< count where result.scores[start] > -.infinity {
+            relaxStep(
+                start: start, count: count, scalars: scalars, codes: codes,
+                thaiLexicons: thaiLexicons, otherLexicons: otherLexicons,
+                bestFreq: &bestFreq, into: &result
+            )
+        }
+        return result
+    }
+
+    private static func relaxStep( // swiftlint:disable:this function_parameter_count
+        start: Int,
+        count: Int,
+        scalars: [UnicodeScalar],
+        codes: [UInt8],
+        thaiLexicons: [Lexicon],
+        otherLexicons: [Lexicon],
+        bestFreq: inout [Int16],
+        into result: inout DPResult
+    ) {
+        let next = start + 1
+        let fallbackScore = result.scores[start] + unknownScalarScore
+        let fallbackUnknown = result.unknownCounts[start] + 1
+        if isBetter(
+            score: fallbackScore, unknown: fallbackUnknown,
+            than: result.scores[next], result.unknownCounts[next]
+        ) {
+            result.scores[next] = fallbackScore
+            result.back[next] = start
+            result.unknownCounts[next] = fallbackUnknown
+            result.isUnknownStep[next] = true
+        }
+        let maxEnd = min(count, start + maxWordScalars)
+        let spanCount = maxEnd - start
+        for offset in 0 ..< spanCount {
+            bestFreq[offset] = -1
+        }
+        collectThaiMatches(
+            start: start, maxEnd: maxEnd, scalars: scalars, codes: codes, lexicons: thaiLexicons, into: &bestFreq
+        )
+        if !otherLexicons.isEmpty {
+            collectFallbackMatches(
+                start: start, maxEnd: maxEnd, scalars: scalars, lexicons: otherLexicons, into: &bestFreq
+            )
+        }
+        for offset in 0 ..< spanCount where bestFreq[offset] >= 0 {
+            let end = start + offset + 1
+            let stepScore = -max(0.5, Double(256 - Int(bestFreq[offset])) / 25.0) - wordBoundaryPenalty
+            let candScore = result.scores[start] + stepScore
+            let candUnknown = result.unknownCounts[start]
+            if isBetter(score: candScore, unknown: candUnknown, than: result.scores[end], result.unknownCounts[end]) {
+                result.scores[end] = candScore
+                result.back[end] = start
+                result.unknownCounts[end] = candUnknown
+                result.isUnknownStep[end] = false
+            }
+        }
+    }
+
+    private static func collectThaiMatches( // swiftlint:disable:this function_parameter_count
+        start: Int,
+        maxEnd: Int,
+        scalars: [UnicodeScalar],
+        codes: [UInt8],
+        lexicons: [Lexicon],
+        into bestFreq: inout [Int16]
+    ) {
+        for lexicon in lexicons {
+            var node = Lexicon.root
+            var hasKey = false
+            for end in (start + 1) ... maxEnd {
+                let code = codes[end - 1]
+                if code == invalidScalarCode { break }
+                if code != ignoredScalarCode {
+                    guard let next = lexicon.child(of: node, letter: code) else { break }
+                    node = next
+                    hasKey = true
+                }
+                guard hasKey, lexicon.entryCount(of: node) > 0 else { continue }
+                let candidate = String(String.UnicodeScalarView(scalars[start ..< end]))
+                for entry in lexicon.entries(of: node) where entry.spelling == candidate {
+                    let slot = end - start - 1
+                    bestFreq[slot] = max(bestFreq[slot], Int16(entry.frequency))
+                }
+            }
+        }
+    }
+
+    private static func collectFallbackMatches(
+        start: Int,
+        maxEnd: Int,
+        scalars: [UnicodeScalar],
+        lexicons: [Lexicon],
+        into bestFreq: inout [Int16]
+    ) {
+        for end in (start + 1) ... maxEnd {
+            let candidate = String(String.UnicodeScalarView(scalars[start ..< end]))
+            if let freq = exactFrequency(of: candidate, in: lexicons) {
+                let slot = end - start - 1
+                bestFreq[slot] = max(bestFreq[slot], Int16(freq))
+            }
+        }
+    }
+
     private static func hasLongerCompletion(for word: String, in lexicons: [Lexicon]) -> Bool {
         let wordCount = word.unicodeScalars.count
         for lexicon in lexicons {

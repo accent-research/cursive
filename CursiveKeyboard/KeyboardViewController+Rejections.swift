@@ -5,12 +5,21 @@ import UIKit
 /// `LearnedWords+Rejections.swift`). Same rules as learning: nothing is recorded with
 /// learning off, in private mode or in sensitive fields.
 extension KeyboardViewController {
+    struct OffensiveCacheKey: Equatable {
+        var learningScope: String
+        var learnedVersion: UInt64
+        var offensiveSetting: OffensiveWordSetting
+        var offensiveVersion: UInt64
+    }
+
     struct SuggestedLessCache {
         var all: (key: SuggestedLessCacheKey, words: Set<String>)?
         var manual: (key: SuggestedLessCacheKey, words: Set<String>)?
+        var offensive: (key: OffensiveCacheKey, words: Set<String>)?
     }
 
     struct SuggestedLessCacheKey: Equatable {
+        var learningScope: String
         var includingAutomatic: Bool
         var learnedVersion: UInt64
         var offensiveSetting: OffensiveWordSetting
@@ -20,6 +29,7 @@ extension KeyboardViewController {
 
     private func suggestedLessCacheKey(includingAutomatic: Bool) -> SuggestedLessCacheKey {
         SuggestedLessCacheKey(
+            learningScope: activeLanguage.learningScopeID,
             includingAutomatic: includingAutomatic,
             learnedVersion: learnedWords.mutationVersion,
             offensiveSetting: keyboardView.settings.offensiveWords,
