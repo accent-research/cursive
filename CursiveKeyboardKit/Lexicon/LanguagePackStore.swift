@@ -92,12 +92,19 @@ public nonisolated enum LanguagePackStore {
         public var language: KeyboardLanguage
         public var lexiconBytes: Int64
         public var ngramBytes: Int64
+        public var version: Int?
         public var totalBytes: Int64 { lexiconBytes + ngramBytes }
 
-        public init(language: KeyboardLanguage, lexiconBytes: Int64, ngramBytes: Int64) {
+        public init(
+            language: KeyboardLanguage,
+            lexiconBytes: Int64,
+            ngramBytes: Int64,
+            version: Int? = nil
+        ) {
             self.language = language
             self.lexiconBytes = lexiconBytes
             self.ngramBytes = ngramBytes
+            self.version = version
         }
     }
 
@@ -137,10 +144,14 @@ public nonisolated enum LanguagePackStore {
         } else {
             0
         }
+        let versionURL = dir.appending(path: "version.txt")
+        let version: Int? = (try? String(contentsOf: versionURL, encoding: .utf8))
+            .flatMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
         return InstalledPackInfo(
             language: language,
             lexiconBytes: lexSize.int64Value,
-            ngramBytes: ngramSize
+            ngramBytes: ngramSize,
+            version: version
         )
     }
 
@@ -148,6 +159,7 @@ public nonisolated enum LanguagePackStore {
         for language: KeyboardLanguage,
         lexiconData: Data,
         ngramData: Data?,
+        version: Int? = nil,
         container: URL? = defaultContainerURL()
     ) throws {
         guard !language.isBundled else { throw InstallError.bundledLanguage }
@@ -164,6 +176,12 @@ public nonisolated enum LanguagePackStore {
             try ngramData.write(to: ngramURL, options: .atomic)
         } else if manager.fileExists(atPath: ngramURL.path) {
             try? manager.removeItem(at: ngramURL)
+        }
+        let versionURL = dir.appending(path: "version.txt")
+        if let version {
+            try Data("\(version)".utf8).write(to: versionURL, options: .atomic)
+        } else if manager.fileExists(atPath: versionURL.path) {
+            try? manager.removeItem(at: versionURL)
         }
         var excludedDir = dir
         var values = URLResourceValues()

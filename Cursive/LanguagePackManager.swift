@@ -8,6 +8,7 @@ import System
 nonisolated struct DownloadedLanguagePack: Sendable {
     var lexicon: Data
     var ngram: Data?
+    var version: Int?
 }
 
 /// Abstraction over Apple-hosted Managed Background Assets for unit testing.
@@ -16,6 +17,7 @@ nonisolated protocol LanguageAssetPackClient: Sendable {
         for language: KeyboardLanguage,
         onProgress: @escaping @Sendable (Double) -> Void
     ) async throws -> DownloadedLanguagePack
+    func availableUpdateVersion(for language: KeyboardLanguage, installedVersion: Int?) async -> Int?
     func removeRemotePack(for language: KeyboardLanguage) async
 }
 
@@ -41,6 +43,11 @@ nonisolated struct AppleAssetPackClient: LanguageAssetPackClient {
         if #available(iOS 26.4, *) {
             try await manager.ensureLocalAvailability(of: pack, requireLatestVersion: true)
         } else {
+            if let status = try? await manager.status(ofAssetPackWithID: packID),
+               status.contains(.updateAvailable) || status.contains(.outOfDate)
+            {
+                try? await manager.remove(assetPackWithID: packID)
+            }
             try await manager.ensureLocalAvailability(of: pack)
         }
         let lexicon = try readFile(
@@ -55,7 +62,25 @@ nonisolated struct AppleAssetPackClient: LanguageAssetPackClient {
             inPack: packID,
             from: manager
         )
-        return DownloadedLanguagePack(lexicon: lexicon, ngram: ngram)
+        return DownloadedLanguagePack(lexicon: lexicon, ngram: ngram, version: pack.version)
+    }
+
+    func availableUpdateVersion(for language: KeyboardLanguage, installedVersion: Int?) async -> Int? {
+        guard let packID = language.assetPackID else { return nil }
+        let manager = AssetPackManager.shared
+        guard let pack = try? await fetchAssetPack(id: packID, from: manager) else { return nil }
+        if let installedVersion {
+            return pack.version > installedVersion ? pack.version : nil
+        }
+        let status: AssetPack.Status? = if #available(iOS 26.4, *) {
+            try? await manager.status(relativeTo: pack)
+        } else {
+            try? await manager.status(ofAssetPackWithID: packID)
+        }
+        if let status, status.contains(.updateAvailable) || status.contains(.outOfDate) {
+            return pack.version
+        }
+        return nil
     }
 
     func removeRemotePack(for language: KeyboardLanguage) async {
@@ -110,6 +135,9 @@ final class LanguagePackManager {
     }
 
     private(set) var states: [KeyboardLanguage: PackState] = [:]
+    private(set) var availableUpdates: [KeyboardLanguage: Int] = [:]
+    private(set) var updatingProgress: [KeyboardLanguage: Double] = [:]
+    private(set) var updateErrors: [KeyboardLanguage: String] = [:]
     private let client: any LanguageAssetPackClient
     private let containerURL: URL?
 
@@ -124,6 +152,18 @@ final class LanguagePackManager {
 
     func state(for language: KeyboardLanguage) -> PackState {
         states[language] ?? (language.isBundled ? .bundled : .available)
+    }
+
+    func hasUpdate(for language: KeyboardLanguage) -> Bool {
+        availableUpdates[language] != nil
+    }
+
+    func updateProgress(for language: KeyboardLanguage) -> Double? {
+        updatingProgress[language]
+    }
+
+    func updateError(for language: KeyboardLanguage) -> String? {
+        updateErrors[language]
     }
 
     func isInstalled(_ language: KeyboardLanguage) -> Bool {
@@ -167,13 +207,58 @@ final class LanguagePackManager {
                 for: language,
                 lexiconData: pack.lexicon,
                 ngramData: pack.ngram,
+                version: pack.version,
                 container: containerURL
             )
             states[language] = nil
+            clearUpdateState(for: language)
             refresh()
             onInstalled(language)
         } catch {
             states[language] = .failed(error.localizedDescription)
+        }
+    }
+
+    func checkForUpdates() async {
+        let installed = KeyboardLanguage.allCases.filter { !$0.isBundled && isInstalled($0) }
+        guard !installed.isEmpty else { return }
+        for language in installed {
+            let currentVersion = LanguagePackStore.installedPackInfo(
+                for: language,
+                container: containerURL
+            )?.version
+            let latest = await client.availableUpdateVersion(
+                for: language,
+                installedVersion: currentVersion
+            )
+            availableUpdates[language] = latest
+        }
+    }
+
+    func update(_ language: KeyboardLanguage) async {
+        guard !language.isBundled, isInstalled(language) else { return }
+        updatingProgress[language] = 0
+        updateErrors[language] = nil
+        do {
+            let pack = try await client.downloadPack(for: language) { [weak self] fraction in
+                let clamped = min(max(fraction, 0), 1)
+                Task { @MainActor [weak self] in
+                    guard let self, updatingProgress[language] != nil else { return }
+                    updatingProgress[language] = clamped
+                }
+            }
+            try LanguagePackStore.installPack(
+                for: language,
+                lexiconData: pack.lexicon,
+                ngramData: pack.ngram,
+                version: pack.version,
+                container: containerURL
+            )
+            clearUpdateState(for: language)
+            refresh()
+        } catch {
+            updatingProgress[language] = nil
+            updateErrors[language] = error.localizedDescription
         }
     }
 
@@ -185,8 +270,15 @@ final class LanguagePackManager {
         try? LanguagePackStore.removePack(for: language, container: containerURL)
         await client.removeRemotePack(for: language)
         states[language] = nil
+        clearUpdateState(for: language)
         refresh()
         onRemoved(language)
+    }
+
+    private func clearUpdateState(for language: KeyboardLanguage) {
+        availableUpdates[language] = nil
+        updatingProgress[language] = nil
+        updateErrors[language] = nil
     }
 
     /// Applies settings updates when a pack is installed.

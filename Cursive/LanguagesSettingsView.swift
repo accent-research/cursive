@@ -7,6 +7,7 @@ struct LanguagesSettingsView: View {
     @Binding var settings: KeyboardSettings
     @State private var manager: LanguagePackManager
     @State private var searchText = ""
+    @State private var hasCheckedUpdates = false
 
     init(settings: Binding<KeyboardSettings>, manager: LanguagePackManager? = nil) {
         _settings = settings
@@ -61,8 +62,9 @@ struct LanguagesSettingsView: View {
                     Text("Available language packs")
                 } footer: {
                     Text("""
-                        Language packs are hosted by Apple and downloaded only when you tap Download. \
-                        Nothing is downloaded automatically, and the keyboard itself never has network access.
+                        Language packs are hosted by Apple and downloaded only when you tap Download \
+                        or Update. Opening this screen checks Apple for updates to installed packs; \
+                        nothing is downloaded automatically, and the keyboard itself never has network access.
                         """)
                 }
             }
@@ -76,11 +78,26 @@ struct LanguagesSettingsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { manager.refresh() }
         .id(settings.primaryLanguage)
+        .task {
+            guard !hasCheckedUpdates else { return }
+            hasCheckedUpdates = true
+            await manager.checkForUpdates()
+        }
     }
 
     private func installedRow(for language: KeyboardLanguage) -> some View {
         VStack(alignment: .leading, spacing: 8) {
-            primaryLanguageButton(for: language)
+            HStack(spacing: 12) {
+                primaryLanguageButton(for: language)
+                if !language.isBundled {
+                    installedUpdateControl(for: language)
+                }
+            }
+            if let error = manager.updateError(for: language) {
+                Text(error)
+                    .font(.caption)
+                    .foregroundStyle(.red)
+            }
             Picker(
                 "Layout",
                 selection: Binding(
@@ -106,6 +123,25 @@ struct LanguagesSettingsView: View {
                 }
                 .accessibilityIdentifier("removeLanguage-\(language.rawValue)")
             }
+        }
+    }
+
+    @ViewBuilder
+    private func installedUpdateControl(for language: KeyboardLanguage) -> some View {
+        if let progress = manager.updateProgress(for: language) {
+            ProgressView(value: progress)
+                .frame(width: 72)
+            Text("\(Int((progress * 100).rounded()))%")
+                .font(.caption)
+                .monospacedDigit()
+                .foregroundStyle(.secondary)
+        } else if manager.hasUpdate(for: language) {
+            Button(String(localized: "Update", bundle: AppStrings.bundle)) {
+                Task { await manager.update(language) }
+            }
+            .buttonStyle(.borderedProminent)
+            .controlSize(.small)
+            .accessibilityIdentifier("updateLanguage-\(language.rawValue)")
         }
     }
 
