@@ -50,6 +50,8 @@ extension LetterLayout {
             .arabic
         case .korean2Beolsik:
             .hangul
+        case .thaiKedmanee:
+            .thai
         default:
             .latin
         }
@@ -116,6 +118,7 @@ extension LetterLayout {
         case .zhuyin: ["ㄅㄉˇˋㄓˊ˙ㄚㄞㄢㄦ", "ㄆㄊㄍㄐㄔㄗㄧㄛㄟㄣ", "ㄇㄋㄎㄑㄕㄘㄨㄜㄠㄤ", "ㄈㄌㄏㄒㄖㄙㄩㄝㄡㄥ"]
         case .japaneseKana: ["あかさ", "たなは", "まやら", "゛わ、"]
         case .devanagariInScript: ["अआइईउऊएऐओऔ", "ौैाीूबहगदजड", "ोे्िुपरकतचट", "ंमनवलसयश"]
+        case .thaiKedmanee: ["ภถุึคตจขช", "ๆไำพะัีรนยบล", "ฟหกดเ้่าสวง", "ผปแอิืทมใฝ"]
         case .qwertyEstonian: ["qwertyuiopüõ", "asdfghjklöä", "zxcvbnm"]
         case .icelandic: ["qwertyuiopð", "asdfghjklæ", "zxcvbnmþ"]
         case .azerbaijani: ["qwertyuiopöğ", "asdfghjklıəç", "zxcvbnmşü"]

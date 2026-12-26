@@ -103,7 +103,8 @@ public extension KeyboardView {
                 beginKanaFlickIfNeeded(id: id, at: point, on: key, char: char)
             } else if keyboardWasIdle,
                       (currentLayer == .letters && letterLayout != .zhuyin
-                          && letterLayout != .japaneseKana && letterLayout != .devanagariInScript)
+                          && letterLayout != .japaneseKana && letterLayout != .devanagariInScript
+                          && letterLayout != .thaiKedmanee)
                       || currentLayer == .digits
             {
                 beginSwipeTracking(touch, on: key)

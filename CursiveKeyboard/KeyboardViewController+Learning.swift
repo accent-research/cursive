@@ -118,6 +118,10 @@ extension KeyboardViewController {
         }
         // No word right before the cursor (e.g. a comma after a space): nothing new finished.
         guard learnsInThisField, let finished = FinishedWord(textBeforeCursor: text) else { return }
+        if activeLanguage == .th {
+            learnFinishedThaiWord(finished, text: text, keepingCasing: finishingKept)
+            return
+        }
         // A word the app added to by itself isn't the user's word (see `+BlindField.swift`).
         guard !isForeign(finished.word) else {
             pendingWord = nil

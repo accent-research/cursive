@@ -121,6 +121,7 @@ public nonisolated enum SwipeContext {
     private static func isContextWordCharacter(_ char: Character) -> Bool {
         char.isLetter || char.isNumber || char == "'" || char == "’"
             || char.unicodeScalars.contains { (0x0900 ... 0x0963).contains($0.value) }
+            || char.unicodeScalars.contains { (0x0E01 ... 0x0E4E).contains($0.value) }
     }
 
     private static func isCJKOrKana(_ scalar: UnicodeScalar) -> Bool {

@@ -24,6 +24,7 @@ public extension KeyboardLanguage {
         .zhHant: "空白",
         .ja: "空白",
         .hi: "स्पेस",
+        .th: "เว้นวรรค",
     ]
 
     private static let returnLabels: [KeyboardLanguage: String] = [
@@ -48,6 +49,7 @@ public extension KeyboardLanguage {
         .zhHant: "換行",
         .ja: "改行",
         .hi: "रिटर्न",
+        .th: "รีเทิร์น",
     ]
 
     private static let nativeTitles: [KeyboardLanguage: String] = [
@@ -72,6 +74,7 @@ public extension KeyboardLanguage {
         .zhHant: "繁體中文",
         .ja: "日本語",
         .hi: "हिन्दी",
+        .th: "ไทย",
     ]
 
     var spaceKeyLabel: String {

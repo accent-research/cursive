@@ -146,14 +146,14 @@ extension KeyboardViewController {
             return
         }
         let after = cachedTextAfter
-        guard let (context, canPredict) = barContext(before: text, after: after) else { return }
         let engine = hidesTypedText ? nil : decoderEngine
-        let predictsNext = canPredict && keyboardView.settings.predictionsEnabled && engine?.contextModel != nil
+        guard let bar = resolveBarInput(before: text, after: after, engine: engine) else { return }
+        let predictsNext = bar.canPredict && keyboardView.settings.predictionsEnabled && engine?.contextModel != nil
         let demoted = predictsNext ? suggestedLessWords : []
-        let typed = suggestions == nil ? wordBeingTyped(before: text, after: textAfterCursorForWord) : nil
+        let typed = bar.typed
         let lexicons = typed == nil ? nil : engine?.lexiconsForTyping
-        let typedContext = typed != nil && !isFieldBlind
-            ? SwipeContext.words(before: String(text.dropLast(typed?.head.count ?? 0))) : nil
+        let context = bar.context
+        let typedContext = bar.typedContext
         let generation = barGeneration
         // Read from the field now, while UIKit's proxy is sure to be valid, not when the work lands.
         let learnsHere = learnsInThisField
@@ -180,7 +180,7 @@ extension KeyboardViewController {
 
     /// Pre-warms the next word's context scores in the background, and returns `(context, canPredict)`
     /// when the bar should be updated (nil when swipe alternatives stay on screen).
-    private func barContext(before text: String, after: String) -> (context: [String], canPredict: Bool)? {
+    func barContext(before text: String, after: String) -> (context: [String], canPredict: Bool)? {
         if let suggestions {
             guard suggestions.isStillCurrent(textBeforeCursor: text) else { return nil }
             prepareNextWord(before: text)
@@ -285,8 +285,8 @@ extension KeyboardViewController {
                 word, for: typed, preReplaceBefore: preReplaceBefore, isTextReplacement: isTextReplacement
             )
         }
-        // At the end of the text, or in front of the next word: a space follows.
-        let appendsSpace = rest.isEmpty || typingBeforeNextWord
+        // At the end of the text, or in front of the next word: a space follows (when the language uses spaces).
+        let appendsSpace = activeLanguage.usesWordSpaces && (rest.isEmpty || typingBeforeNextWord)
         if appendsSpace {
             finishTypedBarReplacementSpace(
                 word, typed: typed, preReplaceBefore: preReplaceBefore, isTextReplacement: isTextReplacement
@@ -325,12 +325,12 @@ extension KeyboardViewController {
         automaticSpace = nil
         let proxy = textDocumentProxy
         let preBefore = proxy.documentContextBeforeInput ?? ""
-        let needsLeadSpace = PunctuationSpacing.needsSpaceBeforeWord(after: preBefore)
-        if needsLeadSpace {
-            proxy.insertText(" ")
-        }
-        proxy.insertText(word + " ")
-        noteAutomaticSpace(expectedBefore: preBefore + (needsLeadSpace ? " " : "") + word + " ")
+        let spaced = activeLanguage.usesWordSpaces
+        let needsLeadSpace = spaced && PunctuationSpacing.needsSpaceBeforeWord(after: preBefore)
+        if needsLeadSpace { proxy.insertText(" ") }
+        let inserted = spaced ? word + " " : word
+        proxy.insertText(inserted)
+        if spaced { noteAutomaticSpace(expectedBefore: preBefore + (needsLeadSpace ? " " : "") + inserted) }
         learnPickedSuggestion(word, casing: .asIs)
         updateAutoShift()
         updatePredictions()

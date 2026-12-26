@@ -75,6 +75,7 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
     case zhHant = "zh-Hant"
     case ja
     case hi
+    case th
     // swiftlint:enable identifier_name
 
     public static let primaryKey = "primaryLanguage"
@@ -94,10 +95,11 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
         "zh-Hant",
         "ja",
         "hi",
+        "th",
     ]
 
     /// Learning scopes that ship translated `.xcstrings` UI catalogs across app, keyboard, and kit.
-    public static let uiLocalizedScopes: Set<String> = Set(allLearningScopes)
+    public static let uiLocalizedScopes: Set<String> = Set(allLearningScopes).subtracting(["th"])
 
     /// The `.lproj` code for this language's UI translation, or `nil` when Cursive falls back to
     /// the device's system language. Apple's `.xcstrings` compiler emits Norwegian (`no`) as `nb.lproj`.
@@ -146,6 +148,7 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
         case .zhHant: "繁體"
         case .ja: "あ"
         case .hi: "हि"
+        case .th: "ก"
         default: rawValue.uppercased()
         }
     }
@@ -165,7 +168,7 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
     }
 
     public var usesWordSpaces: Bool {
-        self != .zhHans && self != .zhHant && self != .ja
+        self != .zhHans && self != .zhHant && self != .ja && self != .th
     }
 
     public var usesPinyinComposition: Bool {
@@ -208,6 +211,15 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
         "ं": "ँ", "म": "ण", "न": "ञ", "व": "ळ", "ल": "ष", "स": "ः", "य": "़", "श": "ऋ",
     ]
 
+    private static let thaiShiftMap: [String: String] = [
+        "ภ": "๓", "ถ": "๔", "ุ": "ู", "ึ": "฿", "ค": "๕", "ต": "๖", "จ": "๗", "ข": "๘", "ช": "๙",
+        "ๆ": "๐", "ไ": "\"", "ำ": "ฎ", "พ": "ฑ", "ะ": "ธ", "ั": "ํ", "ี": "๊", "ร": "ณ", "น": "ฯ",
+        "ย": "ญ", "บ": "ฐ", "ล": ",",
+        "ฟ": "ฤ", "ห": "ฆ", "ก": "ฏ", "ด": "โ", "เ": "ฌ", "้": "็", "่": "๋", "า": "ษ", "ส": "ศ",
+        "ว": "ซ", "ง": ".",
+        "ผ": "(", "ป": ")", "แ": "ฉ", "อ": "ฮ", "ิ": "ฺ", "ื": "์", "ท": "?", "ม": "ฒ", "ใ": "ฬ", "ฝ": "ฦ",
+    ]
+
     /// Language-aware uppercase / shifted conversion for a single key character.
     public func uppercasedCharacter(_ char: String) -> String {
         switch self {
@@ -221,6 +233,8 @@ public nonisolated enum KeyboardLanguage: String, CaseIterable, Codable, Sendabl
             return Self.georgianShiftMap[char] ?? char
         case .hi:
             return Self.devanagariShiftMap[char] ?? char
+        case .th:
+            return Self.thaiShiftMap[char] ?? char
         case .he, .ar, .fa, .ur:
             return char
         default:

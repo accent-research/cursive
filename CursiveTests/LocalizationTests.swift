@@ -161,7 +161,7 @@ struct LocalizationTests {
             #expect(trDone != "Done")
         }
 
-        #expect(KeyboardLanguage.allCases.allSatisfy { $0.uiLocalizationCode != nil })
+        #expect(KeyboardLanguage.allCases.filter { $0 != .th }.allSatisfy { $0.uiLocalizationCode != nil })
 
         for lang in [KeyboardLanguage.sw, .he, .kk, .no, .zhHans, .zhHant, .ja, .hi] {
             KeyboardKitStrings.withActiveLanguage(lang) {

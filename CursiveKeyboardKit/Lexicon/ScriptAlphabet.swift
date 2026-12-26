@@ -12,6 +12,7 @@ public nonisolated enum ScriptAlphabet: UInt32, CaseIterable, Codable, Sendable 
     case hebrew = 5
     case arabic = 6
     case hangul = 7
+    case thai = 8
 
     public var alphabetSize: Int {
         switch self {
@@ -23,6 +24,7 @@ public nonisolated enum ScriptAlphabet: UInt32, CaseIterable, Codable, Sendable 
         case .hebrew: 27
         case .arabic: 37
         case .hangul: 26
+        case .thai: 62
         }
     }
 
@@ -33,7 +35,7 @@ public nonisolated enum ScriptAlphabet: UInt32, CaseIterable, Codable, Sendable 
     public var hasCase: Bool {
         switch self {
         case .latin, .cyrillic, .greek, .armenian: true
-        case .georgian, .hebrew, .arabic, .hangul: false
+        case .georgian, .hebrew, .arabic, .hangul, .thai: false
         }
     }
 
@@ -95,6 +97,9 @@ public nonisolated enum ScriptAlphabet: UInt32, CaseIterable, Codable, Sendable 
             || (0xAC00 ... 0xD7A3).contains(value)
         {
             return .hangul
+        }
+        if (0x0E00 ... 0x0E7F).contains(value) {
+            return .thai
         }
         return nil
     }
@@ -195,6 +200,9 @@ public nonisolated enum ScriptAlphabet: UInt32, CaseIterable, Codable, Sendable 
                 || (0x06D6 ... 0x06ED).contains(scalar.value)
         case .greek:
             return isCombiningMark(scalar)
+        case .thai:
+            return (0x0E46 ... 0x0E4E).contains(scalar.value)
+                || scalar.value == 0x0E3A || scalar.value == 0x0E2F
         default:
             return false
         }

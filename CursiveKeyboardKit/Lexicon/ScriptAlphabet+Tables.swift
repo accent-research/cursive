@@ -53,6 +53,8 @@ extension ScriptAlphabet {
         ]
     )
 
+    private static let thaiTable = makeTable("กขฃคฅฆงจฉชซฌญฎฏฐฑฒณดตถทธนบปผฝพฟภมยรฤลฦวศษสหฬอฮะัาำิีึืุูเแโใไๅ")
+
     static let hangulLeadKeys: [[UInt8]] = makeHangulKeys([
         "ㄱ", "ㄱ", "ㄴ", "ㄷ", "ㄷ", "ㄹ", "ㅁ", "ㅂ", "ㅂ", "ㅅ",
         "ㅅ", "ㅇ", "ㅈ", "ㅈ", "ㅊ", "ㅋ", "ㅌ", "ㅍ", "ㅎ",
@@ -77,6 +79,7 @@ extension ScriptAlphabet {
         case .hebrew: hebrewTable
         case .arabic: arabicTable
         case .hangul: hangulTable
+        case .thai: thaiTable
         }
     }
 

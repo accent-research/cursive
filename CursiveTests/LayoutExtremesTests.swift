@@ -36,7 +36,7 @@ struct LayoutExtremesTests {
     /// standard, Duo, widest landscape, mini & Pro 13" iPad).
     nonisolated static let fullMatrixLayouts: Set<LetterLayout> = [
         .qwerty, .kasroz, .kazakhCyrillic, .armenian, .zhuyin,
-        .japaneseKana, .devanagariInScript, .arabic, .korean2Beolsik,
+        .japaneseKana, .devanagariInScript, .thaiKedmanee, .arabic, .korean2Beolsik,
     ]
     /// The iPhone Duo's inner screen, the one iPhone screen that can be split.
     nonisolated static let wideScreen = CGSize(width: 669, height: 951)

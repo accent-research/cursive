@@ -12,6 +12,7 @@ public nonisolated struct FinishedWord: Equatable, Sendable {
         char.isLetter || char.isNumber || char == "'" || char == "’" || char == "-"
             || char == "׳" || char == "״"
             || char.unicodeScalars.contains { (0x0900 ... 0x0963).contains($0.value) }
+            || char.unicodeScalars.contains { (0x0E01 ... 0x0E4E).contains($0.value) }
     }
 
     /// The last `count` words of `text` (oldest first), ignoring spaces and punctuation
@@ -65,6 +66,11 @@ public nonisolated struct WordAtCursor: Equatable, Sendable {
 
     public var word: String {
         head + tail
+    }
+
+    public init(head: String, tail: String = "") {
+        self.head = head
+        self.tail = tail
     }
 
     /// Nil unless a letter is right next to the cursor (on either side) and the word has one.
