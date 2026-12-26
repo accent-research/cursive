@@ -23,6 +23,7 @@ public extension LetterLayout {
         .zhuyin: "注音",
         .japaneseKana: "かな",
         .devanagariInScript: "हिन्दी",
+        .thaiKedmanee: "ไทย (เกษมณี)",
         .qwertyEstonian: "QWERTY (ÕÄÖÜ)", .icelandic: "QWERTY (ÐÆÞ)",
         .azerbaijani: "Azərbaycan", .uzbekLatin: "Oʻzbek (ʻ)",
     ]

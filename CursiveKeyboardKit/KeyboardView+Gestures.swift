@@ -315,6 +315,7 @@ extension KeyboardView {
         let elapsed = ProcessInfo.processInfo.systemUptime - hold.startUptime
         guard !hold.didRepeat, hold.canReinterpretAsSwipe, currentLayer == .letters,
               letterLayout != .zhuyin, letterLayout != .japaneseKana, letterLayout != .devanagariInScript,
+              letterLayout != .thaiKedmanee,
               elapsed <= Self.backspaceSwipeReinterpretWindow,
               delegate?.keyboardViewCanReinterpretBackspaceAsSwipe(self) ?? true
         else { return }

@@ -175,6 +175,8 @@ public nonisolated enum LetterLayout: String, CaseIterable, Sendable {
     case japaneseKana
     // Hindi Devanagari InScript
     case devanagariInScript
+    // Thai Kedmanee
+    case thaiKedmanee
     // Regional Latin (1.2.1)
     case qwertyEstonian, icelandic, azerbaijani, uzbekLatin
 
@@ -189,7 +191,8 @@ public nonisolated enum LetterLayout: String, CaseIterable, Sendable {
     /// Non-grid layouts with four letter rows (plus the bottom spacebar row = 5 total rows).
     public var hasFourLetterRows: Bool {
         switch self {
-        case .kazakhCyrillic, .armenian, .georgianFull, .urdu, .zhuyin, .japaneseKana, .devanagariInScript: true
+        case .kazakhCyrillic, .armenian, .georgianFull, .urdu, .zhuyin, .japaneseKana, .devanagariInScript,
+             .thaiKedmanee: true
         default: false
         }
     }

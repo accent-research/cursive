@@ -18,6 +18,8 @@ public extension KeyboardLanguage {
             .arabic
         case .ko:
             .hangul
+        case .th:
+            .thai
         default:
             .latin
         }

@@ -15,6 +15,7 @@ struct BuildSimpleLexicon {
         "hebrew": .hebrew,
         "arabic": .arabic,
         "hangul": .hangul,
+        "thai": .thai,
     ]
 
     private struct Options {

@@ -60,6 +60,7 @@ public extension KeyboardLanguage {
         .zhHant: [.qwerty, .zhuyin],
         .ja: [.qwerty, .japaneseKana],
         .hi: [.qwerty, .devanagariInScript],
+        .th: [.thaiKedmanee],
     ]
 
     /// Layouts authentic and appropriate for this language (strict per-language filtering).
@@ -78,7 +79,7 @@ public extension KeyboardLanguage {
         .kk: "₸", .uk: "₴", .mn: "₮",
         .hy: "֏", .ka: "₾", .az: "₼",
         .he: "₪", .ar: "﷼", .fa: "﷼", .ur: "₨",
-        .ko: "₩", .fil: "₱", .zhHans: "¥", .zhHant: "$", .ja: "¥", .hi: "₹",
+        .ko: "₩", .fil: "₱", .zhHans: "¥", .zhHant: "$", .ja: "¥", .hi: "₹", .th: "฿",
         .enUS: "$", .enCA: "$", .enAU: "$", .frCA: "$", .id: "$", .ms: "$",
         .ky: "$", .tg: "$", .uz: "$", .af: "$", .sw: "$",
     ]
@@ -201,6 +202,7 @@ public extension KeyboardLanguage {
         .zhHant: [".tw", ".hk", ".com.tw", ".org"],
         .ja: [".jp", ".co.jp", ".org", ".net"],
         .hi: [".in", ".co.in", ".org", ".net"],
+        .th: [".th", ".co.th", ".org", ".net"],
     ]
 
     /// Localized TLDs offered when holding the `.com` URL key.

@@ -23,6 +23,7 @@ extension KeyboardViewController {
     var isAutocorrectActive: Bool {
         keyboardView.settings.autocorrectEnabled && !isPrivateModeOn && !isFieldBlind
             && !activeLanguage.usesComposition
+            && activeLanguage.usesWordSpaces
             && textDocumentProxy.autocorrectionType != .no
     }
 
