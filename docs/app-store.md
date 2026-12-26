@@ -22,14 +22,14 @@ What Cursive needs in App Store Connect, ready to paste (2026-11-14). The privac
 2. **The app record.** App Store Connect → Apps → + → New App: platforms iOS (iPad comes with it), name (below), primary language English (U.S.), bundle ID `net.willis936.Cursive`, SKU (any private string, e.g. `cursive`), full access. The keyboard ships inside the app; it gets no record of its own.
 3. **Upload a build:** `scripts/testflight.sh --upload` (archives a Release build, build number = commit count, signs and uploads with the App Store Connect API key in the gitignored `scripts/appstoreconnect.env`, else the Xcode account). Processing takes a few minutes to an hour; the build then appears under TestFlight.
 4. **Internal testing** (the developer and App Store Connect users on the team, up to 100): add them to an internal group; no review.
-5. **External testing** (anyone else, by email or public link, up to 10,000): create an external group, add the build, fill in the Test Information below. The first build of each version goes through a short beta review. Testers install the TestFlight app and use their own Apple ID; no developer mode, no device registration.
+5. **External testing** (anyone else, by email or public link, up to 10,000): create an external group, add the build, fill in the Test Information below. The first build of each version goes through a short beta review. Testers install the TestFlight app and use their own Apple ID; no developer mode, no device registration. To test broadly without collecting emails or UDIDs, enable a **public TestFlight link** (`https://testflight.apple.com/join/<code>`) on a dedicated external group (e.g. `Public Beta`, keeping `Friends & Family` invite-only) with an optional tester cap (up to 10,000 total); encoding that static URL as a QR code lets testers scan and install directly from the iOS Camera and automatically keeps serving newer approved builds attached to that group.
 
 Builds expire 90 days after upload.
 
 ## Scripts
 
 - `scripts/testflight.sh [--upload]`: archive and export or upload. The first upload went through Xcode's Organizer (2026-11-14: the App Manager key can't use cloud-managed distribution certificates; start Xcode from the Dock, not a terminal, or Homebrew's rsync breaks packaging).
-- `scripts/build-language-packs.sh`: builds the 58 optional `.aar` Apple-hosted Managed Background Assets archives across 8 scripts (`en-GB`, `en-CA`, `en-AU` from regional SCOWL `B`/`C`/`D` + English C4 shard `00000`; 37 Latin packs, 10 Cyrillic packs including `ru`/`kk`/`uk`, 3 LTR alphabetic packs `el`/`hy`/`ka`, 4 RTL abjad packs `ar`/`he`/`fa`/`ur`, and Korean Hangul `ko` from pinned C4 multilingual shards).
+- `scripts/build-language-packs.sh`: builds the 63 optional `.aar` Apple-hosted Managed Background Assets archives across 12 writing systems (`en-GB`, `en-CA`, `en-AU` from regional SCOWL `B`/`C`/`D` + English C4 shard `00000` + `slang.txt`; 37 Latin packs, 10 Cyrillic packs including `ru`/`kk`/`uk`, 3 LTR alphabetic packs `el`/`hy`/`ka`, 4 RTL abjad packs `ar`/`he`/`fa`/`ur`, Korean Hangul `ko`, Simplified & Traditional Chinese `zh-Hans`/`zh-Hant` via `build_chinese_pack.py`, Japanese `ja` via `build_japanese_pack.py`, Hindi Devanagari `hi` via `build_hindi_pack.py`, and Thai `th` via `build_thai_pack.py`).
 - `scripts/asc.py builds | what-to-test <build> <text> | groups | profiles <name>... | create-profile <bundle_id> <name> [--development] | asset-packs <dist_dir> [--force] | share-beta <build> <group>... [--version <v>]`: the App Store Connect API with the same key (`uv run --no-project --with 'pyjwt[crypto]' python scripts/asc.py …`). Inviting team users needs an Admin key or the website.
 
 ## Test Information (TestFlight → Test Information)
@@ -113,6 +113,66 @@ Builds expire 90 days after upload.
   > No account or sign-in is required. The container app contains no custom servers or networking code; optional language packs are hosted solely by Apple via Managed Background Assets.
 - **Support URL:** https://accentresearch.dev/support/ (required for the App Store, not TestFlight).
 
+### Staged for `1.2.1`
+
+Ready-to-apply `en-US` App Store Connect metadata (Guideline 2.3 compliant: no price mentions, no other platforms):
+
+- **Keywords (`97/100` characters):** `autocorrect,privacy,glide,pinyin,zhuyin,japanese,hangul,hindi,thai,arabic,cyrillic,dvorak,colemak`
+- **Promotional text (`168/170` characters):** `Open-source keyboard in 64 languages (Pinyin, Zhuyin, Japanese, Korean, Hindi, Thai, Arabic, Cyrillic & Latin). No Full Access, no keyboard network access, no tracking.`
+- **What's New in `1.2.1` (`en-US`):**
+  > Cursive 1.2.1 expands to 64 languages across 12 writing systems (39 new optional Apple-hosted language packs alongside bundled en-US and 24 existing packs), 48 keyboard layouts, and 60 UI localizations covering every supported language.
+  >
+  > NEW LANGUAGES & LAYOUTS
+  > • Simplified & Traditional Chinese: Pinyin typing and swiping plus a 4-row Taiwan Zhuyin layout, built from balanced, permissively licensed sources.
+  > • Japanese: Romaji QWERTY (tap and swipe) and a 4-row 12-key Kana flick layout with multi-bunsetsu conversion.
+  > • Hindi: Phonetic Devanagari QWERTY (tap and swipe) and a 4-row InScript layout.
+  > • Thai: 4-row Kedmanee layout with space-free word segmentation and completions.
+  > • Tier-1 global expansion: 10 Cyrillic languages (including Russian and Kazakh), Greek, Armenian, Georgian, Arabic, Hebrew, Persian, Urdu, Korean Hangul (2-beolsik), and 16 additional Latin languages.
+  >
+  > LANGUAGE UX & UPDATES
+  > • Single global language setting in Settings → Languages with alphabetical sorting, search, immediate UI translation across all 60 locales, and 25-language offensive-word lists.
+  > • Automatic update checks for installed optional language packs when you open Settings → Languages, with 1-tap in-place updates (downloads and updates remain tap-only).
+  >
+  > SWIPING, AUTOCORRECT & POLISH
+  > • Double-loop swipe-up ALL CAPS with an animated 3-mode tutorial, Row-1 knee detection, and smoother live swipe preview.
+  > • Elastic word-boundary and heavy-tailed sloppy-tap autocorrect (fixing accidental space slips like "th e" and "an dthe" with one-backspace undo).
+  > • Offline 1-tap Clean link action to strip tracking parameters from URLs, Hunspell .dic + .aff affix expansion for Dictionary Packs, Apple-matched 8-tab emoji categories, and expanded lowercase slang and acronym support.
+- **Description (`1.2.1`):**
+  > Cursive is a swipe keyboard that types what you mean. It never sends telemetry and it never tries to change your meaning. Your words are your own.
+  >
+  > Draw a word across the letters and Cursive types it. Tap-typing works too, with suggestions, next-word predictions, and user-controllable autocorrect that listens instead of overriding you (Balanced by default; Cautious, Balanced, Eager, or off).
+  >
+  > YOUR WORDS, UNDER YOUR CONTROL
+  > • Every word in the ~173,000-word English dictionary stays swipeable at real-world frequencies, slang, acronyms, and swearing included. Nothing is blocked or removed.
+  > • Swiping and autocorrect are built to recognize your words, not steer them—and every ranking setting is yours to control.
+  > • Slurs lose close-call ties by default to prevent accidental slips; switch to Unfiltered, demote profanity too, or tune any individual word anytime.
+  >
+  > PRIVATE BY DESIGN
+  > • Works with Full Access turned off, so iOS itself keeps the keyboard off the network.
+  > • No analytics, ads, tracking, or custom servers. When you open Settings → Languages, the app checks Apple for updates to installed optional language packs; packs download or update only when you tap Download or Update.
+  > • Learning is optional and stays on your device. Private mode turns it off, and it's never used in password and other sensitive fields.
+  > • Uses your Contacts names and Text Replacements strictly in memory — never written to disk, still no Full Access.
+  > • Open source under Apache 2.0 at github.com/accent-research/cursive — inspect every line of code and how the models are built.
+  >
+  > LANGUAGES & LAYOUTS
+  > • Bundled English (US) offline, plus 63 optional on-demand Apple-hosted packs across 12 writing systems: Simplified and Traditional Chinese, Japanese, Korean, Hindi, Thai, Arabic, Hebrew, Persian, Urdu, Russian, Kazakh, Ukrainian, Greek, Armenian, Georgian, and 40 Latin-script languages including English (UK, Canada, Australia), Spanish, French, German, Portuguese, Italian, Dutch, Turkish, Polish, Nordic, Baltic, Celtic, and Southeast Asian languages.
+  > • 48 regional and ergonomic layouts: QWERTY, QWERTZ, AZERTY, BÉPO, Neo 2, Dvorak, Nativo, Colemak, Colemak-DH, Workman, Zhuyin, 12-key Japanese Kana flick, Devanagari InScript, Thai Kedmanee, Korean 2-beolsik, Cyrillic, Kazakh, Armenian, Georgian, Hebrew, Arabic, Persian, Urdu, plus KASROZ and ClearFlow with built-in practice levels.
+  > • Localized app and keyboard interface in 60 locales covering all 64 languages, plus 25-language offensive-word lists.
+  >
+  > SWIPING & AUTOCORRECT
+  > • Two on-device Core ML neural networks — a swipe encoder and a sentence context model — paired with large dictionaries and n-gram tables.
+  > • Live preview while you swipe, swipe up above the top row to capitalize a word or insert a single capital, or loop at the start for ALL CAPS.
+  > • Autocorrect (Balanced by default; Cautious, Balanced, Eager, or off) uses tap positions, sentence context, elastic word-boundary recovery, and proper-noun capitalization, revising earlier words once the next clarifies them with one-backspace undo.
+  > • Full-hold backspace undo, drag-off swipe reinterpretation, word-family prefix completions, and an offline 1-tap Clean link action to strip URL tracking parameters.
+  >
+  > CUSTOMIZATION
+  > • Add words with one tap, maintain a personal dictionary, or compile large word lists from Files as dictionary packs (including Hunspell .dic + .aff affix expansion).
+  > • See every built-in word, and suggest any of them less or turn them off.
+  > • Apple-matched 8-tab emoji picker, Light and Dark themes with custom palettes, adjustable key repeat, one-handed mode, VoiceOver and Dynamic Type support, sticky Shift and 123 keys, and adjustable tap-vs-swipe threshold.
+  >
+  > iPad
+  > • Full-width, compact and split keyboards. On the split keyboard, both thumbs can swipe one word.
+
 ## Screenshots and preview (made again for every release)
 
 `scripts/app-store-media.sh` makes them on dedicated simulators ("Cursive Media iPhone 6.9", "Cursive Media iPhone 6.3", "Cursive Media iPhone Duo" on the Duo's own iOS runtime, folded (its outer screen; with it open, XCTest still shot the outer screen while the app ran on the inner one), "Cursive Media iPad 13", current iOS): Cursive typing "Cursive is your keyboard" in the app's Try it field with real swipes (`AppStoreMediaUITests`, touch paths through XCTest's event synthesis), the same swipe in Dark Mode (second in the list: the App Store has no separate dark-mode set; user, 2026-11-19; a run of its own with the simulator set dark by `simctl ui appearance dark`, since `XCUIDevice.appearance` stopped taking effect, 2026-11-24), then the Light Mode themes, the Built-in dictionary searched for "swipe", and About's privacy section. The iPad's keys are full width, not split (user, 2026-11-19), and its set ends with the keyboard shot in landscape, light and dark (the device turned after launch; touches converted to portrait points; the pixels turned upright by the script). The script first sets the iPad simulator to Full Screen Apps (`testFullScreenApps`): a new iPad simulator has windowed apps. Status bar 9:41, light appearance. Output in `build/app-store/<iphone|iphone63|duo|ipad>/`: six PNGs (1320 × 2868, 1206 × 2622, 1398 × 2034 for the Duo's outer screen, 2064 × 2752) and `preview.mp4`, the app preview (886 × 1920 or 1200 × 1600, 30 fps, 15–30 s; none for the Duo yet, its size isn't known) of "Cursive swipe is your keyboard. No telemetry. No censorship." being swiped at a brisk pace (625 pt/s, 0.15 s between words; user, 2026-11-19), the periods by double space; the test checks the typed text and the script records it again (up to three times) if a word came out wrong.
@@ -128,5 +188,5 @@ Apple's rules that apply (App Review Guidelines 2.3): screenshots show the app i
 Launched `1.0` (`617`) on the App Store (`READY_FOR_SALE`, 2026-12-17, `releaseType = AFTER_APPROVAL`, Data Not Collected privacy label published, Paid Apps Agreement active, Content Rights confirmed) and `1.1` (`652`, `READY_FOR_SALE`, with all 7 Accessibility Nutrition Labels published across `IPHONE` and `IPAD`); `accentresearch.dev` links both the live App Store listing (`https://apps.apple.com/app/cursive-swipe/id6834829912`) and the public GitHub repository (`https://github.com/accent-research/cursive`).
 
 - **Submitted `1.2` (`704`) for App Store Review (`WAITING_FOR_REVIEW`, 2026-12-23):** Cut via `.github/workflows/release.yml` (`media=true`, refreshing all 26 screenshots and 3 preview videos across `iphone`, `iphone63`, `duo`, and `ipad`), published GitHub release `v1.2` (`Cursive-1.2-704.xcarchive.zip`) and `models-1.2`, shared with `Household` and `Friends & Family` on TestFlight, and submitted alongside all 24 `v1` Apple-hosted Managed Background Assets language packs (`reviewSubmission 2692a0ad-076c-48c9-ab56-731693f92989`). Once `1.2` is approved and `READY_FOR_SALE`, retire `release/1.1` (and remove `release/1.0` from GitHub once allowed past the `release/*` ruleset).
-- **In development (`1.2.1`):** Expanding Tier-1 support from 25 to **59 languages across 8 scripts** (`58` optional Apple-hosted `.aar` packs, leaving `1.2`'s 24 `v1` packs untouched), **44 keyboard layouts**, **55 UI locales** (covering all 59 languages), Hunspell `.dic` + `.aff` affix expansion, velocity-minimum Row-1 swipe-up knee detection, and lighter `32`-beam live swipe preview with zero-alloc trail rendering.
+- **Feature-complete on `main` (`1.2.1`):** **64 languages across 12 writing systems** (`63/63` optional Apple-hosted `.aar` packs `COMPLETE` on App Store Connect, including refreshed `en-GB`/`en-CA`/`en-AU` `v3` packs alongside `1.2`'s 21 other Latin `v1` packs), **48 keyboard layouts**, **60 UI locales** (covering all 64 languages), **25 offensive-word scopes**, **18 website locales** on `accentresearch.dev` (`126` pages), single global language setting with search and 1-tap pack updates, double-loop swipe-up `ALL CAPS` (+ 3-mode tutorial), §6.2 elastic word boundaries and heavy-tailed sloppy typing, offline `"Clean link"` action, Apple-matched 8-tab emoji categories, C4 acronym/slang admission + `slang.txt`, `"It"` casing fix, Hunspell `.dic` + `.aff` affix expansion, velocity-minimum Row-1 swipe-up knee detection, and lighter `32`-beam live swipe preview with zero-alloc trail rendering. Ready to cut and submit once `1.2` is approved (note: external Beta App Review for `1.2.1` is independent of `1.2` App Store Review).
 - **After `Accent Research LLC` organization conversion completes:** Confirm LLC EU Digital Services Act trader contact details under `developer.apple.com → Membership`, re-enable the 29 EU/EEA storefronts in App Store Connect, and verify Team ID (`NA7YBHWA2V`) plus signing certificates/profiles on the CI machine.
