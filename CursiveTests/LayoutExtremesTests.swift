@@ -31,17 +31,35 @@ struct LayoutExtremesTests {
         CGSize(width: 834, height: 1194), CGSize(width: 834, height: 1210), CGSize(width: 1024, height: 1366),
         CGSize(width: 1032, height: 1376),
     ]
+    /// Representative layouts covering every unique structural row/key geometry get the full
+    /// exact screen matrix; all other layouts check the extremes per idiom (floating, narrowest,
+    /// standard, Duo, widest landscape, mini & Pro 13" iPad).
+    nonisolated static let fullMatrixLayouts: Set<LetterLayout> = [
+        .qwerty, .kasroz, .kazakhCyrillic, .armenian, .zhuyin,
+        .japaneseKana, .devanagariInScript, .arabic, .korean2Beolsik,
+    ]
     /// The iPhone Duo's inner screen, the one iPhone screen that can be split.
     nonisolated static let wideScreen = CGSize(width: 669, height: 951)
     /// The iPad's floating keyboard (phone-sized, laid out like the iPhone's).
     nonisolated static let floatingWidth: CGFloat = 320
     nonisolated static let portraitWidths = Array(Set(screens.map(\.width) + [floatingWidth])).sorted()
     nonisolated static let landscapeWidths = Array(Set(screens.map(\.height))).sorted()
+    nonisolated static let extremePortraitWidths: [CGFloat] = [floatingWidth, 360, 393, 669]
+    nonisolated static let extremeLandscapeWidths: [CGFloat] = [667, 956]
     nonisolated static let scales = [
         KeyboardSettings.keyboardHeightSpec.range.lowerBound,
         1.0,
         KeyboardSettings.keyboardHeightSpec.range.upperBound,
     ]
+
+    struct LayoutLayer: CustomTestStringConvertible, Sendable {
+        var layout: LetterLayout
+        var layer: KeyboardLayer
+
+        var testDescription: String {
+            "\(layout.title) \(layer)"
+        }
+    }
 
     struct Case: CustomTestStringConvertible, Sendable {
         var layout: LetterLayout
@@ -69,64 +87,63 @@ struct LayoutExtremesTests {
         }
     }
 
-    nonisolated static let cases: [Case] = {
-        var all: [Case] = []
+    nonisolated static let layoutLayers: [LayoutLayer] = {
+        var all: [LayoutLayer] = []
         for layout in LetterLayout.allCases {
             for layer in [KeyboardLayer.letters, .numbers, .symbols, .math]
                 where layer == .letters || layout == .qwerty || layout == .kasroz
             {
-                for scale in scales {
-                    for width in portraitWidths {
-                        all.append(Case(
-                            layout: layout,
-                            layer: layer,
-                            width: width,
-                            landscape: false,
-                            scale: scale,
-                            oneHanded: false
-                        ))
-                        all.append(Case(
-                            layout: layout,
-                            layer: layer,
-                            width: width,
-                            landscape: false,
-                            scale: scale,
-                            oneHanded: true
-                        ))
-                    }
-                    for width in landscapeWidths {
-                        all.append(Case(
-                            layout: layout,
-                            layer: layer,
-                            width: width,
-                            landscape: true,
-                            scale: scale,
-                            oneHanded: false
-                        ))
-                    }
-                    // The Duo's inner screen split, both orientations (one-handed is off there).
-                    for (width, landscape) in [(wideScreen.width, false), (wideScreen.height, true)] {
+                all.append(LayoutLayer(layout: layout, layer: layer))
+            }
+        }
+        return all
+    }()
+
+    nonisolated static func cases(for layout: LetterLayout, layer: KeyboardLayer) -> [Case] {
+        let isFull = fullMatrixLayouts.contains(layout)
+        let pWidths = isFull ? portraitWidths : extremePortraitWidths
+        let lWidths = isFull ? landscapeWidths : extremeLandscapeWidths
+        let iPads: [CGSize] = if isFull {
+            padScreens
+        } else {
+            [padScreens.first, padScreens.last].compactMap(\.self)
+        }
+        var all: [Case] = []
+        for scale in scales {
+            for width in pWidths {
+                all.append(Case(
+                    layout: layout, layer: layer, width: width, landscape: false, scale: scale, oneHanded: false
+                ))
+                all.append(Case(
+                    layout: layout, layer: layer, width: width, landscape: false, scale: scale, oneHanded: true
+                ))
+            }
+            for width in lWidths {
+                all.append(Case(
+                    layout: layout, layer: layer, width: width, landscape: true, scale: scale, oneHanded: false
+                ))
+            }
+            // The Duo's inner screen split, both orientations (one-handed is off there).
+            for (width, landscape) in [(wideScreen.width, false), (wideScreen.height, true)] {
+                all.append(Case(
+                    layout: layout, layer: layer, width: width, landscape: landscape, scale: scale,
+                    oneHanded: true, wideSplit: true
+                ))
+            }
+            // The iPad: one-handed is off, whatever the setting says.
+            for screen in iPads {
+                for (width, landscape) in [(screen.width, false), (screen.height, true)] {
+                    for padKeyWidth in PadKeyWidth.allCases {
                         all.append(Case(
                             layout: layout, layer: layer, width: width, landscape: landscape, scale: scale,
-                            oneHanded: true, wideSplit: true
+                            oneHanded: true, padKeyWidth: padKeyWidth
                         ))
-                    }
-                    // The iPad: one-handed is off, whatever the setting says.
-                    for screen in padScreens {
-                        for (width, landscape) in [(screen.width, false), (screen.height, true)] {
-                            for padKeyWidth in PadKeyWidth.allCases {
-                                all.append(Case(
-                                    layout: layout, layer: layer, width: width, landscape: landscape, scale: scale,
-                                    oneHanded: true, padKeyWidth: padKeyWidth
-                                ))
-                            }
-                        }
                     }
                 }
             }
         }
         return all
-    }()
+    }
 
     /// The smallest key worth having: Apple's guidance is 44 pt for controls; keyboards go
     /// smaller (the system keyboard's letters are about 32 × 42 on a 375 pt phone), so this is
@@ -134,100 +151,116 @@ struct LayoutExtremesTests {
     static let minimumKeyWidth: CGFloat = KeyboardView.minimumKeyWidth - 4.5 // flexible keys may be ¾ wide
     static let minimumKeyHeight: CGFloat = KeyboardView.minimumKeyHeight - 0.5
 
-    @Test(arguments: cases)
-    func keysFitAndCanBeHit(_ item: Case) {
-        let view = Self.keyboard(for: item)
-        let keys = Array(view.keyViews.joined())
-        for key in keys {
-            #expect(view.bounds.insetBy(dx: -0.5, dy: -0.5).contains(key.frame), "out of bounds: \(key.spec.action)")
-            #expect(key.frame.width >= Self.minimumKeyWidth, "too narrow: \(key.spec.action) \(key.frame.width)")
-            #expect(key.frame.height >= Self.minimumKeyHeight, "too short: \(key.spec.action) \(key.frame.height)")
-        }
-        let frames = keys.map { $0.frame.insetBy(dx: 0.5, dy: 0.5) }
-        for (i, a) in frames.enumerated() {
-            for b in frames[(i + 1)...] where a.intersects(b) {
-                Issue.record("overlapping keys")
-            }
-        }
-        if item.isPad || item.wideSplit {
-            checkPadPlacement(view, keys: keys, item: item)
-        }
-        // Every key's centre hits that key.
-        for key in keys {
-            #expect(view.key(at: key.center) === key, "centre of \(key.spec.action) hits another key")
-        }
-        // Pop-ups stay on screen and under the suggestions bar's top. The horizontal clamping
-        // and the headroom check are scale-invariant, so only the middle scale pays for them
-        // (roadmap 1.2.1); every scale keeps the key-frame, overlap and hit checks above.
-        if item.scale == Self.scales[1] {
+    @Test(arguments: layoutLayers)
+    func keysFitAndCanBeHit(_ combo: LayoutLayer) {
+        let view = KeyboardView(theme: .light)
+        view.showGlobe = false
+        view.letterLayout = combo.layout
+        view.setLayer(combo.layer)
+        var settings = KeyboardSettings.defaults
+        settings.oneHandedWidth = KeyboardSettings.oneHandedWidthSpec.range.lowerBound
+        view.settings = settings
+        view.popupHeadroom = KeyboardView.topBarHeight
+
+        for item in Self.cases(for: combo.layout, layer: combo.layer) {
+            Self.configure(view, for: item)
+            let desc = item.testDescription
+            let keys = Array(view.keyViews.joined())
             for key in keys {
-                guard case let .character(char) = key.spec.action, view.holdOpensPopup(for: char) else { continue }
-                view.showPopup(for: key, character: char, touch: ObjectIdentifier(view), fingerX: key.frame.midX)
-                if let popup = view.popup {
-                    #expect(
-                        popup.frame.minX >= 0 && popup.frame.maxX <= view.bounds.maxX,
-                        "\(char) pop-up off screen"
-                    )
-                    #expect(popup.frame.minY >= -view.popupHeadroom, "\(char) pop-up above the bar")
+                #expect(
+                    view.bounds.insetBy(dx: -0.5, dy: -0.5).contains(key.frame),
+                    "\(desc) out of bounds: \(key.spec.action)"
+                )
+                #expect(
+                    key.frame.width >= Self.minimumKeyWidth,
+                    "\(desc) too narrow: \(key.spec.action) \(key.frame.width)"
+                )
+                #expect(
+                    key.frame.height >= Self.minimumKeyHeight,
+                    "\(desc) too short: \(key.spec.action) \(key.frame.height)"
+                )
+            }
+            let frames = keys.map { $0.frame.insetBy(dx: 0.5, dy: 0.5) }
+            for (i, a) in frames.enumerated() {
+                for b in frames[(i + 1)...] where a.intersects(b) {
+                    Issue.record("\(desc) overlapping keys")
                 }
-                view.dismissPopup()
+            }
+            if item.isPad || item.wideSplit {
+                checkPadPlacement(view, keys: keys, item: item)
+            }
+            // Every key's centre hits that key.
+            for key in keys {
+                #expect(view.key(at: key.center) === key, "\(desc) centre of \(key.spec.action) hits another key")
+            }
+            // Pop-ups stay on screen and under the suggestions bar's top. The horizontal clamping
+            // and the headroom check are scale-invariant, so only the middle scale pays for them
+            // (roadmap 1.2.1); every scale keeps the key-frame, overlap and hit checks above.
+            if item.scale == Self.scales[1] {
+                checkPopups(view, keys: keys, desc: desc)
             }
         }
     }
 
-    private static func keyboard(for item: Case) -> KeyboardView {
-        let view = KeyboardView(theme: .light)
-        view.showGlobe = false
-        view.letterLayout = item.layout
-        view.setLayer(item.layer)
-        var settings = KeyboardSettings.defaults
-        settings.oneHandedWidth = KeyboardSettings.oneHandedWidthSpec.range.lowerBound
-        view.settings = settings
+    private func checkPopups(_ view: KeyboardView, keys: [KeyCapView], desc: String) {
+        for key in keys {
+            guard case let .character(char) = key.spec.action, view.holdOpensPopup(for: char) else { continue }
+            view.showPopup(for: key, character: char, touch: ObjectIdentifier(view), fingerX: key.frame.midX)
+            if let popup = view.popup {
+                #expect(
+                    popup.frame.minX >= 0 && popup.frame.maxX <= view.bounds.maxX,
+                    "\(desc) \(char) pop-up off screen"
+                )
+                #expect(popup.frame.minY >= -view.popupHeadroom, "\(desc) \(char) pop-up above the bar")
+            }
+            view.dismissPopup()
+        }
+    }
+
+    private static func configure(_ view: KeyboardView, for item: Case) {
         view.oneHandedSide = item.oneHanded ? .right : nil
         view.padKeyWidth = item.wideSplit ? .split : item.padKeyWidth
         view.isWideScreen = item.wideSplit
-        view.popupHeadroom = KeyboardView.topBarHeight
         let height = KeyboardView.preferredHeight(
             isLandscape: item.landscape, layout: item.layout, scale: item.scale, isPad: item.isPad,
             isSplit: item.isSplit
         ) - KeyboardView.topBarHeight
         view.frame = CGRect(x: 0, y: 0, width: item.width, height: height)
         view.layoutIfNeeded()
-
-        return view
     }
 
     /// Centred and never one-handed; compact keys no wider than their block, full-width ones
     /// (but the grid's) across the screen with every row's ends lined up.
     private func checkPadPlacement(_ view: KeyboardView, keys: [KeyCapView], item: Case) {
+        let desc = item.testDescription
         let left = keys.map(\.frame.minX).min() ?? 0
         let right = keys.map(\.frame.maxX).max() ?? 0
         #expect(
             abs(left - (view.bounds.width - right)) <= 1.5,
-            "keys not centred"
+            "\(desc) keys not centred"
         ) // the block sits on whole points
-        #expect(view.effectiveOneHandedSide == nil, "one-handed on the iPad")
+        #expect(view.effectiveOneHandedSide == nil, "\(desc) one-handed on the iPad")
         if item.padKeyWidth == .compact {
-            #expect(right - left <= KeyboardView.padKeyAreaWidth, "keys spread wider than the iPad's block")
+            #expect(right - left <= KeyboardView.padKeyAreaWidth, "\(desc) keys spread wider than the iPad's block")
         } else if item.isSplit {
             // The halves at the edges and nothing in the middle but the space bar.
-            #expect(left <= 4 && right >= view.bounds.width - 4, "split halves not at the edges")
+            #expect(left <= 4 && right >= view.bounds.width - 4, "\(desc) split halves not at the edges")
             for key in keys where key.frame.width < view.bounds.width / 4 {
                 #expect(
                     !key.frame.insetBy(dx: 1, dy: 0).contains(CGPoint(x: view.bounds.midX, y: key.frame.midY)),
-                    "\(key.spec.action) in the split's gap"
+                    "\(desc) \(key.spec.action) in the split's gap"
                 )
             }
             #expect(
                 view.key(at: CGPoint(x: view.bounds.midX, y: view.bounds.height * 0.3)) == nil,
-                "a tap in the gap hits a key"
+                "\(desc) a tap in the gap hits a key"
             )
         } else if !(item.layer == .letters && item.layout.isGrid) {
-            #expect(right - left >= view.bounds.width - 8, "full-width keys don't span the screen")
+            #expect(right - left >= view.bounds.width - 8, "\(desc) full-width keys don't span the screen")
             for row in view.keyViews {
                 let rowLeft = row.map(\.frame.minX).min() ?? 0
                 let rowRight = row.map(\.frame.maxX).max() ?? 0
-                #expect(abs(rowLeft - left) <= 1 && abs(rowRight - right) <= 1, "row ends don't line up")
+                #expect(abs(rowLeft - left) <= 1 && abs(rowRight - right) <= 1, "\(desc) row ends don't line up")
             }
         }
     }
