@@ -30,6 +30,7 @@ extension KeyboardViewController {
         guard learnsInThisField else { return }
         learnedWords.addDeliberately(word)
         decoderEngine?.refreshLearnedWords()
+        discardPendingBarWork()
         let addedTitle = String(localized: "Added “\(word)”", bundle: KeyboardStrings.bundle)
         suggestionBar.showActions([nil, .init(title: addedTitle, style: .done) {}, nil])
     }
@@ -76,6 +77,7 @@ extension KeyboardViewController {
             })
         }
         guard !actions.isEmpty else { return }
+        discardPendingBarWork()
         isConfirmingForget = true
         let cancelTitle = String(localized: "Cancel", bundle: KeyboardStrings.bundle)
         let cancel = SuggestionBarView.Action(title: cancelTitle) { [weak self] in self?.restoreBar() }

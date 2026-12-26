@@ -132,12 +132,15 @@ extension KeyboardViewController {
     /// Puts in a correction worked out by `scheduleRetroactiveCorrection`, if the text still
     /// ends with the word, the next word, an optional separator, and (if the user already started
     /// typing the word after) an in-progress prefix of that third word.
+    private var canApplyRetroactiveCorrection: Bool {
+        isOnScreen && isAutocorrectActive && !wordContinuesPastCursor
+            && !isDeletingWords && !isHoldingBackspace && !isPanelSearching && !isEmojiSearching
+            && !isComposingPreedit && selectionSuggestions == nil
+            && (textDocumentProxy.selectedText ?? "").isEmpty
+    }
+
     func applyRetroactiveCorrection() {
-        guard let found = retroWork.take(),
-              found.generation == retroGeneration,
-              isOnScreen,
-              isAutocorrectActive,
-              !wordContinuesPastCursor
+        guard let found = retroWork.take(), found.generation == retroGeneration, canApplyRetroactiveCorrection
         else { return }
         let proxy = textDocumentProxy
         let text = proxy.documentContextBeforeInput ?? ""
@@ -153,10 +156,11 @@ extension KeyboardViewController {
             original: found.original, replacement: found.replacement, tail: tail
         )
         lastRetroactiveCorrection = correction
-        retroactiveUndoBar = correction
         noteRecentCorrection(original: found.original, replacement: found.replacement)
         announceCorrection(from: found.original, to: found.replacement)
-        showRetroactiveUndoChip(correction)
+        if showRetroactiveUndoChip(correction) {
+            retroactiveUndoBar = correction
+        }
         noteOwnEdit()
     }
 

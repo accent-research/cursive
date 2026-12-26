@@ -195,6 +195,7 @@ extension KeyboardViewController {
     }
 
     func showURLBarChips(_ chips: [URLBarChip?]) {
+        typingSession.bar.clearOverlay()
         suggestionBar.showActions(chips.map { chip in
             chip.map { chip in
                 .init(title: chip.title) { [weak self] in self?.applyURLBarChip(chip) }
@@ -210,6 +211,12 @@ extension KeyboardViewController {
         pendingPunctuationSpace = nil
         automaticSpace = nil
         doubleSpacePeriodContext = nil
+        retroactiveUndoBar = nil
+        lastRetroactiveCorrection = nil
+        lastCorrection = nil
+        pendingWordDeleteUndo = nil
+        lastPairRevision = nil
+        isComposingHangul = false
         let before = textDocumentProxy.documentContextBeforeInput ?? ""
         for _ in 0 ..< chip.deleteCount {
             textDocumentProxy.deleteBackward()

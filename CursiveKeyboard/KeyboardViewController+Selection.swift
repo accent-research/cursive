@@ -19,6 +19,7 @@ extension KeyboardViewController {
     func showSelectionSuggestions(for word: String) -> Bool {
         if let swiped = recentSwipes.last(where: { $0.current == word }) {
             guard !swiped.alternatives.isEmpty else { return false }
+            discardPendingBarWork()
             selectionSuggestions = swiped
             suggestionBar.show(swiped)
             return true
@@ -35,6 +36,7 @@ extension KeyboardViewController {
         guard let shown = SwipeSuggestions(candidates: candidates, casing: .asIs),
               !shown.alternatives.isEmpty
         else { return false }
+        discardPendingBarWork()
         selectionSuggestions = shown
         suggestionBar.show(shown)
         return true
