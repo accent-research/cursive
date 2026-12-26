@@ -178,4 +178,24 @@ struct LocalizationTests {
             }
         }
     }
+
+    @Test func letterLayoutSupportsSwipingMatchesTapOnlySet() {
+        let tapOnly: Set<LetterLayout> = [.zhuyin, .japaneseKana, .devanagariInScript, .thaiKedmanee]
+        for layout in LetterLayout.allCases {
+            #expect(layout.supportsSwiping == !tapOnly.contains(layout), "\(layout.rawValue)")
+        }
+    }
+
+    @Test func tapOnlyLayoutNotesTranslateAcrossAllNonEnglishLocales() throws {
+        let keys = [
+            "Tap-only layout (swiping isn't available on this layout).",
+            "The current layout is tap-only. Swipe settings apply to swipeable layouts.",
+        ]
+        for code in Self.supportedLocales where code != "en" {
+            for key in keys {
+                let value = try localized(key, in: .main, code: code)
+                #expect(value != key, "Cursive missing '\(code)' translation for \(key)")
+            }
+        }
+    }
 }

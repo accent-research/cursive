@@ -127,6 +127,15 @@ struct LanguagesSettingsView: View {
                 }
             }
             .font(.subheadline)
+            if !settings.layout(for: language).supportsSwiping {
+                Text(String(
+                    localized: "Tap-only layout (swiping isn't available on this layout).",
+                    bundle: AppStrings.bundle
+                ))
+                .font(.caption)
+                .foregroundStyle(.secondary)
+                .accessibilityIdentifier("tapOnlyLayoutNote-\(language.rawValue)")
+            }
         }
         .padding(.vertical, 2)
         .swipeActions(edge: .trailing, allowsFullSwipe: false) {

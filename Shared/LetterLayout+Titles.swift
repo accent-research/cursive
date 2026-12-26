@@ -31,4 +31,14 @@ public extension LetterLayout {
     var title: String {
         Self.titles[self] ?? rawValue
     }
+
+    /// Whether this layout supports swipe typing (false for tap/flick-composed layouts).
+    var supportsSwiping: Bool {
+        switch self {
+        case .zhuyin, .japaneseKana, .devanagariInScript, .thaiKedmanee:
+            false
+        default:
+            true
+        }
+    }
 }

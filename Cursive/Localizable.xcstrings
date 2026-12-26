@@ -34257,6 +34257,370 @@
         }
       }
     },
+    "Cursive keeps what you type on this %@. The keyboard works with Full Access turned off, so iOS itself blocks it from the network. The app has no analytics, ads, tracking, or custom servers; its only network activity is downloading your device's matching Apple-hosted language pack once on first launch (if available), checking Apple for updates to installed packs, and downloading packs or updates when you tap Download, Update, or Update all.": {
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive keeps what you type on this %@. The keyboard works with Full Access turned off, so iOS itself blocks it from the network. The app has no analytics, ads, tracking, or custom servers; its only network activity is downloading your device's matching Apple-hosted language pack once on first launch (if available), checking Apple for updates to installed packs, and downloading packs or updates when you tap Download, Update, or Update all."
+          }
+        },
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive hou wat jy tik op hierdie %@. Die sleutelbord werk met Volle Toegang afgeskakel, so iOS blokkeer dit self van die netwerk. Die app het geen analise, advertensies, opsporing of pasgemaakte bedieners nie; sy enigste netwerkaktiwiteit is om jou toestel se ooreenstemmende Apple-aangebiedde taalpakket een keer by die eerste oopmaak af te laai (indien beskikbaar), by Apple te kyk vir bywerkings vir geïnstalleerde pakkette, en pakkette of bywerkings af te laai wanneer jy op Laai af, Werk by of Werk alles by tik."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يحتفظ Cursive بما تكتبه على جهاز %@ هذا. تعمل لوحة المفاتيح مع إيقاف «السماح بالوصول الكامل»، لذا يحظرها نظام iOS نفسه من الشبكة. لا يحتوي التطبيق على تحليلات أو إعلانات أو تتبّع أو خوادم مخصصة؛ نشاطه الشبكي الوحيد هو تنزيل حزمة اللغة المطابقة لجهازك والمستضافة لدى Apple مرة واحدة عند التشغيل الأول (إن توفرت)، والتحقق لدى Apple من وجود تحديثات للحزم المثبّتة، وتنزيل الحزم أو التحديثات عند النقر على «تنزيل» أو «تحديث» أو «تحديث الكل»."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive yazdıqlarınızı bu %@ üzərində saxlayır. Klaviatura Tam Giriş bağlı halda işləyir, buna görə də iOS özü onu şəbəkədən bloklayır. Tətbiqdə analitika, reklam, izləmə və ya xüsusi serverlər yoxdur; onun yeganə şəbəkə fəaliyyəti ilk açılışda cihazınıza uyğun Apple tərəfindən yerləşdirilən dil paketini bir dəfə endirmək (mövcud olduqda), quraşdırılmış paketlər üçün Apple-da yeniləmələri yoxlamaq və Endir, Yenilə və ya Hamısını yenilə düyməsinə toxunduqda paketləri və ya yeniləmələri endirməkdir."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive захоўвае тое, што вы друкуеце, на гэтым %@. Клавіятура працуе з выключаным Поўным доступам, таму сама iOS блакіруе ёй доступ да сеткі. У праграме няма аналітыкі, рэкламы, сачэння ці ўласных сервераў; адзіная сеткавая актыўнасць — аднаразовая спампоўка адпаведнага моўнага пакета з сервераў Apple пры першым запуску (калі ён даступны), праверка наяўнасці абнаўленняў усталяваных пакетаў у Apple, а таксама спампоўка пакетаў або абнаўленняў, калі вы націскаеце «Спампаваць», «Абнавіць» або «Абнавіць усе»."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive запазва това, което пишете, на този %@. Клавиатурата работи при изключен Пълен достъп, така че самата iOS я блокира от мрежата. Приложението няма анализи, реклами, проследяване или собствени сървъри; единствената му мрежова активност е еднократното изтегляне на съответния за устройството ви езиков пакет, хостван от Apple, при първото стартиране (ако е наличен), проверката в Apple за актуализации на инсталираните пакети и изтеглянето на пакети или актуализации, когато докоснете „Изтегли“, „Актуализирай“ или „Актуализирай всички“."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive manté el que escrius en aquest %@. El teclat funciona amb l'Accés total desactivat, així que el mateix iOS li bloqueja la xarxa. L'app no té analítiques, anuncis, seguiment ni servidors propis; la seva única activitat de xarxa és descarregar una sola vegada el paquet d'idioma allotjat per Apple corresponent al teu dispositiu en el primer inici (si està disponible), comprovar a Apple si hi ha actualitzacions dels paquets instal·lats i descarregar paquets o actualitzacions quan toques Descarrega, Actualitza o Actualitza-ho tot."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive uchovává vše, co napíšete, v tomto zařízení (%@). Klávesnice funguje s vypnutým Plným přístupem, takže jí sám iOS blokuje přístup k síti. Aplikace nemá žádnou analytiku, reklamy, sledování ani vlastní servery; její jedinou síťovou aktivitou je jednorázové stažení odpovídajícího jazykového balíčku hostovaného společností Apple při prvním spuštění (pokud je k dispozici), kontrola aktualizací nainstalovaných balíčků u Apple a stahování balíčků nebo aktualizací po klepnutí na Stáhnout, Aktualizovat nebo Aktualizovat vše."
+          }
+        },
+        "cy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mae Cursive yn cadw’r hyn a deipiwch ar y %@ hwn. Mae’r bysellfwrdd yn gweithio gyda Mynediad Llawn wedi’i ddiffodd, felly mae iOS ei hun yn ei rwystro rhag y rhwydwaith. Nid oes gan yr ap unrhyw ddadansoddeg, hysbysebion, olrhain na gweinyddion personol; ei unig weithgaredd rhwydwaith yw lawrlwytho’r pecyn iaith a gynhelir gan Apple sy’n cyfateb i’ch dyfais unwaith ar y lansiad cyntaf (os yw ar gael), gwirio gydag Apple am ddiweddariadau i becynnau wedi’u gosod, a lawrlwytho pecynnau neu ddiweddariadau pan fyddwch yn tapio Lawrlwytho, Diweddaru neu Diweddaru’r cyfan."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive beholder det, du skriver, på denne %@. Tastaturet virker med Fuld adgang slået fra, så iOS selv blokerer det fra netværket. Appen har ingen analyse, reklamer, sporing eller egne servere; dens eneste netværksaktivitet er at hente din enheds matchende Apple-hostede sprogpakke én gang ved første start (hvis den er tilgængelig), at tjekke hos Apple for opdateringer til installerede pakker og at hente pakker eller opdateringer, når du trykker på Hent, Opdater eller Opdater alle."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive behält, was du tippst, auf diesem %@. Die Tastatur arbeitet mit deaktiviertem Vollzugriff, sodass iOS sie selbst vom Netzwerk trennt. Die App hat keine Analysen, Werbung, Tracking oder eigenen Server; ihre einzige Netzwerkaktivität ist das einmalige Laden des zu deinem Gerät passenden, von Apple gehosteten Sprachpakets beim ersten Start (falls verfügbar), die Prüfung bei Apple auf Updates für installierte Pakete sowie das Laden von Paketen oder Updates, wenn du auf „Laden“, „Aktualisieren“ oder „Alle aktualisieren“ tippst."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το Cursive διατηρεί όσα πληκτρολογείτε σε αυτό το %@. Το πληκτρολόγιο λειτουργεί με απενεργοποιημένη την Πλήρη πρόσβαση, οπότε το ίδιο το iOS το αποκλείει από το δίκτυο. Η εφαρμογή δεν έχει αναλυτικά στοιχεία, διαφημίσεις, παρακολούθηση ή προσαρμοσμένους διακομιστές· η μόνη δικτυακή δραστηριότητα είναι η λήψη του αντίστοιχου για τη συσκευή σας πακέτου γλώσσας που φιλοξενεί η Apple μία φορά κατά την πρώτη εκκίνηση (αν είναι διαθέσιμο), ο έλεγχος στην Apple για ενημερώσεις των εγκατεστημένων πακέτων και η λήψη πακέτων ή ενημερώσεων όταν πατάτε «Λήψη», «Ενημέρωση» ή «Ενημέρωση όλων»."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive mantiene lo que escribes en este %@. El teclado funciona con Acceso total desactivado, por lo que iOS mismo le bloquea la red. La app no tiene analíticas, anuncios, rastreo ni servidores propios; su única actividad de red es descargar una vez el paquete de idioma alojado por Apple correspondiente a tu dispositivo en el primer lanzamiento (si está disponible), comprobar en Apple si hay actualizaciones para los paquetes instalados y descargar paquetes o actualizaciones cuando tocas Descargar, Actualizar o Actualizar todo."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive hoiab kõike, mida kirjutate, selles %@ seadmes. Klaviatuur töötab väljalülitatud täieliku juurdepääsuga (Full Access), seega blokeerib iOS ise selle pääsu võrku. Rakendusel puudub analüütika, reklaamid, jälgimine ja oma serverid; ainus võrgutegevus on teie seadmele vastava Apple’i majutatud keelepaketi ühekordne allalaadimine esimesel käivitamisel (kui see on saadaval), Apple’ist installitud pakettide uuenduste kontrollimine ning pakettide või uuenduste allalaadimine, kui puudutate valikut Laadi alla, Uuenda või Uuenda kõik."
+          }
+        },
+        "eu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive-k idazten duzuna %@ honetan gordetzen du. Teklatuak Sarbide osoa desaktibatuta duela funtzionatzen du, beraz iOSek berak blokeatzen dio sarerako sarbidea. Aplikazioak ez du analitikarik, iragarkirik, jarraipenik edo zerbitzari propiorik; sareko jarduera bakarra lehen abioan zure gailuari dagokion Apple-k ostatatutako hizkuntza-paketea behin deskargatzea (eskuragarri badago), instalatutako paketeen eguneraketak Apple-n egiaztatzea eta Deskargatu, Eguneratu edo Eguneratu guztiak sakatzean paketeak edo eguneraketak deskargatzea da."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive آنچه تایپ می‌کنید را در همین %@ نگه می‌دارد. صفحه‌کلید با خاموش بودن «دسترسی کامل» کار می‌کند، بنابراین خود iOS دسترسی آن به شبکه را می‌بندد. برنامه هیچ تحلیلگر، تبلیغ، ردیابی یا سرور اختصاصی‌ای ندارد؛ تنها فعالیت شبکه‌ای آن دانلود یک‌باره بسته زبان میزبانی‌شده توسط Apple مطابق با دستگاهتان در اولین اجرا (در صورت در دسترس بودن)، بررسی وجود به‌روزرسانی برای بسته‌های نصب‌شده از Apple و دانلود بسته‌ها یا به‌روزرسانی‌ها هنگام ضربه زدن روی «دانلود»، «به‌روزرسانی» یا «به‌روزرسانی همه» است."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive pitää kirjoittamasi tiedot tässä laitteessa (%@). Näppäimistö toimii Täysi käyttö pois päältä, joten iOS itse estää sen verkkoyhteydet. Apissa ei ole analytiikkaa, mainoksia, seurantaa tai omia palvelimia; sen ainoa verkkoliikenne on laitettasi vastaavan Applen ylläpitämän kielipaketin lataaminen kerran ensimmäisellä käynnistyskerralla (jos saatavilla), asennettujen pakettien päivitysten tarkistaminen Applelta sekä pakettien tai päivitysten lataaminen, kun napautat Lataa, Päivitä tai Päivitä kaikki."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pinananatili ng Cursive ang tina-type mo sa %@ na ito. Gumagana ang keyboard nang naka-off ang Full Access, kaya mismong ang iOS ang nagba-block nito mula sa network. Walang analytics, ad, pagsubaybay, o custom server ang app; ang tanging aktibidad nito sa network ay ang minsang pag-download ng katugmang language pack ng iyong device na naka-host sa Apple sa unang paglunsad (kung available), pagsuri sa Apple para sa mga update sa mga naka-install na pack, at pag-download ng mga pack o update kapag na-tap mo ang I-download, I-update, o I-update lahat."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive conserve ce que vous écrivez sur cet %@. Le clavier fonctionne avec l'Accès complet désactivé : iOS lui bloque lui-même l'accès au réseau. L'app ne contient aucune analyse, publicité, suivi ni serveur propre ; sa seule activité réseau consiste à télécharger une fois au premier lancement le pack de langue hébergé par Apple correspondant à votre appareil (s'il est disponible), à vérifier auprès d'Apple la disponibilité de mises à jour pour les packs installés et à télécharger des packs ou des mises à jour lorsque vous touchez Télécharger, Mettre à jour ou Tout mettre à jour."
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Coinníonn Cursive a gclóscríobhann tú ar an %@ seo. Oibríonn an méarchlár agus Rochtain Iomlán múchta, mar sin cuireann iOS féin bac air ón líonra. Níl aon anailísíocht, fógraí, rianú ná freastalaithe saincheaptha ag an aip; is é an t-aon ghníomhaíocht líonra atá aige ná an pacáiste teanga arna n-óstáil ag Apple a mheaitseálann do ghléas a íoslódáil uair amháin ar an gcéad seoladh (má tá sé ar fáil), seiceáil le Apple le haghaidh nuashonruithe do phacáistí suiteáilte, agus pacáistí nó nuashonruithe a íoslódáil nuair a thapálann tú Íoslódáil, Nuashonraigh nó Nuashonraigh uile."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive garda o que escribes neste %@. O teclado funciona co Acceso total desactivado, polo que o propio iOS bloquéalle a rede. A app non ten analíticas, anuncios, rastrexo nin servidores propios; a súa única actividade de rede é descargar unha vez no primeiro inicio o paquete de idioma aloxado por Apple correspondente ao teu dispositivo (se está dispoñible), comprobar en Apple se hai actualizacións dos paquetes instalados e descargar paquetes ou actualizacións cando tocas Descargar, Actualizar ou Actualizar todo."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive שומרת את מה שאתה מקליד במכשיר %@ זה בלבד. המקלדת פועלת כשגישה מלאה כבויה, כך ש-iOS עצמה חוסמת אותה מהרשת. באפליקציה אין אנליטיקה, פרסומות, מעקב או שרתים מותאמים; פעילות הרשת היחידה שלה היא הורדה חד-פעמית בהפעלה הראשונה של חבילת השפה המתארחת אצל Apple המתאימה למכשיר שלך (אם זמינה), בדיקת עדכונים מול Apple עבור חבילות מותקנות, והורדת חבילות או עדכונים כשאתה מקיש על „הורד“, „עדכן“ או „עדכן הכול“."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "आप जो टाइप करते हैं, Cursive उसे इसी %@ पर रखता है। यह कीबोर्ड पूर्ण पहुँच (Full Access) बंद रहने पर भी काम करता है, इसलिए iOS स्वयं इसे नेटवर्क से रोक देता है। इस ऐप में कोई एनालिटिक्स, विज्ञापन, ट्रैकिंग या कस्टम सर्वर नहीं हैं; इसकी एकमात्र नेटवर्क गतिविधि पहली बार खोलने पर आपके डिवाइस से मेल खाने वाला Apple द्वारा होस्ट किया गया भाषा पैक एक बार डाउनलोड करना (यदि उपलब्ध हो), इंस्टॉल किए गए पैक के अपडेट के लिए Apple से जाँच करना, और जब आप \"डाउनलोड करें\", \"अपडेट करें\" या \"सभी अपडेट करें\" पर टैप करें तब पैक या अपडेट डाउनलोड करना है।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Cursive ezen az eszközön (%@) tartja, amit begépelsz. A billentyűzet kikapcsolt Teljes hozzáférés mellett működik, így maga az iOS tiltja le a hálózatról. Az appban nincs analitika, hirdetés, követés vagy saját szerver; az egyetlen hálózati tevékenysége, hogy az első indításkor egyszer letölti az eszközödnek megfelelő, Apple által tárolt nyelvi csomagot (ha elérhető), ellenőrzi az Apple-nél a telepített csomagok frissítéseit, valamint csomagokat vagy frissítéseket tölt le, amikor a „Letöltés”, a „Frissítés” vagy az „Összes frissítése” gombra koppintasz."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive-ը պահում է ձեր մուտքագրածը այս %@-ում։ Ստեղնաշարն աշխատում է անջատված Լրիվ հասանելիությամբ, ուստի iOS-ը ինքն է արգելափակում այն ցանցից։ Հավելվածը չունի վերլուծություն, գովազդ, հետագծում կամ հատուկ սերվերներ. նրա միակ ցանցային գործունեությունը առաջին գործարկման ժամանակ ձեր սարքին համապատասխանող՝ Apple-ի սերվերներում տեղակայված լեզվական փաթեթը մեկ անգամ ներբեռնելն է (եթե այն հասանելի է), տեղադրված փաթեթների թարմացումները Apple-ի մոտ ստուգելը և փաթեթներ կամ թարմացումներ ներբեռնելը, երբ սեղմում եք «Ներբեռնել», «Թարմացնել» կամ «Թարմացնել բոլորը»։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive menyimpan apa yang Anda ketik di %@ ini. Papan ketik bekerja dengan Akses Penuh dimatikan, sehingga iOS sendiri memblokirnya dari jaringan. Aplikasi ini tidak memiliki analitik, iklan, pelacakan, atau server khusus; satu-satunya aktivitas jaringannya adalah mengunduh satu kali paket bahasa yang dihosting Apple sesuai perangkat Anda saat pertama kali dibuka (jika tersedia), memeriksa pembaruan dari Apple untuk paket yang terpasang, dan mengunduh paket atau pembaruan saat Anda mengetuk Unduh, Perbarui, atau Perbarui semua."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive geymir það sem þú skrifar á þessum %@. Lyklaborðið virkar þegar slökkt er á Fullum aðgangi, þannig að iOS sjálft lokar á netaðgang þess. Appið hefur enga greiningu, auglýsingar, rakningu eða sérþjóna; eina netvirkni þess er að sækja einu sinni við fyrstu ræsingu samsvarandi tungumálapakka sem Apple hýsir fyrir tækið þitt (ef hann er í boði), athuga hvort Apple sé með uppfærslur fyrir uppsetta pakka og sækja pakka eða uppfærslur þegar þú ýtir á „Sækja“, „Uppfæra“ eða „Uppfæra alla“."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive mantiene ciò che digiti su questo %@. La tastiera funziona con Accesso completo disattivato, quindi è iOS stesso a bloccarle la rete. L'app non ha analisi, pubblicità, tracciamento né server propri; la sua unica attività di rete consiste nello scaricare una sola volta al primo avvio il pacchetto lingua ospitato da Apple corrispondente al tuo dispositivo (se disponibile), nel verificare su Apple eventuali aggiornamenti per i pacchetti installati e nello scaricare pacchetti o aggiornamenti quando tocchi Scarica, Aggiorna o Aggiorna tutti."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive は入力内容をこの %@ 内にのみ保存します。キーボードは「フルアクセス」をオフにした状態で動作するため、iOS 自体がネットワークアクセスを遮断します。アプリには解析・広告・トラッキング・独自サーバーは一切なく、ネットワーク通信は、初回起動時にデバイスに対応する Apple がホストする言語パックを一度だけダウンロードすること（利用可能な場合）、インストール済みパックのアップデートを Apple に確認すること、および「ダウンロード」「アップデート」「すべてアップデート」をタップした際にパックやアップデートをダウンロードすることのみです。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive ინახავს თქვენს აკრეფილს ამ %@-ზე. კლავიატურა მუშაობს გამორთული სრული წვდომით, ამიტომ თავად iOS ბლოკავს მას ქსელიდან. აპს არ აქვს ანალიტიკა, რეკლამა, თვალთვალი ან საკუთარი სერვერები; მისი ერთადერთი ქსელური აქტივობაა პირველი გაშვებისას თქვენი მოწყობილობის შესაბამისი, Apple-ის სერვერებზე განთავსებული ენის პაკეტის ერთჯერადად ჩამოტვირთვა (თუ ხელმისაწვდომია), დაყენებული პაკეტების განახლებების შემოწმება Apple-თან და პაკეტების ან განახლებების ჩამოტვირთვა, როცა აჭერთ „ჩამოტვირთვა“, „განახლება“ ან „ყველას განახლება“."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive тергендеріңізді осы %@ құрылғысында сақтайды. Пернетақта Толық қолжетімділік өшірулі күйде жұмыс істейді, сондықтан iOS жүйесінің өзі оны желіден бұғаттайды. Қолданбада аналитика, жарнама, бақылау немесе бөгде серверлер жоқ; оның жалғыз желілік әрекеті — алғаш іске қосқанда Apple серверінде орналастырылған құрылғыңызға сәйкес тіл бумасын бір рет жүктеп алу (қолжетімді болса), орнатылған бумалардың жаңартуларын Apple-дан тексеру және «Жүктеп алу», «Жаңарту» немесе «Барлығын жаңарту» түймесін басқанда бумаларды немесе жаңартуларды жүктеп алу ғана."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive는 사용자가 입력한 내용을 이 %@에만 보관해요. 키보드는 전체 접근이 꺼진 상태에서 작동하므로 iOS가 네트워크 연결을 원천 차단해요. 앱에는 분석, 광고, 추적 또는 자체 서버가 전혀 없으며, 유일한 네트워크 활동은 첫 실행 시 기기에 맞는 Apple 호스팅 언어 팩을 한 번 다운로드하고(가능한 경우), 설치된 팩의 업데이트를 Apple에서 확인하며, '다운로드', '업데이트' 또는 '모두 업데이트'를 탭할 때 팩이나 업데이트를 다운로드하는 것뿐이에요."
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive тергендериңизди ушул түзмөктө (%@) сактайт. Клавиатура Толук кирүү өчүрүлгөн абалда иштейт, ошондуктан iOS өзү аны тармактан бөгөттөйт. Колдонмодо аналитика, жарнама, көз салуу же өз серверлери жок; анын жалгыз тармактык аракети — биринчи жолу ишке киргизгенде түзмөгүңүзгө дал келген, Apple жайгаштырган тил топтомун бир жолу жүктөп алуу (эгер жеткиликтүү болсо), орнотулган топтомдор үчүн Apple'дан жаңыртууларды текшерүү жана «Жүктөп алуу», «Жаңыртуу» же «Баарын жаңыртуу» баскычын басканда топтомдорду же жаңыртууларды жүктөп алуу."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "„Cursive“ viską, ką rašote, laiko šiame %@. Klaviatūra veikia išjungus visišką prieigą (Full Access), todėl pati iOS blokuoja jos prieigą prie tinklo. Programoje nėra analitikos, reklamų, sekimo ar savų serverių; vienintelė jos tinklo veikla yra vieną kartą per pirmąjį paleidimą atsisiųsti jūsų įrenginiui tinkantį „Apple“ talpinamą kalbos paketą (jei toks yra), tikrinti, ar „Apple“ turi įdiegtų paketų naujinimų, ir atsisiųsti paketus arba naujinimus, kai bakstelite „Atsisiųsti“, „Atnaujinti“ arba „Atnaujinti visus“."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive visu jūsu rakstīto glabā šajā %@. Tastatūra darbojas ar izslēgtu Pilnu piekļuvi (Full Access), tāpēc pati iOS bloķē tai piekļuvi tīklam. Lietotnē nav analītikas, reklāmu, izsekošanas vai savu serveru; vienīgā tīkla darbība ir pirmajā palaišanas reizē vienreiz lejupielādēt jūsu ierīcei atbilstošo Apple mitināto valodas pakotni (ja tāda ir pieejama), pārbaudīt Apple, vai instalētajām pakotnēm nav atjauninājumu, un lejupielādēt pakotnes vai atjauninājumus, kad pieskaraties “Lejupielādēt”, “Atjaunināt” vai “Atjaunināt visas”."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive го чува она што го пишувате на овој уред (%@). Тастатурата работи со исклучен Целосен пристап, па самиот iOS ја блокира од мрежата. Апликацијата нема аналитика, реклами, следење или сопствени сервери; нејзината единствена мрежна активност е еднократно преземање при првото стартување на јазичниот пакет хостиран од Apple што одговара на вашиот уред (доколку е достапен), проверка кај Apple за ажурирања на инсталираните пакети и преземање пакети или ажурирања кога ќе допрете „Преземи“, „Ажурирај“ или „Ажурирај ги сите“."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive таны бичсэн зүйлийг энэ %@ дээр л хадгална. Гар нь «Бүрэн хандалт» унтраалттай үед ажилладаг тул iOS өөрөө сүлжээнээс хаадаг. Апп дотор аналитик, зар, мөрдөлт болон тусгай сервер байхгүй; цорын ганц сүлжээний үйлдэл нь анх нээх үед таны төхөөрөмжид тохирох, Apple-ийн байршуулсан хэлний багцыг нэг удаа татах (боломжтой бол), суулгасан багцуудын шинэчлэлийг Apple-аас шалгах, мөн «Татах», «Шинэчлэх» эсвэл «Бүгдийг шинэчлэх» дээр товших үед багц эсвэл шинэчлэл татах явдал юм."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive menyimpan perkara yang anda taip pada %@ ini. Papan kekunci berfungsi dengan Akses Penuh dimatikan, jadi iOS sendiri menyekatnya daripada rangkaian. Apl ini tiada analitik, iklan, penjejakan atau pelayan tersuai; satu-satunya aktiviti rangkaiannya ialah memuat turun pek bahasa yang dihoskan oleh Apple yang sepadan dengan peranti anda sekali pada pelancaran pertama (jika tersedia), menyemak Apple untuk kemas kini bagi pek yang dipasang, dan memuat turun pek atau kemas kini apabila anda mengetik Muat turun, Kemas kini atau Kemas kini semua."
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive jżomm dak li tikteb fuq dan il-%@. It-tastiera taħdem b'Aċċess Sħiħ mitfi, għalhekk iOS stess jimblokkaha min-netwerk. L-app m'għandha l-ebda analitika, reklami, traċċar, jew servers personalizzati; l-unika attività tan-netwerk tagħha hija li tniżżel darba mal-ewwel ftuħ il-pakkett tal-lingwa ospitat minn Apple li jaqbel mat-tagħmir tiegħek (jekk ikun disponibbli), tiċċekkja ma' Apple għal aġġornamenti għall-pakketti installati, u tniżżel pakketti jew aġġornamenti meta tmiss Niżżel, Aġġorna jew Aġġorna kollha."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive houdt wat je typt op deze %@. Het toetsenbord werkt met Volledige toegang uit, zodat iOS zelf het netwerk blokkeert. De app heeft geen analyses, advertenties, tracking of eigen servers; de enige netwerkactiviteit is het bij de eerste keer openen eenmalig downloaden van het door Apple gehoste taalpakket dat bij je apparaat past (indien beschikbaar), het bij Apple controleren op updates voor geïnstalleerde pakketten en het downloaden van pakketten of updates wanneer je op 'Download', 'Werk bij' of 'Werk alles bij' tikt."
+          }
+        },
+        "no": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive beholder det du skriver på denne %@. Tastaturet fungerer med Full tilgang slått av, slik at iOS selv blokkerer det fra nettverket. Appen har ingen analyse, reklame, sporing eller egne servere; den eneste nettverksaktiviteten er å laste ned språkpakken fra Apple som passer til enheten din én gang ved første oppstart (hvis tilgjengelig), sjekke Apple for oppdateringer til installerte pakker og laste ned pakker eller oppdateringer når du trykker på «Last ned», «Oppdater» eller «Oppdater alle»."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive przechowuje to, co piszesz, na tym urządzeniu (%@). Klawiatura działa z wyłączonym Pełnym dostępem, więc sam system iOS blokuje jej dostęp do sieci. Aplikacja nie zawiera analityki, reklam, śledzenia ani własnych serwerów; jedyną aktywnością sieciową jest jednorazowe pobranie przy pierwszym uruchomieniu pakietu językowego hostowanego przez Apple odpowiadającego urządzeniu (jeśli jest dostępny), sprawdzanie w Apple dostępności uaktualnień zainstalowanych pakietów oraz pobieranie pakietów lub uaktualnień po stuknięciu Pobierz, Uaktualnij lub Uaktualnij wszystkie."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive mantém o que você digita neste %@. O teclado funciona com Acesso Total desativado, então o próprio iOS bloqueia o acesso à rede. O app não tem análises, anúncios, rastreamento nem servidores próprios; sua única atividade de rede é baixar uma vez, na primeira abertura, o pacote de idioma correspondente hospedado pela Apple para o seu dispositivo (se disponível), verificar na Apple se há atualizações para os pacotes instalados e baixar pacotes ou atualizações quando você toca em Baixar, Atualizar ou Atualizar todos."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive păstrează ceea ce tastezi pe acest %@. Tastatura funcționează cu Acces complet dezactivat, astfel încât iOS însuși o blochează de la rețea. Aplicația nu are analitice, reclame, urmărire sau servere proprii; singura sa activitate de rețea este descărcarea o singură dată, la prima lansare, a pachetului de limbă găzduit de Apple potrivit dispozitivului tău (dacă este disponibil), verificarea la Apple a actualizărilor pentru pachetele instalate și descărcarea de pachete sau actualizări atunci când apeși Descarcă, Actualizează sau Actualizează tot."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive хранит всё, что вы вводите, на этом %@. Клавиатура работает с отключённым Полным доступом, поэтому сама iOS блокирует ей доступ к сети. В приложении нет аналитики, рекламы, трекинга и собственных серверов; единственная сетевая активность — однократная загрузка при первом запуске подходящего для вашего устройства языкового пакета, размещённого Apple (если он доступен), проверка обновлений установленных пакетов у Apple и загрузка пакетов или обновлений, когда вы нажимаете «Загрузить», «Обновить» или «Обновить все»."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive uchováva všetko, čo napíšete, v tomto zariadení (%@). Klávesnica funguje s vypnutým Plným prístupom, takže jej sám iOS blokuje prístup k sieti. Aplikácia nemá žiadnu analytiku, reklamy, sledovanie ani vlastné servery; jej jedinou sieťovou aktivitou je jednorazové stiahnutie zodpovedajúceho jazykového balíčka hostovaného spoločnosťou Apple pre vaše zariadenie pri prvom spustení (ak je k dispozícii), kontrola aktualizácií nainštalovaných balíčkov u spoločnosti Apple a sťahovanie balíčkov alebo aktualizácií po klepnutí na Stiahnuť, Aktualizovať alebo Aktualizovať všetky."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive hrani vse, kar natipkate, na tej napravi (%@). Tipkovnica deluje z izklopljenim polnim dostopom, zato ji sam iOS preprečuje dostop do omrežja. Aplikacija nima analitike, oglasov, sledenja ali lastnih strežnikov; njena edina omrežna dejavnost je enkraten prenos ustreznega jezikovnega paketa, ki ga gosti Apple, za vašo napravo ob prvem zagonu (če je na voljo), preverjanje posodobitev za nameščene pakete pri Applu ter prenos paketov ali posodobitev, ko tapnete Prenesi, Posodobi ali Posodobi vse."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive ruan çfarë shkruan në këtë %@. Tastiera punon me Qasjen e plotë të fikur, kështu që vetë iOS ia bllokon rrjetin. Aplikacioni nuk ka analitikë, reklama, gjurmim apo serverë të posaçëm; aktiviteti i tij i vetëm në rrjet është shkarkimi një herë në hapjen e parë i paketës gjuhësore përkatëse të strehuar nga Apple për pajisjen tënde (nëse është e disponueshme), kontrolli te Apple për përditësime të paketave të instaluara dhe shkarkimi i paketave ose përditësimeve kur prek Shkarko, Përditëso ose Përditëso të gjitha."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive чува оно што куцате на овом уређају (%@). Тастатура ради са искљученим Пуним приступом, тако да је сам iOS блокира од мреже. Апликација нема аналитику, огласе, праћење нити сопствене сервере; њена једина мрежна активност је једнократно преузимање одговарајућег језичког пакета који хостује Apple за ваш уређај при првом покретању (ако је доступан), провера ажурирања инсталираних пакета код компаније Apple и преузимање пакета или ажурирања када додирнете Преузми, Ажурирај или Ажурирај све."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive behåller det du skriver på denna %@. Tangentbordet fungerar med Full åtkomst avstängd, så iOS självt blockerar det från nätverket. Appen har ingen analys, reklam, spårning eller egna servrar; dess enda nätverksaktivitet är att en gång vid första starten hämta det språkpaket från Apple som matchar din enhet (om det är tillgängligt), kontrollera hos Apple om det finns uppdateringar till installerade paket och hämta paket eller uppdateringar när du trycker på Hämta, Uppdatera eller Uppdatera alla."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive huweka unachoandika kwenye %@ hii. Kibodi hufanya kazi Ufikiaji Kamili ukiwa umezimwa, kwa hivyo iOS yenyewe huizuia kutoka kwa mtandao. Programu haina takwimu, matangazo, ufuatiliaji, au seva maalum; shughuli yake pekee ya mtandao ni kupakua mara moja wakati wa uzinduzi wa kwanza kifurushi cha lugha kinachohifadhiwa na Apple kinacholingana na kifaa chako (ikiwa kinapatikana), kuangalia kwa Apple kama kuna masasisho ya vifurushi vilivyosakinishwa, na kupakua vifurushi au masasisho unapogusa Pakua, Sasisha, au Sasisha vyote."
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive навиштаҳои шуморо дар ҳамин %@ нигоҳ медорад. Клавиатура ҳангоми хомӯш будани Дастрасии пурра кор мекунад, бинобар ин худи iOS онро аз шабака мебандад. Барнома таҳлил, таблиғ, пайгирӣ ё серверҳои махсус надорад; ягона фаъолияти шабакавии он як бор ҳангоми оғози аввал боргирӣ кардани бастаи забонии мувофиқи дастгоҳи шумо, ки дар Apple ҷойгир аст (агар дастрас бошад), санҷидани навсозиҳо барои бастаҳои насбшуда дар Apple ва боргирии бастаҳо ё навсозиҳо ҳангоми пахш кардани Боргирӣ, Навсозӣ ё Навсозии ҳама мебошад."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive เก็บสิ่งที่คุณพิมพ์ไว้ใน %@ เครื่องนี้เท่านั้น แป้นพิมพ์ทำงานได้โดยปิด \"การเข้าถึงอย่างเต็มที่\" iOS จึงปิดกั้นการเชื่อมต่อเครือข่ายโดยตรง แอปนี้ไม่มีการวิเคราะห์ข้อมูล โฆษณา การติดตาม หรือเซิร์ฟเวอร์เฉพาะ กิจกรรมเครือข่ายเพียงอย่างเดียวคือการดาวน์โหลดชุดภาษาที่โฮสต์โดย Apple ซึ่งตรงกับอุปกรณ์ของคุณหนึ่งครั้งเมื่อเปิดแอปครั้งแรก (หากมี) การตรวจสอบการอัปเดตชุดภาษาที่ติดตั้งไว้จาก Apple และการดาวน์โหลดชุดภาษาหรือการอัปเดตเมื่อคุณแตะ ดาวน์โหลด อัปเดต หรือ อัปเดตทั้งหมด"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive yazdıklarınızı bu %@ üzerinde tutar. Klavye Tam Erişim kapalıyken çalışır; bu nedenle iOS'un kendisi klavyenin ağa erişmesini engeller. Uygulamada analiz, reklam, izleme veya özel sunucular yoktur; tek ağ etkinliği, ilk açılışta cihazınızla eşleşen ve Apple tarafından barındırılan dil paketinin bir kez indirilmesi (varsa), yüklü paketler için Apple'da güncellemelerin kontrol edilmesi ve İndir, Güncelle veya Tümünü güncelle seçeneklerine dokunduğunuzda paketlerin ya da güncellemelerin indirilmesidir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive зберігає все, що ви вводите, лише на цьому %@. Клавіатура працює з вимкненим повним доступом, тож сама iOS блокує їй доступ до мережі. Програма не містить аналітики, реклами, відстеження чи власних серверів; єдина мережева активність — одноразове завантаження під час першого запуску відповідного мовного пакета з серверів Apple для вашого пристрою (якщо він доступний), перевірка в Apple наявності оновлень для встановлених пакетів і завантаження пакетів або оновлень, коли ви торкаєтеся «Завантажити», «Оновити» або «Оновити всі»."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive آپ کی ٹائپ کردہ تحریر کو اسی %@ پر رکھتا ہے۔ کی بورڈ مکمل رسائی بند ہونے کے ساتھ کام کرتا ہے، اس لیے iOS خود اسے نیٹ ورک سے روکتا ہے۔ ایپ میں کوئی تجزیات، اشتہارات، ٹریکنگ یا کسٹم سرورز نہیں ہیں؛ اس کی واحد نیٹ ورک سرگرمی پہلی بار لانچ ہونے پر آپ کے ڈیوائس سے مطابقت رکھنے والا Apple کا میزبان کردہ زبان پیک ایک بار ڈاؤن لوڈ کرنا (اگر دستیاب ہو)، انسٹال شدہ پیکس کے لیے Apple سے اپ ڈیٹس چیک کرنا، اور جب آپ \"ڈاؤن لوڈ کریں\"، \"اپ ڈیٹ کریں\" یا \"سبھی اپ ڈیٹ کریں\" پر ٹیپ کریں تو پیکس یا اپ ڈیٹس ڈاؤن لوڈ کرنا ہے۔"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive yozganlaringizni shu %@da saqlaydi. Klaviatura Toʻliq kirish oʻchirilgan holda ishlaydi, shuning uchun iOSʼning oʻzi uni tarmoqdan bloklaydi. Ilovada tahlil, reklama, kuzatuv yoki maxsus serverlar yoʻq; uning yagona tarmoq faoliyati birinchi ishga tushirishda qurilmangizga mos keladigan Apple serverlaridagi til paketini bir marta yuklab olish (agar mavjud boʻlsa), oʻrnatilgan paketlar uchun Appleʼdan yangilanishlarni tekshirish hamda Yuklab olish, Yangilash yoki Barchasini yangilash tugmasini bosganingizda paketlar yoki yangilanishlarni yuklab olishdir."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive giữ mọi nội dung bạn gõ trên %@ này. Bàn phím hoạt động khi tắt Quyền truy cập đầy đủ, nên chính iOS sẽ chặn bàn phím kết nối mạng. Ứng dụng không có phân tích, quảng cáo, theo dõi hay máy chủ riêng; hoạt động mạng duy nhất là tải gói ngôn ngữ do Apple lưu trữ phù hợp với thiết bị của bạn một lần khi mở ứng dụng lần đầu (nếu có), kiểm tra với Apple các bản cập nhật cho những gói đã cài đặt, và tải gói hoặc bản cập nhật khi bạn chạm vào Tải xuống, Cập nhật hoặc Cập nhật tất cả."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive 将你输入的内容仅保存在这台 %@ 上。键盘在关闭“完全访问”的情况下运行，由 iOS 系统直接阻止其联网。本应用不含分析、广告、追踪或自有服务器；唯一的网络活动是在首次启动时一次性下载与设备匹配的 Apple 托管语言包（如有）、向 Apple 检查已安装语言包的更新，以及在你轻点“下载”、“更新”或“全部更新”时下载语言包或更新。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive 會將你輸入的內容僅保存在這台 %@ 上。鍵盤在關閉「完全取用」時也能正常運作，由 iOS 系統直接阻擋其連線至網路。本 App 不含任何分析、廣告、追蹤或自有伺服器；唯一的網路活動，是在首次啟動時一次性下載與裝置相符、由 Apple 託管的語言套件（如有）、向 Apple 檢查已安裝套件的更新，以及在你點一下「下載」、「更新」或「全部更新」時下載套件或更新。"
+          }
+        }
+      }
+    },
     "Cursive never asks for Full Access, so iOS blocks the keyboard from the network.": {
       "localizations": {
         "af": {
@@ -112950,6 +113314,370 @@
         }
       }
     },
+    "Tap-only layout (swiping isn't available on this layout).": {
+      "localizations": {
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Slegs-tik-uitleg (veeg is nie op hierdie uitleg beskikbaar nie)."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تخطيط للنقر فقط (السحب غير متوفر في هذا التخطيط)."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnız toxunuşlu düzülüş (bu düzülüşdə sürüşdürmə mövcud deyil)."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Раскладка толькі для націскаў (увод слізганнем на гэтай раскладцы недаступны)."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подредба само с докосване (плъзгането не е налично за тази подредба)."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disposició només de toc (el lliscament no està disponible en aquesta disposició)."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozložení jen pro klepání (psaní tahem není u tohoto rozložení k dispozici)."
+          }
+        },
+        "cy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cynllun tapio yn unig (nid yw llusgo ar gael ar y cynllun hwn)."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layout kun til tryk (swiping er ikke tilgængelig på dette layout)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nur-Tipp-Belegung (Wischen ist auf dieser Belegung nicht verfügbar)."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Διάταξη μόνο με πάτημα (το σύρσιμο δεν είναι διαθέσιμο σε αυτή τη διάταξη)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tap-only layout (swiping isn't available on this layout)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disposición solo de toque (el deslizamiento no está disponible en esta disposición)."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ainult puudutusega paigutus (libistamine pole sellel paigutusel saadaval)."
+          }
+        },
+        "eu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soilik ukitu bidezko diseinua (irristatzea ez dago erabilgarri diseinu honetan)."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "چیدمان فقط ضربه‌ای (کشیدن در این چیدمان در دسترس نیست)."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vain napautuksella toimiva asettelu (pyyhkäisy ei ole saatavilla tässä asettelussa)."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layout na pang-tap lang (hindi available ang pag-swipe sa layout na ito)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disposition par frappe uniquement (le glissement n'est pas disponible sur cette disposition)."
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Leagan amach tapála amháin (níl sváil ar fáil ar an leagan amach seo)."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Disposición só de toque (o deslizamento non está dispoñible nesta disposición)."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "פריסה להקשה בלבד (החלקה אינה זמינה בפריסה זו)."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "केवल टैप वाला लेआउट (इस लेआउट पर स्वाइपिंग उपलब्ध नहीं है)।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Csak koppintásos kiosztás (a csúsztatás nem érhető el ezen a kiosztáson)."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Միայն հպումով դասավորություն (այս դասավորությունում սահեցումը հասանելի չէ)։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tata letak ketuk saja (mengusap tidak tersedia di tata letak ini)."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uppsetning aðeins fyrir smelli (strok er ekki í boði á þessari uppsetningu)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layout solo a tocco (lo scorrimento non è disponibile su questo layout)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "タップ専用の配列（この配列ではスワイプ入力は利用できません）。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "განლაგება მხოლოდ შეხებით (ამ განლაგებაზე სვაიპი ხელმისაწვდომი არ არის)."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тек түртуге арналған жайма (бұл жаймада сырғытып теру қолжетімді емес)."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "탭 전용 레이아웃(이 레이아웃에서는 스와이프를 사용할 수 없어요)."
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Таптоо үчүн гана жайгашуу (бул жайгашууда сыдырып жазуу жеткиликтүү эмес)."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Išdėstymas tik bakstelėjimui (šiame išdėstyme braukimas negalimas)."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Izkārtojums tikai piesitieniem (šajā izkārtojumā vilkšana nav pieejama)."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Распоред само за допир (повлекувањето не е достапно на овој распоред)."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Зөвхөн товших байрлал (энэ байрлалд шударч бичих боломжгүй)."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Susun atur ketik sahaja (meleret tidak tersedia pada susun atur ini)."
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tqassim b'taptip biss (iż-żerżiq mhuwiex disponibbli fuq dan it-tqassim)."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indeling alleen voor tikken (vegen is niet beschikbaar op deze indeling)."
+          }
+        },
+        "no": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oppsett bare for trykk (sveiping er ikke tilgjengelig på dette oppsettet)."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Układ tylko do stukania (przeciąganie nie jest dostępne w tym układzie)."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layout apenas por toque (deslizar não está disponível neste layout)."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aranjament doar prin atingere (glisarea nu este disponibilă pe acest aranjament)."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Раскладка только для нажатий (свайп на этой раскладке недоступен)."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rozloženie len na klepanie (písanie ťahom nie je na tomto rozložení dostupné)."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Postavitev samo za tapkanje (drsenje na tej postavitvi ni na voljo)."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paraqitje vetëm me prekje (rrëshqitja nuk është e disponueshme në këtë paraqitje)."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Распоред само за додир (превлачење није доступно на овом распореду)."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Layout för enbart tryck (svepning är inte tillgängligt på den här layouten)."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mpangilio wa kugusa pekee (kutelezesha hakupatikani kwenye mpangilio huu)."
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тарҳбандии танҳо бо ламс (лағжиш дар ин тарҳбандӣ дастрас нест)."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ผังแป้นพิมพ์แบบแตะพิมพ์เท่านั้น (ไม่รองรับการปัดพิมพ์บนผังนี้)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yalnızca dokunmalı düzen (bu düzende kaydırma kullanılamaz)."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розкладка лише для дотиків (свайп на цій розкладці недоступний)."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "صرف ٹیپ والا لے آؤٹ (اس لے آؤٹ پر سوائپنگ دستیاب نہیں ہے)۔"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faqat bosish uchun joylashuv (bu joylashuvda sirpantirish mavjud emas)."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bố cục chỉ chạm (không hỗ trợ vuốt trên bố cục này)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "仅支持轻点的布局（此布局不支持滑动输入）。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "僅支援輕點的鍵盤配置（此配置不支援滑動輸入）。"
+          }
+        }
+      }
+    },
     "Ten minutes a day works better than one long session. Swipe slowly at first and watch the trail: a clean shape matters more than speed, and speed follows.": {
       "localizations": {
         "af": {
@@ -118786,6 +119514,370 @@
           "stringUnit": {
             "state": "translated",
             "value": "計時會從字詞出現開始，直到輸入完成為止，因此請盡快滑動。"
+          }
+        }
+      }
+    },
+    "The current layout is tap-only. Swipe settings apply to swipeable layouts.": {
+      "localizations": {
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die huidige uitleg is slegs vir tik. Veeg-instellings geld vir veegbare uitlegte."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "التخطيط الحالي للنقر فقط. تُطبّق إعدادات السحب على التخطيطات القابلة للسحب."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cari düzülüş yalnız toxunuşludur. Sürüşdürmə ayarları sürüşdürülə bilən düzülüşlərə tətbiq olunur."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бягучая раскладка — толькі для націскаў. Налады слізгання прымяняюцца да раскладак з уводам слізганнем."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текущата подредба е само с докосване. Настройките за плъзгане се прилагат за подредби, достъпни за плъзгане."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La disposició actual és només de toc. La configuració de lliscament s'aplica a les disposicions lliscables."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktuální rozložení je jen pro klepání. Nastavení tahů platí pro rozložení podporující psaní tahem."
+          }
+        },
+        "cy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mae’r cynllun presennol ar gyfer tapio yn unig. Mae gosodiadau llusgo yn berthnasol i gynlluniau llusgadwy."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det nuværende layout er kun til tryk. Swipe-indstillinger gælder for layouts, der kan swipes."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Die aktuelle Belegung unterstützt nur Tippen. Wischeinstellungen gelten für wischbare Belegungen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Η τρέχουσα διάταξη είναι μόνο με πάτημα. Οι ρυθμίσεις συρσίματος εφαρμόζονται σε διατάξεις που υποστηρίζουν σύρσιμο."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The current layout is tap-only. Swipe settings apply to swipeable layouts."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La disposición actual es solo de toque. Los ajustes de deslizamiento se aplican a las disposiciones deslizables."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Praegune paigutus on ainult puudutusega. Libistamisseaded rakenduvad libistatavatele paigutustele."
+          }
+        },
+        "eu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uneko diseinua soilik ukitu bidezkoa da. Irristatze-ezarpenak diseinu irristagarriei aplikatzen zaizkie."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "چیدمان فعلی فقط ضربه‌ای است. تنظیمات کشیدن روی چیدمان‌های قابل کشیدن اعمال می‌شوند."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nykyinen asettelu toimii vain napautuksella. Pyyhkäisyasetukset koskevat pyyhkäistäviä asetteluja."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pang-tap lang ang kasalukuyang layout. Nalalapat ang mga setting ng swipe sa mga layout na puwedeng i-swipe."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "La disposition actuelle fonctionne par frappe uniquement. Les réglages de glissement s'appliquent aux dispositions glissables."
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Is leagan amach tapála amháin an ceann reatha. Baineann socruithe svála le leaganacha amach insváilte."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A disposición actual é só de toque. Os axustes de deslizamento aplícanse ás disposicións deslizables."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "הפריסה הנוכחית היא להקשה בלבד. הגדרות ההחלקה חלות על פריסות הניתנות להחלקה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "वर्तमान लेआउट केवल टैप वाला है। स्वाइप सेटिंग्स स्वाइप योग्य लेआउट पर लागू होती हैं।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Az aktuális kiosztás csak koppintásos. A csúsztatási beállítások a csúsztatható kiosztásokra vonatkoznak."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ընթացիկ դասավորությունը միայն հպումով է։ Սահեցման կարգավորումները վերաբերում են սահեցմամբ դասավորություններին։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tata letak saat ini ketuk saja. Pengaturan usapan berlaku untuk tata letak yang bisa diusap."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Núverandi uppsetning er aðeins fyrir smelli. Strokstillingar gilda um strokhæfar uppsetningar."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il layout attuale è solo a tocco. Le impostazioni di scorrimento si applicano ai layout scorrevoli."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "現在の配列はタップ専用です。スワイプの設定は、スワイプ対応の配列に適用されます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "მიმდინარე განლაგება მხოლოდ შეხებითია. სვაიპის პარამეტრები ვრცელდება სვაიპის მხარდაჭერის მქონე განლაგებებზე."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ағымдағы жайма тек түртуге арналған. Сырғыту баптаулары сырғытуға болатын жаймаларға қолданылады."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "현재 레이아웃은 탭 전용이에요. 스와이프 설정은 스와이프가 가능한 레이아웃에 적용돼요."
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Учурдагы жайгашуу таптоо үчүн гана. Сыдыруу жөндөөлөрү сыдырып жазууга боло турган жайгашууларга колдонулат."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dabartinis išdėstymas skirtas tik bakstelėjimui. Braukimo nustatymai taikomi braukiamiems išdėstymams."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pašreizējais izkārtojums ir tikai piesitieniem. Vilkšanas iestatījumi attiecas uz velkamiem izkārtojumiem."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тековниот распоред е само за допир. Поставките за повлекување важат за распореди што поддржуваат повлекување."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Одоогийн байрлал зөвхөн товших зориулалттай. Шудралтын тохиргоо нь шудрах боломжтой байрлалуудад хэрэгжинэ."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Susun atur semasa adalah ketik sahaja. Tetapan leretan terpakai pada susun atur yang boleh dileret."
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It-tqassim attwali huwa b'taptip biss. L-issettjar taż-żerżiq japplika għal tqassim li jista' jiżżerżaq."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "De huidige indeling is alleen voor tikken. Veeginstellingen gelden voor veegbare indelingen."
+          }
+        },
+        "no": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gjeldende oppsett er bare for trykk. Sveipeinnstillinger gjelder for sveipbare oppsett."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Obecny układ obsługuje tylko stukanie. Ustawienia przeciągania dotyczą układów z obsługą przeciągania."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O layout atual é apenas por toque. Os ajustes de deslize se aplicam a layouts deslizáveis."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aranjamentul actual este doar prin atingere. Configurările pentru glisare se aplică aranjamentelor glisabile."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Текущая раскладка поддерживает только нажатия. Настройки свайпа применяются к раскладкам со свайпом."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aktuálne rozloženie podporuje len klepanie. Nastavenia písania ťahom platia pre rozloženia s podporou písania ťahom."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Trenutna postavitev podpira samo tapkanje. Nastavitve drsenja veljajo za postavitve z drsenjem."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paraqitja aktuale është vetëm me prekje. Cilësimet e rrëshqitjes zbatohen për paraqitjet e rrëshqitshme."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тренутни распоред је само за додир. Подешавања превлачења важе за распореде са превлачењем."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Den aktuella layouten stöder bara tryck. Svepinställningar gäller för svepbara layouter."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mpangilio wa sasa ni wa kugusa pekee. Mipangilio ya kutelezesha inatumika kwa mipangilio inayoweza kutelezeshwa."
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Тарҳбандии ҷорӣ танҳо бо ламс аст. Танзимоти лағжиш ба тарҳбандиҳое, ки лағжишро дастгирӣ мекунанд, татбиқ мешаванд."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ผังแป้นพิมพ์ปัจจุบันเป็นแบบแตะพิมพ์เท่านั้น การตั้งค่าการปัดพิมพ์จะมีผลกับผังแป้นพิมพ์ที่ปัดได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Geçerli düzen yalnızca dokunma desteklidir. Kaydırma ayarları kaydırılabilir düzenler için geçerlidir."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Поточна розкладка підтримує лише дотики. Параметри свайпу застосовуються до розкладок із підтримкою свайпу."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "موجودہ لے آؤٹ صرف ٹیپ والا ہے۔ سوائپنگ کی ترتیبات سوائپ کے قابل لے آؤٹس پر لاگو ہوتی ہیں۔"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Joriy joylashuv faqat bosish uchun. Sirpantirish sozlamalari sirpantirib yozish mumkin boʻlgan joylashuvlarga tatbiq etiladi."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bố cục hiện tại chỉ hỗ trợ chạm. Cài đặt vuốt áp dụng cho các bố cục vuốt được."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "当前布局仅支持轻点。滑动设置适用于支持滑动的布局。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "目前的鍵盤配置僅支援輕點。滑動設定適用於支援滑動的配置。"
           }
         }
       }
@@ -155226,370 +156318,6 @@
           "stringUnit": {
             "state": "translated",
             "value": "未能儲存「%@」：該字詞已存在，或無法透過滑動拼寫（僅支援字母、撇號、連字號與句號）。"
-          }
-        }
-      }
-    },
-    "Cursive keeps what you type on this %@. The keyboard works with Full Access turned off, so iOS itself blocks it from the network. The app has no analytics, ads, tracking, or custom servers; its only network activity is downloading your device's matching Apple-hosted language pack once on first launch (if available), checking Apple for updates to installed packs, and downloading packs or updates when you tap Download, Update, or Update all.": {
-      "localizations": {
-        "en": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive keeps what you type on this %@. The keyboard works with Full Access turned off, so iOS itself blocks it from the network. The app has no analytics, ads, tracking, or custom servers; its only network activity is downloading your device's matching Apple-hosted language pack once on first launch (if available), checking Apple for updates to installed packs, and downloading packs or updates when you tap Download, Update, or Update all."
-          }
-        },
-        "af": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive hou wat jy tik op hierdie %@. Die sleutelbord werk met Volle Toegang afgeskakel, so iOS blokkeer dit self van die netwerk. Die app het geen analise, advertensies, opsporing of pasgemaakte bedieners nie; sy enigste netwerkaktiwiteit is om jou toestel se ooreenstemmende Apple-aangebiedde taalpakket een keer by die eerste oopmaak af te laai (indien beskikbaar), by Apple te kyk vir bywerkings vir geïnstalleerde pakkette, en pakkette of bywerkings af te laai wanneer jy op Laai af, Werk by of Werk alles by tik."
-          }
-        },
-        "ar": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "يحتفظ Cursive بما تكتبه على جهاز %@ هذا. تعمل لوحة المفاتيح مع إيقاف «السماح بالوصول الكامل»، لذا يحظرها نظام iOS نفسه من الشبكة. لا يحتوي التطبيق على تحليلات أو إعلانات أو تتبّع أو خوادم مخصصة؛ نشاطه الشبكي الوحيد هو تنزيل حزمة اللغة المطابقة لجهازك والمستضافة لدى Apple مرة واحدة عند التشغيل الأول (إن توفرت)، والتحقق لدى Apple من وجود تحديثات للحزم المثبّتة، وتنزيل الحزم أو التحديثات عند النقر على «تنزيل» أو «تحديث» أو «تحديث الكل»."
-          }
-        },
-        "az": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive yazdıqlarınızı bu %@ üzərində saxlayır. Klaviatura Tam Giriş bağlı halda işləyir, buna görə də iOS özü onu şəbəkədən bloklayır. Tətbiqdə analitika, reklam, izləmə və ya xüsusi serverlər yoxdur; onun yeganə şəbəkə fəaliyyəti ilk açılışda cihazınıza uyğun Apple tərəfindən yerləşdirilən dil paketini bir dəfə endirmək (mövcud olduqda), quraşdırılmış paketlər üçün Apple-da yeniləmələri yoxlamaq və Endir, Yenilə və ya Hamısını yenilə düyməsinə toxunduqda paketləri və ya yeniləmələri endirməkdir."
-          }
-        },
-        "be": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive захоўвае тое, што вы друкуеце, на гэтым %@. Клавіятура працуе з выключаным Поўным доступам, таму сама iOS блакіруе ёй доступ да сеткі. У праграме няма аналітыкі, рэкламы, сачэння ці ўласных сервераў; адзіная сеткавая актыўнасць — аднаразовая спампоўка адпаведнага моўнага пакета з сервераў Apple пры першым запуску (калі ён даступны), праверка наяўнасці абнаўленняў усталяваных пакетаў у Apple, а таксама спампоўка пакетаў або абнаўленняў, калі вы націскаеце «Спампаваць», «Абнавіць» або «Абнавіць усе»."
-          }
-        },
-        "bg": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive запазва това, което пишете, на този %@. Клавиатурата работи при изключен Пълен достъп, така че самата iOS я блокира от мрежата. Приложението няма анализи, реклами, проследяване или собствени сървъри; единствената му мрежова активност е еднократното изтегляне на съответния за устройството ви езиков пакет, хостван от Apple, при първото стартиране (ако е наличен), проверката в Apple за актуализации на инсталираните пакети и изтеглянето на пакети или актуализации, когато докоснете „Изтегли“, „Актуализирай“ или „Актуализирай всички“."
-          }
-        },
-        "ca": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive manté el que escrius en aquest %@. El teclat funciona amb l'Accés total desactivat, així que el mateix iOS li bloqueja la xarxa. L'app no té analítiques, anuncis, seguiment ni servidors propis; la seva única activitat de xarxa és descarregar una sola vegada el paquet d'idioma allotjat per Apple corresponent al teu dispositiu en el primer inici (si està disponible), comprovar a Apple si hi ha actualitzacions dels paquets instal·lats i descarregar paquets o actualitzacions quan toques Descarrega, Actualitza o Actualitza-ho tot."
-          }
-        },
-        "cs": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive uchovává vše, co napíšete, v tomto zařízení (%@). Klávesnice funguje s vypnutým Plným přístupem, takže jí sám iOS blokuje přístup k síti. Aplikace nemá žádnou analytiku, reklamy, sledování ani vlastní servery; její jedinou síťovou aktivitou je jednorázové stažení odpovídajícího jazykového balíčku hostovaného společností Apple při prvním spuštění (pokud je k dispozici), kontrola aktualizací nainstalovaných balíčků u Apple a stahování balíčků nebo aktualizací po klepnutí na Stáhnout, Aktualizovat nebo Aktualizovat vše."
-          }
-        },
-        "cy": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Mae Cursive yn cadw’r hyn a deipiwch ar y %@ hwn. Mae’r bysellfwrdd yn gweithio gyda Mynediad Llawn wedi’i ddiffodd, felly mae iOS ei hun yn ei rwystro rhag y rhwydwaith. Nid oes gan yr ap unrhyw ddadansoddeg, hysbysebion, olrhain na gweinyddion personol; ei unig weithgaredd rhwydwaith yw lawrlwytho’r pecyn iaith a gynhelir gan Apple sy’n cyfateb i’ch dyfais unwaith ar y lansiad cyntaf (os yw ar gael), gwirio gydag Apple am ddiweddariadau i becynnau wedi’u gosod, a lawrlwytho pecynnau neu ddiweddariadau pan fyddwch yn tapio Lawrlwytho, Diweddaru neu Diweddaru’r cyfan."
-          }
-        },
-        "da": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive beholder det, du skriver, på denne %@. Tastaturet virker med Fuld adgang slået fra, så iOS selv blokerer det fra netværket. Appen har ingen analyse, reklamer, sporing eller egne servere; dens eneste netværksaktivitet er at hente din enheds matchende Apple-hostede sprogpakke én gang ved første start (hvis den er tilgængelig), at tjekke hos Apple for opdateringer til installerede pakker og at hente pakker eller opdateringer, når du trykker på Hent, Opdater eller Opdater alle."
-          }
-        },
-        "de": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive behält, was du tippst, auf diesem %@. Die Tastatur arbeitet mit deaktiviertem Vollzugriff, sodass iOS sie selbst vom Netzwerk trennt. Die App hat keine Analysen, Werbung, Tracking oder eigenen Server; ihre einzige Netzwerkaktivität ist das einmalige Laden des zu deinem Gerät passenden, von Apple gehosteten Sprachpakets beim ersten Start (falls verfügbar), die Prüfung bei Apple auf Updates für installierte Pakete sowie das Laden von Paketen oder Updates, wenn du auf „Laden“, „Aktualisieren“ oder „Alle aktualisieren“ tippst."
-          }
-        },
-        "el": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Το Cursive διατηρεί όσα πληκτρολογείτε σε αυτό το %@. Το πληκτρολόγιο λειτουργεί με απενεργοποιημένη την Πλήρη πρόσβαση, οπότε το ίδιο το iOS το αποκλείει από το δίκτυο. Η εφαρμογή δεν έχει αναλυτικά στοιχεία, διαφημίσεις, παρακολούθηση ή προσαρμοσμένους διακομιστές· η μόνη δικτυακή δραστηριότητα είναι η λήψη του αντίστοιχου για τη συσκευή σας πακέτου γλώσσας που φιλοξενεί η Apple μία φορά κατά την πρώτη εκκίνηση (αν είναι διαθέσιμο), ο έλεγχος στην Apple για ενημερώσεις των εγκατεστημένων πακέτων και η λήψη πακέτων ή ενημερώσεων όταν πατάτε «Λήψη», «Ενημέρωση» ή «Ενημέρωση όλων»."
-          }
-        },
-        "es": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive mantiene lo que escribes en este %@. El teclado funciona con Acceso total desactivado, por lo que iOS mismo le bloquea la red. La app no tiene analíticas, anuncios, rastreo ni servidores propios; su única actividad de red es descargar una vez el paquete de idioma alojado por Apple correspondiente a tu dispositivo en el primer lanzamiento (si está disponible), comprobar en Apple si hay actualizaciones para los paquetes instalados y descargar paquetes o actualizaciones cuando tocas Descargar, Actualizar o Actualizar todo."
-          }
-        },
-        "et": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive hoiab kõike, mida kirjutate, selles %@ seadmes. Klaviatuur töötab väljalülitatud täieliku juurdepääsuga (Full Access), seega blokeerib iOS ise selle pääsu võrku. Rakendusel puudub analüütika, reklaamid, jälgimine ja oma serverid; ainus võrgutegevus on teie seadmele vastava Apple’i majutatud keelepaketi ühekordne allalaadimine esimesel käivitamisel (kui see on saadaval), Apple’ist installitud pakettide uuenduste kontrollimine ning pakettide või uuenduste allalaadimine, kui puudutate valikut Laadi alla, Uuenda või Uuenda kõik."
-          }
-        },
-        "eu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive-k idazten duzuna %@ honetan gordetzen du. Teklatuak Sarbide osoa desaktibatuta duela funtzionatzen du, beraz iOSek berak blokeatzen dio sarerako sarbidea. Aplikazioak ez du analitikarik, iragarkirik, jarraipenik edo zerbitzari propiorik; sareko jarduera bakarra lehen abioan zure gailuari dagokion Apple-k ostatatutako hizkuntza-paketea behin deskargatzea (eskuragarri badago), instalatutako paketeen eguneraketak Apple-n egiaztatzea eta Deskargatu, Eguneratu edo Eguneratu guztiak sakatzean paketeak edo eguneraketak deskargatzea da."
-          }
-        },
-        "fa": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive آنچه تایپ می‌کنید را در همین %@ نگه می‌دارد. صفحه‌کلید با خاموش بودن «دسترسی کامل» کار می‌کند، بنابراین خود iOS دسترسی آن به شبکه را می‌بندد. برنامه هیچ تحلیلگر، تبلیغ، ردیابی یا سرور اختصاصی‌ای ندارد؛ تنها فعالیت شبکه‌ای آن دانلود یک‌باره بسته زبان میزبانی‌شده توسط Apple مطابق با دستگاهتان در اولین اجرا (در صورت در دسترس بودن)، بررسی وجود به‌روزرسانی برای بسته‌های نصب‌شده از Apple و دانلود بسته‌ها یا به‌روزرسانی‌ها هنگام ضربه زدن روی «دانلود»، «به‌روزرسانی» یا «به‌روزرسانی همه» است."
-          }
-        },
-        "fi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive pitää kirjoittamasi tiedot tässä laitteessa (%@). Näppäimistö toimii Täysi käyttö pois päältä, joten iOS itse estää sen verkkoyhteydet. Apissa ei ole analytiikkaa, mainoksia, seurantaa tai omia palvelimia; sen ainoa verkkoliikenne on laitettasi vastaavan Applen ylläpitämän kielipaketin lataaminen kerran ensimmäisellä käynnistyskerralla (jos saatavilla), asennettujen pakettien päivitysten tarkistaminen Applelta sekä pakettien tai päivitysten lataaminen, kun napautat Lataa, Päivitä tai Päivitä kaikki."
-          }
-        },
-        "fil": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Pinananatili ng Cursive ang tina-type mo sa %@ na ito. Gumagana ang keyboard nang naka-off ang Full Access, kaya mismong ang iOS ang nagba-block nito mula sa network. Walang analytics, ad, pagsubaybay, o custom server ang app; ang tanging aktibidad nito sa network ay ang minsang pag-download ng katugmang language pack ng iyong device na naka-host sa Apple sa unang paglunsad (kung available), pagsuri sa Apple para sa mga update sa mga naka-install na pack, at pag-download ng mga pack o update kapag na-tap mo ang I-download, I-update, o I-update lahat."
-          }
-        },
-        "fr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive conserve ce que vous écrivez sur cet %@. Le clavier fonctionne avec l'Accès complet désactivé : iOS lui bloque lui-même l'accès au réseau. L'app ne contient aucune analyse, publicité, suivi ni serveur propre ; sa seule activité réseau consiste à télécharger une fois au premier lancement le pack de langue hébergé par Apple correspondant à votre appareil (s'il est disponible), à vérifier auprès d'Apple la disponibilité de mises à jour pour les packs installés et à télécharger des packs ou des mises à jour lorsque vous touchez Télécharger, Mettre à jour ou Tout mettre à jour."
-          }
-        },
-        "ga": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Coinníonn Cursive a gclóscríobhann tú ar an %@ seo. Oibríonn an méarchlár agus Rochtain Iomlán múchta, mar sin cuireann iOS féin bac air ón líonra. Níl aon anailísíocht, fógraí, rianú ná freastalaithe saincheaptha ag an aip; is é an t-aon ghníomhaíocht líonra atá aige ná an pacáiste teanga arna n-óstáil ag Apple a mheaitseálann do ghléas a íoslódáil uair amháin ar an gcéad seoladh (má tá sé ar fáil), seiceáil le Apple le haghaidh nuashonruithe do phacáistí suiteáilte, agus pacáistí nó nuashonruithe a íoslódáil nuair a thapálann tú Íoslódáil, Nuashonraigh nó Nuashonraigh uile."
-          }
-        },
-        "gl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive garda o que escribes neste %@. O teclado funciona co Acceso total desactivado, polo que o propio iOS bloquéalle a rede. A app non ten analíticas, anuncios, rastrexo nin servidores propios; a súa única actividade de rede é descargar unha vez no primeiro inicio o paquete de idioma aloxado por Apple correspondente ao teu dispositivo (se está dispoñible), comprobar en Apple se hai actualizacións dos paquetes instalados e descargar paquetes ou actualizacións cando tocas Descargar, Actualizar ou Actualizar todo."
-          }
-        },
-        "he": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive שומרת את מה שאתה מקליד במכשיר %@ זה בלבד. המקלדת פועלת כשגישה מלאה כבויה, כך ש-iOS עצמה חוסמת אותה מהרשת. באפליקציה אין אנליטיקה, פרסומות, מעקב או שרתים מותאמים; פעילות הרשת היחידה שלה היא הורדה חד-פעמית בהפעלה הראשונה של חבילת השפה המתארחת אצל Apple המתאימה למכשיר שלך (אם זמינה), בדיקת עדכונים מול Apple עבור חבילות מותקנות, והורדת חבילות או עדכונים כשאתה מקיש על „הורד“, „עדכן“ או „עדכן הכול“."
-          }
-        },
-        "hi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "आप जो टाइप करते हैं, Cursive उसे इसी %@ पर रखता है। यह कीबोर्ड पूर्ण पहुँच (Full Access) बंद रहने पर भी काम करता है, इसलिए iOS स्वयं इसे नेटवर्क से रोक देता है। इस ऐप में कोई एनालिटिक्स, विज्ञापन, ट्रैकिंग या कस्टम सर्वर नहीं हैं; इसकी एकमात्र नेटवर्क गतिविधि पहली बार खोलने पर आपके डिवाइस से मेल खाने वाला Apple द्वारा होस्ट किया गया भाषा पैक एक बार डाउनलोड करना (यदि उपलब्ध हो), इंस्टॉल किए गए पैक के अपडेट के लिए Apple से जाँच करना, और जब आप \"डाउनलोड करें\", \"अपडेट करें\" या \"सभी अपडेट करें\" पर टैप करें तब पैक या अपडेट डाउनलोड करना है।"
-          }
-        },
-        "hu": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "A Cursive ezen az eszközön (%@) tartja, amit begépelsz. A billentyűzet kikapcsolt Teljes hozzáférés mellett működik, így maga az iOS tiltja le a hálózatról. Az appban nincs analitika, hirdetés, követés vagy saját szerver; az egyetlen hálózati tevékenysége, hogy az első indításkor egyszer letölti az eszközödnek megfelelő, Apple által tárolt nyelvi csomagot (ha elérhető), ellenőrzi az Apple-nél a telepített csomagok frissítéseit, valamint csomagokat vagy frissítéseket tölt le, amikor a „Letöltés”, a „Frissítés” vagy az „Összes frissítése” gombra koppintasz."
-          }
-        },
-        "hy": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive-ը պահում է ձեր մուտքագրածը այս %@-ում։ Ստեղնաշարն աշխատում է անջատված Լրիվ հասանելիությամբ, ուստի iOS-ը ինքն է արգելափակում այն ցանցից։ Հավելվածը չունի վերլուծություն, գովազդ, հետագծում կամ հատուկ սերվերներ. նրա միակ ցանցային գործունեությունը առաջին գործարկման ժամանակ ձեր սարքին համապատասխանող՝ Apple-ի սերվերներում տեղակայված լեզվական փաթեթը մեկ անգամ ներբեռնելն է (եթե այն հասանելի է), տեղադրված փաթեթների թարմացումները Apple-ի մոտ ստուգելը և փաթեթներ կամ թարմացումներ ներբեռնելը, երբ սեղմում եք «Ներբեռնել», «Թարմացնել» կամ «Թարմացնել բոլորը»։"
-          }
-        },
-        "id": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive menyimpan apa yang Anda ketik di %@ ini. Papan ketik bekerja dengan Akses Penuh dimatikan, sehingga iOS sendiri memblokirnya dari jaringan. Aplikasi ini tidak memiliki analitik, iklan, pelacakan, atau server khusus; satu-satunya aktivitas jaringannya adalah mengunduh satu kali paket bahasa yang dihosting Apple sesuai perangkat Anda saat pertama kali dibuka (jika tersedia), memeriksa pembaruan dari Apple untuk paket yang terpasang, dan mengunduh paket atau pembaruan saat Anda mengetuk Unduh, Perbarui, atau Perbarui semua."
-          }
-        },
-        "is": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive geymir það sem þú skrifar á þessum %@. Lyklaborðið virkar þegar slökkt er á Fullum aðgangi, þannig að iOS sjálft lokar á netaðgang þess. Appið hefur enga greiningu, auglýsingar, rakningu eða sérþjóna; eina netvirkni þess er að sækja einu sinni við fyrstu ræsingu samsvarandi tungumálapakka sem Apple hýsir fyrir tækið þitt (ef hann er í boði), athuga hvort Apple sé með uppfærslur fyrir uppsetta pakka og sækja pakka eða uppfærslur þegar þú ýtir á „Sækja“, „Uppfæra“ eða „Uppfæra alla“."
-          }
-        },
-        "it": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive mantiene ciò che digiti su questo %@. La tastiera funziona con Accesso completo disattivato, quindi è iOS stesso a bloccarle la rete. L'app non ha analisi, pubblicità, tracciamento né server propri; la sua unica attività di rete consiste nello scaricare una sola volta al primo avvio il pacchetto lingua ospitato da Apple corrispondente al tuo dispositivo (se disponibile), nel verificare su Apple eventuali aggiornamenti per i pacchetti installati e nello scaricare pacchetti o aggiornamenti quando tocchi Scarica, Aggiorna o Aggiorna tutti."
-          }
-        },
-        "ja": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive は入力内容をこの %@ 内にのみ保存します。キーボードは「フルアクセス」をオフにした状態で動作するため、iOS 自体がネットワークアクセスを遮断します。アプリには解析・広告・トラッキング・独自サーバーは一切なく、ネットワーク通信は、初回起動時にデバイスに対応する Apple がホストする言語パックを一度だけダウンロードすること（利用可能な場合）、インストール済みパックのアップデートを Apple に確認すること、および「ダウンロード」「アップデート」「すべてアップデート」をタップした際にパックやアップデートをダウンロードすることのみです。"
-          }
-        },
-        "ka": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive ინახავს თქვენს აკრეფილს ამ %@-ზე. კლავიატურა მუშაობს გამორთული სრული წვდომით, ამიტომ თავად iOS ბლოკავს მას ქსელიდან. აპს არ აქვს ანალიტიკა, რეკლამა, თვალთვალი ან საკუთარი სერვერები; მისი ერთადერთი ქსელური აქტივობაა პირველი გაშვებისას თქვენი მოწყობილობის შესაბამისი, Apple-ის სერვერებზე განთავსებული ენის პაკეტის ერთჯერადად ჩამოტვირთვა (თუ ხელმისაწვდომია), დაყენებული პაკეტების განახლებების შემოწმება Apple-თან და პაკეტების ან განახლებების ჩამოტვირთვა, როცა აჭერთ „ჩამოტვირთვა“, „განახლება“ ან „ყველას განახლება“."
-          }
-        },
-        "kk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive тергендеріңізді осы %@ құрылғысында сақтайды. Пернетақта Толық қолжетімділік өшірулі күйде жұмыс істейді, сондықтан iOS жүйесінің өзі оны желіден бұғаттайды. Қолданбада аналитика, жарнама, бақылау немесе бөгде серверлер жоқ; оның жалғыз желілік әрекеті — алғаш іске қосқанда Apple серверінде орналастырылған құрылғыңызға сәйкес тіл бумасын бір рет жүктеп алу (қолжетімді болса), орнатылған бумалардың жаңартуларын Apple-дан тексеру және «Жүктеп алу», «Жаңарту» немесе «Барлығын жаңарту» түймесін басқанда бумаларды немесе жаңартуларды жүктеп алу ғана."
-          }
-        },
-        "ko": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive는 사용자가 입력한 내용을 이 %@에만 보관해요. 키보드는 전체 접근이 꺼진 상태에서 작동하므로 iOS가 네트워크 연결을 원천 차단해요. 앱에는 분석, 광고, 추적 또는 자체 서버가 전혀 없으며, 유일한 네트워크 활동은 첫 실행 시 기기에 맞는 Apple 호스팅 언어 팩을 한 번 다운로드하고(가능한 경우), 설치된 팩의 업데이트를 Apple에서 확인하며, '다운로드', '업데이트' 또는 '모두 업데이트'를 탭할 때 팩이나 업데이트를 다운로드하는 것뿐이에요."
-          }
-        },
-        "ky": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive тергендериңизди ушул түзмөктө (%@) сактайт. Клавиатура Толук кирүү өчүрүлгөн абалда иштейт, ошондуктан iOS өзү аны тармактан бөгөттөйт. Колдонмодо аналитика, жарнама, көз салуу же өз серверлери жок; анын жалгыз тармактык аракети — биринчи жолу ишке киргизгенде түзмөгүңүзгө дал келген, Apple жайгаштырган тил топтомун бир жолу жүктөп алуу (эгер жеткиликтүү болсо), орнотулган топтомдор үчүн Apple'дан жаңыртууларды текшерүү жана «Жүктөп алуу», «Жаңыртуу» же «Баарын жаңыртуу» баскычын басканда топтомдорду же жаңыртууларды жүктөп алуу."
-          }
-        },
-        "lt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "„Cursive“ viską, ką rašote, laiko šiame %@. Klaviatūra veikia išjungus visišką prieigą (Full Access), todėl pati iOS blokuoja jos prieigą prie tinklo. Programoje nėra analitikos, reklamų, sekimo ar savų serverių; vienintelė jos tinklo veikla yra vieną kartą per pirmąjį paleidimą atsisiųsti jūsų įrenginiui tinkantį „Apple“ talpinamą kalbos paketą (jei toks yra), tikrinti, ar „Apple“ turi įdiegtų paketų naujinimų, ir atsisiųsti paketus arba naujinimus, kai bakstelite „Atsisiųsti“, „Atnaujinti“ arba „Atnaujinti visus“."
-          }
-        },
-        "lv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive visu jūsu rakstīto glabā šajā %@. Tastatūra darbojas ar izslēgtu Pilnu piekļuvi (Full Access), tāpēc pati iOS bloķē tai piekļuvi tīklam. Lietotnē nav analītikas, reklāmu, izsekošanas vai savu serveru; vienīgā tīkla darbība ir pirmajā palaišanas reizē vienreiz lejupielādēt jūsu ierīcei atbilstošo Apple mitināto valodas pakotni (ja tāda ir pieejama), pārbaudīt Apple, vai instalētajām pakotnēm nav atjauninājumu, un lejupielādēt pakotnes vai atjauninājumus, kad pieskaraties “Lejupielādēt”, “Atjaunināt” vai “Atjaunināt visas”."
-          }
-        },
-        "mk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive го чува она што го пишувате на овој уред (%@). Тастатурата работи со исклучен Целосен пристап, па самиот iOS ја блокира од мрежата. Апликацијата нема аналитика, реклами, следење или сопствени сервери; нејзината единствена мрежна активност е еднократно преземање при првото стартување на јазичниот пакет хостиран од Apple што одговара на вашиот уред (доколку е достапен), проверка кај Apple за ажурирања на инсталираните пакети и преземање пакети или ажурирања кога ќе допрете „Преземи“, „Ажурирај“ или „Ажурирај ги сите“."
-          }
-        },
-        "mn": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive таны бичсэн зүйлийг энэ %@ дээр л хадгална. Гар нь «Бүрэн хандалт» унтраалттай үед ажилладаг тул iOS өөрөө сүлжээнээс хаадаг. Апп дотор аналитик, зар, мөрдөлт болон тусгай сервер байхгүй; цорын ганц сүлжээний үйлдэл нь анх нээх үед таны төхөөрөмжид тохирох, Apple-ийн байршуулсан хэлний багцыг нэг удаа татах (боломжтой бол), суулгасан багцуудын шинэчлэлийг Apple-аас шалгах, мөн «Татах», «Шинэчлэх» эсвэл «Бүгдийг шинэчлэх» дээр товших үед багц эсвэл шинэчлэл татах явдал юм."
-          }
-        },
-        "ms": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive menyimpan perkara yang anda taip pada %@ ini. Papan kekunci berfungsi dengan Akses Penuh dimatikan, jadi iOS sendiri menyekatnya daripada rangkaian. Apl ini tiada analitik, iklan, penjejakan atau pelayan tersuai; satu-satunya aktiviti rangkaiannya ialah memuat turun pek bahasa yang dihoskan oleh Apple yang sepadan dengan peranti anda sekali pada pelancaran pertama (jika tersedia), menyemak Apple untuk kemas kini bagi pek yang dipasang, dan memuat turun pek atau kemas kini apabila anda mengetik Muat turun, Kemas kini atau Kemas kini semua."
-          }
-        },
-        "mt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive jżomm dak li tikteb fuq dan il-%@. It-tastiera taħdem b'Aċċess Sħiħ mitfi, għalhekk iOS stess jimblokkaha min-netwerk. L-app m'għandha l-ebda analitika, reklami, traċċar, jew servers personalizzati; l-unika attività tan-netwerk tagħha hija li tniżżel darba mal-ewwel ftuħ il-pakkett tal-lingwa ospitat minn Apple li jaqbel mat-tagħmir tiegħek (jekk ikun disponibbli), tiċċekkja ma' Apple għal aġġornamenti għall-pakketti installati, u tniżżel pakketti jew aġġornamenti meta tmiss Niżżel, Aġġorna jew Aġġorna kollha."
-          }
-        },
-        "nl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive houdt wat je typt op deze %@. Het toetsenbord werkt met Volledige toegang uit, zodat iOS zelf het netwerk blokkeert. De app heeft geen analyses, advertenties, tracking of eigen servers; de enige netwerkactiviteit is het bij de eerste keer openen eenmalig downloaden van het door Apple gehoste taalpakket dat bij je apparaat past (indien beschikbaar), het bij Apple controleren op updates voor geïnstalleerde pakketten en het downloaden van pakketten of updates wanneer je op 'Download', 'Werk bij' of 'Werk alles bij' tikt."
-          }
-        },
-        "no": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive beholder det du skriver på denne %@. Tastaturet fungerer med Full tilgang slått av, slik at iOS selv blokkerer det fra nettverket. Appen har ingen analyse, reklame, sporing eller egne servere; den eneste nettverksaktiviteten er å laste ned språkpakken fra Apple som passer til enheten din én gang ved første oppstart (hvis tilgjengelig), sjekke Apple for oppdateringer til installerte pakker og laste ned pakker eller oppdateringer når du trykker på «Last ned», «Oppdater» eller «Oppdater alle»."
-          }
-        },
-        "pl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive przechowuje to, co piszesz, na tym urządzeniu (%@). Klawiatura działa z wyłączonym Pełnym dostępem, więc sam system iOS blokuje jej dostęp do sieci. Aplikacja nie zawiera analityki, reklam, śledzenia ani własnych serwerów; jedyną aktywnością sieciową jest jednorazowe pobranie przy pierwszym uruchomieniu pakietu językowego hostowanego przez Apple odpowiadającego urządzeniu (jeśli jest dostępny), sprawdzanie w Apple dostępności uaktualnień zainstalowanych pakietów oraz pobieranie pakietów lub uaktualnień po stuknięciu Pobierz, Uaktualnij lub Uaktualnij wszystkie."
-          }
-        },
-        "pt": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive mantém o que você digita neste %@. O teclado funciona com Acesso Total desativado, então o próprio iOS bloqueia o acesso à rede. O app não tem análises, anúncios, rastreamento nem servidores próprios; sua única atividade de rede é baixar uma vez, na primeira abertura, o pacote de idioma correspondente hospedado pela Apple para o seu dispositivo (se disponível), verificar na Apple se há atualizações para os pacotes instalados e baixar pacotes ou atualizações quando você toca em Baixar, Atualizar ou Atualizar todos."
-          }
-        },
-        "ro": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive păstrează ceea ce tastezi pe acest %@. Tastatura funcționează cu Acces complet dezactivat, astfel încât iOS însuși o blochează de la rețea. Aplicația nu are analitice, reclame, urmărire sau servere proprii; singura sa activitate de rețea este descărcarea o singură dată, la prima lansare, a pachetului de limbă găzduit de Apple potrivit dispozitivului tău (dacă este disponibil), verificarea la Apple a actualizărilor pentru pachetele instalate și descărcarea de pachete sau actualizări atunci când apeși Descarcă, Actualizează sau Actualizează tot."
-          }
-        },
-        "ru": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive хранит всё, что вы вводите, на этом %@. Клавиатура работает с отключённым Полным доступом, поэтому сама iOS блокирует ей доступ к сети. В приложении нет аналитики, рекламы, трекинга и собственных серверов; единственная сетевая активность — однократная загрузка при первом запуске подходящего для вашего устройства языкового пакета, размещённого Apple (если он доступен), проверка обновлений установленных пакетов у Apple и загрузка пакетов или обновлений, когда вы нажимаете «Загрузить», «Обновить» или «Обновить все»."
-          }
-        },
-        "sk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive uchováva všetko, čo napíšete, v tomto zariadení (%@). Klávesnica funguje s vypnutým Plným prístupom, takže jej sám iOS blokuje prístup k sieti. Aplikácia nemá žiadnu analytiku, reklamy, sledovanie ani vlastné servery; jej jedinou sieťovou aktivitou je jednorazové stiahnutie zodpovedajúceho jazykového balíčka hostovaného spoločnosťou Apple pre vaše zariadenie pri prvom spustení (ak je k dispozícii), kontrola aktualizácií nainštalovaných balíčkov u spoločnosti Apple a sťahovanie balíčkov alebo aktualizácií po klepnutí na Stiahnuť, Aktualizovať alebo Aktualizovať všetky."
-          }
-        },
-        "sl": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive hrani vse, kar natipkate, na tej napravi (%@). Tipkovnica deluje z izklopljenim polnim dostopom, zato ji sam iOS preprečuje dostop do omrežja. Aplikacija nima analitike, oglasov, sledenja ali lastnih strežnikov; njena edina omrežna dejavnost je enkraten prenos ustreznega jezikovnega paketa, ki ga gosti Apple, za vašo napravo ob prvem zagonu (če je na voljo), preverjanje posodobitev za nameščene pakete pri Applu ter prenos paketov ali posodobitev, ko tapnete Prenesi, Posodobi ali Posodobi vse."
-          }
-        },
-        "sq": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive ruan çfarë shkruan në këtë %@. Tastiera punon me Qasjen e plotë të fikur, kështu që vetë iOS ia bllokon rrjetin. Aplikacioni nuk ka analitikë, reklama, gjurmim apo serverë të posaçëm; aktiviteti i tij i vetëm në rrjet është shkarkimi një herë në hapjen e parë i paketës gjuhësore përkatëse të strehuar nga Apple për pajisjen tënde (nëse është e disponueshme), kontrolli te Apple për përditësime të paketave të instaluara dhe shkarkimi i paketave ose përditësimeve kur prek Shkarko, Përditëso ose Përditëso të gjitha."
-          }
-        },
-        "sr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive чува оно што куцате на овом уређају (%@). Тастатура ради са искљученим Пуним приступом, тако да је сам iOS блокира од мреже. Апликација нема аналитику, огласе, праћење нити сопствене сервере; њена једина мрежна активност је једнократно преузимање одговарајућег језичког пакета који хостује Apple за ваш уређај при првом покретању (ако је доступан), провера ажурирања инсталираних пакета код компаније Apple и преузимање пакета или ажурирања када додирнете Преузми, Ажурирај или Ажурирај све."
-          }
-        },
-        "sv": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive behåller det du skriver på denna %@. Tangentbordet fungerar med Full åtkomst avstängd, så iOS självt blockerar det från nätverket. Appen har ingen analys, reklam, spårning eller egna servrar; dess enda nätverksaktivitet är att en gång vid första starten hämta det språkpaket från Apple som matchar din enhet (om det är tillgängligt), kontrollera hos Apple om det finns uppdateringar till installerade paket och hämta paket eller uppdateringar när du trycker på Hämta, Uppdatera eller Uppdatera alla."
-          }
-        },
-        "sw": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive huweka unachoandika kwenye %@ hii. Kibodi hufanya kazi Ufikiaji Kamili ukiwa umezimwa, kwa hivyo iOS yenyewe huizuia kutoka kwa mtandao. Programu haina takwimu, matangazo, ufuatiliaji, au seva maalum; shughuli yake pekee ya mtandao ni kupakua mara moja wakati wa uzinduzi wa kwanza kifurushi cha lugha kinachohifadhiwa na Apple kinacholingana na kifaa chako (ikiwa kinapatikana), kuangalia kwa Apple kama kuna masasisho ya vifurushi vilivyosakinishwa, na kupakua vifurushi au masasisho unapogusa Pakua, Sasisha, au Sasisha vyote."
-          }
-        },
-        "tg": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive навиштаҳои шуморо дар ҳамин %@ нигоҳ медорад. Клавиатура ҳангоми хомӯш будани Дастрасии пурра кор мекунад, бинобар ин худи iOS онро аз шабака мебандад. Барнома таҳлил, таблиғ, пайгирӣ ё серверҳои махсус надорад; ягона фаъолияти шабакавии он як бор ҳангоми оғози аввал боргирӣ кардани бастаи забонии мувофиқи дастгоҳи шумо, ки дар Apple ҷойгир аст (агар дастрас бошад), санҷидани навсозиҳо барои бастаҳои насбшуда дар Apple ва боргирии бастаҳо ё навсозиҳо ҳангоми пахш кардани Боргирӣ, Навсозӣ ё Навсозии ҳама мебошад."
-          }
-        },
-        "th": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive เก็บสิ่งที่คุณพิมพ์ไว้ใน %@ เครื่องนี้เท่านั้น แป้นพิมพ์ทำงานได้โดยปิด \"การเข้าถึงอย่างเต็มที่\" iOS จึงปิดกั้นการเชื่อมต่อเครือข่ายโดยตรง แอปนี้ไม่มีการวิเคราะห์ข้อมูล โฆษณา การติดตาม หรือเซิร์ฟเวอร์เฉพาะ กิจกรรมเครือข่ายเพียงอย่างเดียวคือการดาวน์โหลดชุดภาษาที่โฮสต์โดย Apple ซึ่งตรงกับอุปกรณ์ของคุณหนึ่งครั้งเมื่อเปิดแอปครั้งแรก (หากมี) การตรวจสอบการอัปเดตชุดภาษาที่ติดตั้งไว้จาก Apple และการดาวน์โหลดชุดภาษาหรือการอัปเดตเมื่อคุณแตะ ดาวน์โหลด อัปเดต หรือ อัปเดตทั้งหมด"
-          }
-        },
-        "tr": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive yazdıklarınızı bu %@ üzerinde tutar. Klavye Tam Erişim kapalıyken çalışır; bu nedenle iOS'un kendisi klavyenin ağa erişmesini engeller. Uygulamada analiz, reklam, izleme veya özel sunucular yoktur; tek ağ etkinliği, ilk açılışta cihazınızla eşleşen ve Apple tarafından barındırılan dil paketinin bir kez indirilmesi (varsa), yüklü paketler için Apple'da güncellemelerin kontrol edilmesi ve İndir, Güncelle veya Tümünü güncelle seçeneklerine dokunduğunuzda paketlerin ya da güncellemelerin indirilmesidir."
-          }
-        },
-        "uk": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive зберігає все, що ви вводите, лише на цьому %@. Клавіатура працює з вимкненим повним доступом, тож сама iOS блокує їй доступ до мережі. Програма не містить аналітики, реклами, відстеження чи власних серверів; єдина мережева активність — одноразове завантаження під час першого запуску відповідного мовного пакета з серверів Apple для вашого пристрою (якщо він доступний), перевірка в Apple наявності оновлень для встановлених пакетів і завантаження пакетів або оновлень, коли ви торкаєтеся «Завантажити», «Оновити» або «Оновити всі»."
-          }
-        },
-        "ur": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive آپ کی ٹائپ کردہ تحریر کو اسی %@ پر رکھتا ہے۔ کی بورڈ مکمل رسائی بند ہونے کے ساتھ کام کرتا ہے، اس لیے iOS خود اسے نیٹ ورک سے روکتا ہے۔ ایپ میں کوئی تجزیات، اشتہارات، ٹریکنگ یا کسٹم سرورز نہیں ہیں؛ اس کی واحد نیٹ ورک سرگرمی پہلی بار لانچ ہونے پر آپ کے ڈیوائس سے مطابقت رکھنے والا Apple کا میزبان کردہ زبان پیک ایک بار ڈاؤن لوڈ کرنا (اگر دستیاب ہو)، انسٹال شدہ پیکس کے لیے Apple سے اپ ڈیٹس چیک کرنا، اور جب آپ \"ڈاؤن لوڈ کریں\"، \"اپ ڈیٹ کریں\" یا \"سبھی اپ ڈیٹ کریں\" پر ٹیپ کریں تو پیکس یا اپ ڈیٹس ڈاؤن لوڈ کرنا ہے۔"
-          }
-        },
-        "uz": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive yozganlaringizni shu %@da saqlaydi. Klaviatura Toʻliq kirish oʻchirilgan holda ishlaydi, shuning uchun iOSʼning oʻzi uni tarmoqdan bloklaydi. Ilovada tahlil, reklama, kuzatuv yoki maxsus serverlar yoʻq; uning yagona tarmoq faoliyati birinchi ishga tushirishda qurilmangizga mos keladigan Apple serverlaridagi til paketini bir marta yuklab olish (agar mavjud boʻlsa), oʻrnatilgan paketlar uchun Appleʼdan yangilanishlarni tekshirish hamda Yuklab olish, Yangilash yoki Barchasini yangilash tugmasini bosganingizda paketlar yoki yangilanishlarni yuklab olishdir."
-          }
-        },
-        "vi": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive giữ mọi nội dung bạn gõ trên %@ này. Bàn phím hoạt động khi tắt Quyền truy cập đầy đủ, nên chính iOS sẽ chặn bàn phím kết nối mạng. Ứng dụng không có phân tích, quảng cáo, theo dõi hay máy chủ riêng; hoạt động mạng duy nhất là tải gói ngôn ngữ do Apple lưu trữ phù hợp với thiết bị của bạn một lần khi mở ứng dụng lần đầu (nếu có), kiểm tra với Apple các bản cập nhật cho những gói đã cài đặt, và tải gói hoặc bản cập nhật khi bạn chạm vào Tải xuống, Cập nhật hoặc Cập nhật tất cả."
-          }
-        },
-        "zh-Hans": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive 将你输入的内容仅保存在这台 %@ 上。键盘在关闭“完全访问”的情况下运行，由 iOS 系统直接阻止其联网。本应用不含分析、广告、追踪或自有服务器；唯一的网络活动是在首次启动时一次性下载与设备匹配的 Apple 托管语言包（如有）、向 Apple 检查已安装语言包的更新，以及在你轻点“下载”、“更新”或“全部更新”时下载语言包或更新。"
-          }
-        },
-        "zh-Hant": {
-          "stringUnit": {
-            "state": "translated",
-            "value": "Cursive 會將你輸入的內容僅保存在這台 %@ 上。鍵盤在關閉「完全取用」時也能正常運作，由 iOS 系統直接阻擋其連線至網路。本 App 不含任何分析、廣告、追蹤或自有伺服器；唯一的網路活動，是在首次啟動時一次性下載與裝置相符、由 Apple 託管的語言套件（如有）、向 Apple 檢查已安裝套件的更新，以及在你點一下「下載」、「更新」或「全部更新」時下載套件或更新。"
           }
         }
       }
