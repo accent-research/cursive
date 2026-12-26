@@ -219,8 +219,13 @@ struct ContentView: View {
             newValue.save()
             KeyboardSettings.writeSharedFile()
         }
-        .environment(\.locale, settings.primaryLanguage.uiLocale)
-        .languagePackUpdatePrompt(manager: languagePackManager)
+        .environment(
+            \.locale,
+            (UITestHook.isActive
+                ? settings.primaryLanguage
+                : KeyboardSettings.effectiveUILanguage(settings: settings)).uiLocale
+        )
+        .languagePackUpdatePrompt(settings: $settings, manager: languagePackManager)
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 SystemAccessibility.syncCurrent()

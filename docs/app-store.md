@@ -30,7 +30,7 @@ Builds expire 90 days after upload.
 
 - `scripts/testflight.sh [--upload]`: archive and export or upload. The first upload went through Xcode's Organizer (2026-11-14: the App Manager key can't use cloud-managed distribution certificates; start Xcode from the Dock, not a terminal, or Homebrew's rsync breaks packaging).
 - `scripts/build-language-packs.sh`: builds the 63 optional `.aar` Apple-hosted Managed Background Assets archives across 12 writing systems (`en-GB`, `en-CA`, `en-AU` from regional SCOWL `B`/`C`/`D` + English C4 shard `00000` + `slang.txt`; 37 Latin packs, 10 Cyrillic packs including `ru`/`kk`/`uk`, 3 LTR alphabetic packs `el`/`hy`/`ka`, 4 RTL abjad packs `ar`/`he`/`fa`/`ur`, Korean Hangul `ko`, Simplified & Traditional Chinese `zh-Hans`/`zh-Hant` via `build_chinese_pack.py`, Japanese `ja` via `build_japanese_pack.py`, Hindi Devanagari `hi` via `build_hindi_pack.py`, and Thai `th` via `build_thai_pack.py`).
-- `scripts/asc.py builds | what-to-test <build> <text> | groups | profiles <name>... | create-profile <bundle_id> <name> [--development] | asset-packs <dist_dir> [--force] | share-beta <build> <group>... [--version <v>]`: the App Store Connect API with the same key (`uv run --no-project --with 'pyjwt[crypto]' python scripts/asc.py …`). Inviting team users needs an Admin key or the website.
+- `scripts/asc.py builds | what-to-test <build> <text> | groups | profiles <name>... | create-profile <bundle_id> <name> [--development] | asset-packs <dist_dir> [--force] | share-beta <build> <group>... [--version <v>] | sync-testflight-localizations <json> [<build> [<v>]] | sync-store-localizations <json> [--version <v>]`: the App Store Connect API with the same key (`uv run --no-project --with 'pyjwt[crypto]' python scripts/asc.py …`). Inviting team users needs an Admin key or the website. Localized App Store & TestFlight metadata lives in `scripts/asc_localizations/1.2.1.json` (38 ASC locales).
 
 ## Test Information (TestFlight → Test Information)
 
@@ -131,7 +131,8 @@ Ready-to-apply `en-US` App Store Connect metadata (Guideline 2.3 compliant: no p
   >
   > LANGUAGE UX & UPDATES
   > • Single global language setting in Settings → Languages with alphabetical sorting, search, immediate UI translation across all 60 locales, and 25-language offensive-word lists.
-  > • Automatic update checks for installed optional language packs when you open Cursive (or Settings → Languages), with an update prompt and 1-tap Update / Update all (downloads and updates remain tap-only).
+  > • Automatic first-launch device language setup downloads your system language pack if available (additional packs remain tap-only).
+  > • Automatic update checks for installed optional language packs when you open Cursive (or Settings → Languages), with an update prompt and 1-tap Update / Update all.
   >
   > SWIPING, AUTOCORRECT & POLISH
   > • Double-loop swipe-up ALL CAPS with an animated 3-mode tutorial, Row-1 knee detection, and smoother live swipe preview.
@@ -149,7 +150,7 @@ Ready-to-apply `en-US` App Store Connect metadata (Guideline 2.3 compliant: no p
   >
   > PRIVATE BY DESIGN
   > • Works with Full Access turned off, so iOS itself keeps the keyboard off the network.
-  > • No analytics, ads, tracking, or custom servers. When you open Cursive (or Settings → Languages), the app checks Apple for updates to installed optional packs; packs download or update only when you tap Download, Update, or Update all.
+  > • No analytics, ads, tracking, or custom servers. On first launch, Cursive downloads your device language pack if available; additional packs and updates download only when you tap Download, Update, or Update all.
   > • Learning is optional and stays on your device. Private mode turns it off, and it's never used in password and other sensitive fields.
   > • Uses your Contacts names and Text Replacements strictly in memory — never written to disk, still no Full Access.
   > • Open source under Apache 2.0 at github.com/accent-research/cursive — inspect every line of code and how the models are built.

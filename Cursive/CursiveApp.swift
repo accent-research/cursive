@@ -9,7 +9,12 @@ nonisolated enum AppStrings {
 struct CursiveApp: App {
     init() {
         UITestHook.applySettings()
-        KeyboardKitStrings.setActiveLanguage(KeyboardSettings.load().primaryLanguage)
+        let store = KeyboardSettings.sharedDefaults()
+        let loaded = KeyboardSettings.load(from: store)
+        let initialUI = UITestHook.isActive
+            ? loaded.primaryLanguage
+            : KeyboardSettings.effectiveUILanguage(settings: loaded, in: store)
+        KeyboardKitStrings.setActiveLanguage(initialUI)
         SystemAccessibility.syncCurrent()
     }
 

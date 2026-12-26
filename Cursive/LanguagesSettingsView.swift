@@ -79,9 +79,9 @@ struct LanguagesSettingsView: View {
                     Text("Available language packs")
                 } footer: {
                     Text("""
-                        Language packs are hosted by Apple and downloaded only when you tap Download \
-                        or Update. Opening Cursive checks Apple for updates to installed packs; \
-                        nothing is downloaded automatically, and the keyboard itself never has network access.
+                        Language packs are hosted by Apple. On first launch, Cursive downloads your \
+                        device language if available; additional packs and updates download only when \
+                        you tap Download or Update, and the keyboard itself never has network access.
                         """)
                 }
             }

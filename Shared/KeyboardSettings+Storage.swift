@@ -15,6 +15,24 @@ public extension KeyboardSettings {
         return load { store.object(forKey: $0) }
     }
 
+    static func hasStoredPrimaryLanguage(in store: UserDefaults? = sharedDefaults()) -> Bool {
+        guard let raw = store?.string(forKey: KeyboardLanguage.primaryKey) else { return false }
+        return KeyboardLanguage(rawValue: raw) != nil
+    }
+
+    /// Active UI language before or after first-launch pack bootstrap: uses stored
+    /// `primaryLanguage` once persisted, or `KeyboardLanguage.bestMatch` on a brand-new
+    /// install so the UI renders in the user's system language immediately on frame 1.
+    static func effectiveUILanguage(
+        settings: KeyboardSettings,
+        in store: UserDefaults? = sharedDefaults(),
+        preferredLanguages: [String] = Locale.preferredLanguages
+    ) -> KeyboardLanguage {
+        hasStoredPrimaryLanguage(in: store)
+            ? settings.primaryLanguage
+            : KeyboardLanguage.bestMatch(for: preferredLanguages)
+    }
+
     /// Reads settings from stored values (e.g. the shared settings file).
     static func load(values: [String: Any]) -> KeyboardSettings {
         load { values[$0] }

@@ -60858,366 +60858,366 @@
         }
       }
     },
-    "Language packs are hosted by Apple and downloaded only when you tap Download or Update. Opening Cursive checks Apple for updates to installed packs; nothing is downloaded automatically, and the keyboard itself never has network access.": {
+    "Language packs are hosted by Apple. On first launch, Cursive downloads your device language if available; additional packs and updates download only when you tap Download or Update, and the keyboard itself never has network access.": {
       "localizations": {
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Language packs are hosted by Apple and downloaded only when you tap Download or Update. Opening Cursive checks Apple for updates to installed packs; nothing is downloaded automatically, and the keyboard itself never has network access."
+            "value": "Language packs are hosted by Apple. On first launch, Cursive downloads your device language if available; additional packs and updates download only when you tap Download or Update, and the keyboard itself never has network access."
           }
         },
         "af": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taalpakkette word deur Apple aangebied en slegs afgelaai wanneer jy Laai af of Werk by tik. Deur Cursive oop te maak, word Apple nagegaan vir opdaterings vir geïnstalleerde pakkette; niks word outomaties afgelaai nie, en die sleutelbord self het nooit netwerktoegang nie."
+            "value": "Taalpakkette word deur Apple aangebied. Wanneer jy Cursive die eerste keer oopmaak, laai dit jou toesteltaal af indien beskikbaar; bykomende pakkette en opdaterings word slegs afgelaai wanneer jy Laai af of Werk by tik, en die sleutelbord self het nooit netwerktoegang nie."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "تستضيف Apple حزم اللغات ولا يتم تنزيلها إلا عند النقر على «تنزيل» أو «تحديث». يؤدي فتح Cursive إلى التحقق من Apple بحثًا عن تحديثات للحزم المثبّتة؛ ولا يتم تنزيل أي شيء تلقائيًا، ولا تملك لوحة المفاتيح نفسها أي وصول إلى الشبكة مطلقًا."
+            "value": "تستضيف Apple حزم اللغات. عند التشغيل الأول، ينزّل Cursive لغة جهازك إذا كانت متوفرة؛ ولا يتم تنزيل الحزم الإضافية والتحديثات إلا عند النقر على «تنزيل» أو «تحديث»، ولا تملك لوحة المفاتيح نفسها أي وصول إلى الشبكة مطلقًا."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dil paketləri Apple tərəfindən yerləşdirilir və yalnız Endir və ya Yenilə düyməsinə toxunduğunuz zaman endirilir. Cursive-i açmaq quraşdırılmış paketlər üçün Apple-da yeniləmələri yoxlayır; avtomatik olaraq heç nə endirilmir və klaviaturanın özünün heç vaxt şəbəkəyə çıxışı olmur."
+            "value": "Dil paketləri Apple tərəfindən yerləşdirilir. İlk dəfə açıldıqda Cursive mövcuddursa cihazınızın dilini endirir; əlavə paketlər və yeniləmələr yalnız Endir və ya Yenilə düyməsinə toxunduğunuz zaman endirilir və klaviaturanın özünün heç vaxt şəbəkəyə çıxışı olmur."
           }
         },
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "Моўныя пакеты размяшчаюцца на серверах Apple і спампоўваюцца толькі тады, калі вы націскаеце «Спампаваць» або «Абнавіць». Адкрыццё Cursive правярае ў Apple наяўнасць абнаўленняў для ўсталяваных пакетаў; нічога не спампоўваецца аўтаматычна, а сама клавіятура ніколі не мае доступу да сеткі."
+            "value": "Моўныя пакеты размяшчаюцца на серверах Apple. Пры першым запуску Cursive спампоўвае мову вашай прылады, калі яна даступная; дадатковыя пакеты і абнаўленні спампоўваюцца толькі тады, калі вы націскаеце «Спампаваць» або «Абнавіць», а сама клавіятура ніколі не мае доступу да сеткі."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Езиковите пакети се хостват от Apple и се изтеглят само когато докоснете Изтегли или Актуализирай. Отварянето на Cursive проверява в Apple за актуализации на инсталираните пакети; нищо не се изтегля автоматично, а самата клавиатура никога няма достъп до мрежата."
+            "value": "Езиковите пакети се хостват от Apple. При първото стартиране Cursive изтегля езика на устройството ви, ако е наличен; допълнителните пакети и актуализациите се изтеглят само когато докоснете Изтегли или Актуализирай, а самата клавиатура никога няма достъп до мрежата."
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Els paquets d'idioma són allotjats per Apple i només es descarreguen quan toques Descarrega o Actualitza. En obrir Cursive, es comprova a Apple si hi ha actualitzacions per als paquets instal·lats; no es descarrega res automàticament i el teclat no té mai accés a la xarxa."
+            "value": "Els paquets d'idioma són allotjats per Apple. En obrir-se per primera vegada, Cursive descarrega l'idioma del dispositiu si està disponible; els paquets addicionals i les actualitzacions només es descarreguen quan toques Descarrega o Actualitza, i el teclat no té mai accés a la xarxa."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jazykové balíčky hostuje Apple a stahují se jen tehdy, když klepnete na Stáhnout nebo Aktualizovat. Otevřením Cursive se u Apple zkontrolují aktualizace nainstalovaných balíčků; nic se nestahuje automaticky a samotná klávesnice nemá nikdy přístup k síti."
+            "value": "Jazykové balíčky hostuje Apple. Při prvním spuštění Cursive stáhne jazyk vašeho zařízení, pokud je k dispozici; další balíčky a aktualizace se stahují jen tehdy, když klepnete na Stáhnout nebo Aktualizovat, a samotná klávesnice nemá nikdy přístup k síti."
           }
         },
         "cy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Cynhelir pecynnau iaith gan Apple ac fe’u lawrlwythir dim ond pan fyddwch yn tapio Lawrlwytho neu Diweddaru. Mae agor Cursive yn gwirio Apple am ddiweddariadau i becynnau sydd wedi’u gosod; ni chaiff dim ei lawrlwytho’n awtomatig, ac nid oes gan y bysellfwrdd ei hun fynediad at y rhwydwaith byth."
+            "value": "Cynhelir pecynnau iaith gan Apple. Wrth agor am y tro cyntaf, mae Cursive yn lawrlwytho iaith eich dyfais os yw ar gael; dim ond pan fyddwch yn tapio Lawrlwytho neu Diweddaru y lawrlwythir pecynnau ychwanegol a diweddariadau, ac nid oes gan y bysellfwrdd ei hun fynediad at y rhwydwaith byth."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sprogpakker hostes af Apple og hentes kun, når du trykker på Hent eller Opdater. Når du åbner Cursive, tjekkes der hos Apple for opdateringer til installerede pakker; intet hentes automatisk, og selve tastaturet har aldrig netværksadgang."
+            "value": "Sprogpakker hostes af Apple. Ved første åbning henter Cursive sproget på din enhed, hvis det er tilgængeligt; ekstra pakker og opdateringer hentes kun, når du trykker på Hent eller Opdater, og selve tastaturet har aldrig netværksadgang."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sprachpakete werden von Apple gehostet und erst geladen, wenn du auf Laden oder Aktualisieren tippst. Beim Öffnen von Cursive wird bei Apple nach Updates für installierte Pakete gesucht; nichts wird automatisch geladen und die Tastatur selbst hat niemals Netzwerkzugriff."
+            "value": "Sprachpakete werden von Apple gehostet. Beim ersten Start lädt Cursive die Sprache deines Geräts, falls verfügbar; weitere Pakete und Updates werden nur geladen, wenn du auf Laden oder Aktualisieren tippst, und die Tastatur selbst hat niemals Netzwerkzugriff."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Τα πακέτα γλωσσών φιλοξενούνται από την Apple και λαμβάνονται μόνο όταν πατήσετε «Λήψη» ή «Ενημέρωση». Ανοίγοντας το Cursive γίνεται έλεγχος στην Apple για ενημερώσεις στα εγκατεστημένα πακέτα· τίποτα δεν λαμβάνεται αυτόματα και το ίδιο το πληκτρολόγιο δεν έχει ποτέ πρόσβαση στο δίκτυο."
+            "value": "Τα πακέτα γλωσσών φιλοξενούνται από την Apple. Κατά την πρώτη εκκίνηση, το Cursive λαμβάνει τη γλώσσα της συσκευής σας εάν είναι διαθέσιμη· τα πρόσθετα πακέτα και οι ενημερώσεις λαμβάνονται μόνο όταν πατήσετε «Λήψη» ή «Ενημέρωση» και το ίδιο το πληκτρολόγιο δεν έχει ποτέ πρόσβαση στο δίκτυο."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Apple aloja los paquetes de idioma y solo se descargan cuando tocas Descargar o Actualizar. Al abrir Cursive se comprueba en Apple si hay actualizaciones para los paquetes instalados; nada se descarga automáticamente y el teclado nunca tiene acceso a la red."
+            "value": "Apple aloja los paquetes de idioma. En el primer inicio, Cursive descarga el idioma de tu dispositivo si está disponible; los paquetes adicionales y las actualizaciones solo se descargan cuando tocas Descargar o Actualizar, y el teclado nunca tiene acceso a la red."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Keelepakette majutab Apple ja need laaditakse alla ainult siis, kui puudutate nuppu Laadi alla või Uuenda. Cursive’i avamine kontrollib Apple’ist installitud pakettide uuendusi; midagi ei laadita alla automaatselt ja klaviatuuril endal pole kunagi võrguühendust."
+            "value": "Keelepakette majutab Apple. Esmakordsel käivitamisel laadib Cursive alla teie seadme keele, kui see on saadaval; lisapakette ja uuendusi laaditakse alla ainult siis, kui puudutate nuppu Laadi alla või Uuenda, ja klaviatuuril endal pole kunagi võrguühendust."
           }
         },
         "eu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Hizkuntza-paketeak Apple-k ostatatzen ditu eta Deskargatu edo Eguneratu sakatzen duzunean soilik deskargatzen dira. Cursive irekitzean, instalatutako paketeetarako eguneratzerik badagoen egiaztatzen da Apple-n; ez da ezer automatikoki deskargatzen, eta teklatuak berak ez du inoiz sarerako sarbiderik."
+            "value": "Hizkuntza-paketeak Apple-k ostatatzen ditu. Lehen aldiz abiaraztean, Cursive-k zure gailuaren hizkuntza deskargatzen du eskuragarri badago; pakete osagarriak eta eguneratzeak Deskargatu edo Eguneratu sakatzen duzunean soilik deskargatzen dira, eta teklatuak berak ez du inoiz sarerako sarbiderik."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "بسته‌های زبان نزد Apple میزبانی می‌شوند و فقط با ضربه زدن روی «دانلود» یا «به‌روزرسانی» دریافت می‌گردند. باز کردن Cursive، به‌روزرسانی‌های بسته‌های نصب‌شده را از Apple بررسی می‌کند؛ هیچ‌چیز به‌صورت خودکار دانلود نمی‌شود و خود صفحه‌کلید هرگز دسترسی شبکه ندارد."
+            "value": "بسته‌های زبان نزد Apple میزبانی می‌شوند. در نخستین اجرا، Cursive در صورت در دسترس بودن، زبان دستگاه شما را دانلود می‌کند؛ بسته‌های اضافی و به‌روزرسانی‌ها فقط با ضربه زدن روی «دانلود» یا «به‌روزرسانی» دریافت می‌شوند و خود صفحه‌کلید هرگز دسترسی شبکه ندارد."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kielipaketteja ylläpitää Apple, ja ne ladataan vain, kun napautat Lataa tai Päivitä. Cursiven avaaminen tarkistaa Applelta asennettujen pakettien päivitykset; mitään ei ladata automaattisesti, eikä näppäimistöllä itsellään ole koskaan verkkoyhteyttä."
+            "value": "Kielipaketteja ylläpitää Apple. Ensimmäisellä käynnistyksellä Cursive lataa laitteesi kielen, jos se on saatavilla; lisäpaketit ja päivitykset ladataan vain, kun napautat Lataa tai Päivitä, eikä näppäimistöllä itsellään ole koskaan verkkoyhteyttä."
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Naka-host sa Apple ang mga language pack at dina-download lamang kapag na-tap mo ang I-download o I-update. Sinusuri ng pagbubukas ng Cursive sa Apple kung may mga update para sa mga naka-install na pack; walang awtomatikong dina-download, at kailanman ay walang access sa network ang mismong keyboard."
+            "value": "Naka-host sa Apple ang mga language pack. Sa unang paglunsad, dina-download ng Cursive ang wika ng iyong device kung available; ang mga karagdagang pack at update ay dina-download lamang kapag na-tap mo ang I-download o I-update, at kailanman ay walang access sa network ang mismong keyboard."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Les packs de langue sont hébergés par Apple et téléchargés uniquement lorsque vous touchez Télécharger ou Mettre à jour. L'ouverture de Cursive vérifie auprès d'Apple si des mises à jour sont disponibles pour les packs installés ; rien n'est téléchargé automatiquement et le clavier n'a jamais accès au réseau."
+            "value": "Les packs de langue sont hébergés par Apple. Au premier lancement, Cursive télécharge la langue de votre appareil si elle est disponible ; les packs supplémentaires et les mises à jour ne sont téléchargés que lorsque vous touchez Télécharger ou Mettre à jour, et le clavier n'a jamais accès au réseau."
           }
         },
         "ga": {
           "stringUnit": {
             "state": "translated",
-            "value": "Déanann Apple pacáistí teanga a óstáil agus ní íoslódáiltear iad ach amháin nuair a thapálann tú Íoslódáil nó Nuashonraigh. Nuair a osclaítear Cursive, seiceáiltear Apple le haghaidh nuashonruithe ar phacáistí suiteáilte; ní íoslódáiltear aon rud go huathoibríoch, agus ní bhíonn rochtain líonra ag an méarchlár féin riamh."
+            "value": "Déanann Apple pacáistí teanga a óstáil. Ar an gcéad seoladh, íoslódálann Cursive teanga do ghléis má tá sí ar fáil; ní íoslódáiltear pacáistí breise ná nuashonruithe ach amháin nuair a thapálann tú Íoslódáil nó Nuashonraigh, agus ní bhíonn rochtain líonra ag an méarchlár féin riamh."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Os paquetes de idioma están aloxados por Apple e descárganse só cando tocas Descargar ou Actualizar. Ao abrir Cursive compróbase en Apple se hai actualizacións para os paquetes instalados; non se descarga nada automaticamente e o propio teclado nunca ten acceso á rede."
+            "value": "Os paquetes de idioma están aloxados por Apple. No primeiro inicio, Cursive descarga o idioma do teu dispositivo se está dispoñible; os paquetes adicionais e as actualizacións descárganse só cando tocas Descargar ou Actualizar, e o propio teclado nunca ten acceso á rede."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "חבילות השפה מתארחות אצל Apple ויורדות רק כשאתה מקיש על הורד או עדכן. פתיחת Cursive בודקת מול Apple אם יש עדכונים לחבילות המותקנות; דבר לא יורד אוטומטית, ולמקלדת עצמה אין לעולם גישה לרשת."
+            "value": "חבילות השפה מתארחות אצל Apple. בהפעלה הראשונה, Cursive מורידה את שפת המכשיר שלך אם היא זמינה; חבילות נוספות ועדכונים יורדים רק כשאתה מקיש על הורד או עדכן, ולמקלדת עצמה אין לעולם גישה לרשת."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "भाषा पैक Apple द्वारा होस्ट किए जाते हैं और केवल आपके डाउनलोड करें या अपडेट करें पर टैप करने पर डाउनलोड होते हैं। Cursive खोलने पर इंस्टॉल किए गए पैक के अपडेट के लिए Apple की जाँच की जाती है; कुछ भी अपने आप डाउनलोड नहीं होता, और कीबोर्ड को कभी नेटवर्क पहुँच नहीं मिलती।"
+            "value": "भाषा पैक Apple द्वारा होस्ट किए जाते हैं। पहली बार खोलने पर, यदि उपलब्ध हो, तो Cursive आपके डिवाइस की भाषा डाउनलोड करता है; अतिरिक्त पैक और अपडेट केवल तभी डाउनलोड होते हैं जब आप डाउनलोड करें या अपडेट करें पर टैप करते हैं, और कीबोर्ड को कभी नेटवर्क पहुँच नहीं मिलती।"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A nyelvi csomagokat az Apple tárolja, és csak akkor töltődnek le, ha a Letöltés vagy a Frissítés gombra koppintasz. A Cursive megnyitása ellenőrzi az Apple-nél a telepített csomagok frissítéseit; semmi sem töltődik le automatikusan, és maga a billentyűzet sosem fér hozzá a hálózathoz."
+            "value": "A nyelvi csomagokat az Apple tárolja. Első indításkor a Cursive letölti az eszközöd nyelvét, ha elérhető; további csomagok és frissítések csak akkor töltődnek le, ha a Letöltés vagy a Frissítés gombra koppintasz, és maga a billentyűzet sosem fér hozzá a hálózathoz."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Լեզվական փաթեթները տեղակայված են Apple-ի մոտ և ներբեռնվում են միայն երբ դուք սեղմում եք Ներբեռնել կամ Թարմացնել։ Cursive-ը բացելիս Apple-ում ստուգվում են տեղադրված փաթեթների թարմացումները․ ոչինչ ինքնաբերաբար չի ներբեռնվում, իսկ ստեղնաշարը երբեք ցանցային հասանելիություն չունի։"
+            "value": "Լեզվական փաթեթները տեղակայված են Apple-ի մոտ։ Առաջին բացման ժամանակ Cursive-ը ներբեռնում է ձեր սարքի լեզուն, եթե այն հասանելի է․ լրացուցիչ փաթեթներն ու թարմացումները ներբեռնվում են միայն երբ դուք սեղմում եք Ներբեռնել կամ Թարմացնել, իսկ ստեղնաշարը երբեք ցանցային հասանելիություն չունի։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paket bahasa dihosting oleh Apple dan hanya diunduh saat Anda mengetuk Unduh atau Perbarui. Membuka Cursive akan memeriksa pembaruan ke Apple untuk paket yang terpasang; tidak ada yang diunduh secara otomatis, dan papan ketik sendiri tidak pernah memiliki akses jaringan."
+            "value": "Paket bahasa dihosting oleh Apple. Saat pertama kali dibuka, Cursive mengunduh bahasa perangkat Anda jika tersedia; paket tambahan dan pembaruan hanya diunduh saat Anda mengetuk Unduh atau Perbarui, dan papan ketik sendiri tidak pernah memiliki akses jaringan."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tungumálapakkar eru hýstir af Apple og aðeins sóttir þegar þú ýtir á Sækja eða Uppfæra. Þegar Cursive er opnað er athugað hjá Apple hvort uppfærslur séu tiltækar fyrir uppsetta pakka; ekkert er sótt sjálfkrafa og lyklaborðið sjálft hefur aldrei netaðgang."
+            "value": "Tungumálapakkar eru hýstir af Apple. Við fyrstu ræsingu sækir Cursive tungumál tækisins ef það er tiltækt; viðbótarpakkar og uppfærslur eru aðeins sótt þegar þú ýtir á Sækja eða Uppfæra, og lyklaborðið sjálft hefur aldrei netaðgang."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "I pacchetti lingua sono ospitati da Apple e scaricati solo quando tocchi Scarica o Aggiorna. Aprendo Cursive vengono verificati su Apple eventuali aggiornamenti per i pacchetti installati; nulla viene scaricato automaticamente e la tastiera non ha mai accesso alla rete."
+            "value": "I pacchetti lingua sono ospitati da Apple. Al primo avvio, Cursive scarica la lingua del dispositivo se disponibile; i pacchetti aggiuntivi e gli aggiornamenti vengono scaricati solo quando tocchi Scarica o Aggiorna, e la tastiera non ha mai accesso alla rete."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "言語パックは Apple がホストしており、「ダウンロード」または「アップデート」をタップしたときのみダウンロードされます。Cursive を開くと、インストール済みのパックのアップデートがないか Apple に確認します。自動でダウンロードされることはなく、キーボード自体がネットワークに接続することもありません。"
+            "value": "言語パックは Apple がホストしています。初回起動時、Cursive は利用可能な場合にお使いのデバイスの言語をダウンロードします。追加のパックとアップデートは「ダウンロード」または「アップデート」をタップしたときのみダウンロードされ、キーボード自体がネットワークに接続することもありません。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "ენის პაკეტები განთავსებულია Apple-თან და იტვირთება მხოლოდ „ჩამოტვირთვა“-ზე ან „განახლება“-ზე შეხებისას. Cursive-ის გახსნისას Apple-ში მოწმდება განახლებები დაინსტალირებული პაკეტებისთვის; არაფერი იტვირთება ავტომატურად და თავად კლავიატურას არასდროს აქვს ქსელზე წვდომა."
+            "value": "ენის პაკეტები განთავსებულია Apple-თან. პირველი გაშვებისას Cursive ჩამოტვირთავს თქვენი მოწყობილობის ენას, თუ ის ხელმისაწვდომია; დამატებითი პაკეტები და განახლებები იტვირთება მხოლოდ „ჩამოტვირთვა“-ზე ან „განახლება“-ზე შეხებისას და თავად კლავიატურას არასდროს აქვს ქსელზე წვდომა."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Тіл бумалары Apple серверлерінде сақталады және тек «Жүктеп алу» немесе «Жаңарту» түймесін басқанда ғана жүктеледі. Cursive қолданбасын ашқанда орнатылған бумалардың жаңартулары Apple-ден тексеріледі; ештеңе автоматты түрде жүктелмейді, ал пернетақтаның өзінде желіге қолжетімділік мүлде жоқ."
+            "value": "Тіл бумалары Apple серверлерінде сақталады. Алғаш іске қосқанда Cursive құрылғыңыздың тілін қолжетімді болса жүктеп алады; қосымша бумалар мен жаңартулар тек «Жүктеп алу» немесе «Жаңарту» түймесін басқанда ғана жүктеледі, ал пернетақтаның өзінде желіге қолжетімділік мүлде жоқ."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "언어 팩은 Apple 서버에서 제공되며 '다운로드' 또는 '업데이트'를 탭할 때만 다운로드돼요. Cursive를 열면 설치된 팩의 업데이트가 있는지 Apple에서 확인하며, 자동으로 다운로드되는 항목은 없고 키보드 자체는 네트워크에 접근하지 않아요."
+            "value": "언어 팩은 Apple 서버에서 제공돼요. 처음 실행할 때 기기 언어를 사용할 수 있으면 Cursive가 이를 다운로드하며, 추가 팩과 업데이트는 '다운로드' 또는 '업데이트'를 탭할 때만 다운로드되고 키보드 자체는 네트워크에 접근하지 않아요."
           }
         },
         "ky": {
           "stringUnit": {
             "state": "translated",
-            "value": "Тил топтомдорун Apple жайгаштырат жана сиз «Жүктөп алуу» же «Жаңыртуу» баскычын басканда гана жүктөлөт. Cursive тиркемесин ачканда орнотулган топтомдорго жаңыртуулар бар-жогу Apple'ден текшерилет; эч нерсе автоматтык түрдө жүктөлбөйт жана клавиатуранын өзү эч качан тармакка кире албайт."
+            "value": "Тил топтомдорун Apple жайгаштырат. Биринчи жолу ишке киргизгенде, эгер жеткиликтүү болсо, Cursive түзмөгүңүздүн тилин жүктөп алат; кошумча топтомдор жана жаңыртуулар сиз «Жүктөп алуу» же «Жаңыртуу» баскычын басканда гана жүктөлөт, ал эми клавиатуранын өзү эч качан тармакка кире албайт."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kalbų paketus talpina „Apple“ ir jie atsisiunčiami tik bakstelėjus Atsisiųsti arba Atnaujinti. Atidarius „Cursive“, „Apple“ patikrinama, ar yra įdiegtų paketų atnaujinimų; niekas neatsisiunčiama automatiškai, o pati klaviatūra niekada neturi prieigos prie tinklo."
+            "value": "Kalbų paketus talpina „Apple“. Pirmą kartą paleidus, „Cursive“ atsisiunčia jūsų įrenginio kalbą, jei ji pasiekiama; papildomi paketai ir atnaujinimai atsisiunčiami tik bakstelėjus Atsisiųsti arba Atnaujinti, o pati klaviatūra niekada neturi prieigos prie tinklo."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Valodu pakotnes mitina Apple, un tās tiek lejupielādētas tikai tad, kad pieskaraties Lejupielādēt vai Atjaunināt. Atverot Cursive, tiek pārbaudīts, vai Apple ir atjauninājumi instalētajām pakotnēm; nekas netiek lejupielādēts automātiski, un pašai tastatūrai nekad nav piekļuves tīklam."
+            "value": "Valodu pakotnes mitina Apple. Pirmajā palaišanas reizē Cursive lejupielādē jūsu ierīces valodu, ja tā ir pieejama; papildu pakotnes un atjauninājumi tiek lejupielādēti tikai tad, kad pieskaraties Lejupielādēt vai Atjaunināt, un pašai tastatūrai nekad nav piekļuves tīklam."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Јазичните пакети ги хостира Apple и се преземаат само кога ќе допрете Преземи или Ажурирај. Со отворање на Cursive се проверува кај Apple дали има ажурирања за инсталираните пакети; ништо не се презема автоматски, а самата тастатура никогаш нема пристап до мрежата."
+            "value": "Јазичните пакети ги хостира Apple. При првото стартување, Cursive го презема јазикот на вашиот уред доколку е достапен; дополнителните пакети и ажурирања се преземаат само кога ќе допрете Преземи или Ажурирај, а самата тастатура никогаш нема пристап до мрежата."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Хэлний багцуудыг Apple байршуулдаг бөгөөд зөвхөн Татах эсвэл Шинэчлэх дээр товшсон үед л татагдана. Cursive-ийг нээхэд суулгасан багцуудын шинэчлэлтийг Apple-аас шалгадаг; юу ч автоматаар татагдахгүй, гар өөрөө хэзээ ч сүлжээнд холбогдох эрхгүй."
+            "value": "Хэлний багцуудыг Apple байршуулдаг. Анх нээх үед боломжтой бол Cursive таны төхөөрөмжийн хэлийг татаж авна; нэмэлт багц болон шинэчлэлтүүд зөвхөн Татах эсвэл Шинэчлэх дээр товшсон үед л татагдах бөгөөд гар өөрөө хэзээ ч сүлжээнд холбогдох эрхгүй."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pek bahasa dihoskan oleh Apple dan dimuat turun hanya apabila anda mengetik Muat turun atau Kemas kini. Membuka Cursive akan menyemak kemas kini dengan Apple untuk pek yang dipasang; tiada apa-apa yang dimuat turun secara automatik, dan papan kekunci sendiri tidak pernah mempunyai akses rangkaian."
+            "value": "Pek bahasa dihoskan oleh Apple. Semasa pelancaran pertama, Cursive memuat turun bahasa peranti anda jika tersedia; pek tambahan dan kemas kini dimuat turun hanya apabila anda mengetik Muat turun atau Kemas kini, dan papan kekunci sendiri tidak pernah mempunyai akses rangkaian."
           }
         },
         "mt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Il-pakketti tal-lingwi huma ospitati minn Apple u jitniżżlu biss meta tagħfas Niżżel jew Aġġorna. Meta tiftaħ Cursive, jiġi ċċekkjat ma' Apple jekk hemmx aġġornamenti għall-pakketti installati; xejn ma jitniżżel awtomatikament, u t-tastiera nnifisha qatt m'għandha aċċess għan-netwerk."
+            "value": "Il-pakketti tal-lingwi huma ospitati minn Apple. Mal-ewwel ftuħ, Cursive tniżżel il-lingwa tat-tagħmir tiegħek jekk tkun disponibbli; pakketti addizzjonali u aġġornamenti jitniżżlu biss meta tagħfas Niżżel jew Aġġorna, u t-tastiera nnifisha qatt m'għandha aċċess għan-netwerk."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Taalpakketten worden door Apple gehost en alleen gedownload wanneer je op Download of Werk bij tikt. Wanneer je Cursive opent, wordt bij Apple gecontroleerd of er updates zijn voor geïnstalleerde pakketten; niets wordt automatisch gedownload en het toetsenbord heeft zelf nooit netwerktoegang."
+            "value": "Taalpakketten worden door Apple gehost. Bij de eerste keer openen downloadt Cursive de taal van je apparaat als die beschikbaar is; extra pakketten en updates worden alleen gedownload wanneer je op Download of Werk bij tikt, en het toetsenbord heeft zelf nooit netwerktoegang."
           }
         },
         "no": {
           "stringUnit": {
             "state": "translated",
-            "value": "Språkpakker driftes av Apple og lastes bare ned når du trykker på Last ned eller Oppdater. Når du åpner Cursive, sjekkes det hos Apple om det finnes oppdateringer for installerte pakker; ingenting lastes ned automatisk, og selve tastaturet har aldri nettverkstilgang."
+            "value": "Språkpakker driftes av Apple. Ved første oppstart laster Cursive ned enhetsspråket ditt hvis det er tilgjengelig; ekstra pakker og oppdateringer lastes bare ned når du trykker på Last ned eller Oppdater, og selve tastaturet har aldri nettverkstilgang."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pakiety językowe są hostowane przez Apple i pobierane wyłącznie po stuknięciu Pobierz lub Uaktualnij. Otwarcie Cursive sprawdza w Apple, czy dostępne są uaktualnienia zainstalowanych pakietów; nic nie jest pobierane automatycznie, a sama klawiatura nigdy nie ma dostępu do sieci."
+            "value": "Pakiety językowe są hostowane przez Apple. Przy pierwszym uruchomieniu Cursive pobiera język Twojego urządzenia, jeśli jest dostępny; dodatkowe pakiety i uaktualnienia są pobierane wyłącznie po stuknięciu Pobierz lub Uaktualnij, a sama klawiatura nigdy nie ma dostępu do sieci."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Os pacotes de idioma são hospedados pela Apple e baixados apenas quando você toca em Baixar ou Atualizar. Abrir o Cursive verifica com a Apple se há atualizações para os pacotes instalados; nada é baixado automaticamente e o teclado em si nunca tem acesso à rede."
+            "value": "Os pacotes de idioma são hospedados pela Apple. Ao abrir pela primeira vez, o Cursive baixa o idioma do seu dispositivo, se disponível; pacotes adicionais e atualizações são baixados apenas quando você toca em Baixar ou Atualizar, e o teclado em si nunca tem acesso à rede."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pachetele de limbă sunt găzduite de Apple și se descarcă doar când atingi Descarcă sau Actualizează. Deschiderea aplicației Cursive verifică la Apple dacă există actualizări pentru pachetele instalate; nimic nu se descarcă automat, iar tastatura în sine nu are niciodată acces la rețea."
+            "value": "Pachetele de limbă sunt găzduite de Apple. La prima lansare, Cursive descarcă limba dispozitivului tău, dacă este disponibilă; pachetele suplimentare și actualizările se descarcă doar când atingi Descarcă sau Actualizează, iar tastatura în sine nu are niciodată acces la rețea."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Языковые пакеты размещены у Apple и загружаются только после нажатия «Загрузить» или «Обновить». При открытии Cursive проверяются обновления установленных пакетов на серверах Apple; ничего не загружается автоматически, а сама клавиатура никогда не имеет доступа к сети."
+            "value": "Языковые пакеты размещены у Apple. При первом запуске Cursive загружает язык вашего устройства, если он доступен; дополнительные пакеты и обновления загружаются только после нажатия «Загрузить» или «Обновить», а сама клавиатура никогда не имеет доступа к сети."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jazykové balíčky hostuje Apple a sťahujú sa iba vtedy, keď klepnete na Stiahnuť alebo Aktualizovať. Otvorenie aplikácie Cursive skontroluje u Apple dostupnosť aktualizácií nainštalovaných balíčkov; nič sa nesťahuje automaticky a samotná klávesnica nemá nikdy prístup k sieti."
+            "value": "Jazykové balíčky hostuje Apple. Pri prvom spustení Cursive stiahne jazyk vášho zariadenia, ak je dostupný; ďalšie balíčky a aktualizácie sa sťahujú iba vtedy, keď klepnete na Stiahnuť alebo Aktualizovať, a samotná klávesnica nemá nikdy prístup k sieti."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Jezikovne pakete gosti Apple in se prenesejo šele, ko tapnete Prenesi ali Posodobi. Odprtje aplikacije Cursive pri Apple preveri, ali so na voljo posodobitve nameščenih paketov; nič se ne prenaša samodejno, sama tipkovnica pa nikoli nima dostopa do omrežja."
+            "value": "Jezikovne pakete gosti Apple. Ob prvem zagonu Cursive prenese jezik vaše naprave, če je na voljo; dodatni paketi in posodobitve se prenesejo šele, ko tapnete Prenesi ali Posodobi, sama tipkovnica pa nikoli nima dostopa do omrežja."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Paketat gjuhësore strehohen nga Apple dhe shkarkohen vetëm kur prek Shkarko ose Përditëso. Hapja e Cursive kontrollon tek Apple për përditësime të paketave të instaluara; asgjë nuk shkarkohet automatikisht dhe vetë tastiera nuk ka kurrë qasje në rrjet."
+            "value": "Paketat gjuhësore strehohen nga Apple. Në hapjen e parë, Cursive shkarkon gjuhën e pajisjes sate nëse është e disponueshme; paketat shtesë dhe përditësimet shkarkohen vetëm kur prek Shkarko ose Përditëso, dhe vetë tastiera nuk ka kurrë qasje në rrjet."
           }
         },
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Језичке пакете хостује Apple и преузимају се само када додирнете Преузми или Ажурирај. Отварање апликације Cursive проверава код Apple да ли постоје ажурирања за инсталиране пакете; ништа се не преузима аутоматски, а сама тастатура никада нема приступ мрежи."
+            "value": "Језичке пакете хостује Apple. При првом покретању, Cursive преузима језик вашег уређаја ако је доступан; додатни пакети и ажурирања преузимају се само када додирнете Преузми или Ажурирај, а сама тастатура никада нема приступ мрежи."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Språkpaket lagras av Apple och hämtas bara när du trycker på Hämta eller Uppdatera. När du öppnar Cursive kontrolleras om det finns uppdateringar till installerade paket hos Apple; inget hämtas automatiskt och själva tangentbordet har aldrig nätverksåtkomst."
+            "value": "Språkpaket lagras av Apple. Vid första starten hämtar Cursive enhetens språk om det är tillgängligt; ytterligare paket och uppdateringar hämtas bara när du trycker på Hämta eller Uppdatera, och själva tangentbordet har aldrig nätverksåtkomst."
           }
         },
         "sw": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vifurushi vya lugha vinahifadhiwa na Apple na hupakuliwa tu unapogusa Pakua au Sasisha. Kufungua Cursive kunakagua kutoka kwa Apple kama kuna masasisho ya vifurushi vilivyosakinishwa; hakuna kinachopakuliwa kiotomatiki, na kibodi yenyewe haina kamwe ufikiaji wa mtandao."
+            "value": "Vifurushi vya lugha vinahifadhiwa na Apple. Unapofungua kwa mara ya kwanza, Cursive hupakua lugha ya kifaa chako ikiwa inapatikana; vifurushi vya ziada na masasisho hupakuliwa tu unapogusa Pakua au Sasisha, na kibodi yenyewe haina kamwe ufikiaji wa mtandao."
           }
         },
         "tg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Бастаҳои забонӣ дар серверҳои Apple ҷойгиранд ва танҳо вақте боргирӣ мешаванд, ки шумо «Боргирӣ» ё «Навсозӣ»-ро ламс кунед. Кушодани Cursive дар Apple мавҷудияти навсозиҳоро барои бастаҳои насбшуда месанҷад; ҳеҷ чиз худкор боргирӣ намешавад ва худи клавиатура ҳеҷ гоҳ ба шабака дастрасӣ надорад."
+            "value": "Бастаҳои забонӣ дар серверҳои Apple ҷойгиранд. Ҳангоми бори аввал кушодан, агар дастрас бошад, Cursive забони дастгоҳи шуморо боргирӣ мекунад; бастаҳои иловагӣ ва навсозиҳо танҳо вақте боргирӣ мешаванд, ки шумо «Боргирӣ» ё «Навсозӣ»-ро ламс кунед, ва худи клавиатура ҳеҷ гоҳ ба шабака дастрасӣ надорад."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ชุดภาษาโฮสต์อยู่บน Apple และจะดาวน์โหลดเฉพาะเมื่อคุณแตะ “ดาวน์โหลด” หรือ “อัปเดต” การเปิด Cursive จะตรวจสอบอัปเดตสำหรับชุดภาษาที่ติดตั้งไว้จาก Apple จะไม่มีการดาวน์โหลดอะไรโดยอัตโนมัติ และแป้นพิมพ์เองจะไม่มีการเข้าถึงเครือข่ายเลย"
+            "value": "ชุดภาษาโฮสต์อยู่บน Apple เมื่อเปิดใช้งานครั้งแรก Cursive จะดาวน์โหลดภาษาของอุปกรณ์ของคุณหากมีให้ใช้งาน ส่วนชุดภาษาเพิ่มเติมและการอัปเดตจะดาวน์โหลดเฉพาะเมื่อคุณแตะ “ดาวน์โหลด” หรือ “อัปเดต” และแป้นพิมพ์เองจะไม่มีการเข้าถึงเครือข่ายเลย"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Dil paketleri Apple tarafından barındırılır ve yalnızca İndir veya Güncelle'ye dokunduğunuzda indirilir. Cursive açıldığında yüklü paketler için Apple'da güncelleme olup olmadığı kontrol edilir; hiçbir şey otomatik olarak indirilmez ve klavyenin kendisinin asla ağ erişimi yoktur."
+            "value": "Dil paketleri Apple tarafından barındırılır. İlk açılışta Cursive, mevcutsa aygıt dilinizi indirir; ek paketler ve güncellemeler yalnızca İndir veya Güncelle'ye dokunduğunuzda indirilir ve klavyenin kendisinin asla ağ erişimi yoktur."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Мовні пакети розміщено на серверах Apple, і вони завантажуються лише після натискання «Завантажити» або «Оновити». Під час відкриття Cursive на серверах Apple перевіряється наявність оновлень для встановлених пакетів; нічого не завантажується автоматично, а сама клавіатура ніколи не має доступу до мережі."
+            "value": "Мовні пакети розміщено на серверах Apple. Під час першого запуску Cursive завантажує мову вашого пристрою, якщо вона доступна; додаткові пакети й оновлення завантажуються лише після натискання «Завантажити» або «Оновити», а сама клавіатура ніколи не має доступу до мережі."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "زبان پیک Apple کی میزبانی میں ہیں اور صرف ڈاؤن لوڈ کریں یا اپ ڈیٹ کریں پر ٹیپ کرنے پر ڈاؤن لوڈ ہوتے ہیں۔ Cursive کھولنے پر انسٹال شدہ پیک کے اپ ڈیٹس کے لیے Apple سے جانچ کی جاتی ہے؛ کچھ بھی خودکار ڈاؤن لوڈ نہیں ہوتا، اور کی بورڈ کو خود کبھی نیٹ ورک تک رسائی حاصل نہیں ہوتی۔"
+            "value": "زبان پیک Apple کی میزبانی میں ہیں۔ پہلی بار کھولنے پر، اگر دستیاب ہو تو Cursive آپ کے آلے کی زبان ڈاؤن لوڈ کرتا ہے؛ اضافی پیک اور اپ ڈیٹس صرف ڈاؤن لوڈ کریں یا اپ ڈیٹ کریں پر ٹیپ کرنے پر ڈاؤن لوڈ ہوتے ہیں، اور کی بورڈ کو خود کبھی نیٹ ورک تک رسائی حاصل نہیں ہوتی۔"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Til paketlari Apple serverlarida joylashgan va faqat Yuklab olish yoki Yangilash tugmasini bosganingizda yuklab olinadi. Cursive’ni ochish oʻrnatilgan paketlar uchun Apple’da yangilanishlar bor-yoʻqligini tekshiradi; avtomatik tarzda hech narsa yuklanmaydi va klaviaturaning oʻzida hech qachon tarmoqqa kirish imkoniyati boʻlmaydi."
+            "value": "Til paketlari Apple serverlarida joylashgan. Birinchi marta ochilganda, agar mavjud boʻlsa, Cursive qurilmangiz tilini yuklab oladi; qoʻshimcha paketlar va yangilanishlar faqat Yuklab olish yoki Yangilash tugmasini bosganingizda yuklab olinadi va klaviaturaning oʻzida hech qachon tarmoqqa kirish imkoniyati boʻlmaydi."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Các gói ngôn ngữ do Apple lưu trữ và chỉ được tải xuống khi bạn chạm Tải xuống hoặc Cập nhật. Việc mở Cursive sẽ kiểm tra với Apple xem có bản cập nhật nào cho các gói đã cài đặt không; không có gì được tải xuống tự động, và bản thân bàn phím không bao giờ có quyền truy cập mạng."
+            "value": "Các gói ngôn ngữ do Apple lưu trữ. Ở lần mở đầu tiên, Cursive sẽ tải xuống ngôn ngữ thiết bị của bạn nếu có sẵn; các gói bổ sung và bản cập nhật chỉ được tải xuống khi bạn chạm Tải xuống hoặc Cập nhật, và bản thân bàn phím không bao giờ có quyền truy cập mạng."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "语言包由 Apple 托管，仅在你轻点“下载”或“更新”时才会下载。打开 Cursive 时会向 Apple 检查已安装语言包的更新；不会自动下载任何内容，且键盘本身永远没有网络访问权限。"
+            "value": "语言包由 Apple 托管。首次启动时，如果可用，Cursive 会下载你的设备语言；其他语言包和更新仅在你轻点“下载”或“更新”时才会下载，且键盘本身永远没有网络访问权限。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "語言套件由 Apple 託管，僅在你輕點「下載」或「更新」時才會下載。開啟 Cursive 時會向 Apple 檢查已安裝套件的更新；不會自動下載任何內容，且鍵盤本身永遠沒有網路存取權限。"
+            "value": "語言套件由 Apple 託管。首次啟動時，如果可用，Cursive 會下載你的裝置語言；其他套件和更新僅在你輕點「下載」或「更新」時才會下載，且鍵盤本身永遠沒有網路存取權限。"
           }
         }
       }
