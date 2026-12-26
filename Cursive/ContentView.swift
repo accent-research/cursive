@@ -18,6 +18,7 @@ struct ContentView: View {
     @State private var dictionary = PersonalDictionary.load()
     @State private var dictionaryPacks = DictionaryPackStore.loadPacks()
     @State private var themes = ThemeLibrary.load()
+    @State private var languagePackManager = LanguagePackManager()
 
     var body: some View {
         NavigationStack {
@@ -90,7 +91,7 @@ struct ContentView: View {
                             Label("Typing", systemImage: "text.cursor")
                         }
                         NavigationLink {
-                            LanguagesSettingsView(settings: $settings)
+                            LanguagesSettingsView(settings: $settings, manager: languagePackManager)
                         } label: {
                             LabeledContent {
                                 Text(settings.primaryLanguage.title)
@@ -219,6 +220,7 @@ struct ContentView: View {
             KeyboardSettings.writeSharedFile()
         }
         .environment(\.locale, settings.primaryLanguage.uiLocale)
+        .languagePackUpdatePrompt(manager: languagePackManager)
         .onChange(of: scenePhase) { _, phase in
             if phase == .active {
                 SystemAccessibility.syncCurrent()

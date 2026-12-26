@@ -1,6 +1,6 @@
 # Cursive privacy
 
-**Short version:** Cursive never sends what you type anywhere. The keyboard never asks for **Full Access**, so iOS itself stops it from using the network. The app contains no analytics, no crash reporting, no ads, no third-party SDKs, and no custom servers; its only network activity is checking Apple for updates to installed language packs when you open **Settings → Languages** and optional, tap-only downloads or updates of Apple-hosted language packs. Everything Cursive knows stays on your iPhone or iPad, and you can see, switch off or delete it.
+**Short version:** Cursive never sends what you type anywhere. The keyboard never asks for **Full Access**, so iOS itself stops it from using the network. The app contains no analytics, no crash reporting, no ads, no third-party SDKs, and no custom servers; its only network activity is checking Apple for updates to installed language packs when you open the Cursive app (or **Settings → Languages**) if optional language packs are installed (zero requests when only bundled English is installed), prompting you with an update alert and downloading or updating packs only when you explicitly tap **Download**, **Update**, or **Update all**. Everything Cursive knows stays on your iPhone or iPad, and you can see, switch off or delete it.
 
 This page is written for users and kept accurate for every release. Developers: if a change touches what is stored, where, or for how long, update this page in the same commit (see `CLAUDE.md`).
 

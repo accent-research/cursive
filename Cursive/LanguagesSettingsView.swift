@@ -44,7 +44,24 @@ struct LanguagesSettingsView: View {
                         installedRow(for: language)
                     }
                 } header: {
-                    Text("Installed")
+                    if manager.updatableLanguages.count > 1 {
+                        HStack {
+                            Text("Installed")
+                            Spacer()
+                            if manager.isUpdatingAll {
+                                ProgressView().controlSize(.small)
+                            } else {
+                                Button(String(localized: "Update all", bundle: AppStrings.bundle)) {
+                                    Task { await manager.updateAll() }
+                                }
+                                .font(.footnote.weight(.semibold))
+                                .textCase(nil)
+                                .accessibilityIdentifier("updateAllLanguages")
+                            }
+                        }
+                    } else {
+                        Text("Installed")
+                    }
                 } footer: {
                     Text("""
                         Tap an installed language to set it as the active language. \
@@ -63,7 +80,7 @@ struct LanguagesSettingsView: View {
                 } footer: {
                     Text("""
                         Language packs are hosted by Apple and downloaded only when you tap Download \
-                        or Update. Opening this screen checks Apple for updates to installed packs; \
+                        or Update. Opening Cursive checks Apple for updates to installed packs; \
                         nothing is downloaded automatically, and the keyboard itself never has network access.
                         """)
                 }
