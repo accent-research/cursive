@@ -240,6 +240,11 @@ extension KeyboardViewController {
         set { typingSession.hindiCandidates = newValue }
     }
 
+    var isComposingHangul: Bool {
+        get { typingSession.isComposingHangul }
+        set { typingSession.isComposingHangul = newValue }
+    }
+
     var recentSwipes: [SwipeSuggestions] {
         get { typingSession.recentSwipes }
         set { typingSession.recentSwipes = newValue }

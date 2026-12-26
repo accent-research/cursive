@@ -61,6 +61,11 @@ extension KeyboardViewController {
         commitTopHindiCandidate(addSpace: true)
     }
 
+    func commitHindiBeforeOverlay() {
+        guard isComposingHindi else { return }
+        commitTopHindiCandidate(addSpace: false)
+    }
+
     func clearHindiComposition() {
         hindiBuffer = ""
         hindiCandidates = []

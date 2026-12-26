@@ -256,15 +256,41 @@ public extension KeyboardView {
             let phase = record.touch?.phase
             guard phase == nil || phase == .ended || phase == .cancelled else { continue }
             touchRecords.removeValue(forKey: id)
-            guard activeTouches[id] != nil || swipeTracking?.touch == id else { continue }
-            activeTouches.removeValue(forKey: id)?.isPressed = false
-            if swipeTracking?.touch == id {
-                swipeTracking = nil
-                trailView.clear()
+            purgeGestureState(for: id)
+        }
+    }
+
+    private func purgeGestureState(for id: ObjectIdentifier) {
+        activeTouches.removeValue(forKey: id)?.isPressed = false
+        if swipeTracking?.touch == id {
+            endPreviews()
+            if swipeTracking?.previewed == true {
+                delegate?.keyboardView(self, previewSwipe: nil)
             }
-            if holdCandidate?.touch == id {
-                cancelHold()
+            swipeTracking = nil
+            trailView.clear()
+        } else {
+            swipeTracking?.others.removeValue(forKey: id)
+            if swipeTracking?.pendingJoin?.id == id {
+                swipeTracking?.pendingJoin = nil
             }
+        }
+        if popupTouch == id {
+            dismissPopup()
+        }
+        if kanaFlickTracking?.touch == id {
+            cancelKanaFlick()
+        }
+        if spaceDrag?.touch == id {
+            if spaceDrag?.isMovingCursor == true {
+                setCursorMode(false)
+            }
+            spaceDrag = nil
+        }
+        if holdCandidate?.touch == id {
+            cancelHold()
+        }
+        if backspaceHold?.touch == id {
             stopRepeat()
         }
     }

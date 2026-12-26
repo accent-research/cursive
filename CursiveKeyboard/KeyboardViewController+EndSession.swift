@@ -26,8 +26,10 @@ extension KeyboardViewController {
         forgetBlindField()
         stopPracticeWatch()
         decoderEngine?.contextModel?.clearCache()
-        Self.sharedEmojiCatalog = nil
-        Self.sharedOffensiveWords = nil
-        Self.sharedOffensiveWordsByScope.removeAll()
+        if !isTesting {
+            Self.sharedEmojiCatalog = nil
+            Self.sharedOffensiveWords = nil
+            Self.sharedOffensiveWordsByScope.removeAll()
+        }
     }
 }

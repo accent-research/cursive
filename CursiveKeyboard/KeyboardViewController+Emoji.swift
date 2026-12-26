@@ -25,6 +25,7 @@ extension KeyboardViewController {
     }
 
     func showEmojiPicker() {
+        commitActiveCompositionBeforeOverlay()
         guard let catalog = emojiCatalog, let inputView else { return }
         endPanelSearch()
         panelIfLoaded?.isHidden = true

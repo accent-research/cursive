@@ -30,7 +30,7 @@ extension KeyboardViewController {
         // iOS creates a new keyboard controller at many app and field switches while the
         // process (and the models it loaded) stays alive: reuse them, so the keys appear
         // at once instead of after model loading (device, 2026-11-11).
-        if let shared = Self.sharedDecoder {
+        if !isTesting, let shared = Self.sharedDecoder {
             decoderEngine = shared.decoder
             decoderLanguage = shared.language
             keyboardView.swipeDecoder = shared.decoder
@@ -215,7 +215,7 @@ extension KeyboardViewController {
     /// process that was waiting for it).
     func adoptSharedDecoder() {
         guard decoderEngine == nil else { return }
-        if let shared = Self.sharedDecoder {
+        if !isTesting, let shared = Self.sharedDecoder {
             decoderEngine = shared.decoder
             decoderLanguage = shared.language
             keyboardView.swipeDecoder = shared.decoder
