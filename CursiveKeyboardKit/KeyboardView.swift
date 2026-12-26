@@ -271,6 +271,7 @@ public final class KeyboardView: UIView {
     /// Cached normalised `SwipeKey` frames for the current laid-out geometry, invalidated on
     /// `rebuild()` and `layoutSubviews()`.
     var swipeLayoutCache: (bounds: CGRect, keys: [SwipeKey])?
+    var lastLaidOutSize: CGSize = .zero
 
     /// Tests stand in for the fold (the simulator's poses are set in Xcode's Device Hub).
     var testFoldGap: CGRect?
@@ -340,7 +341,7 @@ public final class KeyboardView: UIView {
         keyViews.flatMap(\.self).forEach { $0.removeFromSuperview() }
         keyViews = KeyboardLayout.rows(
             for: currentLayer, showGlobe: showGlobe, mirrored: isMirrored, letters: letterLayout,
-            pad: padKeyWidth == .fullWidth, dismissKey: hasDismissKey, decimal: digitsDecimal,
+            pad: usesPadRows, dismissKey: hasDismissKey, decimal: digitsDecimal,
             fieldKeys: fieldKeys, language: language
         ).map { row in
             row.map { spec in

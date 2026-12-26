@@ -196,6 +196,7 @@ Deferred behind the active `1.2` roadmap items (Priorities `5.2`, `6.3a`, and §
   2. Expanding physical touch-pipeline tests (`KeyboardHarness+Touches`) beyond the 3 current `touchesBegan` suites (multi-touch, split two-thumb handoffs, Kana flicks).
   3. Nightly `CursiveUITests` coverage for container-app SwiftUI flows (`Settings → Languages`, pack search/updates, `DictionaryPacksView` Hunspell import, `SwipeUpTutorialView`) and live CJK/Hindi/Thai composition.
   4. Real-device verification (Jetsam dirty-memory ceiling across complex-script packs, Core ML ANE/CPU latency on older chips, live Apple-hosted `BackgroundAssets` download/update/fallback, and host-app XPC quirks — optionally automated on a dedicated tethered iOS device).
+  5. **Nightly Hardware Form-Factor & Live Transition Matrix (added `2026-12-26`):** `HardwareFormFactorMatrixTests` runs a fast PR smoke test on every PR and the exhaustive dense/sparse, localized non-letter layer, Duo fold/unfold, iPad docked↔floating↔split, Dynamic Type/Bold/uppercase, non-QWERTY split/two-thumb, and mid-interaction controller transition sweep nightly via `TEST_RUNNER_CURSIVE_HARDWARE_MATRIX=1` in `.github/workflows/ui-nightly.yml`.
 
 ### 6.6 Performance, Cold-Start & Memory Footprint Audit
 (`CursiveKeyboardKit/`, `CursiveKeyboard/`, `Cursive/`, `StartupSignposts.swift`, `SwipeSignposts.swift`, `MemoryFootprint.swift`)

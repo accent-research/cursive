@@ -19,7 +19,7 @@ extension KeyboardView {
             case .split: Self.splitBlockWidth
             default: .infinity
             }
-            if letterLayout.isGrid, currentLayer == .letters,
+            if letterLayout.usesCompactBlockOnWideScreens, currentLayer == .letters,
                bounds.width > 2 * bounds.height || padKeyWidth != nil
             {
                 maxWidth = min(maxWidth, Self.landscapeGridMaxWidth)
@@ -55,7 +55,7 @@ extension KeyboardView {
 
     /// The iPad's own rows: full width, except the grid's letters (they keep their block).
     var usesPadRows: Bool {
-        padKeyWidth == .fullWidth && !(currentLayer == .letters && letterLayout.isGrid)
+        padKeyWidth == .fullWidth && !(currentLayer == .letters && letterLayout.usesCompactBlockOnWideScreens)
     }
 
     /// The compact iPad keys' block: keys about as wide as on a big iPhone in landscape (iPad

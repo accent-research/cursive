@@ -232,7 +232,7 @@ enum KeyboardLayout {
         if layer == .digits {
             return digitRows(showGlobe: showGlobe, mirrored: mirrored, decimal: decimal)
         }
-        if pad, !(layer == .letters && letters.isGrid) {
+        if pad, !(layer == .letters && letters.usesCompactBlockOnWideScreens) {
             return padRows(
                 for: layer, showGlobe: showGlobe, mirrored: mirrored, letters: letters, language: language
             )
