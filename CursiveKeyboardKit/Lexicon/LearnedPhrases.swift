@@ -20,9 +20,11 @@ public final nonisolated class LearnedPhrases {
 
     /// Previous word (lowercased) → next word (as learned) → uses.
     public private(set) var counts: [String: [String: Int]] = [:]
+    public private(set) var pairCount = 0
     public let scope: String
     public let fileURL: URL
     public private(set) var hasLoadedFromDisk = false
+    private var cachedTable: PhraseTable?
     private var pendingSaveAfterLoad = false
     private var forgottenBeforeLoad: Set<String> = []
     private var isDirty = false
@@ -90,13 +92,11 @@ public final nonisolated class LearnedPhrases {
                 counts[lowerPrev, default: [:]][word, default: 0] += uses
             }
         }
+        cachedTable = nil
+        pairCount = counts.values.reduce(0) { $0 + $1.count }
         if pairCount > Self.capacity {
             prune()
         }
-    }
-
-    public var pairCount: Int {
-        counts.values.reduce(0) { $0 + $1.count }
     }
 
     public func count(of word: String, after previous: String) -> Int {
@@ -107,10 +107,16 @@ public final nonisolated class LearnedPhrases {
     public func record(_ word: String, after previous: String) {
         let key = previous.lowercased()
         guard LearnedWords.isLearnable(word), LearnedWords.isLearnable(previous) else { return }
-        counts[key, default: [:]][word, default: 0] += 1
+        let old = counts[key]?[word]
+        counts[key, default: [:]][word] = (old ?? 0) + 1
+        if old == nil {
+            pairCount += 1
+        }
         isDirty = true
         if pairCount > Self.capacity {
             prune()
+        } else if let existing = cachedTable {
+            cachedTable = existing.updating(previous: key, followers: counts[key])
         }
     }
 
@@ -118,9 +124,17 @@ public final nonisolated class LearnedPhrases {
     public func unrecord(_ word: String, after previous: String) {
         let key = previous.lowercased()
         guard let count = counts[key]?[word] else { return }
-        counts[key]?[word] = count > 1 ? count - 1 : nil
+        if count > 1 {
+            counts[key]?[word] = count - 1
+        } else {
+            counts[key]?[word] = nil
+            pairCount -= 1
+        }
         if counts[key]?.isEmpty == true {
             counts[key] = nil
+        }
+        if let existing = cachedTable {
+            cachedTable = existing.updating(previous: key, followers: counts[key])
         }
         isDirty = true
     }
@@ -140,7 +154,9 @@ public final nonisolated class LearnedPhrases {
                 counts[key] = nil
             }
         }
+        pairCount = counts.values.reduce(0) { $0 + $1.count }
         if pairCount != before {
+            cachedTable = nil
             isDirty = true
         }
     }
@@ -150,16 +166,23 @@ public final nonisolated class LearnedPhrases {
         let pairs = counts.flatMap { previous, next in next.map { (previous, $0.key, $0.value) } }
             .sorted { $0.2 != $1.2 ? $0.2 > $1.2 : ($0.0, $0.1) < ($1.0, $1.1) }
         var kept: [String: [String: Int]] = [:]
+        var keptCount = 0
         for (previous, word, uses) in pairs.prefix(Self.capacity * 9 / 10) {
             kept[previous, default: [:]][word] = uses
+            keptCount += 1
         }
         counts = kept
+        pairCount = keptCount
+        cachedTable = nil
     }
 
     /// The pairs in use: those used at least `minimumUses` times, alongside each previous word's
     /// total outgoing count (including pairs below `minimumUses`, so rare followers after common
     /// words like "the" aren't treated as 100 % of its traffic; 2026-11-28, `docs/decisions.md`).
     public var table: PhraseTable {
+        if let cachedTable {
+            return cachedTable
+        }
         var usedCounts: [String: [String: Int]] = [:]
         var totals: [String: Int] = [:]
         for (previous, next) in counts {
@@ -168,11 +191,15 @@ public final nonisolated class LearnedPhrases {
             usedCounts[previous] = used
             totals[previous] = next.values.reduce(0, +)
         }
-        return PhraseTable(counts: usedCounts, totals: totals)
+        let built = PhraseTable(counts: usedCounts, totals: totals)
+        cachedTable = built
+        return built
     }
 
     public func wipe() {
         counts = [:]
+        pairCount = 0
+        cachedTable = nil
         hasLoadedFromDisk = true
         pendingSaveAfterLoad = false
         forgottenBeforeLoad = []
@@ -249,6 +276,26 @@ public nonisolated struct PhraseTable: Equatable, Sendable {
 
     public func hasPairs(after previous: String) -> Bool {
         counts[previous.lowercased().replacingOccurrences(of: "’", with: "'")] != nil
+    }
+
+    /// Returns a copy with only `previous`'s active followers and total updated.
+    func updating(previous: String, followers: [String: Int]?) -> PhraseTable {
+        var nextCounts = counts
+        var nextTotals = totals
+        if let followers {
+            let used = followers.filter { $0.value >= LearnedPhrases.minimumUses }
+            if used.isEmpty {
+                nextCounts[previous] = nil
+                nextTotals[previous] = nil
+            } else {
+                nextCounts[previous] = used
+                nextTotals[previous] = followers.values.reduce(0, +)
+            }
+        } else {
+            nextCounts[previous] = nil
+            nextTotals[previous] = nil
+        }
+        return PhraseTable(counts: nextCounts, totals: nextTotals)
     }
 
     /// The share of the next-word probability given to the user's pairs after a word with

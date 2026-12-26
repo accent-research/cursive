@@ -26,11 +26,21 @@ public extension LearnedWords {
     /// Excludes already-saved Title-Case variants of high-frequency lowercase-only words
     /// (e.g. "It" → "it") unless explicitly added by the user.
     func newWords(notIn lexicon: Lexicon?) -> [String] {
+        Self.newWords(from: counts, added: added, personalWords: personalWords, notIn: lexicon)
+    }
+
+    /// Pure value-typed variant usable off the main thread without touching `LearnedWords`.
+    static func newWords(
+        from counts: [String: Int],
+        added: Set<String>,
+        personalWords: Set<String>,
+        notIn lexicon: Lexicon?
+    ) -> [String] {
         counts.filter { word, count in
             count >= Self.newWordThreshold
-                && !isKnownWord(word, lexicon: lexicon)
-                && (added.contains(word) || personalWords.contains(word)
-                    || !Self.isCommonLowercaseOnly(word, in: lexicon))
+                && !personalWords.contains(word)
+                && !Self.isKnown(word, in: lexicon)
+                && (added.contains(word) || !Self.isCommonLowercaseOnly(word, in: lexicon))
         }.keys.sorted()
     }
 

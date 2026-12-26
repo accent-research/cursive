@@ -185,11 +185,21 @@ public nonisolated enum TypingSuggestions {
                     }
                 }
             }
-            // Children with the highest best-below first, so the bar fills quickly.
-            let children = lexicon.children(of: node).sorted {
+            // Prune branches below `worst()` before sorting so common prefixes skip most allocations.
+            let floor = worst()
+            var eligible: [Lexicon.NodeID] = []
+            for child in lexicon.children(of: node) where Int(lexicon.bestFrequency(below: child)) > floor {
+                eligible.append(child)
+            }
+            if eligible.isEmpty { return }
+            if eligible.count == 1 {
+                visit(eligible[0], depth: depth + 1)
+                return
+            }
+            eligible.sort {
                 lexicon.bestFrequency(below: $0) > lexicon.bestFrequency(below: $1)
             }
-            for child in children {
+            for child in eligible {
                 visit(child, depth: depth + 1)
             }
         }

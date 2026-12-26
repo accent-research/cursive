@@ -204,6 +204,8 @@ public nonisolated struct UserUnigramTable: Equatable, Sendable {
         }
     }
 
+    private static let predictionChunkSize = 32
+
     /// Top active user words (`uses >= newWordThreshold`) that are out-of-vocabulary or rarer than
     /// `commonPriorLogCeiling`, so personal names and domain terms enter the next-word candidate pool.
     public func predictions(
@@ -213,17 +215,23 @@ public nonisolated struct UserUnigramTable: Equatable, Sendable {
         let ranked = counts.filter { $0.value >= LearnedWords.newWordThreshold }
             .sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
         guard !ranked.isEmpty else { return [] }
-        let words = ranked.compactMap { spellings[$0.key] }
-        let priors = unigramLogProbabilities(words)
         var result: [String] = []
         result.reserveCapacity(limit)
-        for (index, word) in words.enumerated() where priors.indices.contains(index) {
-            if let prior = priors[index], prior >= Self.commonPriorLogCeiling {
-                continue
-            }
-            result.append(word)
-            if result.count == limit {
-                break
+        var start = 0
+        while start < ranked.count, result.count < limit {
+            let end = min(start + Self.predictionChunkSize, ranked.count)
+            let chunk = ranked[start ..< end].compactMap { spellings[$0.key] }
+            start = end
+            guard !chunk.isEmpty else { continue }
+            let priors = unigramLogProbabilities(chunk)
+            for (index, word) in chunk.enumerated() where priors.indices.contains(index) {
+                if let prior = priors[index], prior >= Self.commonPriorLogCeiling {
+                    continue
+                }
+                result.append(word)
+                if result.count == limit {
+                    return result
+                }
             }
         }
         return result
