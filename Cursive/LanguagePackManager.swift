@@ -138,8 +138,15 @@ final class LanguagePackManager {
     private(set) var availableUpdates: [KeyboardLanguage: Int] = [:]
     private(set) var updatingProgress: [KeyboardLanguage: Double] = [:]
     private(set) var updateErrors: [KeyboardLanguage: String] = [:]
+    private(set) var isUpdatingAll = false
     private let client: any LanguageAssetPackClient
     private let containerURL: URL?
+
+    var updatableLanguages: [KeyboardLanguage] {
+        KeyboardLanguage.allCases
+            .filter { availableUpdates[$0] != nil }
+            .sorted { $0.title.localizedStandardCompare($1.title) == .orderedAscending }
+    }
 
     init(
         client: any LanguageAssetPackClient = AppleAssetPackClient(),
@@ -219,9 +226,14 @@ final class LanguagePackManager {
         }
     }
 
-    func checkForUpdates() async {
+    @discardableResult
+    func checkForUpdates() async -> [KeyboardLanguage] {
         let installed = KeyboardLanguage.allCases.filter { !$0.isBundled && isInstalled($0) }
-        guard !installed.isEmpty else { return }
+        guard !installed.isEmpty else {
+            availableUpdates.removeAll()
+            return []
+        }
+        var nextUpdates: [KeyboardLanguage: Int] = [:]
         for language in installed {
             let currentVersion = LanguagePackStore.installedPackInfo(
                 for: language,
@@ -231,7 +243,21 @@ final class LanguagePackManager {
                 for: language,
                 installedVersion: currentVersion
             )
-            availableUpdates[language] = latest
+            if let latest {
+                nextUpdates[language] = latest
+            }
+        }
+        availableUpdates = nextUpdates
+        return updatableLanguages
+    }
+
+    func updateAll() async {
+        let targets = updatableLanguages
+        guard !targets.isEmpty, !isUpdatingAll else { return }
+        isUpdatingAll = true
+        defer { isUpdatingAll = false }
+        for language in targets {
+            await update(language)
         }
     }
 
