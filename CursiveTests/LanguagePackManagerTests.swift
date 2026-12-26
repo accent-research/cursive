@@ -15,15 +15,27 @@ struct LanguagePackManagerTests {
     private nonisolated final class MockAssetPackClient: LanguageAssetPackClient, @unchecked Sendable {
         var result: Result<DownloadedLanguagePack, Error>
         var progressValues: [Double]
-        private let removedLock = OSAllocatedUnfairLock<[KeyboardLanguage]>(initialState: [])
+        var updateVersions: [KeyboardLanguage: Int] = [:]
+        private let stateLock = OSAllocatedUnfairLock<(removed: [KeyboardLanguage], queried: [KeyboardLanguage])>(
+            initialState: ([], [])
+        )
 
         var removedLanguages: [KeyboardLanguage] {
-            removedLock.withLock { $0 }
+            stateLock.withLock { $0.removed }
         }
 
-        init(result: Result<DownloadedLanguagePack, Error>, progressValues: [Double] = [0.25, 0.75, 1.0]) {
+        var queriedLanguages: [KeyboardLanguage] {
+            stateLock.withLock { $0.queried }
+        }
+
+        init(
+            result: Result<DownloadedLanguagePack, Error>,
+            progressValues: [Double] = [0.25, 0.75, 1.0],
+            updateVersions: [KeyboardLanguage: Int] = [:]
+        ) {
             self.result = result
             self.progressValues = progressValues
+            self.updateVersions = updateVersions
         }
 
         func downloadPack(
@@ -36,8 +48,17 @@ struct LanguagePackManagerTests {
             return try result.get()
         }
 
+        func availableUpdateVersion(for language: KeyboardLanguage, installedVersion: Int?) async -> Int? {
+            stateLock.withLock { $0.queried.append(language) }
+            guard let latest = updateVersions[language] else { return nil }
+            if let installedVersion {
+                return latest > installedVersion ? latest : nil
+            }
+            return latest
+        }
+
         func removeRemotePack(for language: KeyboardLanguage) async {
-            removedLock.withLock { $0.append(language) }
+            stateLock.withLock { $0.removed.append(language) }
         }
     }
 
@@ -77,13 +98,20 @@ struct LanguagePackManagerTests {
             )
         }
 
-        try LanguagePackStore.installPack(for: .frFR, lexiconData: lexData, ngramData: ngramData, container: container)
+        try LanguagePackStore.installPack(
+            for: .frFR, lexiconData: lexData, ngramData: ngramData, version: 3, container: container
+        )
         #expect(LanguagePackStore.hasDedicatedPack(.frFR, container: container))
         let info = try #require(LanguagePackStore.installedPackInfo(for: .frFR, container: container))
         #expect(info.language == .frFR)
         #expect(info.lexiconBytes == Int64(lexData.count))
         #expect(info.ngramBytes == Int64(ngramData.count))
         #expect(info.totalBytes == Int64(lexData.count + ngramData.count))
+        #expect(info.version == 3)
+
+        // Reinstalling without a version clears version.txt.
+        try LanguagePackStore.installPack(for: .frFR, lexiconData: lexData, ngramData: ngramData, container: container)
+        #expect(LanguagePackStore.installedPackInfo(for: .frFR, container: container)?.version == nil)
 
         let dir = try #require(LanguagePackStore.packDirectory(for: .frFR, container: container))
         let resourceValues = try dir.resourceValues(forKeys: [.isExcludedFromBackupKey])
@@ -152,6 +180,56 @@ struct LanguagePackManagerTests {
         } else {
             Issue.record("expected .failed state for de")
         }
+    }
+
+    @Test func checkForUpdatesAndInPlaceUpdateManageVersionsSafely() async throws {
+        let container = try makeTempDir()
+        defer { try? FileManager.default.removeItem(at: container) }
+
+        let v1Lex = try makeLexiconData(["bonjour"])
+        let v2Lex = try makeLexiconData(["bonjour", "merci", "salut"])
+        let client = MockAssetPackClient(
+            result: .success(DownloadedLanguagePack(lexicon: v2Lex, ngram: nil, version: 2)),
+            updateVersions: [.frFR: 2, .de: 1]
+        )
+        let manager = LanguagePackManager(client: client, containerURL: container)
+
+        // Zero calls when only bundled en-US is installed.
+        await manager.checkForUpdates()
+        #expect(client.queriedLanguages.isEmpty)
+
+        // Install fr-FR v1 and de v1 (de is already up to date).
+        try LanguagePackStore.installPack(
+            for: .frFR, lexiconData: v1Lex, ngramData: nil, version: 1, container: container
+        )
+        try LanguagePackStore.installPack(
+            for: .de, lexiconData: v1Lex, ngramData: nil, version: 1, container: container
+        )
+        manager.refresh()
+
+        await manager.checkForUpdates()
+        #expect(Set(client.queriedLanguages) == [.frFR, .de])
+        #expect(manager.hasUpdate(for: .frFR))
+        #expect(!manager.hasUpdate(for: .de))
+
+        // Failure preserves existing installed pack and keeps update available for retry.
+        client.result = .failure(MockError.networkUnavailable)
+        await manager.update(.frFR)
+        #expect(manager.updateError(for: .frFR) == "Download unavailable")
+        #expect(manager.hasUpdate(for: .frFR))
+        #expect(LanguagePackStore.installedPackInfo(for: .frFR, container: container)?.version == 1)
+        #expect(
+            LanguagePackStore.installedPackInfo(for: .frFR, container: container)?.lexiconBytes == Int64(v1Lex.count)
+        )
+
+        // Retry succeeds, atomically overwriting files and clearing update indicator.
+        client.result = .success(DownloadedLanguagePack(lexicon: v2Lex, ngram: nil, version: 2))
+        await manager.update(.frFR)
+        #expect(!manager.hasUpdate(for: .frFR))
+        #expect(manager.updateError(for: .frFR) == nil)
+        let updated = try #require(LanguagePackStore.installedPackInfo(for: .frFR, container: container))
+        #expect(updated.version == 2)
+        #expect(updated.lexiconBytes == Int64(v2Lex.count))
     }
 
     @Test func appAndAssetDownloaderBundlesDeclareManagedBackgroundAssets() throws {

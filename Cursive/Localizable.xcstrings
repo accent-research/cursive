@@ -60494,366 +60494,366 @@
         }
       }
     },
-    "Language packs are hosted by Apple and downloaded only when you tap Download. Nothing is downloaded automatically, and the keyboard itself never has network access." : {
+    "Language packs are hosted by Apple and downloaded only when you tap Download or Update. Opening this screen checks Apple for updates to installed packs; nothing is downloaded automatically, and the keyboard itself never has network access." : {
       "localizations" : {
         "af" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Taalpakkette word deur Apple aangebied en slegs afgelaai wanneer jy Aflaai tik. Niks word outomaties afgelaai nie, en die sleutelbord self het nooit netwerktoegang nie."
+            "value" : "Taalpakkette word deur Apple aangebied en slegs afgelaai wanneer jy Laai af of Werk by tik. Deur hierdie skerm oop te maak, word Apple nagegaan vir opdaterings vir geïnstalleerde pakkette; niks word outomaties afgelaai nie, en die sleutelbord self het nooit netwerktoegang nie."
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "تستضيف Apple حزم اللغات ولا يتم تنزيلها إلا عند النقر على «تنزيل». لا يتم تنزيل أي شيء تلقائيًا، ولا تملك لوحة المفاتيح نفسها أي وصول إلى الشبكة مطلقًا."
+            "value" : "تستضيف Apple حزم اللغات ولا يتم تنزيلها إلا عند النقر على «تنزيل» أو «تحديث». يؤدي فتح هذه الشاشة إلى التحقق من Apple بحثًا عن تحديثات للحزم المثبّتة؛ ولا يتم تنزيل أي شيء تلقائيًا، ولا تملك لوحة المفاتيح نفسها أي وصول إلى الشبكة مطلقًا."
           }
         },
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dil paketləri Apple tərəfindən yerləşdirilir və yalnız Endir düyməsinə toxunduğunuz zaman endirilir. Avtomatik olaraq heç nə endirilmir və klaviaturanın özünün heç vaxt şəbəkəyə çıxışı olmur."
+            "value" : "Dil paketləri Apple tərəfindən yerləşdirilir və yalnız Endir və ya Yenilə düyməsinə toxunduğunuz zaman endirilir. Bu ekranı açmaq quraşdırılmış paketlər üçün Apple-da yeniləmələri yoxlayır; avtomatik olaraq heç nə endirilmir və klaviaturanın özünün heç vaxt şəbəkəyə çıxışı olmur."
           }
         },
         "be" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Моўныя пакеты размяшчаюцца на серверах Apple і спампоўваюцца толькі тады, калі вы націскаеце «Спампаваць». Нічога не спампоўваецца аўтаматычна, а сама клавіятура ніколі не мае доступу да сеткі."
+            "value" : "Моўныя пакеты размяшчаюцца на серверах Apple і спампоўваюцца толькі тады, калі вы націскаеце «Спампаваць» або «Абнавіць». Адкрыццё гэтага экрана правярае ў Apple наяўнасць абнаўленняў для ўсталяваных пакетаў; нічога не спампоўваецца аўтаматычна, а сама клавіятура ніколі не мае доступу да сеткі."
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Езиковите пакети се хостват от Apple и се изтеглят само когато докоснете Изтегли. Нищо не се изтегля автоматично, а самата клавиатура никога няма достъп до мрежата."
+            "value" : "Езиковите пакети се хостват от Apple и се изтеглят само когато докоснете Изтегли или Актуализирай. Отварянето на този екран проверява в Apple за актуализации на инсталираните пакети; нищо не се изтегля автоматично, а самата клавиатура никога няма достъп до мрежата."
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Els paquets d'idioma són allotjats per Apple i només es descarreguen quan toques Descarrega. No es descarrega res automàticament i el teclat no té mai accés a la xarxa."
+            "value" : "Els paquets d'idioma són allotjats per Apple i només es descarreguen quan toques Descarrega o Actualitza. En obrir aquesta pantalla, es comprova a Apple si hi ha actualitzacions per als paquets instal·lats; no es descarrega res automàticament i el teclat no té mai accés a la xarxa."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jazykové balíčky hostuje Apple a stahují se jen tehdy, když klepnete na Stáhnout. Nic se nestahuje automaticky a samotná klávesnice nemá nikdy přístup k síti."
+            "value" : "Jazykové balíčky hostuje Apple a stahují se jen tehdy, když klepnete na Stáhnout nebo Aktualizovat. Otevřením této obrazovky se u Apple zkontrolují aktualizace nainstalovaných balíčků; nic se nestahuje automaticky a samotná klávesnice nemá nikdy přístup k síti."
           }
         },
         "cy" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cynhelir pecynnau iaith gan Apple ac fe’u lawrlwythir dim ond pan fyddwch yn tapio Lawrlwytho. Ni chaiff dim ei lawrlwytho’n awtomatig, ac nid oes gan y bysellfwrdd ei hun fynediad at y rhwydwaith byth."
+            "value" : "Cynhelir pecynnau iaith gan Apple ac fe’u lawrlwythir dim ond pan fyddwch yn tapio Lawrlwytho neu Diweddaru. Mae agor y sgrin hon yn gwirio Apple am ddiweddariadau i becynnau sydd wedi’u gosod; ni chaiff dim ei lawrlwytho’n awtomatig, ac nid oes gan y bysellfwrdd ei hun fynediad at y rhwydwaith byth."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sprogpakker hostes af Apple og hentes kun, når du trykker på Hent. Intet hentes automatisk, og selve tastaturet har aldrig netværksadgang."
+            "value" : "Sprogpakker hostes af Apple og hentes kun, når du trykker på Hent eller Opdater. Når du åbner denne skærm, tjekker den hos Apple for opdateringer til installerede pakker; intet hentes automatisk, og selve tastaturet har aldrig netværksadgang."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sprachpakete werden von Apple gehostet und erst geladen, wenn du auf Laden tippst. Nichts lädt automatisch und die Tastatur selbst hat niemals Netzwerkzugriff."
+            "value" : "Sprachpakete werden von Apple gehostet und erst geladen, wenn du auf Laden oder Aktualisieren tippst. Beim Öffnen dieses Bildschirms wird bei Apple nach Updates für installierte Pakete gesucht; nichts wird automatisch geladen und die Tastatur selbst hat niemals Netzwerkzugriff."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Τα πακέτα γλωσσών φιλοξενούνται από την Apple και λαμβάνονται μόνο όταν πατήσετε «Λήψη». Τίποτα δεν λαμβάνεται αυτόματα και το ίδιο το πληκτρολόγιο δεν έχει ποτέ πρόσβαση στο δίκτυο."
+            "value" : "Τα πακέτα γλωσσών φιλοξενούνται από την Apple και λαμβάνονται μόνο όταν πατήσετε «Λήψη» ή «Ενημέρωση». Ανοίγοντας αυτή την οθόνη γίνεται έλεγχος στην Apple για ενημερώσεις στα εγκατεστημένα πακέτα· τίποτα δεν λαμβάνεται αυτόματα και το ίδιο το πληκτρολόγιο δεν έχει ποτέ πρόσβαση στο δίκτυο."
           }
         },
         "en" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Language packs are hosted by Apple and downloaded only when you tap Download. Nothing is downloaded automatically, and the keyboard itself never has network access."
+            "value" : "Language packs are hosted by Apple and downloaded only when you tap Download or Update. Opening this screen checks Apple for updates to installed packs; nothing is downloaded automatically, and the keyboard itself never has network access."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Apple aloja los paquetes de idioma y solo se descargan cuando tocas Descargar. Nada se descarga automáticamente y el teclado nunca tiene acceso a la red."
+            "value" : "Apple aloja los paquetes de idioma y solo se descargan cuando tocas Descargar o Actualizar. Al abrir esta pantalla se comprueba en Apple si hay actualizaciones para los paquetes instalados; nada se descarga automáticamente y el teclado nunca tiene acceso a la red."
           }
         },
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Keelepakette majutab Apple ja need laaditakse alla ainult siis, kui puudutate nuppu Laadi alla. Midagi ei laadita alla automaatselt ja klaviatuuril endal pole kunagi võrguühendust."
+            "value" : "Keelepakette majutab Apple ja need laaditakse alla ainult siis, kui puudutate nuppu Laadi alla või Uuenda. Selle kuva avamine kontrollib Apple’ist installitud pakettide uuendusi; midagi ei laadita alla automaatselt ja klaviatuuril endal pole kunagi võrguühendust."
           }
         },
         "eu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hizkuntza-paketeak Apple-k ostatatzen ditu eta Deskargatu sakatzen duzunean soilik deskargatzen dira. Ez da ezer automatikoki deskargatzen, eta teklatuak berak ez du inoiz sarerako sarbiderik."
+            "value" : "Hizkuntza-paketeak Apple-k ostatatzen ditu eta Deskargatu edo Eguneratu sakatzen duzunean soilik deskargatzen dira. Pantaila hau irekitzean, instalatutako paketeetarako eguneratzerik badagoen egiaztatzen da Apple-n; ez da ezer automatikoki deskargatzen, eta teklatuak berak ez du inoiz sarerako sarbiderik."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "بسته‌های زبان نزد Apple میزبانی می‌شوند و فقط با ضربه زدن روی «دانلود» دریافت می‌گردند. هیچ‌چیز به‌صورت خودکار دانلود نمی‌شود و خود صفحه‌کلید هرگز دسترسی شبکه ندارد."
+            "value" : "بسته‌های زبان نزد Apple میزبانی می‌شوند و فقط با ضربه زدن روی «دانلود» یا «به‌روزرسانی» دریافت می‌گردند. باز کردن این صفحه، به‌روزرسانی‌های بسته‌های نصب‌شده را از Apple بررسی می‌کند؛ هیچ‌چیز به‌صورت خودکار دانلود نمی‌شود و خود صفحه‌کلید هرگز دسترسی شبکه ندارد."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kielipaketteja ylläpitää Apple, ja ne ladataan vain, kun napautat Lataa. Mitään ei ladata automaattisesti, eikä näppäimistöllä itsellään ole koskaan verkkoyhteyttä."
+            "value" : "Kielipaketteja ylläpitää Apple, ja ne ladataan vain, kun napautat Lataa tai Päivitä. Tämän näkymän avaaminen tarkistaa Applelta asennettujen pakettien päivitykset; mitään ei ladata automaattisesti, eikä näppäimistöllä itsellään ole koskaan verkkoyhteyttä."
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Naka-host sa Apple ang mga language pack at dina-download lamang kapag na-tap mo ang I-download. Walang awtomatikong dina-download, at kailanman ay walang access sa network ang mismong keyboard."
+            "value" : "Naka-host sa Apple ang mga language pack at dina-download lamang kapag na-tap mo ang I-download o I-update. Sinusuri ng pagbubukas ng screen na ito sa Apple kung may mga update para sa mga naka-install na pack; walang awtomatikong dina-download, at kailanman ay walang access sa network ang mismong keyboard."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Les packs de langue sont hébergés par Apple et téléchargés uniquement lorsque vous touchez Télécharger. Rien n'est téléchargé automatiquement et le clavier n'a jamais accès au réseau."
+            "value" : "Les packs de langue sont hébergés par Apple et téléchargés uniquement lorsque vous touchez Télécharger ou Mettre à jour. L'ouverture de cet écran vérifie auprès d'Apple si des mises à jour sont disponibles pour les packs installés ; rien n'est téléchargé automatiquement et le clavier n'a jamais accès au réseau."
           }
         },
         "ga" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Déanann Apple pacáistí teanga a óstáil agus ní íoslódáiltear iad ach amháin nuair a thapálann tú Íoslódáil. Ní íoslódáiltear aon rud go huathoibríoch, agus ní bhíonn rochtain líonra ag an méarchlár féin riamh."
+            "value" : "Déanann Apple pacáistí teanga a óstáil agus ní íoslódáiltear iad ach amháin nuair a thapálann tú Íoslódáil nó Nuashonraigh. Nuair a osclaítear an scáileán seo, seiceáiltear Apple le haghaidh nuashonruithe ar phacáistí suiteáilte; ní íoslódáiltear aon rud go huathoibríoch, agus ní bhíonn rochtain líonra ag an méarchlár féin riamh."
           }
         },
         "gl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os paquetes de idioma están aloxados por Apple e descárganse só cando tocas Descargar. Non se descarga nada automaticamente e o propio teclado nunca ten acceso á rede."
+            "value" : "Os paquetes de idioma están aloxados por Apple e descárganse só cando tocas Descargar ou Actualizar. Ao abrir esta pantalla compróbase en Apple se hai actualizacións para os paquetes instalados; non se descarga nada automaticamente e o propio teclado nunca ten acceso á rede."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "חבילות השפה מתארחות אצל Apple ויורדות רק כשאתה מקיש על הורד. דבר לא יורד אוטומטית, ולמקלדת עצמה אין לעולם גישה לרשת."
+            "value" : "חבילות השפה מתארחות אצל Apple ויורדות רק כשאתה מקיש על הורד או עדכן. פתיחת מסך זה בודקת מול Apple אם יש עדכונים לחבילות המותקנות; דבר לא יורד אוטומטית, ולמקלדת עצמה אין לעולם גישה לרשת."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "भाषा पैक Apple द्वारा होस्ट किए जाते हैं और केवल आपके डाउनलोड करें पर टैप करने पर डाउनलोड होते हैं। कुछ भी अपने आप डाउनलोड नहीं होता, और कीबोर्ड को कभी नेटवर्क पहुँच नहीं मिलती।"
+            "value" : "भाषा पैक Apple द्वारा होस्ट किए जाते हैं और केवल आपके डाउनलोड करें या अपडेट करें पर टैप करने पर डाउनलोड होते हैं। इस स्क्रीन को खोलने पर इंस्टॉल किए गए पैक के अपडेट के लिए Apple की जाँच की जाती है; कुछ भी अपने आप डाउनलोड नहीं होता, और कीबोर्ड को कभी नेटवर्क पहुँच नहीं मिलती।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A nyelvi csomagokat az Apple tárolja, és csak akkor töltődnek le, ha a Letöltésre koppintasz. Semmi sem töltődik le automatikusan, és maga a billentyűzet sosem fér hozzá a hálózathoz."
+            "value" : "A nyelvi csomagokat az Apple tárolja, és csak akkor töltődnek le, ha a Letöltés vagy a Frissítés gombra koppintasz. A képernyő megnyitása ellenőrzi az Apple-nél a telepített csomagok frissítéseit; semmi sem töltődik le automatikusan, és maga a billentyűzet sosem fér hozzá a hálózathoz."
           }
         },
         "hy" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Լեզվական փաթեթները տեղակայված են Apple-ի մոտ և ներբեռնվում են միայն երբ դուք սեղմում եք Ներբեռնել։ Ոչինչ ինքնաբերաբար չի ներբեռնվում, իսկ ստեղնաշարը երբեք ցանցային հասանելիություն չունի։"
+            "value" : "Լեզվական փաթեթները տեղակայված են Apple-ի մոտ և ներբեռնվում են միայն երբ դուք սեղմում եք Ներբեռնել կամ Թարմացնել։ Այս էկրանը բացելիս Apple-ում ստուգվում են տեղադրված փաթեթների թարմացումները․ ոչինչ ինքնաբերաբար չի ներբեռնվում, իսկ ստեղնաշարը երբեք ցանցային հասանելիություն չունի։"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paket bahasa dihosting oleh Apple dan hanya diunduh saat Anda mengetuk Unduh. Tidak ada yang diunduh secara otomatis, dan papan ketik sendiri tidak pernah memiliki akses jaringan."
+            "value" : "Paket bahasa dihosting oleh Apple dan hanya diunduh saat Anda mengetuk Unduh atau Perbarui. Membuka layar ini akan memeriksa pembaruan ke Apple untuk paket yang terpasang; tidak ada yang diunduh secara otomatis, dan papan ketik sendiri tidak pernah memiliki akses jaringan."
           }
         },
         "is" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tungumálapakkar eru hýstir af Apple og aðeins sóttir þegar þú ýtir á Sækja. Ekkert er sótt sjálfkrafa og lyklaborðið sjálft hefur aldrei netaðgang."
+            "value" : "Tungumálapakkar eru hýstir af Apple og aðeins sóttir þegar þú ýtir á Sækja eða Uppfæra. Þegar þessi skjár er opnaður er athugað hjá Apple hvort uppfærslur séu tiltækar fyrir uppsetta pakka; ekkert er sótt sjálfkrafa og lyklaborðið sjálft hefur aldrei netaðgang."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "I pacchetti lingua sono ospitati da Apple e scaricati solo quando tocchi Scarica. Nulla viene scaricato automaticamente e la tastiera non ha mai accesso alla rete."
+            "value" : "I pacchetti lingua sono ospitati da Apple e scaricati solo quando tocchi Scarica o Aggiorna. Aprendo questa schermata vengono verificati su Apple eventuali aggiornamenti per i pacchetti installati; nulla viene scaricato automaticamente e la tastiera non ha mai accesso alla rete."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "言語パックは Apple がホストしており、「ダウンロード」をタップしたときのみダウンロードされます。自動でダウンロードされることはなく、キーボード自体がネットワークに接続することもありません。"
+            "value" : "言語パックは Apple がホストしており、「ダウンロード」または「アップデート」をタップしたときのみダウンロードされます。この画面を開くと、インストール済みのパックのアップデートがないか Apple に確認します。自動でダウンロードされることはなく、キーボード自体がネットワークに接続することもありません。"
           }
         },
         "ka" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ენის პაკეტები განთავსებულია Apple-თან და იტვირთება მხოლოდ „ჩამოტვირთვა“-ზე შეხებისას. არაფერი იტვირთება ავტომატურად და თავად კლავიატურას არასდროს აქვს ქსელზე წვდომა."
+            "value" : "ენის პაკეტები განთავსებულია Apple-თან და იტვირთება მხოლოდ „ჩამოტვირთვა“-ზე ან „განახლება“-ზე შეხებისას. ამ ეკრანის გახსნისას Apple-ში მოწმდება განახლებები დაინსტალირებული პაკეტებისთვის; არაფერი იტვირთება ავტომატურად და თავად კლავიატურას არასდროს აქვს ქსელზე წვდომა."
           }
         },
         "kk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тіл бумалары Apple серверлерінде сақталады және тек «Жүктеп алу» түймесін басқанда ғана жүктеледі. Ештеңе автоматты түрде жүктелмейді, ал пернетақтаның өзінде желіге қолжетімділік мүлде жоқ."
+            "value" : "Тіл бумалары Apple серверлерінде сақталады және тек «Жүктеп алу» немесе «Жаңарту» түймесін басқанда ғана жүктеледі. Бұл экранды ашқанда орнатылған бумалардың жаңартулары Apple-ден тексеріледі; ештеңе автоматты түрде жүктелмейді, ал пернетақтаның өзінде желіге қолжетімділік мүлде жоқ."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "언어 팩은 Apple 서버에서 제공되며 '다운로드'를 탭할 때만 다운로드돼요. 자동으로 다운로드되는 항목은 없으며 키보드 자체는 네트워크에 접근하지 않아요."
+            "value" : "언어 팩은 Apple 서버에서 제공되며 '다운로드' 또는 '업데이트'를 탭할 때만 다운로드돼요. 이 화면을 열면 설치된 팩의 업데이트가 있는지 Apple에서 확인하며, 자동으로 다운로드되는 항목은 없고 키보드 자체는 네트워크에 접근하지 않아요."
           }
         },
         "ky" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Тил топтомдорун Apple жайгаштырат жана сиз Жүктөп алууну басканда гана жүктөлөт. Эч нерсе автоматтык түрдө жүктөлбөйт жана клавиатуранын өзү эч качан тармакка кире албайт."
+            "value" : "Тил топтомдорун Apple жайгаштырат жана сиз «Жүктөп алуу» же «Жаңыртуу» баскычын басканда гана жүктөлөт. Бул экранды ачканда орнотулган топтомдорго жаңыртуулар бар-жогу Apple'ден текшерилет; эч нерсе автоматтык түрдө жүктөлбөйт жана клавиатуранын өзү эч качан тармакка кире албайт."
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kalbų paketus talpina „Apple“ ir jie atsisiunčiami tik bakstelėjus Atsisiųsti. Niekas neatsisiunčiama automatiškai, o pati klaviatūra niekada neturi prieigos prie tinklo."
+            "value" : "Kalbų paketus talpina „Apple“ ir jie atsisiunčiami tik bakstelėjus Atsisiųsti arba Atnaujinti. Atidarius šį ekraną, „Apple“ patikrinama, ar yra įdiegtų paketų atnaujinimų; niekas neatsisiunčiama automatiškai, o pati klaviatūra niekada neturi prieigos prie tinklo."
           }
         },
         "lv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Valodu pakotnes mitina Apple, un tās tiek lejupielādētas tikai tad, kad pieskaraties Lejupielādēt. Nekas netiek lejupielādēts automātiski, un pašai tastatūrai nekad nav piekļuves tīklam."
+            "value" : "Valodu pakotnes mitina Apple, un tās tiek lejupielādētas tikai tad, kad pieskaraties Lejupielādēt vai Atjaunināt. Atverot šo ekrānu, tiek pārbaudīts, vai Apple ir atjauninājumi instalētajām pakotnēm; nekas netiek lejupielādēts automātiski, un pašai tastatūrai nekad nav piekļuves tīklam."
           }
         },
         "mk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Јазичните пакети ги хостира Apple и се преземаат само кога ќе допрете Преземи. Ништо не се презема автоматски, а самата тастатура никогаш нема пристап до мрежата."
+            "value" : "Јазичните пакети ги хостира Apple и се преземаат само кога ќе допрете Преземи или Ажурирај. Со отворање на овој екран се проверува кај Apple дали има ажурирања за инсталираните пакети; ништо не се презема автоматски, а самата тастатура никогаш нема пристап до мрежата."
           }
         },
         "mn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Хэлний багцуудыг Apple байршуулдаг бөгөөд зөвхөн Татах дээр товшсон үед л татагдана. Юу ч автоматаар татагдахгүй, гар өөрөө хэзээ ч сүлжээнд холбогдох эрхгүй."
+            "value" : "Хэлний багцуудыг Apple байршуулдаг бөгөөд зөвхөн Татах эсвэл Шинэчлэх дээр товшсон үед л татагдана. Энэ дэлгэцийг нээхэд суулгасан багцуудын шинэчлэлтийг Apple-аас шалгадаг; юу ч автоматаар татагдахгүй, гар өөрөө хэзээ ч сүлжээнд холбогдох эрхгүй."
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pek bahasa dihoskan oleh Apple dan dimuat turun hanya apabila anda mengetik Muat turun. Tiada apa-apa yang dimuat turun secara automatik, dan papan kekunci sendiri tidak pernah mempunyai akses rangkaian."
+            "value" : "Pek bahasa dihoskan oleh Apple dan dimuat turun hanya apabila anda mengetik Muat turun atau Kemas kini. Membuka skrin ini akan menyemak kemas kini dengan Apple untuk pek yang dipasang; tiada apa-apa yang dimuat turun secara automatik, dan papan kekunci sendiri tidak pernah mempunyai akses rangkaian."
           }
         },
         "mt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il-pakketti tal-lingwi huma ospitati minn Apple u jitniżżlu biss meta tagħfas Niżżel. Xejn ma jitniżżel awtomatikament, u t-tastiera nnifisha qatt m'għandha aċċess għan-netwerk."
+            "value" : "Il-pakketti tal-lingwi huma ospitati minn Apple u jitniżżlu biss meta tagħfas Niżżel jew Aġġorna. Meta tiftaħ dan l-iskrin, jiġi ċċekkjat ma' Apple jekk hemmx aġġornamenti għall-pakketti installati; xejn ma jitniżżel awtomatikament, u t-tastiera nnifisha qatt m'għandha aċċess għan-netwerk."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Taalpakketten worden door Apple gehost en alleen gedownload wanneer je op Download tikt. Niets wordt automatisch gedownload en het toetsenbord heeft zelf nooit netwerktoegang."
+            "value" : "Taalpakketten worden door Apple gehost en alleen gedownload wanneer je op Download of Werk bij tikt. Wanneer je dit scherm opent, wordt bij Apple gecontroleerd of er updates zijn voor geïnstalleerde pakketten; niets wordt automatisch gedownload en het toetsenbord heeft zelf nooit netwerktoegang."
           }
         },
         "no" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Språkpakker driftes av Apple og lastes bare ned når du trykker på Last ned. Ingenting lastes ned automatisk, og selve tastaturet har aldri nettverkstilgang."
+            "value" : "Språkpakker driftes av Apple og lastes bare ned når du trykker på Last ned eller Oppdater. Når du åpner denne skjermen, sjekkes det hos Apple om det finnes oppdateringer for installerte pakker; ingenting lastes ned automatisk, og selve tastaturet har aldri nettverkstilgang."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pakiety językowe są hostowane przez Apple i pobierane wyłącznie po stuknięciu Pobierz. Nic nie jest pobierane automatycznie, a sama klawiatura nigdy nie ma dostępu do sieci."
+            "value" : "Pakiety językowe są hostowane przez Apple i pobierane wyłącznie po stuknięciu Pobierz lub Uaktualnij. Otwarcie tego ekranu sprawdza w Apple, czy dostępne są uaktualnienia zainstalowanych pakietów; nic nie jest pobierane automatycznie, a sama klawiatura nigdy nie ma dostępu do sieci."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Os pacotes de idioma são hospedados pela Apple e baixados apenas quando você toca em Baixar. Nada é baixado automaticamente e o teclado nunca tem acesso à rede."
+            "value" : "Os pacotes de idioma são hospedados pela Apple e baixados apenas quando você toca em Baixar ou Atualizar. Abrir esta tela verifica com a Apple se há atualizações para os pacotes instalados; nada é baixado automaticamente e o teclado em si nunca tem acesso à rede."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pachetele de limbă sunt găzduite de Apple și se descarcă doar când atingi Descarcă. Nimic nu se descarcă automat, iar tastatura în sine nu are niciodată acces la rețea."
+            "value" : "Pachetele de limbă sunt găzduite de Apple și se descarcă doar când atingi Descarcă sau Actualizează. Deschiderea acestui ecran verifică la Apple dacă există actualizări pentru pachetele instalate; nimic nu se descarcă automat, iar tastatura în sine nu are niciodată acces la rețea."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Языковые пакеты размещены у Apple и загружаются только после нажатия «Загрузить». Ничего не загружается автоматически, а сама клавиатура не имеет доступа к сети."
+            "value" : "Языковые пакеты размещены у Apple и загружаются только после нажатия «Загрузить» или «Обновить». При открытии этого экрана проверяются обновления установленных пакетов на серверах Apple; ничего не загружается автоматически, а сама клавиатура никогда не имеет доступа к сети."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jazykové balíčky hostuje Apple a sťahujú sa iba vtedy, keď klepnete na Stiahnuť. Nič sa nesťahuje automaticky a samotná klávesnica nemá nikdy prístup k sieti."
+            "value" : "Jazykové balíčky hostuje Apple a sťahujú sa iba vtedy, keď klepnete na Stiahnuť alebo Aktualizovať. Otvorenie tejto obrazovky skontroluje u Apple dostupnosť aktualizácií nainštalovaných balíčkov; nič sa nesťahuje automaticky a samotná klávesnica nemá nikdy prístup k sieti."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jezikovne pakete gosti Apple in se prenesejo šele, ko tapnete Prenesi. Nič se ne prenaša samodejno, sama tipkovnica pa nikoli nima dostopa do omrežja."
+            "value" : "Jezikovne pakete gosti Apple in se prenesejo šele, ko tapnete Prenesi ali Posodobi. Odprtje tega zaslona pri Apple preveri, ali so na voljo posodobitve nameščenih paketov; nič se ne prenaša samodejno, sama tipkovnica pa nikoli nima dostopa do omrežja."
           }
         },
         "sq" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Paketat gjuhësore strehohen nga Apple dhe shkarkohen vetëm kur prek Shkarko. Asgjë nuk shkarkohet automatikisht dhe vetë tastiera nuk ka kurrë qasje në rrjet."
+            "value" : "Paketat gjuhësore strehohen nga Apple dhe shkarkohen vetëm kur prek Shkarko ose Përditëso. Hapja e këtij ekrani kontrollon tek Apple për përditësime të paketave të instaluara; asgjë nuk shkarkohet automatikisht dhe vetë tastiera nuk ka kurrë qasje në rrjet."
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Језичке пакете хостује Apple и преузимају се само када додирнете Преузми. Ништа се не преузима аутоматски, а сама тастатура никада нема приступ мрежи."
+            "value" : "Језичке пакете хостује Apple и преузимају се само када додирнете Преузми или Ажурирај. Отварање овог екрана проверава код Apple да ли постоје ажурирања за инсталиране пакете; ништа се не преузима аутоматски, а сама тастатура никада нема приступ мрежи."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Språkpaket lagras av Apple och hämtas bara när du trycker på Hämta. Inget hämtas automatiskt och själva tangentbordet har aldrig nätverksåtkomst."
+            "value" : "Språkpaket lagras av Apple och hämtas bara när du trycker på Hämta eller Uppdatera. När du öppnar den här skärmen kontrolleras om det finns uppdateringar till installerade paket hos Apple; inget hämtas automatiskt och själva tangentbordet har aldrig nätverksåtkomst."
           }
         },
         "sw" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Vifurushi vya lugha vinahifadhiwa na Apple na hupakuliwa tu unapogusa Pakua. Hakuna kinachopakuliwa kiotomatiki, na kibodi yenyewe haijawahi kuwa na ufikiaji wa mtandao."
+            "value" : "Vifurushi vya lugha vinahifadhiwa na Apple na hupakuliwa tu unapogusa Pakua au Sasisha. Kufungua skrini hii kunakagua kutoka kwa Apple kama kuna masasisho ya vifurushi vilivyosakinishwa; hakuna kinachopakuliwa kiotomatiki, na kibodi yenyewe haina kamwe ufikiaji wa mtandao."
           }
         },
         "tg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Бастаҳои забонӣ дар серверҳои Apple ҷойгиранд ва танҳо вақте боргирӣ мешаванд, ки шумо «Боргирӣ»-ро ламс кунед. Ҳеҷ чиз худкор боргирӣ намешавад ва худи клавиатура ҳеҷ гоҳ ба шабака дастрасӣ надорад."
+            "value" : "Бастаҳои забонӣ дар серверҳои Apple ҷойгиранд ва танҳо вақте боргирӣ мешаванд, ки шумо «Боргирӣ» ё «Навсозӣ»-ро ламс кунед. Кушодани ин экран дар Apple мавҷудияти навсозиҳоро барои бастаҳои насбшуда месанҷад; ҳеҷ чиз худкор боргирӣ намешавад ва худи клавиатура ҳеҷ гоҳ ба шабака дастрасӣ надорад."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ชุดภาษาโฮสต์โดย Apple และจะดาวน์โหลดเฉพาะเมื่อคุณแตะ \"ดาวน์โหลด\" เท่านั้น ไม่มีการดาวน์โหลดอัตโนมัติ และตัวแป้นพิมพ์ไม่มีการเข้าถึงเครือข่ายเลย"
+            "value" : "ชุดภาษาโฮสต์อยู่บน Apple และจะดาวน์โหลดเฉพาะเมื่อคุณแตะ “ดาวน์โหลด” หรือ “อัปเดต” การเปิดหน้าจอนี้จะตรวจสอบอัปเดตสำหรับชุดภาษาที่ติดตั้งไว้จาก Apple จะไม่มีการดาวน์โหลดอะไรโดยอัตโนมัติ และแป้นพิมพ์เองจะไม่มีการเข้าถึงเครือข่ายเลย"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dil paketleri Apple tarafından barındırılır ve yalnızca İndir'e dokunduğunuzda indirilir. Hiçbir şey otomatik olarak indirilmez ve klavyenin kendisinin asla ağ erişimi yoktur."
+            "value" : "Dil paketleri Apple tarafından barındırılır ve yalnızca İndir veya Güncelle'ye dokunduğunuzda indirilir. Bu ekran açıldığında yüklü paketler için Apple'da güncelleme olup olmadığı kontrol edilir; hiçbir şey otomatik olarak indirilmez ve klavyenin kendisinin asla ağ erişimi yoktur."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Мовні пакети розміщено на серверах Apple і вони завантажуються лише після натискання «Завантажити». Нічого не завантажується автоматично, а сама клавіатура ніколи не має доступу до мережі."
+            "value" : "Мовні пакети розміщено на серверах Apple, і вони завантажуються лише після натискання «Завантажити» або «Оновити». Під час відкриття цього екрана на серверах Apple перевіряється наявність оновлень для встановлених пакетів; нічого не завантажується автоматично, а сама клавіатура ніколи не має доступу до мережі."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "زبان پیک Apple کی میزبانی میں ہیں اور صرف ڈاؤن لوڈ پر ٹیپ کرنے پر ڈاؤن لوڈ ہوتے ہیں۔ کچھ بھی خودکار ڈاؤن لوڈ نہیں ہوتا، اور کی بورڈ کو خود کبھی نیٹ ورک تک رسائی حاصل نہیں ہوتی۔"
+            "value" : "زبان پیک Apple کی میزبانی میں ہیں اور صرف ڈاؤن لوڈ کریں یا اپ ڈیٹ کریں پر ٹیپ کرنے پر ڈاؤن لوڈ ہوتے ہیں۔ یہ اسکرین کھولنے پر انسٹال شدہ پیک کے اپ ڈیٹس کے لیے Apple سے جانچ کی جاتی ہے؛ کچھ بھی خودکار ڈاؤن لوڈ نہیں ہوتا، اور کی بورڈ کو خود کبھی نیٹ ورک تک رسائی حاصل نہیں ہوتی۔"
           }
         },
         "uz" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Til paketlari Apple serverlarida joylashgan va faqat Yuklab olish tugmasini bosganingizda yuklab olinadi. Avtomatik tarzda hech narsa yuklanmaydi va klaviaturaning oʻzida hech qachon tarmoqqa kirish imkoniyati boʻlmaydi."
+            "value" : "Til paketlari Apple serverlarida joylashgan va faqat Yuklab olish yoki Yangilash tugmasini bosganingizda yuklab olinadi. Ushbu ekranni ochish oʻrnatilgan paketlar uchun Apple’da yangilanishlar bor-yoʻqligini tekshiradi; avtomatik tarzda hech narsa yuklanmaydi va klaviaturaning oʻzida hech qachon tarmoqqa kirish imkoniyati boʻlmaydi."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Các gói ngôn ngữ do Apple lưu trữ và chỉ được tải xuống khi bạn chạm Tải xuống. Không có gì được tải tự động, và bản thân bàn phím không bao giờ có quyền truy cập mạng."
+            "value" : "Các gói ngôn ngữ do Apple lưu trữ và chỉ được tải xuống khi bạn chạm Tải xuống hoặc Cập nhật. Việc mở màn hình này sẽ kiểm tra với Apple xem có bản cập nhật nào cho các gói đã cài đặt không; không có gì được tải xuống tự động, và bản thân bàn phím không bao giờ có quyền truy cập mạng."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "语言包由 Apple 托管，仅在你轻点“下载”时才会下载。不会自动下载任何内容，且键盘本身永远没有网络访问权限。"
+            "value" : "语言包由 Apple 托管，仅在你轻点“下载”或“更新”时才会下载。打开此屏幕时会向 Apple 检查已安装语言包的更新；不会自动下载任何内容，且键盘本身永远没有网络访问权限。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "語言套件由 Apple 託管，僅在你輕點「下載」時才會下載。不會自動下載任何內容，且鍵盤本身永遠沒有網路存取權限。"
+            "value" : "語言套件由 Apple 託管，僅在你輕點「下載」或「更新」時才會下載。開啟此畫面時會向 Apple 檢查已安裝套件的更新；不會自動下載任何內容，且鍵盤本身永遠沒有網路存取權限。"
           }
         }
       }
@@ -134478,6 +134478,370 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最多支援 %@ 個字詞，隨時皆可滑動輸入（隱私模式下同樣可用），且絕不會被自動修正。變更會立即同步至鍵盤。匯入支援純詞表、詞頻表、Android（AOSP、HeliBoard）、Hunspell .dic 及 Gboard 檔案（包含 .zip、.gz 及 .tar.gz 壓縮檔內的檔案）；匯出格式為每行一個字詞。在列表中輕點字詞即可編輯，向左滑動即可刪除。\n\n鍵盤從你的輸入中學到的字詞會另外保存在鍵盤內部：請在鍵盤設定（按鍵上方的滑桿按鈕）→ 已學習字詞中檢視。"
+          }
+        }
+      }
+    },
+    "Update" : {
+      "localizations" : {
+        "af" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werk by"
+          }
+        },
+        "ar" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "تحديث"
+          }
+        },
+        "az" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yenilə"
+          }
+        },
+        "be" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Абнавіць"
+          }
+        },
+        "bg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Актуализирай"
+          }
+        },
+        "ca" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualitza"
+          }
+        },
+        "cs" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualizovat"
+          }
+        },
+        "cy" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Diweddaru"
+          }
+        },
+        "da" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Opdater"
+          }
+        },
+        "de" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualisieren"
+          }
+        },
+        "el" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ενημέρωση"
+          }
+        },
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Update"
+          }
+        },
+        "es" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar"
+          }
+        },
+        "et" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uuenda"
+          }
+        },
+        "eu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Eguneratu"
+          }
+        },
+        "fa" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "به‌روزرسانی"
+          }
+        },
+        "fi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Päivitä"
+          }
+        },
+        "fil" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "I-update"
+          }
+        },
+        "fr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Mettre à jour"
+          }
+        },
+        "ga" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nuashonraigh"
+          }
+        },
+        "gl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizar"
+          }
+        },
+        "he" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "עדכן"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपडेट करें"
+          }
+        },
+        "hu" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Frissítés"
+          }
+        },
+        "hy" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Թարմացնել"
+          }
+        },
+        "id" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Perbarui"
+          }
+        },
+        "is" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uppfæra"
+          }
+        },
+        "it" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aggiorna"
+          }
+        },
+        "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "アップデート"
+          }
+        },
+        "ka" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "განახლება"
+          }
+        },
+        "kk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жаңарту"
+          }
+        },
+        "ko" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "업데이트"
+          }
+        },
+        "ky" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Жаңыртуу"
+          }
+        },
+        "lt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atnaujinti"
+          }
+        },
+        "lv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atjaunināt"
+          }
+        },
+        "mk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ажурирај"
+          }
+        },
+        "mn" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Шинэчлэх"
+          }
+        },
+        "ms" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Kemas kini"
+          }
+        },
+        "mt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aġġorna"
+          }
+        },
+        "nl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Werk bij"
+          }
+        },
+        "no" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Oppdater"
+          }
+        },
+        "pl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uaktualnij"
+          }
+        },
+        "pt" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Atualizar"
+          }
+        },
+        "ro" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Actualizează"
+          }
+        },
+        "ru" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Обновить"
+          }
+        },
+        "sk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Aktualizovať"
+          }
+        },
+        "sl" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Posodobi"
+          }
+        },
+        "sq" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Përditëso"
+          }
+        },
+        "sr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ажурирај"
+          }
+        },
+        "sv" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Uppdatera"
+          }
+        },
+        "sw" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Sasisha"
+          }
+        },
+        "tg" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Навсозӣ"
+          }
+        },
+        "th" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "อัปเดต"
+          }
+        },
+        "tr" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Güncelle"
+          }
+        },
+        "uk" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Оновити"
+          }
+        },
+        "ur" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "اپ ڈیٹ کریں"
+          }
+        },
+        "uz" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Yangilash"
+          }
+        },
+        "vi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cập nhật"
+          }
+        },
+        "zh-Hans" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新"
+          }
+        },
+        "zh-Hant" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "更新"
           }
         }
       }
