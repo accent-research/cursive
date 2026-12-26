@@ -7,6 +7,7 @@ import UIKit
 /// suggestions near common words like 'bigger'"). Placeholder words stand in for the list here,
 /// except where the real list is read; no test spells one out.
 @MainActor
+@Suite(.serialized)
 struct OffensiveWordsTests {
     private static let placeholders = OffensiveWordList(kinds: ["zorblat": .slur, "frazzit": .profanity])
 

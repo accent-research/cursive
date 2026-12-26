@@ -17,6 +17,17 @@ extension KeyboardViewController {
         activeLanguage.usesPinyinComposition && !pinyinBuffer.isEmpty
     }
 
+    var isComposingPreedit: Bool {
+        isComposingPinyin || isComposingJapanese || isComposingHindi
+    }
+
+    func commitActiveCompositionBeforeOverlay() {
+        commitPinyinBeforeSwipe()
+        commitJapaneseBeforeSwipe()
+        commitHindiBeforeOverlay()
+        isComposingHangul = false
+    }
+
     func handleSpecialModeAction(_ action: KeyAction, in view: KeyboardView) -> Bool {
         if isPanelSearching {
             typeIntoPanelSearch(action, in: view)

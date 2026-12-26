@@ -51,6 +51,7 @@ final class KeyboardViewController: UIInputViewController {
     var backgroundIO: BackgroundIOState {
         #if DEBUG
             if let background = testEnvironment?.backgroundIO { return background }
+            if let sync = testEnvironment?.synchronousBackgroundIO { return sync }
         #endif
         return Self.sharedBackgroundIO
     }
@@ -66,6 +67,7 @@ final class KeyboardViewController: UIInputViewController {
     var dictionaryChanges: DictionaryChanges {
         #if DEBUG
             if let background = testEnvironment?.backgroundIO { return background.dictionaryChanges }
+            if let sync = testEnvironment?.synchronousBackgroundIO { return sync.dictionaryChanges }
             if let testEnvironment { return testEnvironment.dictionaryChanges }
         #endif
         return Self.sharedBackgroundIO.dictionaryChanges
@@ -74,6 +76,7 @@ final class KeyboardViewController: UIInputViewController {
     var dictionaryChangesVersion: UInt64 {
         #if DEBUG
             if let background = testEnvironment?.backgroundIO { return background.dictionaryChangesVersion }
+            if let sync = testEnvironment?.synchronousBackgroundIO { return sync.dictionaryChangesVersion }
             if let testEnvironment { return testEnvironment.dictionaryChangesVersion }
         #endif
         return Self.sharedBackgroundIO.dictionaryChangesVersion
@@ -87,15 +90,16 @@ final class KeyboardViewController: UIInputViewController {
     var learnedWords: LearnedWords {
         #if DEBUG
             if let background = testEnvironment?.backgroundIO { return background.learnedWords }
+            if let sync = testEnvironment?.synchronousBackgroundIO { return sync.learnedWords }
         #endif
         return Self.sharedBackgroundIO.learnedWords
     }
     var activeLanguage: KeyboardLanguage = .enUS
     var decoderLanguage: KeyboardLanguage = .enUS
-    var isComposingHangul = false
     var learnedPhrases: LearnedPhrases {
         #if DEBUG
             if let background = testEnvironment?.backgroundIO { return background.learnedPhrases }
+            if let sync = testEnvironment?.synchronousBackgroundIO { return sync.learnedPhrases }
             if let testEnvironment { return testEnvironment.learnedPhrases }
         #endif
         return Self.sharedBackgroundIO.learnedPhrases
@@ -103,6 +107,7 @@ final class KeyboardViewController: UIInputViewController {
     var supplementaryLexicon: SupplementaryLexicon {
         #if DEBUG
             if let background = testEnvironment?.backgroundIO { return background.supplementaryLexicon }
+            if let sync = testEnvironment?.synchronousBackgroundIO { return sync.supplementaryLexicon }
             if let testEnvironment { return testEnvironment.supplementaryLexicon }
         #endif
         return Self.sharedBackgroundIO.supplementaryLexicon
@@ -332,6 +337,10 @@ extension KeyboardViewController {
             }
             pendingWordDeleteUndo = nil
             retroactiveUndoBar = nil
+            clearPinyinComposition()
+            clearJapaneseComposition()
+            clearHindiComposition()
+            isComposingHangul = false
             keyboardView.clearWordTaps()
         }
         refreshSwipeCorrection(before: before, after: after)

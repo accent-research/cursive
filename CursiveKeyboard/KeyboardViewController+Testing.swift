@@ -67,14 +67,31 @@ extension KeyboardViewController {
         /// The emoji picker's recents and skin tones, apart from every other test's.
         let emojiDirectory = FileManager.default.temporaryDirectory.appending(path: "emoji-\(UUID().uuidString)")
         /// The learned phrases, apart from every other test's.
-        var learnedPhrases = LearnedPhrases(
-            directory: FileManager.default.temporaryDirectory.appending(path: "phrases-\(UUID().uuidString)")
-        )
+        var learnedPhrases: LearnedPhrases {
+            didSet {
+                synchronousBackgroundIO.learnedPhrases = learnedPhrases
+                backgroundIO?.learnedPhrases = learnedPhrases
+            }
+        }
         /// The Built-in dictionary changes, apart from every other test's.
-        var dictionaryChanges = DictionaryChanges() { didSet { dictionaryChangesVersion &+= 1 } }
+        var dictionaryChanges = DictionaryChanges() {
+            didSet {
+                dictionaryChangesVersion &+= 1
+                synchronousBackgroundIO.dictionaryChanges = dictionaryChanges
+                backgroundIO?.dictionaryChanges = dictionaryChanges
+            }
+        }
         var dictionaryChangesVersion: UInt64 = 0
         /// Optional in-memory `UILexicon` stand-in for controller tests.
-        var supplementaryLexicon = SupplementaryLexicon.empty
+        var supplementaryLexicon = SupplementaryLexicon.empty {
+            didSet {
+                synchronousBackgroundIO.supplementaryLexicon = supplementaryLexicon
+                backgroundIO?.supplementaryLexicon = supplementaryLexicon
+            }
+        }
+        /// Per-test synchronous background I/O state so parallel harnesses never race on
+        /// `sharedBackgroundIO` while keeping `usesAsyncBackgroundIO == false`.
+        var synchronousBackgroundIO: BackgroundIOState
         /// Optional isolated background I/O state for async controller tests.
         var backgroundIO: BackgroundIOState?
         /// Optional isolated language packs container and learning root for multi-language tests.
@@ -91,10 +108,28 @@ extension KeyboardViewController {
         var reduceMotionOverride: Bool?
         var announcements: [String] = []
 
-        init(field: UITextDocumentProxy, settings: KeyboardSettings, lexicon: Lexicon?) {
+        init(
+            field: UITextDocumentProxy,
+            settings: KeyboardSettings,
+            lexicon: Lexicon?,
+            learnedWords: LearnedWords = LearnedWords(
+                directory: FileManager.default.temporaryDirectory.appending(path: "learned-\(UUID().uuidString)")
+            )
+        ) {
+            let phrases = LearnedPhrases(
+                directory: FileManager.default.temporaryDirectory.appending(path: "phrases-\(UUID().uuidString)")
+            )
+            let state = BackgroundIOState(
+                learnedWords: learnedWords,
+                learnedPhrases: phrases,
+                didLoadLearningStores: true
+            )
+            state.dictionaryChangesStamp = .some(DictionaryChanges.modificationDate())
             self.field = field
             self.settings = settings
             self.lexicon = lexicon
+            self.learnedPhrases = phrases
+            self.synchronousBackgroundIO = state
         }
 
         deinit {

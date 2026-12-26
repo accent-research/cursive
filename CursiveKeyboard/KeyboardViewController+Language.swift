@@ -50,12 +50,10 @@ extension KeyboardViewController {
             KeyboardKitStrings.setActiveLanguage(language)
         #endif
         if languageChanged {
-            pendingWord = nil
-            lastCorrection = nil
-            isComposingHangul = false
-            clearPinyinComposition()
-            clearJapaneseComposition()
-            clearHindiComposition()
+            discardPendingBarWork()
+            finishSwipeCorrection()
+            keyboardView.clearWordTaps()
+            typingSession.clearTransientEditingState()
             clearSuggestions()
             activeLanguage = language
         }
@@ -84,7 +82,8 @@ extension KeyboardViewController {
 
     func swapDecoderIfNeeded(for language: KeyboardLanguage) {
         guard decoderLanguage != language else { return }
-        guard let existing = Self.sharedDecoder?.decoder ?? decoderEngine else { return }
+        let shared = isTesting ? nil : Self.sharedDecoder?.decoder
+        guard let existing = shared ?? decoderEngine else { return }
         guard let resources = LanguagePackStore.resolveResources(
             for: language,
             bundle: resourceBundle,

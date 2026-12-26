@@ -133,9 +133,17 @@ struct HindiTests {
         #expect(harness.controller.selectHindiCandidate("दिल्ली"))
         #expect(harness.text == "नमस्ते भारत।दिल्ली ")
 
+        harness.controller.isPrivateMode = false
+        harness.type("dilli")
+        harness.controller.textDidChange(nil)
+        harness.controller.flushBarWork()
+        #expect(harness.controller.suggestionBar.shownTitles.contains("दिल्ली"))
+        harness.pick("दिल्ली")
+        #expect(harness.text == "नमस्ते भारत।दिल्ली दिल्ली ")
+
         harness.type("aap")
         harness.tap(.returnKey)
-        #expect(harness.text == "नमस्ते भारत।दिल्ली आप\n")
+        #expect(harness.text == "नमस्ते भारत।दिल्ली दिल्ली आप\n")
         #expect(harness.controller.hindiBuffer.isEmpty)
     }
 

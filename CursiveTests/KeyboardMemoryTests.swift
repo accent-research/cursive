@@ -136,6 +136,41 @@ struct KeyboardMemoryTests {
         #expect(controller.keyboardView.oneHandedSide == nil, "a second tap should turn it back off")
         keyboard.close()
     }
+
+    @Test func aKeyboardSwitchingAcrossComplexScriptLanguagePacksIsFreed() throws {
+        let packsDir = FileManager.default.temporaryDirectory.appending(path: "mem-packs-\(UUID().uuidString)")
+        let learningDir = FileManager.default.temporaryDirectory.appending(path: "mem-learn-\(UUID().uuidString)")
+        defer {
+            try? FileManager.default.removeItem(at: packsDir)
+            try? FileManager.default.removeItem(at: learningDir)
+        }
+        let samples: [(KeyboardLanguage, [LexiconBuilder.Word])] = [
+            (.enUS, [.init(spelling: "hello", count: 500)]),
+            (.zhHans, [.init(spelling: "你好", count: 500, explicitKey: "nihao")]),
+            (.ja, [.init(spelling: "日本", count: 500, explicitKey: "nihon")]),
+            (.hi, [.init(spelling: "नमस्ते", count: 500, explicitKey: "namaste")]),
+            (.th, [.init(spelling: "สวัสดี", count: 500)]),
+        ]
+        for (lang, words) in samples {
+            let dir = try #require(LanguagePackStore.packDirectory(for: lang, container: packsDir))
+            try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+            let data = try LexiconBuilder.build(words, script: lang.usesComposition ? .latin : lang.script)
+            try data.write(to: dir.appending(path: "\(lang.rawValue).lexicon"), options: .atomic)
+        }
+        let box = try session { keyboard in
+            let env = try #require(keyboard.controller.testEnvironment)
+            env.languagePacksContainerURL = packsDir
+            env.learningDirectory = learningDir
+            let baseLex = try #require(keyboard.controller.lexicon)
+            keyboard.controller.decoderEngine = TestModels.engine(lexicon: baseLex)
+            for lang in [KeyboardLanguage.zhHans, .ja, .hi, .th, .enUS] {
+                keyboard.controller.applyActiveLanguage(lang)
+                keyboard.controller.updatePredictions()
+                keyboard.controller.flushBarWork()
+            }
+        }
+        #expect(box.isFreed, "still alive: \(box.survivors)")
+    }
 }
 
 @MainActor

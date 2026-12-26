@@ -199,10 +199,12 @@ final class KeyboardHarness {
         directory = FileManager.default.temporaryDirectory.appending(path: "harness-\(UUID().uuidString)")
         defaultsName = "CursiveTests.harness.\(UUID().uuidString)"
         learned = LearnedWords(directory: directory.appending(path: "learned"))
-        KeyboardViewController.resetSharedState(learnedWords: learned)
+        KeyboardViewController.removedSwipeData = true
         let lexicon = try real ?? #require(Self.defaultBuiltLexicon)
         field = FakeTextField(text: text)
-        environment = KeyboardTestEnvironment(field: field, settings: settings, lexicon: lexicon)
+        environment = KeyboardTestEnvironment(
+            field: field, settings: settings, lexicon: lexicon, learnedWords: learned
+        )
         controller = KeyboardViewController()
         controller.traitOverrides.userInterfaceIdiom = .phone
         controller.traitOverrides.horizontalSizeClass = .compact

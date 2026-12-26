@@ -252,8 +252,6 @@ extension KeyboardBehaviorTests {
         // User report: long-pressing the debug readout didn't bring the bar back.
         let keyboard = try KeyboardHarness()
         let controller = keyboard.controller
-        let saved = UserDefaults.standard.object(forKey: KeyboardViewController.readoutKey)
-        defer { UserDefaults.standard.set(saved, forKey: KeyboardViewController.readoutKey) }
         controller.setDecoderReadoutShown(true)
         #expect(!controller.spikeLabel.isHidden)
         #expect(controller.suggestionBar.isHidden)

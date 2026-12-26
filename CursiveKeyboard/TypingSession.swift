@@ -291,6 +291,7 @@ struct TypingSession {
     var lastKanaTapTime: TimeInterval = 0
     var hindiBuffer = ""
     var hindiCandidates: [String] = []
+    var isComposingHangul = false
     var isHoldingBackspace = false
     var isDeletingWords = false
     var deletedWordsBuffer = ""
@@ -340,6 +341,7 @@ struct TypingSession {
         lastKanaTapTime = 0
         hindiBuffer = ""
         hindiCandidates = []
+        isComposingHangul = false
         automaticSpace = nil
         pendingPunctuationSpace = nil
         doubleSpacePeriodContext = nil

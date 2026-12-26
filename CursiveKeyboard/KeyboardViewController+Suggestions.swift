@@ -132,7 +132,7 @@ extension KeyboardViewController {
         guard !isConfirmingForget else { return }
         fieldSnapshot.invalidate()
         barGeneration += 1
-        guard !hasActiveUndoChip, !isComposingPinyin, !isComposingJapanese else { return }
+        guard !hasActiveUndoChip, !isComposingPreedit else { return }
         guard !isDeletingWords else {
             showNothingInBar()
             return
@@ -201,7 +201,8 @@ extension KeyboardViewController {
 
     /// Shows what `updatePredictions` worked out, unless a newer key press has made it stale.
     func applyBarWork() {
-        guard let result = barWork.take(), isOnScreen, !hasActiveUndoChip, result.generation == barGeneration
+        guard let result = barWork.take(), isOnScreen, !hasActiveUndoChip, !isComposingPreedit,
+              result.generation == barGeneration
         else { return }
         let new = result.predictions
         typingSession.bar.showPredictions(new)
