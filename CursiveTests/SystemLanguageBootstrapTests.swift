@@ -88,7 +88,7 @@ struct SystemLanguageBootstrapTests {
             defaults: defaults
         ) { lang in
             LanguagePackManager.activateBootstrappedLanguage(
-                lang, in: &settings, defaults: defaults, sharedFileURL: sharedFile
+                lang, in: &settings, defaults: defaults, sharedFileURL: sharedFile, updateActiveStrings: false
             )
         }
         #expect(didRun)
@@ -122,7 +122,7 @@ struct SystemLanguageBootstrapTests {
             defaults: defaults
         ) { lang in
             LanguagePackManager.activateBootstrappedLanguage(
-                lang, in: &settings, defaults: defaults, sharedFileURL: sharedFile
+                lang, in: &settings, defaults: defaults, sharedFileURL: sharedFile, updateActiveStrings: false
             )
         }
         #expect(didRun)
@@ -153,7 +153,7 @@ struct SystemLanguageBootstrapTests {
             defaults: defaults
         ) { lang in
             LanguagePackManager.activateBootstrappedLanguage(
-                lang, in: &settings, defaults: defaults, sharedFileURL: sharedFile
+                lang, in: &settings, defaults: defaults, sharedFileURL: sharedFile, updateActiveStrings: false
             )
         }
         #expect(!firstTry)
@@ -168,7 +168,7 @@ struct SystemLanguageBootstrapTests {
             defaults: defaults
         ) { lang in
             LanguagePackManager.activateBootstrappedLanguage(
-                lang, in: &settings, defaults: defaults, sharedFileURL: sharedFile
+                lang, in: &settings, defaults: defaults, sharedFileURL: sharedFile, updateActiveStrings: false
             )
         }
         #expect(secondTry)
@@ -187,7 +187,8 @@ struct SystemLanguageBootstrapTests {
             defaults: existingDefaults
         ) { lang in
             LanguagePackManager.activateBootstrappedLanguage(
-                lang, in: &existingSettings, defaults: existingDefaults, sharedFileURL: sharedFile
+                lang, in: &existingSettings, defaults: existingDefaults, sharedFileURL: sharedFile,
+                updateActiveStrings: false
             )
         }
         #expect(!skipped)

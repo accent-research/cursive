@@ -44,9 +44,12 @@ extension LanguagePackManager {
         _ language: KeyboardLanguage,
         in settings: inout KeyboardSettings,
         defaults: UserDefaults? = KeyboardSettings.sharedDefaults(),
-        sharedFileURL: URL? = KeyboardSettings.sharedFileURL()
+        sharedFileURL: URL? = KeyboardSettings.sharedFileURL(),
+        updateActiveStrings: Bool = true
     ) {
-        KeyboardKitStrings.setActiveLanguage(language)
+        if updateActiveStrings {
+            KeyboardKitStrings.setActiveLanguage(language)
+        }
         settings.primaryLanguage = language
         settings.letterLayout = settings.layout(for: language)
         applyInstalled(language, to: &settings)
