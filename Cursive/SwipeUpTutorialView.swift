@@ -56,7 +56,7 @@ struct SwipeUpTutorialView: View {
                 Text(mode.instruction)
                     .font(.subheadline)
                     .fixedSize(horizontal: false, vertical: true)
-                if mode == .word {
+                if mode == .word || mode == .allCaps {
                     Text("The lowercase word stays in the suggestions bar if you want it back.")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
@@ -153,22 +153,36 @@ struct SwipeUpGestureDiagram: View {
         .background(Color.secondary.opacity(0.08), in: RoundedRectangle(cornerRadius: 14))
         .onChange(of: mode) { _, _ in startedAt = Date() }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel(
-            mode == .word
-                ? String(localized: """
-                    Animated diagram showing a swipe starting on C, rising into the suggestions bar, \
-                    and returning across the keys to spell Cursive
-                    """, bundle: AppStrings.bundle)
-                : String(localized: """
-                    Animated diagram showing a swipe starting on C, rising into the suggestions bar, \
-                    and lifting to insert capital C
-                    """, bundle: AppStrings.bundle)
-        )
+        .accessibilityLabel(diagramAccessibilityLabel)
+    }
+
+    private var diagramAccessibilityLabel: String {
+        switch mode {
+        case .word:
+            String(localized: """
+                Animated diagram showing a swipe starting on C, rising into the suggestions bar, \
+                and returning across the keys to spell Cursive
+                """, bundle: AppStrings.bundle)
+        case .allCaps:
+            String(localized: """
+                Animated diagram showing a swipe starting on C, looping in the suggestions bar, \
+                and returning across the keys to spell CURSIVE in all caps
+                """, bundle: AppStrings.bundle)
+        case .singleLetter:
+            String(localized: """
+                Animated diagram showing a swipe starting on C, rising into the suggestions bar, \
+                and lifting to insert capital C
+                """, bundle: AppStrings.bundle)
+        }
     }
 
     private func animationProgress(at date: Date) -> Double {
         guard !reduceMotion else { return 1.0 }
-        let cycle: Double = mode == .word ? 3.2 : 2.1
+        let cycle: Double = switch mode {
+        case .word: 3.2
+        case .allCaps: 3.8
+        case .singleLetter: 2.1
+        }
         let elapsed = max(0, date.timeIntervalSince(startedAt))
             .truncatingRemainder(dividingBy: cycle)
         let activeSpan = cycle * 0.72
@@ -191,7 +205,7 @@ struct SwipeUpGestureDiagram: View {
                 x: tile.frame.minX + inset, y: tile.frame.minY + inset,
                 width: tile.frame.width, height: tile.frame.height
             )
-            let isPathHighlight = mode == .word && tile.isPathKey
+            let isPathHighlight = (mode == .word || mode == .allCaps) && tile.isPathKey
             let fill: Color = tile.isOrigin
                 ? .accentColor
                 : isPathHighlight ? .accentColor.opacity(0.24) : Color.secondary.opacity(0.16)

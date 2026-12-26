@@ -23,8 +23,9 @@ struct SwipingSettingsView: View {
                     While you swipe, the suggestions bar shows, greyed out, the word you'd get if you \
                     let go now. It becomes the real suggestions when you lift your finger. \
                     Swipe up to capitalize lets you slide from a word's first letter up into the \
-                    suggestions bar and back onto the keys to capitalize its first letter, or lift \
-                    above the keys to type that capital letter.
+                    suggestions bar and back onto the keys to capitalize its first letter, loop above \
+                    the keys (or dip into the bar twice) for ALL CAPS, or lift above the keys to type \
+                    that capital letter.
                     """)
             }
 
