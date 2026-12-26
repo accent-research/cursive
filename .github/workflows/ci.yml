@@ -79,15 +79,32 @@ jobs:
             | tee "$RUNNER_TEMP/build.log" | grep -E 'error:|TEST BUILD (SUCCEEDED|FAILED)'
           # The result bundle goes to the job's temp folder (emptied after each job), not derived data.
           # At most two simulators at once: all six together ran the CI machine out of memory (2026-12-15).
-          if ! xcodebuild -project Cursive.xcodeproj -scheme Cursive -derivedDataPath "$dd" "${dest[@]}" \
-            -maximum-concurrent-test-simulator-destinations 2 \
-            -resultBundlePath "$RUNNER_TEMP/tests.xcresult" test-without-building 2>&1 \
-            | tee "$RUNNER_TEMP/test.log" | grep -E 'Test run with|failed after|TEST EXECUTE (SUCCEEDED|FAILED)'; then
-            echo "::group::Failure details"
-            grep -E '✘|Expectation failed|Failing tests:' -A 2 "$RUNNER_TEMP/test.log" | tail -n 120 || true
-            xcrun xcresulttool get test-results summary --path "$RUNNER_TEMP/tests.xcresult" 2>/dev/null || true
-            echo "::endgroup::"
-            exit 65
+          # LayoutExtremesTests simulates every screen width in code, so skip it across all 5 simulators
+          # and run it once per iOS line (iOS 27 iPhone + iOS 26 iPad mini) below.
+          run_tests() {
+            local log="$1" xcresult="$2"
+            shift 2
+            if ! xcodebuild -project Cursive.xcodeproj -scheme Cursive -derivedDataPath "$dd" \
+              -maximum-concurrent-test-simulator-destinations 2 \
+              -resultBundlePath "$xcresult" test-without-building "$@" 2>&1 \
+              | tee "$log" | grep -E 'Test run with|failed after|TEST EXECUTE (SUCCEEDED|FAILED)'; then
+              echo "::group::Failure details ($xcresult)"
+              grep -E '✘|Expectation failed|Failing tests:' -A 2 "$log" | tail -n 120 || true
+              xcrun xcresulttool get test-results summary --path "$xcresult" 2>/dev/null || true
+              echo "::endgroup::"
+              exit 65
+            fi
+          }
+          run_tests "$RUNNER_TEMP/test.log" "$RUNNER_TEMP/tests.xcresult" \
+            "${dest[@]}" -skip-testing:CursiveTests/LayoutExtremesTests
+          extremes_dest=()
+          for s in "Cursive CI iPhone 18 Pro" "Cursive CI iPad mini iOS26"; do
+            udid=$(xcrun simctl list devices | grep "    $s (" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+            if [ -n "$udid" ]; then extremes_dest+=(-destination "id=$udid"); fi
+          done
+          if [ "${#extremes_dest[@]}" -gt 0 ]; then
+            run_tests "$RUNNER_TEMP/test-extremes.log" "$RUNNER_TEMP/tests-extremes.xcresult" \
+              "${extremes_dest[@]}" -only-testing:CursiveTests/LayoutExtremesTests
           fi
       - name: Tidy up (simulators shut down and kept disk-warm, temp dirs, logs and MobileAsset downloads pruned)
         if: always()
