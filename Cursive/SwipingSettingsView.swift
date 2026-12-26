@@ -7,6 +7,20 @@ struct SwipingSettingsView: View {
 
     var body: some View {
         Form {
+            if !settings.letterLayout.supportsSwiping {
+                Section {
+                    Label(
+                        String(
+                            localized: "The current layout is tap-only. Swipe settings apply to swipeable layouts.",
+                            bundle: AppStrings.bundle
+                        ),
+                        systemImage: "hand.tap"
+                    )
+                    .font(.subheadline)
+                    .foregroundStyle(.secondary)
+                    .accessibilityIdentifier("swipingTapOnlyBanner")
+                }
+            }
             Section {
                 Toggle("Live preview", isOn: $settings.liveSwipePreview)
                     .accessibilityIdentifier("liveSwipePreviewToggle")
