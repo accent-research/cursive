@@ -132,8 +132,12 @@ public nonisolated enum DevanagariComposer {
         guard !deprioritized.isEmpty else { return items }
         let hasRaw = items.last == raw
         let core = hasRaw ? items.dropLast() : items[...]
-        var result = core.filter { !deprioritized.contains($0) }
-        result.append(contentsOf: core.filter { deprioritized.contains($0) })
+        func isDemoted(_ candidate: String) -> Bool {
+            deprioritized.contains(candidate)
+                || deprioritized.contains(DevanagariTransliterator.devanagariToKey(candidate))
+        }
+        var result = core.filter { !isDemoted($0) }
+        result.append(contentsOf: core.filter { isDemoted($0) })
         if hasRaw, let last = items.last {
             result.append(last)
         }

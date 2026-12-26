@@ -213,6 +213,22 @@ struct HindiTests {
 
         #expect(SwipeContext.words(before: "भारत में हिंदी। नमस्ते भारत") == ["नमस्ते", "भारत"])
         #expect(PunctuationSpacing.endsSentence("नमस्ते।"))
+
+        // Romanized LDNOOBW keys demote matching Devanagari candidates via devanagariToKey.
+        let demoteLexData = try LexiconBuilder.build([
+            .init(spelling: "नमस्ते", count: 500, explicitKey: "namaste"),
+            .init(spelling: "नमन", count: 100, explicitKey: "namaste"),
+        ])
+        let demoteLex = try #require(Lexicon(data: demoteLexData))
+        let demotedPair = DevanagariComposer.candidates(
+            forLatin: "namaste", lexicons: [demoteLex], deprioritized: ["namaste"]
+        )
+        #expect(demotedPair == ["नमन", "नमस्ते", "namaste"])
+
+        // Hinglish normalization maps "mein" -> "men" ("में") and "nahi" -> "nahin" ("नहीं").
+        #expect(DevanagariTransliterator.normalizedQueryKeys(for: "mein").contains("men"))
+        #expect(DevanagariTransliterator.normalizedQueryKeys(for: "nahi").contains("nahin"))
+        #expect(DevanagariTransliterator.normalizedQueryKeys(for: "mai").contains("main"))
     }
 
     private func idealSwipePoints(for word: String, in view: KeyboardView) throws -> [SwipePoint] {
