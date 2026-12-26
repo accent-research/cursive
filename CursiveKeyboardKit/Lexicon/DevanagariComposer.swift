@@ -111,11 +111,18 @@ public nonisolated enum DevanagariComposer {
                     }
                 }
                 guard current.depth < 6 else { continue }
-                let children = lexicon.children(of: current.node).sorted {
-                    lexicon.bestFrequency(below: $0) < lexicon.bestFrequency(below: $1)
-                }
-                for child in children {
-                    stack.append((child, current.depth + 1))
+                let range = lexicon.children(of: current.node)
+                if range.count <= 1 {
+                    for child in range {
+                        stack.append((child, current.depth + 1))
+                    }
+                } else {
+                    let children = range.sorted {
+                        lexicon.bestFrequency(below: $0) < lexicon.bestFrequency(below: $1)
+                    }
+                    for child in children {
+                        stack.append((child, current.depth + 1))
+                    }
                 }
             }
         }

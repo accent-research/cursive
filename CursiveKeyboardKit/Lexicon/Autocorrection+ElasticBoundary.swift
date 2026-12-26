@@ -78,20 +78,22 @@ public extension Autocorrection {
             boundary, lexicons: lexicons, strength: strength,
             isUserWord: isUserWord, isDemoted: isDemoted, atSentenceStart: atSentenceStart
         ) else { return nil }
-        let baseline = boundaryTokenScore(pair.left, after: context, lexicons: lexicons, model: model, channel: channel)
-            + boundaryTokenScore(
-                pair.right, after: context + [pair.left], lexicons: lexicons, model: model, channel: channel
-            )
-        var candidates = mergeCandidates(
-            pair: pair, boundary: boundary, lexicons: lexicons,
-            isDemoted: isDemoted, context: context, model: model, channel: channel
+        // Pure-lexicon candidate discovery first: zero ContextModel calls on ordinary word pairs.
+        let discovered = discoverBoundaryCandidates(pair: pair, lexicons: lexicons, isDemoted: isDemoted)
+        guard !discovered.isEmpty else { return nil }
+        let contextScores = batchContextScores(
+            for: pair, discovered: discovered, lexicons: lexicons, context: context, model: model
         )
-        if !pair.bothKnown, pair.left.count + pair.right.count >= 4 {
-            candidates.append(contentsOf: shiftCandidates(
-                left: pair.left, right: pair.right, lexicons: lexicons,
-                isDemoted: isDemoted, context: context, model: model, channel: channel
-            ))
-        }
+        let leftScore = preScoredToken(
+            pair.left, scores: contextScores, lexicons: lexicons, channel: channel
+        )
+        let baseline = leftScore + boundaryTokenScore(
+            pair.right, after: context + [pair.left], lexicons: lexicons, model: model, channel: channel
+        )
+        let candidates = scoreBoundaryCandidates(
+            pair: pair, discovered: discovered, boundary: boundary, scores: contextScores,
+            lexicons: lexicons, context: context, model: model, channel: channel
+        )
         guard let winner = pickBoundaryCandidate(
             candidates, baseline: baseline, bothKnown: pair.bothKnown, strength: strength, channel: channel
         ) else { return nil }
@@ -99,6 +101,145 @@ public extension Autocorrection {
             ? winner.replacement.prefix(1).uppercased() + winner.replacement.dropFirst()
             : winner.replacement
         return ElasticBoundaryRevision(replacement: cased, kind: winner.kind)
+    }
+
+    private struct DiscoveredCandidates {
+        var mergedWord: String?
+        var spaceLetterWords: [(letter: Character, word: String)] = []
+        var shiftPairs: [(first: String, second: String)] = []
+
+        var isEmpty: Bool {
+            mergedWord == nil && spaceLetterWords.isEmpty && shiftPairs.isEmpty
+        }
+    }
+
+    private static func discoverBoundaryCandidates(
+        pair: ValidatedPair,
+        lexicons: [Lexicon],
+        isDemoted: (String) -> Bool
+    ) -> DiscoveredCandidates {
+        var discovered = DiscoveredCandidates()
+        let merged = pair.left + pair.right
+        if !isDemoted(merged), lowercaseWordFrequency(merged, in: lexicons) != nil {
+            discovered.mergedWord = merged
+        }
+        discovered.spaceLetterWords = spaceBarNeighbours.compactMap { letter in
+            let word = pair.left + String(letter) + pair.right
+            guard !isDemoted(word), lowercaseWordFrequency(word, in: lexicons) != nil else { return nil }
+            return (letter, word)
+        }
+        guard !pair.bothKnown, pair.left.count + pair.right.count >= 4 else { return discovered }
+        var rawPairs: [(String, String)] = []
+        if pair.right.count >= 2, let first = pair.right.first {
+            rawPairs.append((pair.left + String(first), String(pair.right.dropFirst())))
+        }
+        if pair.left.count >= 2, let last = pair.left.last {
+            rawPairs.append((String(pair.left.dropLast()), String(last) + pair.right))
+        }
+        var seen: Set<String> = []
+        for (firstWord, secondWord) in rawPairs {
+            let text = firstWord + " " + secondWord
+            guard seen.insert(text).inserted,
+                  !isDemoted(firstWord), !isDemoted(secondWord),
+                  let firstFreq = lowercaseWordFrequency(firstWord, in: lexicons), firstFreq >= splitMinimumFrequency,
+                  let secondFreq = lowercaseWordFrequency(secondWord, in: lexicons), secondFreq >= splitMinimumFrequency
+            else { continue }
+            discovered.shiftPairs.append((firstWord, secondWord))
+        }
+        return discovered
+    }
+
+    private static func batchContextScores(
+        for pair: ValidatedPair,
+        discovered: DiscoveredCandidates,
+        lexicons: [Lexicon],
+        context: [String],
+        model: any ContextModel
+    ) -> [String: Float] {
+        var words: [String] = []
+        var seen: Set<String> = []
+        func appendWord(_ word: String) {
+            if seen.insert(word).inserted { words.append(word) }
+        }
+        if isValidBoundaryWord(pair.left, in: lexicons) {
+            appendWord(pair.left)
+        }
+        if let merged = discovered.mergedWord {
+            appendWord(merged)
+        }
+        for item in discovered.spaceLetterWords {
+            appendWord(item.word)
+        }
+        for shift in discovered.shiftPairs {
+            appendWord(shift.first)
+        }
+        guard !words.isEmpty, let probs = model.contextualLogProbabilities(of: words, after: context) else {
+            return [:]
+        }
+        var scores: [String: Float] = [:]
+        scores.reserveCapacity(words.count)
+        for (idx, word) in words.enumerated() where idx < probs.count {
+            scores[word] = max(probs[idx], boundaryFloor)
+        }
+        return scores
+    }
+
+    private static func preScoredToken(
+        _ word: String,
+        scores: [String: Float],
+        lexicons: [Lexicon],
+        channel: ChannelModel
+    ) -> Float {
+        if word.count == 1, word != "a", word != "i" {
+            return boundaryNonWordSinglePenalty
+        }
+        guard isKnown(word, in: lexicons) else {
+            return word.count == 2 ? channel.unknownTwoLetterWord : channel.unknownWord
+        }
+        return scores[word] ?? boundaryFloor
+    }
+
+    private static func scoreBoundaryCandidates( // swiftlint:disable:this function_parameter_count
+        pair: ValidatedPair,
+        discovered: DiscoveredCandidates,
+        boundary: ElasticBoundaryContext,
+        scores: [String: Float],
+        lexicons: [Lexicon],
+        context: [String],
+        model: any ContextModel,
+        channel: ChannelModel
+    ) -> [BoundaryCandidate] {
+        var candidates: [BoundaryCandidate] = []
+        if let merged = discovered.mergedWord {
+            let cost = (pair.left.count == 1 || pair.right.count == 1)
+                ? boundarySingleSideMergeCost : boundaryMergeCost
+            let logProb = scores[merged] ?? boundaryFloor
+            candidates.append(BoundaryCandidate(replacement: merged, kind: .spuriousSpaceMerge, score: logProb + cost))
+        }
+        let centres = boundary.keyCentres ?? boundary.leftTapContext?.keyCentres ?? boundary.rightTapContext?.keyCentres
+        for item in discovered.spaceLetterWords {
+            let logProb = scores[item.word] ?? boundaryFloor
+            let adj = spaceProximityAdjustment(
+                for: item.letter, spaceTap: boundary.spaceTapPoint, centres: centres, model: channel
+            )
+            candidates.append(BoundaryCandidate(
+                replacement: item.word,
+                kind: .spaceForLetter,
+                score: logProb + boundarySpaceForLetterCost + adj
+            ))
+        }
+        for shift in discovered.shiftPairs {
+            let firstScore = scores[shift.first] ?? boundaryFloor
+            let secondScore = boundaryTokenScore(
+                shift.second, after: context + [shift.first], lexicons: lexicons, model: model, channel: channel
+            )
+            candidates.append(BoundaryCandidate(
+                replacement: shift.first + " " + shift.second,
+                kind: .boundaryShift,
+                score: firstScore + secondScore + boundaryShiftCost
+            ))
+        }
+        return candidates
     }
 
     private struct ValidatedPair {
@@ -171,84 +312,6 @@ public extension Autocorrection {
             return word.count == 2 ? channel.unknownTwoLetterWord : channel.unknownWord
         }
         return max(model.contextualLogProbabilities(of: [word], after: context)?.first ?? boundaryFloor, boundaryFloor)
-    }
-
-    private static func mergeCandidates( // swiftlint:disable:this function_parameter_count
-        pair: ValidatedPair,
-        boundary: ElasticBoundaryContext,
-        lexicons: [Lexicon],
-        isDemoted: (String) -> Bool,
-        context: [String],
-        model: any ContextModel,
-        channel: ChannelModel
-    ) -> [BoundaryCandidate] {
-        var candidates: [BoundaryCandidate] = []
-        let merged = pair.left + pair.right
-        if !isDemoted(merged), lowercaseWordFrequency(merged, in: lexicons) != nil {
-            let cost = (pair.left.count == 1 || pair.right.count == 1)
-                ? boundarySingleSideMergeCost : boundaryMergeCost
-            let logProb = max(
-                model.contextualLogProbabilities(of: [merged], after: context)?.first ?? boundaryFloor,
-                boundaryFloor
-            )
-            candidates.append(BoundaryCandidate(replacement: merged, kind: .spuriousSpaceMerge, score: logProb + cost))
-        }
-        let centres = boundary.keyCentres ?? boundary.leftTapContext?.keyCentres ?? boundary.rightTapContext?.keyCentres
-        let spaceLetterWords = spaceBarNeighbours.compactMap { letter -> (Character, String)? in
-            let word = pair.left + String(letter) + pair.right
-            guard !isDemoted(word), lowercaseWordFrequency(word, in: lexicons) != nil else { return nil }
-            return (letter, word)
-        }
-        if !spaceLetterWords.isEmpty {
-            let probs = model.contextualLogProbabilities(of: spaceLetterWords.map(\.1), after: context)
-            for (idx, item) in spaceLetterWords.enumerated() {
-                let logProb = max(probs?[idx] ?? boundaryFloor, boundaryFloor)
-                let adj = spaceProximityAdjustment(
-                    for: item.0, spaceTap: boundary.spaceTapPoint, centres: centres, model: channel
-                )
-                candidates.append(BoundaryCandidate(
-                    replacement: item.1,
-                    kind: .spaceForLetter,
-                    score: logProb + boundarySpaceForLetterCost + adj
-                ))
-            }
-        }
-        return candidates
-    }
-
-    private static func shiftCandidates( // swiftlint:disable:this function_parameter_count
-        left: String,
-        right: String,
-        lexicons: [Lexicon],
-        isDemoted: (String) -> Bool,
-        context: [String],
-        model: any ContextModel,
-        channel: ChannelModel
-    ) -> [BoundaryCandidate] {
-        var pairs: [(String, String)] = []
-        if right.count >= 2, let first = right.first {
-            pairs.append((left + String(first), String(right.dropFirst())))
-        }
-        if left.count >= 2, let last = left.last {
-            pairs.append((String(left.dropLast()), String(last) + right))
-        }
-        var seen: Set<String> = []
-        var candidates: [BoundaryCandidate] = []
-        for (firstWord, secondWord) in pairs {
-            let text = firstWord + " " + secondWord
-            guard seen.insert(text).inserted,
-                  !isDemoted(firstWord), !isDemoted(secondWord),
-                  let firstFreq = lowercaseWordFrequency(firstWord, in: lexicons), firstFreq >= splitMinimumFrequency,
-                  let secondFreq = lowercaseWordFrequency(secondWord, in: lexicons), secondFreq >= splitMinimumFrequency
-            else { continue }
-            let score = boundaryTokenScore(
-                firstWord, after: context, lexicons: lexicons, model: model, channel: channel
-            ) + boundaryTokenScore(
-                secondWord, after: context + [firstWord], lexicons: lexicons, model: model, channel: channel
-            ) + boundaryShiftCost
-            candidates.append(BoundaryCandidate(replacement: text, kind: .boundaryShift, score: score))
-        }
-        return candidates
     }
 
     private static func pickBoundaryCandidate(

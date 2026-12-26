@@ -233,19 +233,36 @@ final class LanguagePackManager {
             availableUpdates.removeAll()
             return []
         }
-        var nextUpdates: [KeyboardLanguage: Int] = [:]
-        for language in installed {
-            let currentVersion = LanguagePackStore.installedPackInfo(
-                for: language,
-                container: containerURL
-            )?.version
-            let latest = await client.availableUpdateVersion(
-                for: language,
-                installedVersion: currentVersion
+        let targets = installed.map { language in
+            (
+                language: language,
+                installedVersion: LanguagePackStore.installedPackInfo(
+                    for: language,
+                    container: containerURL
+                )?.version
             )
-            if let latest {
-                nextUpdates[language] = latest
+        }
+        let client = self.client
+        let nextUpdates = await withTaskGroup(
+            of: (KeyboardLanguage, Int?).self,
+            returning: [KeyboardLanguage: Int].self
+        ) { group in
+            for target in targets {
+                group.addTask {
+                    let latest = await client.availableUpdateVersion(
+                        for: target.language,
+                        installedVersion: target.installedVersion
+                    )
+                    return (target.language, latest)
+                }
             }
+            var updates: [KeyboardLanguage: Int] = [:]
+            for await (language, latest) in group {
+                if let latest {
+                    updates[language] = latest
+                }
+            }
+            return updates
         }
         availableUpdates = nextUpdates
         return updatableLanguages

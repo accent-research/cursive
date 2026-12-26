@@ -108,7 +108,10 @@ extension KeyboardViewController {
     /// keyboard process (roadmap 3.1).
     func handleMemoryWarning() {
         decoderEngine?.contextModel?.clearCache()
+        decoderEngine?.lexicon.clearTransientCaches()
         Self.sharedDecoder?.decoder.contextModel?.clearCache()
+        Self.sharedDecoder?.decoder.lexicon.clearTransientCaches()
+        suggestedLessCache = SuggestedLessCache()
         if !isEmojiPickerShown, !isEmojiSearching {
             Self.sharedEmojiCatalog = nil
         }

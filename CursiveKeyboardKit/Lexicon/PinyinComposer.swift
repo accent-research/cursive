@@ -47,6 +47,55 @@ public nonisolated enum PinyinComposer {
         var rawEnd: [Int]
     }
 
+    private static let maxRerankEntries = 12
+    private static let maxSentenceRerankEntries = 8
+
+    private struct QueryContext {
+        let lexicons: [Lexicon]
+        let contextModel: (any ContextModel)?
+        let before: [String]
+        var rawCache: [String: [Lexicon.Entry]] = [:]
+
+        mutating func lookupRanked(
+            _ key: String,
+            before overrideContext: [String]? = nil,
+            maxRerank: Int = PinyinComposer.maxRerankEntries
+        ) -> [Lexicon.Entry] {
+            guard !key.isEmpty else { return [] }
+            let entries: [Lexicon.Entry]
+            if let cached = rawCache[key] {
+                entries = cached
+            } else {
+                var bestBySpelling: [String: UInt8] = [:]
+                for lexicon in lexicons where lexicon.script == .latin {
+                    for entry in lexicon.lookup(key) {
+                        bestBySpelling[entry.spelling] = max(bestBySpelling[entry.spelling] ?? 0, entry.frequency)
+                    }
+                }
+                entries = bestBySpelling.map { Lexicon.Entry(spelling: $0.key, frequency: $0.value) }
+                    .sorted { lhs, rhs in
+                        lhs.frequency != rhs.frequency ? lhs.frequency > rhs.frequency : lhs.spelling < rhs.spelling
+                    }
+                rawCache[key] = entries
+            }
+            guard !entries.isEmpty else { return [] }
+            let activeContext = overrideContext ?? before
+            guard let contextModel, !activeContext.isEmpty, entries.count > 1, maxRerank > 1 else {
+                return entries
+            }
+            let rerankCount = min(entries.count, maxRerank)
+            let head = Array(entries.prefix(rerankCount))
+            let scores = contextModel.contextualLogProbabilities(of: head.map(\.spelling), after: activeContext)
+            let rankedHead = head.indices.map { idx -> (entry: Lexicon.Entry, score: Float) in
+                let lmScore = max(scores?[idx] ?? -14, -14)
+                return (head[idx], Float(head[idx].frequency) * 0.08 + lmScore * 0.4)
+            }.sorted { lhs, rhs in
+                lhs.score != rhs.score ? lhs.score > rhs.score : lhs.entry.frequency > rhs.entry.frequency
+            }.map(\.entry)
+            return rerankCount == entries.count ? rankedHead : rankedHead + entries.dropFirst(rerankCount)
+        }
+    }
+
     /// Generates ranked Hanzi (and trailing raw Latin) candidates for `raw`.
     public static func candidates(
         for raw: String,
@@ -63,17 +112,16 @@ public nonisolated enum PinyinComposer {
         }
         let segments = segment(raw)
         var collector = CandidateCollector(limit: limit)
+        var query = QueryContext(lexicons: lexicons, contextModel: contextModel, before: context)
 
         // 1. Exact full-span lexicon matches.
-        let exact = lookupRanked(mapping.clean, in: lexicons, contextModel: contextModel, before: context)
-        for item in exact {
+        for item in query.lookupRanked(mapping.clean) {
             collector.add(item.spelling, consumed: raw.count)
         }
         // 2. Viterbi multi-word sentence composition across segmented syllables.
         if segments.count >= 2,
            let sentence = composeSentence(
-               segments: segments, rawLength: raw.count, mapping: mapping,
-               lexicons: lexicons, contextModel: contextModel, before: context
+               segments: segments, rawLength: raw.count, mapping: mapping, query: &query
            )
         {
             collector.add(sentence.text, consumed: sentence.consumedLength)
@@ -85,10 +133,7 @@ public nonisolated enum PinyinComposer {
             }
         }
         // 4. Prefix-span candidates (longest matching prefix first) for multi-step selection.
-        addPrefixCandidates(
-            segments: segments, mapping: mapping, lexicons: lexicons,
-            contextModel: contextModel, before: context, into: &collector
-        )
+        addPrefixCandidates(segments: segments, mapping: mapping, query: &query, into: &collector)
         // 5. Partial-prefix completions (e.g. `zhon` → `中`, `中国`).
         if collector.items.count < limit {
             for item in prefixCompletions(for: mapping.clean, in: lexicons, limit: limit) {
@@ -135,43 +180,11 @@ public nonisolated enum PinyinComposer {
         return CleanMapping(clean: clean, rawEnd: rawEnd)
     }
 
-    private static func lookupRanked(
-        _ key: String,
-        in lexicons: [Lexicon],
-        contextModel: (any ContextModel)?,
-        before context: [String]
-    ) -> [Lexicon.Entry] {
-        guard !key.isEmpty else { return [] }
-        var bestBySpelling: [String: UInt8] = [:]
-        for lexicon in lexicons where lexicon.script == .latin {
-            for entry in lexicon.lookup(key) {
-                bestBySpelling[entry.spelling] = max(bestBySpelling[entry.spelling] ?? 0, entry.frequency)
-            }
-        }
-        guard !bestBySpelling.isEmpty else { return [] }
-        let entries = bestBySpelling.map { Lexicon.Entry(spelling: $0.key, frequency: $0.value) }
-        guard let contextModel, !context.isEmpty, entries.count > 1 else {
-            return entries.sorted { lhs, rhs in
-                lhs.frequency != rhs.frequency ? lhs.frequency > rhs.frequency : lhs.spelling < rhs.spelling
-            }
-        }
-        let scores = contextModel.contextualLogProbabilities(of: entries.map(\.spelling), after: context)
-        let ranked = entries.indices.map { idx -> (entry: Lexicon.Entry, score: Float) in
-            let lmScore = max(scores?[idx] ?? -14, -14)
-            return (entries[idx], Float(entries[idx].frequency) * 0.08 + lmScore * 0.4)
-        }
-        return ranked.sorted { lhs, rhs in
-            lhs.score != rhs.score ? lhs.score > rhs.score : lhs.entry.frequency > rhs.entry.frequency
-        }.map(\.entry)
-    }
-
-    private static func composeSentence( // swiftlint:disable:this function_parameter_count
+    private static func composeSentence(
         segments: [String],
         rawLength: Int,
         mapping: CleanMapping,
-        lexicons: [Lexicon],
-        contextModel: (any ContextModel)?,
-        before context: [String]
+        query: inout QueryContext
     ) -> Candidate? {
         let count = segments.count
         var cleanOffsets = [Int](repeating: 0, count: count + 1)
@@ -188,8 +201,10 @@ public nonisolated enum PinyinComposer {
             let minStart = max(0, end - 4)
             for start in minStart ..< end where dpScore[start] > negInf * 0.5 {
                 let spanKey = segments[start ..< end].joined()
-                let ctx = start == 0 ? context : [dpText[start]]
-                guard let best = lookupRanked(spanKey, in: lexicons, contextModel: contextModel, before: ctx).first
+                let ctx = start == 0 ? query.before : [dpText[start]]
+                guard let best = query.lookupRanked(
+                    spanKey, before: ctx, maxRerank: maxSentenceRerankEntries
+                ).first
                 else { continue }
                 let spanLen = end - start
                 let bonus: Float = spanLen > 1 ? 2.0 * Float(spanLen - 1) : 0
@@ -213,15 +228,13 @@ public nonisolated enum PinyinComposer {
         return Candidate(text: parts.joined(), consumedLength: consumed)
     }
 
-    private static func addPrefixCandidates( // swiftlint:disable:this function_parameter_count
+    private static func addPrefixCandidates(
         segments: [String],
         mapping: CleanMapping,
-        lexicons: [Lexicon],
-        contextModel: (any ContextModel)?,
-        before context: [String],
+        query: inout QueryContext,
         into collector: inout CandidateCollector
     ) {
-        guard segments.count >= 2 else { return }
+        guard segments.count >= 2, collector.items.count < collector.limit else { return }
         var cleanLengths: [Int] = []
         var running = 0
         for segment in segments {
@@ -229,10 +242,11 @@ public nonisolated enum PinyinComposer {
             cleanLengths.append(running)
         }
         for segCount in stride(from: segments.count - 1, through: 1, by: -1) {
+            guard collector.items.count < collector.limit else { return }
             let prefixKey = segments[..<segCount].joined()
             let cleanLen = cleanLengths[segCount - 1]
             let consumed = cleanLen < mapping.rawEnd.count ? mapping.rawEnd[cleanLen] : mapping.rawEnd.last ?? 0
-            let matches = lookupRanked(prefixKey, in: lexicons, contextModel: contextModel, before: context)
+            let matches = query.lookupRanked(prefixKey)
             for match in matches.prefix(segCount == 1 ? 6 : 3) {
                 collector.add(match.spelling, consumed: consumed)
                 if collector.items.count >= collector.limit { return }
@@ -305,11 +319,18 @@ extension PinyinComposer {
                     }
                 }
                 guard current.depth < 4 else { continue }
-                let children = lexicon.children(of: current.node).sorted {
-                    lexicon.bestFrequency(below: $0) < lexicon.bestFrequency(below: $1)
-                }
-                for child in children {
-                    stack.append((child, current.depth + 1))
+                let range = lexicon.children(of: current.node)
+                if range.count <= 1 {
+                    for child in range {
+                        stack.append((child, current.depth + 1))
+                    }
+                } else {
+                    let children = range.sorted {
+                        lexicon.bestFrequency(below: $0) < lexicon.bestFrequency(below: $1)
+                    }
+                    for child in children {
+                        stack.append((child, current.depth + 1))
+                    }
                 }
             }
         }

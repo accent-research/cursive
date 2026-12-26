@@ -37,6 +37,55 @@ public nonisolated enum JapaneseComposer {
         }
     }
 
+    private static let maxRerankEntries = 12
+    private static let maxSentenceRerankEntries = 8
+
+    private struct QueryContext {
+        let lexicons: [Lexicon]
+        let contextModel: (any ContextModel)?
+        let before: [String]
+        var rawCache: [String: [Lexicon.Entry]] = [:]
+
+        mutating func lookupRanked(
+            _ key: String,
+            before overrideContext: [String]? = nil,
+            maxRerank: Int = JapaneseComposer.maxRerankEntries
+        ) -> [Lexicon.Entry] {
+            guard !key.isEmpty else { return [] }
+            let entries: [Lexicon.Entry]
+            if let cached = rawCache[key] {
+                entries = cached
+            } else {
+                var bestBySpelling: [String: UInt8] = [:]
+                for lexicon in lexicons where lexicon.script == .latin {
+                    for entry in lexicon.lookup(key) {
+                        bestBySpelling[entry.spelling] = max(bestBySpelling[entry.spelling] ?? 0, entry.frequency)
+                    }
+                }
+                entries = bestBySpelling.map { Lexicon.Entry(spelling: $0.key, frequency: $0.value) }
+                    .sorted { lhs, rhs in
+                        lhs.frequency != rhs.frequency ? lhs.frequency > rhs.frequency : lhs.spelling < rhs.spelling
+                    }
+                rawCache[key] = entries
+            }
+            guard !entries.isEmpty else { return [] }
+            let activeContext = overrideContext ?? before
+            guard let contextModel, !activeContext.isEmpty, entries.count > 1, maxRerank > 1 else {
+                return entries
+            }
+            let rerankCount = min(entries.count, maxRerank)
+            let head = Array(entries.prefix(rerankCount))
+            let scores = contextModel.contextualLogProbabilities(of: head.map(\.spelling), after: activeContext)
+            let rankedHead = head.indices.map { idx -> (entry: Lexicon.Entry, score: Float) in
+                let lmScore = max(scores?[idx] ?? -14, -14)
+                return (head[idx], Float(head[idx].frequency) * 0.08 + lmScore * 0.4)
+            }.sorted { lhs, rhs in
+                lhs.score != rhs.score ? lhs.score > rhs.score : lhs.entry.frequency > rhs.entry.frequency
+            }.map(\.entry)
+            return rerankCount == entries.count ? rankedHead : rankedHead + entries.dropFirst(rerankCount)
+        }
+    }
+
     /// Generates ranked Kanji/Kana candidates for the live `hiragana + pendingLatin` buffer.
     public static func candidates(
         forHiragana hiragana: String,
@@ -54,21 +103,17 @@ public nonisolated enum JapaneseComposer {
         let effectiveConsumed = trailingN ? hiragana.count + 1 : hiragana.count
         let fullKey = JapaneseRomajiConverter.hiraganaToKey(effectiveHiragana)
         var collector = CandidateCollector(limit: limit)
+        var query = QueryContext(lexicons: lexicons, contextModel: contextModel, before: context)
 
         // 1. Exact full-span matches.
         if !fullKey.isEmpty {
-            let exact = lookupRanked(fullKey, in: lexicons, contextModel: contextModel, before: context)
-            for item in exact {
+            for item in query.lookupRanked(fullKey) {
                 collector.add(item.spelling, consumed: effectiveConsumed)
             }
         }
         // 2. Viterbi multi-bunsetsu sentence conversion across Hiragana spans.
         let hiraChars = Array(effectiveHiragana)
-        if hiraChars.count >= 2,
-           let sentence = composeSentence(
-               chars: hiraChars, lexicons: lexicons, contextModel: contextModel, before: context
-           )
-        {
+        if hiraChars.count >= 2, let sentence = composeSentence(chars: hiraChars, query: &query) {
             collector.add(sentence, consumed: effectiveConsumed)
         }
         // 3. Exact Hiragana and Katakana forms are always offered.
@@ -80,10 +125,7 @@ public nonisolated enum JapaneseComposer {
             }
         }
         // 4. Prefix-span candidates (longest Hiragana prefix first) for bunsetsu-by-bunsetsu commit.
-        addPrefixCandidates(
-            chars: hiraChars, lexicons: lexicons, contextModel: contextModel,
-            before: context, into: &collector
-        )
+        addPrefixCandidates(chars: hiraChars, query: &query, into: &collector)
         // 5. Partial-prefix completions (e.g. `ariga` -> `ありがとう`).
         let partialKey = JapaneseRomajiConverter.hiraganaToKey(hiragana) + pendingLatin.lowercased()
         if collector.items.count < limit, !partialKey.isEmpty {
@@ -98,42 +140,7 @@ public nonisolated enum JapaneseComposer {
         return demoteDeprioritized(collector.items, raw: display, deprioritized: deprioritized)
     }
 
-    private static func lookupRanked(
-        _ key: String,
-        in lexicons: [Lexicon],
-        contextModel: (any ContextModel)?,
-        before context: [String]
-    ) -> [Lexicon.Entry] {
-        guard !key.isEmpty else { return [] }
-        var bestBySpelling: [String: UInt8] = [:]
-        for lexicon in lexicons where lexicon.script == .latin {
-            for entry in lexicon.lookup(key) {
-                bestBySpelling[entry.spelling] = max(bestBySpelling[entry.spelling] ?? 0, entry.frequency)
-            }
-        }
-        guard !bestBySpelling.isEmpty else { return [] }
-        let entries = bestBySpelling.map { Lexicon.Entry(spelling: $0.key, frequency: $0.value) }
-        guard let contextModel, !context.isEmpty, entries.count > 1 else {
-            return entries.sorted { lhs, rhs in
-                lhs.frequency != rhs.frequency ? lhs.frequency > rhs.frequency : lhs.spelling < rhs.spelling
-            }
-        }
-        let scores = contextModel.contextualLogProbabilities(of: entries.map(\.spelling), after: context)
-        let ranked = entries.indices.map { idx -> (entry: Lexicon.Entry, score: Float) in
-            let lmScore = max(scores?[idx] ?? -14, -14)
-            return (entries[idx], Float(entries[idx].frequency) * 0.08 + lmScore * 0.4)
-        }
-        return ranked.sorted { lhs, rhs in
-            lhs.score != rhs.score ? lhs.score > rhs.score : lhs.entry.frequency > rhs.entry.frequency
-        }.map(\.entry)
-    }
-
-    private static func composeSentence(
-        chars: [Character],
-        lexicons: [Lexicon],
-        contextModel: (any ContextModel)?,
-        before context: [String]
-    ) -> String? {
+    private static func composeSentence(chars: [Character], query: inout QueryContext) -> String? {
         let count = chars.count
         let negInf: Float = -1e9
         var dpScore = [Float](repeating: negInf, count: count + 1)
@@ -146,9 +153,11 @@ public nonisolated enum JapaneseComposer {
             for start in minStart ..< end where dpScore[start] > negInf * 0.5 {
                 let slice = String(chars[start ..< end])
                 let spanKey = JapaneseRomajiConverter.hiraganaToKey(slice)
-                let ctx = start == 0 ? context : [dpText[start]]
+                let ctx = start == 0 ? query.before : [dpText[start]]
                 let spanLen = end - start
-                if let best = lookupRanked(spanKey, in: lexicons, contextModel: contextModel, before: ctx).first {
+                if let best = query.lookupRanked(
+                    spanKey, before: ctx, maxRerank: maxSentenceRerankEntries
+                ).first {
                     let wordPenalty: Float = 4.5
                     let score = dpScore[start] + (Float(best.frequency) - 255.0) * 0.08 - wordPenalty
                     if score > dpScore[end] {
@@ -178,17 +187,16 @@ public nonisolated enum JapaneseComposer {
 
     private static func addPrefixCandidates(
         chars: [Character],
-        lexicons: [Lexicon],
-        contextModel: (any ContextModel)?,
-        before context: [String],
+        query: inout QueryContext,
         into collector: inout CandidateCollector
     ) {
-        guard chars.count >= 2 else { return }
+        guard chars.count >= 2, collector.items.count < collector.limit else { return }
         for prefixLen in stride(from: chars.count - 1, through: 1, by: -1) {
+            guard collector.items.count < collector.limit else { return }
             let prefix = String(chars[..<prefixLen])
             let key = JapaneseRomajiConverter.hiraganaToKey(prefix)
             guard !key.isEmpty else { continue }
-            let matches = lookupRanked(key, in: lexicons, contextModel: contextModel, before: context)
+            let matches = query.lookupRanked(key)
             for match in matches.prefix(prefixLen == 1 ? 4 : 3) {
                 collector.add(match.spelling, consumed: prefixLen)
                 if collector.items.count >= collector.limit { return }
@@ -211,11 +219,18 @@ public nonisolated enum JapaneseComposer {
                     }
                 }
                 guard current.depth < 6 else { continue }
-                let children = lexicon.children(of: current.node).sorted {
-                    lexicon.bestFrequency(below: $0) < lexicon.bestFrequency(below: $1)
-                }
-                for child in children {
-                    stack.append((child, current.depth + 1))
+                let range = lexicon.children(of: current.node)
+                if range.count <= 1 {
+                    for child in range {
+                        stack.append((child, current.depth + 1))
+                    }
+                } else {
+                    let children = range.sorted {
+                        lexicon.bestFrequency(below: $0) < lexicon.bestFrequency(below: $1)
+                    }
+                    for child in children {
+                        stack.append((child, current.depth + 1))
+                    }
                 }
             }
         }
