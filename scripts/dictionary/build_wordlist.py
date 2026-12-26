@@ -30,6 +30,8 @@ The output is `word<TAB>count<TAB>size<TAB>source`, most frequent first, where
                   "onboarding"), from C4 through the filters in `web_rows` (with --web;
                   user, 2026-11-22). Size 99 when SCOWL lacks the word. The keyboard's
                   lexicon takes every web word whatever its size.
+      slang       minimal post-2019 slang and low-count chat abbreviations from `slang.txt`
+                  (with --slang), weighted by total C4 count floored at `SLANG_FLOOR`.
 
 Apart from web words, only SCOWL words are emitted, plus hyphenated words made of common SCOWL words: Ngram
 supplies weights, not vocabulary (book OCR has too much junk to add words from it
@@ -76,6 +78,7 @@ WEB_ACRO_MIN_LOWER = 0.02
 WEB_ACRO_MIN_ENGLISH = 0.22
 WEB_ACRO_TYPO_RATIO = 1000
 NOT_IN_SCOWL = 99
+SLANG_FLOOR = 60_000
 
 
 class Counts:
@@ -303,6 +306,42 @@ def abbreviation_rows(
     return added
 
 
+def slang_rows(
+    path: Path,
+    c4: Counts,
+    rows: list[tuple[str, int, int, str]],
+    scale: float,
+    slur_hashes: set[str],
+    removed: set[str],
+) -> tuple[list[tuple[str, int, int, str]], set[str]]:
+    """Minimal post-2019 slang and low-count chat abbreviations (`slang.txt`).
+
+    Pre-2020 slang and acronyms are admitted automatically from C4 in `web_rows`; this keeps
+    only post-2019 additions and abbreviations below C4's 50-use floor. Weights use total C4
+    uses (lowercase + ALL-CAPS + Title-Case) floored at `SLANG_FLOOR` (log-scaled ~118/255).
+    """
+    in_lexicon = {word.lower() for word, _, size, source in rows if size <= 70 or source == "web"}
+    size80 = {word.lower() for word, _, size, _ in rows if size == 80}
+    added: list[tuple[str, int, int, str]] = []
+    promoted: set[str] = set()
+    seen: set[str] = set()
+    for line in path.read_text(encoding="utf-8").splitlines():
+        word = line.split("#", 1)[0].strip().lower()
+        if not word or not word.isascii() or not word.isalpha() or word in seen:
+            continue
+        seen.add(word)
+        if word in in_lexicon or word in removed:
+            continue
+        if hashlib.sha256(word.encode()).hexdigest() in slur_hashes:
+            continue
+        if word in size80:
+            promoted.add(word)
+        c4_total = c4.counts.get(word, 0) + c4.counts.get(word.upper(), 0) + c4.counts.get(word.capitalize(), 0)
+        weight = max(round(c4_total * scale), SLANG_FLOOR)
+        added.append((word, weight, 50, "slang"))
+    return added, promoted
+
+
 def main() -> None:
     parser = argparse.ArgumentParser()
     for name in ("scowl_dir", "ngram", "c4", "out"):
@@ -313,6 +352,7 @@ def main() -> None:
     parser.add_argument("--slurs", type=Path, help="SHA-256 of slurs, never added as web words")
     parser.add_argument("--offensive", type=Path, help="LDNOOBW's list, never added as web words")
     parser.add_argument("--review", type=Path, help="write web words and rejected candidates here")
+    parser.add_argument("--slang", type=Path, help="minimal post-2019 slang list (slang.txt)")
     args = parser.parse_args()
     scowl_dir, ngram_path, c4_path, out_path = args.scowl_dir, args.ngram, args.c4, args.out
     abbreviations_path = args.abbreviations
@@ -415,6 +455,21 @@ def main() -> None:
                 for word, verdict, count in sorted(verdicts, key=lambda v: -context.uses(v[0])):
                     u, d, e, sp = context.stats[word]
                     out.write(f"{word}\t{verdict}\t{count}\t{u}\t{d}\t{e / u:.2f}\t{sp}\n")
+    if args.slang and args.slang.exists():
+        lines = abbreviations_path.read_text(encoding="utf-8").splitlines() if abbreviations_path else []
+        removed = {token[1:].lower() for line in lines if not line.startswith("#") for token in line.split()
+                   if token.startswith("!")}
+        slur_hashes = set()
+        if args.slurs and args.slurs.exists():
+            slur_lines = args.slurs.read_text(encoding="utf-8").splitlines()
+            slur_hashes = {
+                line.split("#")[0].strip().lower() for line in slur_lines
+                if len(line.split("#")[0].strip()) == 64
+            }
+        slang_added, promoted_slang = slang_rows(args.slang, c4, rows, scale, slur_hashes, removed)
+        if promoted_slang:
+            rows[:] = [row for row in rows if not (row[0].lower() in promoted_slang and row[2] == 80)]
+        rows.extend(slang_added)
 
     rows.sort(key=lambda r: (-r[1], r[0]))
     with out_path.open("w", encoding="utf-8") as out:

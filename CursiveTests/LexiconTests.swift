@@ -93,6 +93,7 @@ struct LexiconTests {
         for slang in [
             "omg", "wtf", "tbh", "smh", "idk", "lmao", "irl", "fomo", "gifs", "dms",
             "obd", "pid", "bmp", "json", "png",
+            "rizz", "delulu", "bussin", "doomscroll", "situationship", "bruh", "lmk", "omw", "agentic",
         ] {
             let entries = lexicon.lookup(slang)
             #expect(entries.contains { $0.spelling == slang }, "\(slang) should be present lowercase")
