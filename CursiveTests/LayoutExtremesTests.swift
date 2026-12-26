@@ -38,6 +38,10 @@ struct LayoutExtremesTests {
         .qwerty, .kasroz, .kazakhCyrillic, .armenian, .zhuyin,
         .japaneseKana, .devanagariInScript, .thaiKedmanee, .arabic, .korean2Beolsik,
     ]
+    /// Set `CURSIVE_FULL_LAYOUT_MATRIX=1` (via `TEST_RUNNER_CURSIVE_FULL_LAYOUT_MATRIX=1` in
+    /// `xcodebuild`) to run every layout on every intermediate screen size (nightly CI).
+    nonisolated static let fullMatrixEnabled =
+        ProcessInfo.processInfo.environment["CURSIVE_FULL_LAYOUT_MATRIX"] == "1"
     /// The iPhone Duo's inner screen, the one iPhone screen that can be split.
     nonisolated static let wideScreen = CGSize(width: 669, height: 951)
     /// The iPad's floating keyboard (phone-sized, laid out like the iPhone's).
@@ -99,8 +103,12 @@ struct LayoutExtremesTests {
         return all
     }()
 
-    nonisolated static func cases(for layout: LetterLayout, layer: KeyboardLayer) -> [Case] {
-        let isFull = fullMatrixLayouts.contains(layout)
+    nonisolated static func cases(
+        for layout: LetterLayout,
+        layer: KeyboardLayer,
+        fullMatrix: Bool = fullMatrixEnabled
+    ) -> [Case] {
+        let isFull = fullMatrix || fullMatrixLayouts.contains(layout)
         let pWidths = isFull ? portraitWidths : extremePortraitWidths
         let lWidths = isFull ? landscapeWidths : extremeLandscapeWidths
         let iPads: [CGSize] = if isFull {
@@ -150,6 +158,14 @@ struct LayoutExtremesTests {
     /// a floor against layouts collapsing, not a comfort target.
     static let minimumKeyWidth: CGFloat = KeyboardView.minimumKeyWidth - 4.5 // flexible keys may be ¾ wide
     static let minimumKeyHeight: CGFloat = KeyboardView.minimumKeyHeight - 0.5
+
+    @Test func fullMatrixFlagRestoresAllIntermediateScreensForEveryLayout() {
+        let representative = Self.cases(for: .qwerty, layer: .letters, fullMatrix: false).count
+        let slim = Self.cases(for: .dvorak, layer: .letters, fullMatrix: false).count
+        let full = Self.cases(for: .dvorak, layer: .letters, fullMatrix: true).count
+        #expect(slim < representative)
+        #expect(full == representative)
+    }
 
     @Test(arguments: layoutLayers)
     func keysFitAndCanBeHit(_ combo: LayoutLayer) {

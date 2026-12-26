@@ -1,7 +1,9 @@
 # UI tests every night on the self-hosted runner (user, 2026-11-28: "a nightly UI test CI
 # cadence makes sense to not block development. Ideally this would only trigger if there has been
 # changes to code in main in the past day"). Not a merge gate: pull requests run the unit tests
-# (ci.yml); this runs CursiveUITests on the simulator plan against main, at most once a night.
+# (ci.yml); this runs CursiveUITests on the simulator plan against main, plus the exhaustive
+# LayoutExtremesTests matrix (TEST_RUNNER_CURSIVE_FULL_LAYOUT_MATRIX=1) across all 5 simulators,
+# at most once a night.
 # Skipped when main has no code change in the last 24 hours (docs-only changes, as ci.yml counts
 # them, don't count). By hand (Actions → UI tests (nightly) → Run workflow) it always runs, on the
 # branch chosen there.
@@ -62,6 +64,37 @@ jobs:
           name: ui-nightly-failures
           path: ${{ runner.temp }}/ui-*
           retention-days: 7
+      - name: Exhaustive layout extremes matrix across all simulators
+        if: always() && steps.changes.outputs.run == 'true'
+        shell: bash
+        run: |
+          set -euo pipefail
+          dd="$HOME/cursive-ci/DerivedData"
+          dest=()
+          IFS=, read -ra sims <<< "$SIMULATORS"
+          for s in "${sims[@]}"; do
+            udid=$(xcrun simctl list devices | grep "    $s (" | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+            if [ -n "$udid" ]; then dest+=(-destination "id=$udid");
+            else echo "::warning::simulator \"$s\" isn't on this machine; skipped"; fi
+          done
+          [ "${#dest[@]}" -gt 0 ] || { echo "::error::none of the simulators exist"; exit 1; }
+          xcodebuild -project Cursive.xcodeproj -scheme Cursive -destination "generic/platform=iOS Simulator" \
+            -derivedDataPath "$dd" SWIFT_TREAT_WARNINGS_AS_ERRORS=YES build-for-testing 2>&1 \
+            | tee "$RUNNER_TEMP/nightly-extremes-build.log" | grep -E 'error:|TEST BUILD (SUCCEEDED|FAILED)'
+          xcresult="$RUNNER_TEMP/nightly-extremes.xcresult"
+          log="$RUNNER_TEMP/nightly-extremes.log"
+          if ! TEST_RUNNER_CURSIVE_FULL_LAYOUT_MATRIX=1 xcodebuild -project Cursive.xcodeproj -scheme Cursive \
+            -derivedDataPath "$dd" "${dest[@]}" \
+            -maximum-concurrent-test-simulator-destinations 2 \
+            -only-testing:CursiveTests/LayoutExtremesTests \
+            -resultBundlePath "$xcresult" test-without-building 2>&1 \
+            | tee "$log" | grep -E 'Test run with|failed after|TEST EXECUTE (SUCCEEDED|FAILED)'; then
+            echo "::group::Failure details ($xcresult)"
+            grep -E '✘|Expectation failed|Failing tests:' -A 2 "$log" | tail -n 120 || true
+            xcrun xcresulttool get test-results summary --path "$xcresult" 2>/dev/null || true
+            echo "::endgroup::"
+            exit 65
+          fi
       - name: Tidy up (simulators shut down and kept disk-warm, temp dirs, logs and MobileAsset downloads pruned, as in ci.yml)
         if: always() && steps.changes.outputs.run == 'true'
         shell: bash
