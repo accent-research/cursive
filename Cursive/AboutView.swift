@@ -40,9 +40,10 @@ struct AboutView: View {
                 Text("""
                     Cursive keeps what you type on this \(UIDevice.current.model). The keyboard works with \
                     Full Access turned off, so iOS itself blocks it from the network. The app has no \
-                    analytics, ads, tracking, or custom servers; its only network activity is optional, \
-                    on-demand downloads of Apple-hosted language packs when you choose to add a language \
-                    in Settings → Languages.
+                    analytics, ads, tracking, or custom servers; its only network activity is downloading \
+                    your device's matching Apple-hosted language pack once on first launch (if available), \
+                    checking Apple for updates to installed packs, and downloading packs or updates when \
+                    you tap Download, Update, or Update all.
                     """)
                 PrivacyRow(
                     title: "What it keeps",
