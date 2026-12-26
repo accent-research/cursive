@@ -11,20 +11,29 @@ extension KeyboardViewController {
             || (lastPairRevision != nil && suggestions?.alternatives.isEmpty == true)
     }
 
+    var canApplyBarWork: Bool {
+        isOnScreen && !hasActiveUndoChip && !isComposingPreedit && !isConfirmingForget
+            && selectionSuggestions == nil && !isDeletingWords
+    }
+
     // MARK: - Retroactive and pair-revision undo chips
 
-    func showRetroactiveUndoChip(_ correction: RetroactiveCorrection) {
-        guard !isConfirmingForget, suggestions == nil else { return }
+    @discardableResult
+    func showRetroactiveUndoChip(_ correction: RetroactiveCorrection) -> Bool {
+        guard !isConfirmingForget, suggestions == nil, pendingWordDeleteUndo == nil else { return false }
+        discardPendingBarWork()
         typingSession.bar.clearOverlay()
         let undoTitle = String(localized: "Undo “\(correction.original)”", bundle: KeyboardStrings.bundle)
         let action = SuggestionBarView.Action(title: undoTitle) { [weak self] in
             self?.revertRetroactiveFromBar()
         }
         suggestionBar.showActions([nil, action, nil])
+        return true
     }
 
     func showPairRevisionUndoChip(originalFirst: String) {
         guard !isConfirmingForget else { return }
+        discardPendingBarWork()
         typingSession.bar.clearOverlay()
         let undoTitle = String(localized: "Undo “\(originalFirst)”", bundle: KeyboardStrings.bundle)
         let action = SuggestionBarView.Action(title: undoTitle) { [weak self] in
@@ -44,6 +53,7 @@ extension KeyboardViewController {
     }
 
     func revertRetroactiveFromBar() {
+        discardPendingBarWork()
         guard let correction = retroactiveUndoBar ?? lastRetroactiveCorrection else { return }
         retroactiveUndoBar = nil
         lastRetroactiveCorrection = nil
@@ -181,6 +191,9 @@ extension KeyboardViewController {
             }
             return
         }
+        discardPendingBarWork()
+        retroactiveUndoBar = nil
+        lastPairRevision = nil
         pendingWordDeleteUndo = buffer
         let trimmed = buffer.trimmingCharacters(in: .whitespacesAndNewlines)
         let title: String
@@ -200,11 +213,20 @@ extension KeyboardViewController {
     }
 
     func clearUndoChipsForPrivateMode() {
+        discardPendingBarWork()
+        let hadVisibleChip = hasActiveUndoChip
         deletedWordsBuffer = ""
         pendingWordDeleteUndo = nil
         restoredBackspaceBefore = nil
         retroactiveUndoBar = nil
         lastPairRevision = nil
+        lastCorrection = nil
+        guard hadVisibleChip else { return }
+        if let suggestions, !suggestions.alternatives.isEmpty {
+            suggestionBar.show(suggestions)
+        } else {
+            showNothingInBar()
+        }
     }
 
     func keyboardViewCanReinterpretBackspaceAsSwipe(_: KeyboardView) -> Bool {
@@ -227,6 +249,7 @@ extension KeyboardViewController {
     }
 
     func restoreDeletedWords() {
+        discardPendingBarWork()
         guard let deleted = pendingWordDeleteUndo else { return }
         pendingWordDeleteUndo = nil
         textDocumentProxy.insertText(deleted)

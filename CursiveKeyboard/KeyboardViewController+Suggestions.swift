@@ -201,9 +201,7 @@ extension KeyboardViewController {
 
     /// Shows what `updatePredictions` worked out, unless a newer key press has made it stale.
     func applyBarWork() {
-        guard let result = barWork.take(), isOnScreen, !hasActiveUndoChip, !isComposingPreedit,
-              result.generation == barGeneration
-        else { return }
+        guard let result = barWork.take(), canApplyBarWork, result.generation == barGeneration else { return }
         let new = result.predictions
         typingSession.bar.showPredictions(new)
         if suggestions == nil, let chips = result.urlBarChips,
