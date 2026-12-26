@@ -97,7 +97,7 @@ extension KeyboardViewController {
     /// The app's letter layout for the active language: the keys, and the neighbours typo correction uses.
     func applyLetterLayout() {
         let layout = keyboardView.settings.layout(for: activeLanguage)
-        let isPadFullWidth = keyboardView.padKeyWidth == .fullWidth && !layout.isGrid
+        let isPadFullWidth = keyboardView.padKeyWidth == .fullWidth && !layout.usesCompactBlockOnWideScreens
         let laidOutCentres = keyboardView.letterLayout == layout && keyboardView.padKeyWidth != .split
             ? keyboardView.laidOutKeyCentres() : nil
         TypingLayout.set(layout, isPadFullWidth: isPadFullWidth, keyCentres: laidOutCentres)

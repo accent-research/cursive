@@ -1,5 +1,14 @@
 import Foundation
 
+public extension LetterLayout {
+    /// Layouts whose narrow key grid stays in a centered phone-sized block on iPad and wide
+    /// landscape screens rather than stretching across full-width iPad rows (`KASROZ`,
+    /// `ClearFlow`, and 12-key Japanese Kana).
+    var usesCompactBlockOnWideScreens: Bool {
+        isGrid || self == .japaneseKana
+    }
+}
+
 /// The iPad's full-width rows. Moved out of `KeyboardLayout.swift` for SwiftLint's size limits
 /// (2026-11-28).
 extension KeyboardLayout {
@@ -21,7 +30,7 @@ extension KeyboardLayout {
     /// (`1.5`-unit Tab, `1.8`-unit Caps Lock, `2.0`-unit Shift on QWERTY), using the same row
     /// framing as `padUpperRows`.
     nonisolated static func padKeyCentres(for letters: LetterLayout) -> [TapPoint] {
-        guard !letters.isGrid else { return letters.keyCentres }
+        guard !letters.usesCompactBlockOnWideScreens else { return letters.keyCentres }
         let rows = letters.rowStrings.map(Array.init)
         let extraCount = padExtraPunctuation(for: letters).count
         let shares = rows.count == 4 ? padFourRowLeftShares : padLetterLeftShares
@@ -61,7 +70,7 @@ extension KeyboardLayout {
     }
 
     nonisolated static func padUnits(for letters: LetterLayout) -> CGFloat {
-        guard !letters.isGrid else { return padRowUnits }
+        guard !letters.usesCompactBlockOnWideScreens else { return padRowUnits }
         let rows = letters.rowStrings
         let extra = padExtraPunctuation(for: letters).count
         let maxUpper = rows.dropLast().map(\.count).max() ?? 10

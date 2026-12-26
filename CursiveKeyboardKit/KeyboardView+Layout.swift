@@ -3,6 +3,10 @@ import UIKit
 extension KeyboardView {
     override public func layoutSubviews() {
         super.layoutSubviews()
+        if lastLaidOutSize != .zero, lastLaidOutSize != bounds.size {
+            dismissPopup()
+        }
+        lastLaidOutSize = bounds.size
         trailView.frame = bounds
         let area = keyArea
         layoutOneHandedButtons(beside: area)
@@ -70,7 +74,7 @@ extension KeyboardView {
             clearFold(fold)
             return
         }
-        guard padKeyWidth == .split, bounds.width > area.width + 1 else {
+        guard padKeyWidth == .split, currentLayer != .digits, bounds.width > area.width + 1 else {
             splitShift = nil
             return
         }
@@ -104,7 +108,7 @@ extension KeyboardView {
         }
         for key in keyViews.joined() {
             let frame = key.frame
-            let (minX, maxX): (CGFloat, CGFloat) = if key.spec.action == .space {
+            let (minX, maxX): (CGFloat, CGFloat) = if key.spec.action == .space, currentLayer != .digits {
                 (left(frame.minX), right(frame.maxX))
             } else if frame.midX <= mid + 1 {
                 (left(frame.minX), left(frame.maxX))

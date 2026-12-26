@@ -271,7 +271,7 @@ struct LayoutExtremesTests {
                 view.key(at: CGPoint(x: view.bounds.midX, y: view.bounds.height * 0.3)) == nil,
                 "\(desc) a tap in the gap hits a key"
             )
-        } else if !(item.layer == .letters && item.layout.isGrid) {
+        } else if !(item.layer == .letters && item.layout.usesCompactBlockOnWideScreens) {
             #expect(right - left >= view.bounds.width - 8, "\(desc) full-width keys don't span the screen")
             for row in view.keyViews {
                 let rowLeft = row.map(\.frame.minX).min() ?? 0
