@@ -247,7 +247,8 @@ build_regional_english_wordlist() {
     cp "$CACHE_DIR/other-95.txt" "$lists_dir/other-95.txt"
     python3 -I "$TOOLS/build_wordlist.py" "$lists_dir" "$WORK/ngram-en.tsv" "$WORK/c4-en.tsv" "$WORK/raw-$lang.tsv" \
         "$TOOLS/abbreviations.txt" --web "$WORK/c4-en-context.tsv" --exclusions "$TOOLS/web-exclusions.txt" \
-        --slurs "$ROOT/scripts/offensive/slurs.sha256" --offensive "$ROOT/ThirdParty/OffensiveWords/en"
+        --slurs "$ROOT/scripts/offensive/slurs.sha256" --offensive "$ROOT/ThirdParty/OffensiveWords/en" \
+        --slang "$TOOLS/slang.txt"
     python3 - "$WORK/raw-$lang.tsv" "$out_tsv" "$LEXICON_MAX_SIZE" "$LEXICON_EXTRA_SIZE" "$LEXICON_EXTRA_MIN_COUNT" <<'PY'
 import sys
 raw_path, out_path, max_size, extra_size, extra_min = sys.argv[1], sys.argv[2], int(sys.argv[3]), int(sys.argv[4]), float(sys.argv[5])

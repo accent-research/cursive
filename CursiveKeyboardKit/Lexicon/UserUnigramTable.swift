@@ -33,6 +33,7 @@ public nonisolated struct UserUnigramTable: Equatable, Sendable {
     private struct VariantEntry: Equatable, Sendable {
         var uses: Int
         var isKnown: Bool
+        var isPersonal: Bool
     }
 
     private(set) var counts: [String: Int]
@@ -55,33 +56,28 @@ public nonisolated struct UserUnigramTable: Equatable, Sendable {
             merged[word] = max(merged[word] ?? 0, LearnedWords.newWordThreshold)
         }
         var byKey: [String: Int] = [:]
-        var bestSpelling: [String: (spelling: String, uses: Int)] = [:]
         var oov = Set<String>()
         var variants: [String: [String: VariantEntry]] = [:]
         var total = 0
         for (spelling, uses) in merged where uses > 0 {
             let key = Self.key(for: spelling)
+            let isPersonal = personalWords.contains(spelling)
             let isKnown = LearnedWords.isKnown(spelling, in: lexicon)
                 || LearnedWords.isKnown(spelling.lowercased(), in: lexicon)
-            guard isKnown || uses >= LearnedWords.newWordThreshold || personalWords.contains(spelling) else {
+            guard isKnown || uses >= LearnedWords.newWordThreshold || isPersonal else {
                 continue
             }
-            variants[key, default: [:]][spelling] = VariantEntry(uses: uses, isKnown: isKnown)
+            variants[key, default: [:]][spelling] = VariantEntry(
+                uses: uses, isKnown: isKnown, isPersonal: isPersonal
+            )
             byKey[key, default: 0] += uses
             total += uses
             if !isKnown {
                 oov.insert(key)
             }
-            if let existing = bestSpelling[key] {
-                if uses > existing.uses || (uses == existing.uses && spelling < existing.spelling) {
-                    bestSpelling[key] = (spelling, uses)
-                }
-            } else {
-                bestSpelling[key] = (spelling, uses)
-            }
         }
         counts = byKey
-        spellings = bestSpelling.mapValues(\.spelling)
+        spellings = variants.compactMapValues { Self.bestSpelling(from: $0, lexicon: lexicon) }
         oovKeys = oov
         totalUses = total
         variantsByKey = variants
@@ -116,7 +112,7 @@ public nonisolated struct UserUnigramTable: Equatable, Sendable {
         let eligible = effectiveUses > 0
             && (isKnown || effectiveUses >= LearnedWords.newWordThreshold || isPersonal)
         if eligible {
-            variants[spelling] = VariantEntry(uses: effectiveUses, isKnown: isKnown)
+            variants[spelling] = VariantEntry(uses: effectiveUses, isKnown: isKnown, isPersonal: isPersonal)
         } else {
             variants.removeValue(forKey: spelling)
         }
@@ -130,29 +126,41 @@ public nonisolated struct UserUnigramTable: Equatable, Sendable {
         }
         variantsByKey[key] = variants
         var keyTotal = 0
-        var best: (spelling: String, uses: Int)?
         var hasOOV = false
-        for (variantSpelling, entry) in variants {
+        for entry in variants.values {
             keyTotal += entry.uses
             if !entry.isKnown { hasOOV = true }
-            if let existing = best {
-                if entry.uses > existing.uses
-                    || (entry.uses == existing.uses && variantSpelling < existing.spelling)
-                {
-                    best = (variantSpelling, entry.uses)
-                }
-            } else {
-                best = (variantSpelling, entry.uses)
-            }
         }
         counts[key] = keyTotal
         totalUses += keyTotal
-        spellings[key] = best?.spelling
+        spellings[key] = Self.bestSpelling(from: variants, lexicon: lexicon)
         if hasOOV {
             oovKeys.insert(key)
         } else {
             oovKeys.remove(key)
         }
+    }
+
+    private static func normalizedSpelling(_ spelling: String, isPersonal: Bool, lexicon: Lexicon?) -> String {
+        !isPersonal && LearnedWords.isCommonLowercaseOnly(spelling, in: lexicon)
+            ? spelling.lowercased() : spelling
+    }
+
+    private static func bestSpelling(
+        from variants: [String: VariantEntry], lexicon: Lexicon?
+    ) -> String? {
+        var aggregated: [String: Int] = [:]
+        for (spelling, entry) in variants {
+            let display = normalizedSpelling(spelling, isPersonal: entry.isPersonal, lexicon: lexicon)
+            aggregated[display, default: 0] += entry.uses
+        }
+        return aggregated.min { lhs, rhs in
+            if lhs.value != rhs.value { return lhs.value > rhs.value }
+            let lhsLower = lhs.key == lhs.key.lowercased()
+            let rhsLower = rhs.key == rhs.key.lowercased()
+            if lhsLower != rhsLower { return lhsLower }
+            return lhs.key < rhs.key
+        }?.key
     }
 
     static func key(for word: String) -> String {
@@ -161,6 +169,11 @@ public nonisolated struct UserUnigramTable: Equatable, Sendable {
 
     public func contains(_ word: String) -> Bool {
         counts[Self.key(for: word)] != nil
+    }
+
+    /// Whether `word` was explicitly added to the user's personal dictionary.
+    public func isPersonal(_ word: String) -> Bool {
+        variantsByKey[Self.key(for: word)]?[word]?.isPersonal == true
     }
 
     /// Tilts in-vocabulary log-probabilities by the user's marginal unigram ratio and assigns

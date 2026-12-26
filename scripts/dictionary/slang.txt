@@ -1,0 +1,61 @@
+# Minimal post-2019 English slang and modern terms absent from SCOWL v2 and 2019 C4.
+# Applied to all English dictionaries (en-US, en-GB, en-CA, en-AU). Keep minimal;
+# pre-2020 slang and acronyms are admitted automatically from C4 in build_wordlist.py.
+
+# Post-2019 chat & social slang
+rizz
+rizzler
+delulu
+bussin
+skibidi
+gyatt
+brainrot
+situationship
+situationships
+cheugy
+goated
+periodt
+iykyk
+frfr
+copium
+hopium
+poggers
+ratioed
+simping
+simped
+stanning
+vibing
+vibed
+cringey
+bruh
+finna
+tryna
+yeet
+yeeted
+yeeting
+smol
+chonky
+pupper
+borked
+hangry
+normie
+normies
+zoomer
+zoomers
+doomscroll
+doomscrolled
+breadcrumbing
+lovebombing
+
+# Common chat abbreviations below C4's 50-use floor
+lmfao
+stfu
+gtfo
+wyd
+wya
+hmu
+lmk
+omw
+
+# Post-2019 tech terms absent from SCOWL v2 and 2019 C4
+agentic

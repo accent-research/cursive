@@ -136,7 +136,7 @@ public struct EmojiCatalog: Sendable {
             guard let last = words.last else { continue }
             for (index, (name, all)) in searchWords.enumerated() {
                 guard let tier = Self.tier(of: words, name: name, all: all) else { continue }
-                let loose = tier == Self.looseTier
+                let loose = tier >= Self.looseTier
                 let endsWithIt = name.last.map {
                     loose ? Self.startsLoosely($0, with: last) : $0.hasPrefix(last)
                 } == true
@@ -171,8 +171,10 @@ public struct EmojiCatalog: Sendable {
             return 2
         } else if words.allSatisfy({ word in all.contains { $0.hasPrefix(word) } }) {
             return 3
-        } else if words.allSatisfy({ word in all.contains { Self.startsLoosely($0, with: word) } }) {
+        } else if words.allSatisfy({ word in name.contains { Self.startsLoosely($0, with: word) } }) {
             return looseTier
+        } else if words.allSatisfy({ word in all.contains { Self.startsLoosely($0, with: word) } }) {
+            return looseTier + 1
         }
         return nil
     }

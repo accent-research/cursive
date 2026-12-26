@@ -207,7 +207,10 @@ extension Autocorrection {
             typed, key: key, normalised: normalised, lexicons: lexicons,
             flags: .init(
                 properOnly: properOnly, typedIsWord: typedIsWord, rareReal: rareReal,
-                hasExactSplits: !exactSplitReadings.isEmpty, hasContext: contextLogProbabilities != nil
+                hasExactSplits: exactSplitReadings.contains {
+                    ($0.frequencies.min() ?? 0) >= Self.strongExactSplitMinimumFrequency
+                },
+                hasContext: contextLogProbabilities != nil
             ),
             isDemoted: isDemoted, tapContext: activeTaps, model: model
         )
@@ -232,6 +235,10 @@ extension Autocorrection {
             hasContext: contextLogProbabilities != nil
         )
     }
+
+    /// Minimum per-word frequency (0–255) for an exact two-word split to suppress sloppy
+    /// single-word rescue (avoids rare acronym/word collisions like `"pmd ase"` blocking `"Please"`).
+    static let strongExactSplitMinimumFrequency: Float = 150
 
     struct EditFlags {
         var properOnly: Bool

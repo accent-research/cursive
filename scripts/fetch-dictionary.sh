@@ -227,7 +227,7 @@ for shard in $C4_SHARD_LIST; do cat "$C4_CACHE/$shard.context"; done >"$WORK/c4-
 python3 -I "$TOOLS/build_wordlist.py" "$WORK/lists" "$WORK/ngram.tsv" "$WORK/c4.tsv" "$WORK/en-US.tsv" \
     "$TOOLS/abbreviations.txt" --web "$WORK/c4-context.tsv" --exclusions "$TOOLS/web-exclusions.txt" \
     --slurs "$ROOT/scripts/offensive/slurs.sha256" --offensive "$ROOT/ThirdParty/OffensiveWords/en" \
-    --review "$OUT_DIR/web-review.tsv"
+    --slang "$TOOLS/slang.txt" --review "$OUT_DIR/web-review.tsv"
 
 mv "$WORK/en-US.tsv" "$OUT_DIR/en-US.tsv"
 cp "$WORK/scowl/Copyright" "$OUT_DIR/SCOWL-Copyright.txt"

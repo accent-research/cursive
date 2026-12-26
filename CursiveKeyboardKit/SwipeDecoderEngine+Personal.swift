@@ -263,8 +263,14 @@ public extension SwipeDecoderEngine {
         let fromModel = model.predictions(after: context, limit: max(limit * 4, Self.searchLimit) + demoted.count)
         var seen = Set<String>()
         // Put user spellings ahead in deduplication so a learned casing ("iPhone", "John") wins
-        // when the same word also appears in lowercase in the model's pool, then rerank all by score.
-        let pool = (fromSession + fromPairs + fromUnigrams + fromModel).filter { word in
+        // when the same word also appears in lowercase in the model's pool, then rerank all by
+        // score. Fold already-learned Title-Case variants of high-frequency lowercase-only words
+        // ("It" → "it") unless explicitly in the personal dictionary.
+        let userPool = (fromSession + fromPairs + fromUnigrams).map { word in
+            !unigrams.isPersonal(word) && LearnedWords.isCommonLowercaseOnly(word, in: lexicon)
+                ? word.lowercased() : word
+        }
+        let pool = (userPool + fromModel).filter { word in
             !demoted.contains(word) && !demoted.contains(word.lowercased())
                 && seen.insert(UserUnigramTable.key(for: word)).inserted
         }

@@ -23,9 +23,14 @@ public extension LearnedWords {
     }
 
     /// Learned words that aren't in `lexicon` and have been used often enough to suggest.
+    /// Excludes already-saved Title-Case variants of high-frequency lowercase-only words
+    /// (e.g. "It" → "it") unless explicitly added by the user.
     func newWords(notIn lexicon: Lexicon?) -> [String] {
         counts.filter { word, count in
-            count >= Self.newWordThreshold && !isKnownWord(word, lexicon: lexicon)
+            count >= Self.newWordThreshold
+                && !isKnownWord(word, lexicon: lexicon)
+                && (added.contains(word) || personalWords.contains(word)
+                    || !Self.isCommonLowercaseOnly(word, in: lexicon))
         }.keys.sorted()
     }
 
@@ -64,10 +69,33 @@ public extension LearnedWords {
         return (try? folder.resourceValues(forKeys: [.isExcludedFromBackupKey]))?.isExcludedFromBackup
     }
 
+    /// High-frequency lowercase-only dictionary threshold (0–255; "it" = 249, "in" = 253, "the" = 255).
+    static let commonLowercaseOnlyFrequency: UInt8 = 200
+
+    /// True when `word` is Title-Case (2+ letters), NOT known in Title-Case in `lexicon`,
+    /// and its lowercase spelling is a high-frequency word in `lexicon` (e.g. "It" → "it").
+    static func isCommonLowercaseOnly(_ word: String, in lexicon: Lexicon?) -> Bool {
+        guard word.count >= 2,
+              let first = word.first, first.isUppercase,
+              word.dropFirst() == word.dropFirst().lowercased(),
+              let lexicon,
+              !isKnown(word, in: lexicon)
+        else { return false }
+        let lower = word.lowercased()
+        return lexicon.lookup(lower).contains {
+            $0.spelling == lower && $0.frequency >= commonLowercaseOnlyFrequency
+        }
+    }
+
     /// The spelling to learn for a finished word. A capital that only comes from shift at a
     /// sentence start ("The") is dropped when the word is known in lowercase, so it's
     /// learned as "the"; names and mid-sentence capitals are kept as typed.
     func spellingToLearn(_ word: String, capitalizedByShift: Bool, lexicon: Lexicon?) -> String {
+        if !added.contains(word), !personalWords.contains(word),
+           Self.isCommonLowercaseOnly(word, in: lexicon)
+        {
+            return word.lowercased()
+        }
         guard capitalizedByShift, let first = word.first, first.isUppercase,
               word.dropFirst() == word.dropFirst().lowercased()
         else { return word }

@@ -152,6 +152,38 @@ struct LearnedWordsTests {
         #expect(store.spellingToLearn("NASA", capitalizedByShift: true, lexicon: known) == "NASA")
     }
 
+    @Test func titleCaseVariantsOfCommonLowercaseWordsFoldWithoutWiping() throws {
+        let (store, directory) = makeStore()
+        defer { try? FileManager.default.removeItem(at: directory) }
+        let data = try LexiconBuilder.build([
+            .init(spelling: "the", count: 1_000_000),
+            .init(spelling: "it", count: 500_000),
+            .init(spelling: "Polish", count: 100),
+            .init(spelling: "polish", count: 100),
+            .init(spelling: "rareword", count: 10),
+        ])
+        let known = try #require(Lexicon(data: data))
+        #expect(LearnedWords.isCommonLowercaseOnly("It", in: known))
+        #expect(!LearnedWords.isCommonLowercaseOnly("Polish", in: known))
+        #expect(!LearnedWords.isCommonLowercaseOnly("Rareword", in: known))
+        #expect(store.spellingToLearn("It", capitalizedByShift: false, lexicon: known) == "it")
+        #expect(store.spellingToLearn("Polish", capitalizedByShift: false, lexicon: known) == "Polish")
+
+        // Already-saved "It" in counts stays out of learnedLexicon and folds to "it" in unigrams.
+        store.record("It", weight: 5)
+        store.record("it", weight: 5)
+        #expect(store.newWords(notIn: known).isEmpty)
+        let table = UserUnigramTable(learnedCounts: store.counts, lexicon: known)
+        #expect(table.spellings["it"] == "it")
+        // Equal counts for an OOV word also prefer lowercase over ASCII uppercase ("Foo" < "foo").
+        let oovTable = UserUnigramTable(learnedCounts: ["Foo": 3, "foo": 3], lexicon: known)
+        #expect(oovTable.spellings["foo"] == "foo")
+        // Explicitly added personal word keeps its casing.
+        let personalTable = UserUnigramTable(learnedCounts: ["It": 5], personalWords: ["It"], lexicon: known)
+        #expect(personalTable.spellings["it"] == "It")
+        #expect(personalTable.isPersonal("It"))
+    }
+
     // MARK: - Finished words
 
     @Test func lastWordsSkipSpacesAndPunctuation() {
