@@ -1,0 +1,8 @@
+# Everyday or non-offensive words excluded from LDNOOBW's Hindi (romanized) list.
+maal
+pataka
+patakha
+hawas
+ghassa
+gucchi
+gucchu

@@ -33,7 +33,7 @@ LEXICON_EXTRA_MIN_COUNT=50000
 C4_COMMIT="1588ec454efa1a09f29cd18ddd04fe05fc8653a2"
 C4_EN_BASE="https://huggingface.co/datasets/allenai/c4/resolve/$C4_COMMIT/en"
 C4_MULTI_BASE="https://huggingface.co/datasets/allenai/c4/resolve/$C4_COMMIT/multilingual"
-ALL_LANGS="en-GB en-CA en-AU es fr-FR fr-CA de pt it nl tr pl sv no da fi cs sk hu ro ca id vi ms ru kk uk bg be sr mk ky mn tg el hy ka sl lt lv et is sq eu gl cy ga mt af sw fil az uz ar he fa ur ko zh-Hans zh-Hant ja"
+ALL_LANGS="en-GB en-CA en-AU es fr-FR fr-CA de pt it nl tr pl sv no da fi cs sk hu ro ca id vi ms ru kk uk bg be sr mk ky mn tg el hy ka sl lt lv et is sq eu gl cy ga mt af sw fil az uz ar he fa ur ko zh-Hans zh-Hant ja hi"
 
 TARGET_LANGS="$ALL_LANGS"
 CORPUS_DIR=""
@@ -141,6 +141,7 @@ shard_info_for_prefix() {
         fil) echo "c4-fil-00000.json.gz|$C4_MULTI_BASE/c4-fil.tfrecord-00000-of-00064.json.gz|e0c8b2453fc2d7ca8a12313ae406a20bae317251761ac433c2b875c8116d5f76" ;;
         ga) echo "c4-ga-00000.json.gz|$C4_MULTI_BASE/c4-ga.tfrecord-00000-of-00016.json.gz|79fa25b6f85e27a3a8770dcd89d5629fd58906b47e666d715e29825c789c7ec4" ;;
         gl) echo "c4-gl-00000.json.gz|$C4_MULTI_BASE/c4-gl.tfrecord-00000-of-00128.json.gz|0b17fbacf41b9cb851cf97f3436a6c9b3bb64111147bd2bd3a416f101f906fa0" ;;
+        hi) echo "c4-hi-00000.json.gz|$C4_MULTI_BASE/c4-hi.tfrecord-00000-of-01024.json.gz|1bdccc70e213f16afb9d1665dfbee1fe90aefed55b36044c4d358fbd37b6f658" ;;
         iw) echo "c4-iw-00000.json.gz|$C4_MULTI_BASE/c4-iw.tfrecord-00000-of-01024.json.gz|cdb2def8da7ef270fef8b0a36a468f889c1571758e1dd976c5dc86db39a8ee77" ;;
         hy) echo "c4-hy-00000.json.gz|$C4_MULTI_BASE/c4-hy.tfrecord-00000-of-00128.json.gz|dcf26fe53027bed48c9d29a80374a9ba10e02c920c597d2a93c4100e9c0cd8ea" ;;
         is) echo "c4-is-00000.json.gz|$C4_MULTI_BASE/c4-is.tfrecord-00000-of-00128.json.gz|716ab180d73834cec7ba7e0fb9914114f383dd1b628ac5e0fc780502fb851990" ;;
@@ -179,7 +180,7 @@ c4_prefix_for_lang() {
         nl) echo "nl" ;;
         he) echo "iw" ;;
         zh-Hans|zh-Hant) echo "zh" ;;
-        tr|pl|sv|no|da|fi|cs|sk|hu|ro|ca|id|vi|ms|ru|kk|uk|bg|be|sr|mk|ky|mn|tg|el|hy|ka|sl|lt|lv|et|is|sq|eu|gl|cy|ga|mt|af|sw|fil|az|uz|ar|fa|ur|ko|ja) echo "$1" ;;
+        tr|pl|sv|no|da|fi|cs|sk|hu|ro|ca|id|vi|ms|ru|kk|uk|bg|be|sr|mk|ky|mn|tg|el|hy|ka|sl|lt|lv|et|is|sq|eu|gl|cy|ga|mt|af|sw|fil|az|uz|ar|fa|ur|ko|ja|hi) echo "$1" ;;
         *) echo "" ;;
     esac
 }
@@ -383,6 +384,14 @@ for lang in $TARGET_LANGS; do
     fi
 
     case "$lang" in
+        hi)
+            python3 "$TOOLS/build_hindi_pack.py" \
+                --corpus "$corpus_file" \
+                --max-docs "$MAX_DOCS" \
+                --out-dir "$lang_out" \
+                --lexicon-compiler "$WORK/build-simple-lexicon" \
+                $pkg_args
+            ;;
         ja)
             ensure_ja_sources
             python3 "$TOOLS/build_japanese_pack.py" \

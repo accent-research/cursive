@@ -128,9 +128,13 @@ public nonisolated enum DevanagariTransliterator {
         let collapsedAA = collapseMedialAA(primary)
         appendUnique(collapsedAA)
         for base in [primary, collapsedAA] {
+            if base.contains("ei") { appendUnique(base.replacingOccurrences(of: "ei", with: "e")) }
             if base.contains("ph") { appendUnique(base.replacingOccurrences(of: "ph", with: "f")) }
             if base.contains("f") { appendUnique(base.replacingOccurrences(of: "f", with: "ph")) }
             if base.hasSuffix("n"), base.count > 2 { appendUnique(String(base.dropLast())) }
+            if !base.hasSuffix("n"), base.count >= 2, let last = base.last, "aeiou".contains(last) {
+                appendUnique(base + "n")
+            }
             // Trim trailing schwa/a only if length allows (e.g. "bharata" -> "bharat").
             if base.hasSuffix("a"), base.count > 3 { appendUnique(String(base.dropLast())) }
         }

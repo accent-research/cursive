@@ -31,6 +31,7 @@ $BASE/fa 85828629b90fd18a3f6f6efb1934c1294103c33d1c28c0653970adfa179169e9 fa
 $BASE/fi 3e0b35b2533ba22fb526d882bea250ddfad907ee7548aacbe15db17e21034c62 fi
 $BASE/fil fb4b43691b1249fee2eca1e66795daedda8e7366d42abcde6553dce611d23d99 fil
 $BASE/fr 79763a705e08256b393952852bb63aa903f4485e0ef02f70735f5e50efff213c fr
+$BASE/hi 83636e9b7a5260451e09e9e471f81dad9f082d107a82da77047e57d7856ed0cc hi
 $BASE/hu a6943a971496f16e9a9d59ba6fde146d229699600e9636828d8d34ed9160aff5 hu
 $BASE/it d413f41018d58aa79d2c4809d0161f29ffd5652c4dc34c5b7b9ade680ee5599a it
 $BASE/ja f83c4d0843ea6474c17bf171edd72b616b3af403f8613f2cde1bd841faf6f316 ja
@@ -79,3 +80,6 @@ python3 scripts/offensive/build_offensive.py --multilang zh-Hant "$DIR/zh" \
 python3 scripts/offensive/build_offensive.py --multilang ja "$DIR/ja" \
     scripts/offensive/slurs-multilang.sha256 "CursiveKeyboard/OffensiveWords/OffensiveWords-ja.tsv" \
     --everyday scripts/offensive/everyday-ja.txt
+python3 scripts/offensive/build_offensive.py --multilang hi "$DIR/hi" \
+    scripts/offensive/slurs-multilang.sha256 "CursiveKeyboard/OffensiveWords/OffensiveWords-hi.tsv" \
+    --everyday scripts/offensive/everyday-hi.txt

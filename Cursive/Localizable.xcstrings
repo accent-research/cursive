@@ -350,6 +350,12 @@
             "state" : "translated",
             "value" : "スワイプで入力できる %@。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ जिन्हें स्वाइप से लिखा जा सकता है।"
+          }
         }
       }
     },
@@ -701,6 +707,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 件はすでに登録済みです。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ पहले से मौजूद।"
           }
         }
       }
@@ -1054,6 +1066,12 @@
             "state" : "translated",
             "value" : "%@ 件を変更"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ बदले गए"
+          }
         }
       }
     },
@@ -1405,6 +1423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 件を変更（検索結果）"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ बदले गए, मिले"
           }
         }
       }
@@ -1758,6 +1782,12 @@
             "state" : "translated",
             "value" : "%@ 件見つかりました"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ मिले"
+          }
         }
       }
     },
@@ -2109,6 +2139,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ がアンロックされました。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ खुल गया है।"
           }
         }
       }
@@ -2462,6 +2498,12 @@
             "state" : "translated",
             "value" : "%@ キー"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ कुंजियाँ"
+          }
         }
       }
     },
@@ -2813,6 +2855,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%2$@ 語のパック上限により、%1$@ 語が除外されました。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@-शब्द की पैक सीमा के कारण %@ शब्द छोड़ दिए गए।"
           }
         }
       }
@@ -3166,6 +3214,12 @@
             "state" : "translated",
             "value" : "%2$@ 語以内に収めるため、%1$@ 語（ファイルの末尾）が除外されました。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ शब्दों की सीमा में रहने के लिए %@ छोड़ दिए गए (फ़ाइल के अंत वाले)।"
+          }
         }
       }
     },
@@ -3517,6 +3571,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%2$@ 語以内に収めるため、%1$@ 語（使用頻度の低いもの）が除外されました。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ शब्दों की सीमा में रहने के लिए %@ छोड़ दिए गए (सबसे कम प्रचलित)।"
           }
         }
       }
@@ -3870,6 +3930,12 @@
             "state" : "translated",
             "value" : "%@ 秒"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ से."
+          }
         }
       }
     },
@@ -4221,6 +4287,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 件をスキップしました（フレーズ、数字、または非ラテン文字）。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ छोड़ दिए गए (वाक्यांश, अंक या गैर-लैटिन अक्षर)।"
           }
         }
       }
@@ -4574,6 +4646,12 @@
             "state" : "translated",
             "value" : "%@ 件をスキップしました（フレーズ、数字、またはこのキーボードでスワイプできない文字。英字のみ対応し、アクセント付き文字は通常の文字としてスワイプされます）。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ छोड़ दिए गए: वाक्यांश, संख्याएँ या ऐसे अक्षर जिन्हें यह कीबोर्ड स्वाइप नहीं कर सकता (इसमें अंग्रेज़ी अक्षर हैं; उच्चारण चिह्न वाले अक्षर सामान्य अक्षरों की तरह स्वाइप होते हैं)।"
+          }
         }
       }
     },
@@ -4925,6 +5003,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%1$@ 個の重複のない単語を「%2$@」にコンパイルしました。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ विशिष्ट शब्द “%@” में संकलित हुए।"
           }
         }
       }
@@ -5278,6 +5362,12 @@
             "state" : "translated",
             "value" : "%@ 語"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ शब्द"
+          }
         }
       }
     },
@@ -5629,6 +5719,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ 語"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ शब्द"
           }
         }
       }
@@ -5982,6 +6078,12 @@
             "state" : "translated",
             "value" : "%@ 語 · %@ · %@"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ शब्द · %@ · %@"
+          }
         }
       }
     },
@@ -6330,6 +6432,12 @@
           }
         },
         "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %@"
+          }
+        },
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · %@"
@@ -6686,6 +6794,12 @@
             "state" : "translated",
             "value" : "%@、1語あたり %@"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@, प्रति शब्द %@"
+          }
         }
       }
     },
@@ -7037,6 +7151,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@：1語あたり %@。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: प्रति शब्द %@।"
           }
         }
       }
@@ -7390,6 +7510,12 @@
             "state" : "translated",
             "value" : "%@：Apple のキーボード背景の上にガラス調のキーを表示し、iPhone の外観に合わせてライト／ダークを切り替えます（Apple 標準キーボードと同様）。オフにすると、テーマ独自の背景と不透明なキーになります。ほとんどの内蔵テーマではデフォルトでオンです。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@: Apple की कीबोर्ड पृष्ठभूमि पर ग्लास कुंजियाँ, Apple के कीबोर्ड की तरह iPhone के अनुसार हल्की या गहरी; बंद होने पर थीम की अपनी पृष्ठभूमि और ठोस कुंजियाँ। अधिकांश बिल्ट-इन थीम के लिए डिफ़ॉल्ट रूप से चालू।"
+          }
         }
       }
     },
@@ -7738,6 +7864,12 @@
           }
         },
         "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@×"
+          }
+        },
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@×"
@@ -8094,6 +8226,12 @@
             "state" : "translated",
             "value" : "%lld"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld"
+          }
         }
       }
     },
@@ -8445,6 +8583,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 文字/秒"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld अक्षर/से."
           }
         }
       }
@@ -8798,6 +8942,12 @@
             "state" : "translated",
             "value" : "%lld / %lld"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld में से %lld"
+          }
         }
       }
     },
@@ -9150,6 +9300,12 @@
             "state" : "translated",
             "value" : "星 %lld / 3"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "3 में से %lld तारे"
+          }
         }
       }
     },
@@ -9498,6 +9654,12 @@
           }
         },
         "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld pt"
+          }
+        },
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld pt"
@@ -9854,6 +10016,12 @@
             "state" : "translated",
             "value" : "%lld 問正解"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld सही"
+          }
         }
       }
     },
@@ -10205,6 +10373,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 回使用"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld बार उपयोग"
           }
         }
       }
@@ -10558,6 +10732,12 @@
             "state" : "translated",
             "value" : "%lld 語/分"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld शब्द प्रति मिनट"
+          }
         }
       }
     },
@@ -10910,6 +11090,12 @@
             "state" : "translated",
             "value" : "%lld 語/秒"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld शब्द/से."
+          }
         }
       }
     },
@@ -11258,6 +11444,12 @@
           }
         },
         "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld%%"
+          }
+        },
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld%%"
@@ -11614,6 +11806,12 @@
             "state" : "translated",
             "value" : "毎秒 +%lld 語/秒"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रति सेकंड +%lld शब्द/से."
+          }
         }
       }
     },
@@ -11965,6 +12163,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "（頻度なし）"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", भारहीन"
           }
         }
       }
@@ -12318,6 +12522,12 @@
             "state" : "translated",
             "value" : "（頻度あり）"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : ", आवृत्तियों के साथ"
+          }
         }
       }
     },
@@ -12669,6 +12879,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "正答率 90 % で星を 1 つ獲得できます。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "90 % सही होने पर एक तारा मिलता है।"
           }
         }
       }
@@ -13022,6 +13238,12 @@
             "state" : "translated",
             "value" : "制限時間内に正答率 90 % を達成すると星を獲得できます。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "समय पर 90 % सही होने पर तारा मिलता है।"
+          }
         }
       }
     },
@@ -13373,6 +13595,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ベンチマーク：同じレベルをここでも KASROZ や ClearFlow でもプレイして、ご自身の速度と正確さ（「ベスト記録」）を比較できます。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक बेंचमार्क: अपनी गति और सटीकता की तुलना करने के लिए यहाँ तथा KASROZ या ClearFlow पर वही स्तर खेलें (आपका सर्वश्रेष्ठ)।"
           }
         }
       }
@@ -13726,6 +13954,12 @@
             "state" : "translated",
             "value" : "新しいテーマは、現在選択しているテーマの複製として作成されます。内蔵テーマは変更できません。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नई थीम यहाँ चुनी गई थीम की प्रति के रूप में शुरू होती है। बिल्ट-इन थीम बदली नहीं जा सकतीं।"
+          }
         }
       }
     },
@@ -14077,6 +14311,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新しい単語は 2 回使用すると追加候補に表示されます。よくある単語から 1〜2 文字ずれただけの単語（「spaxr」など）は、代わりに 24 時間以内に上記の回数だけ使用する必要があります。候補バーの「『単語』を追加」をタップするとすぐに追加できます。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी नए शब्द को दो बार उपयोग करने के बाद सुझाया जाता है। किसी आम शब्द से एक-दो अक्षर अलग शब्द (\"spaxr\") के लिए इसके बजाय 24 घंटे में ऊपर दी गई संख्या जितनी बार उपयोग ज़रूरी है। सुझाव पट्टी में “word” जोड़ें पर टैप करने से वह तुरंत जुड़ जाता है।"
           }
         }
       }
@@ -14430,6 +14670,12 @@
             "state" : "translated",
             "value" : "%@ で星を獲得すると %@ がアンロックされます。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ पर एक तारा मिलने से %@ खुलता है।"
+          }
         }
       }
     },
@@ -14781,6 +15027,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "指がキーに触れたとき（スワイプごとに 1 回）と、削除キーの長押しで単語が消えるたびに軽く振動します。サードパーティ製キーボードは iPhone の「キーボードのフィードバック → 触覚」設定に従えないため、ここで設定します。キークリック音は「設定 → サウンドと触覚 → キーボードのフィードバック → サウンド」に従います。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब उँगली किसी कुंजी पर पड़ती है (प्रति स्वाइप एक बार) और दबाए गए डिलीट द्वारा हटाए गए प्रत्येक शब्द पर हल्का कंपन होता है। थर्ड-पार्टी कीबोर्ड iPhone की अपनी कीबोर्ड फ़ीडबैक → हैप्टिक सेटिंग का पालन नहीं कर सकते, इसलिए यह यहाँ सेट होती है। कुंजी की ध्वनि सेटिंग्स → ध्वनि और हैप्टिक्स → कीबोर्ड फ़ीडबैक → ध्वनि के अनुसार चलती है।"
           }
         }
       }
@@ -15134,6 +15386,12 @@
             "state" : "translated",
             "value" : "このアプリについて"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "परिचय"
+          }
         }
       }
     },
@@ -15485,6 +15743,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日常的な文章の約 3 分の 1 を占めます。まずはこれらの軌跡を覚えましょう。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रोज़मर्रा के लेखन का लगभग एक-तिहाई हिस्सा। पहले इनके आकार सीखें।"
           }
         }
       }
@@ -15838,6 +16102,12 @@
             "state" : "translated",
             "value" : "あなたが書く文章の約半分を占めます。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके कुल लेखन का लगभग आधा हिस्सा।"
+          }
         }
       }
     },
@@ -16189,6 +16459,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "加速度"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "त्वरण"
           }
         }
       }
@@ -16542,6 +16818,12 @@
             "state" : "translated",
             "value" : "追加"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जोड़ें"
+          }
         }
       }
     },
@@ -16893,6 +17175,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ を追加"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ जोड़ें"
           }
         }
       }
@@ -17246,6 +17534,12 @@
             "state" : "translated",
             "value" : "単語を追加"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शब्द जोड़ें"
+          }
         }
       }
     },
@@ -17597,6 +17891,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ を追加しました。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ जोड़ा गया।"
           }
         }
       }
@@ -17950,6 +18250,12 @@
             "state" : "translated",
             "value" : "文字がしばらく連続削除されると、バックスペースは単語単位の削除に切り替わり、開始速度から最高速度まで加速します。最高速度が開始速度を下回る場合は無視されます。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अक्षरों के थोड़ी देर तक दोहराए जाने के बाद, बैकस्पेस पूरे शब्द हटाता है और शुरुआती दर से अधिकतम दर तक तेज़ होता है। शुरुआती दर से कम अधिकतम दर को अनदेखा कर दिया जाता है।"
+          }
         }
       }
     },
@@ -18301,6 +18607,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "もう一度"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फिर से"
           }
         }
       }
@@ -18654,6 +18966,12 @@
             "state" : "translated",
             "value" : "どの単語の次にどの単語を使うか（「see you」「on my way」など）も学習し、次の単語を予測したり、スワイプ候補や修正候補をあなたの使い方に合わせて並べ替えます。ペアは %lld 回使用すると記録されます。単語のペアは単一の単語より文章の内容を強く反映するため、オンにするまで無効です。学習済みの単語と一緒に保存・削除されます。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह भी सीखता है कि आप किस शब्द के बाद कौन-सा शब्द उपयोग करते हैं (\"see you\", \"on my way\"), ताकि अगला शब्द अनुमानित कर सके और स्वाइप व सुधार को आपके अनुसार क्रम दे सके। कोई जोड़ा %lld बार उपयोग होने के बाद गिना जाता है। जोड़े अकेले शब्दों से अधिक जानकारी देते हैं, इसलिए जब तक आप चालू न करें यह बंद रहता है। सीखे गए शब्दों के साथ सहेजा और उन्हीं के साथ हटाया जाता है।"
+          }
         }
       }
     },
@@ -19005,6 +19323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "常に大文字キーを表示"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुंजियों पर हमेशा बड़े अक्षर दिखाएँ"
           }
         }
       }
@@ -19358,6 +19682,12 @@
             "state" : "translated",
             "value" : "C からスワイプを始め、候補バーまで上げて指を離し、大文字の C を入力するアニメーション図"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एनिमेटेड आरेख जिसमें स्वाइप C से शुरू होकर सुझाव पट्टी में ऊपर जाता है और बड़ा अक्षर C डालने के लिए उँगली उठाई जाती है"
+          }
         }
       }
     },
@@ -19709,6 +20039,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "C からスワイプを始め、候補バーまで上げてからキー上に戻り、Cursive と綴るアニメーション図"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एनिमेटेड आरेख जिसमें स्वाइप C से शुरू होकर सुझाव पट्टी में ऊपर जाता है और Cursive लिखने के लिए कुंजियों पर वापस आता है"
           }
         }
       }
@@ -20062,6 +20398,12 @@
             "state" : "translated",
             "value" : "利用可能な言語パック"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उपलब्ध भाषा पैक"
+          }
         }
       }
     },
@@ -20413,6 +20755,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "スワイプを比較するための、レベル・配列ごとの最高正答率（%）と 1 分あたりの入力語数です。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपनी स्वाइपिंग की तुलना के लिए हर स्तर और लेआउट पर सर्वश्रेष्ठ % सटीकता और शब्द प्रति मिनट।"
           }
         }
       }
@@ -20766,6 +21114,12 @@
             "state" : "translated",
             "value" : "ベスト：正答率 %lld %%、%lld 語/分"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सर्वश्रेष्ठ: %lld %% सही, %lld शब्द प्रति मिनट"
+          }
         }
       }
     },
@@ -21117,6 +21471,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "KASROZ と ClearFlow はどちらも、日常的な単語で通るキーの数が QWERTY より約 40 % 少なくなります。Cursive ではキーが大きいため指の移動距離はほぼ同じですが、各キーの押しやすさが向上します。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रोज़मर्रा के शब्दों के लिए KASROZ और ClearFlow दोनों ही QWERTY की तुलना में लगभग 40 % कम कुंजियाँ पार करते हैं। Cursive पर इनकी कुंजियाँ बड़ी हैं, इसलिए उँगली लगभग उतनी ही दूरी तय करती है, पर हर कुंजी बड़ा लक्ष्य होती है।"
           }
         }
       }
@@ -21470,6 +21830,12 @@
             "state" : "translated",
             "value" : "内蔵"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बिल्ट-इन"
+          }
         }
       }
     },
@@ -21821,6 +22187,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "内蔵辞書"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बिल्ट-इन शब्दकोश"
           }
         }
       }
@@ -22174,6 +22546,12 @@
             "state" : "translated",
             "value" : "バンドル済み"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "साथ में शामिल"
+          }
         }
       }
     },
@@ -22525,6 +22903,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "August Dvorak および William Dealey による設計（1936 年）。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऑगस्ट ड्वोरैक और विलियम डीली द्वारा (1936)।"
           }
         }
       }
@@ -22878,6 +23262,12 @@
             "state" : "translated",
             "value" : "スワイプ精度を基準に配列を探索して FUTO が作成。FUTO のスワイプデータセット（MIT）より。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FUTO द्वारा, स्वाइप सटीकता के लिए लेआउट खोजकर तैयार; FUTO के स्वाइप डेटासेट से (MIT)।"
+          }
         }
       }
     },
@@ -23229,6 +23619,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shai Coleman による設計。パブリックドメイン。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शाई कोलमैन द्वारा। पब्लिक डोमेन।"
           }
         }
       }
@@ -23582,6 +23978,12 @@
             "state" : "translated",
             "value" : "キャンセル"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रद्द करें"
+          }
         }
       }
     },
@@ -23933,6 +24335,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "単語の先頭を大文字にする"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शब्द का पहला अक्षर बड़ा करें"
           }
         }
       }
@@ -24286,6 +24694,12 @@
             "state" : "translated",
             "value" : "「%@」を大文字にしました！"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” का पहला अक्षर बड़ा किया गया!"
+          }
         }
       }
     },
@@ -24637,6 +25051,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "変更は次回キーボードを開いたときに適用されます。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बदलाव अगली बार कीबोर्ड खुलने पर लागू होंगे।"
           }
         }
       }
@@ -24990,6 +25410,12 @@
             "state" : "translated",
             "value" : "消去"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "साफ़ करें"
+          }
         }
       }
     },
@@ -25341,6 +25767,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ClearFlow はジェスチャー入力キーボードの研究（Smith、Bi、Zhai、2015）から生まれました。スワイプ距離を短く保ちつつ、各単語の軌跡が他の単語と重なりにくくなるよう文字が配置されています。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClearFlow जेस्चर टाइपिंग के कीबोर्ड शोध (Smith, Bi और Zhai, 2015) से आता है। अक्षरों को इस तरह रखा गया ताकि स्वाइप छोटे रहें और हर शब्द के स्वाइप का आकार अन्य शब्दों से अलग बने।"
           }
         }
       }
@@ -25694,6 +26126,12 @@
             "state" : "translated",
             "value" : "ClearFlow はパブリックドメインです。Gboard や FUTO Keyboard にも採用されています。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ClearFlow पब्लिक डोमेन में है; यह Gboard और FUTO Keyboard में भी उपलब्ध है।"
+          }
         }
       }
     },
@@ -26045,6 +26483,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Steve P. による Colemak Mod-DH。パブリックドメイン（CC0）。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Steve P. द्वारा Colemak Mod-DH। पब्लिक डोमेन (CC0)।"
           }
         }
       }
@@ -26398,6 +26842,12 @@
             "state" : "translated",
             "value" : "カラー"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रंग"
+          }
         }
       }
     },
@@ -26749,6 +27199,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solarized（Ethan Schoonover）、gruvbox（Pavel Pertsev）、Nord（Sven Greb）、Dracula（Dracula Theme）の配色を MIT ライセンスのもとで使用しています（「このアプリについて」を参照）。一部の中間キー色は Cursive 独自のものです。Cursive はこれらのプロジェクトと提携関係にありません。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solarized (Ethan Schoonover), gruvbox (Pavel Pertsev), Nord (Sven Greb) और Dracula (Dracula Theme) के रंग MIT License के अंतर्गत उपयोग किए गए हैं; परिचय देखें। कुछ मध्यवर्ती कुंजी रंग Cursive के हैं। Cursive इन परियोजनाओं से संबद्ध नहीं है।"
           }
         }
       }
@@ -27102,6 +27558,12 @@
             "state" : "translated",
             "value" : "Dracula テーマの配色。Dracula Theme 制作。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Dracula थीम के रंग। Dracula Theme द्वारा।"
+          }
         }
       }
     },
@@ -27453,6 +27915,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gruvbox のダークおよびライトテーマの配色。Pavel Pertsev（morhetz）制作。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gruvbox Dark और Light थीम के रंग। Pavel Pertsev (morhetz) द्वारा।"
           }
         }
       }
@@ -27806,6 +28274,12 @@
             "state" : "translated",
             "value" : "Nord テーマの配色。Sven Greb 制作。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Nord थीम के रंग। Sven Greb द्वारा।"
+          }
         }
       }
     },
@@ -28157,6 +28631,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Solarized のダークおよびライトテーマの配色。Ethan Schoonover 制作。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Solarized Dark और Light थीम के रंग। Ethan Schoonover द्वारा।"
           }
         }
       }
@@ -28510,6 +28990,12 @@
             "state" : "translated",
             "value" : "確定"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सहेजें"
+          }
         }
       }
     },
@@ -28861,6 +29347,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用頻度の低いキーも使う定番の単語です。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कम उपयोग होने वाली कुंजियों तक पहुँचने वाले आम शब्द।"
           }
         }
       }
@@ -29214,6 +29706,12 @@
             "state" : "translated",
             "value" : "iPhone の App Group 内に高速なメモリマップ辞書としてコンパイルされ、個人リストの %@ 語上限の制約を受けません。有効にしたパックはプライベートモードを含めすぐに使え、頻度データが含まれていれば順位も維持されます。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी व्यक्तिगत सूची की %@-शब्द सीमा के बिना, आपके iPhone के App Group में तेज़, मेमोरी-मैप किए गए शब्दकोशों के रूप में संकलित। सक्रिय पैक निजी मोड में भी तुरंत काम करते हैं और उपलब्ध होने पर आवृत्ति क्रम बनाए रखते हैं।"
+          }
         }
       }
     },
@@ -29565,6 +30063,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "辞書をコンパイル中…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शब्दकोश संकलित हो रहा है…"
           }
         }
       }
@@ -29918,6 +30422,12 @@
             "state" : "translated",
             "value" : "誤字を自動的に修正"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टाइपिंग त्रुटियाँ स्वतः सुधारें"
+          }
         }
       }
     },
@@ -30269,6 +30779,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自動修正"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुधार"
           }
         }
       }
@@ -30622,6 +31138,12 @@
             "state" : "translated",
             "value" : "その辞書パックをコンパイルできませんでした：%@"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह शब्दकोश पैक संकलित नहीं हो सका: %@"
+          }
         }
       }
     },
@@ -30973,6 +31495,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "その辞書パックを削除できませんでした：%@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह शब्दकोश पैक हटाया नहीं जा सका: %@"
           }
         }
       }
@@ -31326,6 +31854,12 @@
             "state" : "translated",
             "value" : "その辞書パックの名前を変更できませんでした：%@"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह शब्दकोश पैक का नाम बदला नहीं जा सका: %@"
+          }
         }
       }
     },
@@ -31678,6 +32212,12 @@
             "state" : "translated",
             "value" : "その辞書パックを更新できませんでした：%@"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह शब्दकोश पैक अपडेट नहीं हो सका: %@"
+          }
         }
       }
     },
@@ -32026,6 +32566,12 @@
           }
         },
         "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cursive"
+          }
+        },
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cursive"
@@ -32382,6 +32928,12 @@
             "state" : "translated",
             "value" : "Cursive はこれらのリストを含まず、ダウンロードも行いません。リンクをタップして Safari でページを開き、ファイルを保存してから「ファイルから読み込む」を使用してください（.zip、.gz、.tar.gz 圧縮ファイルはそのまま読み込めます）。各リストのライセンス遵守はご自身の責任で行ってください。個人辞書は頻度の高い順に最大 %@ 語まで保存し、辞書パックは上限なしでより大きなリストをコンパイルできます。アクセント付き文字は通常の文字としてスワイプされ、他の文字体系はスキップされます。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cursive इनमें से किसी को शामिल या डाउनलोड नहीं करता। Safari में पृष्ठ खोलने के लिए लिंक पर टैप करें, फ़ाइल सहेजें, फिर Files से आयात करें का उपयोग करें (.zip, .gz और .tar.gz जैसी संपीड़ित फ़ाइलें सीधे काम करती हैं)। प्रत्येक सूची के लाइसेंस का पालन करना आपकी ज़िम्मेदारी है। व्यक्तिगत शब्दकोश %@ शब्दों तक रखता है, सबसे अधिक प्रचलित पहले; शब्दकोश पैक बिना इस सीमा के बड़ी सूचियाँ संकलित करते हैं। उच्चारण चिह्न वाले अक्षर सामान्य अक्षरों की तरह स्वाइप होते हैं; अन्य लिपियाँ छोड़ दी जाती हैं।"
+          }
         }
       }
     },
@@ -32733,6 +33285,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cursive は入力内容をこの %@ 内にのみ保存します。キーボードは「フルアクセス」をオフにした状態で動作するため、iOS 自体がネットワークアクセスを遮断します。アプリには解析・広告・トラッキング・独自サーバーは一切なく、ネットワーク通信は「設定 → 言語」で言語の追加を選んだ際の、Apple がホストする言語パックの任意のオンデマンドダウンロードのみです。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आप जो टाइप करते हैं, Cursive उसे इसी %@ पर रखता है। यह कीबोर्ड पूर्ण पहुँच (Full Access) बंद रहने पर भी काम करता है, इसलिए iOS स्वयं इसे नेटवर्क से रोक देता है। इस ऐप में कोई एनालिटिक्स, विज्ञापन, ट्रैकिंग या कस्टम सर्वर नहीं हैं; इसकी एकमात्र नेटवर्क गतिविधि तब होती है जब आप सेटिंग्स → भाषाएँ में कोई भाषा जोड़ने के लिए Apple द्वारा होस्ट किए गए भाषा पैक वैकल्पिक रूप से डाउनलोड करते हैं।"
           }
         }
       }
@@ -33086,6 +33644,12 @@
             "state" : "translated",
             "value" : "Cursive は「フルアクセス」を求めないため、iOS がキーボードのネットワーク接続を遮断します。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cursive कभी पूर्ण पहुँच (Full Access) नहीं माँगता, इसलिए iOS कीबोर्ड को नेटवर्क से रोक देता है।"
+          }
         }
       }
     },
@@ -33437,6 +34001,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cursive のスワイプモデルは、FUTO が公開しているスワイプデータ（swipe.futo.org）で学習されています。Copyright (c) 2025 FUTO."
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cursive का स्वाइप मॉडल FUTO के सार्वजनिक स्वाइप डेटा (swipe.futo.org) पर प्रशिक्षित है। कॉपीराइट (c) 2025 FUTO।"
           }
         }
       }
@@ -33790,6 +34360,12 @@
             "state" : "translated",
             "value" : "カーソル"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कर्सर"
+          }
         }
       }
     },
@@ -34141,6 +34717,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ダークモード"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डार्क मोड"
           }
         }
       }
@@ -34494,6 +35076,12 @@
             "state" : "translated",
             "value" : "リピート開始までの遅延"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोहराव से पहले विलंब"
+          }
         }
       }
     },
@@ -34845,6 +35433,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "削除"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हटाएँ"
           }
         }
       }
@@ -35198,6 +35792,12 @@
             "state" : "translated",
             "value" : "テーマを削除"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "थीम हटाएँ"
+          }
         }
       }
     },
@@ -35549,6 +36149,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld 語すべてを削除しますか？"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सभी %lld शब्द हटाएँ?"
           }
         }
       }
@@ -35902,6 +36508,12 @@
             "state" : "translated",
             "value" : "すべての単語を削除"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सभी शब्द हटाएँ"
+          }
         }
       }
     },
@@ -36253,6 +36865,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "キーボードが学習した内容をすべて削除しますか？"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कीबोर्ड ने जो कुछ भी सीखा है, सब हटाएँ?"
           }
         }
       }
@@ -36606,6 +37224,12 @@
             "state" : "translated",
             "value" : "学習データを削除"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सीखा गया डेटा हटाएँ"
+          }
         }
       }
     },
@@ -36957,6 +37581,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "単語単位で削除"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरे शब्द हटाएँ"
           }
         }
       }
@@ -37310,6 +37940,12 @@
             "state" : "translated",
             "value" : "「%@」を削除しますか？"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” हटाएँ?"
+          }
         }
       }
     },
@@ -37661,6 +38297,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "削除をリクエストしました。次回キーボードを開いたときに学習データが削除されます。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हटाने का अनुरोध प्राप्त हुआ: अगली बार खुलने पर कीबोर्ड अपना सीखा गया डेटा हटा देगा।"
           }
         }
       }
@@ -38014,6 +38656,12 @@
             "state" : "translated",
             "value" : "辞書"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शब्दकोश"
+          }
         }
       }
     },
@@ -38365,6 +39013,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "辞書パック"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शब्दकोश पैक"
           }
         }
       }
@@ -38718,6 +39372,12 @@
             "state" : "translated",
             "value" : "難易度"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कठिनाई"
+          }
         }
       }
     },
@@ -39069,6 +39729,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "完了"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूर्ण"
           }
         }
       }
@@ -39422,6 +40088,12 @@
             "state" : "translated",
             "value" : "スペースバーのダブルタップでピリオド入力"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूर्णविराम के लिए दो बार स्पेस"
+          }
         }
       }
     },
@@ -39773,6 +40445,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「スペースバーのダブルタップでピリオド入力」は、単語（または閉じ括弧・閉じ引用符）の後にスペースを 2 回入力すると、ピリオドとスペースに変換します。「スマート句読点」は -- を — に、... を … に、直線引用符を曲線引用符に変換します（アプリやウェブサイト側で無効化されている入力欄を除く）。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूर्णविराम के लिए दो बार स्पेस किसी शब्द (या बंद कोष्ठक अथवा उद्धरण चिह्न) के बाद दो स्पेस को पूर्णविराम और एक स्पेस में बदल देता है। स्मार्ट विराम-चिह्न -- को —, ... को … और सीधे उद्धरण चिह्नों को घुमावदार में बदलता है, सिवाय वहाँ जहाँ कोई ऐप या वेबसाइट अपने फ़ील्ड के लिए इसे बंद रखती है।"
           }
         }
       }
@@ -40126,6 +40804,12 @@
             "state" : "translated",
             "value" : "ダウンロード"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डाउनलोड करें"
+          }
         }
       }
     },
@@ -40477,6 +41161,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "スペースバーをドラッグするか長押しすると、カーソルを左右に移動できます。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्पेस बार को खींचने या दबाए रखने से कर्सर बाएँ और दाएँ जाता है।"
           }
         }
       }
@@ -40830,6 +41520,12 @@
             "state" : "translated",
             "value" : "テーマを複製"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "थीम की प्रतिलिपि बनाएँ"
+          }
         }
       }
     },
@@ -41181,6 +41877,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "簡単"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आसान"
           }
         }
       }
@@ -41534,6 +42236,12 @@
             "state" : "translated",
             "value" : "%@ を編集"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ संपादित करें"
+          }
         }
       }
     },
@@ -41885,6 +42593,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "単語を編集"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शब्द संपादित करें"
           }
         }
       }
@@ -42238,6 +42952,12 @@
             "state" : "translated",
             "value" : "すべての単語に制限時間があります。簡単（1 語 8 秒）、普通（3.5 秒）、難しい（2.5 秒）のそれぞれで正答率 90 %% 以上を達成すると星を獲得でき、星を取ると次の難易度と次のレベルがアンロックされます。練習中はキーボードが %@ に切り替わり、終了すると元に戻ります。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर शब्द के लिए समय सीमित है। आसान (8 से./शब्द), मध्यम (3.5 से.) और कठिन (2.5 से.) में 90 %% सही करने पर एक तारा मिलता है; एक तारा अगली कठिनाई और अगला स्तर खोलता है। अभ्यास के दौरान कीबोर्ड %@ पर स्विच होता है और बाहर निकलने पर वापस आ जाता है।"
+          }
         }
       }
     },
@@ -42589,6 +43309,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日常的・現代的な英語および多数の言語"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रोज़मर्रा और प्रचलित अंग्रेज़ी, और कई भाषाएँ"
           }
         }
       }
@@ -42942,6 +43668,12 @@
             "state" : "translated",
             "value" : "日常的なウェブ上の単語、ハイフン付き単語、それらとアポストロフィ付き単語の使用頻度、英語の文脈モデル（ニューラル文モデルおよび 2 語・3 語テーブル）、ならびに任意の Wave-1 多言語パック。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रोज़मर्रा के वेब शब्द, हाइफ़न वाले शब्द, वे और एपोस्ट्रोफ़ी वाले शब्द कितने प्रचलित हैं, अंग्रेज़ी संदर्भ मॉडल (न्यूरल वाक्य मॉडल तथा शब्द-जोड़े और त्रिक तालिका), और वैकल्पिक Wave-1 बहुभाषी भाषा पैक।"
+          }
         }
       }
     },
@@ -43293,6 +44025,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "日常的な単語で通るキーの数は QWERTY で約 14 個、KASROZ と ClearFlow では約 9 個ですが、後者はキーが大きいため指の移動距離はほぼ同じです。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रोज़मर्रा के शब्द QWERTY पर लगभग 14 कुंजियाँ पार करते हैं और KASROZ व ClearFlow पर लगभग 9, जहाँ बड़ी कुंजियों के कारण उँगली लगभग उतनी ही दूरी तय करती है।"
           }
         }
       }
@@ -43646,6 +44384,12 @@
             "state" : "translated",
             "value" : "後で復元する可能性がある場合は、先に書き出してください。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यदि आपको ये बाद में चाहिए हों, तो पहले इन्हें निर्यात करें।"
+          }
         }
       }
     },
@@ -43997,6 +44741,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ファイルに書き出す"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files में निर्यात करें"
           }
         }
       }
@@ -44350,6 +45100,12 @@
             "state" : "translated",
             "value" : "FUTO はこの 5 行グリッド上の約 80 万通りの文字配置を探索し、効果のあったキー入れ替えを残すことで最適化しました。各配置は、FUTO のスワイプ認識ニューラルネットワークが約 16 万語の英単語の理想的なスワイプをどれだけ確実に認識できるか（使用頻度で重み付け）と、スコアの 4 分の 1 にあたるスワイプ所要時間で評価されました。KASROZ は最高スコアを獲得し、2 行目の並びにちなんで名付けられました。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FUTO ने इस पाँच-पंक्ति ग्रिड पर अक्षरों के लगभग 800,000 क्रमों को जाँचा, कुंजियों को बदल-बदलकर हर उपयोगी बदलाव को रखा। हर क्रम का मूल्यांकन इस आधार पर किया गया कि FUTO का स्वाइप-पहचान न्यूरल नेटवर्क लगभग 160,000 अंग्रेज़ी शब्दों के आदर्श स्वाइप को कितनी सटीकता से पहचानता है (शब्दों की प्रचलन आवृत्ति के अनुसार भारित), और एक-चौथाई अंक स्वाइप में लगने वाले समय के लिए दिए गए। KASROZ का स्कोर सर्वश्रेष्ठ रहा; इसका नाम इसकी दूसरी पंक्ति पर पड़ा है।"
+          }
         }
       }
     },
@@ -44701,6 +45457,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "フェード時間"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ओझल होने का समय"
           }
         }
       }
@@ -45054,6 +45816,12 @@
             "state" : "translated",
             "value" : "フィードバック"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ीडबैक"
+          }
         }
       }
     },
@@ -45405,6 +46173,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "単語を検索"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शब्द खोजें"
           }
         }
       }
@@ -45758,6 +46532,12 @@
             "state" : "translated",
             "value" : "先頭：%@…"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पहले: %@…"
+          }
         }
       }
     },
@@ -46109,6 +46889,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "AFNOR NF Z71-300 で標準化されたフランス語のエルゴノミクス配列（bepo.fr）。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "AFNOR NF Z71-300 द्वारा मानकीकृत फ़्रेंच एर्गोनॉमिक लेआउट (bepo.fr)।"
           }
         }
       }
@@ -46462,6 +47248,12 @@
             "state" : "translated",
             "value" : "頻度リスト"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आवृत्ति सूची"
+          }
         }
       }
     },
@@ -46813,6 +47605,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Gboard エクスポート"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gboard निर्यात"
           }
         }
       }
@@ -47166,6 +47964,12 @@
             "state" : "translated",
             "value" : "Gboard の「設定 → 辞書 → 単語リスト」にエクスポート機能があります。保存された zip ファイルを読み込んでください。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Gboard की सेटिंग्स → Dictionary → Personal dictionary में Export विकल्प होता है। उससे सहेजी गई zip फ़ाइल आयात करें।"
+          }
         }
       }
     },
@@ -47517,6 +48321,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Neo プロジェクトによるドイツ語のエルゴノミクス配列（neo-layout.org）。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Neo प्रोजेक्ट का जर्मन एर्गोनॉमिक लेआउट (neo-layout.org)।"
           }
         }
       }
@@ -47870,6 +48680,12 @@
             "state" : "translated",
             "value" : "ジェスチャー"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जेस्चर"
+          }
         }
       }
     },
@@ -48221,6 +49037,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "利き手"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हाथ"
           }
         }
       }
@@ -48574,6 +49396,12 @@
             "state" : "translated",
             "value" : "難しい"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कठिन"
+          }
         }
       }
     },
@@ -48925,6 +49753,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "読みにくいコントラスト比です：%@。少なくとも 4.5:1 を目指してください。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पढ़ने में कठिन: %@। कम से कम 4.5:1 का लक्ष्य रखें।"
           }
         }
       }
@@ -49278,6 +50112,12 @@
             "state" : "translated",
             "value" : "強調表示：英語で最もよく使われる 10 文字。ほとんどのスワイプがここを通ります。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हाइलाइट किए गए: अंग्रेज़ी में सबसे अधिक उपयोग होने वाले दस अक्षर, जहाँ आपके अधिकांश स्वाइप होंगे।"
+          }
         }
       }
     },
@@ -49629,6 +50469,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "長押し時間"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दबाए रखने का समय"
           }
         }
       }
@@ -49982,6 +50828,12 @@
             "state" : "translated",
             "value" : "キーを長押し時間以上押さえるとポップアップが開きます。各文字のポップアップは数字または記号（q〜p は 1〜0）が初期選択されているため、長押しして離すだけで入力でき、後ろにアクセント付き文字が続きます。「キーに記号を表示」を有効にすると、各キーの隅に対応する記号が表示されます。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी कुंजी को दबाए रखने पर निर्धारित समय के बाद उसका पॉप-अप खुलता है। हर अक्षर का पॉप-अप एक संख्या या प्रतीक (q–p के लिए 1–0) के साथ पहले से चुने हुए शुरू होता है, इसलिए दबाएँ और टाइप करने के लिए छोड़ दें; उच्चारण चिह्न उसके बाद आते हैं। कुंजियों पर प्रतीक दिखाएँ हर अक्षर के कोने में उसका प्रतीक दर्शाता है।"
+          }
         }
       }
     },
@@ -50333,6 +51185,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "バックスペースを長押しすると連続削除します。離すと候補バーに「取り消す」が表示され、キーから指をスライドして外すと連続削除が止まります。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बैकस्पेस दबाए रखने से वह दोहराया जाता है; छोड़ने पर पट्टी में पूर्ववत करें का विकल्प मिलता है, और कुंजी से उँगली सरकाने पर दोहराना रुक जाता है।"
           }
         }
       }
@@ -50686,6 +51544,12 @@
             "state" : "translated",
             "value" : "各単語がどの程度よく使われるかを示します。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हर शब्द कितना प्रचलित है।"
+          }
         }
       }
     },
@@ -51037,6 +51901,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "タップがスワイプ、長押しキャンセル、またはスペースバーのカーソル移動に切り替わるまでに指を動かす距離です。1.0 キーより大きくすると、タップ時に指が揺れて隣のキーにはみ出しても誤ってスワイプが始まりにくくなります。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी टैप के स्वाइप, लॉन्ग प्रेस रद्द होने या स्पेस-बार कर्सर ड्रैग में बदलने से पहले उँगली को कितनी दूरी तक सरकना होगा। इसे 1.0 कुंजी से ऊपर बढ़ाने पर पास की कुंजी तक फिसल जाने वाले टैप गलती से स्वाइप शुरू नहीं करते।"
           }
         }
       }
@@ -51390,6 +52260,12 @@
             "state" : "translated",
             "value" : "設計の背景"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह कैसे बनाया गया"
+          }
         }
       }
     },
@@ -51741,6 +52617,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "仕組みと体験"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह कैसे काम करता है और आज़माएँ"
           }
         }
       }
@@ -52094,6 +52976,12 @@
             "state" : "translated",
             "value" : "練習のコツ"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभ्यास कैसे करें"
+          }
         }
       }
     },
@@ -52445,6 +53333,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ファイルから辞書を読み込む"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files से शब्दकोश आयात करें"
           }
         }
       }
@@ -52798,6 +53692,12 @@
             "state" : "translated",
             "value" : "ファイルから読み込む"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Files से आयात करें"
+          }
         }
       }
     },
@@ -53149,6 +54049,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "単語を読み込みますか？"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शब्द आयात करें?"
           }
         }
       }
@@ -53502,6 +54408,12 @@
             "state" : "translated",
             "value" : "バックアップに含める"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बैकअप में शामिल करें"
+          }
         }
       }
     },
@@ -53853,6 +54765,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "デバイスのバックアップに含める"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डिवाइस बैकअप में शामिल करें"
           }
         }
       }
@@ -54206,6 +55124,12 @@
             "state" : "translated",
             "value" : "学習データをバックアップに含めますか？"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बैकअप में सीखा गया डेटा शामिल करें?"
+          }
         }
       }
     },
@@ -54557,6 +55481,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "インストール（%@ 語）"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इंस्टॉल करें (%@ शब्द)"
           }
         }
       }
@@ -54910,6 +55840,12 @@
             "state" : "translated",
             "value" : "辞書パックをインストールしますか？"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शब्दकोश पैक इंस्टॉल करें?"
+          }
         }
       }
     },
@@ -55261,6 +56197,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "インストール済み"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इंस्टॉल हो गया"
           }
         }
       }
@@ -55614,6 +56556,12 @@
             "state" : "translated",
             "value" : "インストール済みのパック"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इंस्टॉल किए गए पैक"
+          }
         }
       }
     },
@@ -55965,6 +56913,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "この星は獲得済みです。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसका तारा अर्जित किया जा चुका है।"
           }
         }
       }
@@ -56318,6 +57272,12 @@
             "state" : "translated",
             "value" : "KASROZ は FUTO による配列で、FUTO Keyboard に由来します。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "KASROZ, FUTO के अपने FUTO Keyboard से है।"
+          }
         }
       }
     },
@@ -56669,6 +57629,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "キーリピート"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुंजी दोहराव"
           }
         }
       }
@@ -57022,6 +57988,12 @@
             "state" : "translated",
             "value" : "キーボードの高さ"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कीबोर्ड की ऊँचाई"
+          }
         }
       }
     },
@@ -57373,6 +58345,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "キーボード配列"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कीबोर्ड लेआउट"
           }
         }
       }
@@ -57726,6 +58704,12 @@
             "state" : "translated",
             "value" : "キー"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुंजियाँ"
+          }
         }
       }
     },
@@ -58077,6 +59061,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "言語パックは Apple がホストしており、「ダウンロード」をタップしたときのみダウンロードされます。自動でダウンロードされることはなく、キーボード自体がネットワークに接続することもありません。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "भाषा पैक Apple द्वारा होस्ट किए जाते हैं और केवल आपके डाउनलोड करें पर टैप करने पर डाउनलोड होते हैं। कुछ भी अपने आप डाउनलोड नहीं होता, और कीबोर्ड को कभी नेटवर्क पहुँच नहीं मिलती।"
           }
         }
       }
@@ -58430,6 +59420,12 @@
             "state" : "translated",
             "value" : "言語"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "भाषाएँ"
+          }
         }
       }
     },
@@ -58781,6 +59777,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "配列"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेआउट"
           }
         }
       }
@@ -59134,6 +60136,12 @@
             "state" : "translated",
             "value" : "一度覚えれば安心です。Gboard や FUTO Keyboard にもあるため、身につけたスキルを活かせます。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसे एक बार सीख लें: यह Gboard और FUTO Keyboard में भी है, इसलिए यह कौशल आपके काम आता रहेगा।"
+          }
         }
       }
     },
@@ -59485,6 +60493,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "よく使う単語を学習"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मेरे शब्द सीखें"
           }
         }
       }
@@ -59838,6 +60852,12 @@
             "state" : "translated",
             "value" : "単語のペアを学習"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शब्द-जोड़े सीखें"
+          }
         }
       }
     },
@@ -60189,6 +61209,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "学習"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सीखना"
           }
         }
       }
@@ -60542,6 +61568,12 @@
             "state" : "translated",
             "value" : "「左」にすると、キーボードの設定ボタン、パネルのボタン、改行キーが左側に移動します。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बाएँ चुनने पर कीबोर्ड का सेटिंग्स बटन, उसके पैनल के बटन और रिटर्न बटन बाईं ओर आ जाते हैं।"
+          }
         }
       }
     },
@@ -60893,6 +61925,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「左」にすると、キーボードの設定ボタン、パネルのボタン、改行キーが左側に移動します。片手モードではキーがこの手の側に寄せられます。オン／オフはキーボードの設定（キー上部のスライダーボタン）にある非表示ボタンの隣で切り替えられます。縮小したキーの横には、反対側へ移動するボタンと元の幅に戻すボタンが表示されます。縦向き専用です。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बाएँ चुनने पर कीबोर्ड का सेटिंग्स बटन, उसके पैनल के बटन और रिटर्न बटन बाईं ओर आ जाते हैं। एक हाथ वाला मोड कुंजियों को इस हाथ की ओर समेट देता है: इसे कीबोर्ड की सेटिंग्स (कुंजियों के ऊपर स्लाइडर बटन) में छिपाने के बटन के पास से चालू या बंद करें। सिमटी हुई कुंजियों के बगल में एक बटन उन्हें दूसरी ओर ले जाता है और दूसरा उन्हें फिर से चौड़ा कर देता है। केवल पोर्ट्रेट मोड में।"
           }
         }
       }
@@ -61246,6 +62284,12 @@
             "state" : "translated",
             "value" : "文字"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अक्षर"
+          }
         }
       }
     },
@@ -61597,6 +62641,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "レベル"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्तर"
           }
         }
       }
@@ -61950,6 +63000,12 @@
             "state" : "translated",
             "value" : "レベル"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्तर"
+          }
         }
       }
     },
@@ -62301,6 +63357,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ライセンス"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लाइसेंस"
           }
         }
       }
@@ -62654,6 +63716,12 @@
             "state" : "translated",
             "value" : "ライトモード"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लाइट मोड"
+          }
         }
       }
     },
@@ -63002,6 +64070,12 @@
           }
         },
         "ja" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Liquid Glass"
+          }
+        },
+        "hi" : {
           "stringUnit" : {
             "state" : "translated",
             "value" : "Liquid Glass"
@@ -63358,6 +64432,12 @@
             "state" : "translated",
             "value" : "ライブプレビュー"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लाइव पूर्वावलोकन"
+          }
         }
       }
     },
@@ -63709,6 +64789,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "長押し"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दबाए रखें"
           }
         }
       }
@@ -64062,6 +65148,12 @@
             "state" : "translated",
             "value" : "最長連続記録"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सबसे लंबी शृंखला"
+          }
         }
       }
     },
@@ -64413,6 +65505,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "普通"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मध्यम"
           }
         }
       }
@@ -64766,6 +65864,12 @@
             "state" : "translated",
             "value" : "高頻度：%@…"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सबसे अधिक प्रचलित: %@…"
+          }
         }
       }
     },
@@ -65117,6 +66221,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "マイテーマ"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मेरी थीम"
           }
         }
       }
@@ -65470,6 +66580,12 @@
             "state" : "translated",
             "value" : "名前"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नाम"
+          }
         }
       }
     },
@@ -65821,6 +66937,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新規テーマ"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नई थीम"
           }
         }
       }
@@ -66174,6 +67296,12 @@
             "state" : "translated",
             "value" : "自己ベスト更新"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया व्यक्तिगत सर्वश्रेष्ठ"
+          }
         }
       }
     },
@@ -66525,6 +67653,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新しい星を獲得！"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया तारा!"
           }
         }
       }
@@ -66878,6 +68012,12 @@
             "state" : "translated",
             "value" : "新しい単語"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नए शब्द"
+          }
         }
       }
     },
@@ -67229,6 +68369,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新規：%@。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नया: %@।"
           }
         }
       }
@@ -67582,6 +68728,12 @@
             "state" : "translated",
             "value" : "次のレベル"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगला स्तर"
+          }
         }
       }
     },
@@ -67933,6 +69085,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "変更された単語はありません"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई बदला हुआ शब्द नहीं"
           }
         }
       }
@@ -68286,6 +69444,12 @@
             "state" : "translated",
             "value" : "インストール済みの辞書パックはまだありません。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी कोई शब्दकोश पैक इंस्टॉल नहीं है।"
+          }
         }
       }
     },
@@ -68637,6 +69801,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "結果なし"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई परिणाम नहीं"
           }
         }
       }
@@ -68990,6 +70160,12 @@
             "state" : "translated",
             "value" : "そのアーカイブ内に単語リストが見つかりませんでした（…-words.txt、dictionary.txt、.combined、.dic、.txt などを検索しました）。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उस आर्काइव के अंदर कोई शब्द सूची नहीं मिली (…-words.txt, dictionary.txt, .combined, .dic या .txt जैसी फ़ाइलें खोजी गईं)।"
+          }
         }
       }
     },
@@ -69341,6 +70517,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "そのファイルにはスワイプで入力できる単語が見つかりませんでした。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उस फ़ाइल में स्वाइप से लिखा जा सकने वाला कोई शब्द नहीं मिला।"
           }
         }
       }
@@ -69694,6 +70876,12 @@
             "state" : "translated",
             "value" : "単語はまだありません。追加するか、「ファイル」から単語リストを読み込んでください。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी कोई शब्द नहीं है। कुछ शब्द जोड़ें, या Files से शब्द सूची आयात करें।"
+          }
         }
       }
     },
@@ -70045,6 +71233,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "新しく覚えることはありません。すでにすべてのキー位置を知っているため、まずはここからスワイプそのものに慣れましょう。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुछ नया सीखने को नहीं: आप पहले से जानते हैं कि हर कुंजी कहाँ है, इसलिए यहाँ का अभ्यास सीधे स्वाइपिंग शुरू करने के लिए है।"
           }
         }
       }
@@ -70398,6 +71592,12 @@
             "state" : "translated",
             "value" : "テンキー"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नंबर पैड"
+          }
         }
       }
     },
@@ -70749,6 +71949,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "OK"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ठीक है"
           }
         }
       }
@@ -71102,6 +72308,12 @@
             "state" : "translated",
             "value" : "オフ"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बंद"
+          }
         }
       }
     },
@@ -71453,6 +72665,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "オフ（推奨）では、学習した単語、単語のペア、最近使った絵文字はこの %@ にのみ保存されます。オンにするとバックアップに含まれ、新しいデバイスへ移行できます。プライバシー上のリスク：iCloud バックアップがエンドツーエンドで暗号化されるのは、「高度なデータ保護」（設定 → 自分の名前 → iCloud）がオンの場合のみです。オフの場合、Apple が鍵を保持するため、法的要請などによりバックアップが読み取られる可能性があります。コンピュータ上のバックアップは「ローカルバックアップを暗号化」がオンの場合のみ暗号化されます。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बंद (अनुशंसित) सीखे गए शब्द, शब्द-जोड़े और हाल के इमोजी केवल इसी %@ पर रखता है। चालू करने पर वे इसके बैकअप में जाते हैं ताकि नए डिवाइस पर आ सकें। गोपनीयता जोखिम: iCloud Backup केवल उन्नत डेटा सुरक्षा चालू होने पर ही एंड-टू-एंड एन्क्रिप्टेड होता है (सेटिंग्स → आपका नाम → iCloud)। इसके बिना कुंजियाँ Apple के पास रहती हैं और वह कानूनी आवश्यकता होने पर आपका बैकअप पढ़ सकता है। कंप्यूटर पर बैकअप केवल स्थानीय बैकअप एन्क्रिप्ट करें चालू होने पर ही एन्क्रिप्टेड होता है।"
           }
         }
       }
@@ -71806,6 +73024,12 @@
             "state" : "translated",
             "value" : "不適切な表現"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपत्तिजनक शब्द"
+          }
         }
       }
     },
@@ -72157,6 +73381,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "オン"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चालू"
           }
         }
       }
@@ -72510,6 +73740,12 @@
             "state" : "translated",
             "value" : "FUTO 公開データの実際の KASROZ スワイプ 1,047 件において、Cursive は 98.9 %% を一発で正しく認識しました（%@）。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FUTO के सार्वजनिक डेटा से 1,047 वास्तविक KASROZ स्वाइप पर, Cursive पहली बार में 98.9 %% सही पढ़ता है (%@)।"
+          }
         }
       }
     },
@@ -72861,6 +74097,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "FUTO 公開データの実際の ClearFlow スワイプ 11,514 件において、Cursive は 98.4 %% を一発で正しく認識しました（%@）。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FUTO के सार्वजनिक डेटा से 11,514 वास्तविक ClearFlow स्वाइप पर, Cursive पहली बार में 98.4 %% सही पढ़ता है (%@)।"
           }
         }
       }
@@ -73214,6 +74456,12 @@
             "state" : "translated",
             "value" : "FUTO 公開データの実際の QWERTY スワイプ 49,208 件において、Cursive は 96.0 % を一発で正しく認識しました。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "FUTO के सार्वजनिक डेटा से 49,208 वास्तविक QWERTY स्वाइप पर, Cursive पहली बार में 96.0 % सही पढ़ता है।"
+          }
         }
       }
     },
@@ -73565,6 +74813,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "実データでの精度"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वास्तविक स्वाइप पर"
           }
         }
       }
@@ -73918,6 +75172,12 @@
             "state" : "translated",
             "value" : "この %@ 上のキーボード内部に保存されます。バックアップをオンにしない限り、学習した単語は %@ のバックアップには含まれません。キーボードの設定で確認・削除できるほか、「学習データを削除」ですべて消去できます。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसी %@ पर, कीबोर्ड के भीतर। जब तक आप बैकअप चालू न करें, सीखे गए शब्द %@ बैकअप से बाहर रहते हैं। उन्हें कीबोर्ड की सेटिंग्स में देखें और हटाएँ, या सीखा गया डेटा हटाएँ से सब कुछ हटा दें।"
+          }
         }
       }
     },
@@ -74269,6 +75529,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "1 行に 1 語、またはスペースかカンマ区切りで入力してください。常に大文字になる箇所（固有名詞など）のみ大文字にしてください。キーボードの「『単語』を追加」で登録した単語を移すには、キーボードの設定（スライダーボタン）→ 学習済みの単語 → 追加した単語 → 入力 を開いてください。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रति पंक्ति एक शब्द, या स्पेस अथवा कॉमा से अलग करके। बड़े अक्षर केवल वहीं लगाएँ जहाँ वे हमेशा रहते हैं (जैसे नाम)। कीबोर्ड में “word” जोड़ें से जोड़े गए शब्द लाने के लिए कीबोर्ड की सेटिंग्स (स्लाइडर बटन) → सीखे गए शब्द → मेरे जोड़े गए शब्द → टाइप करें खोलें।"
           }
         }
       }
@@ -74622,6 +75888,12 @@
             "state" : "translated",
             "value" : "片手モードの幅"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक हाथ से चौड़ाई"
+          }
         }
       }
     },
@@ -74973,6 +76245,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "変更された単語のみ"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "केवल बदले गए शब्द"
           }
         }
       }
@@ -75326,6 +76604,12 @@
             "state" : "translated",
             "value" : "各言語に適した配列のみが表示されます。複数の言語を有効にすると、キーボード設定メニューの上部に言語のドロップダウンが表示されます。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रत्येक भाषा के लिए केवल उपयुक्त लेआउट ही दिखाए जाते हैं। एक से अधिक भाषाएँ सक्रिय होने पर कीबोर्ड के सेटिंग्स मेनू के ऊपर भाषा चुनने का ड्रॉपडाउन दिखाई देता है।"
+          }
         }
       }
     },
@@ -75677,6 +76961,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「よく使う単語を学習」がオンのときのみ学習します。プライベートモード、およびパスワード・メールアドレス・URL・数値などの機密入力欄では一切学習しません。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "केवल तभी जब मेरे शब्द सीखें चालू हो। निजी मोड में कभी नहीं, और पासवर्ड, ईमेल, वेब पता, नंबर या अन्य संवेदनशील फ़ील्ड में कभी नहीं।"
           }
         }
       }
@@ -76030,6 +77320,12 @@
             "state" : "translated",
             "value" : "入力またはスワイプを完了した単語とその使用回数のみを保存し、候補表示や新しい単語のスワイプに活用します。「単語のペアを学習」がオンの場合は、どの単語の次にどの単語を使ったかも保存します。ほかに個人辞書、読み込んだ辞書パック、候補から外した／出にくくした単語、最近使った絵文字、設定も保存されます。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "केवल वे शब्द जिन्हें आप पूरा टाइप या स्वाइप करते हैं और उनका उपयोग कितनी बार करते हैं, ताकि उन्हें सुझा सके और नए शब्द स्वाइप कर सके; शब्द-जोड़े सीखें चालू होने पर यह भी कि किस शब्द के बाद कौन-सा शब्द आता है। साथ ही आपका व्यक्तिगत शब्दकोश, आयात किए गए शब्दकोश पैक, वे शब्द जिन्हें आपने नकारा या कम देखने को कहा, हाल के इमोजी और आपकी सेटिंग्स।"
+          }
         }
       }
     },
@@ -76381,6 +77677,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不透明度"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपारदर्शिता"
           }
         }
       }
@@ -76734,6 +78036,12 @@
             "state" : "translated",
             "value" : "「設定」で Cursive を開く"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेटिंग्स में Cursive खोलें"
+          }
         }
       }
     },
@@ -77085,6 +78393,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Safari で開く"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari में खोलें"
           }
         }
       }
@@ -77438,6 +78752,12 @@
             "state" : "translated",
             "value" : "%@ のページを Safari で開きます。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Safari में %@ का पृष्ठ खोलता है।"
+          }
         }
       }
     },
@@ -77789,6 +79109,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "時間切れ"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "समय समाप्त"
           }
         }
       }
@@ -78142,6 +79468,12 @@
             "state" : "translated",
             "value" : "時間切れです。いずれかの単語をスワイプして続けましょう"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "समय समाप्त। आगे बढ़ने के लिए कोई भी शब्द स्वाइप करें"
+          }
         }
       }
     },
@@ -78493,6 +79825,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "時間切れ：「%@」"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "समय समाप्त: “%@”"
           }
         }
       }
@@ -78846,6 +80184,12 @@
             "state" : "translated",
             "value" : "パック名"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पैक का नाम"
+          }
         }
       }
     },
@@ -79197,6 +80541,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "言語ごとに異なる：MIT、BSD、MPL、LGPL、GPL…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "भाषा के अनुसार: MIT, BSD, MPL, LGPL, GPL…"
           }
         }
       }
@@ -79550,6 +80900,12 @@
             "state" : "translated",
             "value" : "寛容なライセンス（MIT 系）"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उदार (MIT जैसा)"
+          }
         }
       }
     },
@@ -79901,6 +81257,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "個人辞書"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "व्यक्तिगत शब्दकोश"
           }
         }
       }
@@ -80254,6 +81616,12 @@
             "state" : "translated",
             "value" : "Ari Caldeira によるポルトガル語のエルゴノミクス配列（XKB pt(nativo)）。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Ari Caldeira द्वारा पुर्तगाली एर्गोनॉमिक लेआउट (XKB pt(nativo))।"
+          }
         }
       }
     },
@@ -80605,6 +81973,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ を練習"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ का अभ्यास करें"
           }
         }
       }
@@ -80958,6 +82332,12 @@
             "state" : "translated",
             "value" : "練習内容はキーボードの学習には使われず、ここでの入力は保存されません。記録されるのはスコアのみです。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभ्यास से कीबोर्ड कुछ नहीं सीखता और आप यहाँ जो कुछ भी टाइप करते हैं वह सहेजा नहीं जाता, केवल आपके स्कोर रखे जाते हैं।"
+          }
         }
       }
     },
@@ -81309,6 +82689,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "スワイプを練習"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्वाइपिंग का अभ्यास करें"
           }
         }
       }
@@ -81662,6 +83048,12 @@
             "state" : "translated",
             "value" : "次の単語を予測"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगला शब्द अनुमानित करें"
+          }
         }
       }
     },
@@ -82013,6 +83405,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "プライバシー"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "गोपनीयता"
           }
         }
       }
@@ -82366,6 +83764,12 @@
             "state" : "translated",
             "value" : "プロパティリスト"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रॉपर्टी सूची"
+          }
         }
       }
     },
@@ -82717,6 +84121,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "パブリックドメイン。どのキーボードでも自由に利用できます。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पब्लिक डोमेन, किसी भी कीबोर्ड के लिए निःशुल्क।"
           }
         }
       }
@@ -83070,6 +84480,12 @@
             "state" : "translated",
             "value" : "句読点"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "विराम-चिह्न"
+          }
         }
       }
     },
@@ -83421,6 +84837,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "QWERTY は 1870 年代に Christopher Latham Sholes らが開発したタイプライターに由来し、以来標準として使われてきました。スワイプ入力が生まれるはるか前に、機械式キーでの打鍵向けに配列されたものです。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QWERTY उन टाइपराइटरों से आया है जिन्हें क्रिस्टोफर लैथम शोल्स और उनके साथियों ने 1870 के दशक में बनाया था, और तभी से यह मानक है। इसे स्वाइपिंग के बहुत पहले यांत्रिक कुंजियों पर टाइप करने के लिए बनाया गया था।"
           }
         }
       }
@@ -83774,6 +85196,12 @@
             "state" : "translated",
             "value" : "QWERTY、49,208 件のスワイプ：96.0 %"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QWERTY, 49,208 स्वाइप: 96.0 %"
+          }
         }
       }
     },
@@ -84125,6 +85553,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "App Store で Cursive を評価"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "App Store पर Cursive को रेट करें"
           }
         }
       }
@@ -84478,6 +85912,12 @@
             "state" : "translated",
             "value" : "辞書を読み込み中…"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शब्दकोश पढ़ा जा रहा है…"
+          }
         }
       }
     },
@@ -84829,6 +86269,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "辞書を読み込み中…"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शब्दकोश पढ़ा जा रहा है…"
           }
         }
       }
@@ -85182,6 +86628,12 @@
             "state" : "translated",
             "value" : "ファイルを読み込み中…"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ाइल पढ़ी जा रही है…"
+          }
         }
       }
     },
@@ -85533,6 +86985,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "削除"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हटाएँ"
           }
         }
       }
@@ -85886,6 +87344,12 @@
             "state" : "translated",
             "value" : "学習済みの単語と候補に出にくく設定した単語を削除します。個人辞書は残ります。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सीखे गए शब्द और कम दिखाने को कहे गए शब्द हटाता है। आपका व्यक्तिगत शब्दकोश सुरक्षित रहता है।"
+          }
         }
       }
     },
@@ -86237,6 +87701,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "名前を変更"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नाम बदलें"
           }
         }
       }
@@ -86590,6 +88060,12 @@
             "state" : "translated",
             "value" : "辞書パックの名前を変更"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शब्दकोश पैक का नाम बदलें"
+          }
         }
       }
     },
@@ -86941,6 +88417,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "リピート速度"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोहराव दर"
           }
         }
       }
@@ -87294,6 +88776,12 @@
             "state" : "translated",
             "value" : "すべての設定をデフォルトにリセットしますか？"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सभी सेटिंग्स उनके डिफ़ॉल्ट पर रीसेट करें?"
+          }
         }
       }
     },
@@ -87645,6 +89133,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "設定をリセット"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेटिंग्स रीसेट करें"
           }
         }
       }
@@ -87998,6 +89492,12 @@
             "state" : "translated",
             "value" : "設定をデフォルトにリセット"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेटिंग्स डिफ़ॉल्ट पर रीसेट करें"
+          }
         }
       }
     },
@@ -88349,6 +89849,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "復元"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पुनर्स्थापित करें"
           }
         }
       }
@@ -88702,6 +90208,12 @@
             "state" : "translated",
             "value" : "変更された %lld 語すべてを復元しますか？"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सभी %lld बदले गए शब्द पुनर्स्थापित करें?"
+          }
         }
       }
     },
@@ -89053,6 +90565,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "すべての単語を復元"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सभी शब्द पुनर्स्थापित करें"
           }
         }
       }
@@ -89406,6 +90924,12 @@
             "state" : "translated",
             "value" : "結果"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "परिणाम"
+          }
         }
       }
     },
@@ -89757,6 +91281,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "右"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दाएँ"
           }
         }
       }
@@ -90110,6 +91640,12 @@
             "state" : "translated",
             "value" : "サンプル：%@…"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नमूना: %@…"
+          }
         }
       }
     },
@@ -90461,6 +91997,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "保存"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सहेजें"
           }
         }
       }
@@ -90814,6 +92356,12 @@
             "state" : "translated",
             "value" : "検索：%@"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खोजें: %@"
+          }
         }
       }
     },
@@ -91165,6 +92713,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「システム設定 → キーボード → ユーザ辞書」で項目を選択し、デスクトップへドラッグして .plist ファイルを読み込んでください。1 語の項目のみ読み込まれます。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सिस्टम सेटिंग्स → कीबोर्ड → टेक्स्ट प्रतिस्थापन में प्रविष्टियाँ चुनें, उन्हें डेस्कटॉप पर खींचें और .plist आयात करें। केवल एक-शब्द वाली प्रविष्टियाँ पढ़ी जाती हैं।"
           }
         }
       }
@@ -91518,6 +93072,12 @@
             "state" : "translated",
             "value" : "選択中"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चयनित"
+          }
         }
       }
     },
@@ -91869,6 +93429,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "文"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वाक्य"
           }
         }
       }
@@ -92222,6 +93788,12 @@
             "state" : "translated",
             "value" : "設定"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेटिंग्स"
+          }
         }
       }
     },
@@ -92573,6 +94145,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "見た目でも区別しやすい軌跡：「bit」と「but」、「our」と「or」、「there」と「three」のように、QWERTY ではほぼ同じ軌道になる単語が大きく異なる形を描くよう設計されています。これにより、あらゆるスワイプ認識エンジンの精度向上に役立ちます。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऐसे आकार जिन्हें देखकर अलग पहचाना जा सकता है: इसे इस तरह बनाया गया कि QWERTY पर लगभग एक जैसा पथ बनाने वाले शब्द, जैसे “bit” और “but”, “our” और “or”, या “there” और “three”, साफ़ तौर पर अलग आकार बनाएँ। इससे स्वाइप पढ़ने में आसानी होती है।"
           }
         }
       }
@@ -92926,6 +94504,12 @@
             "state" : "translated",
             "value" : "キーボードメニューに表示"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कीबोर्ड मेनू में दिखाएँ"
+          }
         }
       }
     },
@@ -93277,6 +94861,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "キーに記号を表示"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुंजियों पर प्रतीक दिखाएँ"
           }
         }
       }
@@ -93630,6 +95220,12 @@
             "state" : "translated",
             "value" : "1 文字だけ大文字"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एकल बड़ा अक्षर"
+          }
         }
       }
     },
@@ -93981,6 +95577,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "単語の最初の文字から候補バーへ上にスワイプすると、先頭を大文字にできます。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी शब्द का पहला अक्षर बड़ा करने के लिए उसके पहले अक्षर से ऊपर सुझाव पट्टी की ओर स्लाइड करें।"
           }
         }
       }
@@ -94334,6 +95936,12 @@
             "state" : "translated",
             "value" : "「差別的表現を減らす」（デフォルト）と「差別的表現と不適切な表現を減らす」では、該当する単語の順位を下げて通常の単語との僅差で優先されないようにし、自動修正の候補にもしないようにします。「フィルターなし」ではすべての単語を通常どおり評価します。単語が削除されることはなく、明確にスワイプすれば表示され、一度使った単語は再び通常どおり候補に出ます。単語リスト：LDNOOBW（「このアプリについて」を参照）。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अपमानजनक शब्द कम (डिफ़ॉल्ट) और अपमानजनक व अश्लील शब्द कम उन शब्दों को नीचे रखते हैं ताकि आम शब्दों के साथ तुलना में वे स्वतः सुधार के रूप में न आएँ; बिना फ़िल्टर सभी शब्दों को सामान्य रूप से स्कोर करता है। कुछ भी हटाया नहीं जाता: स्पष्ट रूप से स्वाइप किया गया शब्द फिर भी आता है, और उपयोग किया गया शब्द फिर सामान्य रूप से सुझाया जाता है। शब्द सूची: LDNOOBW (परिचय देखें)।"
+          }
         }
       }
     },
@@ -94685,6 +96293,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "スマート句読点"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्मार्ट विराम-चिह्न"
           }
         }
       }
@@ -95038,6 +96652,12 @@
             "state" : "translated",
             "value" : "スペースバーのカーソル速度"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्पेस-बार कर्सर गति"
+          }
         }
       }
     },
@@ -95389,6 +97009,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "速度"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "गति"
           }
         }
       }
@@ -95742,6 +97368,12 @@
             "state" : "translated",
             "value" : "スペルチェック辞書"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वर्तनी-जाँच शब्दकोश"
+          }
         }
       }
     },
@@ -96093,6 +97725,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ほとんどの言語に対応したスペルチェック辞書（index.dic）。基本形のみのため、語形変化の多い言語には頻度リストの方が適しています。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अधिकांश भाषाओं के लिए वर्तनी-जाँच शब्दकोश (index.dic)। केवल मूल शब्द होते हैं, इसलिए अनेक प्रत्ययों वाली भाषाओं के लिए आवृत्ति सूची बेहतर है।"
           }
         }
       }
@@ -96446,6 +98084,12 @@
             "state" : "translated",
             "value" : "サイズ別に分かれたスペルチェック用単語リスト（Cursive 内蔵辞書の元データ）。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आकार श्रेणियों में वर्तनी-जाँच शब्द सूचियाँ (जहाँ से Cursive का अपना शब्दकोश आता है)।"
+          }
         }
       }
     },
@@ -96797,6 +98441,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "開始"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शुरू करें"
           }
         }
       }
@@ -97150,6 +98800,12 @@
             "state" : "translated",
             "value" : "開始速度"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शुरुआती दर"
+          }
         }
       }
     },
@@ -97501,6 +99157,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "スティッキー 123"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्टिकी 123"
           }
         }
       }
@@ -97854,6 +99516,12 @@
             "state" : "translated",
             "value" : "スティッキー Shift"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्टिकी Shift"
+          }
         }
       }
     },
@@ -98205,6 +99873,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「スティッキー Shift」は素早いダブルタップをしなくても、任意の速度で Shift を 2 回タップすれば Caps Lock に固定します。「スティッキー 123」は数字または記号を 1 つ入力すると自動で文字キーに戻ります。スペースまたは ABC を押すまで数字に固定したい場合は 123 を長押ししてください。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्टिकी Shift जल्दी डबल-टैप किए बिना किसी भी गति से दूसरे टैप पर Caps Lock लॉक करता है। स्टिकी 123 एक अंक या प्रतीक के बाद अपने आप अक्षरों पर लौट आता है; स्पेस या ABC तक संख्याएँ लॉक रखने के लिए 123 दबाए रखें।"
           }
         }
       }
@@ -98558,6 +100232,12 @@
             "state" : "translated",
             "value" : "スティッキーキー"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्टिकी कुंजियाँ"
+          }
         }
       }
     },
@@ -98909,6 +100589,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "強さ"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तीव्रता"
           }
         }
       }
@@ -99262,6 +100948,12 @@
             "state" : "translated",
             "value" : "候補に出にくくする"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कम सुझाएँ"
+          }
         }
       }
     },
@@ -99613,6 +101305,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "入力中に単語を候補表示"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टाइप करते समय शब्द सुझाएँ"
           }
         }
       }
@@ -99966,6 +101664,12 @@
             "state" : "translated",
             "value" : "候補に出にくく設定済み"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कम सुझाए गए"
+          }
         }
       }
     },
@@ -100317,6 +102021,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "候補"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुझाव"
           }
         }
       }
@@ -100670,6 +102380,12 @@
             "state" : "translated",
             "value" : "候補バー"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुझाव पट्टी"
+          }
         }
       }
     },
@@ -101021,6 +102737,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「候補」は候補バー内の他の単語とキーボードのヒントの色で、透過も指定できます。「アクセント」はスワイプの軌跡とスイッチの色です。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुझाव रंग पट्टी के अन्य शब्दों और कीबोर्ड संकेतों का रंग तय करता है और पारदर्शी भी हो सकता है। एक्सेंट रंग स्वाइप ट्रेल और स्विच का रंग तय करता है।"
           }
         }
       }
@@ -101374,6 +103096,12 @@
             "state" : "translated",
             "value" : "一筆書きでスワイプします。最初の文字に触れ、候補バーへ上にスライドしてから、残りの文字をスワイプします。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक ही स्ट्रोक में स्वाइप करें: पहले अक्षर को छुएँ, ऊपर सुझाव पट्टी तक स्लाइड करें, फिर शेष शब्द स्वाइप करें।"
+          }
         }
       }
     },
@@ -101725,6 +103453,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ここでスワイプ"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसे यहाँ स्वाइप करें"
           }
         }
       }
@@ -102078,6 +103812,12 @@
             "state" : "translated",
             "value" : "スワイプ認識"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्वाइप पहचान"
+          }
         }
       }
     },
@@ -102429,6 +104169,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "スワイプ認識は FUTO のスワイプ入力研究およびデータをもとに構築されています。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्वाइप पहचान FUTO के स्वाइप टाइपिंग शोध और डेटा पर आधारित है।"
           }
         }
       }
@@ -102782,6 +104528,12 @@
             "state" : "translated",
             "value" : "スワイプ開始距離"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्वाइप शुरू होने की दूरी"
+          }
         }
       }
     },
@@ -103133,6 +104885,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ここで文をスワイプ"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वाक्य यहाँ स्वाइप करें"
           }
         }
       }
@@ -103486,6 +105244,12 @@
             "state" : "translated",
             "value" : "スワイプの軌跡"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्वाइप ट्रेल"
+          }
         }
       }
     },
@@ -103837,6 +105601,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "上にスワイプして候補バーで離す"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "ऊपर स्वाइप करें और पट्टी में उँगली उठाएँ"
           }
         }
       }
@@ -104190,6 +105960,12 @@
             "state" : "translated",
             "value" : "上にスワイプして大文字入力"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बड़ा अक्षर करने के लिए ऊपर स्वाइप करें"
+          }
         }
       }
     },
@@ -104541,6 +106317,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「上にスワイプして大文字入力」がオフになっています。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बड़ा अक्षर करने के लिए ऊपर स्वाइप करें बंद है।"
           }
         }
       }
@@ -104894,6 +106676,12 @@
             "state" : "translated",
             "value" : "「Cursive」（または任意の単語）をスワイプ"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“Cursive” (या कोई भी शब्द) स्वाइप करें"
+          }
         }
       }
     },
@@ -105245,6 +107033,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "スワイプ入力"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्वाइपिंग"
           }
         }
       }
@@ -105598,6 +107392,12 @@
             "state" : "translated",
             "value" : "スワイプ入力はすべての配列で使えます。KASROZ と ClearFlow はスワイプ向けに設計された 5 行グリッドで、高さが少し高くなります。QWERTY 型の配列では、各キーを長押しすると同じ位置の QWERTY キーの記号（最上段は 1〜0）を入力できます。「キーボードの高さ」でキーの大きさを調整できます。「常に大文字キーを表示」を有効にすると、入力される文字は変えずに、Shift 未押下時もキー表示を A〜Z の大文字に保ちます。クレジットは「このアプリについて」に記載されています。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्वाइपिंग हर लेआउट के साथ काम करती है। KASROZ और ClearFlow एक ऊँचे कीबोर्ड पर स्वाइपिंग के लिए बने पाँच-पंक्ति ग्रिड हैं। QWERTY-आकार के लेआउट पर कुंजी दबाए रखने पर उसकी जगह वाले QWERTY कुंजी का प्रतीक मिलता है (शीर्ष पंक्ति 1–0 है)। कीबोर्ड की ऊँचाई कुंजियों का आकार बदलती है। कुंजियों पर हमेशा बड़े अक्षर दिखाएँ से बिना Shift के भी कुंजियाँ A–Z बड़े अक्षरों में दिखती हैं, टाइप होने वाले अक्षर नहीं बदलते। श्रेय परिचय में हैं।"
+          }
         }
       }
     },
@@ -105949,6 +107749,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "単語削除に切り替わるまでの時間"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इतने बाद शब्दों पर स्विच करें"
           }
         }
       }
@@ -106302,6 +108108,12 @@
             "state" : "translated",
             "value" : "「キーボード」をタップして Cursive をオンにするか、「設定 → 一般 → キーボード → キーボード → 新しいキーボードを追加… → Cursive」を開いてください。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कीबोर्ड पर टैप करें और Cursive चालू करें, या सेटिंग्स → सामान्य → कीबोर्ड → कीबोर्ड → नया कीबोर्ड जोड़ें… → Cursive खोलें।"
+          }
         }
       }
     },
@@ -106653,6 +108465,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "タップの許容ずれ"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टैप ड्रिफ्ट"
           }
         }
       }
@@ -107006,6 +108824,12 @@
             "state" : "translated",
             "value" : "一度に長時間練習するより、毎日 10 分続ける方が効果的です。最初はゆっくりスワイプして軌跡を確認しましょう。速度よりきれいな形が大切で、速度は後からついてきます。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक लंबे सत्र से बेहतर है दिन में दस मिनट अभ्यास। शुरुआत में धीरे स्वाइप करें और ट्रेल देखें: गति से अधिक साफ़ आकार मायने रखता है, गति अपने आप आती है।"
+          }
         }
       }
     },
@@ -107357,6 +109181,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "被験者実験では、QWERTY と比べてバックスペースによる修正が 37.5 % 減少し、指の移動距離が 41.6 % 短くなったと報告されています。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लोगों पर परीक्षित: इसके लेखकों के अनुसार QWERTY की तुलना में 37.5 % कम बैकस्पेस सुधार और 41.6 % कम उँगली दूरी।"
           }
         }
       }
@@ -107710,6 +109540,12 @@
             "state" : "translated",
             "value" : "スワイプ入力の研究を行い、モデル・データ・手法をオープンに公開してくださった FUTO に感謝いたします。彼らの貢献なしに Cursive は存在しませんでした。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्वाइप टाइपिंग शोध और अपने मॉडल, डेटा व विधियाँ खुले रूप में प्रकाशित करने के लिए FUTO का धन्यवाद। उनके बिना Cursive संभव नहीं होता।"
+          }
         }
       }
     },
@@ -108061,6 +109897,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "書き出すための辞書パックを読み込めませんでした。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "निर्यात के लिए वह शब्दकोश पैक पढ़ा नहीं जा सका।"
           }
         }
       }
@@ -108414,6 +110256,12 @@
             "state" : "translated",
             "value" : "そのファイルを読み込めませんでした。圧縮ファイルの場合は、破損しているか Cursive が対応していない形式の可能性があります（.zip、.gz、.tar.gz に対応）。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वह फ़ाइल पढ़ी नहीं जा सकी। यदि यह संपीड़ित है, तो शायद क्षतिग्रस्त हो या ऐसे फ़ॉर्मैट में हो जिसे Cursive नहीं खोल सकता (यह .zip, .gz और .tar.gz पढ़ता है)।"
+          }
         }
       }
     },
@@ -108765,6 +110613,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "そのファイルは 200 MB を超えています。より小さな単語リストを使用してください。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वह फ़ाइल 200 MB से बड़ी है। छोटी शब्द सूची का उपयोग करें।"
           }
         }
       }
@@ -109118,6 +110972,12 @@
             "state" : "translated",
             "value" : "それはテキスト形式の単語リストではありません。Cursive はテキストファイル（1 行 1 語、頻度リスト、Android、Hunspell、Gboard）および .zip、.gz、.tar.gz 内の同形式ファイルを読み込みます。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वह टेक्स्ट शब्द सूची नहीं है। Cursive टेक्स्ट फ़ाइलें (प्रति पंक्ति एक शब्द, आवृत्ति सूचियाँ, Android, Hunspell, Gboard) और .zip, .gz व .tar.gz के अंदर मौजूद ऐसी फ़ाइलें पढ़ता है।"
+          }
         }
       }
     },
@@ -109469,6 +111329,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「%@」がスワイプ入力されました。1 文字だけ大文字にするには、指が候補バー内にあるうちに離してください。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उससे “%@” स्वाइप हो गया — केवल एक बड़ा अक्षर टाइप करने के लिए उँगली को सुझाव पट्टी में रहते हुए ही उठा लें।"
           }
         }
       }
@@ -109822,6 +111688,12 @@
             "state" : "translated",
             "value" : "正解は「%@」でした"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वह “%@” था"
+          }
         }
       }
     },
@@ -110173,6 +112045,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最頻出の 100 語"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "100 सबसे आम शब्द"
           }
         }
       }
@@ -110526,6 +112404,12 @@
             "state" : "translated",
             "value" : "最頻出の 25 語"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "25 सबसे आम शब्द"
+          }
         }
       }
     },
@@ -110877,6 +112761,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "英語の単語リスト。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अंग्रेज़ी शब्द सूची।"
           }
         }
       }
@@ -111230,6 +113120,12 @@
             "state" : "translated",
             "value" : "スラングや新語を最も広く網羅するデータソース（頻度なし）。全ファイルは数 GB あるため、小さく抽出したものを使用してください。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आवृत्तियों के बिना बोलचाल के और नए शब्दों का सबसे व्यापक स्रोत। छोटा अंश उपयोग करें: पूरी फ़ाइलें गीगाबाइट की होती हैं।"
+          }
         }
       }
     },
@@ -111581,6 +113477,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "よく使うキー"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सबसे व्यस्त कुंजियाँ"
           }
         }
       }
@@ -111934,6 +113836,12 @@
             "state" : "translated",
             "value" : "変更を保存できませんでした：%@"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बदलाव सहेजा नहीं जा सका: %@"
+          }
         }
       }
     },
@@ -112285,6 +114193,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "単語が表示されてから入力が確定するまで時間が計測されます。できるだけ早くスワイプしましょう。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "घड़ी शब्द दिखने से लेकर उसके दर्ज होने तक चलती है, इसलिए जितनी जल्दी हो सके स्वाइप करें।"
           }
         }
       }
@@ -112638,6 +114552,12 @@
             "state" : "translated",
             "value" : "絵文字、並び順および肌の色（Emoji 16.0）、ならびに名称と検索語（CLDR 46）。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इमोजी, उनका क्रम और स्किन टोन (Emoji 16.0), तथा उनके नाम और खोज शब्द (CLDR 46)।"
+          }
         }
       }
     },
@@ -112989,6 +114909,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ファイルを開けませんでした：%@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ाइल खोली नहीं जा सकी: %@"
           }
         }
       }
@@ -113342,6 +115268,12 @@
             "state" : "translated",
             "value" : "ファイルを保存できませんでした：%@"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़ाइल सहेजी नहीं जा सकी: %@"
+          }
         }
       }
     },
@@ -113693,6 +115625,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "キーボードは iPhone の外観設定に従います。常に同じテーマを使いたい場合は、両方に同じテーマを選んでください。ライト／ダークモードを切り替えた後、キーボードは次回開いたときに変更されます。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कीबोर्ड iPhone के रूप का पालन करता है। हमेशा एक ही थीम रखने के लिए दोनों में वही थीम चुनें। लाइट और डार्क मोड के बीच स्विच करने के बाद कीबोर्ड अगली बार खुलने पर बदलता है।"
           }
         }
       }
@@ -114046,6 +115984,12 @@
             "state" : "translated",
             "value" : "キーボードは候補の順位付けと新しい単語の提案のため、使用した単語のみを学習します。データはすべてこの %@ に保存され、キーボードの設定（キー上部のスライダーボタン）で確認・編集できるほか、プライベートモードで学習を一時停止できます。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कीबोर्ड सुझावों का क्रम तय करने और नए शब्द सुझाने के लिए केवल यह सीखता है कि आप कौन-से शब्द उपयोग करते हैं, और कुछ नहीं। यह इसी %@ पर रहता है; इसे कीबोर्ड की सेटिंग्स (कुंजियों के ऊपर स्लाइडर बटन) में देखें और संपादित करें, जहाँ निजी मोड इसे रोक देता है।"
+          }
         }
       }
     },
@@ -114397,6 +116341,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "配列について"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लेआउट"
           }
         }
       }
@@ -114750,6 +116700,12 @@
             "state" : "translated",
             "value" : "物理・ソフトウェアを問わず、ほぼすべてのキーボードで使われている配列です。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लगभग हर कीबोर्ड—भौतिक हो या स्क्रीन पर—का लेआउट।"
+          }
         }
       }
     },
@@ -115101,6 +117057,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "スワイプ中に指が描く線で、テーマのアクセントカラーで表示されます。「幅」は指先の太さで、フェード時間にかけて後方が徐々に細くなり消えていきます。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्वाइप करते समय आपकी उँगली से बनने वाली रेखा, थीम के एक्सेंट रंग में। चौड़ाई उँगली के पास होती है; रेखा ओझल होने के समय में पीछे पतली होकर गायब हो जाती है।"
           }
         }
       }
@@ -115454,6 +117416,12 @@
             "state" : "translated",
             "value" : "小文字に戻したい場合は、小文字の単語が候補バーに残っています。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यदि आपको वापस छोटे अक्षरों वाला शब्द चाहिए, तो वह सुझाव पट्टी में रहता है।"
+          }
         }
       }
     },
@@ -115805,6 +117773,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "2 つのうち新しい方（2026 年）。約 80 万通りの候補配列から探索されました。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दोनों में सबसे नया (2026), लगभग 800,000 संभावित लेआउट में से खोजकर चुना गया।"
           }
         }
       }
@@ -116158,6 +118132,12 @@
             "state" : "translated",
             "value" : "その他のキー"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अन्य कुंजियाँ"
+          }
         }
       }
     },
@@ -116509,6 +118489,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "スワイプの形状、タップした位置、入力した文章（オンにした場合でも最大 2 語のペアまで）、単語の前後の文脈。カーソル前の単語、連絡先の名前、iOS のユーザ辞書はメモリ上でのみ読み込まれ、ストレージに書き込まれることはありません。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके स्वाइप का आकार, टैप कहाँ पड़े, आपके वाक्य (चालू करने पर अधिक से अधिक शब्द-जोड़े), या किसी शब्द के आसपास का टेक्स्ट। कर्सर से पहले के शब्द, आपके संपर्क नाम और iOS टेक्स्ट प्रतिस्थापन केवल मेमोरी में पढ़े जाते हैं और कभी डिस्क पर नहीं लिखे जाते।"
           }
         }
       }
@@ -116862,6 +118848,12 @@
             "state" : "translated",
             "value" : "配列ごとに異なる協力者と単語のスワイプデータを使用しているため、この比較は目安です。Cursive のスワイプ認識モデルは KASROZ や ClearFlow では学習していません。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "प्रत्येक लेआउट के लिए स्वाइप अलग-अलग स्वयंसेवकों और शब्दों से आए हैं, इसलिए यह केवल मोटी तुलना है। Cursive के स्वाइप रीडर को KASROZ या ClearFlow पर प्रशिक्षित नहीं किया गया है।"
+          }
         }
       }
     },
@@ -117213,6 +119205,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "内部の単語リストが 150 MB を超えています。より小さなものを使用してください。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अंदर की शब्द सूची 150 MB से बड़ी है। छोटी सूची का उपयोग करें।"
           }
         }
       }
@@ -117566,6 +119564,12 @@
             "state" : "translated",
             "value" : "HeliBoard および Android（AOSP）キーボードの頻度付き単語リスト（約 100 言語）。お使いの言語のファイル（main_en_US.combined、main_de.combined…）をタップし、Raw を長押しして「リンク先のファイルをダウンロード」を選んでください（5〜40 MB あるため、ページとして直接開くには大きすぎます）。各ファイルの隣にある .source にライセンスが記載されています。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "HeliBoard और Android (AOSP) कीबोर्ड की आवृत्तियों सहित शब्द सूचियाँ। लगभग 100 भाषाएँ। अपनी भाषा की फ़ाइल (main_en_US.combined, main_de.combined…) पर टैप करें, फिर Raw दबाए रखें → लिंक की गई फ़ाइल डाउनलोड करें: ये 5–40 MB की हैं, पृष्ठ की तरह खोलने के लिए बहुत बड़ी हैं। साथ की .source फ़ाइल उसका लाइसेंस बताती है।"
+          }
         }
       }
     },
@@ -117917,6 +119921,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cursive に最初から収録されている単語です。すべてスワイプ可能で、自動修正の対象にもなります。単語を左にスワイプすると「候補に出にくくする」（順位は下がるがスワイプ可能）または「オフにする」（スワイプ・候補・自動修正から除外）、右にスワイプすると復元できます。検索は大文字・小文字、アクセント、アポストロフィ、ハイフンを無視するため、「dont」で「don't」が見つかります。ここにない単語は個人辞書に追加できます。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वे शब्द जिन्हें Cursive शुरुआत से जानता है: सभी स्वाइप किए जा सकते हैं और टाइपिंग इन्हीं से सुधारी जाती है। किसी शब्द को कम सुझाने (अन्य शब्दों से नीचे, फिर भी स्वाइप योग्य) या बंद करने (कभी स्वाइप, सुझाव या सुधार नहीं) के लिए बाएँ स्वाइप करें; पुनर्स्थापित करने के लिए दाएँ स्वाइप करें। खोज में बड़े अक्षर, उच्चारण चिह्न, एपोस्ट्रोफ़ी और हाइफ़न अनदेखे किए जाते हैं, इसलिए “dont” से “don't” मिल जाता है। जो शब्द यहाँ नहीं है, वह आपके व्यक्तिगत शब्दकोश में जा सकता है।"
           }
         }
       }
@@ -118270,6 +120280,12 @@
             "state" : "translated",
             "value" : "「学習 → 不適切な表現」で候補に出にくくする単語リスト。© 2012–2020 Shutterstock, Inc.、github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words。変更点：辞書に存在する 1 語の項目のみを抽出し、差別的表現と不適切な表現に分類、日常語を除外し、リストにない一部の差別的表現を追加しました。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वे शब्द जिन्हें सीखना → आपत्तिजनक शब्द कम सुझाता है। © 2012–2020 Shutterstock, Inc.; github.com/LDNOOBW/List-of-Dirty-Naughty-Obscene-and-Otherwise-Bad-Words। बदलाव: केवल शब्दकोश में मौजूद एकल शब्द, अपमानजनक व अश्लील श्रेणियों में छाँटे गए, रोज़मर्रा के शब्द हटाए गए और कुछ अतिरिक्त अपमानजनक शब्द जोड़े गए।"
+          }
         }
       }
     },
@@ -118621,6 +120637,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "テーマ"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "थीम"
           }
         }
       }
@@ -118974,6 +120996,12 @@
             "state" : "translated",
             "value" : "テーマを削除しました"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "थीम हटाई गई"
+          }
         }
       }
     },
@@ -119325,6 +121353,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "テーマカラー"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "थीम रंग"
           }
         }
       }
@@ -119678,6 +121712,12 @@
             "state" : "translated",
             "value" : "テーマ、辞書、学習データはそのまま残ります。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "थीम, आपका शब्दकोश और सीखा गया डेटा जैसे हैं वैसे ही रहते हैं।"
+          }
         }
       }
     },
@@ -120029,6 +122069,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "このビルドにはライセンス本文が含まれていません。取得スクリプトを実行して再ビルドしてください。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस बिल्ड में लाइसेंस टेक्स्ट शामिल नहीं है। fetch स्क्रिप्ट चलाएँ और फिर से बिल्ड करें।"
           }
         }
       }
@@ -120382,6 +122428,12 @@
             "state" : "translated",
             "value" : "この操作は取り消せません。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसे पूर्ववत नहीं किया जा सकता।"
+          }
         }
       }
     },
@@ -120733,6 +122785,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "この操作は取り消せません。設定と個人辞書はそのまま残ります。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसे पूर्ववत नहीं किया जा सकता। आपकी सेटिंग्स और व्यक्तिगत शब्दकोश जैसे हैं वैसे ही रहते हैं।"
           }
         }
       }
@@ -121086,6 +123144,12 @@
             "state" : "translated",
             "value" : "時間"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "समय"
+          }
         }
       }
     },
@@ -121437,6 +123501,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "QWERTY、KASROZ、ClearFlow の時間制限付き練習レベルと、候補バーへ上にスワイプして先頭を大文字にするインタラクティブガイド。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "QWERTY, KASROZ और ClearFlow पर समयबद्ध अभ्यास स्तर, साथ ही सुझाव पट्टी में ऊपर स्वाइप करके शब्दों का पहला अक्षर बड़ा करने की इंटरैक्टिव गाइड।"
           }
         }
       }
@@ -121790,6 +123860,12 @@
             "state" : "translated",
             "value" : "練習以外でもこの配列を使うための設定です。変更は次回キーボードを開いたときに適用され、「キー」からいつでも戻せます。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभ्यास के बाहर भी इसे रखने के लिए। बदलाव अगली बार कीबोर्ड खुलने पर लागू होंगे; आप कुंजियाँ में वापस बदल सकते हैं।"
+          }
         }
       }
     },
@@ -122141,6 +124217,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "最高速度"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अधिकतम दर"
           }
         }
       }
@@ -122494,6 +124576,12 @@
             "state" : "translated",
             "value" : "文字に触れて候補バーへ上にスライドし、キーより上の位置で指を離すと、その文字だけを大文字で入力できます。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी अक्षर को छुएँ, ऊपर सुझाव पट्टी तक स्लाइड करें और केवल वह बड़ा अक्षर टाइप करने के लिए कुंजियों के ऊपर उँगली उठा दें।"
+          }
         }
       }
     },
@@ -122845,6 +124933,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "単語の最初の文字に触れてキー上部の候補バーへ上にスライドし、そのまま残りの文字をスワイプします。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "किसी शब्द के पहले अक्षर को छुएँ, कुंजियों के ऊपर सुझाव पट्टी तक स्लाइड करें और फिर शेष शब्द पर स्वाइप जारी रखें।"
           }
         }
       }
@@ -123198,6 +125292,12 @@
             "state" : "translated",
             "value" : "試してみる"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आज़माएँ"
+          }
         }
       }
     },
@@ -123549,6 +125649,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ニューラルネットワークがスワイプを読み取る仕組みに合わせて調整されています。Cursive のようなスワイプ認識モデルが各単語をどれだけ確実に認識できるかで選ばれたため、QWERTY では紛らわしい「stream」と「steam」のような文字並びが区別しやすくなっています。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "न्यूरल नेटवर्क स्वाइप कैसे पढ़ता है इसके अनुरूप बनाया गया: इसे इस आधार पर चुना गया कि Cursive जैसा स्वाइप रीडर हर शब्द को कितनी सटीकता से पहचानता है, इसलिए यह QWERTY पर भ्रम पैदा करने वाले अक्षर क्रमों, जैसे “stream” और “steam”, को अलग करता है।"
           }
         }
       }
@@ -123902,6 +126008,12 @@
             "state" : "translated",
             "value" : "オフにする"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बंद करें"
+          }
         }
       }
     },
@@ -124253,6 +126365,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "オンにする"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चालू करें"
           }
         }
       }
@@ -124606,6 +126724,12 @@
             "state" : "translated",
             "value" : "キーボードを有効にする"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कीबोर्ड चालू करें"
+          }
         }
       }
     },
@@ -124957,6 +127081,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "両手の親指"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दो अंगूठे"
           }
         }
       }
@@ -125310,6 +127440,12 @@
             "state" : "translated",
             "value" : "両手親指スワイプ"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दो अंगूठों से स्वाइपिंग"
+          }
         }
       }
     },
@@ -125661,6 +127797,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ここに入力"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यहाँ टाइप करें"
           }
         }
       }
@@ -126014,6 +128156,12 @@
             "state" : "translated",
             "value" : "大文字の「%@」を入力しました！"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बड़ा अक्षर “%@” टाइप हुआ!"
+          }
         }
       }
     },
@@ -126365,6 +128513,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「%@」が入力されました。単語全体の先頭を大文字にするには、指を離さずにキーへ戻り、残りの文字をスワイプしてください。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” टाइप हुआ — पूरे शब्द का पहला अक्षर बड़ा करने के लिए, उँगली उठाने से पहले वापस कुंजियों पर आकर शेष शब्द स्वाइप करें।"
           }
         }
       }
@@ -126718,6 +128872,12 @@
             "state" : "translated",
             "value" : "タイピング"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टाइपिंग"
+          }
         }
       }
     },
@@ -127069,6 +129229,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "不明"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अज्ञात"
           }
         }
       }
@@ -127422,6 +129588,12 @@
             "state" : "translated",
             "value" : "最大 %@ 語まで登録でき、常にスワイプ可能（プライベートモードを含む）で自動修正もされません。変更はキーボードへ即座に反映されます。読み込みは通常の単語リスト、頻度リスト、Android（AOSP、HeliBoard）、Hunspell .dic、Gboard ファイル（.zip、.gz、.tar.gz 内のものも可）に対応し、書き出しは 1 行 1 語で保存します。リスト内で単語をタップすると編集、左にスワイプすると削除できます。\n\nキーボードが入力から学習した単語はキーボード内部に別で保存されます。キーボードの設定（キー上部のスライダーボタン）→ 学習済みの単語 から確認できます。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ शब्दों तक, हमेशा स्वाइप योग्य (निजी मोड में भी) और कभी स्वतः नहीं सुधारे जाते। बदलाव तुरंत कीबोर्ड तक पहुँचते हैं। आयात साधारण शब्द सूचियाँ, आवृत्ति सूचियाँ, Android (AOSP, HeliBoard), Hunspell .dic और Gboard फ़ाइलें पढ़ता है, जिनमें .zip, .gz और .tar.gz के अंदर मौजूद फ़ाइलें भी शामिल हैं; निर्यात प्रति पंक्ति एक शब्द सहेजता है। सूची में किसी शब्द को संपादित करने के लिए टैप करें और हटाने के लिए बाएँ स्वाइप करें।\n\nटाइपिंग से कीबोर्ड द्वारा सीखे गए शब्द अलग से कीबोर्ड के अंदर रखे जाते हैं: उन्हें इसकी सेटिंग्स (कुंजियों के ऊपर स्लाइडर बटन) → सीखे गए शब्द में देखें।"
+          }
         }
       }
     },
@@ -127773,6 +129945,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "キーボードで %@ を使用"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कीबोर्ड पर %@ उपयोग करें"
           }
         }
       }
@@ -128126,6 +130304,12 @@
             "state" : "translated",
             "value" : "ダークモードで使用"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डार्क मोड में उपयोग करें"
+          }
         }
       }
     },
@@ -128477,6 +130661,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ライトモードで使用"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लाइट मोड में उपयोग करें"
           }
         }
       }
@@ -128830,6 +131020,12 @@
             "state" : "translated",
             "value" : "実際のメッセージ入力でもこの配列を使い、途中で元の配列に戻さないようにしましょう。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "असली संदेशों में भी यही लेआउट उपयोग करें और बीच में वापस न बदलें।"
+          }
         }
       }
     },
@@ -129181,6 +131377,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "誤字の可能性がある単語を学習する 1 日の使用回数"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संभावित टाइपिंग त्रुटि सीखने के लिए एक दिन में उपयोग"
           }
         }
       }
@@ -129534,6 +131736,12 @@
             "state" : "translated",
             "value" : "リストにより異なる（Apache 2.0、CC BY 4.0 など）"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सूची के अनुसार अलग (Apache 2.0, CC BY 4.0, अन्य)"
+          }
         }
       }
     },
@@ -129885,6 +132093,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "バージョン"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संस्करण"
           }
         }
       }
@@ -130238,6 +132452,12 @@
             "state" : "translated",
             "value" : "キー入力時に振動"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुंजी दबाने पर कंपन"
+          }
         }
       }
     },
@@ -130589,6 +132809,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "保存される内容"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह क्या रखता है"
           }
         }
       }
@@ -130942,6 +133168,12 @@
             "state" : "translated",
             "value" : "保存されない内容"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह क्या कभी नहीं रखता"
+          }
         }
       }
     },
@@ -131293,6 +133525,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "タイミング"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कब"
           }
         }
       }
@@ -131646,6 +133884,12 @@
             "state" : "translated",
             "value" : "辞書にない単語を入力し終えると、最も確からしい候補が明らかな場合のみ修正（慎重）、僅差の候補も修正（バランス）、またはほぼすべての有力候補に修正（積極的）します。元の単語は候補バーに残り、直後にバックスペースを押すと戻せます。「THe」の修正や曜日・月の先頭大文字化も行います。追加または保持した単語は変更されません。連続してスワイプした 2 語もあわせて判定し、組み合わせとして明らかに自然な場合は 2 語目に合わせて 1 語目を修正します（「in sorry」→「I'm sorry」）。設定が強いほど適用されやすくなり、直後にバックスペースを押すと両方とも戻せます。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जब आप कोई ऐसा शब्द पूरा करते हैं जिसे शब्दकोश नहीं जानता, तो वह तब सुधारा जाता है जब एक सुधार स्पष्ट रूप से सबसे संभावित हो (सतर्क), करीबी विकल्पों पर भी (संतुलित), या लगभग हर संभावित सुधार पर (तत्पर)। मूल शब्द पट्टी में रहता है और तुरंत बैकस्पेस दबाने पर वापस आ जाता है। यह \"THe\" भी सुधारता है और दिनों व महीनों का पहला अक्षर बड़ा करता है। आपके जोड़े या रखे गए शब्द कभी नहीं बदले जाते। लगातार दो स्वाइप किए गए शब्द साथ भी पढ़े जाते हैं: जब जोड़ा स्पष्ट रूप से अधिक संभावित हो तो दूसरा पहले को बदल सकता है (\"in sorry\" → \"I'm sorry\"); सेटिंग जितनी तेज़ होगी यह उतनी आसानी से होगा; तुरंत बैकस्पेस दबाने पर दोनों वापस आ जाते हैं।"
+          }
         }
       }
     },
@@ -131997,6 +134241,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "保存場所"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यह कहाँ रहता है"
           }
         }
       }
@@ -132350,6 +134600,12 @@
             "state" : "translated",
             "value" : "単語リストの入手先"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शब्द सूचियाँ कहाँ मिलेंगी"
+          }
         }
       }
     },
@@ -132701,6 +134957,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "単語をスワイプしている途中で、もう片方の親指を文字に触れると、そのまま単語を続けてスワイプできます。左右それぞれの親指でキーボードの半分を担当します。片方の親指が動いている間に別の指が軽く触れた場合は無視され、タップ操作には影響しません。折りたたみ時の iPhone Duo ではデフォルトでオン、その他ではオフです。分割キーでは常に両手の親指が使えます。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शब्द स्वाइप करते समय किसी अक्षर पर पड़ने वाला दूसरा अंगूठा शब्द को आगे बढ़ाता है: दोनों अंगूठों से स्वाइप करें, हर अंगूठा कीबोर्ड के अपने हिस्से में। दूसरे अंगूठे के चलते समय किसी कुंजी से छू जाने वाली उँगली अनदेखी कर दी जाती है। टैप पर कोई असर नहीं पड़ता। मुड़े हुए iPhone Duo पर डिफ़ॉल्ट रूप से चालू, अन्यत्र बंद; विभाजित कुंजियाँ हमेशा दोनों अंगूठे स्वीकार करती हैं।"
           }
         }
       }
@@ -133054,6 +135316,12 @@
             "state" : "translated",
             "value" : "スワイプ中は、今指を離した場合に入力される単語が候補バーにグレー表示されます。指を離すと正式な候補になります。「上にスワイプして大文字入力」では、単語の最初の文字から候補バーへ上にスライドしてキー上に戻ると先頭を大文字にでき、キーの上で指を離すとその大文字 1 文字だけを入力できます。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्वाइप करते समय सुझाव पट्टी हल्के धूसर रंग में वह शब्द दिखाती है जो अभी उँगली छोड़ने पर मिलेगा। उँगली उठाने पर वास्तविक सुझाव दिखते हैं। बड़ा अक्षर करने के लिए ऊपर स्वाइप करें से आप किसी शब्द के पहले अक्षर से ऊपर सुझाव पट्टी में जाकर वापस कुंजियों पर आ सकते हैं ताकि उसका पहला अक्षर बड़ा हो, या कुंजियों के ऊपर उँगली उठाकर केवल वह बड़ा अक्षर टाइप कर सकते हैं।"
+          }
         }
       }
     },
@@ -133405,6 +135673,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "文字をタップして入力している間、候補バーに入力補完や誤字の修正候補が表示され、タップして使えます。次の単語の予測は、この %@ 上でカーソル前の単語をもとに計算されるため、画面をのぞき見た人に直前の入力内容が推測される可能性があります。スワイプの代替候補は常に表示されます。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टैप करते समय पट्टी शब्द पूर्ण करने और त्रुटियाँ सुधारने के सुझाव देती है; उपयोग करने के लिए किसी पर टैप करें। अगले शब्द का अनुमान इसी %@ पर कर्सर से पहले के शब्दों से लगाया जाता है, इसलिए स्क्रीन देखने वाला व्यक्ति अनुमान लगा सकता है कि आपने क्या लिखा। स्वाइप विकल्प हमेशा दिखाए जाते हैं।"
           }
         }
       }
@@ -133758,6 +136032,12 @@
             "state" : "translated",
             "value" : "文全体を、途中で止めずに 1 語ずつスワイプします。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बिना रुके, शब्द-दर-शब्द पूरे वाक्य।"
+          }
         }
       }
     },
@@ -134109,6 +136389,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "選ぶ理由"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इसका उपयोग क्यों करें"
           }
         }
       }
@@ -134462,6 +136748,12 @@
             "state" : "translated",
             "value" : "ワイド画面（展開時の iPhone Duo）：「分割」にするとキーが左右の端に半分ずつ配置され、両手の親指で操作できます。反対側の親指でスワイプ中の単語を引き継げます。半開きで使う場合はキーボードの分割ボタンを使用してください（キーボード側では iPhone が折りたたまれているか判定できません）。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चौड़ी स्क्रीन (खुला हुआ iPhone Duo): विभाजित विकल्प दोनों अंगूठों के लिए आधी कुंजियाँ हर किनारे पर रखता है; दूसरे हिस्से पर अंगूठा रखने से आपका स्वाइप किया जा रहा शब्द आगे बढ़ता है। आधा खुला होने पर कीबोर्ड के विभाजन बटन का उपयोग करें: कीबोर्ड को यह पता नहीं चलता कि iPhone मुड़ा हुआ है।"
+          }
         }
       }
     },
@@ -134813,6 +137105,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "横向きワイド画面"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लैंडस्केप में चौड़ी स्क्रीन"
           }
         }
       }
@@ -135166,6 +137464,12 @@
             "state" : "translated",
             "value" : "縦向きワイド画面"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पोर्ट्रेट में चौड़ी स्क्रीन"
+          }
         }
       }
     },
@@ -135517,6 +137821,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "幅"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चौड़ाई"
           }
         }
       }
@@ -135870,6 +138180,12 @@
             "state" : "translated",
             "value" : "単語"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शब्द"
+          }
         }
       }
     },
@@ -136221,6 +138537,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "映画・テレビ字幕から集計した単語頻度データ（口語・スラングを含む、62 言語）。リポジトリ全体は巨大なためダウンロードせず、お使いの言語のフォルダを開いて …_50k.txt をタップし、Raw をタップしてから「共有 → “ファイル”に保存」を選んでください。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़िल्म और टीवी उपशीर्षकों से शब्द गणनाएँ: बोलचाल की भाषा और स्लैंग सहित। 62 भाषाएँ। पूरी रिपॉज़िटरी डाउनलोड न करें (यह बहुत बड़ी है): अपनी भाषा का फ़ोल्डर खोलें, उसकी …_50k.txt फ़ाइल पर टैप करें, Raw पर टैप करें, फिर शेयर करें → Files में सहेजें।"
           }
         }
       }
@@ -136574,6 +138896,12 @@
             "state" : "translated",
             "value" : "250 以上の言語のニュース・ウェブ・Wikipedia から集計した単語頻度データ。ダウンロードした .tar.gz ファイルをそのまま読み込んでください（内部の …-words.txt を読み込みます）。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "250+ भाषाओं में समाचार, वेब और विकिपीडिया टेक्स्ट से शब्द गणनाएँ। डाउनलोड की गई .tar.gz फ़ाइल सीधे आयात करें: Cursive उसकी …-words.txt फ़ाइल पढ़ लेता है।"
+          }
         }
       }
     },
@@ -136925,6 +139253,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "単語削除"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शब्द हटाना"
           }
         }
       }
@@ -137278,6 +139612,12 @@
             "state" : "translated",
             "value" : "単語リスト"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शब्द सूची"
+          }
         }
       }
     },
@@ -137629,6 +139969,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "単語リスト"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शब्द सूचियाँ"
           }
         }
       }
@@ -137982,6 +140328,12 @@
             "state" : "translated",
             "value" : "単語"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शब्द"
+          }
         }
       }
     },
@@ -138333,6 +140685,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ほとんどのスワイプが通る、最頻出の 10 文字だけで作られた単語です。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "केवल सबसे अधिक उपयोग होने वाले दस अक्षरों से बने शब्द, जहाँ अधिकांश स्वाइप होते हैं।"
           }
         }
       }
@@ -138686,6 +141044,12 @@
             "state" : "translated",
             "value" : "ここで候補に出にくくした単語やオフにした単語が通常に戻ります。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यहाँ कम सुझाए गए या बंद किए गए शब्द सामान्य हो जाते हैं।"
+          }
         }
       }
     },
@@ -139037,6 +141401,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自分で追加した単語やファイルから読み込んだ単語は、常にスワイプでき、自動修正されません。辞書パックでは 10,000 語の上限なしで「ファイル」から大きな単語リストをコンパイルできます。個人用の単語を書き出すと別のスマートフォンへ移行できます。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वे शब्द जिन्हें आप स्वयं जोड़ते हैं या फ़ाइल से आयात करते हैं: हमेशा स्वाइप योग्य, कभी स्वतः नहीं सुधारे जाते। शब्दकोश पैक Files से बड़ी शब्द सूचियाँ बिना 10,000-शब्द सीमा के संकलित करते हैं। व्यक्तिगत शब्दों को दूसरे फ़ोन पर ले जाने के लिए निर्यात करें।"
           }
         }
       }
@@ -139390,6 +141760,12 @@
             "state" : "translated",
             "value" : "OJ Bucao が最初に提案した Workman キーボード配列（workmanlayout.org）。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "OJ Bucao द्वारा मूल रूप से प्रस्तावित Workman कीबोर्ड लेआउट (workmanlayout.org)।"
+          }
         }
       }
     },
@@ -139741,6 +142117,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ベスト記録"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका सर्वश्रेष्ठ"
           }
         }
       }
@@ -140094,6 +142476,12 @@
             "state" : "translated",
             "value" : "現在のキーボードは %@ を使用しています。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपका कीबोर्ड %@ का उपयोग करता है।"
+          }
         }
       }
     },
@@ -140445,6 +142833,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "学習した単語（およびオンにしている場合は単語のペア）は、あなたの書く内容を大きく反映します。「高度なデータ保護」がオフの場合、法的要請などにより Apple が iCloud バックアップを読み取れる可能性があります。「ローカルバックアップを暗号化」がオフのコンピュータバックアップは、そのコンピュータを使える人なら誰でも読み取れます。高度なデータ保護、または暗号化されたコンピュータバックアップを利用している場合のみオンにしてください。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके सीखे गए शब्द, और यदि आप उन्हें सीखते हैं तो शब्द-जोड़े भी, आपके लेखन के बारे में बहुत कुछ बताते हैं। उन्नत डेटा सुरक्षा के बिना Apple कानूनी आवश्यकता होने पर iCloud बैकअप पढ़ सकता है; स्थानीय बैकअप एन्क्रिप्ट करें के बिना कंप्यूटर बैकअप को उस कंप्यूटर की पहुँच रखने वाला कोई भी व्यक्ति पढ़ सकता है। इसे केवल तभी चालू करें जब आपके बैकअप उन्नत डेटा सुरक्षा या एन्क्रिप्टेड कंप्यूटर बैकअप का उपयोग करते हों।"
           }
         }
       }
@@ -140798,6 +143192,12 @@
             "state" : "translated",
             "value" : "ご自身のスワイプは FUTO の協力者のデータとは異なる場合があります。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी स्वाइपिंग FUTO के स्वयंसेवकों से अलग होगी।"
+          }
         }
       }
     },
@@ -141149,6 +143549,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "自分の単語"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपके अपने शब्द"
           }
         }
       }
@@ -141502,6 +143908,12 @@
             "state" : "translated",
             "value" : "他のキーボードの単語"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अन्य कीबोर्ड से आपके शब्द"
+          }
         }
       }
     },
@@ -141853,6 +144265,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "iPad のキー"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPad कुंजियाँ"
           }
         }
       }
@@ -142206,6 +144624,12 @@
             "state" : "translated",
             "value" : "iPad のキー：「フルサイズ」は Tab、Caps Lock、キーボードを隠すキー付きで画面幅いっぱいに配置します。「コンパクト」は中央にまとめてスワイプ距離を短くします。「分割」は両手の親指向けに左右の端に半分ずつ配置します（隙間はないものとして跨いでスワイプできます）。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "iPad कुंजियाँ: पूरी चौड़ाई इन्हें टैब, कैप्स लॉक और कीबोर्ड छिपाने की कुंजी के साथ स्क्रीन भर में फैलाती है; संकुचित इन्हें बीच में छोटे हिस्से में रखती है जिससे स्वाइप छोटा रहता है; विभाजित आपके अंगूठों के लिए हर किनारे पर आधी कुंजियाँ रखती है (खाली जगह पर ऐसे स्वाइप करें जैसे वह वहाँ हो ही नहीं)।"
+          }
         }
       }
     },
@@ -142557,6 +144981,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "文字キーのラベル"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अक्षर कुंजियों के लेबल"
           }
         }
       }
@@ -142910,6 +145340,12 @@
             "state" : "translated",
             "value" : "その他のキーのラベル"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अन्य कुंजियों के लेबल"
+          }
         }
       }
     },
@@ -143261,6 +145697,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "背景上の候補"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पृष्ठभूमि पर सुझाव"
           }
         }
       }
@@ -143614,6 +146056,12 @@
             "state" : "translated",
             "value" : "頻度なし"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "भारहीन"
+          }
         }
       }
     },
@@ -143965,6 +146413,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "頻度あり"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "भारित"
           }
         }
       }
@@ -144318,6 +146772,12 @@
             "state" : "translated",
             "value" : "「%@」"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@”"
+          }
         }
       }
     },
@@ -144669,6 +147129,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「%@」は小文字のままです。指を離す前に、最上段の上にある候補バーへスワイプしてください。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” छोटा ही रहा — उँगली उठाने से पहले सबसे ऊपर की पंक्ति से ऊपर सुझाव पट्टी में स्लाइड करें।"
           }
         }
       }
@@ -145022,6 +147488,12 @@
             "state" : "translated",
             "value" : "「%@」は小文字のままです。横へ動かす前に、最初の文字からそのまま候補バーへ上にスワイプしてください。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” छोटा ही रहा — बगल में ले जाने से पहले पहले अक्षर से ही ऊपर सुझाव पट्टी में स्लाइड करें।"
+          }
         }
       }
     },
@@ -145373,6 +147845,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「%@」を保存できませんでした。すでに登録されているか、スワイプで入力できない文字が含まれています（使用できるのは英字、アポストロフィ、ハイフン、ピリオドのみ）。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” सहेजा नहीं गया: यह पहले से मौजूद है, या स्वाइप इसे लिख नहीं सकता (केवल अक्षर, एपोस्ट्रोफ़ी, हाइफ़न और पूर्णविराम अनुमत हैं)।"
           }
         }
       }
@@ -145726,6 +148204,12 @@
             "state" : "translated",
             "value" : "言語を検索"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "भाषाएँ खोजें"
+          }
         }
       }
     },
@@ -146078,6 +148562,12 @@
             "state" : "translated",
             "value" : "インストール済みの言語をタップして使用中の言語に設定できます。各言語に適した配列のみが表示されます。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सक्रिय भाषा बनाने के लिए किसी इंस्टॉल की गई भाषा पर टैप करें। प्रत्येक भाषा के लिए केवल उपयुक्त लेआउट ही दिखाए जाते हैं।"
+          }
         }
       }
     },
@@ -146105,6 +148595,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "グローバルなウェブテキストから任意の簡体字中国語言語パックをオフラインで構築するための、繁体字から簡体字への文字・語句変換テーブル。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वैश्विक वेब टेक्स्ट से वैकल्पिक सरलीकृत चीनी भाषा पैक ऑफ़लाइन बनाने के लिए उपयोग की जाने वाली पारंपरिक-से-सरलीकृत अक्षर और वाक्यांश तालिकाएँ।"
           }
         }
       }
@@ -146134,6 +148630,12 @@
             "state" : "translated",
             "value" : "任意の簡体字中国語言語パック向けの、Unicode Unihan テーブルおよび MIT ライセンスの上書き・語句読みに基づく標準中国語ピンイン読みデータ。CC BY-SA および非 Unihan 辞書ファイルは除外されています。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वैकल्पिक सरलीकृत चीनी भाषा पैक के लिए Unicode Unihan तालिकाओं, MIT-लाइसेंस वाले ओवरराइड और वाक्यांश उच्चारणों से प्राप्त मंदारिन Pinyin उच्चारण। इसमें CC BY-SA और गैर-Unihan शब्दकोश फ़ाइलें शामिल नहीं हैं।"
+          }
         }
       }
     },
@@ -146162,6 +148664,12 @@
             "state" : "translated",
             "value" : "任意の簡体字中国語言語パックをオフラインで構築するための基礎的な中国語単語分割辞書。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वैकल्पिक सरलीकृत चीनी भाषा पैक ऑफ़लाइन बनाने के लिए उपयोग किया जाने वाला मूल चीनी शब्द-विभाजन शब्दकोश।"
+          }
         }
       }
     },
@@ -146178,6 +148686,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "任意の日本語言語パックをオフラインで構築するために使用される日本語かな漢字辞書。IPAdic、NAIST Japanese Dictionary、ICOT、および Okinawa Dictionary のデータを含みます。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वैकल्पिक जापानी भाषा पैक ऑफ़लाइन बनाने के लिए उपयोग किया जाने वाला जापानी काना-कांजी शब्दकोश। इसमें IPAdic, NAIST Japanese Dictionary, ICOT और Okinawa Dictionary डेटा शामिल है।"
           }
         }
       }

@@ -350,6 +350,12 @@
             "state" : "translated",
             "value" : "「%@」を追加"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” जोड़ें"
+          }
         }
       }
     },
@@ -701,6 +707,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「%@」を追加しました"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” जोड़ा गया"
           }
         }
       }
@@ -1054,6 +1066,12 @@
             "state" : "translated",
             "value" : "キャンセル"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रद्द करें"
+          }
         }
       }
     },
@@ -1405,6 +1423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "「%@」を忘れる"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” भूल जाएँ"
           }
         }
       }
@@ -1758,6 +1782,12 @@
             "state" : "translated",
             "value" : "キーボード設定"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कीबोर्ड सेटिंग्स"
+          }
         }
       }
     },
@@ -2109,6 +2139,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "オフ"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बंद"
           }
         }
       }
@@ -2462,6 +2498,12 @@
             "state" : "translated",
             "value" : "オン"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चालू"
+          }
         }
       }
     },
@@ -2813,6 +2855,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "片手用キーボード"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक-हाथ कीबोर्ड"
           }
         }
       }
@@ -3166,6 +3214,12 @@
             "state" : "translated",
             "value" : "プライベートモードがオン"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "निजी मोड चालू"
+          }
         }
       }
     },
@@ -3517,6 +3571,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "設定"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सेटिंग्स"
           }
         }
       }
@@ -3870,6 +3930,12 @@
             "state" : "translated",
             "value" : "分割キーボード"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "विभाजित कीबोर्ड"
+          }
         }
       }
     },
@@ -4221,6 +4287,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "通常通り候補に表示"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सामान्य रूप से सुझाव दें"
           }
         }
       }
@@ -4574,6 +4646,12 @@
             "state" : "translated",
             "value" : "「%@」の候補を減らす"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” का सुझाव कम दें"
+          }
         }
       }
     },
@@ -4925,6 +5003,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "削除を取り消す"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हटाना पूर्ववत करें"
           }
         }
       }
@@ -5278,6 +5362,12 @@
             "state" : "translated",
             "value" : "削除を取り消す（%lld語）"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हटाना पूर्ववत करें (%lld शब्द)"
+          }
         }
       }
     },
@@ -5630,6 +5720,12 @@
             "state" : "translated",
             "value" : "「%@」を取り消す"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "“%@” पूर्ववत करें"
+          }
         }
       }
     },
@@ -5981,6 +6077,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "リンクを整理"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "लिंक साफ़ करें"
           }
         }
       }

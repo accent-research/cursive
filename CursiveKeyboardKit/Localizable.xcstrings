@@ -350,6 +350,12 @@
             "state" : "translated",
             "value" : "%@のコピー"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ की प्रति"
+          }
         }
       }
     },
@@ -701,6 +707,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@ · %lld件待機中"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ · %lld प्रतीक्षारत"
           }
         }
       }
@@ -1054,6 +1066,12 @@
             "state" : "translated",
             "value" : "アクセント"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक्सेंट"
+          }
         }
       }
     },
@@ -1405,6 +1423,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "アクティビティ"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "गतिविधियाँ"
           }
         }
       }
@@ -1758,6 +1782,12 @@
             "state" : "translated",
             "value" : "今すぐ追加"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी जोड़ें"
+          }
         }
       }
     },
@@ -2109,6 +2139,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "動物と自然"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पशु और प्रकृति"
           }
         }
       }
@@ -2462,6 +2498,12 @@
             "state" : "translated",
             "value" : "A–Z"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अ–ह"
+          }
         }
       }
     },
@@ -2813,6 +2855,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%@に戻る"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%@ पर वापस जाएँ"
           }
         }
       }
@@ -3166,6 +3214,12 @@
             "state" : "translated",
             "value" : "背景"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पृष्ठभूमि"
+          }
         }
       }
     },
@@ -3517,6 +3571,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "バックスペース"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बैकस्पेस"
           }
         }
       }
@@ -3870,6 +3930,12 @@
             "state" : "translated",
             "value" : "バランス"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संतुलित"
+          }
         }
       }
     },
@@ -4221,6 +4287,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "使用頻度順"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "उपयोग के अनुसार"
           }
         }
       }
@@ -4574,6 +4646,12 @@
             "state" : "translated",
             "value" : "検索をキャンセル"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खोज रद्द करें"
+          }
         }
       }
     },
@@ -4925,6 +5003,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Caps Lock"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैप्स लॉक"
           }
         }
       }
@@ -5278,6 +5362,12 @@
             "state" : "translated",
             "value" : "Caps Lockオン"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कैप्स लॉक चालू"
+          }
         }
       }
     },
@@ -5629,6 +5719,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "慎重"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सतर्क"
           }
         }
       }
@@ -5982,6 +6078,12 @@
             "state" : "translated",
             "value" : "閉じる"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बंद करें"
+          }
         }
       }
     },
@@ -6333,6 +6435,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "コンパクト"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कॉम्पैक्ट"
           }
         }
       }
@@ -6686,6 +6794,12 @@
             "state" : "translated",
             "value" : "現在の単語"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वर्तमान शब्द"
+          }
         }
       }
     },
@@ -7037,6 +7151,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "削除"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "हटाएँ"
           }
         }
       }
@@ -7390,6 +7510,12 @@
             "state" : "translated",
             "value" : "学習データをすべて削除"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सीखा गया सारा डेटा हटाएँ"
+          }
         }
       }
     },
@@ -7741,6 +7867,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "キーボードを閉じる"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कीबोर्ड बंद करें"
           }
         }
       }
@@ -8094,6 +8226,12 @@
             "state" : "translated",
             "value" : "完了"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूर्ण"
+          }
         }
       }
     },
@@ -8445,6 +8583,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "オランダ語"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "डच"
           }
         }
       }
@@ -8798,6 +8942,12 @@
             "state" : "translated",
             "value" : "積極的"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "तत्पर"
+          }
         }
       }
     },
@@ -9149,6 +9299,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "絵文字"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इमोजी"
           }
         }
       }
@@ -9502,6 +9658,12 @@
             "state" : "translated",
             "value" : "英語（オーストラリア）"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अंग्रेज़ी (ऑस्ट्रेलिया)"
+          }
         }
       }
     },
@@ -9853,6 +10015,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "英語（カナダ）"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अंग्रेज़ी (कनाडा)"
           }
         }
       }
@@ -10206,6 +10374,12 @@
             "state" : "translated",
             "value" : "英語（英国）"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अंग्रेज़ी (यूके)"
+          }
         }
       }
     },
@@ -10557,6 +10731,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "英語（米国）"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अंग्रेज़ी (यूएस)"
           }
         }
       }
@@ -10910,6 +11090,12 @@
             "state" : "translated",
             "value" : "旗"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "झंडे"
+          }
         }
       }
     },
@@ -11261,6 +11447,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "食べ物と飲み物"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खाना-पीना"
           }
         }
       }
@@ -11614,6 +11806,12 @@
             "state" : "translated",
             "value" : "忘れる"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "भूल जाएँ"
+          }
         }
       }
     },
@@ -11965,6 +12163,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "フランス語（カナダ）"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़्रेंच (कनाडा)"
           }
         }
       }
@@ -12318,6 +12522,12 @@
             "state" : "translated",
             "value" : "フランス語（フランス）"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़्रेंच (फ़्रांस)"
+          }
         }
       }
     },
@@ -12669,6 +12879,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "よく使う項目"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अक्सर प्रयुक्त"
           }
         }
       }
@@ -13022,6 +13238,12 @@
             "state" : "translated",
             "value" : "フル幅"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरी चौड़ाई"
+          }
         }
       }
     },
@@ -13373,6 +13595,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "フル幅キーボード"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पूरी चौड़ाई वाला कीबोर्ड"
           }
         }
       }
@@ -13726,6 +13954,12 @@
             "state" : "translated",
             "value" : "ドイツ語"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जर्मन"
+          }
         }
       }
     },
@@ -14077,6 +14311,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "キーボードを非表示"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कीबोर्ड छिपाएँ"
           }
         }
       }
@@ -14430,6 +14670,12 @@
             "state" : "translated",
             "value" : "イタリア語"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इतालवी"
+          }
         }
       }
     },
@@ -14781,6 +15027,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "キーのラベル"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कुंजी लेबल"
           }
         }
       }
@@ -15134,6 +15386,12 @@
             "state" : "translated",
             "value" : "言語"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "भाषा"
+          }
         }
       }
     },
@@ -15485,6 +15743,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Cursiveアプリで「単語を学習」がオフになっています。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "Cursive ऐप में “मेरे शब्द सीखें” बंद है।"
           }
         }
       }
@@ -15838,6 +16102,12 @@
             "state" : "translated",
             "value" : "学習した単語"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सीखे गए शब्द"
+          }
         }
       }
     },
@@ -16189,6 +16459,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "左"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बाएँ"
           }
         }
       }
@@ -16542,6 +16818,12 @@
             "state" : "translated",
             "value" : "除外"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "छोड़ा गया"
+          }
         }
       }
     },
@@ -16893,6 +17175,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "文字キー"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अक्षर कुंजियाँ"
           }
         }
       }
@@ -17246,6 +17534,12 @@
             "state" : "translated",
             "value" : "文字"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अक्षर"
+          }
         }
       }
     },
@@ -17597,6 +17891,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一致（%lld）"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मिलान (%lld)"
           }
         }
       }
@@ -17950,6 +18250,12 @@
             "state" : "translated",
             "value" : "数学記号"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "गणितीय चिह्न"
+          }
         }
       }
     },
@@ -18301,6 +18607,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "キーボードを左に移動"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कीबोर्ड बाएँ ले जाएँ"
           }
         }
       }
@@ -18654,6 +18966,12 @@
             "state" : "translated",
             "value" : "キーボードを右に移動"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कीबोर्ड दाएँ ले जाएँ"
+          }
         }
       }
     },
@@ -19005,6 +19323,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "マイ%@"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मेरा %@"
           }
         }
       }
@@ -19358,6 +19682,12 @@
             "state" : "translated",
             "value" : "追加した単語"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "मेरे जोड़े गए शब्द"
+          }
         }
       }
     },
@@ -19709,6 +20039,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "一度しか入力していない新しい単語や誤字の可能性がある単語（一般的な単語と1文字違い）です。1日に4回使用されるまでスワイプ入力には影響しません。右にスワイプすると今すぐ追加できます。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "एक बार देखे गए नए शब्द और संभावित टाइपिंग त्रुटियाँ (किसी सामान्य शब्द से एक अक्षर भिन्न), जब तक उनका एक दिन में 4 बार उपयोग न किया जाए। ये स्वाइपिंग को नहीं बदलते। किसी शब्द को अभी जोड़ने के लिए दाएँ स्वाइप करें।"
           }
         }
       }
@@ -20062,6 +20398,12 @@
             "state" : "translated",
             "value" : "次のキーボード"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अगला कीबोर्ड"
+          }
         }
       }
     },
@@ -20413,6 +20755,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "絵文字が見つかりません"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई इमोजी नहीं मिला"
           }
         }
       }
@@ -20766,6 +21114,12 @@
             "state" : "translated",
             "value" : "一致する項目がありません"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई मिलान नहीं"
+          }
         }
       }
     },
@@ -21117,6 +21471,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "なし"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कोई नहीं"
           }
         }
       }
@@ -21470,6 +21830,12 @@
             "state" : "translated",
             "value" : "まだスワイプ不可"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी स्वाइप योग्य नहीं"
+          }
         }
       }
     },
@@ -21821,6 +22187,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "学習した単語はまだありません"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अभी कुछ नहीं सीखा गया"
           }
         }
       }
@@ -22174,6 +22546,12 @@
             "state" : "translated",
             "value" : "テンキー"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नंबर पैड"
+          }
         }
       }
     },
@@ -22525,6 +22903,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "数字"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "संख्याएँ"
           }
         }
       }
@@ -22878,6 +23262,12 @@
             "state" : "translated",
             "value" : "もの"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "वस्तुएँ"
+          }
         }
       }
     },
@@ -23229,6 +23619,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "オフ"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "बंद"
           }
         }
       }
@@ -23582,6 +23978,12 @@
             "state" : "translated",
             "value" : "オン"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चालू"
+          }
         }
       }
     },
@@ -23933,6 +24335,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "この入力欄（パスワード、メール、数字など）では自動的にオンになります。学習や記録は行われず、学習した単語も使用されません。パーソナル辞書は引き続き利用できます。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इस फ़ील्ड (पासवर्ड, ईमेल, संख्याएँ आदि) में यह अपने आप चालू रहता है: कुछ भी सीखा या लॉग नहीं किया जाता और सीखे गए शब्दों का उपयोग नहीं होता। आपका निजी शब्दकोश फिर भी काम करता है।"
           }
         }
       }
@@ -24286,6 +24694,12 @@
             "state" : "translated",
             "value" : "その他のキー"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "अन्य कुंजियाँ"
+          }
         }
       }
     },
@@ -24637,6 +25051,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "ポルトガル語"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पुर्तगाली"
           }
         }
       }
@@ -24990,6 +25410,12 @@
             "state" : "translated",
             "value" : "押したキー"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दबाई गई कुंजी"
+          }
         }
       }
     },
@@ -25341,6 +25767,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "プライバシー"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "गोपनीयता"
           }
         }
       }
@@ -25694,6 +26126,12 @@
             "state" : "translated",
             "value" : "プライベートモード"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "निजी मोड"
+          }
         }
       }
     },
@@ -26045,6 +26483,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "プライベートモードをオフにするまで、学習が一時停止され、学習した単語は使用されません（パーソナル辞書は引き続き利用できます）。パスワード、メール、数字などの入力欄では自動的にオンになります。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "निजी मोड बंद करने तक सीखना रोक देता है और सीखे गए शब्दों का उपयोग बंद कर देता है (आपका निजी शब्दकोश फिर भी काम करता है)। यह पासवर्ड, ईमेल, संख्या और ऐसे ही फ़ील्ड में अपने आप चालू हो जाता है।"
           }
         }
       }
@@ -26398,6 +26842,12 @@
             "state" : "translated",
             "value" : "表示順位を下げている単語です（手動で設定したもの、または最近選ばなかったもの）。少し下げただけの単語は引き続きスワイプ入力でき、使ううちに順位が戻ります。左にスワイプすると元に戻せます。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "नीचे रैंक किए गए: आपके अनुरोध पर या हाल ही में अस्वीकार किए जाने के कारण। जिन शब्दों को आप थोड़ा ही अस्वीकार करते हैं, वे अभी भी स्वाइप योग्य रहते हैं और उपयोग से सामान्य हो जाते हैं। किसी शब्द को पुनर्स्थापित करने के लिए बाएँ स्वाइप करें।"
+          }
         }
       }
     },
@@ -26749,6 +27199,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "元に戻す"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पुनर्स्थापित करें"
           }
         }
       }
@@ -27102,6 +27558,12 @@
             "state" : "translated",
             "value" : "改行"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "रिटर्न"
+          }
         }
       }
     },
@@ -27453,6 +27915,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "右"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "दाएँ"
           }
         }
       }
@@ -27806,6 +28274,12 @@
             "state" : "translated",
             "value" : "検索"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खोजें"
+          }
         }
       }
     },
@@ -28157,6 +28631,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "絵文字を検索"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "इमोजी खोजें"
           }
         }
       }
@@ -28510,6 +28990,12 @@
             "state" : "translated",
             "value" : "検索: %@"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खोज: %@"
+          }
         }
       }
     },
@@ -28861,6 +29347,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Shift"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शिफ्ट"
           }
         }
       }
@@ -29214,6 +29706,12 @@
             "state" : "translated",
             "value" : "Shiftオン"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शिफ्ट चालू"
+          }
         }
       }
     },
@@ -29565,6 +30063,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "差別表現や卑語を減らす"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपत्तिजनक और अपशब्द कम"
           }
         }
       }
@@ -29918,6 +30422,12 @@
             "state" : "translated",
             "value" : "差別表現を減らす"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपत्तिजनक शब्द कम"
+          }
         }
       }
     },
@@ -30269,6 +30779,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "スマイリーと人々"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्माइली और लोग"
           }
         }
       }
@@ -30622,6 +31138,12 @@
             "state" : "translated",
             "value" : "並べ替え"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "क्रमबद्ध करें"
+          }
         }
       }
     },
@@ -30973,6 +31495,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "スペース"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्पेस"
           }
         }
       }
@@ -31326,6 +31854,12 @@
             "state" : "translated",
             "value" : "スペイン語"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्पेनिश"
+          }
         }
       }
     },
@@ -31677,6 +32211,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "分割"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "विभाजित"
           }
         }
       }
@@ -32030,6 +32570,12 @@
             "state" : "translated",
             "value" : "候補を減らした単語"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "कम सुझाव दिए गए"
+          }
         }
       }
     },
@@ -32381,6 +32927,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "候補 %lld"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुझाव %lld"
           }
         }
       }
@@ -32734,6 +33286,12 @@
             "state" : "translated",
             "value" : "予測候補"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "सुझाव"
+          }
         }
       }
     },
@@ -33085,6 +33643,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "スワイプ可能（%lld）"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "स्वाइप योग्य (%lld)"
           }
         }
       }
@@ -33438,6 +34002,12 @@
             "state" : "translated",
             "value" : "記号"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चिह्न"
+          }
         }
       }
     },
@@ -33789,6 +34359,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "Tab"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टैब"
           }
         }
       }
@@ -34142,6 +34718,12 @@
             "state" : "translated",
             "value" : "もう一度タップして確認"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "पुष्टि करने के लिए फिर से टैप करें"
+          }
         }
       }
     },
@@ -34493,6 +35075,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "タップして検索を終了。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खोज रोकने के लिए टैप करें।"
           }
         }
       }
@@ -34846,6 +35434,12 @@
             "state" : "translated",
             "value" : "旅行と場所"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "यात्रा और स्थान"
+          }
         }
       }
     },
@@ -35197,6 +35791,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "%lld語を入力"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "%lld शब्द टाइप करें"
           }
         }
       }
@@ -35550,6 +36150,12 @@
             "state" : "translated",
             "value" : "1語を入力"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "1 शब्द टाइप करें"
+          }
         }
       }
     },
@@ -35901,6 +36507,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "入力して検索|"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "खोजने के लिए टाइप करें|"
           }
         }
       }
@@ -36254,6 +36866,12 @@
             "state" : "translated",
             "value" : "キーボードで入力して単語を検索します。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शब्द खोजने के लिए कीबोर्ड से टाइप करें।"
+          }
         }
       }
     },
@@ -36605,6 +37223,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "チェックした単語を1行ずつ入力欄に入力します。保存しておくには、Cursiveアプリの「パーソナル辞書」→「単語を追加」で実行してください。単語をタップすると除外でき、左にスワイプすると忘れます。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "चयनित शब्दों को टेक्स्ट फ़ील्ड में एक पंक्ति प्रति शब्द के रूप में टाइप करता है: इन्हें सहेजने के लिए Cursive ऐप में निजी शब्दकोश → शब्द जोड़ें पर जाएँ। किसी शब्द को छोड़ने के लिए टैप करें; भूलने के लिए बाएँ स्वाइप करें।"
           }
         }
       }
@@ -36958,6 +37582,12 @@
             "state" : "translated",
             "value" : "フィルタなし"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "फ़िल्टर रहित"
+          }
         }
       }
     },
@@ -37309,6 +37939,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "入力予定"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "टाइप किया जाएगा"
           }
         }
       }
@@ -37662,6 +38298,12 @@
             "state" : "translated",
             "value" : "単語のオプション"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "शब्द विकल्प"
+          }
         }
       }
     },
@@ -38013,6 +38655,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "保存されるのは単語とその使用頻度のみで、この%@内に保持されます。手動で追加した単語やファイルから読み込んだ単語は、Cursiveアプリの「パーソナル辞書」にあります。"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "केवल शब्द और आप उनका कितनी बार उपयोग करते हैं, और कुछ नहीं। यह इसी %@ पर रहता है। आपके द्वारा जानबूझकर जोड़े गए या फ़ाइल से आयात किए गए शब्द Cursive ऐप के निजी शब्दकोश में रहते हैं।"
           }
         }
       }
@@ -38366,6 +39014,12 @@
             "state" : "translated",
             "value" : "入力から学習し、スワイプ入力できるようになった単語です。左にスワイプするか、予測候補バーで長押しすると単語を忘れます。"
           }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "आपकी टाइपिंग से सीखे गए शब्द, जिन्हें अब आप स्वाइप कर सकते हैं। किसी शब्द को भूलने के लिए बाएँ स्वाइप करें, या सुझाव बार में उसे देर तक दबाएँ।"
+          }
         }
       }
     },
@@ -38717,6 +39371,12 @@
           "stringUnit" : {
             "state" : "translated",
             "value" : "追加済み · %lld"
+          }
+        },
+        "hi" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "जोड़े गए · %lld"
           }
         }
       }
