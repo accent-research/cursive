@@ -66,6 +66,11 @@ nonisolated struct CTCBeamSearch {
     let lexicon: Lexicon
     var parameters: Parameters
 
+    private struct TraceNode {
+        var parent: Int32
+        var letter: UInt8
+    }
+
     private struct Beam {
         var node: Lexicon.NodeID
         var depth: Int
@@ -76,6 +81,7 @@ nonisolated struct CTCBeamSearch {
         var doubles: Int = 0
         var blank: Float // log P(prefix, path ends in blank)
         var letter: Float // log P(prefix, path ends in the prefix's last letter)
+        var traceIndex: Int32 = 0
         var total: Float {
             logAdd(blank, letter)
         }
@@ -100,9 +106,10 @@ nonisolated struct CTCBeamSearch {
         guard steps > 0, logProbs.count >= steps * classes, letterClass.count == lexicon.script.alphabetSize else {
             return []
         }
-        var beams = [Beam(node: Lexicon.root, depth: 0, blank: 0, letter: -.infinity)]
-        var next = NextBeams(capacity: parameters.beamWidth * 8)
-        var parentEdge: [Lexicon.NodeID: (parent: Lexicon.NodeID, letter: UInt8)] = [:]
+        let invPrunePow = (0 ... 64).map { 1.0 / pow(max(Double($0), 1), parameters.gammaPrune) }
+        var beams = [Beam(node: Lexicon.root, depth: 0, blank: 0, letter: -.infinity, traceIndex: 0)]
+        let traceCapacity = min(parameters.beamWidth * steps * 2, 8192)
+        var next = NextBeams(capacity: parameters.beamWidth * 8, traceCapacity: traceCapacity)
         let emissions = Emissions(logProbs: logProbs, letterClass: letterClass, blankClass: blankClass)
         for step in 0 ..< steps {
             if let isCancelled, isCancelled() {
@@ -111,16 +118,17 @@ nonisolated struct CTCBeamSearch {
             let row = step * classes
             next.reset()
             for beam in beams {
-                extend(beam, row: row, emissions, into: &next, parentEdge: &parentEdge)
+                extend(beam, row: row, emissions, into: &next)
             }
             if next.beams.count > parameters.beamWidth {
-                let ranked = next.beams.map { ($0, pruneScore($0)) }.sorted { $0.1 > $1.1 }
+                let ranked = next.beams.map { ($0, pruneScore($0, invPrunePow: invPrunePow)) }
+                    .sorted { $0.1 > $1.1 }
                 beams = ranked.prefix(parameters.beamWidth).map(\.0)
             } else {
                 beams = next.beams
             }
         }
-        return rankedCandidates(beams, limit: limit, parentEdge: parentEdge)
+        return rankedCandidates(beams, limit: limit, trace: next.trace)
     }
 
     /// The encoder's output as the search reads it.
@@ -134,10 +142,12 @@ nonisolated struct CTCBeamSearch {
     private struct NextBeams {
         var slots: [Lexicon.NodeID: Int] = [:]
         var beams: [Beam] = []
+        var trace: [TraceNode] = [TraceNode(parent: -1, letter: 0)]
 
-        init(capacity: Int) {
+        init(capacity: Int, traceCapacity: Int) {
             slots.reserveCapacity(capacity)
             beams.reserveCapacity(capacity)
+            trace.reserveCapacity(traceCapacity)
         }
 
         mutating func reset() {
@@ -146,17 +156,41 @@ nonisolated struct CTCBeamSearch {
         }
 
         @inline(__always)
-        mutating func add(_ node: Lexicon.NodeID, depth: Int, doubles: Int, blank: Float, letter: Float) {
-            if let slot = slots[node] {
-                if beams[slot].doubles != doubles, logAdd(blank, letter) > beams[slot].total {
-                    beams[slot].doubles = doubles
+        mutating func addSame(_ beam: Beam, blank: Float, letter: Float) {
+            if let slot = slots[beam.node] {
+                if beams[slot].doubles != beam.doubles, logAdd(blank, letter) > beams[slot].total {
+                    beams[slot].doubles = beam.doubles
                 }
                 beams[slot].blank = logAdd(beams[slot].blank, blank)
                 beams[slot].letter = logAdd(beams[slot].letter, letter)
             } else {
-                slots[node] = beams.count
-                beams.append(Beam(node: node, depth: depth, doubles: doubles, blank: blank, letter: letter))
+                slots[beam.node] = beams.count
+                beams.append(Beam(
+                    node: beam.node, depth: beam.depth, doubles: beam.doubles,
+                    blank: blank, letter: letter, traceIndex: beam.traceIndex
+                ))
             }
+        }
+
+        @inline(__always)
+        mutating func addChild(
+            _ node: Lexicon.NodeID, depth: Int, doubles: Int, letter: Float, edge: TraceNode
+        ) -> Int32 {
+            if let slot = slots[node] {
+                if beams[slot].doubles != doubles, letter > beams[slot].total {
+                    beams[slot].doubles = doubles
+                }
+                beams[slot].letter = logAdd(beams[slot].letter, letter)
+                return beams[slot].traceIndex
+            }
+            let newTrace = Int32(trace.count)
+            trace.append(edge)
+            slots[node] = beams.count
+            beams.append(Beam(
+                node: node, depth: depth, doubles: doubles,
+                blank: -.infinity, letter: letter, traceIndex: newTrace
+            ))
+            return newTrace
         }
     }
 
@@ -164,23 +198,16 @@ nonisolated struct CTCBeamSearch {
     /// (and maybe a double letter from one emission).
     @inline(__always)
     private func extend(
-        _ beam: Beam, row: Int, _ emissions: Emissions, into next: inout NextBeams,
-        parentEdge: inout [Lexicon.NodeID: (parent: Lexicon.NodeID, letter: UInt8)]
+        _ beam: Beam, row: Int, _ emissions: Emissions, into next: inout NextBeams
     ) {
         let logProbs = emissions.logProbs, letterClass = emissions.letterClass
         let total = beam.total
         // Blank: the prefix stays, now ending in blank.
-        next.add(
-            beam.node, depth: beam.depth, doubles: beam.doubles, blank: total + logProbs[row + emissions.blankClass],
-            letter: -.infinity
-        )
+        next.addSame(beam, blank: total + logProbs[row + emissions.blankClass], letter: -.infinity)
         // Staying on the last letter extends it without adding a new one.
         let lastLetter = beam.node == Lexicon.root ? nil : lexicon.letter(of: beam.node)
         if let lastLetter, let cls = letterClass[Int(lastLetter)] {
-            next.add(
-                beam.node, depth: beam.depth, doubles: beam.doubles, blank: -.infinity,
-                letter: beam.letter + logProbs[row + cls]
-            )
+            next.addSame(beam, blank: -.infinity, letter: beam.letter + logProbs[row + cls])
         }
         // A new letter.
         for child in lexicon.children(of: beam.node) {
@@ -191,37 +218,31 @@ nonisolated struct CTCBeamSearch {
             // Strict CTC: the same letter twice needs a blank in between.
             let from = letter == lastLetter ? beam.blank : total
             let probability = from + emission
-            next.add(child, depth: beam.depth + 1, doubles: beam.doubles, blank: -.infinity, letter: probability)
-            if parentEdge[child] == nil {
-                parentEdge[child] = (beam.node, letter)
-            }
+            let childTrace = next.addChild(
+                child, depth: beam.depth + 1, doubles: beam.doubles, letter: probability,
+                edge: TraceNode(parent: beam.traceIndex, letter: letter)
+            )
             // One emission may also stand for a double letter ("l" → "ll"), at a cost.
             if letter != lastLetter, let penalty = parameters.doubleLetterPenalty,
                let double = lexicon.child(of: child, letter: letter)
             {
-                next.add(
-                    double, depth: beam.depth + 2, doubles: beam.doubles + 1, blank: -.infinity,
-                    letter: probability + penalty
+                _ = next.addChild(
+                    double, depth: beam.depth + 2, doubles: beam.doubles + 1, letter: probability + penalty,
+                    edge: TraceNode(parent: childTrace, letter: letter)
                 )
-                if parentEdge[double] == nil {
-                    parentEdge[double] = (child, letter)
-                }
             }
         }
     }
 
     /// The words at the final beams' nodes, scored (CTC, length, frequency), best first.
-    private func rankedCandidates(
-        _ beams: [Beam], limit: Int,
-        parentEdge: [Lexicon.NodeID: (parent: Lexicon.NodeID, letter: UInt8)]
-    ) -> [Candidate] {
+    private func rankedCandidates(_ beams: [Beam], limit: Int, trace: [TraceNode]) -> [Candidate] {
         var candidates: [Candidate] = []
         for beam in beams where lexicon.entryCount(of: beam.node) > 0 {
             let ctc = Double(beam.total)
             guard ctc.isFinite else { continue }
             let length = Double(beam.scoringLength)
             let base = ctc / pow(max(length, 1), parameters.gamma) + parameters.beta * length
-            let key = keyBytes(for: beam.node, parentEdge: parentEdge)
+            let key = keyBytes(for: beam.traceIndex, trace: trace)
             let entries = lexicon.entries(of: beam.node)
             let hasLowercase = entries.contains { $0.spelling.first?.isLowercase == true }
             for entry in entries {
@@ -238,13 +259,11 @@ nonisolated struct CTCBeamSearch {
         return Array(candidates.prefix(limit))
     }
 
-    private func keyBytes(
-        for node: Lexicon.NodeID,
-        parentEdge: [Lexicon.NodeID: (parent: Lexicon.NodeID, letter: UInt8)]
-    ) -> [UInt8] {
+    private func keyBytes(for traceIndex: Int32, trace: [TraceNode]) -> [UInt8] {
         var reversed: [UInt8] = []
-        var current = node
-        while current != Lexicon.root, let edge = parentEdge[current] {
+        var current = traceIndex
+        while current > 0 {
+            let edge = trace[Int(current)]
             reversed.append(edge.letter)
             current = edge.parent
         }
@@ -252,9 +271,12 @@ nonisolated struct CTCBeamSearch {
         return reversed
     }
 
-    private func pruneScore(_ beam: Beam) -> Double {
-        let depth = Double(beam.scoringLength)
-        let base = Double(beam.total) / pow(max(depth, 1), parameters.gammaPrune) + parameters.betaPrune * depth
+    private func pruneScore(_ beam: Beam, invPrunePow: [Double]) -> Double {
+        let depthIdx = beam.scoringLength
+        let inv = depthIdx >= 0 && depthIdx < invPrunePow.count
+            ? invPrunePow[depthIdx]
+            : 1.0 / pow(max(Double(depthIdx), 1), parameters.gammaPrune)
+        let base = Double(beam.total) * inv + parameters.betaPrune * Double(depthIdx)
         guard parameters.usesFrequencyLookahead else { return base }
         return base + parameters.lookaheadLambda * Double(lexicon.bestFrequency(below: beam.node))
     }

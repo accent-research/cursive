@@ -172,7 +172,7 @@ extension KeyboardViewController {
         if before + 1 >= LearnedPhrases.minimumUses
             || decoderEngine?.phraseTable.hasPairs(after: pair.previous) == true
         {
-            updatePersonalization()
+            decoderEngine?.phraseTable = isPhraseLearningActive ? learnedPhrases.table : .empty
         }
     }
 

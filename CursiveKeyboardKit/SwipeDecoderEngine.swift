@@ -151,11 +151,20 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     var queuePhraseTable = PhraseTable.empty
     /// Marginal unigram table built from active learned words and the personal dictionary.
     public internal(set) var unigramTable: UserUnigramTable {
-        get { unigramTableLock.withLock { $0 } }
-        set { unigramTableLock.withLock { $0 = newValue } }
+        get { unigramTableLock.withLock { $0.table } }
+        set {
+            unigramTableLock.withLock { state in
+                state.version &+= 1
+                state.table = newValue
+            }
+            unigramPredictionCacheLock.withLock { $0 = nil }
+        }
     }
 
-    private let unigramTableLock = OSAllocatedUnfairLock<UserUnigramTable>(initialState: .empty)
+    let unigramTableLock = OSAllocatedUnfairLock(
+        initialState: VersionedUnigramTable(version: 0, table: .empty)
+    )
+    let unigramPredictionCacheLock = OSAllocatedUnfairLock<UnigramPredictionCache?>(initialState: nil)
     var queueUnigramTable = UserUnigramTable.empty
     /// Ephemeral RAM-only words and pairs from the current field's session (`SessionCache`).
     public var sessionCache: SessionCache {
@@ -310,7 +319,9 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         var seen = Set<String>()
         return Array(candidates.map(\.spelling).filter { seen.insert($0).inserted }.prefix(Self.resultLimit))
     }
+}
 
+extension SwipeDecoderEngine {
     /// The dictionary search, the extra word lists' searches and the user's own adjustments,
     /// best first; nil when cancelled.
     private func searchCandidates(_ emissions: Emissions, isCancelled: (() -> Bool)?) -> [CTCBeamSearch.Candidate]? {

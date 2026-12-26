@@ -37,9 +37,20 @@ nonisolated enum SwipeTemplate {
             guard count > 1 else { return nil }
             path = (0 ..< count).map { Point(x: Double(features[$0]), y: Double(features[count + $0])) }
             let known = centres.compactMap(\.self)
-            let nearest = known.enumerated().map { index, centre in
-                known.enumerated().filter { $0.offset != index }.map { centre.distance(to: $0.element) }.min() ?? 0
-            }.sorted()
+            var nearest: [Double] = []
+            nearest.reserveCapacity(known.count)
+            for lhsIndex in known.indices {
+                let centre = known[lhsIndex]
+                var closest = Double.infinity
+                for rhsIndex in known.indices where rhsIndex != lhsIndex {
+                    let dist = centre.distance(to: known[rhsIndex])
+                    if dist < closest {
+                        closest = dist
+                    }
+                }
+                nearest.append(closest.isFinite ? closest : 0)
+            }
+            nearest.sort()
             guard !nearest.isEmpty else { return nil }
             let middle = nearest.count / 2
             unit = nearest.count % 2 == 1 ? nearest[middle] : (nearest[middle - 1] + nearest[middle]) / 2

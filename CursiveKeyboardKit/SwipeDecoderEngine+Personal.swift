@@ -125,19 +125,18 @@ public extension SwipeDecoderEngine {
         buildSessionLexicon()
     }
 
-    /// Rebuilds the small lexicon of learned new words. Call after learning changes which
-    /// words pass `LearnedWords.newWordThreshold` (cheap: a few hundred words at most).
-    /// Main thread: the words and counts are copied here, the lexicon built on `queue`.
+    /// Rebuilds the small lexicon of learned new words off the main thread. Copies only O(1) COW
+    /// dictionaries/sets on the main thread; trie lookups and unigram updates run on `queue`.
     func refreshLearnedWords() {
+        let hasStore = storedLearnedWords != nil
         let counts = storedLearnedWords?.counts ?? [:]
-        let words = storedLearnedWords?.newWords(notIn: lexicon) ?? []
+        let added = storedLearnedWords?.added ?? []
+        let storePersonal = storedLearnedWords?.personalWords ?? []
         queue.async { [self] in
-            if counts != queueLearnedCounts {
-                queueLearnedCounts = counts
-                let table = UserUnigramTable(learnedCounts: counts, personalWords: personalWords, lexicon: lexicon)
-                queueUnigramTable = table
-                unigramTable = table
-            }
+            syncQueueLearnedCounts(counts)
+            let words = hasStore
+                ? LearnedWords.newWords(from: counts, added: added, personalWords: storePersonal, notIn: lexicon)
+                : []
             buildLearnedLexicon(words)
             buildSessionLexicon()
         }
@@ -205,32 +204,7 @@ public extension SwipeDecoderEngine {
     func refreshLearnedCounts() {
         let counts = storedLearnedWords?.counts ?? [:]
         queue.async { [self] in
-            guard counts != queueLearnedCounts else { return }
-            var changed: [String] = []
-            for (word, value) in counts where queueLearnedCounts[word] != value {
-                changed.append(word)
-            }
-            for word in queueLearnedCounts.keys where counts[word] == nil {
-                changed.append(word)
-            }
-            queueLearnedCounts = counts
-            if changed.count <= 8 {
-                var table = queueUnigramTable
-                for word in changed {
-                    table.update(
-                        spelling: word,
-                        learnedCount: counts[word] ?? 0,
-                        isPersonal: personalWords.contains(word),
-                        lexicon: lexicon
-                    )
-                }
-                queueUnigramTable = table
-                unigramTable = table
-            } else {
-                let table = UserUnigramTable(learnedCounts: counts, personalWords: personalWords, lexicon: lexicon)
-                queueUnigramTable = table
-                unigramTable = table
-            }
+            syncQueueLearnedCounts(counts)
         }
     }
 
@@ -248,7 +222,8 @@ public extension SwipeDecoderEngine {
     /// the user's active pairs, the user's non-function words, and the current field's session cache.
     func personalizedPredictions(after context: [String], demoted: Set<String>, limit: Int) -> [String] {
         guard limit > 0, !context.isEmpty, let model = contextModel else { return [] }
-        let unigrams = unigramTable
+        let unigramSnapshot = snapshotUnigramTable()
+        let unigrams = unigramSnapshot.table
         let phrases = phraseTable
         let session = sessionCache
         let fromSession = session.predictions(
@@ -257,8 +232,8 @@ public extension SwipeDecoderEngine {
             limit: Self.personalSessionPool
         )
         let fromPairs = phrases.predictions(after: context, limit: Self.personalPairPool)
-        let fromUnigrams = unigrams.predictions(
-            unigramLogProbabilities: { model.unigramLogProbabilities(of: $0) }, limit: Self.personalUnigramPool
+        let fromUnigrams = cachedUnigramPredictions(
+            snapshot: unigramSnapshot, model: model, limit: Self.personalUnigramPool
         )
         let fromModel = model.predictions(after: context, limit: max(limit * 4, Self.searchLimit) + demoted.count)
         var seen = Set<String>()

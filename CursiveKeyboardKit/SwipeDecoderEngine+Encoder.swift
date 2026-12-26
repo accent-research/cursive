@@ -191,9 +191,30 @@ extension SwipeDecoderEngine {
         let duration = (last.time - first.time) * 1000
         if duration > 1e-3 {
             let count = max(2, Int((duration / (1000.0 / 60.0)).rounded()) + 1)
-            series = (0 ..< count).map { index in
-                let time = first.time + (last.time - first.time) * Double(index) / Double(count - 1)
-                return interpolate(points, at: time)
+            let spanTotal = last.time - first.time
+            series = []
+            series.reserveCapacity(count)
+            var next = 0
+            for index in 0 ..< count {
+                let time = first.time + spanTotal * Double(index) / Double(count - 1)
+                while next < points.count, points[next].time < time {
+                    next += 1
+                }
+                if next >= points.count {
+                    series.append(points[points.count - 1])
+                } else if next == 0 {
+                    series.append(points[0])
+                } else {
+                    let lhs = points[next - 1]
+                    let rhs = points[next]
+                    let span = rhs.time - lhs.time
+                    let fraction = span > 0 ? (time - lhs.time) / span : 0
+                    series.append(SwipePoint(
+                        x: lhs.x + (rhs.x - lhs.x) * fraction,
+                        y: lhs.y + (rhs.y - lhs.y) * fraction,
+                        time: time
+                    ))
+                }
             }
         }
         return (0 ..< pointCount).map { index in
