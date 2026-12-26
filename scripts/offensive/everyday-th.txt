@@ -1,0 +1,7 @@
+# Everyday Thai words / idioms excluded from LDNOOBW/th (audited 2026-12-26).
+# Shrimp paste (common everyday food ingredient).
+กะปิ
+# To flow / pour / shed (e.g. tears, water).
+หลั่ง
+# Literally "to clean the fridge".
+ล้างตู้เย็น

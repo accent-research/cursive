@@ -42,6 +42,7 @@ $BASE/pl 98cf824e3692255645c5a72d5913f26fd4f20930f725683b4c96bb312ca5d9b3 pl
 $BASE/pt 05ef524b0bb7f83f87257f6ec4dabf70e16b8bb6930f769fb93deaf608ff196d pt
 $BASE/ru 2598adabd2b761733d72a68d8ee4fcc1d2c38f2f85b6ff489985c6ce1d93bf75 ru
 $BASE/sv 77f3f99a89bd3b2bde6a654741bacfcb3acca3f5c804af4d8d3fea11e09ea562 sv
+$BASE/th 835036d87a3a67738e388cd6de92e3c995c186a1427b4e830fe7b85483c257e7 th
 $BASE/tr 6c7ae03baee0f3fdc22eed169030567669005dad9a1923e0b571c4bd4f2f2ab5 tr
 $BASE/zh a1d9aa037c8b039ef3b40148b3364ce2ca62ce4a955b7082a16ad99f6cbd1bc0 zh
 $BASE/LICENSE 55bfbc1759943f7d19acfc68e35644b7fbe10cd8d39ab3551ce5ecff5dda9979 LDNOOBW-LICENSE.txt
@@ -83,3 +84,6 @@ python3 scripts/offensive/build_offensive.py --multilang ja "$DIR/ja" \
 python3 scripts/offensive/build_offensive.py --multilang hi "$DIR/hi" \
     scripts/offensive/slurs-multilang.sha256 "CursiveKeyboard/OffensiveWords/OffensiveWords-hi.tsv" \
     --everyday scripts/offensive/everyday-hi.txt
+python3 scripts/offensive/build_offensive.py --multilang th "$DIR/th" \
+    scripts/offensive/slurs-multilang.sha256 "CursiveKeyboard/OffensiveWords/OffensiveWords-th.tsv" \
+    --everyday scripts/offensive/everyday-th.txt

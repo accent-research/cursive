@@ -33,7 +33,7 @@ LEXICON_EXTRA_MIN_COUNT=50000
 C4_COMMIT="1588ec454efa1a09f29cd18ddd04fe05fc8653a2"
 C4_EN_BASE="https://huggingface.co/datasets/allenai/c4/resolve/$C4_COMMIT/en"
 C4_MULTI_BASE="https://huggingface.co/datasets/allenai/c4/resolve/$C4_COMMIT/multilingual"
-ALL_LANGS="en-GB en-CA en-AU es fr-FR fr-CA de pt it nl tr pl sv no da fi cs sk hu ro ca id vi ms ru kk uk bg be sr mk ky mn tg el hy ka sl lt lv et is sq eu gl cy ga mt af sw fil az uz ar he fa ur ko zh-Hans zh-Hant ja hi"
+ALL_LANGS="en-GB en-CA en-AU es fr-FR fr-CA de pt it nl tr pl sv no da fi cs sk hu ro ca id vi ms ru kk uk bg be sr mk ky mn tg el hy ka sl lt lv et is sq eu gl cy ga mt af sw fil az uz ar he fa ur ko zh-Hans zh-Hant ja hi th"
 
 TARGET_LANGS="$ALL_LANGS"
 CORPUS_DIR=""
@@ -161,6 +161,7 @@ shard_info_for_prefix() {
         sr) echo "c4-sr-00000.json.gz|$C4_MULTI_BASE/c4-sr.tfrecord-00000-of-00256.json.gz|2e3d295505af35856166dd1958b995a6f8a7d025c9dfef611dad13d2bb49f598" ;;
         sw) echo "c4-sw-00000.json.gz|$C4_MULTI_BASE/c4-sw.tfrecord-00000-of-00032.json.gz|523f2ee59144230dc9d37a3255478498635f829a8421fd2a8780a68e8b5b889a" ;;
         tg) echo "c4-tg-00000.json.gz|$C4_MULTI_BASE/c4-tg.tfrecord-00000-of-00064.json.gz|b4009d7eb7c33453a5c4251bba7cb388e09548b249caddd11b2e7400bdc8b686" ;;
+        th) echo "c4-th-00000.json.gz|$C4_MULTI_BASE/c4-th.tfrecord-00000-of-01024.json.gz|90b1c5f2a3aded3be019e3fd310b8b0cc2786fc301e18895b28121b1d39a5704" ;;
         uk) echo "c4-uk-00000.json.gz|$C4_MULTI_BASE/c4-uk.tfrecord-00000-of-01024.json.gz|cab5315283806c96c699c67489e0b7574f7d324b40689e5aadc86ec115ab422a" ;;
         ur) echo "c4-ur-00000.json.gz|$C4_MULTI_BASE/c4-ur.tfrecord-00000-of-00128.json.gz|e874d202908e9cce0422d27a8f7e6e4a1bda8e83855e16704eee111160d39309" ;;
         uz) echo "c4-uz-00000.json.gz|$C4_MULTI_BASE/c4-uz.tfrecord-00000-of-00032.json.gz|63454856affaf5ba17e070f6aaeed45c0d403ef22bc753c47cbb5648be4e687f" ;;
@@ -180,7 +181,7 @@ c4_prefix_for_lang() {
         nl) echo "nl" ;;
         he) echo "iw" ;;
         zh-Hans|zh-Hant) echo "zh" ;;
-        tr|pl|sv|no|da|fi|cs|sk|hu|ro|ca|id|vi|ms|ru|kk|uk|bg|be|sr|mk|ky|mn|tg|el|hy|ka|sl|lt|lv|et|is|sq|eu|gl|cy|ga|mt|af|sw|fil|az|uz|ar|fa|ur|ko|ja|hi) echo "$1" ;;
+        tr|pl|sv|no|da|fi|cs|sk|hu|ro|ca|id|vi|ms|ru|kk|uk|bg|be|sr|mk|ky|mn|tg|el|hy|ka|sl|lt|lv|et|is|sq|eu|gl|cy|ga|mt|af|sw|fil|az|uz|ar|fa|ur|ko|ja|hi|th) echo "$1" ;;
         *) echo "" ;;
     esac
 }
@@ -355,6 +356,33 @@ ensure_ja_sources() {
     fetch_pinned_ja_file "dictionary09.txt" "$MOZC/dictionary09.txt" "1258bf824c44186917a6501884f336b7c04aad1983e7d7e60573800ef39aa886"
 }
 
+fetch_pinned_th_file() {
+    name="$1"
+    url="$2"
+    expected_sha="$3"
+    dest="$CACHE_DIR/th/$name"
+    mkdir -p "$CACHE_DIR/th"
+    if [ -f "$dest" ] && [ "$(sha256_of "$dest")" = "$expected_sha" ]; then
+        return 0
+    fi
+    rm -f "$dest"
+    echo "Fetching $url..." >&2
+    curl --fail --silent --show-error --location --proto "=https" --tlsv1.2 "$url" -o "$dest.part"
+    actual=$(sha256_of "$dest.part")
+    if [ "$actual" != "$expected_sha" ]; then
+        rm -f "$dest.part"
+        echo "error: checksum mismatch for $url (expected $expected_sha, got $actual)" >&2
+        exit 1
+    fi
+    mv "$dest.part" "$dest"
+}
+
+ensure_th_sources() {
+    fetch_pinned_th_file "thaidict.txt" \
+        "https://raw.githubusercontent.com/unicode-org/icu/37111b824325da8a7d0500c7073372d2d65c0334/icu4c/source/data/brkitr/dictionaries/thaidict.txt" \
+        "3166abde40c0f44ab91c28f5ce96d7d1472cb7882e1c0bda0a72f8f69dba4274"
+}
+
 for lang in $TARGET_LANGS; do
     lang_out="$OUT_ROOT/$lang"
     mkdir -p "$lang_out"
@@ -384,6 +412,16 @@ for lang in $TARGET_LANGS; do
     fi
 
     case "$lang" in
+        th)
+            ensure_th_sources
+            python3 "$TOOLS/build_thai_pack.py" \
+                --corpus "$corpus_file" \
+                --thaidict "$CACHE_DIR/th/thaidict.txt" \
+                --max-docs "$MAX_DOCS" \
+                --out-dir "$lang_out" \
+                --lexicon-compiler "$WORK/build-simple-lexicon" \
+                $pkg_args
+            ;;
         hi)
             python3 "$TOOLS/build_hindi_pack.py" \
                 --corpus "$corpus_file" \

@@ -80,6 +80,13 @@ All sources are strictly permissive and pinned by commit and SHA-256 in `scripts
 | `allenai/c4` `ja` (`multilingual/c4-ja.tfrecord-00000-of-01024.json.gz`, commit `1588ec45…`, SHA-256 `fd25c276…`) | Offline corpus in `ThirdParty/LanguagePacks/cache/` (builds `lang-ja.aar`) | ODC-By 1.0 (plus Common Crawl terms of use) | Modern Japanese web text used for unigram frequency weighting, Katakana loanwords, and `CNG3` v4 bigram/trigram context probabilities. |
 | `google/mozc` OSS dictionary (`src/data/dictionary_oss/dictionary00.txt`–`dictionary09.txt`, commit `83e3c2bc…`, all 10 SHA-256s pinned in `scripts/build-language-packs.sh`) | Offline pack builder; license texts copied to `Licenses/Mozc-LICENSE.txt` (SHA-256 `44cdd923…`) and `Licenses/Mozc-Dictionary-README.txt` (SHA-256 `6b1de66b…`) | BSD 3-Clause / IPAdic (NAIST, ICOT Free Software, Public Domain Okinawa Dictionary) | Kana-Kanji reading/surface/cost dictionary mapped to canonical Hepburn keys matching `JapaneseRomajiConverter.hiraganaToKey`. |
 
+## Thai language pack (optional Apple-hosted `.aar`; built by `scripts/build-language-packs.sh --lang th`)
+All sources are strictly permissive and pinned by commit and SHA-256 in `scripts/build-language-packs.sh` and `scripts/fetch-dictionary.sh`.
+| Item | Where | License | Notes |
+|---|---|---|---|
+| `allenai/c4` `th` (`multilingual/c4-th.tfrecord-00000-of-01024.json.gz`, commit `1588ec45…`, SHA-256 `90b1c5f2…`) | Offline corpus in `ThirdParty/LanguagePacks/cache/` (builds `lang-th.aar`) | ODC-By 1.0 (plus Common Crawl terms of use) | Modern Thai web text segmented in two passes to estimate unigram weights, discover high-PMI compounds, and count `CNG3` v4 bigram/trigram context probabilities. |
+| `unicode-org/icu` `thaidict.txt` (`icu4c/source/data/brkitr/dictionaries/thaidict.txt`, commit `37111b82…`, SHA-256 `3166abde…`) | Offline pack builder; license copied to `Licenses/ICU-LICENSE.txt` (SHA-256 `e0982766…`) | Unicode License v3 | Base Thai word-break dictionary (`26,383` entries) used for offline DP segmentation in `scripts/dictionary/build_thai_pack.py`. |
+
 ## Training data (gitignored, fetched by `training/fetch-training-data.sh`; never in the app)
 
 | Item | Where | License | Notes |
