@@ -174,14 +174,21 @@ struct SystemLanguageBootstrapTests {
         #expect(secondTry)
         #expect(settings.primaryLanguage == .es)
         #expect(settings.letterLayout == .qwertySpanish)
+    }
 
-        // Existing user with stored primaryLanguage is never overridden even without bootstrap flag.
+    @Test func bootstrapNeverOverridesStoredChoice() async throws {
+        let container = try makeTempDir()
+        defer { try? FileManager.default.removeItem(at: container) }
         let (existingDefaults, existingSuite) = try makeDefaults()
         defer { existingDefaults.removePersistentDomain(forName: existingSuite) }
         existingDefaults.set(KeyboardLanguage.enUS.rawValue, forKey: KeyboardLanguage.primaryKey)
+
+        let client = StubClient(result: .failure(MockError.offline))
+        let manager = LanguagePackManager(client: client, containerURL: container)
+        let sharedFile = container.appending(path: "settings.plist")
         var existingSettings = KeyboardSettings()
         existingSettings.primaryLanguage = .enUS
-        client.downloadedLanguages.removeAll()
+
         let skipped = await manager.bootstrapSystemLanguageIfNeeded(
             preferredLanguages: ["de-DE"],
             defaults: existingDefaults
