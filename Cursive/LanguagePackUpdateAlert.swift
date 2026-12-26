@@ -3,6 +3,7 @@ import SwiftUI
 
 @MainActor
 private struct LanguagePackUpdatePromptModifier: ViewModifier {
+    @Binding var settings: KeyboardSettings
     let manager: LanguagePackManager
     @State private var promptedLanguages: Set<KeyboardLanguage> = []
     @State private var pendingAlertLanguages: [KeyboardLanguage] = []
@@ -12,6 +13,9 @@ private struct LanguagePackUpdatePromptModifier: ViewModifier {
         content
             .task {
                 guard !UITestHook.isActive else { return }
+                await manager.bootstrapSystemLanguageIfNeeded { language in
+                    LanguagePackManager.activateBootstrappedLanguage(language, in: &settings)
+                }
                 let updates = await manager.checkForUpdates()
                 let unprompted = updates.filter { !promptedLanguages.contains($0) }
                 guard !unprompted.isEmpty else { return }
@@ -41,7 +45,10 @@ private struct LanguagePackUpdatePromptModifier: ViewModifier {
 }
 
 extension View {
-    func languagePackUpdatePrompt(manager: LanguagePackManager) -> some View {
-        modifier(LanguagePackUpdatePromptModifier(manager: manager))
+    func languagePackUpdatePrompt(
+        settings: Binding<KeyboardSettings>,
+        manager: LanguagePackManager
+    ) -> some View {
+        modifier(LanguagePackUpdatePromptModifier(settings: settings, manager: manager))
     }
 }

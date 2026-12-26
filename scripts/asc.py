@@ -19,6 +19,12 @@ Commands:
     share-beta <build> <group>... [--version <marketing_version>]
                                  attach a build to the named beta groups and submit for external
                                  Beta App Review when an external group is included
+    sync-testflight-localizations <json_path> [<build_number> [<marketing_version>]]
+                                 upsert betaAppLocalizations (and betaBuildLocalizations when a
+                                 build number is given) for every locale in <json_path>
+    sync-store-localizations <json_path> [--version <marketing_version>]
+                                 upsert appInfoLocalizations and appStoreVersionLocalizations for
+                                 every locale in <json_path> when the target version is editable
     media <dir> <kind>           replace the App Store version's screenshots and preview for one
                                  device size (kind: iphone or ipad) with <dir>/*.png and preview.mp4,
                                  made by scripts/app-store-media.sh
@@ -46,7 +52,8 @@ API = "https://api.appstoreconnect.apple.com/v1"
 
 
 def config() -> dict:
-    env = Path(__file__).with_name("appstoreconnect.env").read_text()
+    env_path = Path(os.environ.get("ASC_ENV_PATH") or Path(__file__).with_name("appstoreconnect.env"))
+    env = env_path.read_text()
     values = dict(re.findall(r'^(\w+)="?([^"\n]*)"?$', env, re.M))
     values["ASC_KEY_PATH"] = os.path.expandvars(values["ASC_KEY_PATH"])
     return values
@@ -156,6 +163,28 @@ def main():
         if len(positional) < 2:
             sys.exit("usage: share-beta <build> <group>... [--version <marketing_version>]")
         share_beta(positional[0], positional[1:], marketing_version=marketing_version)
+    elif cmd == "sync-testflight-localizations":
+        if not (1 <= len(args) <= 3):
+            sys.exit("usage: sync-testflight-localizations <json_path> [<build_number> [<marketing_version>]]")
+        sync_testflight_localizations(
+            Path(args[0]),
+            args[1] if len(args) >= 2 else None,
+            args[2] if len(args) >= 3 else None,
+        )
+    elif cmd == "sync-store-localizations":
+        marketing_version = None
+        positional = []
+        idx = 0
+        while idx < len(args):
+            if args[idx] == "--version" and idx + 1 < len(args):
+                marketing_version = args[idx + 1]
+                idx += 2
+            else:
+                positional.append(args[idx])
+                idx += 1
+        if len(positional) != 1:
+            sys.exit("usage: sync-store-localizations <json_path> [--version <marketing_version>]")
+        sync_store_localizations(Path(positional[0]), marketing_version=marketing_version)
     elif cmd == "media":
         upload_media(Path(args[0]), args[1])
     else:
@@ -364,6 +393,150 @@ def share_beta(build_number: str, group_names: list[str], marketing_version: str
                 sys.exit(f"POST /betaAppReviewSubmissions: {status} {json.dumps(payload)[:500]}")
             else:
                 print(f"submitted build {build_number} for external Beta App Review")
+
+
+def sync_testflight_localizations(
+    json_path: Path,
+    build_number: str | None = None,
+    marketing_version: str | None = None,
+) -> None:
+    entries: dict[str, dict] = json.loads(json_path.read_text(encoding="utf-8"))
+    aid = app_id()
+    existing_app = {
+        item["attributes"]["locale"]: item["id"]
+        for item in call("GET", f"/apps/{aid}/betaAppLocalizations?limit=100")["data"]
+    }
+    app_ok = 0
+    for locale, data in sorted(entries.items()):
+        attrs = {
+            "description": data["betaAppDescription"],
+            "feedbackEmail": "support@accentresearch.dev",
+            "marketingUrl": data["marketingUrl"],
+            "privacyPolicyUrl": data["privacyPolicyUrl"],
+        }
+        if locale in existing_app:
+            lid = existing_app[locale]
+            call("PATCH", f"/betaAppLocalizations/{lid}", {
+                "data": {"type": "betaAppLocalizations", "id": lid, "attributes": attrs}
+            })
+        else:
+            call("POST", "/betaAppLocalizations", {
+                "data": {
+                    "type": "betaAppLocalizations",
+                    "attributes": {"locale": locale, **attrs},
+                    "relationships": {"app": {"data": {"type": "apps", "id": aid}}},
+                }
+            })
+        app_ok += 1
+    print(f"betaAppLocalizations synced: {app_ok}/{len(entries)}")
+
+    if build_number is not None:
+        bid = build_id(build_number, marketing_version)
+        existing_build = {
+            item["attributes"]["locale"]: item["id"]
+            for item in call("GET", f"/builds/{bid}/betaBuildLocalizations?limit=100")["data"]
+        }
+        build_ok = 0
+        for locale, data in sorted(entries.items()):
+            attrs = {"whatsNew": data["whatToTest"]}
+            if locale in existing_build:
+                lid = existing_build[locale]
+                call("PATCH", f"/betaBuildLocalizations/{lid}", {
+                    "data": {"type": "betaBuildLocalizations", "id": lid, "attributes": attrs}
+                })
+            else:
+                call("POST", "/betaBuildLocalizations", {
+                    "data": {
+                        "type": "betaBuildLocalizations",
+                        "attributes": {"locale": locale, **attrs},
+                        "relationships": {"build": {"data": {"type": "builds", "id": bid}}},
+                    }
+                })
+            build_ok += 1
+        print(f"betaBuildLocalizations synced for build {build_number}: {build_ok}/{len(entries)}")
+
+
+def sync_store_localizations(json_path: Path, marketing_version: str | None = None) -> None:
+    entries: dict[str, dict] = json.loads(json_path.read_text(encoding="utf-8"))
+    aid = app_id()
+    versions = call("GET", f"/apps/{aid}/appStoreVersions?limit=10")["data"]
+    if marketing_version:
+        target = next((v for v in versions if v["attributes"].get("versionString") == marketing_version), None)
+        if target is None:
+            sys.exit(f"no appStoreVersion {marketing_version!r} yet (open it after the current review clears)")
+    else:
+        target = versions[0]
+    ver_id = target["id"]
+    ver_str = target["attributes"].get("versionString")
+    ver_state = target["attributes"].get("appStoreState")
+    if ver_state in ("WAITING_FOR_REVIEW", "IN_REVIEW", "PENDING_DEVELOPER_RELEASE", "READY_FOR_SALE"):
+        sys.exit(f"appStoreVersion {ver_str} is {ver_state} (not editable); run again once {ver_str} is editable")
+
+    infos = call("GET", f"/apps/{aid}/appInfos?limit=10")["data"]
+    editable_info = next(
+        (i for i in infos if i["attributes"].get("appStoreState") not in ("READY_FOR_SALE", "WAITING_FOR_REVIEW", "IN_REVIEW")),
+        None,
+    )
+    if editable_info is not None:
+        info_id = editable_info["id"]
+        existing_info = {
+            item["attributes"]["locale"]: item["id"]
+            for item in call("GET", f"/appInfos/{info_id}/appInfoLocalizations?limit=100")["data"]
+        }
+        info_ok = 0
+        for locale, data in sorted(entries.items()):
+            attrs = {
+                "name": data["name"],
+                "subtitle": data["subtitle"],
+                "privacyPolicyUrl": data["privacyPolicyUrl"],
+            }
+            if locale in existing_info:
+                lid = existing_info[locale]
+                call("PATCH", f"/appInfoLocalizations/{lid}", {
+                    "data": {"type": "appInfoLocalizations", "id": lid, "attributes": attrs}
+                })
+            else:
+                call("POST", "/appInfoLocalizations", {
+                    "data": {
+                        "type": "appInfoLocalizations",
+                        "attributes": {"locale": locale, **attrs},
+                        "relationships": {"appInfo": {"data": {"type": "appInfos", "id": info_id}}},
+                    }
+                })
+            info_ok += 1
+        print(f"appInfoLocalizations synced: {info_ok}/{len(entries)}")
+    else:
+        print("appInfoLocalizations skipped: no editable appInfo")
+
+    existing_ver = {
+        item["attributes"]["locale"]: item["id"]
+        for item in call("GET", f"/appStoreVersions/{ver_id}/appStoreVersionLocalizations?limit=100")["data"]
+    }
+    ver_ok = 0
+    for locale, data in sorted(entries.items()):
+        attrs = {
+            "description": data["description"],
+            "keywords": data["keywords"],
+            "promotionalText": data["promotionalText"],
+            "whatsNew": data["whatsNew"],
+            "marketingUrl": data["marketingUrl"],
+            "supportUrl": data["supportUrl"],
+        }
+        if locale in existing_ver:
+            lid = existing_ver[locale]
+            call("PATCH", f"/appStoreVersionLocalizations/{lid}", {
+                "data": {"type": "appStoreVersionLocalizations", "id": lid, "attributes": attrs}
+            })
+        else:
+            call("POST", "/appStoreVersionLocalizations", {
+                "data": {
+                    "type": "appStoreVersionLocalizations",
+                    "attributes": {"locale": locale, **attrs},
+                    "relationships": {"appStoreVersion": {"data": {"type": "appStoreVersions", "id": ver_id}}},
+                }
+            })
+        ver_ok += 1
+    print(f"appStoreVersionLocalizations synced for {ver_str}: {ver_ok}/{len(entries)}")
 
 
 # Display types for the sizes App Store Connect requires; smaller devices are scaled from these.
