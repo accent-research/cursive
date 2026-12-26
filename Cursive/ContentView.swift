@@ -71,7 +71,10 @@ struct ContentView: View {
                     } header: {
                         Text("Try it")
                     } footer: {
-                        Text("Slide from a word's first letter up into the suggestions bar to capitalize it.")
+                        Text(
+                            "Slide from a word's first letter up into the suggestions bar to capitalize it, "
+                                + "or loop above the keys for ALL CAPS."
+                        )
                     }
 
                     Section {

@@ -11,11 +11,13 @@ nonisolated enum SwipeUpTutorial {
 
     enum Mode: String, CaseIterable, Sendable {
         case word
+        case allCaps
         case singleLetter
 
         var title: String {
             switch self {
             case .word: String(localized: "Capitalize a word", bundle: AppStrings.bundle)
+            case .allCaps: String(localized: "ALL CAPS", bundle: AppStrings.bundle)
             case .singleLetter: String(localized: "Single capital", bundle: AppStrings.bundle)
             }
         }
@@ -26,6 +28,11 @@ nonisolated enum SwipeUpTutorial {
                 String(localized: """
                     Touch a word's first letter, slide up into the suggestions bar above the keys, and \
                     continue through the rest of the word.
+                    """, bundle: AppStrings.bundle)
+            case .allCaps:
+                String(localized: """
+                    Touch a word's first letter, slide up into the suggestions bar and loop above the keys \
+                    (or dip up into the bar twice), then continue through the rest of the word.
                     """, bundle: AppStrings.bundle)
             case .singleLetter:
                 String(localized: """
@@ -38,6 +45,7 @@ nonisolated enum SwipeUpTutorial {
         var placeholder: String {
             switch self {
             case .word: String(localized: "Swipe “Cursive” (or any word)", bundle: AppStrings.bundle)
+            case .allCaps: String(localized: "Swipe “CURSIVE” (or any word)", bundle: AppStrings.bundle)
             case .singleLetter: String(localized: "Swipe up and lift in the bar", bundle: AppStrings.bundle)
             }
         }
@@ -46,6 +54,9 @@ nonisolated enum SwipeUpTutorial {
     enum Outcome: Equatable, Sendable {
         case capitalizedWord(String)
         case lowercaseWord(String)
+        case allCapsWord(String)
+        case titleCaseInAllCapsMode(String)
+        case lowercaseInAllCapsMode(String)
         case singleCapitalInWordMode(String)
         case tappedLetter
         case capitalLetter(String)
@@ -54,7 +65,7 @@ nonisolated enum SwipeUpTutorial {
 
         var isSuccess: Bool {
             switch self {
-            case .capitalizedWord, .capitalLetter: true
+            case .capitalizedWord, .allCapsWord, .capitalLetter: true
             default: false
             }
         }
@@ -67,6 +78,18 @@ nonisolated enum SwipeUpTutorial {
                 String(localized: """
                     “\(word)” stayed lowercase — slide up into the suggestions bar right from the first \
                     letter before moving sideways.
+                    """, bundle: AppStrings.bundle)
+            case let .allCapsWord(word):
+                String(localized: "Swiped “\(word)” in ALL CAPS!", bundle: AppStrings.bundle)
+            case let .titleCaseInAllCapsMode(word):
+                String(localized: """
+                    “\(word)” capitalized only the first letter — loop above the keys (or dip into the bar \
+                    twice) before continuing the swipe.
+                    """, bundle: AppStrings.bundle)
+            case let .lowercaseInAllCapsMode(word):
+                String(localized: """
+                    “\(word)” stayed lowercase — slide up into the suggestions bar and loop above the keys \
+                    before moving sideways.
                     """, bundle: AppStrings.bundle)
             case let .singleCapitalInWordMode(letter):
                 String(localized: """
@@ -121,13 +144,22 @@ nonisolated enum SwipeUpTutorial {
             .filter { $0.isLetter || $0 == "'" || $0 == "’" }
         guard let first = letters.first, first.isLetter else { return nil }
         if appendedMidWord && letters.count == 1 {
-            if mode == .word { return .tappedLetter }
+            if mode == .word || mode == .allCaps { return .tappedLetter }
             return first.isUppercase ? .capitalLetter(String(first)) : .lowercaseLetter(String(first))
         }
         switch mode {
         case .word:
             if letters.count >= 2 {
                 return first.isUppercase ? .capitalizedWord(letters) : .lowercaseWord(letters)
+            }
+            return first.isUppercase ? .singleCapitalInWordMode(String(first)) : .tappedLetter
+        case .allCaps:
+            if letters.count >= 2 {
+                let alpha = letters.filter(\.isLetter)
+                if !alpha.isEmpty && alpha.allSatisfy(\.isUppercase) {
+                    return .allCapsWord(letters)
+                }
+                return first.isUppercase ? .titleCaseInAllCapsMode(letters) : .lowercaseInAllCapsMode(letters)
             }
             return first.isUppercase ? .singleCapitalInWordMode(String(first)) : .tappedLetter
         case .singleLetter:
@@ -164,6 +196,23 @@ nonisolated enum SwipeUpTutorial {
         return tiles
     }
 
+    private static func interpolateSegment(from start: CGPoint, to end: CGPoint, steps: Int) -> [CGPoint] {
+        guard steps > 0 else { return [start, end] }
+        return (0 ... steps).map { step in
+            let frac = CGFloat(step) / CGFloat(steps)
+            return CGPoint(x: start.x + (end.x - start.x) * frac, y: start.y + (end.y - start.y) * frac)
+        }
+    }
+}
+
+nonisolated extension SwipeUpTutorial {
+    struct BarPreview: Equatable, Sendable {
+        let left: String?
+        let center: String?
+        let right: String?
+        let highlighted: Bool
+    }
+
     static func sampledPath(
         for layout: LetterLayout, mode: Mode, in size: CGSize, barHeight: CGFloat = 28, barGap: CGFloat = 8
     ) -> [CGPoint] {
@@ -178,6 +227,9 @@ nonisolated enum SwipeUpTutorial {
             return interpolateSegment(from: origin, to: CGPoint(x: origin.x, y: barApexY), steps: 14)
         }
         let restCenters = sequence.dropFirst().compactMap { centers[$0] }
+        if mode == .allCaps {
+            return allCapsPath(origin: origin, restCenters: restCenters, size: size, barHeight: barHeight)
+        }
         let firstNext = restCenters.first ?? origin
         let shiftDirection: CGFloat = firstNext.x >= origin.x ? 1 : -1
         let preferredOffset = min(max((firstNext.x - origin.x) * 0.18, -14), 14)
@@ -227,35 +279,56 @@ nonisolated enum SwipeUpTutorial {
         return (trail, points.last ?? first)
     }
 
-    struct BarPreview: Equatable, Sendable {
-        let left: String?
-        let center: String?
-        let right: String?
-        let highlighted: Bool
-    }
-
     static func barPreview(mode: Mode, progress: Double) -> BarPreview {
         switch mode {
         case .word:
             if progress < 0.18 { return BarPreview(left: nil, center: nil, right: nil, highlighted: false) }
             if progress < 0.45 { return BarPreview(left: "c", center: "C", right: nil, highlighted: true) }
             return BarPreview(left: "cursive", center: "Cursive", right: "curves", highlighted: true)
+        case .allCaps:
+            if progress < 0.14 { return BarPreview(left: nil, center: nil, right: nil, highlighted: false) }
+            if progress < 0.32 { return BarPreview(left: "c", center: "C", right: nil, highlighted: true) }
+            if progress < 0.52 { return BarPreview(left: "c", center: "ALL CAPS", right: nil, highlighted: true) }
+            return BarPreview(left: "cursive", center: "CURSIVE", right: "curves", highlighted: true)
         case .singleLetter:
             if progress < 0.45 { return BarPreview(left: nil, center: nil, right: nil, highlighted: false) }
             return BarPreview(left: "c", center: "C", right: nil, highlighted: true)
         }
     }
 
-    private static func interpolateSegment(from start: CGPoint, to end: CGPoint, steps: Int) -> [CGPoint] {
-        guard steps > 0 else { return [start, end] }
-        return (0 ... steps).map { step in
-            let frac = CGFloat(step) / CGFloat(steps)
-            return CGPoint(x: start.x + (end.x - start.x) * frac, y: start.y + (end.y - start.y) * frac)
+    private static func allCapsPath(
+        origin: CGPoint,
+        restCenters: [CGPoint],
+        size: CGSize,
+        barHeight: CGFloat
+    ) -> [CGPoint] {
+        let firstNext = restCenters.first ?? origin
+        let shiftDirection: CGFloat = firstNext.x >= origin.x ? 1 : -1
+        let loopRadiusX: CGFloat = min(14, size.width * 0.06)
+        let loopRadiusY: CGFloat = max(4, barHeight * 0.28)
+        let loopCenterX = min(
+            max(origin.x + shiftDirection * loopRadiusX * 0.35, loopRadiusX + 6),
+            max(loopRadiusX + 6, size.width - loopRadiusX - 6)
+        )
+        let loopCenterY = barHeight * 0.50
+        let loopPoints: [CGPoint] = (0 ... 16).map { step in
+            let angle = CGFloat.pi / 2 - shiftDirection * (2 * CGFloat.pi) * CGFloat(step) / 16
+            return CGPoint(
+                x: loopCenterX + cos(angle) * loopRadiusX,
+                y: loopCenterY + sin(angle) * loopRadiusY
+            )
         }
+        var samples = interpolateSegment(from: origin, to: loopPoints[0], steps: 8)
+        samples.append(contentsOf: loopPoints.dropFirst())
+        if let lastLoop = loopPoints.last {
+            let returnWaypoints = [lastLoop] + restCenters
+            for (start, end) in zip(returnWaypoints, returnWaypoints.dropFirst()) {
+                samples.append(contentsOf: interpolateSegment(from: start, to: end, steps: 10).dropFirst())
+            }
+        }
+        return samples
     }
-}
 
-nonisolated extension SwipeUpTutorial {
     /// Demo key sequence for `layout`: `"cursive"` on Latin layouts containing those letters,
     /// or five distinct keys sampled across the layout's rows on non-Latin scripts.
     static func demoCharacters(for layout: LetterLayout) -> [Character] {
