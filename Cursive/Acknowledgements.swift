@@ -186,5 +186,12 @@ struct Acknowledgement: Identifiable {
                 """, bundle: AppStrings.bundle),
             license: "BSD 3-Clause / IPAdic", files: ["Mozc-LICENSE.txt", "Mozc-Dictionary-README.txt"]
         ),
+        Acknowledgement(
+            name: "ICU (Unicode Consortium)",
+            about: String(localized: """
+                Thai word-break dictionary used offline to segment text for the optional Thai language pack.
+                """, bundle: AppStrings.bundle),
+            license: "Unicode License v3", files: ["ICU-LICENSE.txt"]
+        ),
     ]
 }

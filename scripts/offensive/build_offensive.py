@@ -22,9 +22,17 @@ def lines(path: str) -> list[str]:
 
 def lower_for(word: str, lang: str) -> str:
     norm = unicodedata.normalize("NFC", word)
+    if lang == "th":
+        return norm.replace("\u0e4d\u0e32", "\u0e33")
     if lang in ("tr", "az"):
         return norm.replace("İ", "i").replace("I", "ı").lower()
     return norm.lower()
+
+
+def is_multilang_word_char(ch: str, lang: str) -> bool:
+    if ch.isalpha() or ch in "-'":
+        return True
+    return lang == "th" and 0x0E01 <= ord(ch) <= 0x0E4E
 
 
 def build_english(ldnoobw: str, dictionary: str, slur_file: str, everyday_file: str, out: str) -> None:
@@ -86,9 +94,11 @@ def build_multilang(
     levels: dict[str, str] = {}
     for raw in lines(ldnoobw):
         word = unicodedata.normalize("NFC", raw)
+        if scope == "th":
+            word = word.replace("\u0e4d\u0e32", "\u0e33")
         if char_table is not None:
             word = word.translate(char_table)
-        if not word or " " in word or not all(ch.isalpha() or ch in "-'" for ch in word):
+        if not word or " " in word or not all(is_multilang_word_char(ch, scope) for ch in word):
             continue
         low = lower_for(word, scope)
         if low in everyday:

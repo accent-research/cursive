@@ -51,7 +51,7 @@ struct ThaiTests {
         #expect(KeyboardLanguage.th.returnKeyLabel == "รีเทิร์น")
         #expect(KeyboardLanguage.th.nativeTitle == "ไทย")
         #expect(KeyboardLanguage.th.assetPackID == "lang-th")
-        #expect(KeyboardLanguage.th.uiLocalizationCode == nil)
+        #expect(KeyboardLanguage.th.uiLocalizationCode == "th")
 
         #expect(LetterLayout.thaiKedmanee.script == .thai)
         #expect(LetterLayout.thaiKedmanee.hasFourLetterRows)

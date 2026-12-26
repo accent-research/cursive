@@ -131,6 +131,9 @@ fetch_pack_license "Mozc-LICENSE.txt" \
 fetch_pack_license "Mozc-Dictionary-README.txt" \
     "https://raw.githubusercontent.com/google/mozc/83e3c2bc7dd937cdfaeefc12dffce68a1e4a58bb/src/data/dictionary_oss/README.txt" \
     "6b1de66bc6fa30e0b45dc45b8c8f6c57bd78aff923c261a3efffac8eb86f7bac"
+fetch_pack_license "ICU-LICENSE.txt" \
+    "https://raw.githubusercontent.com/unicode-org/icu/37111b824325da8a7d0500c7073372d2d65c0334/LICENSE" \
+    "e09827667e0bb3c808b2a463548ba814a5e6249b67353234d70c8dfc2bcc417d"
 
 if [ "$(cat "$OUT_DIR/.version" 2>/dev/null || true)" = "$STAMP" ] && [ -f "$LEXICON_DIR/en-US.lexicon" ] &&
     [ "${1:-}" != "--force" ]; then
