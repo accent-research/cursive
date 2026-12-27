@@ -145,6 +145,11 @@ extension KeyboardViewController {
         let engine = lexicon.flatMap { lexicon in
             encoder.map { SwipeDecoderEngine(encoder: $0, lexicon: lexicon, contextModel: contextModel) }
         }
+        if let engine, let lexicon, let connURL = resources?.connectionURL {
+            engine.japaneseConnectionMatrix = JapaneseConnectionMatrix(
+                contentsOf: connURL, expectedEntries: lexicon.entryCount
+            )
+        }
         let loadMs = (ProcessInfo.processInfo.systemUptime - start) * 1000
         SwipeSignposts.event("ModelsLoad", milliseconds: loadMs)
         let readout = engine == nil

@@ -136,6 +136,7 @@ extension Autocorrection {
         contextLogProbabilities: (([String]) -> [Float]?)?,
         pairLogProbability: ((String, String) -> Float?)?,
         pairUpperBound: ((String, String) -> (upper: Float, fallback: Float)?)? = nil,
+        endLogProbability: (([String]) -> Float?)? = nil,
         tapContext: TapContext? = nil,
         model: ChannelModel = .standard
     ) -> String? {
@@ -148,7 +149,7 @@ extension Autocorrection {
             demotionPenalty: demotionPenalty, learnedUses: learnedUses,
             atSentenceStart: atSentenceStart, contextLogProbabilities: contextLogProbabilities,
             pairLogProbability: pairLogProbability, pairUpperBound: pairUpperBound,
-            tapContext: tapContext, model: model
+            endLogProbability: endLogProbability, tapContext: tapContext, model: model
         ), decision.logOdds >= model.threshold(
             strength, typedIsWord: decision.typedIsWord,
             isContraction: decision.isContraction, commonRealOverride: decision.commonRealOverride
@@ -179,6 +180,7 @@ extension Autocorrection {
         contextLogProbabilities: (([String]) -> [Float]?)?,
         pairLogProbability: ((String, String) -> Float?)?,
         pairUpperBound: ((String, String) -> (upper: Float, fallback: Float)?)? = nil,
+        endLogProbability: (([String]) -> Float?)? = nil,
         retroactive: RetroactiveScoring? = nil,
         tapContext: TapContext? = nil,
         model: ChannelModel = .standard
@@ -228,7 +230,7 @@ extension Autocorrection {
             demotionPenalty: demotionPenalty, learnedUses: learnedUses,
             contextLogProbabilities: contextLogProbabilities,
             pairLogProbability: pairLogProbability, pairUpperBound: pairUpperBound,
-            retroactive: retroactive, model: model
+            endLogProbability: endLogProbability, retroactive: retroactive, model: model
         )
         return decide(
             readings, typed: typed, key: key, typedIsWord: typedIsWord,

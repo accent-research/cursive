@@ -6,6 +6,9 @@ extension Autocorrection {
     /// Margin (nats) below the best candidate's exact score at which a candidate's fast upper
     /// bound safely prunes a neural context-model call (`exp(-8) ≈ 0.00033`).
     static let neuralPruneMargin: Float = 8
+    static let sentenceEndWeight: Float = 0.7
+    static let sentenceEndFloor: Float = -14
+    static let maxSentenceEndCandidates = 6
 
     struct RetroactiveScoring {
         var floor: Float
@@ -45,6 +48,7 @@ extension Autocorrection {
         contextLogProbabilities: (([String]) -> [Float]?)?,
         pairLogProbability: ((String, String) -> Float?)?,
         pairUpperBound: ((String, String) -> (upper: Float, fallback: Float)?)?,
+        endLogProbability: (([String]) -> Float?)? = nil,
         retroactive: RetroactiveScoring?, model: ChannelModel
     ) {
         splitHyphenated(&readings)
@@ -77,7 +81,7 @@ extension Autocorrection {
         scoreStandard(
             &readings, typedLength: typedLength, context: context,
             pairLogProbability: pairLogProbability, pairUpperBound: pairUpperBound,
-            adjust: adjust, model: model
+            endLogProbability: endLogProbability, adjust: adjust, model: model
         )
     }
 
@@ -94,6 +98,7 @@ extension Autocorrection {
         _ readings: inout [Reading], typedLength: Int, context: [Float]?,
         pairLogProbability: ((String, String) -> Float?)?,
         pairUpperBound: ((String, String) -> (upper: Float, fallback: Float)?)?,
+        endLogProbability: (([String]) -> Float?)?,
         adjust: (Float, Reading) -> Float, model: ChannelModel
     ) {
         var bestLeader: Float = -.infinity
@@ -120,7 +125,12 @@ extension Autocorrection {
             readings[index].languageModel = adjust(logProbability, reading)
             bestLeader = max(bestLeader, readings[index].score)
         }
-        guard !deferredPairs.isEmpty, let context, let pairLogProbability else { return }
+        guard !deferredPairs.isEmpty, let context, let pairLogProbability else {
+            if let endLogProbability {
+                applySentenceEndScoring(&readings, endLogProbability: endLogProbability)
+            }
+            return
+        }
         if let pairUpperBound {
             scorePrunedPairs(
                 &readings, indices: deferredPairs, context: context, bestLeader: &bestLeader,
@@ -134,6 +144,46 @@ extension Autocorrection {
                 let rawLM = pairLM(base: context[index], second: second, reading: reading, model: model)
                 readings[index].languageModel = adjust(rawLM, reading)
             }
+        }
+        if let endLogProbability {
+            applySentenceEndScoring(&readings, endLogProbability: endLogProbability)
+        }
+    }
+
+    private static func applySentenceEndScoring(
+        _ readings: inout [Reading],
+        endLogProbability: ([String]) -> Float?
+    ) {
+        guard let typedIndex = readings.firstIndex(where: \.isTyped),
+              let rawTypedEnd = endLogProbability(readings[typedIndex].words)
+        else { return }
+        let flooredEnd: (Float) -> Float = { sentenceEndWeight * max($0, sentenceEndFloor) }
+        let minEndTerm = sentenceEndWeight * sentenceEndFloor
+        let typedEndTerm = flooredEnd(rawTypedEnd)
+        readings[typedIndex].languageModel += typedEndTerm
+        var cache: [[String]: Float] = [readings[typedIndex].words: typedEndTerm]
+        var neuralCalls = 0
+        var bestPostScore = readings[typedIndex].score
+        let nonTyped = readings.indices
+            .filter { $0 != typedIndex }
+            .sorted { readings[$0].score > readings[$1].score }
+        for index in nonTyped {
+            let words = readings[index].words
+            let term: Float
+            if let cached = cache[words] {
+                term = cached
+            } else if neuralCalls < maxSentenceEndCandidates,
+                      readings[index].score >= bestPostScore - neuralPruneMargin
+            {
+                neuralCalls += 1
+                let computed = endLogProbability(words).map(flooredEnd) ?? minEndTerm
+                cache[words] = computed
+                term = computed
+            } else {
+                term = minEndTerm
+            }
+            readings[index].languageModel += term
+            bestPostScore = max(bestPostScore, readings[index].score)
         }
     }
 

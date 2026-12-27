@@ -15,6 +15,7 @@ compact CNG3 v4 ja.ngram, ja-manifest.json, and optional lang-ja.aar.
 from __future__ import annotations
 
 import argparse
+from array import array
 from collections import Counter, defaultdict
 import gzip
 import json
@@ -194,13 +195,48 @@ def cost_to_prior(cost: int, surface: str) -> int:
     return max(1, int(round(80000.0 * math.exp(-eff_cost / 1400.0))))
 
 
+CCON_MAGIC = b"CCON"
+CCON_VERSION = 1
+CCON_CLASSES = 256
+CCON_EXACT_POS = 192
+CCON_STEP = 0.08
+CCON_COST_CENTER = 3811.0
+CCON_COST_SCALE = 1400.0
+CCON_ALT_POS_COST_DELTA = 4300
+
+
+def _select_top_two_pos(rows: list[tuple[int, int, int]]) -> tuple[tuple[int, int], tuple[int, int]]:
+    """Selects up to 2 distinct (lid, rid) grammatical classes within cost <= best_cost + delta."""
+    rows.sort()
+    best_cost = rows[0][0]
+    first = (rows[0][1], rows[0][2])
+    second: tuple[int, int] | None = None
+    for cost, lid, rid in rows[1:]:
+        if cost > best_cost + CCON_ALT_POS_COST_DELTA:
+            break
+        cand = (lid, rid)
+        if cand != first:
+            second = cand
+            break
+    return (first, second if second is not None else first)
+
+
 def load_mozc_dictionaries(
     mozc_dir: Path,
-) -> tuple[dict[tuple[str, str], int], dict[str, int]]:
-    """Loads Mozc dictionary00..09.txt into (key, surface)->best_prior and surface->best_cost."""
-    # Keep best (lowest) Mozc cost per (key, surface) so duplicate POS rows don't inflate weights.
+) -> tuple[
+    dict[tuple[str, str], int],
+    dict[str, int],
+    dict[tuple[str, str], tuple[tuple[int, int], tuple[int, int]]],
+    tuple[tuple[int, int], tuple[int, int]],
+]:
+    """Loads Mozc dictionary00..09.txt into (key, surface)->best_prior, surface->best_cost,
+    (key, surface)->top-2 (lid, rid) POS slots, and default Katakana noun POS slots."""
+    # Keep best (lowest) Mozc cost per (key, surface) so duplicate POS rows don't inflate weights,
+    # while retaining up to 2 distinct POS rows within CCON_ALT_POS_COST_DELTA for CCON envelopes.
     best_pair_cost: dict[tuple[str, str], int] = {}
+    pair_rows: dict[tuple[str, str], list[tuple[int, int, int]]] = defaultdict(list)
     best_surface_cost: dict[str, int] = {}
+    kata_pos_counts: Counter[tuple[int, int]] = Counter()
     key_cache: dict[str, str] = {}
 
     for idx in range(10):
@@ -212,12 +248,14 @@ def load_mozc_dictionaries(
                 parts = line.rstrip("\n").split("\t")
                 if len(parts) < 5:
                     continue
-                reading, _lid, _rid, cost_str, surface = parts[:5]
+                reading, lid_str, rid_str, cost_str, surface = parts[:5]
                 if not READING_RE.match(reading) or not SURFACE_RE.match(surface):
                     continue
                 if reading.startswith("ー") or surface.startswith("ー"):
                     continue
                 try:
+                    lid = int(lid_str)
+                    rid = int(rid_str)
                     cost = int(cost_str)
                 except ValueError:
                     continue
@@ -228,15 +266,20 @@ def load_mozc_dictionaries(
                 if not KEY_ASCII_RE.match(key):
                     continue
                 pair = (key, surface)
+                pair_rows[pair].append((cost, lid, rid))
                 prev_pair = best_pair_cost.get(pair)
                 if prev_pair is None or cost < prev_pair:
                     best_pair_cost[pair] = cost
+                if KATA_ONLY_RE.match(surface):
+                    kata_pos_counts[(lid, rid)] += 1
                 prev_surf = best_surface_cost.get(surface)
                 if prev_surf is None or cost < prev_surf:
                     best_surface_cost[surface] = cost
 
+    best_pair_pos = {pair: _select_top_two_pos(rows) for pair, rows in pair_rows.items()}
     pair_priors = {pair: cost_to_prior(cost, pair[1]) for pair, cost in best_pair_cost.items()}
-    return pair_priors, best_surface_cost
+    default_kata = kata_pos_counts.most_common(1)[0][0] if kata_pos_counts else (0, 0)
+    return pair_priors, best_surface_cost, best_pair_pos, (default_kata, default_kata)
 
 
 def build_seg_scores(best_surface_cost: dict[str, int]) -> dict[str, float]:
@@ -362,6 +405,136 @@ def _read_cvlx_v1_ids(lexicon_path: Path) -> tuple[dict[str, int], int, int]:
     return ids, entries, pool
 
 
+def _read_cvlx_v1_key_spellings(lexicon_path: Path) -> list[tuple[str, str]]:
+    """Walks CVLX v1 trie nodes in exact index order -> [(key, spelling), ...] for all entries."""
+    data = lexicon_path.read_bytes()
+    magic, version, nodes, entries, _pool = struct.unpack_from("<5I", data, 0)
+    if magic != 0x584C5643 or version != 1:
+        raise SystemExit(f"{lexicon_path}: expected CVLX v1 lexicon (got version={version})")
+    nodes_at = 32
+    entries_at = nodes_at + 12 * nodes
+    pool_at = entries_at + 8 * entries
+    result: list[tuple[str, str]] = [("", "")] * entries
+    stack: list[tuple[int, str]] = [(0, "")]
+    while stack:
+        node_id, prefix = stack.pop()
+        first_child, first_entry, child_count, _letter, entry_count, _best = struct.unpack_from(
+            "<IIBBBB", data, nodes_at + 12 * node_id
+        )
+        if entry_count:
+            for offset in range(entry_count):
+                idx = first_entry + offset
+                p_off, p_len = struct.unpack_from("<IB", data, entries_at + 8 * idx)
+                spelling = data[pool_at + p_off : pool_at + p_off + p_len].decode("utf-8")
+                result[idx] = (prefix, spelling)
+        for c_off in range(child_count):
+            cid = first_child + c_off
+            c_letter = data[nodes_at + 12 * cid + 9]
+            stack.append((cid, prefix + chr(97 + c_letter)))
+    return result
+
+
+def build_ccon_v1(
+    conn_path: Path,
+    lexicon_path: Path,
+    pair_pos: dict[tuple[str, str], tuple[tuple[int, int], tuple[int, int]]],
+    default_kata_pos: tuple[tuple[int, int], tuple[int, int]],
+    out_conn_path: Path,
+) -> tuple[int, int]:
+    """Builds compact CCON v1 quantized 2-slot POS connection matrix (<=256 classes, Int8 deltas)."""
+    key_spellings = _read_cvlx_v1_key_spellings(lexicon_path)
+    entry_pos: list[tuple[tuple[int, int], tuple[int, int]]] = []
+    pos_freq: Counter[int] = Counter()
+    for key, spelling in key_spellings:
+        slots = pair_pos.get((key, spelling))
+        if slots is None:
+            slots = default_kata_pos if KATA_ONLY_RE.match(spelling) else ((0, 0), (0, 0))
+        entry_pos.append(slots)
+        pos_freq[slots[0][0]] += 1
+        pos_freq[slots[0][1]] += 1
+        if slots[1] != slots[0]:
+            pos_freq[slots[1][0]] += 1
+            pos_freq[slots[1][1]] += 1
+
+    with conn_path.open("r", encoding="ascii") as handle:
+        dim = int(handle.readline().strip())
+        costs = array("h")
+        for line in handle:
+            val = int(line)
+            if val < -32768:
+                val = -32768
+            elif val > 32767:
+                val = 32767
+            costs.append(val)
+    if len(costs) != dim * dim:
+        raise SystemExit(f"{conn_path}: expected {dim * dim} costs, got {len(costs)}")
+
+    # Class 0 = BOS/EOS (Mozc POS ID 0); next CCON_EXACT_POS-1 = most frequent active POS IDs.
+    active = [pid for pid, _ in pos_freq.most_common() if 0 < pid < dim]
+    exact_ids = [0] + active[: CCON_EXACT_POS - 1]
+    remaining = active[CCON_EXACT_POS - 1 :]
+    probe_ids = exact_ids[:64]
+
+    def profile(pid: int) -> tuple[int, ...]:
+        row = pid * dim
+        return tuple(costs[row + q] for q in probe_ids) + tuple(costs[q * dim + pid] for q in probe_ids)
+
+    # Greedy medoid selection for remaining tail classes up to CCON_CLASSES.
+    tail_budget = min(CCON_CLASSES - len(exact_ids), len(remaining))
+    medoids: list[int] = []
+    if tail_budget > 0:
+        step = max(1, len(remaining) // tail_budget)
+        medoids = [remaining[i * step] for i in range(tail_budget)]
+    class_rep = exact_ids + medoids
+    n_classes = len(class_rep)
+
+    pid_to_class: dict[int, int] = {pid: cls for cls, pid in enumerate(exact_ids)}
+    if medoids:
+        medoid_profiles = [profile(m) for m in medoids]
+        base_cls = len(exact_ids)
+        for pid in remaining:
+            prof = profile(pid)
+            best_c = 0
+            best_d = 1 << 60
+            for idx, mprof in enumerate(medoid_profiles):
+                dist = sum(abs(a - b) for a, b in zip(prof, mprof))
+                if dist < best_d:
+                    best_d = dist
+                    best_c = idx
+            pid_to_class[pid] = base_cls + best_c
+
+    # Quantize class-to-class connection costs centered at CCON_COST_CENTER.
+    matrix = bytearray(n_classes * n_classes)
+    for r_cls, rid in enumerate(class_rep):
+        row = rid * dim
+        out_row = r_cls * n_classes
+        for l_cls, lid in enumerate(class_rep):
+            delta = (CCON_COST_CENTER - costs[row + lid]) / CCON_COST_SCALE
+            q = max(-127, min(127, int(round(delta / CCON_STEP))))
+            matrix[out_row + l_cls] = q & 0xFF
+
+    # 4 bytes per entry: (l0_cls, r0_cls, l1_cls, r1_cls) — already 4-byte aligned.
+    pairs = bytearray(len(entry_pos) * 4)
+    for i, ((l0, r0), (l1, r1)) in enumerate(entry_pos):
+        base = i * 4
+        pairs[base] = pid_to_class.get(l0, 0)
+        pairs[base + 1] = pid_to_class.get(r0, 0)
+        pairs[base + 2] = pid_to_class.get(l1, 0)
+        pairs[base + 3] = pid_to_class.get(r1, 0)
+
+    header = struct.pack(
+        "<4sIIIIf8x",
+        CCON_MAGIC,
+        CCON_VERSION,
+        len(entry_pos),
+        n_classes,
+        0,
+        CCON_STEP,
+    )
+    out_conn_path.write_bytes(header + bytes(pairs) + bytes(matrix))
+    return n_classes, len(entry_pos)
+
+
 def count_ja_ngrams(
     corpus_path: Path,
     seg_scores: dict[str, float],
@@ -415,7 +588,7 @@ def main() -> None:
     args = parser.parse_args()
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    pair_priors, best_surface_cost = load_mozc_dictionaries(args.mozc_dir)
+    pair_priors, best_surface_cost, pair_pos, default_kata_pos = load_mozc_dictionaries(args.mozc_dir)
     seg_scores = build_seg_scores(best_surface_cost)
     print(
         f"[ja] loaded mozc pairs={len(pair_priors)} surfaces={len(best_surface_cost)}",
@@ -457,10 +630,18 @@ def main() -> None:
         out_ngram, lex_entries, lex_pool, uni, id_bi, id_tri,
         args.min_bigram, args.min_trigram, args.prune, args.bits,
     )
+    conn_file = args.mozc_dir / "connection_single_column.txt"
+    out_conn = args.out_dir / "ja.conn"
+    conn_note = ""
+    if conn_file.is_file():
+        n_classes, n_conn_entries = build_ccon_v1(conn_file, out_lex, pair_pos, default_kata_pos, out_conn)
+        conn_note = f" conn={out_conn.stat().st_size // 1024}KB({n_classes}cls/{n_conn_entries}ent)"
+    else:
+        out_conn.unlink(missing_ok=True)
     write_ba_manifest(out_manifest, "ja", args.out_dir)
     print(
         f"[ja] docs={docs} entries={lex_entries} bigrams={nb} contexts={nc} trigrams={nt} "
-        f"lex={out_lex.stat().st_size // 1024}KB ngram={out_ngram.stat().st_size // 1024}KB",
+        f"lex={out_lex.stat().st_size // 1024}KB ngram={out_ngram.stat().st_size // 1024}KB{conn_note}",
         flush=True,
     )
 

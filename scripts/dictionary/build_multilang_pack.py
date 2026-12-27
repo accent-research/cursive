@@ -408,13 +408,17 @@ def write_cng3_v4(
 
 def write_ba_manifest(manifest_path: Path, lang: str, out_dir: Path) -> None:
     pack_id = f"lang-{lang.lower()}"
+    selectors = [
+        {"fileSource": str((out_dir / f"{lang}.lexicon").name), "fileDestination": f"{lang}.lexicon"},
+        {"fileSource": str((out_dir / f"{lang}.ngram").name), "fileDestination": f"{lang}.ngram"},
+    ]
+    conn_file = out_dir / f"{lang}.conn"
+    if conn_file.is_file():
+        selectors.append({"fileSource": conn_file.name, "fileDestination": f"{lang}.conn"})
     manifest = {
         "assetPackID": pack_id,
         "downloadPolicy": {"onDemand": {}},
-        "fileSelectors": [
-            {"fileSource": str((out_dir / f"{lang}.lexicon").name), "fileDestination": f"{lang}.lexicon"},
-            {"fileSource": str((out_dir / f"{lang}.ngram").name), "fileDestination": f"{lang}.ngram"},
-        ],
+        "fileSelectors": selectors,
         "platforms": ["iOS"],
     }
     manifest_path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")

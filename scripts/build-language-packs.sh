@@ -354,6 +354,7 @@ ensure_ja_sources() {
     fetch_pinned_ja_file "dictionary07.txt" "$MOZC/dictionary07.txt" "d05ecfb3d4e4ae721637dba56ff63057255ebb8e350b0e2996796df9323a5755"
     fetch_pinned_ja_file "dictionary08.txt" "$MOZC/dictionary08.txt" "b5446c22b68efed2f8b070abd8b127d352a74c21398e59ab40dbf5b4f8ae8906"
     fetch_pinned_ja_file "dictionary09.txt" "$MOZC/dictionary09.txt" "1258bf824c44186917a6501884f336b7c04aad1983e7d7e60573800ef39aa886"
+    fetch_pinned_ja_file "connection_single_column.txt" "$MOZC/connection_single_column.txt" "07aa59453223ecbff74739b5219da7bfdc6a3691a6f8a13a56fc2d4d509432c5"
 }
 
 fetch_pinned_th_file() {

@@ -38,36 +38,52 @@ public nonisolated enum JapaneseComposer {
     }
 
     private static let maxRerankEntries = 12
-    private static let maxSentenceRerankEntries = 8
 
-    private struct QueryContext {
+    struct QueryContext {
         let lexicons: [Lexicon]
+        let primaryLexicon: Lexicon?
         let contextModel: (any ContextModel)?
+        let connectionMatrix: JapaneseConnectionMatrix?
         let before: [String]
         var rawCache: [String: [Lexicon.Entry]] = [:]
+        var indexCache: [String: Int] = [:]
+
+        mutating func entryIndex(forKey key: String, spelling: String) -> Int? {
+            guard connectionMatrix != nil, let primaryLexicon else { return nil }
+            let cacheKey = key + "\t" + spelling
+            if let cached = indexCache[cacheKey] {
+                return cached >= 0 ? cached : nil
+            }
+            let found = primaryLexicon.entryIndex(forKey: key, spelling: spelling)
+            indexCache[cacheKey] = found ?? -1
+            return found
+        }
+
+        mutating func rawEntries(_ key: String) -> [Lexicon.Entry] {
+            guard !key.isEmpty else { return [] }
+            if let cached = rawCache[key] {
+                return cached
+            }
+            var bestBySpelling: [String: UInt8] = [:]
+            for lexicon in lexicons where lexicon.script == .latin {
+                for entry in lexicon.lookup(key) {
+                    bestBySpelling[entry.spelling] = max(bestBySpelling[entry.spelling] ?? 0, entry.frequency)
+                }
+            }
+            let entries = bestBySpelling.map { Lexicon.Entry(spelling: $0.key, frequency: $0.value) }
+                .sorted { lhs, rhs in
+                    lhs.frequency != rhs.frequency ? lhs.frequency > rhs.frequency : lhs.spelling < rhs.spelling
+                }
+            rawCache[key] = entries
+            return entries
+        }
 
         mutating func lookupRanked(
             _ key: String,
             before overrideContext: [String]? = nil,
             maxRerank: Int = JapaneseComposer.maxRerankEntries
         ) -> [Lexicon.Entry] {
-            guard !key.isEmpty else { return [] }
-            let entries: [Lexicon.Entry]
-            if let cached = rawCache[key] {
-                entries = cached
-            } else {
-                var bestBySpelling: [String: UInt8] = [:]
-                for lexicon in lexicons where lexicon.script == .latin {
-                    for entry in lexicon.lookup(key) {
-                        bestBySpelling[entry.spelling] = max(bestBySpelling[entry.spelling] ?? 0, entry.frequency)
-                    }
-                }
-                entries = bestBySpelling.map { Lexicon.Entry(spelling: $0.key, frequency: $0.value) }
-                    .sorted { lhs, rhs in
-                        lhs.frequency != rhs.frequency ? lhs.frequency > rhs.frequency : lhs.spelling < rhs.spelling
-                    }
-                rawCache[key] = entries
-            }
+            let entries = rawEntries(key)
             guard !entries.isEmpty else { return [] }
             let activeContext = overrideContext ?? before
             guard let contextModel, !activeContext.isEmpty, entries.count > 1, maxRerank > 1 else {
@@ -92,6 +108,7 @@ public nonisolated enum JapaneseComposer {
         pendingLatin: String = "",
         lexicons: [Lexicon],
         contextModel: (any ContextModel)? = nil,
+        connectionMatrix: JapaneseConnectionMatrix? = nil,
         before context: [String] = [],
         deprioritized: Set<String> = [],
         limit: Int = 12
@@ -103,7 +120,11 @@ public nonisolated enum JapaneseComposer {
         let effectiveConsumed = trailingN ? hiragana.count + 1 : hiragana.count
         let fullKey = JapaneseRomajiConverter.hiraganaToKey(effectiveHiragana)
         var collector = CandidateCollector(limit: limit)
-        var query = QueryContext(lexicons: lexicons, contextModel: contextModel, before: context)
+        let primary = lexicons.first { $0.script == .latin }
+        var query = QueryContext(
+            lexicons: lexicons, primaryLexicon: primary, contextModel: contextModel,
+            connectionMatrix: connectionMatrix, before: context
+        )
 
         // 1. Exact full-span matches.
         if !fullKey.isEmpty {
@@ -138,51 +159,6 @@ public nonisolated enum JapaneseComposer {
             collector.add(display, consumed: display.count)
         }
         return demoteDeprioritized(collector.items, raw: display, deprioritized: deprioritized)
-    }
-
-    private static func composeSentence(chars: [Character], query: inout QueryContext) -> String? {
-        let count = chars.count
-        let negInf: Float = -1e9
-        var dpScore = [Float](repeating: negInf, count: count + 1)
-        var dpText = [String](repeating: "", count: count + 1)
-        var dpPrev = [Int](repeating: -1, count: count + 1)
-        dpScore[0] = 0
-
-        for end in 1 ... count {
-            let minStart = max(0, end - 8)
-            for start in minStart ..< end where dpScore[start] > negInf * 0.5 {
-                let slice = String(chars[start ..< end])
-                let spanKey = JapaneseRomajiConverter.hiraganaToKey(slice)
-                let ctx = start == 0 ? query.before : [dpText[start]]
-                let spanLen = end - start
-                if let best = query.lookupRanked(
-                    spanKey, before: ctx, maxRerank: maxSentenceRerankEntries
-                ).first {
-                    let wordPenalty: Float = 4.5
-                    let score = dpScore[start] + (Float(best.frequency) - 255.0) * 0.08 - wordPenalty
-                    if score > dpScore[end] {
-                        dpScore[end] = score
-                        dpText[end] = best.spelling
-                        dpPrev[end] = start
-                    }
-                } else if spanLen == 1 {
-                    let score = dpScore[start] - 26.0
-                    if score > dpScore[end] {
-                        dpScore[end] = score
-                        dpText[end] = slice
-                        dpPrev[end] = start
-                    }
-                }
-            }
-        }
-        guard dpScore[count] > negInf * 0.5 else { return nil }
-        var parts: [String] = []
-        var cursor = count
-        while cursor > 0 {
-            parts.append(dpText[cursor])
-            cursor = dpPrev[cursor]
-        }
-        return parts.reversed().joined()
     }
 
     private static func addPrefixCandidates(

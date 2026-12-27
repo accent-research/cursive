@@ -189,6 +189,21 @@ public final nonisolated class Lexicon: @unchecked Sendable {
         return entry(at: index).spelling
     }
 
+    /// The global index of an exact `spelling` stored under an explicit trie `key` (O(key.count),
+    /// zero reverse-index build). Used by `JapaneseComposer` to look up `CCON` POS classes.
+    public func entryIndex(forKey key: String, spelling: String) -> Int? {
+        guard let encoded = LexiconFormat.key(for: key, script: script),
+              let node = node(forKey: encoded)
+        else { return nil }
+        let base = nodeBase(node)
+        let first = Int(u32(base + 4))
+        let count = Int(bytes[base + 10])
+        for index in first ..< first + count where entry(at: index).spelling == spelling {
+            return index
+        }
+        return nil
+    }
+
     /// The global index of the first entry (in file order) whose spelling, lowercased with
     /// straight apostrophes, is `word` lowercased: the word's id in an n-gram table that shares
     /// this lexicon's vocabulary (`NGramModel`, format CNG3). "Hill" and "hill" share one id.
