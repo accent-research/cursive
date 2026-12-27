@@ -209,22 +209,86 @@ class NGram:
 
         d = path.read_bytes()
         assert d[:4] == b"CNG3", f"{path}: not a CNG3 table"
-        version, V, nb, nc, nt, levels, step, lex_entries, _ = struct.unpack_from("<IIIIIIfII", d, 4)
-        self.ids, entries, _ = lexicon_vocabulary(lexicon)
-        assert entries == lex_entries, "table built against another dictionary"
-        self.start, self.unk, self.step = V - 2, V - 1, step
-        o = 44 if version >= 4 else 40
+        version = struct.unpack_from("<I", d, 4)[0]
+        self.version = version
         pad = lambda n: (n + 3) // 4 * 4  # noqa: E731
-        self.uni = np.frombuffer(d, np.uint8, V, o).astype(np.float64) * -step
-        o += pad(V)
-        self.bi_book = np.frombuffer(d, "<f4", levels, o).astype(np.float64)
-        self.tri_book = np.frombuffer(d, "<f4", levels, o + 4 * levels).astype(np.float64)
-        o += 8 * levels
 
         def entries3(offset, n):
             raw = np.frombuffer(d, np.uint8, 3 * n, offset).reshape(n, 3).astype(np.int64)
             v = raw[:, 0] | raw[:, 1] << 8 | raw[:, 2] << 16
             return v & 0x3FFFF, v >> 18
+
+        self.ids, entries, _ = lexicon_vocabulary(lexicon)
+        if version == 5:
+            (
+                _,
+                V,
+                nb,
+                nc2,
+                nt,
+                nc3,
+                nq,
+                levels,
+                step,
+                lex_entries,
+                _,
+                uni_norm,
+                bo_levels,
+                kn_step,
+                kn_norm,
+            ) = struct.unpack_from("<IIIIIIIIfIIfIff", d, 4)
+            assert entries == lex_entries, "table built against another dictionary"
+            self.start, self.unk, self.step = V - 2, V - 1, step
+            self.uni_norm, self.kn_step, self.kn_norm = uni_norm, kn_step, kn_norm
+            o = 64
+            self.uni = np.frombuffer(d, np.uint8, V, o).astype(np.float64) * -step - uni_norm
+            o += pad(V)
+            self.kn_uni = np.frombuffer(d, np.uint8, V, o).astype(np.float64) * -kn_step - kn_norm
+            o += pad(V)
+            self.bi_book = np.frombuffer(d, "<f4", levels, o).astype(np.float64)
+            o += 4 * levels
+            self.tri_book = np.frombuffer(d, "<f4", levels, o).astype(np.float64)
+            o += 4 * levels
+            self.quad_book = np.frombuffer(d, "<f4", levels, o).astype(np.float64)
+            o += 4 * levels
+            self.bo1_book = np.frombuffer(d, "<f4", bo_levels, o).astype(np.float64)
+            o += 4 * bo_levels
+            self.bo2_book = np.frombuffer(d, "<f4", bo_levels, o).astype(np.float64)
+            o += 4 * bo_levels
+            self.bo3_book = np.frombuffer(d, "<f4", bo_levels, o).astype(np.float64)
+            o += 4 * bo_levels
+            self.uni_bo = np.frombuffer(d, np.uint8, V, o).astype(np.int64)
+            o += pad(V)
+            self.bi_start = np.frombuffer(d, "<u4", V + 1, o).astype(np.int64)
+            o += 4 * (V + 1)
+            self.bi_word, self.bi_code = entries3(o, nb)
+            o += pad(3 * nb)
+            self.ctx_start = np.frombuffer(d, "<u4", V + 1, o).astype(np.int64)
+            o += 4 * (V + 1)
+            self.ctx_word, self.bo2_code = entries3(o, nc2)
+            o += pad(3 * nc2)
+            self.tri_start = np.frombuffer(d, "<u4", nc2 + 1, o).astype(np.int64)
+            o += 4 * (nc2 + 1)
+            self.tri_word, self.tri_code = entries3(o, nt)
+            o += pad(3 * nt)
+            self.ctx3_start = np.frombuffer(d, "<u4", nc2 + 1, o).astype(np.int64)
+            o += 4 * (nc2 + 1)
+            self.ctx3_word, self.bo3_code = entries3(o, nc3)
+            o += pad(3 * nc3)
+            self.quad_start = np.frombuffer(d, "<u4", nc3 + 1, o).astype(np.int64)
+            o += 4 * (nc3 + 1)
+            self.quad_word, self.quad_code = entries3(o, nq)
+            return
+
+        _, V, nb, nc, nt, levels, step, lex_entries, _ = struct.unpack_from("<IIIIIIfII", d, 4)
+        assert entries == lex_entries, "table built against another dictionary"
+        self.start, self.unk, self.step = V - 2, V - 1, step
+        o = 44 if version >= 4 else 40
+        self.uni = np.frombuffer(d, np.uint8, V, o).astype(np.float64) * -step
+        o += pad(V)
+        self.bi_book = np.frombuffer(d, "<f4", levels, o).astype(np.float64)
+        self.tri_book = np.frombuffer(d, "<f4", levels, o + 4 * levels).astype(np.float64)
+        o += 8 * levels
 
         self.bi_start = np.frombuffer(d, "<u4", V + 1, o).astype(np.int64)
         o += 4 * (V + 1)
@@ -246,8 +310,10 @@ class NGram:
         i = lo + int(np.searchsorted(words[lo:hi], w))
         return i if i < hi and words[i] == w else None
 
-    def score(self, word: str, first: int | None, second: int) -> float:
+    def score(self, word: str, first: int | None, second: int, zeroth: int | None = None) -> float:
         w = self.id(word)
+        if self.version == 5:
+            return self._score_v5(w, zeroth, first, second)
         if first is not None:
             c = self._find(self.ctx_word, self.ctx_start[first], self.ctx_start[first + 1], second)
             if c is not None:
@@ -259,7 +325,45 @@ class NGram:
             return self.BACKOFF + float(self.bi_book[self.bi_code[b]])
         return 2 * self.BACKOFF + float(self.uni[w])
 
-    def context(self, words: list[str]) -> tuple[int | None, int]:
+    def _score_v5(self, w: int, zeroth: int | None, first: int | None, second: int) -> float:
+        if w == self.start:
+            return NEG
+        backoff = 0.0
+        if first is not None:
+            c2 = self._find(self.ctx_word, self.ctx_start[first], self.ctx_start[first + 1], second)
+            if c2 is not None:
+                if zeroth is not None:
+                    c3 = self._find(self.ctx3_word, self.ctx3_start[c2], self.ctx3_start[c2 + 1], zeroth)
+                    if c3 is not None:
+                        q_lo, q_hi = self.quad_start[c3], self.quad_start[c3 + 1]
+                        q = self._find(self.quad_word, q_lo, q_hi, w)
+                        if q is not None:
+                            return float(self.quad_book[self.quad_code[q]])
+                        if q_lo < q_hi:
+                            backoff += float(self.bo3_book[self.bo3_code[c3]])
+                t_lo, t_hi = self.tri_start[c2], self.tri_start[c2 + 1]
+                t = self._find(self.tri_word, t_lo, t_hi, w)
+                if t is not None:
+                    return backoff + float(self.tri_book[self.tri_code[t]])
+                if t_lo < t_hi:
+                    backoff += float(self.bo2_book[self.bo2_code[c2]])
+        b_lo, b_hi = self.bi_start[second], self.bi_start[second + 1]
+        b = self._find(self.bi_word, b_lo, b_hi, w)
+        if b is not None:
+            return backoff + float(self.bi_book[self.bi_code[b]])
+        if b_lo < b_hi:
+            backoff += float(self.bo1_book[self.uni_bo[second]])
+        return backoff + float(self.kn_uni[w])
+
+    def context(self, words: list[str]) -> tuple:
+        if self.version == 5:
+            ids = [self.start] + [self.id(w) for w in words[-3:]]
+            ids = ids[-3:]
+            if len(ids) == 3:
+                return (ids[0], ids[1], ids[2])
+            if len(ids) == 2:
+                return (None, ids[0], ids[1])
+            return (None, None, ids[0])
         ids = [self.start] + [self.id(w) for w in words[-2:]]
         ids = ids[-2:]
         return (ids[0], ids[1]) if len(ids) == 2 else (None, ids[0])
@@ -295,9 +399,15 @@ def _rank(job) -> int:
     cands.sort(key=lambda c: c[4], reverse=True)
     cands = cands[:SEARCH_LIMIT]
     if _W["ngram"] is not None and context is not None:
-        first, second = _W["ngram"].context(context)
-        cands = [(s, f, n, ctc, score + alpha * max(_W["ngram"].score(s, first, second), -14.0))
-                 for s, f, n, ctc, score in cands]
+        ctx = _W["ngram"].context(context)
+        if len(ctx) == 3:
+            zeroth, first, second = ctx
+            cands = [(s, f, n, ctc, score + alpha * max(_W["ngram"].score(s, first, second, zeroth), -14.0))
+                     for s, f, n, ctc, score in cands]
+        else:
+            first, second = ctx
+            cands = [(s, f, n, ctc, score + alpha * max(_W["ngram"].score(s, first, second), -14.0))
+                     for s, f, n, ctc, score in cands]
         cands.sort(key=lambda c: c[4], reverse=True)
     seen = []
     for spelling, *_ in cands:
