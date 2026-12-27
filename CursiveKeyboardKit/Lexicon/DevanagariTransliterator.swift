@@ -108,13 +108,15 @@ public nonisolated enum DevanagariTransliterator {
         return out
     }
 
-    /// Ordered, deduplicated lookup keys for `latin`, covering common Hinglish spelling variants.
+    /// Ordered, deduplicated lookup keys for `latin`, covering common Hinglish spelling variants,
+    /// colloquial clusters, and bounded Hindi medial schwa restorations (capped to 16 keys).
     public static func normalizedQueryKeys(for latin: String) -> [String] {
         let clean = latin.lowercased().filter { $0.isASCII && $0.isLetter }
         guard !clean.isEmpty else { return [] }
         var keys: [String] = []
+        var seen = Set<String>()
         func appendUnique(_ key: String) {
-            guard !key.isEmpty, !keys.contains(key) else { return }
+            guard !key.isEmpty, keys.count < 16, seen.insert(key).inserted else { return }
             keys.append(key)
         }
         appendUnique(clean)
@@ -124,21 +126,59 @@ public nonisolated enum DevanagariTransliterator {
             .replacingOccurrences(of: "oo", with: "u")
             .replacingOccurrences(of: "x", with: "ks")
         appendUnique(primary)
-        // Medial aa -> a (keep leading "aa" for words like "aap", "aaj", "aam").
         let collapsedAA = collapseMedialAA(primary)
         appendUnique(collapsedAA)
         for base in [primary, collapsedAA] {
-            if base.contains("ei") { appendUnique(base.replacingOccurrences(of: "ei", with: "e")) }
-            if base.contains("ph") { appendUnique(base.replacingOccurrences(of: "ph", with: "f")) }
-            if base.contains("f") { appendUnique(base.replacingOccurrences(of: "f", with: "ph")) }
-            if base.hasSuffix("n"), base.count > 2 { appendUnique(String(base.dropLast())) }
-            if !base.hasSuffix("n"), base.count >= 2, let last = base.last, "aeiou".contains(last) {
-                appendUnique(base + "n")
-            }
-            // Trim trailing schwa/a only if length allows (e.g. "bharata" -> "bharat").
-            if base.hasSuffix("a"), base.count > 3 { appendUnique(String(base.dropLast())) }
+            appendHinglishVariants(for: base, append: appendUnique)
         }
+        appendSchwaRestoredKeys(for: primary, append: appendUnique)
         return keys
+    }
+
+    private static func appendHinglishVariants(for base: String, append: (String) -> Void) {
+        let clusters: [(String, String)] = [
+            ("kyunki", "kyonki"), ("kyuki", "kyonki"), ("chahiye", "chahie"),
+            ("accha", "achchha"), ("acha", "achchha"), ("jyada", "zyada"),
+            ("mein", "men"), ("ei", "e"), ("ph", "f"), ("f", "ph"),
+        ]
+        for (src, dst) in clusters where base.contains(src) {
+            append(base.replacingOccurrences(of: src, with: dst))
+        }
+        if base.hasSuffix("n"), base.count > 2 { append(String(base.dropLast())) }
+        if !base.hasSuffix("n"), base.count >= 2, let last = base.last, "aeiou".contains(last) {
+            append(base + "n")
+        }
+        if base.hasSuffix("a"), base.count > 3 { append(String(base.dropLast())) }
+    }
+
+    private static func appendSchwaRestoredKeys(for base: String, append: (String) -> Void) {
+        let chars = Array(base)
+        guard chars.count >= 4 else { return }
+        let vowels: Set<Character> = ["a", "e", "i", "o", "u"]
+        let digraphs: Set<String> = ["kh", "gh", "ch", "jh", "th", "dh", "ph", "bh", "sh", "ng", "ny"]
+        var sites: [Int] = []
+        for idx in 1 ..< (chars.count - 2) {
+            guard vowels.contains(chars[idx - 1]),
+                  !vowels.contains(chars[idx]),
+                  !vowels.contains(chars[idx + 1]),
+                  vowels.contains(chars[idx + 2])
+            else { continue }
+            let pair = String([chars[idx], chars[idx + 1]])
+            if digraphs.contains(pair) || chars[idx] == chars[idx + 1] { continue }
+            sites.append(idx + 1)
+        }
+        for site in sites.prefix(3) {
+            var copy = chars
+            copy.insert("a", at: site)
+            append(String(copy))
+        }
+        if sites.count >= 2 {
+            var copy = chars
+            for site in sites.prefix(2).reversed() {
+                copy.insert("a", at: site)
+            }
+            append(String(copy))
+        }
     }
 
     private static func collapseMedialAA(_ text: String) -> String {

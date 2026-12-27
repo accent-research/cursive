@@ -909,6 +909,9 @@ def write_ba_manifest(manifest_path: Path, lang: str, out_dir: Path) -> None:
     conn_file = out_dir / f"{lang}.conn"
     if conn_file.is_file():
         selectors.append({"fileSource": conn_file.name, "fileDestination": f"{lang}.conn"})
+    pair_file = out_dir / f"{lang}.pair"
+    if pair_file.is_file():
+        selectors.append({"fileSource": pair_file.name, "fileDestination": f"{lang}.pair"})
     manifest = {
         "assetPackID": pack_id,
         "downloadPolicy": {"onDemand": {}},
