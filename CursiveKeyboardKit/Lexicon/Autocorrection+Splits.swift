@@ -249,10 +249,19 @@ extension Autocorrection {
               !tapContext.keyCentres.isEmpty,
               tapContext.keyCentres.count <= LexiconFormat.maxAlphabetSize
         else { return nil }
-        let coords = spaceBarNeighbours.compactMap(\.asciiValue)
-            .filter { $0 >= 97 && $0 <= 122 }
-            .map { tapContext.keyCentres[Int($0 - 97)] }
-            .filter { !$0.x.isNaN && !$0.y.isNaN }
+        var coords = spaceBarNeighbours.compactMap { char -> TapPoint? in
+            guard let key = LexiconFormat.key(for: String(char)), key.count == 1,
+                  Int(key[0]) < tapContext.keyCentres.count
+            else { return nil }
+            let point = tapContext.keyCentres[Int(key[0])]
+            return (!point.x.isNaN && !point.y.isNaN) ? point : nil
+        }
+        if coords.isEmpty {
+            let valid = tapContext.keyCentres.filter { !$0.x.isNaN && !$0.y.isNaN }
+            if let maxY = valid.map(\.y).max() {
+                coords = valid.filter { $0.y >= maxY - 0.5 }
+            }
+        }
         guard let bottomY = coords.map(\.y).max(),
               let minX = coords.map(\.x).min(),
               let maxX = coords.map(\.x).max()
@@ -270,8 +279,10 @@ extension Autocorrection {
         let idx = split.splitIndex
         guard split.isSlip, idx > 0, idx < typedChars.count - 1,
               let geom = spaceSeamGeometry(for: tapContext, tapCount: typedChars.count),
-              let typedAscii = typedChars[idx].asciiValue, typedAscii >= 97, typedAscii <= 122
+              let typedKey = LexiconFormat.key(for: String(typedChars[idx])), typedKey.count == 1,
+              Int(typedKey[0]) < tapContext.effectiveCentres.count
         else { return discrete }
+        let typedIndex = Int(typedKey[0])
         let point = tapContext.points[idx]
         // Exact-centre invariance: only activate continuous space-bar seam lift when the middle tap
         // landed distinctly below the bottom-row key centre toward the space bar.
@@ -288,7 +299,7 @@ extension Autocorrection {
         )
         let effective = tapContext.effectiveCentres
         let keyLL = tapLogLikelihood(
-            point, centre: effective[Int(typedAscii - 97)],
+            point, centre: effective[typedIndex],
             inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2,
             muY: model.motorMuY, tailDF: model.motorTailDF
         )

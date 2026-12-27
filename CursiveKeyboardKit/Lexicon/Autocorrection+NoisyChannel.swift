@@ -258,7 +258,7 @@ extension Autocorrection {
         let normalised = lower.replacingOccurrences(of: "’", with: "'")
         let properOnly = !isCorrectableCasing(typed, atSentenceStart: atSentenceStart) && isCapitalized(typed)
         guard typed.count >= minimumLength, typed.count <= maxSplitTokenLength,
-              typed.allSatisfy({ $0.isLetter || $0 == "'" || $0 == "’" }),
+              typed.allSatisfy(isTokenCharacter),
               isCorrectableCasing(typed, atSentenceStart: atSentenceStart) || properOnly,
               !isUserWord(typed), !isUserWord(lower),
               let key = LexiconFormat.key(for: typed), !lexicons.isEmpty

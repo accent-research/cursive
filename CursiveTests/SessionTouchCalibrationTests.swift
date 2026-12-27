@@ -53,7 +53,7 @@ struct SessionTouchCalibrationTests {
         #expect(outlier.isEmpty)
         #expect(outlier.right == SessionTouchCalibration.HalfAccumulator())
 
-        // Consistent large inlier shifts (0.70 <= 0.75) clamp at maxOffset (0.35).
+        // Consistent large inlier shifts (0.70 <= 0.80) clamp at maxOffset (0.65).
         var clamped = SessionTouchCalibration.empty
         for _ in 0 ..< 25 {
             clamped.recordConfirmedWord("hill", tapContext: tapContext(for: "hill", dx: 0.70, dy: -0.70))
@@ -136,5 +136,196 @@ struct SessionTouchCalibrationTests {
         #expect(!controller.touchCalibration.isEmpty)
         harness.close()
         #expect(controller.touchCalibration.isEmpty)
+    }
+}
+
+/// Tests for `T2.1`: Stage-2 regularized 2×2 affine adaptation, innovation-gated drift tracking,
+/// and non-Latin `CVLX` v2 spatial tap calibration (`.nan`-padded layouts, 24-key Greek, Hangul).
+@MainActor
+struct AffineAndNonLatinTouchCalibrationTests {
+    private static let latinCentres = LetterLayout.qwerty.keyCentres
+
+    private func makeContext(
+        word: String,
+        script: ScriptAlphabet = .latin,
+        centres: [TapPoint],
+        shift: (TapPoint) -> (Float, Float)
+    ) throws -> TapContext {
+        let key = try #require(script.key(for: word))
+        let points = key.map { idx -> TapPoint in
+            let centre = centres[Int(idx)]
+            let (dx, dy) = shift(centre)
+            return TapPoint(x: centre.x + dx, y: centre.y + SessionTouchCalibration.priorMuY + dy)
+        }
+        return TapContext(points: points, keyCentres: centres)
+    }
+
+    @Test func affineJacobianLearnsRadialCompressionAndVerticalShear() throws {
+        var calibration = SessionTouchCalibration.empty
+        let centres = Self.latinCentres
+        let warp: (TapPoint) -> (Float, Float) = { point in
+            // Outer keys pull inward toward x=4.5; top row taps high, bottom row taps low.
+            (Float(-0.08) * (point.x - 4.5), Float(0.14) * (point.y - 1.0))
+        }
+        for word in ["qaz", "plm", "top", "bot", "quiz", "palm", "qaz", "plm", "top", "bot"] {
+            let ctx = try makeContext(word: word, centres: centres, shift: warp)
+            calibration.recordConfirmedWord(word, tapContext: ctx)
+        }
+        let jac = calibration.affineJacobian()
+        #expect(jac.jXX < -0.05)
+        #expect(jac.jYY > 0.04)
+
+        func shift(of letter: Character) throws -> TapPoint {
+            let index = Int(try #require(letter.asciiValue) - 97)
+            return calibration.offset(for: centres[index], in: centres)
+        }
+        let qShift = try shift(of: "q")
+        let tShift = try shift(of: "t")
+        let pShift = try shift(of: "p")
+        let yShift = try shift(of: "y")
+        let bShift = try shift(of: "b")
+        #expect(qShift.x > tShift.x)
+        #expect(pShift.x < yShift.x)
+        #expect(qShift.y < bShift.y)
+    }
+
+    @Test func innovationGateTracksProgressiveDriftPastOldCapWhileRejectingOutlier() throws {
+        var calibration = SessionTouchCalibration.empty
+        let centres = Self.latinCentres
+        for drift in [Float(0.25), 0.35, 0.45, 0.55] {
+            for _ in 0 ..< 4 {
+                let ctx = try makeContext(word: "hill", centres: centres) { _ in (drift, 0) }
+                calibration.recordConfirmedWord("hill", tapContext: ctx)
+            }
+        }
+        let adapted = calibration.rightOffset().x
+        #expect(adapted > 0.36)
+        #expect(adapted <= SessionTouchCalibration.maxOffset)
+
+        let before = calibration
+        let wild = try makeContext(word: "hill", centres: centres) { _ in (adapted + 1.3, 0) }
+        calibration.recordConfirmedWord("hill", tapContext: wild)
+        #expect(calibration.right.count == before.right.count)
+    }
+
+    @Test func nanPaddedCyrillicArabicHebrewAccumulateAndRescueHighIndexLetters() throws {
+        struct LayoutSample {
+            let layout: LetterLayout
+            let script: ScriptAlphabet
+            let words: [String]
+            let expectsNaN: Bool
+        }
+        let samples: [LayoutSample] = [
+            .init(layout: .jcuken, script: .cyrillic, words: ["привет", "яблоко"], expectsNaN: true),
+            .init(layout: .arabic, script: .arabic, words: ["سلام", "يوم"], expectsNaN: true),
+            .init(layout: .hebrew, script: .hebrew, words: ["שלום", "ילד"], expectsNaN: false),
+        ]
+        for sample in samples {
+            let centres = sample.layout.keyCentres
+            #expect(centres.contains { $0.x.isNaN || $0.y.isNaN } == sample.expectsNaN)
+            let split = SessionTouchCalibration.splitX(for: centres)
+            #expect(!split.isNaN)
+
+            var calibration = SessionTouchCalibration.empty
+            let firstCtx = try makeContext(word: sample.words[0], script: sample.script, centres: centres) { _ in
+                (0.15, 0.05)
+            }
+            calibration.recordConfirmedWord(sample.words[0], tapContext: firstCtx, script: sample.script)
+            let countAfterFirst = calibration.left.count + calibration.right.count
+            #expect(countAfterFirst > 0)
+
+            let secondCtx = try makeContext(word: sample.words[1], script: sample.script, centres: centres) { _ in
+                (0.15, 0.05)
+            }
+            calibration.recordConfirmedWord(sample.words[1], tapContext: secondCtx, script: sample.script)
+            let countAfterSecond = calibration.left.count + calibration.right.count
+            #expect(countAfterSecond > countAfterFirst)
+            #expect(calibration.calibrated(secondCtx).calibratedCentres != nil)
+        }
+
+        // High-index (>= 26) Cyrillic rescue via spatial candidate search.
+        let ruCentres = LetterLayout.jcuken.keyCentres
+        let ruKey = try #require(ScriptAlphabet.cyrillic.key(for: "яю"))
+        #expect(ruKey.allSatisfy { $0 >= 26 })
+        let ruData = try LexiconBuilder.build([.init(spelling: "яю", count: 500_000)], script: .cyrillic)
+        let ruLex = try #require(Lexicon(data: ruData))
+        let ruTaps = try makeContext(word: "яю", script: .cyrillic, centres: ruCentres) { _ in (0, 0) }
+        let blendIdx = ruKey[0]
+        let wrongChar: Character = "ч"
+        let typed = "\(wrongChar)ю"
+        let wrongKey = try #require(ScriptAlphabet.cyrillic.key(for: typed))
+        let blendPt = TapPoint(
+            x: (ruCentres[Int(blendIdx)].x + ruCentres[Int(wrongKey[0])].x) * 0.5,
+            y: ruCentres[Int(blendIdx)].y + SessionTouchCalibration.priorMuY
+        )
+        let spatial = TapContext(points: [blendPt, ruTaps.points[1]], keyCentres: ruCentres)
+        #expect(Autocorrection.spatialPlausibleCandidates(
+            for: wrongKey, tapContext: spatial, lexicons: [ruLex], model: .standard
+        ).keys.contains("яю"))
+    }
+
+    @Test func greekTwentyFourKeyLayoutAndSpaceSeamRunWithoutBoundsCrash() throws {
+        let centres = LetterLayout.greek.keyCentres
+        #expect(centres.count == 24)
+        let lexData = try LexiconBuilder.build(
+            [.init(spelling: "και", count: 900_000), .init(spelling: "ναι", count: 500_000)], script: .greek
+        )
+        let greekLex = try #require(Lexicon(data: lexData))
+        var calibration = SessionTouchCalibration.empty
+        let ctx = try makeContext(word: "και", script: .greek, centres: centres) { _ in (0.12, 0.0) }
+        calibration.recordConfirmedWord("και", tapContext: ctx, script: .greek)
+        let calibrated = calibration.calibrated(ctx)
+        #expect(calibrated.calibratedCentres?.count == 24)
+        #expect(Autocorrection.spaceSeamGeometry(for: ctx, tapCount: 3) != nil)
+
+        let greekKey = try #require(ScriptAlphabet.greek.key(for: "ναο"))
+        let nuIdx = Int(try #require(ScriptAlphabet.greek.primaryKeyIndex(for: "ν")))
+        let alphaIdx = Int(try #require(ScriptAlphabet.greek.primaryKeyIndex(for: "α")))
+        let iotaIdx = Int(try #require(ScriptAlphabet.greek.primaryKeyIndex(for: "ι")))
+        let omicronIdx = Int(try #require(ScriptAlphabet.greek.primaryKeyIndex(for: "ο")))
+        let blend = TapPoint(
+            x: (centres[omicronIdx].x + centres[iotaIdx].x) * 0.5,
+            y: centres[iotaIdx].y + SessionTouchCalibration.priorMuY
+        )
+        let pts = [
+            TapPoint(x: centres[nuIdx].x, y: centres[nuIdx].y + SessionTouchCalibration.priorMuY),
+            TapPoint(x: centres[alphaIdx].x, y: centres[alphaIdx].y + SessionTouchCalibration.priorMuY),
+            blend,
+        ]
+        let spatial = TapContext(points: pts, keyCentres: centres)
+        let rescued = Autocorrection.evaluateTapTurn(
+            for: "ναο", lexicons: [greekLex], strength: .balanced, atSentenceStart: false, tapContext: spatial
+        ).outcome?.replacement
+        #expect(rescued == "ναι" || Autocorrection.spatialPlausibleCandidates(
+            for: greekKey, tapContext: spatial, lexicons: [greekLex], model: .standard
+        ).keys.contains("ναι"))
+    }
+
+    @Test func koreanHangulComposedSyllableCapturesThreeJamoTapsAndCalibrates() throws {
+        var settings = KeyboardHarness.testSettings
+        settings.primaryLanguage = .ko
+        settings.enabledLanguages = [.ko]
+        let harness = try KeyboardHarness(text: "", settings: settings)
+        let view = harness.controller.keyboardView
+        harness.controller.activeLanguage = .ko
+        view.language = .ko
+        view.letterLayout = .korean2Beolsik
+        view.frame = CGRect(x: 0, y: 0, width: 390, height: 260)
+        view.layoutIfNeeded()
+
+        for jamo in ["ㅎ", "ㅏ", "ㄴ"] {
+            let key = try #require(view.keyViews.joined().first {
+                if case let .character(label) = $0.spec.action { return label == jamo }
+                return false
+            })
+            view.tap(at: key.center)
+            harness.controller.textDidChange(nil)
+        }
+        #expect(harness.text == "한")
+        let tapContext = try #require(view.takeWordTapContext(for: "한"))
+        #expect(tapContext.points.count == 3)
+        var calibration = SessionTouchCalibration.empty
+        calibration.recordConfirmedWord("한", tapContext: tapContext, script: .hangul)
+        #expect(calibration.left.count + calibration.right.count == 3)
     }
 }

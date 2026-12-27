@@ -20,7 +20,9 @@ extension KeyboardViewController {
             return
         }
         if FinishedWord.lastWords(in: stem, count: 1) == [pending.word] {
-            touchCalibration.recordConfirmedWord(pending.word, tapContext: pending.tapContext)
+            touchCalibration.recordConfirmedWord(
+                pending.word, tapContext: pending.tapContext, script: keyboardView.letterLayout.script
+            )
         }
         pendingTouchTurn = nil
     }
