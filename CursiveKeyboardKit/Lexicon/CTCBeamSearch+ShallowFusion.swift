@@ -71,7 +71,7 @@ nonisolated struct SubtreeBiasTable: Sendable {
         }
         let targetCap = min(max(16, uniqueNodes.count * 2), maxTableCapacity)
         var exact: [String: Float] = [:]
-        var folded: [String: Float] = [:]
+        let folded: [String: Float] = [:]
         exact.reserveCapacity(matched.count)
         var table = SubtreeBiasTable(capacity: targetCap, exactBiases: exact, foldedBiases: folded)
         for item in matched {
