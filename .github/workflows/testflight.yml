@@ -40,8 +40,8 @@ jobs:
         shell: bash
         run: |
           set -eu
-          [[ "$GITHUB_REF" =~ ^refs/heads/(main|release/[0-9]+\.[0-9]+)$ ]] \
-            || { echo "::error::run it from main or release/<x.y>"; exit 1; }
+          [[ "$GITHUB_REF" =~ ^refs/heads/(main|[0-9]+\.[0-9]+|release/[0-9]+\.[0-9]+)$ ]] \
+            || { echo "::error::run it from main, <x.y>, or release/<x.y>"; exit 1; }
           [ -f "$HOME/cursive-release/appstoreconnect.env" ] || { echo "::error::~/cursive-release/appstoreconnect.env missing on the runner"; exit 1; }
           cp "$HOME/cursive-release/appstoreconnect.env" scripts/appstoreconnect.env
           version=$(sed -n 's/.*"MARKETING_VERSION": "\([^"]*\)".*/\1/p' Cursive.xcodeproj/project.xcproj | head -1)
