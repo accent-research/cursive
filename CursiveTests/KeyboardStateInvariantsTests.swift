@@ -51,6 +51,8 @@ struct KeyboardStateInvariantsTests {
             keyboard.field.isDetached = true
             keyboard.controller.endSession()
             #expect(keyboard.field.traitReadsWhileDetached == 0)
+            #expect(keyboard.controller.tappedWords.isEmpty)
+            #expect(keyboard.controller.suggestionBar.revisionPillTitle == nil)
         }
     }
 
@@ -100,6 +102,8 @@ struct KeyboardStateInvariantsTests {
         keyboard.controller.endSession()
         #expect(keyboard.controller.learnedWords.counts["xyzzy"] == nil)
         #expect(!keyboard.controller.sessionCache.contains("xyzzy"))
+        #expect(keyboard.controller.tappedWords.isEmpty)
+        #expect(keyboard.controller.suggestionBar.revisionPillTitle == nil)
     }
 
     @Test func oneBackspaceUndoRestoresPreAutocorrectWord() throws {

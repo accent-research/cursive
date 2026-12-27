@@ -56,32 +56,6 @@ extension KeyboardViewController {
         suggestionBar.show(new)
     }
 
-    // MARK: - Recalling earlier swipes
-
-    static let recentSwipeLimit = 30
-
-    func rememberSwipe(_ swipe: SwipeSuggestions) {
-        guard !hidesTypedText, !swipe.alternatives.isEmpty else { return }
-        recentSwipes.removeAll { $0.current == swipe.current }
-        recentSwipes.append(swipe)
-        if recentSwipes.count > Self.recentSwipeLimit {
-            recentSwipes.removeFirst(recentSwipes.count - Self.recentSwipeLimit)
-        }
-    }
-
-    /// If the cursor is in or right after a recently swiped word, shows its alternatives again.
-    func recallSwipe(before: String, after: String) {
-        guard !hidesTypedText, !recentSwipes.isEmpty else { return }
-        let head = String(before.reversed().prefix { FinishedWord.isWordCharacter($0) }.reversed())
-        let tail = String(after.prefix { FinishedWord.isWordCharacter($0) })
-        let word = head + tail
-        guard !word.isEmpty, let index = recentSwipes.lastIndex(where: { $0.current == word }) else { return }
-        let recalled = recentSwipes.remove(at: index)
-        showSuggestions(recalled)
-        isRecalled = true
-        recalledAfterCount = tail.count
-    }
-
     /// Records the text around the cursor after one of our own edits (see `ownEditContext`).
     func noteOwnEdit() {
         fieldSnapshot.invalidate()
@@ -105,13 +79,20 @@ extension KeyboardViewController {
             ranked.removeAll { $0 == recalled.original }
             ranked.insert(recalled.original, at: 0)
         }
+        let recalledTap = recalledTappedRecord(for: word, before: cachedTextBefore, after: cachedTextAfter, tail: tail)
+        if let recalledTap {
+            let tapAlts = recalledTap.alternatives.filter { !changes.isTurnedOff($0) && $0 != word }
+            let ordered = tapAlts.filter { !isDemoted($0) } + tapAlts.filter(isDemoted)
+            ranked = ordered + ranked.filter { !ordered.contains($0) }
+        }
         if tail == 0, let hit = supplementaryReplacement(for: cachedTextBefore),
            hit.shortcut.lowercased() == word.lowercased(), hit.replacement != word
         {
             ranked.removeAll { $0 == hit.replacement }
             ranked.insert(hit.replacement, at: 0)
         }
-        let top = Array(SwipeSuggestions.withoutAbbreviationVariants(ranked, shown: [word]).prefix(2))
+        let limit = recalledTap != nil ? 3 : 2
+        let top = Array(SwipeSuggestions.withoutAbbreviationVariants(ranked, shown: [word]).prefix(limit))
         typingSession.bar.showTyping(word: word, tail: tail, suggestions: top)
         let isKnown = decoderEngine.map { engine in
             // "Hello" at a sentence start is the word "hello".
@@ -132,7 +113,7 @@ extension KeyboardViewController {
         guard !isConfirmingForget else { return }
         fieldSnapshot.invalidate()
         barGeneration += 1
-        guard !hasActiveUndoChip, !isComposingPreedit else { return }
+        guard pendingWordDeleteUndo == nil, !isComposingPreedit else { return }
         guard !isDeletingWords else {
             showNothingInBar()
             return
@@ -250,8 +231,12 @@ extension KeyboardViewController {
     /// The word the cursor is in or touching (being typed, or an earlier word tapped into),
     /// while tap-typing suggestions apply.
     func wordBeingTyped(before text: String, after: String) -> WordAtCursor? {
-        guard keyboardView.settings.typingSuggestionsEnabled, !hidesTypedText else { return nil }
-        return WordAtCursor(before: text, after: after)
+        guard !hidesTypedText, let word = WordAtCursor(before: text, after: after) else { return nil }
+        if keyboardView.settings.typingSuggestionsEnabled {
+            return word
+        }
+        let recalled = recalledTappedRecord(for: word.word, before: text, after: after, tail: word.tail.count)
+        return recalled?.alternatives.isEmpty == false ? word : nil
     }
 
     /// Replaces the word at the cursor with the tapped suggestion (or keeps it, if the word
@@ -280,9 +265,18 @@ extension KeyboardViewController {
             && !supplementaryLexicon.containsWord(typed)
             && !supplementaryLexicon.containsWord(typed.lowercased())
         if word != typed {
-            applyBarReplacement(
-                word, for: typed, preReplaceBefore: preReplaceBefore, isTextReplacement: isTextReplacement
-            )
+            if applyRecalledTapReplacement(
+                old: typed, new: word, preReplaceBefore: preReplaceBefore, restAfterWord: rest
+            ) {
+                for _ in 0 ..< typed.count {
+                    proxy.deleteBackward()
+                }
+                proxy.insertText(word)
+            } else {
+                applyBarReplacement(
+                    word, for: typed, preReplaceBefore: preReplaceBefore, isTextReplacement: isTextReplacement
+                )
+            }
         }
         // At the end of the text, or in front of the next word: a space follows (when the language uses spaces).
         let appendsSpace = activeLanguage.usesWordSpaces && (rest.isEmpty || typingBeforeNextWord)

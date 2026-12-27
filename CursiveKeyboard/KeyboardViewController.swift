@@ -337,6 +337,7 @@ extension KeyboardViewController {
             }
             pendingWordDeleteUndo = nil
             retroactiveUndoBar = nil
+            suggestionBar.showRevisionPill(nil)
             clearPinyinComposition()
             clearJapaneseComposition()
             clearHindiComposition()

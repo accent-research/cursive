@@ -299,6 +299,7 @@ struct TypingSession {
     var recentSwipes: [SwipeSuggestions] = []
     var recentCorrections: [CorrectionRecord] = []
     var swipedWords: [KeyboardViewController.SwipedWord] = []
+    var tappedWords: [KeyboardViewController.TappedWordRecord] = []
     var keptOriginals: Set<String> = []
     var keptPairOriginals: Set<String> = []
     var keptLowercaseAt: String?
@@ -354,6 +355,7 @@ struct TypingSession {
         recentSwipes = []
         recentCorrections = []
         swipedWords = []
+        tappedWords = []
         keptOriginals = []
         keptPairOriginals = []
         keptLowercaseAt = nil
