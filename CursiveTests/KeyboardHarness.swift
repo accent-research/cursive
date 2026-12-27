@@ -12,7 +12,7 @@ final class FakeTextField: NSObject, UITextDocumentProxy {
     /// Characters selected from the cursor on (0: none). Like iOS, the text before and after
     /// the cursor then leaves the selection out, and typing replaces it.
     var selectionLength = 0
-    let identifier = UUID()
+    var identifier = UUID()
 
     @objc var keyboardType: UIKeyboardType {
         get { noteTraitRead(); return storedKeyboardType }

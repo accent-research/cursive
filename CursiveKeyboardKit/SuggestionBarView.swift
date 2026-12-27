@@ -33,6 +33,7 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
         didSet {
             guard theme != oldValue else { return }
             separators.forEach { $0.backgroundColor = theme.barText.withAlphaComponent(0.25) }
+            styleRevisionPill()
             switch shown {
             case let .slots(slots, preview): show(slots: slots, preview: preview)
             case let .actions(actions): showActions(actions)
@@ -67,6 +68,8 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
     /// The slots in use: three, or more after a swipe with more alternatives.
     private(set) var slotsInUse = SwipeSuggestions.slotCount
     let scroll = BarScrollView()
+    public let revisionPill = UIButton(type: .custom)
+    var revisionPillAction: Action?
 
     /// Three slots and as many more as a swipe can bring (`SwipeDecoderEngine.resultLimit`).
     static let maxSlots = 12
@@ -83,6 +86,7 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
         scroll.delegate = self
         scroll.accessibilityIdentifier = "suggestionScroll"
         addSubview(scroll)
+        setUpRevisionPill()
         registerForTraitChanges(
             [UITraitPreferredContentSizeCategory.self, UITraitLegibilityWeight.self]
         ) { (bar: Self, _) in
@@ -130,6 +134,7 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
     /// or clears the bar.
     public func show(_ suggestions: SwipeSuggestions?) {
         guard let suggestions else {
+            showRevisionPill(nil)
             show(slots: Array(repeating: nil, count: SwipeSuggestions.slotCount))
             return
         }
@@ -152,24 +157,9 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
         show(slots: suggestions.slots, preview: true)
     }
 
-    /// Shows next-word predictions (best first), the best in the middle like the system bar.
-    public func showPredictions(_ predictions: [String]) {
-        let order = [1, 0, 2]
-        show(slots: order.map { index in
-            index < predictions.count ? SwipeSuggestions.Slot(word: predictions[index], isCurrent: false) : nil
-        })
-    }
-
-    /// Shows words to pick (best first, the best in the middle), any beyond three scrolled to.
-    public func showWords(_ words: [String]) {
-        let slot = { (index: Int) in
-            index < words.count ? SwipeSuggestions.Slot(word: words[index], isCurrent: false) : nil
-        }
-        show(slots: [slot(1), slot(0), slot(2)] + words.dropFirst(3).map { .init(word: $0, isCurrent: false) })
-    }
-
     /// Shows buttons (one per slot, nil for an empty slot) instead of words.
     public func showActions(_ newActions: [Action?]) {
+        showRevisionPill(nil)
         shown = .actions(newActions)
         let previous = slotsInUse
         setSlotsInUse(SwipeSuggestions.slotCount)
@@ -207,11 +197,13 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
     /// word in the middle means it's a real word (user, 2026-11-14). Tapping it still gives
     /// the word without quotes.
     public func showTyping(_ typed: String, suggestions: [String], isKnown: Bool = true) {
-        show(slots: [
+        let head: [SwipeSuggestions.Slot?] = [
             suggestions.first.map { SwipeSuggestions.Slot(word: $0, isCurrent: false) },
             SwipeSuggestions.Slot(word: typed, isCurrent: true, isQuoted: !isKnown),
             suggestions.dropFirst().first.map { SwipeSuggestions.Slot(word: $0, isCurrent: false) },
-        ])
+        ]
+        let more = suggestions.dropFirst(2).map { Optional.some(SwipeSuggestions.Slot(word: $0, isCurrent: false)) }
+        show(slots: head + more)
     }
 
     func show(slots: [SwipeSuggestions.Slot?], preview: Bool = false) {
@@ -274,25 +266,27 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
 
     /// One slot's width.
     var slotWidth: CGFloat {
-        bounds.width / (slotsInUse > SwipeSuggestions.slotCount ? Self.peekSlots : CGFloat(SwipeSuggestions.slotCount))
+        let available = scroll.bounds.width > 0 ? scroll.bounds.width : bounds.width
+        return available / (slotsInUse > SwipeSuggestions.slotCount
+            ? Self.peekSlots : CGFloat(SwipeSuggestions.slotCount))
     }
 
     override public func layoutSubviews() {
         super.layoutSubviews()
-        scroll.frame = bounds
+        layoutRevisionPillAndScroll()
         let width = slotWidth
         for (index, button) in buttons.enumerated() {
-            button.frame = CGRect(x: CGFloat(index) * width, y: 0, width: width, height: bounds.height)
+            button.frame = CGRect(x: CGFloat(index) * width, y: 0, width: width, height: scroll.bounds.height)
         }
-        let lineHeight = bounds.height * 0.5
+        let lineHeight = scroll.bounds.height * 0.5
         for (index, line) in separators.enumerated() {
             let scale = traitCollection.displayScale
             line.frame = CGRect(
-                x: CGFloat(index + 1) * width, y: (bounds.height - lineHeight) / 2,
+                x: CGFloat(index + 1) * width, y: (scroll.bounds.height - lineHeight) / 2,
                 width: 1 / max(scale, 1), height: lineHeight
             )
         }
-        scroll.contentSize = CGSize(width: width * CGFloat(slotsInUse), height: bounds.height)
+        scroll.contentSize = CGSize(width: width * CGFloat(slotsInUse), height: scroll.bounds.height)
     }
 
     @objc private func longPressed(_ gesture: UILongPressGestureRecognizer) {
@@ -321,6 +315,7 @@ public extension SuggestionBarView {
     /// Shows composition candidates left-to-right (up to `maxSlots`), highlighting slot 0 as
     /// the Space-commit target (e.g. Simplified Chinese Pinyin).
     func showComposition(_ candidates: [String]) {
+        showRevisionPill(nil)
         guard !candidates.isEmpty else {
             show(slots: Array(repeating: nil, count: SwipeSuggestions.slotCount))
             return

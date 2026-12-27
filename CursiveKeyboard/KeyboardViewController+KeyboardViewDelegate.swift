@@ -132,6 +132,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
             default:
                 retroactiveUndoBar = nil
             }
+            syncRevisionPillForAction(action)
         }
         selectionSuggestions = nil
         noteActionForSwipeCorrection(action)
@@ -318,6 +319,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         deletedWordsBuffer = ""
         pendingWordDeleteUndo = nil
         retroactiveUndoBar = nil
+        suggestionBar.showRevisionPill(nil)
         selectionSuggestions = nil
         automaticSpace = nil
         pendingPunctuationSpace = nil
@@ -374,7 +376,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         scheduleRetroactiveCorrection(of: previousUncorrected)
         showSuggestions(new)
         updatePredictions()
-        if let pairRevision = lastPairRevision, new.alternatives.isEmpty {
+        if let pairRevision = lastPairRevision {
             showPairRevisionUndoChip(originalFirst: pairRevision.firstOriginal.current)
         }
         if view.shiftState == .once {

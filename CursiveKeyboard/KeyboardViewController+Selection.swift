@@ -25,6 +25,11 @@ extension KeyboardViewController {
             return true
         }
         var list = spellingSuggestions(for: word)
+        if let tapped = tappedWords.last(where: { $0.current == word }), !tapped.alternatives.isEmpty {
+            let changes = dictionaryChanges
+            let recalled = tapped.alternatives.filter { !changes.isTurnedOff($0) && $0 != word }
+            list = recalled + list.filter { !recalled.contains($0) }
+        }
         if let recalled = recentCorrection(for: word), recalled.original != word {
             list.removeAll { $0 == recalled.original }
             list.insert(recalled.original, at: 0)

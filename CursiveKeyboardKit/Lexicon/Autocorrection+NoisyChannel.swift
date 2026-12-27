@@ -226,6 +226,34 @@ extension Autocorrection {
         tapContext: TapContext? = nil,
         model: ChannelModel = .standard
     ) -> Decision? {
+        noisyChannelEvaluated(
+            for: typed, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
+            demotionPenalty: demotionPenalty, learnedUses: learnedUses, atSentenceStart: atSentenceStart,
+            contextLogProbabilities: contextLogProbabilities, pairLogProbability: pairLogProbability,
+            pairUpperBound: pairUpperBound, chainLogProbability: chainLogProbability,
+            chainUpperBound: chainUpperBound, endLogProbability: endLogProbability,
+            retroactive: retroactive, tapContext: tapContext, model: model
+        ).decision
+    }
+
+    static func noisyChannelEvaluated( // swiftlint:disable:this function_parameter_count
+        for typed: String,
+        lexicons: [Lexicon],
+        isUserWord: (String) -> Bool,
+        isDemoted: (String) -> Bool,
+        demotionPenalty: (String) -> Float = { _ in 0 },
+        learnedUses: (String) -> Int,
+        atSentenceStart: Bool,
+        contextLogProbabilities: (([String]) -> [Float]?)?,
+        pairLogProbability: ((String, String) -> Float?)?,
+        pairUpperBound: ((String, String) -> (upper: Float, fallback: Float)?)? = nil,
+        chainLogProbability: (([String], String) -> Float?)? = nil,
+        chainUpperBound: (([String], String) -> (upper: Float, fallback: Float)?)? = nil,
+        endLogProbability: (([String]) -> Float?)? = nil,
+        retroactive: RetroactiveScoring? = nil,
+        tapContext: TapContext? = nil,
+        model: ChannelModel = .standard
+    ) -> (decision: Decision?, readings: [Reading]) {
         let lower = typed.lowercased()
         let normalised = lower.replacingOccurrences(of: "’", with: "'")
         let properOnly = !isCorrectableCasing(typed, atSentenceStart: atSentenceStart) && isCapitalized(typed)
@@ -234,7 +262,7 @@ extension Autocorrection {
               isCorrectableCasing(typed, atSentenceStart: atSentenceStart) || properOnly,
               !isUserWord(typed), !isUserWord(lower),
               let key = LexiconFormat.key(for: typed), !lexicons.isEmpty
-        else { return nil }
+        else { return (nil, []) }
         let typedIsWord = isKnown(normalised, in: lexicons)
         let rareReal = !typedIsWord || isRareRealWord(normalised, lexicons: lexicons)
         let activeTaps = tapContext.flatMap {
@@ -252,7 +280,7 @@ extension Autocorrection {
             lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
             tapContext: activeTaps, model: model
         )
-        guard readings.count > 1 else { return nil }
+        guard readings.count > 1 else { return (nil, readings) }
         scoreLanguage(
             &readings, typedLength: typed.count, lexicons: lexicons, isUserWord: isUserWord,
             demotionPenalty: demotionPenalty, learnedUses: learnedUses,
@@ -261,10 +289,11 @@ extension Autocorrection {
             chainLogProbability: chainLogProbability, chainUpperBound: chainUpperBound,
             endLogProbability: endLogProbability, retroactive: retroactive, model: model
         )
-        return decide(
+        let decision = decide(
             readings, typed: typed, key: key, typedIsWord: typedIsWord,
             hasContext: contextLogProbabilities != nil
         )
+        return (decision, readings)
     }
 
     private static func candidateReadings( // swiftlint:disable:this function_parameter_count

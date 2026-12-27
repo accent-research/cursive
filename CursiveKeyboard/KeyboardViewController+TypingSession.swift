@@ -260,6 +260,11 @@ extension KeyboardViewController {
         set { typingSession.swipedWords = newValue }
     }
 
+    var tappedWords: [TappedWordRecord] {
+        get { typingSession.tappedWords }
+        set { typingSession.tappedWords = newValue }
+    }
+
     var keptOriginals: Set<String> {
         get { typingSession.keptOriginals }
         set { typingSession.keptOriginals = newValue }

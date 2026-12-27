@@ -156,14 +156,14 @@ struct OverlayAndAsyncRaceTests {
         )
         controller.showPairRevisionUndoChip(originalFirst: "in")
         #expect(controller.hasActiveUndoChip)
-        #expect(controller.suggestionBar.shownTitles.contains("Undo “in”"))
+        #expect(controller.suggestionBar.revisionPillTitle == "Undo “in”")
 
         storeStalePredictions(["please"], on: controller)
         storeRetroFound(on: controller)
         controller.setPrivateMode(true)
         #expect(controller.lastPairRevision == nil)
         #expect(!controller.hasActiveUndoChip)
-        #expect(!controller.suggestionBar.shownTitles.contains("Undo “in”"))
+        #expect(controller.suggestionBar.revisionPillTitle == nil)
         #expect(controller.barWork.take() == nil)
         #expect(controller.retroWork.take() == nil)
     }

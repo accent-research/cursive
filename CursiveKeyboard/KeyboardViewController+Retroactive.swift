@@ -131,6 +131,7 @@ extension KeyboardViewController {
         proxy.insertText(found.replacement + tail)
         if found.middle.isEmpty { lastCorrection = nil }
         unlearnRetroactiveOriginal(found, stem: stem, tail: tail)
+        noteRetroactiveTapRevision(found, stem: stem)
         let correction = RetroactiveCorrection(
             original: found.original, replacement: found.replacement, tail: tail,
             inDocOriginal: targetOriginal, swipeRecord: found.swipeRecord
@@ -140,6 +141,9 @@ extension KeyboardViewController {
         announceCorrection(from: found.original, to: found.replacement)
         if showRetroactiveUndoChip(correction) {
             retroactiveUndoBar = correction
+        }
+        if suggestions == nil {
+            updatePredictions()
         }
         noteOwnEdit()
     }
@@ -223,6 +227,7 @@ extension KeyboardViewController {
         defer { lastRetroactiveCorrection = nil }
         guard case .backspace = action, let correction = lastRetroactiveCorrection else { return false }
         retroactiveUndoBar = nil
+        suggestionBar.showRevisionPill(nil)
         let proxy = textDocumentProxy
         let text = proxy.documentContextBeforeInput ?? ""
         guard text.hasSuffix(correction.replacement + correction.tail) else { return false }

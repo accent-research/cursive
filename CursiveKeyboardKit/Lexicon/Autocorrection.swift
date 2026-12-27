@@ -140,46 +140,14 @@ public nonisolated enum Autocorrection {
         model: ChannelModel = .standard,
         language: KeyboardLanguage = .enUS
     ) -> CorrectionOutcome? {
-        if language.usesApostropheElisions, let split = language.splitElision(typed),
-           !referenceLexicons(in: lexicons).contains(where: {
-               LearnedWords.isKnown(typed, in: $0) || LearnedWords.isKnown(typed.lowercased(), in: $0)
-           })
-        {
-            if isUserWord(split.stem) || isUserWord(split.stem.lowercased())
-                || referenceLexicons(in: lexicons).contains(where: {
-                    LearnedWords.isKnown(split.stem, in: $0)
-                        || LearnedWords.isKnown(split.stem.lowercased(), in: $0)
-                })
-            {
-                return nil
-            }
-            let stemTaps = tapContext.flatMap { ctx -> TapContext? in
-                guard ctx.points.count == typed.count else { return nil }
-                return TapContext(
-                    points: Array(ctx.points.dropFirst(split.prefix.count)),
-                    keyCentres: ctx.keyCentres,
-                    calibratedCentres: ctx.calibratedCentres
-                )
-            }
-            guard var outcome = noisyChannelOutcome(
-                for: split.stem, lexicons: lexicons, strength: strength, isUserWord: isUserWord,
-                isDemoted: isDemoted, demotionPenalty: demotionPenalty, learnedUses: learnedUses,
-                atSentenceStart: false, contextLogProbabilities: contextLogProbabilities,
-                pairLogProbability: pairLogProbability, pairUpperBound: pairUpperBound,
-                chainLogProbability: chainLogProbability, chainUpperBound: chainUpperBound,
-                endLogProbability: endLogProbability, tapContext: stemTaps, model: model
-            ) else { return nil }
-            outcome.replacement = split.prefix + outcome.replacement
-            return outcome
-        }
-        return noisyChannelOutcome(
-            for: typed, lexicons: lexicons, strength: strength, isUserWord: isUserWord, isDemoted: isDemoted,
-            demotionPenalty: demotionPenalty, learnedUses: learnedUses, atSentenceStart: atSentenceStart,
-            contextLogProbabilities: contextLogProbabilities, pairLogProbability: pairLogProbability,
-            pairUpperBound: pairUpperBound, chainLogProbability: chainLogProbability,
-            chainUpperBound: chainUpperBound, endLogProbability: endLogProbability,
-            tapContext: tapContext, model: model
-        )
+        evaluateTapTurn(
+            for: typed, lexicons: lexicons, strength: strength, isUserWord: isUserWord,
+            isDemoted: isDemoted, demotionPenalty: demotionPenalty, learnedUses: learnedUses,
+            atSentenceStart: atSentenceStart, contextLogProbabilities: contextLogProbabilities,
+            pairLogProbability: pairLogProbability, pairUpperBound: pairUpperBound,
+            chainLogProbability: chainLogProbability, chainUpperBound: chainUpperBound,
+            endLogProbability: endLogProbability, tapContext: tapContext, model: model, language: language
+        ).outcome
     }
 
     /// Reference dictionaries (the built-in dictionary plus any imported dictionary packs).
