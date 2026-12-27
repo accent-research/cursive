@@ -99,6 +99,7 @@ public extension SwipeDecoderEngine {
     /// Replaces the memory-mapped dictionary pack lexicons asynchronously.
     func setDictionaryPackLexicons(_ lexicons: [Lexicon]) {
         packLexicons = lexicons
+        queue.async { [self] in shallowFusionState.packRevision &+= 1 }
     }
 
     /// Replaces the in-memory `UILexicon` contact lexicon asynchronously, indexing only words not
@@ -108,6 +109,8 @@ public extension SwipeDecoderEngine {
     }
 
     internal func rebuildSupplementaryLexicon(_ words: [String]) {
+        shallowFusionState.supplementaryWords = Set(words)
+        shallowFusionState.supplementaryRevision &+= 1
         var seen = Set<String>()
         let missing = words.filter { word in
             guard !personalWords.contains(word),

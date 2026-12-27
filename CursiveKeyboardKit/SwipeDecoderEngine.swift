@@ -134,7 +134,10 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         get { storedDemotionPenalties }
         set {
             storedDemotionPenalties = newValue
-            queue.async { [self] in queueDemotionPenalties = newValue }
+            queue.async { [self] in
+                queueDemotionPenalties = newValue
+                shallowFusionState.demotionRevision &+= 1
+            }
         }
     }
 
@@ -231,6 +234,7 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     /// button (device-tested 2026-11-10).
     static let personalWordFrequency: UInt8 = 120
     var search: CTCBeamSearch
+    var shallowFusionState = ShallowFusionState()
     /// See `CTCBeamSearch.Parameters.doubleLetterPenalty`.
     var doubleLetterPenalty: Float? = CTCBeamSearch.Parameters.encoderOnly.doubleLetterPenalty
     /// See `CTCBeamSearch.Parameters.capitalizedPenalty`.
@@ -289,14 +293,11 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         // The n-gram model scores sentence starts too, so context is used whenever it's loaded.
         let useContext = contextModel != nil
         search.parameters = useContext ? .withContextModel : .encoderOnly
-        if !recording {
-            search.parameters.beamWidth = Self.previewBeamWidth
-        }
+        if !recording { search.parameters.beamWidth = Self.previewBeamWidth }
         search.parameters.doubleLetterPenalty = doubleLetterPenalty
         search.parameters.capitalizedPenalty = capitalizedPenalty
-
         let searchStart = ProcessInfo.processInfo.systemUptime
-        guard var candidates = searchCandidates(emissions, isCancelled: isCancelled) else {
+        guard var candidates = searchCandidates(emissions, context: context, isCancelled: isCancelled) else {
             SwipeSignposts.end(signpost, timing: timing, encoder: "cancelled", context: "none")
             return []
         }
@@ -327,8 +328,11 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
 extension SwipeDecoderEngine {
     /// The dictionary search, the extra word lists' searches and the user's own adjustments,
     /// best first; nil when cancelled.
-    private func searchCandidates(_ emissions: Emissions, isCancelled: (() -> Bool)?) -> [CTCBeamSearch.Candidate]? {
+    private func searchCandidates(
+        _ emissions: Emissions, context: [String], isCancelled: (() -> Bool)?
+    ) -> [CTCBeamSearch.Candidate]? {
         let output = EncoderOutput(logProbs: emissions.logProbs, steps: emissions.steps, classes: emissions.classes)
+        search.biasTable = shallowFusionBiasTable(for: lexicon, isMain: true, context: context)
         var candidates = search.search(
             output, letterClass: emissions.letterClass, blankClass: emissions.blankClass, limit: Self.searchLimit,
             isCancelled: isCancelled
@@ -337,7 +341,10 @@ extension SwipeDecoderEngine {
             return nil
         }
         for extra in extraLexicons where extra.script == lexicon.script {
-            let extraSearch = CTCBeamSearch(lexicon: extra, parameters: search.parameters)
+            var extraSearch = CTCBeamSearch(lexicon: extra, parameters: search.parameters)
+            if extra.isDictionaryPack || extra.entryCount > Self.searchLimit {
+                extraSearch.biasTable = shallowFusionBiasTable(for: extra, isMain: false, context: context)
+            }
             candidates += extraSearch.search(
                 output, letterClass: emissions.letterClass, blankClass: emissions.blankClass, limit: Self.searchLimit
             )

@@ -20,6 +20,9 @@ public extension NGramModel {
     /// with the full back-off (`logScore`).
     func predictions(after context: [String], limit: Int) -> [String] {
         // None at a sentence start, as before (the bar would offer "The", "I" everywhere).
+        if let v5Layout {
+            return v5Predictions(after: context, limit: limit, layout: v5Layout)
+        }
         guard compact, let lexicon, limit > 0, !context.isEmpty else { return [] }
         let (first, second) = contextIDs(context)
         let ranked: [(Int, Float)] = data.withUnsafeBytes { raw in
@@ -57,6 +60,14 @@ public extension NGramModel {
     /// Log score of each candidate after the context (the words before it in the sentence; empty
     /// at a sentence start). Candidates outside the vocabulary score as `<unk>`.
     func logProbabilities(of candidates: [String], after context: [String]) -> [Float] {
+        if let v5Layout {
+            let ctx = v5ContextIDs(context)
+            return data.withUnsafeBytes { raw in
+                candidates.map {
+                    v5LogScore(raw, id(for: $0) ?? unknownID, context: ctx, layout: v5Layout)
+                }
+            }
+        }
         let (first, second) = contextIDs(context)
         return data.withUnsafeBytes { raw in
             candidates.map { logScore(raw, id(for: $0) ?? unknownID, first: first, second: second) }
