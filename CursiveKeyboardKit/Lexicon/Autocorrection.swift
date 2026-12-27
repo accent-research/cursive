@@ -8,6 +8,9 @@ import Foundation
 public nonisolated enum Autocorrection {
     /// Shorter words have too many plausible corrections.
     static let minimumLength = 2
+    /// Upper length limit for multi-word run-on tokens (e.g. "refusedtheformsubmission") and
+    /// ephemeral tap coordinate capture (`KeyboardView+TapContext.swift`).
+    public static let maxSplitTokenLength = 24
     /// Two-letter words ("tk" for "to") are corrected only by one slip onto a neighbouring key
     /// or a swap, and only to a very common word (`shortMinimumScore`, 0–255): short tokens are
     /// often abbreviations or slang.
@@ -75,6 +78,20 @@ public nonisolated enum Autocorrection {
     ///   - contextLogProbabilities: log P(word | sentence so far) for candidate words, or nil
     ///     without the context model.
     ///   - pairLogProbability: log P(second | sentence so far, first), for two-word readings.
+    /// Outcome of first-pass autocorrection, including confidence metadata for 2-turn
+    /// `CommittedTapTurn` re-scoring (`T1.3`).
+    public struct CorrectionOutcome: Equatable, Sendable {
+        public var replacement: String
+        public var logOdds: Float
+        public var channelPenalty: Float
+
+        public init(replacement: String, logOdds: Float, channelPenalty: Float) {
+            self.replacement = replacement
+            self.logOdds = logOdds
+            self.channelPenalty = channelPenalty
+        }
+    }
+
     public static func correction(
         for typed: String,
         lexicons: [Lexicon],
@@ -87,11 +104,42 @@ public nonisolated enum Autocorrection {
         contextLogProbabilities: (([String]) -> [Float]?)? = nil,
         pairLogProbability: ((String, String) -> Float?)? = nil,
         pairUpperBound: ((String, String) -> (upper: Float, fallback: Float)?)? = nil,
+        chainLogProbability: (([String], String) -> Float?)? = nil,
+        chainUpperBound: (([String], String) -> (upper: Float, fallback: Float)?)? = nil,
         endLogProbability: (([String]) -> Float?)? = nil,
         tapContext: TapContext? = nil,
         model: ChannelModel = .standard,
         language: KeyboardLanguage = .enUS
     ) -> String? {
+        correctionOutcome(
+            for: typed, lexicons: lexicons, strength: strength, isUserWord: isUserWord,
+            isDemoted: isDemoted, demotionPenalty: demotionPenalty, learnedUses: learnedUses,
+            atSentenceStart: atSentenceStart, contextLogProbabilities: contextLogProbabilities,
+            pairLogProbability: pairLogProbability, pairUpperBound: pairUpperBound,
+            chainLogProbability: chainLogProbability, chainUpperBound: chainUpperBound,
+            endLogProbability: endLogProbability, tapContext: tapContext, model: model, language: language
+        )?.replacement
+    }
+
+    public static func correctionOutcome(
+        for typed: String,
+        lexicons: [Lexicon],
+        strength: CorrectionStrength = .defaultValue,
+        isUserWord: (String) -> Bool = { _ in false },
+        isDemoted: (String) -> Bool = { _ in false },
+        demotionPenalty: (String) -> Float = { _ in 0 },
+        learnedUses: (String) -> Int = { _ in 0 },
+        atSentenceStart: Bool,
+        contextLogProbabilities: (([String]) -> [Float]?)? = nil,
+        pairLogProbability: ((String, String) -> Float?)? = nil,
+        pairUpperBound: ((String, String) -> (upper: Float, fallback: Float)?)? = nil,
+        chainLogProbability: (([String], String) -> Float?)? = nil,
+        chainUpperBound: (([String], String) -> (upper: Float, fallback: Float)?)? = nil,
+        endLogProbability: (([String]) -> Float?)? = nil,
+        tapContext: TapContext? = nil,
+        model: ChannelModel = .standard,
+        language: KeyboardLanguage = .enUS
+    ) -> CorrectionOutcome? {
         if language.usesApostropheElisions, let split = language.splitElision(typed),
            !referenceLexicons(in: lexicons).contains(where: {
                LearnedWords.isKnown(typed, in: $0) || LearnedWords.isKnown(typed.lowercased(), in: $0)
@@ -113,20 +161,23 @@ public nonisolated enum Autocorrection {
                     calibratedCentres: ctx.calibratedCentres
                 )
             }
-            guard let fixed = noisyChannelCorrection(
+            guard var outcome = noisyChannelOutcome(
                 for: split.stem, lexicons: lexicons, strength: strength, isUserWord: isUserWord,
                 isDemoted: isDemoted, demotionPenalty: demotionPenalty, learnedUses: learnedUses,
                 atSentenceStart: false, contextLogProbabilities: contextLogProbabilities,
                 pairLogProbability: pairLogProbability, pairUpperBound: pairUpperBound,
+                chainLogProbability: chainLogProbability, chainUpperBound: chainUpperBound,
                 endLogProbability: endLogProbability, tapContext: stemTaps, model: model
             ) else { return nil }
-            return split.prefix + fixed
+            outcome.replacement = split.prefix + outcome.replacement
+            return outcome
         }
-        return noisyChannelCorrection(
+        return noisyChannelOutcome(
             for: typed, lexicons: lexicons, strength: strength, isUserWord: isUserWord, isDemoted: isDemoted,
             demotionPenalty: demotionPenalty, learnedUses: learnedUses, atSentenceStart: atSentenceStart,
             contextLogProbabilities: contextLogProbabilities, pairLogProbability: pairLogProbability,
-            pairUpperBound: pairUpperBound, endLogProbability: endLogProbability,
+            pairUpperBound: pairUpperBound, chainLogProbability: chainLogProbability,
+            chainUpperBound: chainUpperBound, endLogProbability: endLogProbability,
             tapContext: tapContext, model: model
         )
     }

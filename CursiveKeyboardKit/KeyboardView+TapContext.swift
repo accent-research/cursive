@@ -57,7 +57,7 @@ extension KeyboardView {
               word.allSatisfy(\.isLetter),
               let key = LexiconFormat.key(for: word, script: letterLayout.script),
               key.count == word.count,
-              key.count >= 2,
+              key.count >= 1,
               wordTaps.letters == key,
               wordTaps.points.count == key.count,
               !wordTaps.keyCentres.isEmpty,
@@ -86,7 +86,7 @@ extension KeyboardView {
         case let .character(char):
             guard let letter = singleLetterIndex(char) else { return }
             guard currentLayer == .letters, let point, wordTaps.isValid,
-                  wordTaps.points.count < TypingSuggestions.maxCorrectedLength,
+                  wordTaps.points.count < Autocorrection.maxSplitTokenLength,
                   let frame = currentPitchFrame()
             else {
                 wordTaps.invalidate()

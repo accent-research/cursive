@@ -30,7 +30,7 @@ extension KeyboardViewController {
 
     /// A word the keyboard swiped in, and where (see `swipedWords`); after a pick or a
     /// correction, the word that replaced it.
-    struct SwipedWord {
+    struct SwipedWord: Sendable {
         var swipe: SwipeSuggestions
         var position: String
         /// The current word's learned uses when it went in (after any promotion), to tell

@@ -10,6 +10,9 @@ import Foundation
 public extension Autocorrection {
     static let retroactiveMargin: Float = 1
     static let retroactiveKnownExtraMargin: Float = 2
+    static let retroactiveSplitExtraMargin: Float = 1.0
+    static let retroactiveOneLetterExtraMargin: Float = 2.0
+    static let retroactiveCommittedMargin: Float = 2.2
     static let retroactiveMaxNextCandidates = 4
 
     static func retroactiveCorrection( // swiftlint:disable:this function_parameter_count
@@ -29,11 +32,53 @@ public extension Autocorrection {
         tapContext: TapContext? = nil,
         channel: ChannelModel = .standard
     ) -> String? {
+        if typed.count == 1 {
+            return retroactiveOneLetterCorrection(
+                for: typed, lexicons: lexicons, strength: strength, isUserWord: isUserWord,
+                atSentenceStart: atSentenceStart, before: context, next: next,
+                nextAtSentenceStart: nextAtSentenceStart, nextTapContext: nextTapContext,
+                model: model, tapContext: tapContext, channel: channel
+            )
+        }
         let lower = typed.lowercased().replacingOccurrences(of: "’", with: "'")
         let typedKnown = isKnown(lower, in: lexicons)
-        if typedKnown, strength == .cautious || tapContext == nil {
-            return nil
-        }
+        if typedKnown, strength == .cautious || tapContext == nil { return nil }
+        let extraMargin = retroactiveMargin + (typedKnown ? retroactiveKnownExtraMargin : 0)
+        let reqThreshold = channel.threshold(strength, typedIsWord: typedKnown) + extraMargin
+        let retroactive = makeRetroactiveScoring(
+            lower: lower, next: next, nextAtSentenceStart: nextAtSentenceStart,
+            nextTapContext: nextTapContext, context: context, requiredMargin: reqThreshold,
+            lexicons: lexicons, model: model, channel: channel
+        )
+        guard let decision = noisyChannelDecision(
+            for: typed, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
+            demotionPenalty: demotionPenalty, learnedUses: learnedUses, atSentenceStart: atSentenceStart,
+            contextLogProbabilities: { model.contextualLogProbabilities(of: $0, after: context) },
+            pairLogProbability: { model.contextualLogProbabilities(of: [$1], after: context + [$0])?.first },
+            pairUpperBound: { model.fastUpperBoundLogProbability(of: $1, after: context + [$0]) },
+            retroactive: retroactive, tapContext: tapContext, model: channel
+        ), decision.words.count <= 2 else { return nil }
+        let isSplit = decision.words.count == 2 && !decision.text.contains("-")
+        if isSplit && typedKnown { return nil }
+        let needed = channel.threshold(
+            strength, typedIsWord: decision.typedIsWord,
+            isContraction: decision.isContraction, commonRealOverride: decision.commonRealOverride
+        ) + extraMargin + (isSplit ? retroactiveSplitExtraMargin : 0)
+        guard decision.logOdds >= needed, decision.lead >= channel.lead(strength) else { return nil }
+        return decision.text
+    }
+
+    private static func makeRetroactiveScoring( // swiftlint:disable:this function_parameter_count
+        lower: String,
+        next: String,
+        nextAtSentenceStart: Bool,
+        nextTapContext: TapContext?,
+        context: [String],
+        requiredMargin: Float,
+        lexicons: [Lexicon],
+        model: any ContextModel,
+        channel: ChannelModel
+    ) -> RetroactiveScoring {
         let floor: Float = -14
         let nextOptions = nextWordOptions(
             for: next, lexicons: lexicons, atSentenceStart: nextAtSentenceStart,
@@ -43,50 +88,186 @@ public extension Autocorrection {
         let baseScores = nextOptions.map {
             max(model.contextualLogProbabilities(of: [$0.word], after: context)?.first ?? floor, floor) + $0.channel
         }
-        let baseline = logSumExp(baseScores)
-        let hereScores: ([String]) -> [Float]? = { words in
-            model.contextualLogProbabilities(of: words, after: context)
-        }
-        let retroactive = RetroactiveScoring(
+        return RetroactiveScoring(
             floor: floor,
-            baseline: baseline,
-            score: { word in
-                retroactiveNextScore(word: word, nextOptions: nextOptions, after: context, floor: floor, model: model)
+            baseline: logSumExp(baseScores),
+            requiredMargin: requiredMargin,
+            score: { words in
+                retroactiveNextScore(words: words, nextOptions: nextOptions, after: context, floor: floor, model: model)
             },
-            upperBound: { word in
+            upperBound: { words in
                 retroactiveNextUpperBound(
-                    word: word, nextOptions: nextOptions, after: context, floor: floor, model: model
+                    words: words, nextOptions: nextOptions, after: context, floor: floor, model: model
                 )
             }
         )
-        guard let decision = noisyChannelDecision(
-            for: typed, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
-            demotionPenalty: demotionPenalty, learnedUses: learnedUses, atSentenceStart: atSentenceStart,
-            contextLogProbabilities: hereScores, pairLogProbability: nil,
-            retroactive: retroactive, tapContext: tapContext, model: channel
-        ), !decision.text.contains(" ") else { return nil }
-        let extraMargin = retroactiveMargin + (typedKnown ? retroactiveKnownExtraMargin : 0)
-        guard decision.logOdds >= channel.threshold(
-            strength, typedIsWord: decision.typedIsWord,
-            isContraction: decision.isContraction, commonRealOverride: decision.commonRealOverride
-        ) + extraMargin,
-        decision.lead >= channel.lead(strength)
+    }
+
+    /// Re-evaluates a close-call first-pass correction once the next word is known.
+    static func retroactiveCommittedRevision( // swiftlint:disable:this function_parameter_count
+        typed: String,
+        committed: String,
+        firstPassLogOdds: Float,
+        lexicons: [Lexicon],
+        strength: CorrectionStrength,
+        isUserWord: (String) -> Bool,
+        isDemoted: (String) -> Bool,
+        demotionPenalty: (String) -> Float,
+        learnedUses: (String) -> Int,
+        atSentenceStart: Bool,
+        before context: [String],
+        next: String,
+        nextAtSentenceStart: Bool = false,
+        nextTapContext: TapContext? = nil,
+        model: any ContextModel,
+        tapContext: TapContext? = nil,
+        channel: ChannelModel = .standard
+    ) -> String? {
+        guard strength != .cautious, !committed.contains(" "), firstPassLogOdds < 3.5 else { return nil }
+        let lower = typed.lowercased().replacingOccurrences(of: "’", with: "'")
+        let committedLower = committed.lowercased().replacingOccurrences(of: "’", with: "'")
+        guard lower != committedLower else { return nil }
+        let floor: Float = -14
+        let nextOptions = nextWordOptions(
+            for: next, lexicons: lexicons, atSentenceStart: nextAtSentenceStart,
+            before: context + [committedLower], model: model, tapContext: nextTapContext,
+            channel: channel, limit: retroactiveMaxNextCandidates
+        )
+        let baseScores = nextOptions.map {
+            max(model.contextualLogProbabilities(of: [$0.word], after: context)?.first ?? floor, floor) + $0.channel
+        }
+        let baseline = logSumExp(baseScores)
+        let margin = retroactiveCommittedMargin + (strength == .eager ? -0.4 : 0)
+        guard let candidate = retroactiveCorrection(
+            for: typed, lexicons: lexicons, strength: strength, isUserWord: isUserWord,
+            isDemoted: isDemoted, demotionPenalty: demotionPenalty, learnedUses: learnedUses,
+            atSentenceStart: atSentenceStart, before: context, next: next,
+            nextAtSentenceStart: nextAtSentenceStart, nextTapContext: nextTapContext,
+            model: model, tapContext: tapContext, channel: channel
+        ) else { return nil }
+        let candLower = candidate.lowercased().replacingOccurrences(of: "’", with: "'")
+        guard candLower != committedLower else { return nil }
+        let committedWords = committedLower.split(separator: " ").map(String.init)
+        let candWords = candLower.split(separator: " ").map(String.init)
+        let commNext = retroactiveNextScore(
+            words: committedWords, nextOptions: nextOptions, after: context, floor: floor, model: model
+        ) ?? floor
+        let candNext = retroactiveNextScore(
+            words: candWords, nextOptions: nextOptions, after: context, floor: floor, model: model
+        ) ?? floor
+        let commLM = max(model.contextualLogProbabilities(of: [committedLower], after: context)?.first ?? floor, floor)
+            + commNext - baseline
+        let candLM = max(model.contextualLogProbabilities(of: [candWords[0]], after: context)?.first ?? floor, floor)
+            + candNext - baseline
+        guard candLM - commLM >= margin else { return nil }
+        return candidate
+    }
+
+    private static let oneLetterTwoCharTargets: [String] = [
+        "on", "in", "to", "of", "is", "it", "as", "at", "an", "me",
+    ]
+
+    /// Retroactive rescue for a single lowercase non-word letter (e.g. "o have" -> "I have"),
+    /// strictly skipping uppercase initials ("J", "S") and first-pass typing.
+    private static func retroactiveOneLetterCorrection( // swiftlint:disable:this function_parameter_count
+        for typed: String,
+        lexicons: [Lexicon],
+        strength: CorrectionStrength,
+        isUserWord: (String) -> Bool,
+        atSentenceStart: Bool,
+        before context: [String],
+        next: String,
+        nextAtSentenceStart: Bool,
+        nextTapContext: TapContext?,
+        model: any ContextModel,
+        tapContext: TapContext?,
+        channel: ChannelModel
+    ) -> String? {
+        guard strength != .cautious, typed == typed.lowercased(),
+              typed != "a", typed != "i", !isUserWord(typed),
+              let typedChar = typed.first, let typedAscii = typedChar.asciiValue,
+              typedAscii >= 97, typedAscii <= 122
         else { return nil }
-        return decision.text
+        let candidates = oneLetterCandidates(
+            typedChar: typedChar, typedIdx: typedAscii - 97,
+            lexicons: lexicons, tapContext: tapContext, channel: channel
+        )
+        guard !candidates.isEmpty else { return nil }
+        let floor: Float = -14
+        let nextLower = next.lowercased().replacingOccurrences(of: "’", with: "'")
+        let nextOptions = nextWordOptions(
+            for: next, lexicons: lexicons, atSentenceStart: nextAtSentenceStart,
+            before: context + [nextLower], model: model, tapContext: nextTapContext,
+            channel: channel, limit: 2
+        )
+        let baseLM = model.contextualLogProbabilities(of: candidates.map(\.word), after: context) ?? []
+        let baseNext = max(
+            model.contextualLogProbabilities(of: [nextOptions[0].word], after: context)?.first ?? floor, floor
+        )
+        let scored = candidates.enumerated().map { idx, item -> (word: String, total: Float) in
+            let here = idx < baseLM.count ? max(baseLM[idx], floor) : floor
+            let nextS = retroactiveNextScore(
+                words: [item.word], nextOptions: nextOptions, after: context, floor: floor, model: model
+            ) ?? floor
+            return (item.word, here + (nextS - baseNext) + item.channel)
+        }.sorted { $0.total > $1.total }
+        guard let best = scored.first else { return nil }
+        let req = channel.threshold(strength, typedIsWord: false) + retroactiveMargin + retroactiveOneLetterExtraMargin
+        let logOdds = best.total - logSumExp([-16.0] + scored.dropFirst().map(\.total))
+        let lead = scored.count >= 2 ? best.total - scored[1].total : .infinity
+        guard logOdds >= req, lead >= channel.lead(strength) else { return nil }
+        let output = best.word == "i" ? "I" : best.word
+        return atSentenceStart ? output.prefix(1).uppercased() + output.dropFirst() : output
+    }
+
+    private static func oneLetterCandidates(
+        typedChar: Character,
+        typedIdx: UInt8,
+        lexicons: [Lexicon],
+        tapContext: TapContext?,
+        channel: ChannelModel
+    ) -> [(word: String, channel: Float)] {
+        let neighbours = TypingLayout.neighbours[Int(typedIdx)]
+        var candidates: [(word: String, channel: Float)] = []
+        if neighbours.contains(8) { candidates.append(("i", channel.typoPrior - 1.5)) }
+        if neighbours.contains(0) { candidates.append(("a", channel.typoPrior - 1.5)) }
+        for target in oneLetterTwoCharTargets where target.first == typedChar || target.last == typedChar {
+            if isKnown(target, in: lexicons) {
+                candidates.append((target, channel.typoPrior - 3.0))
+            }
+        }
+        guard let taps = tapContext, taps.points.count == 1, !taps.effectiveCentres.isEmpty else {
+            return candidates
+        }
+        let centres = taps.effectiveCentres
+        let inv2SX2 = 0.5 / (channel.motorSigmaX * channel.motorSigmaX)
+        let inv2SY2 = 0.5 / (channel.motorSigmaY * channel.motorSigmaY)
+        let typedLL = tapLogLikelihood(
+            taps.points[0], centre: centres[Int(typedIdx)],
+            inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: channel.motorMuY, tailDF: channel.motorTailDF
+        )
+        return candidates.map { item in
+            guard item.word.count == 1, let asc = item.word.first?.asciiValue else { return item }
+            let candLL = tapLogLikelihood(
+                taps.points[0], centre: centres[Int(asc - 97)],
+                inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: channel.motorMuY, tailDF: channel.motorTailDF
+            )
+            return (item.word, max(item.channel, channel.motorPrior + (candLL - typedLL) - channel.motorDiffCost))
+        }
     }
 
     private static func retroactiveNextScore(
-        word: String,
+        words: [String],
         nextOptions: [(word: String, channel: Float)],
         after context: [String],
         floor: Float,
         model: any ContextModel
     ) -> Float? {
         if nextOptions.count == 1 {
-            return model.contextualLogProbabilities(of: [nextOptions[0].word], after: context + [word])?.first
+            return model.contextualLogProbabilities(of: [nextOptions[0].word], after: context + words)?.first
         }
-        let words = nextOptions.map(\.word)
-        let ctxProbs = model.contextualLogProbabilities(of: words, after: context + [word])
+        let nextWords = nextOptions.map(\.word)
+        let ctxProbs = model.contextualLogProbabilities(of: nextWords, after: context + words)
         let combined = nextOptions.indices.map { idx in
             max(ctxProbs?[idx] ?? floor, floor) + nextOptions[idx].channel
         }
@@ -94,16 +275,16 @@ public extension Autocorrection {
     }
 
     private static func retroactiveNextUpperBound(
-        word: String,
+        words: [String],
         nextOptions: [(word: String, channel: Float)],
         after context: [String],
         floor: Float,
         model: any ContextModel
     ) -> (upper: Float, fallback: Float)? {
         if nextOptions.count == 1 {
-            return model.fastUpperBoundLogProbability(of: nextOptions[0].word, after: context + [word])
+            return model.fastUpperBoundLogProbability(of: nextOptions[0].word, after: context + words)
         }
-        let nextCtx = context + [word]
+        let nextCtx = context + words
         var uppers: [Float] = []
         var fallbacks: [Float] = []
         uppers.reserveCapacity(nextOptions.count)
@@ -118,7 +299,7 @@ public extension Autocorrection {
         return (upper: logSumExp(uppers), fallback: logSumExp(fallbacks))
     }
 
-    private static func nextWordOptions( // swiftlint:disable:this function_parameter_count
+    static func nextWordOptions( // swiftlint:disable:this function_parameter_count
         for next: String,
         lexicons: [Lexicon],
         atSentenceStart: Bool,

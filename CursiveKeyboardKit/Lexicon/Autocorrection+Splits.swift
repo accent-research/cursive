@@ -62,7 +62,7 @@ extension Autocorrection {
         return splits
     }
 
-    private struct SeamGeometry {
+    struct SeamGeometry {
         var bottomY: Float
         var minX: Float
         var maxX: Float
@@ -146,8 +146,9 @@ extension Autocorrection {
         return Array(bestByPair.values)
     }
 
-    /// Two-word readings: joined up, a letter by the space bar for the space, or (in context when
-    /// no strong single-slip word exists) a space-bar slip plus neighbouring-key slip(s).
+    /// Two-word (and 3–4-word) readings: joined up, a letter by the space bar for the space,
+    /// contraction-aware splits, or (in context when no strong single-slip word exists)
+    /// space-bar/joined slips and bounded spatial span-lattice splits.
     static func splitReadings(
         _ lower: String,
         lexicons: [Lexicon],
@@ -157,21 +158,52 @@ extension Autocorrection {
         tapContext: TapContext? = nil,
         model: ChannelModel = .standard
     ) -> [Reading] {
-        guard lower.count >= 4, lower.allSatisfy(\.isLetter) else { return [] }
-        func frequency(_ word: String) -> Float? {
-            if word.count == 1 {
-                guard word == "a" || word == "i" else { return nil }
-            }
-            guard !isDemoted(word) else { return nil }
-            if isUserWord(word) {
-                return 255
-            }
-            let found = lexicons.flatMap { $0.lookup(word) }
-                .filter { $0.spelling.lowercased() == word && !isAcronym($0.spelling, typed: word) }
-            guard let best = found.map({ Float($0.frequency) }).max() else { return nil }
-            return word.count == 2 && best < shortMinimumScore ? nil : best
+        guard lower.count >= 4, lower.count <= maxSplitTokenLength, lower.allSatisfy(\.isLetter) else { return [] }
+        let tokenInfo: (String) -> SplitTokenInfo? = {
+            splitTokenLookup($0, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted)
         }
         let chars = Array(lower)
+        var byText: [String: Reading] = [:]
+        func offer(_ reading: Reading) {
+            if let old = byText[reading.text], old.channel >= reading.channel { return }
+            byText[reading.text] = reading
+        }
+        for reading in twoWordSplitReadings(
+            chars, tokenInfo: tokenInfo, isUserWord: isUserWord,
+            allowSloppySplit: allowSloppySplit, tapContext: tapContext, model: model
+        ) {
+            offer(reading)
+        }
+        for reading in exactMultiWordSplits(chars, tokenInfo: tokenInfo, tapContext: tapContext, model: model) {
+            offer(reading)
+        }
+        if allowSloppySplit {
+            for reading in sloppyJoinedSplits(chars, tokenInfo: tokenInfo, tapContext: tapContext, model: model) {
+                offer(reading)
+            }
+            if let tapContext, let typedKey = LexiconFormat.key(for: lower) {
+                for reading in spatialSplitReadings(
+                    chars, typedKey: typedKey, lexicons: lexicons, isDemoted: isDemoted,
+                    tapContext: tapContext, model: model
+                ) {
+                    offer(reading)
+                }
+            }
+        }
+        return Array(byText.values)
+    }
+
+    private static func twoWordSplitReadings( // swiftlint:disable:this function_parameter_count
+        _ chars: [Character],
+        tokenInfo: (String) -> SplitTokenInfo?,
+        isUserWord: (String) -> Bool,
+        allowSloppySplit: Bool,
+        tapContext: TapContext?,
+        model: ChannelModel
+    ) -> [Reading] {
+        func frequency(_ word: String) -> Float? {
+            tokenInfo(word)?.frequency
+        }
         var exact = splits(of: chars, frequency: frequency).filter { split in
             min(frequency(split.left) ?? 0, frequency(split.right) ?? 0) >= splitMinimumFrequency
                 || isUserWord(split.left) || isUserWord(split.right)
@@ -184,22 +216,24 @@ extension Autocorrection {
                 exact.append(slip)
             }
         }
-        return exact.map { split in
-            let discrete = discreteSplitChannel(for: split, model: model)
+        return exact.compactMap { split in
+            guard let lInfo = tokenInfo(split.left), let rInfo = tokenInfo(split.right) else { return nil }
+            let contrCost: Float = (lInfo.isContraction ? model.apostropheCost : 0)
+                + (rInfo.isContraction ? model.apostropheCost : 0)
+            let discrete = discreteSplitChannel(for: split, model: model) + contrCost
             let channel = tapContext.map {
                 spatialSplitChannel(
                     for: split, typedChars: chars, tapContext: $0, discrete: discrete, model: model
                 )
             } ?? discrete
             return Reading(
-                text: split.left + " " + split.right, words: [split.left, split.right],
-                channel: channel,
-                frequencies: [frequency(split.left) ?? 0, frequency(split.right) ?? 0]
+                text: lInfo.text + " " + rInfo.text, words: [lInfo.text, rInfo.text],
+                channel: channel, frequencies: [lInfo.frequency, rInfo.frequency]
             )
         }
     }
 
-    private static func discreteSplitChannel(for split: SlipSplit, model: ChannelModel) -> Float {
+    static func discreteSplitChannel(for split: SlipSplit, model: ChannelModel) -> Float {
         switch split.letterSlipCount {
         case 2...:
             model.sloppySpaceSlipCost - dualSlipSplitPenalty
@@ -210,7 +244,7 @@ extension Autocorrection {
         }
     }
 
-    private static func spaceSeamGeometry(for tapContext: TapContext, tapCount: Int) -> SeamGeometry? {
+    static func spaceSeamGeometry(for tapContext: TapContext, tapCount: Int) -> SeamGeometry? {
         guard tapContext.points.count == tapCount,
               !tapContext.keyCentres.isEmpty,
               tapContext.keyCentres.count <= LexiconFormat.maxAlphabetSize
@@ -271,7 +305,7 @@ extension Autocorrection {
         return max(discrete, spatial)
     }
 
-    private static func sliceMotorDelta(
+    static func sliceMotorDelta(
         candidate: String,
         typedSlice: [Character],
         points: [TapPoint],
