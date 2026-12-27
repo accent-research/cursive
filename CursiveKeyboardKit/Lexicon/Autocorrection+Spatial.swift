@@ -12,6 +12,11 @@ extension Autocorrection {
         var rawDeltaPerDiff: Float
     }
 
+    static func isTokenCharacter(_ char: Character) -> Bool {
+        char.isLetter || char == "'" || char == "’"
+            || char.unicodeScalars.allSatisfy { CharacterSet.nonBaseCharacters.contains($0) }
+    }
+
     static func motorChannelScore(
         candidateKey: [UInt8],
         typedKey: [UInt8],
@@ -21,7 +26,9 @@ extension Autocorrection {
         let points = tapContext.points
         let centres = tapContext.effectiveCentres
         guard points.count == typedKey.count, !centres.isEmpty,
-              centres.count <= LexiconFormat.maxAlphabetSize, !typedKey.isEmpty
+              centres.count <= LexiconFormat.maxAlphabetSize, !typedKey.isEmpty,
+              typedKey.allSatisfy({ Int($0) < centres.count }),
+              candidateKey.allSatisfy({ Int($0) < centres.count })
         else {
             return SpatialScore(channel: -.infinity, rawDeltaPerDiff: -99)
         }

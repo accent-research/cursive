@@ -1145,13 +1145,192 @@ def run_eval(checkpoint: Path, split: str, data_dir: Path):
         print(f"  {cond:24s}  {n_w:6d}  {b_acc:8.2f}%  {d_acc:8.2f}%  {m_acc:9.2f}%", flush=True)
 
 
+class _SessionCalibrator:
+    """Causal RAM-only session touch calibrator matching Swift `SessionTouchCalibration`."""
+
+    def __init__(self, mode: str, prior: float = 5.0, slope_x: float = 8.0, slope_y: float = 8.0,
+                 max_off: float = 0.65, max_res: float = 0.80, prior_mu_y: float = 0.14):
+        self.mode = mode
+        self.prior = prior
+        self.slope_x = slope_x
+        self.slope_y = slope_y
+        self.max_off = max_off
+        self.max_res = max_res
+        self.prior_mu_y = prior_mu_y
+        self.half = [[0.0, 0.0, 0.0], [0.0, 0.0, 0.0]]
+        self.g = np.zeros((2, 2), dtype=np.float64)
+        self.b = np.zeros((2, 2), dtype=np.float64)
+        self.sum_u = [np.zeros(2, dtype=np.float64), np.zeros(2, dtype=np.float64)]
+
+    @staticmethod
+    def _basis(kb_c):
+        xs = sorted(c[0] for c in kb_c)
+        sx = xs[len(xs) // 2]
+        n = float(len(kb_c))
+        mx = sum(c[0] for c in kb_c) / n
+        my = sum(c[1] for c in kb_c) / n
+        rx = max(math.sqrt(sum((c[0] - mx) ** 2 for c in kb_c) / n), 0.5)
+        ry = max(math.sqrt(sum((c[1] - my) ** 2 for c in kb_c) / n), 0.5)
+        return sx, mx, my, rx, ry
+
+    def calibrated(self, kb_c):
+        if self.mode == "none" or (self.half[0][0] == 0.0 and self.half[1][0] == 0.0):
+            return kb_c
+        sx, mx, my, rx, ry = self._basis(kb_c)
+        raw = [
+            np.zeros(2) if h[0] == 0.0 else np.array([h[1], h[2]]) / (self.prior + h[0])
+            for h in self.half
+        ]
+        if self.mode == "half":
+            out = []
+            for cx, cy in kb_c:
+                d = raw[0] if cx <= sx else raw[1]
+                dx = max(-self.max_off, min(self.max_off, float(d[0])))
+                dy = max(-self.max_off, min(self.max_off, float(d[1])))
+                out.append((cx + dx, cy + dy))
+            return out
+        rhs = self.b - np.outer(self.sum_u[0], raw[0]) - np.outer(self.sum_u[1], raw[1])
+        jac = np.linalg.solve(self.g + np.diag([self.slope_x, self.slope_y]), rhs)
+        out = []
+        for cx, cy in kb_c:
+            hi = 0 if cx <= sx else 1
+            u = np.array([(cx - mx) / rx, (cy - my) / ry])
+            d = raw[hi] + u @ jac
+            dx = max(-self.max_off, min(self.max_off, float(d[0])))
+            dy = max(-self.max_off, min(self.max_off, float(d[1])))
+            out.append((cx + dx, cy + dy))
+        return out
+
+    def record(self, word: str, uv, kb_c):
+        if self.mode == "none":
+            return
+        ki = [ord(ch) - 97 for ch in word.lower() if "a" <= ch <= "z"]
+        if not ki or len(ki) != len(uv) or any(ch not in "'’-.abcdefghijklmnopqrstuvwxyz" for ch in word.lower()):
+            return
+        sx, mx, my, rx, ry = self._basis(kb_c)
+        ref_c = self.calibrated(kb_c) if self.mode == "affine" else kb_c
+        for idx, pt in zip(ki, uv):
+            cx, cy = kb_c[idx]
+            rcx, rcy = ref_c[idx]
+            if abs(pt[0] - rcx) <= self.max_res and abs(pt[1] - rcy - self.prior_mu_y) <= self.max_res:
+                hi = 0 if cx <= sx else 1
+                res_x, res_y = pt[0] - cx, pt[1] - cy - self.prior_mu_y
+                self.half[hi][0] += 1.0
+                self.half[hi][1] += res_x
+                self.half[hi][2] += res_y
+                if self.mode == "affine":
+                    u = np.array([(cx - mx) / rx, (cy - my) / ry])
+                    self.g += np.outer(u, u)
+                    self.b += np.outer(u, np.array([res_x, res_y]))
+                    self.sum_u[hi] += u
+
+
+def run_calibration_eval(checkpoint: Path, split: str, data_dir: Path, device: str = "phone"):
+    t0 = time.time()
+    if VOCAB_PATH.exists():
+        ld.VOCAB = VOCAB_PATH
+    lex = FastLexicon(LEXICON_PATH)
+    ng = bs.NGram(NGRAM_PATH, LEXICON_PATH)
+    neural = le.Scorer(checkpoint, int8=True)
+    ctx_blend = ContextBlend(ng, neural, 0.7)
+    std_nbrs = standard_qwerty_neighbours()
+    phys_centres = physical_qwerty_centres()
+    diag_nbrs = diagonal_phone_neighbours(std_nbrs, phys_centres)
+    cfg = SloppyConfig("sloppy_motor_orth", diag_neighbours=True, trie_sloppy=True, sloppy_splits=True, use_spatial=True)
+
+    noisy_dir = data_dir / "noisy-typing" / "noisy_typing" / "json"
+    noisy = json.loads((noisy_dir / "noisy_typing.json").read_text())
+    kbs_raw = {k["keyboard"]: k["keys"] for k in json.loads((noisy_dir / "keyboards.json").read_text())}
+    kb_info = {
+        name: kb_pitch_map(keys)
+        for name, keys in kbs_raw.items()
+        if any(k["character"] == "q" for k in keys) and any(k["character"] == "z" for k in keys)
+    }
+    word_set = f"{split}_word"
+    sessions: dict[tuple, list] = defaultdict(list)
+    for entry in noisy:
+        if entry.get("device") != device or entry.get("set") != word_set:
+            continue
+        if entry.get("condition") in ("swipe", "blindfolded") or not entry.get("ref"):
+            continue
+        if entry["keyboard"] not in kb_info:
+            continue
+        lkeys, _, kb_c, x0, y0, px, py = kb_info[entry["keyboard"]]
+        ref_words = entry["ref"].lower().split()
+        chunks = [c for c in entry["chunks"] if not c["deleted"]]
+        if len(ref_words) != len(chunks):
+            continue
+        skey = (entry.get("experiment"), entry.get("participant"), entry.get("condition"), entry.get("keyboard"))
+        cond = f"{entry.get('experiment')}:{entry.get('condition') or 'default'}"
+        if entry.get("experiment") == "vt_pilot2" and str(entry.get("condition") or "").startswith("sess"):
+            cond = "vt_pilot2:sessions"
+        for idx, (rw, ch) in enumerate(zip(ref_words, chunks)):
+            pts = [(t["input"][-1]["x"], t["input"][-1]["y"]) for t in ch["taps"] if t["input"]]
+            if not pts:
+                continue
+            typed = "".join(nearest_key(x, y, lkeys) for x, y in pts)
+            uv = [((x - x0) / px, (y - y0) / py) for x, y in pts]
+            sessions[skey].append((cond, ref_words[:idx], idx == 0, typed, rw, kb_c, uv))
+
+    n_words = sum(len(v) for v in sessions.values())
+    print(f"Loaded {device} `{word_set}`: {len(sessions)} sessions, {n_words} words in {time.time() - t0:.1f}s", flush=True)
+    variants = [
+        ("uncalibrated", lambda: _SessionCalibrator("none")),
+        ("2-half (1.2.1)", lambda: _SessionCalibrator("half", prior=5.0, max_off=0.35, max_res=0.75)),
+        ("T2.1 hier-affine", lambda: _SessionCalibrator("affine", prior=5.0, slope_x=8.0, slope_y=8.0, max_off=0.65, max_res=0.80)),
+    ]
+    by_cond: dict[str, dict[str, list[int]]] = defaultdict(lambda: defaultdict(lambda: [0, 0]))
+    for label, factory in variants:
+        ok, tot, cok, ctot = 0, 0, 0, 0
+        for _, items in sessions.items():
+            cal = factory()
+            for cond, ctx, at_start, typed, rw, kb_c, uv in items:
+                eff_c = cal.calibrated(kb_c)
+                if typed == "i":
+                    pred, corr = "i", False
+                else:
+                    out = decide_word(typed, ctx, at_start, lex, ctx_blend, cfg, std_nbrs, diag_nbrs, eff_c, uv, "balanced")
+                    corr = out is not None
+                    pred = (out or typed).lower().replace("’", "'")
+                hit = int(pred == rw)
+                ok += hit
+                tot += 1
+                if typed == rw:
+                    ctot += 1
+                    cok += hit
+                pair = by_cond[cond][label]
+                pair[0] += hit
+                pair[1] += 1
+                if " " not in pred and (corr or bool(bs.key(pred) and lex.lookup(bs.key(pred)))):
+                    cal.record(pred, uv, kb_c)
+        print(
+            f"  [{label:16s}] acc={100 * ok / max(tot, 1):6.2f}% "
+            f"(WER {100 * (1 - ok / max(tot, 1)):5.2f}%, exact_kept={100 * cok / max(ctot, 1):6.2f}%)",
+            flush=True,
+        )
+    print(f"\n=== Per-Condition Balanced Word Accuracy (`{device} {word_set}`) ===", flush=True)
+    print(f"  {'condition':24s}  {'words':>6s}  {'uncal':>8s}  {'2-half':>8s}  {'T2.1':>8s}", flush=True)
+    for cond in sorted(by_cond):
+        d = by_cond[cond]
+        n_w = d["uncalibrated"][1]
+        u = 100.0 * d["uncalibrated"][0] / max(n_w, 1)
+        h = 100.0 * d["2-half (1.2.1)"][0] / max(n_w, 1)
+        a = 100.0 * d["T2.1 hier-affine"][0] / max(n_w, 1)
+        print(f"  {cond:24s}  {n_w:6d}  {u:7.2f}%  {h:7.2f}%  {a:7.2f}%", flush=True)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("checkpoint", type=Path)
     parser.add_argument("--split", choices=["dev", "test"], default="test")
     parser.add_argument("--data-dir", type=Path, default=DATA_DIR)
+    parser.add_argument("--calibration", action="store_true", help="compare uncalibrated, 2-half, and T2.1 affine session calibration")
+    parser.add_argument("--device", choices=["phone", "desktop"], default="phone")
     args = parser.parse_args()
-    run_eval(args.checkpoint.resolve(), args.split, args.data_dir.resolve())
+    if args.calibration:
+        run_calibration_eval(args.checkpoint.resolve(), args.split, args.data_dir.resolve(), args.device)
+    else:
+        run_eval(args.checkpoint.resolve(), args.split, args.data_dir.resolve())
 
 
 if __name__ == "__main__":

@@ -209,11 +209,11 @@ class NGram:
 
         d = path.read_bytes()
         assert d[:4] == b"CNG3", f"{path}: not a CNG3 table"
-        _, V, nb, nc, nt, levels, step, lex_entries, _ = struct.unpack_from("<IIIIIIfII", d, 4)
+        version, V, nb, nc, nt, levels, step, lex_entries, _ = struct.unpack_from("<IIIIIIfII", d, 4)
         self.ids, entries, _ = lexicon_vocabulary(lexicon)
         assert entries == lex_entries, "table built against another dictionary"
         self.start, self.unk, self.step = V - 2, V - 1, step
-        o = 40
+        o = 44 if version >= 4 else 40
         pad = lambda n: (n + 3) // 4 * 4  # noqa: E731
         self.uni = np.frombuffer(d, np.uint8, V, o).astype(np.float64) * -step
         o += pad(V)

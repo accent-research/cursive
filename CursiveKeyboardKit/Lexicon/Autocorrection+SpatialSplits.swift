@@ -64,8 +64,11 @@ extension Autocorrection {
             if let old = bestByWordEnd[key], old.cost <= cost { return }
             bestByWordEnd[key] = SpanEdge(end: end, text: text, freq: freq, cost: cost, isContraction: isContraction)
         }
-        for opt in perTap[start] where (opt.letter == 0 || opt.letter == 8) && opt.cost <= 1.8 {
-            record(end: start + 1, text: opt.letter == 0 ? "a" : "i", freq: 255, cost: opt.cost, isContraction: false)
+        if (lexicons.first?.script ?? .latin) == .latin {
+            for opt in perTap[start] where (opt.letter == 0 || opt.letter == 8) && opt.cost <= 1.8 {
+                let word = opt.letter == 0 ? "a" : "i"
+                record(end: start + 1, text: word, freq: 255, cost: opt.cost, isContraction: false)
+            }
         }
         let maxEnd = min(perTap.count, start + 10)
         for lexicon in lexicons {

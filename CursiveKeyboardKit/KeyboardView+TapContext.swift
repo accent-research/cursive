@@ -54,9 +54,10 @@ extension KeyboardView {
     public func takeWordTapContext(for word: String) -> TapContext? {
         defer { wordTaps.reset() }
         guard wordTaps.isValid,
-              word.allSatisfy(\.isLetter),
+              word.unicodeScalars.allSatisfy({
+                  CharacterSet.letters.contains($0) || CharacterSet.nonBaseCharacters.contains($0)
+              }),
               let key = LexiconFormat.key(for: word, script: letterLayout.script),
-              key.count == word.count,
               key.count >= 1,
               wordTaps.letters == key,
               wordTaps.points.count == key.count,
@@ -165,7 +166,7 @@ extension KeyboardView {
             }
         }
         let unwrapped = rawCentres.compactMap(\.self)
-        guard unwrapped.count >= min(count, 20), !xSpacings.isEmpty, rowYs.count >= 3 else { return nil }
+        guard unwrapped.count >= min(count, 16), !xSpacings.isEmpty, rowYs.count >= 3 else { return nil }
         xSpacings.sort()
         let ySpacings = zip(rowYs, rowYs.dropFirst()).map { $1 - $0 }.filter { $0 > 0 }.sorted()
         guard let pitchX = median(of: xSpacings), pitchX > 1,

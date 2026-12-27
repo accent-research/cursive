@@ -227,6 +227,7 @@ public extension Autocorrection {
         tapContext: TapContext?,
         channel: ChannelModel
     ) -> [(word: String, channel: Float)] {
+        guard Int(typedIdx) < TypingLayout.neighbours.count else { return [] }
         let neighbours = TypingLayout.neighbours[Int(typedIdx)]
         var candidates: [(word: String, channel: Float)] = []
         if neighbours.contains(8) { candidates.append(("i", channel.typoPrior - 1.5)) }
@@ -236,7 +237,7 @@ public extension Autocorrection {
                 candidates.append((target, channel.typoPrior - 3.0))
             }
         }
-        guard let taps = tapContext, taps.points.count == 1, !taps.effectiveCentres.isEmpty else {
+        guard let taps = tapContext, taps.points.count == 1, Int(typedIdx) < taps.effectiveCentres.count else {
             return candidates
         }
         let centres = taps.effectiveCentres
@@ -247,7 +248,9 @@ public extension Autocorrection {
             inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: channel.motorMuY, tailDF: channel.motorTailDF
         )
         return candidates.map { item in
-            guard item.word.count == 1, let asc = item.word.first?.asciiValue else { return item }
+            guard item.word.count == 1, let asc = item.word.first?.asciiValue,
+                  Int(asc - 97) < centres.count
+            else { return item }
             let candLL = tapLogLikelihood(
                 taps.points[0], centre: centres[Int(asc - 97)],
                 inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: channel.motorMuY, tailDF: channel.motorTailDF
