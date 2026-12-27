@@ -32,7 +32,7 @@ public struct EmojiCatalog: Sendable {
             case .activities: "soccerball"
             case .travel: "car"
             case .objects: "lightbulb"
-            case .symbols: "music.note"
+            case .symbols: "heart"
             case .flags: "flag"
             }
         }

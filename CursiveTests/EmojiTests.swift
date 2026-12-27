@@ -58,6 +58,8 @@ struct EmojiTests {
                 #expect(set.contains(emoji) || set.contains(bare), "\(emoji) should be in \(category)")
             }
         }
+        #expect(EmojiCatalog.Category.symbols.symbolName == "heart")
+        #expect(UIImage(systemName: EmojiCatalog.Category.symbols.symbolName) != nil)
     }
 
     @Test func searchFindsByNameThenKeyword() throws {
