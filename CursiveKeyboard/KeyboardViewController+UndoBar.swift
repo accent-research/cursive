@@ -76,7 +76,7 @@ extension KeyboardViewController {
             proxy.deleteBackward()
         }
         proxy.insertText(correction.original + fullTail)
-        keptOriginals.insert(correction.original.lowercased())
+        recordRetroactiveUndoKept(correction)
         let replacedPrev = SwipeContext.words(before: correction.replacement).last ?? correction.replacement
         if let pending = pendingPrevious, pending.previous.lowercased() == replacedPrev.lowercased() {
             pendingPrevious = (pending.word, correction.original)

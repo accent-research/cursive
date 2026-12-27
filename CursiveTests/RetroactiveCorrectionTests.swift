@@ -169,4 +169,32 @@ struct RetroactiveCorrectionTests {
         )
         #expect(fixed == "send")
     }
+
+    @Test func oneLetterLowercaseRetroactiveRescueSkipsUppercaseInitials() throws {
+        guard let keyboard = try keyboard() else { return }
+        keyboard.type("o have ")
+        #expect(keyboard.text == "I have ")
+        keyboard.tap(.backspace)
+        #expect(keyboard.text == "o have ")
+        keyboard.appSetsText("J ")
+        keyboard.type("have ")
+        #expect(keyboard.text == "J have ", "uppercase initials must stay untouched")
+    }
+
+    @Test func retroactiveTwoWordSplitDoesNotPolluteLearnedPhrases() throws {
+        guard let keyboard = try keyboard(learnPhrases: true) else { return }
+        let lexicon = try #require(keyboard.controller.decoderEngine?.lexicon)
+        let model = try #require(keyboard.controller.decoderEngine?.contextModel)
+        let split = Autocorrection.retroactiveCorrection(
+            for: "inbthe", lexicons: [lexicon], strength: .balanced,
+            isUserWord: { _ in false }, isDemoted: { _ in false }, demotionPenalty: { _ in 0 },
+            learnedUses: { _ in 0 }, atSentenceStart: false,
+            before: ["live"], next: "city", model: model
+        )
+        #expect(split == "in the")
+        keyboard.type("live inbthe city ")
+        for key in keyboard.controller.learnedPhrases.counts.keys {
+            #expect(!key.contains(" "), "learnedPhrases key must never contain spaces: \(key)")
+        }
+    }
 }

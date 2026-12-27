@@ -63,7 +63,7 @@ public final nonisolated class NeuralContextModel: @unchecked Sendable {
     private let lock = NSLock()
     private var cache: [[Int32]: [Float]] = [:]
     private var order: [[Int32]] = []
-    private static let cacheSize = 4
+    private static let cacheSize = 12
 
     /// `compiledModelURL`: the `.mlmodelc`; `vocabularyURL`: its word list, one per line (or a
     /// packed `.cvoc` beside it, same words). Nil if either is missing or doesn't load.

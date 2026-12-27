@@ -279,10 +279,11 @@ extension Autocorrection {
         return found
     }
 
-    private static func plausibleLettersPerTap(
+    static func plausibleLettersPerTap(
         typedKey: [UInt8],
         tapContext: TapContext,
-        model: ChannelModel
+        model: ChannelModel,
+        includeAllWhenCentred: Bool = false
     ) -> [[(cost: Float, letter: UInt8)]]? {
         let inv2SX2 = 0.5 / (model.motorSigmaX * model.motorSigmaX)
         let inv2SY2 = 0.5 / (model.motorSigmaY * model.motorSigmaY)
@@ -316,7 +317,7 @@ extension Autocorrection {
             options.sort { $0.cost < $1.cost }
             perTap.append(Array(options.prefix(5)))
         }
-        return anyOffCentre ? perTap : nil
+        return (anyOffCentre || includeAllWhenCentred) ? perTap : nil
     }
 
     private static func twoLetterSpatialCandidates(

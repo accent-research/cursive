@@ -337,6 +337,37 @@ extension PairDecodingTests {
     }
 }
 
+extension PairDecodingTests {
+    @Test func swipeToTapLookAheadRevisesAndUndoesAcrossDirectAndManualSpace() throws {
+        guard let direct = try keyboard() else { return }
+        swipe(direct, Self.first)
+        #expect(direct.text == "in")
+        direct.type("sorry ")
+        #expect(direct.text == "I'm sorry ", "direct tap after swipe triggers look-ahead revision")
+        direct.tap(.backspace)
+        #expect(direct.text == "in sorry ")
+        #expect(direct.controller.keptPairOriginals.contains("in"))
+
+        guard let spaced = try keyboard() else { return }
+        swipe(spaced, Self.first)
+        spaced.type(" sorry ")
+        #expect(spaced.text == "I'm sorry ", "manual space + tap after swipe triggers look-ahead revision")
+        spaced.tap(.backspace)
+        #expect(spaced.text == "in sorry ")
+
+        guard let picked = try keyboard() else { return }
+        swipe(picked, Self.first)
+        picked.pick("on")
+        picked.type("sorry ")
+        #expect(picked.text == "on sorry ", "picked swipes must not be revised by following taps")
+
+        guard let off = try keyboard(autocorrect: false) else { return }
+        swipe(off, Self.first)
+        off.type("sorry ")
+        #expect(off.text == "in sorry ")
+    }
+}
+
 private final class MockSentenceEndScorer: NextWordScorer, @unchecked Sendable {
     let wordScores: [String: Float], defaultWordScore: Float
     let endScores: [String: Float], defaultEndScore: Float?
