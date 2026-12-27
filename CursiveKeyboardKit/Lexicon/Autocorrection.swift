@@ -87,6 +87,7 @@ public nonisolated enum Autocorrection {
         contextLogProbabilities: (([String]) -> [Float]?)? = nil,
         pairLogProbability: ((String, String) -> Float?)? = nil,
         pairUpperBound: ((String, String) -> (upper: Float, fallback: Float)?)? = nil,
+        endLogProbability: (([String]) -> Float?)? = nil,
         tapContext: TapContext? = nil,
         model: ChannelModel = .standard,
         language: KeyboardLanguage = .enUS
@@ -117,7 +118,7 @@ public nonisolated enum Autocorrection {
                 isDemoted: isDemoted, demotionPenalty: demotionPenalty, learnedUses: learnedUses,
                 atSentenceStart: false, contextLogProbabilities: contextLogProbabilities,
                 pairLogProbability: pairLogProbability, pairUpperBound: pairUpperBound,
-                tapContext: stemTaps, model: model
+                endLogProbability: endLogProbability, tapContext: stemTaps, model: model
             ) else { return nil }
             return split.prefix + fixed
         }
@@ -125,7 +126,8 @@ public nonisolated enum Autocorrection {
             for: typed, lexicons: lexicons, strength: strength, isUserWord: isUserWord, isDemoted: isDemoted,
             demotionPenalty: demotionPenalty, learnedUses: learnedUses, atSentenceStart: atSentenceStart,
             contextLogProbabilities: contextLogProbabilities, pairLogProbability: pairLogProbability,
-            pairUpperBound: pairUpperBound, tapContext: tapContext, model: model
+            pairUpperBound: pairUpperBound, endLogProbability: endLogProbability,
+            tapContext: tapContext, model: model
         )
     }
 

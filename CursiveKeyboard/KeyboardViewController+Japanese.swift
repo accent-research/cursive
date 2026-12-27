@@ -211,6 +211,7 @@ extension KeyboardViewController {
             pendingLatin: pendingLatin,
             lexicons: lexicons,
             contextModel: decoderEngine?.contextModel,
+            connectionMatrix: decoderEngine?.japaneseConnectionMatrix,
             before: context,
             deprioritized: offensiveWordsToSuggestLess
         )

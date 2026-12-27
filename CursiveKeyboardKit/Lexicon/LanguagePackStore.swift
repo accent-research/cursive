@@ -10,17 +10,20 @@ public nonisolated enum LanguagePackStore {
         public var language: KeyboardLanguage
         public var lexiconURL: URL
         public var ngramURL: URL?
+        public var connectionURL: URL?
         public var usesEnglishNeuralLM: Bool
 
         public init(
             language: KeyboardLanguage,
             lexiconURL: URL,
             ngramURL: URL?,
+            connectionURL: URL? = nil,
             usesEnglishNeuralLM: Bool
         ) {
             self.language = language
             self.lexiconURL = lexiconURL
             self.ngramURL = ngramURL
+            self.connectionURL = connectionURL
             self.usesEnglishNeuralLM = usesEnglishNeuralLM
         }
     }
@@ -51,20 +54,25 @@ public nonisolated enum LanguagePackStore {
             if manager.fileExists(atPath: lexURL.path) {
                 let ngramCandidate = dir.appending(path: "\(language.rawValue).ngram")
                 let ngramURL = manager.fileExists(atPath: ngramCandidate.path) ? ngramCandidate : nil
+                let connCandidate = dir.appending(path: "\(language.rawValue).conn")
+                let connectionURL = manager.fileExists(atPath: connCandidate.path) ? connCandidate : nil
                 return Resources(
                     language: language,
                     lexiconURL: lexURL,
                     ngramURL: ngramURL,
+                    connectionURL: connectionURL,
                     usesEnglishNeuralLM: language.isEnglish
                 )
             }
         }
         if let lexURL = bundle.url(forResource: language.rawValue, withExtension: "lexicon") {
             let ngramURL = bundle.url(forResource: language.rawValue, withExtension: "ngram")
+            let connectionURL = bundle.url(forResource: language.rawValue, withExtension: "conn")
             return Resources(
                 language: language,
                 lexiconURL: lexURL,
                 ngramURL: ngramURL,
+                connectionURL: connectionURL,
                 usesEnglishNeuralLM: language.isEnglish
             )
         }
@@ -92,18 +100,21 @@ public nonisolated enum LanguagePackStore {
         public var language: KeyboardLanguage
         public var lexiconBytes: Int64
         public var ngramBytes: Int64
+        public var extraBytes: Int64
         public var version: Int?
-        public var totalBytes: Int64 { lexiconBytes + ngramBytes }
+        public var totalBytes: Int64 { lexiconBytes + ngramBytes + extraBytes }
 
         public init(
             language: KeyboardLanguage,
             lexiconBytes: Int64,
             ngramBytes: Int64,
+            extraBytes: Int64 = 0,
             version: Int? = nil
         ) {
             self.language = language
             self.lexiconBytes = lexiconBytes
             self.ngramBytes = ngramBytes
+            self.extraBytes = extraBytes
             self.version = version
         }
     }
@@ -144,6 +155,15 @@ public nonisolated enum LanguagePackStore {
         } else {
             0
         }
+        let connURL = dir.appending(path: "\(language.rawValue).conn")
+        let extraSize: Int64 = if manager.fileExists(atPath: connURL.path),
+            let attrs = try? manager.attributesOfItem(atPath: connURL.path),
+            let size = attrs[.size] as? NSNumber
+        {
+            size.int64Value
+        } else {
+            0
+        }
         let versionURL = dir.appending(path: "version.txt")
         let version: Int? = (try? String(contentsOf: versionURL, encoding: .utf8))
             .flatMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
@@ -151,6 +171,7 @@ public nonisolated enum LanguagePackStore {
             language: language,
             lexiconBytes: lexSize.int64Value,
             ngramBytes: ngramSize,
+            extraBytes: extraSize,
             version: version
         )
     }
@@ -159,6 +180,7 @@ public nonisolated enum LanguagePackStore {
         for language: KeyboardLanguage,
         lexiconData: Data,
         ngramData: Data?,
+        connectionData: Data? = nil,
         version: Int? = nil,
         container: URL? = defaultContainerURL()
     ) throws {
@@ -176,6 +198,12 @@ public nonisolated enum LanguagePackStore {
             try ngramData.write(to: ngramURL, options: .atomic)
         } else if manager.fileExists(atPath: ngramURL.path) {
             try? manager.removeItem(at: ngramURL)
+        }
+        let connURL = dir.appending(path: "\(language.rawValue).conn")
+        if let connectionData {
+            try connectionData.write(to: connURL, options: .atomic)
+        } else if manager.fileExists(atPath: connURL.path) {
+            try? manager.removeItem(at: connURL)
         }
         let versionURL = dir.appending(path: "version.txt")
         if let version {

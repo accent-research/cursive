@@ -31,7 +31,10 @@ extension KeyboardViewController {
         guard activeLanguage == .th, suggestions == nil, !WordAtCursor.startsWord(after), let engine else {
             return nil
         }
-        let thai = ThaiSegmenter.analyze(before: text, lexicons: engine.lexiconsForTyping)
+        let thai = ThaiSegmenter.analyze(
+            before: text, lexicons: engine.lexiconsForTyping,
+            contextModel: isFieldBlind ? nil : engine.contextModel
+        )
         if !thai.activePrefix.isEmpty {
             return BarInput(
                 context: thai.context, canPredict: false,
@@ -45,7 +48,10 @@ extension KeyboardViewController {
     }
 
     func learnFinishedThaiWord(_ finished: FinishedWord, text: String, keepingCasing: Bool) {
-        let segments = ThaiSegmenter.segment(finished.word, lexicons: decoderEngine?.lexiconsForTyping ?? [])
+        let contextModel = isFieldBlind ? nil : decoderEngine?.contextModel
+        let segments = ThaiSegmenter.segment(
+            finished.word, lexicons: decoderEngine?.lexiconsForTyping ?? [], contextModel: contextModel
+        )
         let wordToLearn: String
         let previousWord: String?
         if segments.count >= 2 {

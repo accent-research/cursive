@@ -102,9 +102,7 @@ extension KeyboardViewController {
         }
         let proxy = textDocumentProxy
         let before = proxy.documentContextBeforeInput ?? ""
-        // Only at the end of a word, not with the cursor inside one.
-        guard before.last?.isLetter == true,
-              !wordContinuesPastCursor,
+        guard before.last?.isLetter == true, !wordContinuesPastCursor,
               let finished = FinishedWord(textBeforeCursor: before), before.hasSuffix(finished.word),
               !keptOriginals.contains(finished.word.lowercased())
         else {
@@ -116,33 +114,65 @@ extension KeyboardViewController {
         let taps = takeCalibratedTapContext(for: typed, stem: stem), context = SwipeContext.words(before: stem)
         let learned = learnedWords, active = isLearningActive, suggestedLess = manualSuggestedLessWords
         let supplementary = supplementaryLexicon, penalties = active ? learnedWords.rejectionPenalties() : [:]
-        let scorers = Self.contextScores(decoder, after: context)
+        let endsSentence = !isSensitiveField && !context.isEmpty && PunctuationSpacing.endsSentence(before + separator)
+        let scorers = Self.contextScores(decoder, after: context, endsSentence: endsSentence)
         guard let replacement = Autocorrection.correction(
             for: typed, lexicons: decoder.lexiconsForTyping, strength: keyboardView.settings.correctionStrength,
             isUserWord: { learned.count(of: $0) >= LearnedWords.newWordThreshold || supplementary.containsWord($0) },
             isDemoted: { suggestedLess.contains($0) }, demotionPenalty: { Float(penalties[$0] ?? 0) },
             learnedUses: { active ? learned.count(of: $0) : 0 },
             atSentenceStart: finished.atSentenceStart, contextLogProbabilities: scorers.words,
-            pairLogProbability: scorers.pair, pairUpperBound: scorers.pairBound, tapContext: taps.calibrated,
-            language: activeLanguage
+            pairLogProbability: scorers.pair, pairUpperBound: scorers.pairBound,
+            endLogProbability: scorers.end, tapContext: taps.calibrated, language: activeLanguage
         ) else {
-            stagePendingTouchTurn(word: typed, raw: taps.raw, lexicons: decoder.lexiconsForTyping, corrected: false)
-            uncorrectedWord = .init(
-                word: typed, before: stem, atSentenceStart: finished.atSentenceStart, context: context,
-                tapContext: taps.calibrated, spaceTapPoint: spaceTap?.point, spaceKeyCentres: spaceTap?.keyCentres
+            return recordUncorrectedTurn(
+                typed: typed, stem: stem, finished: finished, context: context,
+                taps: taps, spaceTap: spaceTap, lexicons: decoder.lexiconsForTyping
             )
-            return AutocorrectTurn(nextTapContext: taps.calibrated, nextAtSentenceStart: finished.atSentenceStart)
         }
-        stagePendingTouchTurn(word: replacement, raw: taps.raw, lexicons: decoder.lexiconsForTyping, corrected: true)
+        return commitAutocorrection(
+            typed: typed, replacement: replacement, stem: stem, separator: separator,
+            finished: finished, taps: taps, lexicons: decoder.lexiconsForTyping
+        )
+    }
+
+    private func commitAutocorrection( // swiftlint:disable:this function_parameter_count
+        typed: String,
+        replacement: String,
+        stem: String,
+        separator: String,
+        finished: FinishedWord,
+        taps: (raw: TapContext?, calibrated: TapContext?),
+        lexicons: [Lexicon]
+    ) -> AutocorrectTurn {
+        stagePendingTouchTurn(word: replacement, raw: taps.raw, lexicons: lexicons, corrected: true)
         for _ in 0 ..< typed.count {
-            proxy.deleteBackward()
+            textDocumentProxy.deleteBackward()
         }
-        proxy.insertText(replacement)
-        let nextStart = finished.atSentenceStart
+        textDocumentProxy.insertText(replacement)
         let turn = capitalizePrecedingProperNounPhrase(
             stem: stem, typed: typed, replacement: replacement, separator: separator
         )
-        return AutocorrectTurn(correction: turn, nextTapContext: taps.calibrated, nextAtSentenceStart: nextStart)
+        return AutocorrectTurn(
+            correction: turn, nextTapContext: taps.calibrated, nextAtSentenceStart: finished.atSentenceStart
+        )
+    }
+
+    private func recordUncorrectedTurn( // swiftlint:disable:this function_parameter_count
+        typed: String,
+        stem: String,
+        finished: FinishedWord,
+        context: [String],
+        taps: (raw: TapContext?, calibrated: TapContext?),
+        spaceTap: (point: TapPoint, keyCentres: [TapPoint])?,
+        lexicons: [Lexicon]
+    ) -> AutocorrectTurn {
+        stagePendingTouchTurn(word: typed, raw: taps.raw, lexicons: lexicons, corrected: false)
+        uncorrectedWord = .init(
+            word: typed, before: stem, atSentenceStart: finished.atSentenceStart, context: context,
+            tapContext: taps.calibrated, spaceTapPoint: spaceTap?.point, spaceKeyCentres: spaceTap?.keyCentres
+        )
+        return AutocorrectTurn(nextTapContext: taps.calibrated, nextAtSentenceStart: finished.atSentenceStart)
     }
 
     private func takeCalibratedTapContext(
@@ -186,12 +216,13 @@ extension KeyboardViewController {
         var words: (([String]) -> [Float]?)?
         var pair: ((String, String) -> Float?)?
         var pairBound: ((String, String) -> (upper: Float, fallback: Float)?)?
+        var end: (([String]) -> Float?)?
     }
 
     /// The context model's scores for candidate words after `context` (blended with the phrase
     /// table), and for a split's second word after its first. Nil without a context model.
     private static func contextScores(
-        _ decoder: SwipeDecoderEngine, after context: [String]
+        _ decoder: SwipeDecoderEngine, after context: [String], endsSentence: Bool = false
     ) -> ContextScorers {
         guard let model = decoder.contextModel else { return ContextScorers() }
         let phrases = decoder.phraseTable
@@ -217,7 +248,10 @@ extension KeyboardViewController {
         let pairBound: (String, String) -> (upper: Float, fallback: Float)? = { first, second in
             model.fastUpperBoundLogProbability(of: second, after: context + [first])
         }
-        return ContextScorers(words: words, pair: pair, pairBound: pairBound)
+        let end: (([String]) -> Float?)? = endsSentence && !context.isEmpty
+            ? { words in model.endOfSentenceLogProbability(after: context + words) }
+            : nil
+        return ContextScorers(words: words, pair: pair, pairBound: pairBound, end: end)
     }
 
     /// "i" → "I" (and "i'm" → "I'm", …) as the word is finished, as part of automatic

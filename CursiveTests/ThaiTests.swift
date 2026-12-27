@@ -151,4 +151,82 @@ struct ThaiTests {
         harness.controller.insertPrediction("ครับ")
         #expect(harness.text == "สวัสดีครับ")
     }
+
+    @Test func contextualBeamDPDisambiguatesBoundariesAndProtectsCompoundsAndUserWords() throws {
+        let baseData = try LexiconBuilder.build([
+            .init(spelling: "ตา", count: 4000), .init(spelling: "กลม", count: 3500),
+            .init(spelling: "ตาก", count: 3500), .init(spelling: "ลม", count: 3500),
+            .init(spelling: "มี", count: 5000), .init(spelling: "เสื้อ", count: 4500),
+            .init(spelling: "โต", count: 3000), .init(spelling: "แรง", count: 3000),
+            .init(spelling: "ประ", count: 2500), .init(spelling: "เทศ", count: 2500),
+            .init(spelling: "ไทย", count: 4000), .init(spelling: "ประเทศไทย", count: 3200),
+        ], script: .thai)
+        let baseLex = try #require(Lexicon(data: baseData))
+        let userData = try LexiconBuilder.build([.init(spelling: "กลมโต", count: 4000)], script: .thai)
+        let userLex = try #require(Lexicon(data: userData))
+        let eyesContext = MockThaiContextModel(rules: [
+            .init(context: ["มี"], word: "ตา", score: -0.5),
+            .init(context: ["มี", "ตา"], word: "กลม", score: -0.4),
+            .init(context: ["ตา"], word: "กลม", score: -0.5),
+            .init(context: ["มี"], word: "ตาก", score: -9.0),
+            .init(context: ["ตาก"], word: "ลม", score: -6.0),
+            .init(context: ["กลม"], word: "โต", score: -0.5),
+            .init(context: ["ลม"], word: "โต", score: -8.0),
+        ])
+        let dryContext = MockThaiContextModel(rules: [
+            .init(context: ["เสื้อ"], word: "ตาก", score: -0.5),
+            .init(context: ["เสื้อ", "ตาก"], word: "ลม", score: -0.4),
+            .init(context: ["ตาก"], word: "ลม", score: -0.5),
+            .init(context: ["เสื้อ"], word: "ตา", score: -9.0),
+            .init(context: ["ตา"], word: "กลม", score: -6.0),
+            .init(context: ["ลม"], word: "แรง", score: -0.5),
+            .init(context: ["กลม"], word: "แรง", score: -8.0),
+        ])
+        #expect(ThaiSegmenter.segment("ตากลม", lexicons: [baseLex], contextModel: eyesContext, priorContext: ["มี"])
+            == ["ตา", "กลม"])
+        #expect(ThaiSegmenter.segment("ตากลม", lexicons: [baseLex], contextModel: dryContext, priorContext: ["เสื้อ"])
+            == ["ตาก", "ลม"])
+        #expect(ThaiSegmenter.segment("ตากลมโต", lexicons: [baseLex], contextModel: eyesContext, priorContext: ["มี"])
+            == ["ตา", "กลม", "โต"])
+        #expect(ThaiSegmenter.segment("ตากลมแรง", lexicons: [baseLex], contextModel: dryContext, priorContext: ["เสื้อ"])
+            == ["ตาก", "ลม", "แรง"])
+        #expect(ThaiSegmenter.segment("ประเทศไทย", lexicons: [baseLex], contextModel: eyesContext) == ["ประเทศไทย"])
+        let withUser = ThaiSegmenter.segment(
+            "ตากลมโต", lexicons: [baseLex, userLex], contextModel: dryContext, priorContext: ["เสื้อ"]
+        )
+        #expect(withUser.contains("กลมโต") || withUser == ["ตาก", "ลม", "โต"])
+        let analyzed = ThaiSegmenter.analyze(before: "มีตากลม", lexicons: [baseLex], contextModel: eyesContext)
+        #expect(analyzed.exactBoundary)
+        #expect(analyzed.context == ["มี", "ตา", "กลม"])
+    }
+}
+
+private final class MockThaiContextModel: ContextModel, @unchecked Sendable {
+    struct Rule {
+        var context: [String]
+        var word: String
+        var score: Float
+    }
+
+    let rules: [Rule]
+
+    init(rules: [Rule]) {
+        self.rules = rules
+    }
+
+    func logProbabilities(of candidates: [String], after context: [String]) -> [Float] {
+        contextualLogProbabilities(of: candidates, after: context) ?? candidates.map { _ in -5.0 }
+    }
+
+    func contextualLogProbabilities(of candidates: [String], after context: [String]) -> [Float]? {
+        let suffix2 = Array(context.suffix(2))
+        let suffix1 = Array(context.suffix(1))
+        return candidates.map { word in
+            if let hit = rules.first(where: { $0.context == suffix2 && $0.word == word }) { return hit.score }
+            if let hit = rules.first(where: { $0.context == suffix1 && $0.word == word }) { return hit.score }
+            return -5.0
+        }
+    }
+
+    func predictions(after _: [String], limit _: Int) -> [String] { [] }
 }

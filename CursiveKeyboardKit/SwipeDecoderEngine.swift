@@ -68,6 +68,9 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     let decodeCount = OSAllocatedUnfairLock(initialState: 0)
 
     public let lexicon: Lexicon
+    /// Optional memory-mapped POS-class transition matrix (`ja.conn`, `CCON` v1) for Japanese
+    /// Kana-Kanji multi-bunsetsu sentence conversion.
+    public var japaneseConnectionMatrix: JapaneseConnectionMatrix?
     /// Ranks candidates by the words before them (sentence starts included), and makes the
     /// bar's next-word predictions. Nil: no context (the table wasn't built).
     /// Swapped once the neural model has loaded (the n-gram table alone until then; 2026-11-25),
