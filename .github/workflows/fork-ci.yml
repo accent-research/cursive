@@ -8,7 +8,7 @@
 name: Fork CI
 on:
   pull_request:
-    branches: [main, 'release/*']
+    branches: [main, 'release/*', '1.3']
   schedule:
     - cron: "17 6 * * 1"  # Mondays: refresh the cache before GitHub drops it (unused for 7 days)
   workflow_dispatch:

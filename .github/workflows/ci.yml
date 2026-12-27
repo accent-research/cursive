@@ -7,7 +7,7 @@ name: CI
 # LICENSE, NOTICE) passes at once without building.
 on:
   pull_request:
-    branches: [main, 'release/*']
+    branches: [main, 'release/*', '1.3']
   workflow_dispatch:
 permissions:
   contents: read
