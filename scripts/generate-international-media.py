@@ -111,7 +111,7 @@ def wait_for_idle_host(out_dir: Path) -> None:
 
 
 def expected_shots(device: str) -> list[str]:
-    return WIDE_SHOTS if device in ("duo", "ipad") else PORTRAIT_SHOTS
+    return WIDE_SHOTS if device == "ipad" else PORTRAIT_SHOTS
 
 
 def expects_video(device: str) -> bool:
