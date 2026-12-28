@@ -275,6 +275,10 @@ public final class KeyboardView: UIView {
 
     /// Tests stand in for the fold (the simulator's poses are set in Xcode's Device Hub).
     var testFoldGap: CGRect?
+    /// Draws a static tapering preview swipe trail (used by the app's theme preview card).
+    public var showsStaticPreviewTrail = false {
+        didSet { if showsStaticPreviewTrail != oldValue { updateStaticPreviewTrail() } }
+    }
 
     /// Set after every key (`updateAutoShift`): only a change redraws, and only the keys that
     /// show it (item 19: reconfiguring every key each time showed in the trace, 2026-11-18).

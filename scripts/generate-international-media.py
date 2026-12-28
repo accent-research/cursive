@@ -20,22 +20,29 @@ import time
 from datetime import datetime, timezone
 from pathlib import Path
 
+SITE_LOCALES = {
+    "en-US", "es-ES", "zh-Hans", "zh-Hant", "ja", "de-DE", "fr-FR", "pt-BR",
+    "ko", "hi", "th", "it", "ar-SA", "ru", "tr", "nl-NL", "pl", "uk",
+}
+SITE_DARK_SHOTS = ["3-themes-dark.png", "4-dictionary-dark.png", "5-privacy-dark.png"]
 DEFAULT_LOCALES = [
-    "en-US", "es-ES", "es-MX", "zh-Hans", "zh-Hant", "ja", "de-DE", "fr-FR",
-    "fr-CA", "pt-BR", "pt-PT", "ko", "hi", "th", "it", "ar-SA",
-    "ru", "tr", "nl-NL", "pl", "vi", "id", "sv", "uk",
-    "cs", "ro", "el", "hu", "da", "fi", "no", "he",
-    "ms", "ca", "sk", "en-GB", "en-CA", "en-AU",
+    # 18 website locales run first so native website media completes halfway through the batch.
+    "en-US", "es-ES", "zh-Hans", "zh-Hant", "ja", "de-DE", "fr-FR", "pt-BR",
+    "ko", "hi", "th", "it", "ar-SA", "ru", "tr", "nl-NL", "pl", "uk",
+    # Remaining 20 App Store-only locales.
+    "es-MX", "fr-CA", "pt-PT", "vi", "id", "sv", "cs", "ro",
+    "el", "hu", "da", "fi", "no", "he", "ms", "ca",
+    "sk", "en-GB", "en-CA", "en-AU",
 ]
 DEFAULT_DEVICES = ["iphone", "iphone63", "duo", "ipad"]
 REPO_SLUG = "accent-research/cursive"
 NIGHTLY_PAUSE_START_MIN = 6 * 60 + 45   # 06:45 UTC (15 min before 07:00 UTC nightly cron)
 NIGHTLY_PAUSE_END_MIN = 7 * 60 + 20     # 07:20 UTC (gives nightly run time to register/start)
 PORTRAIT_SHOTS = [
-    "1-swiping.png", "2-dark.png", "3-sentence.png",
-    "4-themes.png", "5-dictionary.png", "6-privacy.png",
+    "1-swiping.png", "2-dark.png", "3-themes.png",
+    "4-dictionary.png", "5-privacy.png",
 ]
-WIDE_SHOTS = PORTRAIT_SHOTS + ["7-landscape.png", "8-landscape-dark.png"]
+WIDE_SHOTS = PORTRAIT_SHOTS + ["6-landscape.png", "7-landscape-dark.png"]
 MIN_VIDEO_BYTES = 50_000
 
 
@@ -126,6 +133,12 @@ def is_unit_complete(out_dir: Path, locale: str, device: str) -> bool:
         path = unit_dir / name
         if not path.is_file() or path.stat().st_size == 0:
             return False
+    if device == "iphone" and locale in SITE_LOCALES:
+        site_dark_dir = unit_dir / "site-dark"
+        for name in SITE_DARK_SHOTS:
+            path = site_dark_dir / name
+            if not path.is_file() or path.stat().st_size == 0:
+                return False
     if expects_video(device):
         video = unit_dir / "preview.mp4"
         if not video.is_file() or video.stat().st_size < MIN_VIDEO_BYTES:
@@ -208,16 +221,16 @@ def main() -> int:
         write_status(out_dir, status)
         log(f"starting {unit}")
         started = time.monotonic()
-        proc = subprocess.run(
-            [
-                str(media_script), "--skip-build",
-                "--locale", loc,
-                "--packs-dir", str(packs_dir),
-                "--out", str(out_dir / loc),
-                dev,
-            ],
-            cwd=repo_root, check=False,
-        )
+        cmd = [
+            str(media_script), "--skip-build",
+            "--locale", loc,
+            "--packs-dir", str(packs_dir),
+            "--out", str(out_dir / loc),
+        ]
+        if dev == "iphone" and loc in SITE_LOCALES:
+            cmd.append("--site-dark")
+        cmd.append(dev)
+        proc = subprocess.run(cmd, cwd=repo_root, check=False)
         elapsed = time.monotonic() - started
         if proc.returncode == 0 and is_unit_complete(out_dir, loc, dev):
             log(f"finished {unit} in {elapsed:.1f}s")

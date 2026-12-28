@@ -14,7 +14,7 @@ final class SwipeTrailView: UIView {
         CAShapeLayer.self
     }
 
-    private var shapeLayer: CAShapeLayer {
+    fileprivate var shapeLayer: CAShapeLayer {
         // swiftlint:disable:next force_cast
         layer as! CAShapeLayer
     }
@@ -38,7 +38,7 @@ final class SwipeTrailView: UIView {
         opacity = settings.trailOpacity
     }
 
-    private var strokes: [TrailStroke] = []
+    fileprivate var strokes: [TrailStroke] = []
     private var displayLink: CADisplayLink?
 
     init(color: UIColor) {
@@ -100,7 +100,7 @@ final class SwipeTrailView: UIView {
         displayLink = link
     }
 
-    private func stopAnimating() {
+    fileprivate func stopAnimating() {
         displayLink?.invalidate()
         displayLink = nil
     }
@@ -294,6 +294,34 @@ final class SwipeTrailView: UIView {
     override func removeFromSuperview() {
         stopAnimating()
         super.removeFromSuperview()
+    }
+}
+
+extension SwipeTrailView {
+    /// Draws a static tapering preview curve through `points` (in this view's coordinates).
+    func showStaticPreview(through points: [CGPoint]) {
+        stopAnimating()
+        strokes.removeAll()
+        let path: CGPath?
+        if points.count >= 2 {
+            let timed = points.enumerated().map { ($0.element, TimeInterval($0.offset)) }
+            let sampled = points.count >= 3 ? Self.smoothed(timed, step: Self.curveStep) : timed
+            let divisor = CGFloat(max(1, sampled.count - 1))
+            let segments = (1 ..< sampled.count).map { index in
+                Segment(
+                    start: sampled[index - 1].0,
+                    end: sampled[index].0,
+                    life: 0.16 + 0.84 * CGFloat(index) / divisor
+                )
+            }
+            path = Self.outline(segments, maxWidth: maxWidth)
+        } else {
+            path = nil
+        }
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        shapeLayer.path = path
+        CATransaction.commit()
     }
 }
 

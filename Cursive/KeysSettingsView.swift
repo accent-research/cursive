@@ -119,7 +119,7 @@ private extension KeysSettingsView {
     var layoutFooterText: String {
         var parts = [
             String(localized: """
-                Swiping works with every layout. KASROZ and ClearFlow are five-row grids designed for \
+                Swiping works with every layout. KASROZ and ClearFlow (English) are five-row grids designed for \
                 swiping, on a taller keyboard. On QWERTY-shaped layouts a key's hold has the symbol of \
                 the QWERTY key in its place (the top row is 1–0). Keyboard height scales the keys. \
                 Always show uppercase keys keeps letter key caps in A–Z block capitals even when \

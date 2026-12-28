@@ -8,6 +8,7 @@ import SwiftUI
 /// The keyboard's theme for Light and Dark Mode.
 struct ThemeSettingsView: View {
     @Binding var themes: ThemeLibrary
+    var settings: KeyboardSettings = .load()
 
     var body: some View {
         Form {
@@ -28,7 +29,7 @@ struct ThemeSettingsView: View {
 
     private func themeLink(isDark: Bool) -> some View {
         NavigationLink {
-            ThemePickerView(library: $themes, isDark: isDark)
+            ThemePickerView(library: $themes, isDark: isDark, settings: settings)
         } label: {
             HStack(spacing: 12) {
                 ThemeSwatch(theme: themes.theme(isDark: isDark))

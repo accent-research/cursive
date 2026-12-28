@@ -33,6 +33,7 @@ struct AppStoreMediaLocaleSpecsTests {
         let keySize: CGSize
         let boardSize: CGSize
         let engine: SwipeDecoderEngine
+        let view: KeyboardView
     }
 
     private static let repoRoot = URL(filePath: #filePath)
@@ -145,7 +146,7 @@ private extension AppStoreMediaLocaleSpecsTests {
                 usesWordSpaces: spec.usesWordSpaces, keys: keys,
                 lookup: keyCenters(from: keys, boardSize: view.bounds.size),
                 keySize: keyDimensions(from: keys, anchor: spec.anchorKey, boardSize: view.bounds.size),
-                boardSize: view.bounds.size, engine: engine
+                boardSize: view.bounds.size, engine: engine, view: view
             )
             validateGeometry(expectation: expectation, context: ctx, failures: &failures)
         }
@@ -172,7 +173,7 @@ private extension AppStoreMediaLocaleSpecsTests {
                 locale: ctx.locale, language: ctx.language, geometry: ctx.geometry,
                 section: "video[\(sIdx)]", usesWordSpaces: ctx.usesWordSpaces,
                 keys: ctx.keys, lookup: ctx.lookup, keySize: ctx.keySize,
-                boardSize: ctx.boardSize, engine: ctx.engine
+                boardSize: ctx.boardSize, engine: ctx.engine, view: ctx.view
             )
             let decoded = checkWords(sentence.words, parameters: .default, context: videoCtx, failures: &failures)
             assembledSentences.append(assembleSentence(
@@ -281,20 +282,18 @@ private extension AppStoreMediaLocaleSpecsTests {
                 continue
             }
             let seed = HumanSwipePath.seed(for: word.keys, occurrence: count)
+            let excursion = SwipeExcursionGeometry(
+                barMinY: -KeyboardView.topBarHeight, barMaxY: 0,
+                boardMinX: 0, boardMaxX: ctx.boardSize.width
+            )
             let samples = HumanSwipePath.generate(
-                through: centres, keySize: ctx.keySize, seed: seed, parameters: parameters
+                through: centres, keySize: ctx.keySize, seed: seed,
+                parameters: parameters, gesture: word.gesture, excursion: excursion
             )
-            let path = SwipePath(
-                points: samples.map {
-                    SwipePoint(
-                        x: Double($0.point.x / ctx.boardSize.width),
-                        y: Double($0.point.y / ctx.boardSize.height),
-                        time: $0.time
-                    )
-                },
-                width: Double(ctx.boardSize.width),
-                height: Double(ctx.boardSize.height)
+            let path = buildSwipePath(
+                word: word, samples: samples, context: ctx, failures: &failures
             )
+            guard let path else { continue }
             let decoded = ctx.engine.decode(path, keys: ctx.keys, context: prior)
             guard let top = decoded.first else {
                 failures.append("\(ctx.locale)/\(ctx.geometry)/\(ctx.section): '\(word.keys)' decoded empty")
@@ -306,8 +305,70 @@ private extension AppStoreMediaLocaleSpecsTests {
                         + "got '\(top)' (top5=\(Array(decoded.prefix(5))))"
                 )
             }
-            prior.append(top)
+            let cased = applyGestureCasing(top, gesture: word.gesture, language: ctx.language)
+            prior.append(cased)
         }
         return prior
+    }
+
+    func buildSwipePath(
+        word: LocaleMediaSpec.SwipeWord,
+        samples: [HumanSwipeSample],
+        context ctx: CheckContext,
+        failures: inout [String]
+    ) -> SwipePath? {
+        if word.gesture == .normal {
+            return SwipePath(
+                points: samples.map {
+                    SwipePoint(
+                        x: Double($0.point.x / ctx.boardSize.width),
+                        y: Double($0.point.y / ctx.boardSize.height),
+                        time: $0.time
+                    )
+                },
+                width: Double(ctx.boardSize.width),
+                height: Double(ctx.boardSize.height)
+            )
+        }
+        guard let first = samples.first, let originKey = ctx.view.key(at: first.point) else {
+            failures.append("\(ctx.locale)/\(ctx.geometry)/\(ctx.section): no originKey for '\(word.keys)'")
+            return nil
+        }
+        let pairs = samples.map { ($0.point, $0.time) }
+        var tracking = KeyboardView.SwipeTracking(
+            touch: ObjectIdentifier(NSObject()), origin: first.point, originKey: originKey,
+            startTime: first.time, samples: [pairs[0]]
+        )
+        ctx.view.updateSwipeUpCapitalization(&tracking, with: pairs)
+        tracking.samples = pairs
+        let expectAllCaps = word.gesture == .loopAllCaps
+        if !tracking.capitalizedBySwipeUp || tracking.allCapsBySwipeUp != expectAllCaps {
+            failures.append(
+                "\(ctx.locale)/\(ctx.geometry)/\(ctx.section): '\(word.keys)' gesture \(word.gesture) "
+                    + "got cap=\(tracking.capitalizedBySwipeUp) allCaps=\(tracking.allCapsBySwipeUp)"
+            )
+            return nil
+        }
+        let prepared = ctx.view.prepareSwipeJob(samples: pairs, tracking: tracking)
+        if let single = prepared.singleLetter {
+            failures.append(
+                "\(ctx.locale)/\(ctx.geometry)/\(ctx.section): '\(word.keys)' collapsed to single letter '\(single)'"
+            )
+            return nil
+        }
+        return prepared.path
+    }
+
+    func applyGestureCasing(
+        _ word: String, gesture: SwipeGestureKind, language: KeyboardLanguage
+    ) -> String {
+        switch gesture {
+        case .normal: return word
+        case .swipeUpCapitalize:
+            guard language.script.hasCase, let first = word.first else { return word }
+            return language.uppercasedCharacter(String(first)) + word.dropFirst()
+        case .loopAllCaps:
+            return SwipeSuggestions.Casing.upper.apply(to: word)
+        }
     }
 }
