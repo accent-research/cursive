@@ -1,0 +1,17 @@
+{
+ "description": "Head-aligned conversational WiSE-FT fine-tune of lm-256x4-morph-end (9 specials + end_token): 70% conversational C4 / 30% general C4",
+ "dim": 256,
+ "layers": 4,
+ "heads": 8,
+ "morph_unk": true,
+ "end_token": true,
+ "init": "runs/lm-256x4-morph-end/20261218-174739/best.pt",
+ "selected": {"path": "selected/conversational.npy", "share": 0.7},
+ "steps": 20000,
+ "batch": 256,
+ "window": 32,
+ "lr": 0.0005,
+ "warmup": 500,
+ "eval_every": 2000,
+ "val_batches": 100
+}

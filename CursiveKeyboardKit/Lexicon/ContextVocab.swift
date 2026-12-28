@@ -160,8 +160,23 @@ public nonisolated struct ContextVocab: Sendable {
     /// dictionary was), then a binary search over the sorted lookup table comparing raw UTF-8
     /// bytes — no `String` is built for any candidate. Nil for <pad>, <s>, <unk> and misses.
     public func id(of word: String) -> Int32? {
-        let key = Array(word.lowercased().replacingOccurrences(of: "’", with: "'").utf8)
-        return data.withUnsafeBytes { raw -> Int32? in
+        let folded = word.replacingOccurrences(of: "’", with: "'")
+        if let found = lookupKey(Array(folded.lowercased().utf8)) {
+            return found
+        }
+        // Turkish / Azerbaijani dotted-I / dotless-I fallback for capitalized sentence starts.
+        if folded.contains("İ") || folded.contains("I") {
+            let turkic = folded
+                .replacingOccurrences(of: "İ", with: "i")
+                .replacingOccurrences(of: "I", with: "ı")
+                .lowercased()
+            return lookupKey(Array(turkic.utf8))
+        }
+        return nil
+    }
+
+    private func lookupKey(_ key: [UInt8]) -> Int32? {
+        data.withUnsafeBytes { raw -> Int32? in
             var low = 0, high = lookupCount
             while low < high {
                 let mid = (low + high) / 2

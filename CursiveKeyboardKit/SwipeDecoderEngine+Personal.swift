@@ -13,7 +13,8 @@ extension SwipeDecoderEngine {
     /// lifts "the" everywhere); out-of-dictionary and personal-dictionary words still receive
     /// the search-stage boost.
     func applyPersonalAdjustments(to candidates: inout [CTCBeamSearch.Candidate]) {
-        let usesMarginalUnigrams = (contextModel?.unigramLogProbabilities(of: ["the"]).first ?? nil) != nil
+        let probe = candidates.first?.spelling ?? lexicon.spelling(atEntry: 0) ?? "the"
+        let usesMarginalUnigrams = (contextModel?.unigramLogProbabilities(of: [probe]).first ?? nil) != nil
         for index in candidates.indices {
             let spelling = candidates[index].spelling
             let isExtraWord = personalWords.contains(spelling)

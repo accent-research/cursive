@@ -137,6 +137,14 @@ struct Acknowledgement: Identifiable {
             license: "ODC-By 1.0", files: ["C4-NOTICE.txt"]
         ),
         Acknowledgement(
+            name: "FineWeb and FineWeb-2 (Hugging Face)",
+            about: String(localized: """
+                Regional English and multilingual web text used offline to build optional language \
+                pack context models (4-gram tables and per-language neural sentence models).
+                """, bundle: AppStrings.bundle),
+            license: "ODC-By 1.0", files: ["FineWeb-NOTICE.txt"]
+        ),
+        Acknowledgement(
             name: "Unicode emoji data and CLDR (Unicode, Inc.)",
             about: String(localized: """
                 The emoji, their order and skin tones (Emoji 16.0), and their names and search words (CLDR 46).

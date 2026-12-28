@@ -7,6 +7,7 @@ license = "Apache-2.0"
 dependencies = [
     "coremltools>=8",
     "numpy>=2.2",
+    "pyarrow>=18",
     "torch==2.14.1",
     # ROCm builds of torch need the matching Triton from the same index
     "triton-rocm; sys_platform == 'linux'",

@@ -36,7 +36,115 @@ NEG = -math.inf
 
 # CTCBeamSearch.Parameters.encoderOnly with the keyboard's defaults.
 ENCODER_ONLY = dict(gamma=0.4056, lam=0.0176, beta=0.9866, gamma_prune=0.4234, beta_prune=1.0382,
-                    width=100, min_letter=-14.0, double=-1.5, capitalized=1.5)
+                    width=100, min_letter=-14.0, double=-1.5, capitalized=1.5,
+                    uses_lookahead=False, lookahead_lambda=0.0264)
+
+# SwipeTemplate.swift constants (fitted on swipe-1 dev, 2026-11-18).
+TEMPLATE_LOC_WEIGHT = -0.731
+TEMPLATE_START_WEIGHT = -0.797
+TEMPLATE_END_WEIGHT = -0.286
+TEMPLATE_POINTS = 32
+
+
+def mcnemar_exact(wins: int, losses: int) -> float:
+    """Exact two-sided McNemar binomial p-value for paired binary outcomes."""
+    n = wins + losses
+    if n == 0:
+        return 1.0
+    k = min(wins, losses)
+    if n <= 1000:
+        tail = sum(math.comb(n, i) for i in range(k + 1)) * (0.5 ** n)
+        return min(1.0, 2.0 * tail)
+    z = abs(wins - losses) / math.sqrt(n)
+    return math.erfc(z / math.sqrt(2.0))
+
+
+def _resample_polyline(line: list[tuple[float, float]], count: int = TEMPLATE_POINTS) -> list[tuple[float, float]]:
+    if not line:
+        return []
+    if len(line) == 1:
+        return [line[0]] * count
+    cum = [0.0]
+    for i in range(1, len(line)):
+        cum.append(cum[-1] + math.hypot(line[i][0] - line[i - 1][0], line[i][1] - line[i - 1][1]))
+    total = cum[-1]
+    if total <= 0.0:
+        return [line[0]] * count
+    seg = 0
+    out: list[tuple[float, float]] = []
+    for i in range(count):
+        dist = total * i / (count - 1)
+        while seg < len(line) - 2 and cum[seg + 1] < dist:
+            seg += 1
+        span = cum[seg + 1] - cum[seg]
+        frac = min(max((dist - cum[seg]) / span, 0.0), 1.0) if span > 0.0 else 0.0
+        lx, ly = line[seg]
+        rx, ry = line[seg + 1]
+        out.append((lx + (rx - lx) * frac, ly + (ry - ly) * frac))
+    return out
+
+
+class SwipeTemplateGeometry:
+    """Python port of `CursiveKeyboardKit/SwipeTemplate.swift`."""
+
+    def __init__(self, centres: list[tuple[float, float] | None]):
+        self.centres = centres
+        known = [c for c in centres if c is not None]
+        nearest = []
+        for i, c in enumerate(known):
+            closest = math.inf
+            for j, o in enumerate(known):
+                if i != j:
+                    d = math.hypot(c[0] - o[0], c[1] - o[1])
+                    if d < closest:
+                        closest = d
+            nearest.append(closest if math.isfinite(closest) else 0.0)
+        nearest.sort()
+        mid = len(nearest) // 2
+        self.unit = nearest[mid] if len(nearest) % 2 == 1 else 0.5 * (nearest[mid - 1] + nearest[mid])
+        self._template_cache: dict[str, tuple[list[tuple[float, float]], tuple[float, float], tuple[float, float]] | None] = {}
+
+    def _template_for(self, k: str):
+        if k in self._template_cache:
+            return self._template_cache[k]
+        ideal: list[tuple[float, float]] = []
+        for ch in k:
+            idx = ord(ch) - 97
+            if not (0 <= idx < len(self.centres)) or self.centres[idx] is None:
+                self._template_cache[k] = None
+                return None
+            c = self.centres[idx]
+            if not ideal or ideal[-1] != c:
+                ideal.append(c)
+        val = (_resample_polyline(ideal), ideal[0], ideal[-1]) if ideal else None
+        self._template_cache[k] = val
+        return val
+
+    def term(self, resampled: list[tuple[float, float]], start: tuple[float, float], end: tuple[float, float], word_key: str) -> float | None:
+        if self.unit <= 0.0 or not word_key:
+            return None
+        tmpl = self._template_for(word_key)
+        if tmpl is None:
+            return None
+        points, first, last = tmpl
+        loc = sum(math.hypot(a[0] - b[0], a[1] - b[1]) for a, b in zip(resampled, points)) / len(points) / self.unit
+        start_d = math.hypot(start[0] - first[0], start[1] - first[1]) / self.unit
+        end_d = math.hypot(end[0] - last[0], end[1] - last[1]) / self.unit
+        return TEMPLATE_LOC_WEIGHT * loc + TEMPLATE_START_WEIGHT * start_d + TEMPLATE_END_WEIGHT * end_d
+
+    def score_candidates(self, points_2x64: np.ndarray, cands: list[tuple[str, int, int, float, float]]) -> list[tuple[str, int, int, float, float]]:
+        path = [(float(points_2x64[0, i]), float(points_2x64[1, i])) for i in range(points_2x64.shape[1])]
+        if len(path) < 2:
+            return cands
+        resampled = _resample_polyline(path)
+        start, end = path[0], path[-1]
+        out = []
+        for s, f, n, ctc, score in cands:
+            k = key(s)
+            t = self.term(resampled, start, end, k) if k else None
+            out.append((s, f, n, ctc, score + (t if t is not None else 0.0)))
+        out.sort(key=lambda c: c[4], reverse=True)
+        return out
 
 
 def log_add(a: float, b: float) -> float:
@@ -68,8 +176,10 @@ def key(word: str) -> str | None:
 class Trie:
     """The app's compiled dictionary (CVLX v1), or a small one built from words (frequency 0)."""
 
-    def __init__(self, children: list[list[int]], letters: list[int], entries: list[list[tuple[str, int]]]):
+    def __init__(self, children: list[list[int]], letters: list[int], entries: list[list[tuple[str, int]]],
+                 best_freq: list[int] | None = None):
         self.children, self.letters, self.entries = children, letters, entries
+        self.best_freq = best_freq if best_freq is not None else [0] * len(letters)
 
     @classmethod
     def load(cls, path: Path) -> "Trie":
@@ -79,7 +189,9 @@ class Trie:
         node = np.frombuffer(data, dtype=np.uint8, count=12 * nodes, offset=32).reshape(nodes, 12)
         first_child = node[:, 0:4].copy().view("<u4").ravel().tolist()
         first_entry = node[:, 4:8].copy().view("<u4").ravel().tolist()
-        child_count, letter, entry_count = node[:, 8].tolist(), node[:, 9].tolist(), node[:, 10].tolist()
+        child_count, letter, entry_count, best_freq = (
+            node[:, 8].tolist(), node[:, 9].tolist(), node[:, 10].tolist(), node[:, 11].tolist()
+        )
         entries_at = 32 + 12 * nodes
         pool_at = entries_at + 8 * n_entries
         raw = np.frombuffer(data, dtype=np.uint8, count=8 * n_entries, offset=entries_at).reshape(n_entries, 8)
@@ -89,7 +201,7 @@ class Trie:
         children = [list(range(first_child[i], first_child[i] + child_count[i])) for i in range(nodes)]
         entries = [[(spellings[j], freqs[j]) for j in range(first_entry[i], first_entry[i] + entry_count[i])]
                    for i in range(nodes)]
-        return cls(children, letter, entries)
+        return cls(children, letter, entries, best_freq)
 
     @classmethod
     def build(cls, words: list[str]) -> "Trie":
@@ -134,6 +246,8 @@ class Trie:
 def search(trie: Trie, lp: np.ndarray, letter_class: list[int | None], p: dict) -> list[tuple[str, int, int, float, float]]:
     """`CTCBeamSearch.search`: (spelling, frequency, scoring length, ctc log prob, score), best first."""
     blank_class = CLASSES - 1
+    uses_lookahead = p.get("uses_lookahead", False)
+    lookahead_lambda = p.get("lookahead_lambda", 0.0264)
     rows = lp.tolist()
     beams = [(0, 0, 0, 0.0, NEG)]  # node, depth, doubles, blank, letter
     width, min_letter, double = p["width"], p["min_letter"], p["double"]
@@ -175,7 +289,10 @@ def search(trie: Trie, lp: np.ndarray, letter_class: list[int | None], p: dict) 
         if len(nxt) > width:
             def prune_score(b):
                 length = b[1] - b[2]
-                return log_add(b[3], b[4]) / max(length, 1) ** p["gamma_prune"] + p["beta_prune"] * length
+                base = log_add(b[3], b[4]) / max(length, 1) ** p["gamma_prune"] + p["beta_prune"] * length
+                if uses_lookahead:
+                    base += lookahead_lambda * trie.best_freq[b[0]]
+                return base
             nxt.sort(key=prune_score, reverse=True)
             nxt = nxt[:width]
         beams = [tuple(b) for b in nxt]
@@ -384,20 +501,24 @@ def context_words(text: str) -> list[str]:
 _W: dict = {}
 
 
-def _init(lexicon: Path, extra_words: list[str], ngram: Path | None):
+def _init(lexicon: Path, extra_words: list[str], ngram: Path | None, centres: list[tuple[float, float] | None] | None = None):
     _W["main"] = Trie.load(lexicon)
     _W["extra"] = Trie.build(extra_words) if extra_words else None
     _W["ngram"] = NGram(ngram, lexicon) if ngram else None
+    _W["template"] = SwipeTemplateGeometry(centres) if centres is not None else None
 
 
 def _rank(job) -> int:
     index, lp, target, letter_class, context, alpha = job[:6]
     p = job[6] if len(job) > 6 else ENCODER_ONLY
+    pts = job[7] if len(job) > 7 else None
     cands = search(_W["main"], lp, letter_class, p)
     if _W["extra"] is not None:
         cands += search(_W["extra"], lp, letter_class, p)
     cands.sort(key=lambda c: c[4], reverse=True)
     cands = cands[:SEARCH_LIMIT]
+    if _W.get("template") is not None and pts is not None:
+        cands = _W["template"].score_candidates(pts, cands)
     if _W["ngram"] is not None and context is not None:
         ctx = _W["ngram"].context(context)
         if len(ctx) == 3:
@@ -422,8 +543,19 @@ def _rank(job) -> int:
     return RANKS_KEPT
 
 
+def load_centres(folder: Path, letters: str) -> list[tuple[float, float] | None]:
+    keys = np.fromfile(folder / "keys.f32", dtype="<f4").reshape(64, 2)
+    mask = np.fromfile(folder / "mask.u8", dtype=np.uint8) > 0
+    centres: list[tuple[float, float] | None] = [None] * 26
+    for slot, ch in enumerate(letters):
+        k = key(ch)
+        if k and len(k) == 1 and mask[slot]:
+            centres[ord(k) - 97] = (float(keys[slot, 0]), float(keys[slot, 1]))
+    return centres
+
+
 def score_set(name: str, model: str, limit: int | None, workers: int, ngram: Path | None, alpha: float,
-              lexicon: Path = LEXICON, params: dict | None = None) -> np.ndarray:
+              lexicon: Path = LEXICON, params: dict | None = None, swift_parity: bool = False) -> np.ndarray:
     folder = EVAL_DIR / name
     meta = json.loads((folder / "meta.json").read_text())
     count = min(meta["count"], limit or meta["count"])
@@ -441,9 +573,16 @@ def score_set(name: str, model: str, limit: int | None, workers: int, ngram: Pat
     if ngram:
         lines = (folder / "context.txt").read_text().split("\n")[:count]
         contexts = [context_words(line) for line in lines]
+    p = dict(params or ENCODER_ONLY)
+    p["uses_lookahead"] = swift_parity or p.get("uses_lookahead", False)
+    centres = load_centres(folder, meta["letters"]) if swift_parity else None
+    points = (
+        np.fromfile(folder / "points.f32", dtype="<f4", count=count * 2 * 64).reshape(count, 2, 64)
+        if swift_parity else None
+    )
     jobs = ((i, emissions[i], key(words[i]), letter_class, contexts[i] if contexts else None, alpha,
-             params or ENCODER_ONLY) for i in range(count))
-    with mp.Pool(workers, initializer=_init, initargs=(lexicon, missing, ngram)) as pool:
+             p, points[i] if points is not None else None) for i in range(count))
+    with mp.Pool(workers, initializer=_init, initargs=(lexicon, missing, ngram, centres)) as pool:
         ranks = np.array(pool.map(_rank, jobs, chunksize=64), dtype=np.uint8)
     return ranks
 
@@ -458,6 +597,8 @@ def main():
     parser.add_argument("--workers", type=int, default=mp.cpu_count())
     parser.add_argument("--ngram", type=Path, help="score in context with this CNG3 table")
     parser.add_argument("--alpha", type=float, default=0.4)
+    parser.add_argument("--swift-parity", action="store_true", help="enable SwipeTemplate + lookaheadLambda (0.0264)")
+    parser.add_argument("--mcnemar", help="compare paired top-1 against baseline emissions-<MODEL>.f32")
     parser.add_argument("--compare", action="store_true", help="check against the Swift harness's ranks file")
     args = parser.parse_args()
     if args.checkpoint:
@@ -466,12 +607,21 @@ def main():
         emit(args.checkpoint, args.model, args.device, args.sets)
     for name in args.sets:
         started = time.time()
-        ranks = score_set(name, args.model, args.limit, args.workers, args.ngram, args.alpha)
+        ranks = score_set(name, args.model, args.limit, args.workers, args.ngram, args.alpha,
+                          swift_parity=args.swift_parity)
         n = len(ranks)
-        mode = "ngram" if args.ngram else "isolated"
+        mode = ("ngram+swift" if args.swift_parity else "ngram") if args.ngram else ("iso+swift" if args.swift_parity else "isolated")
         print(f"{name} {args.model} {mode}: {n:,} swipes, top-1 {100 * (ranks == 0).mean():.2f} %, "
               f"top-3 {100 * (ranks < 3).mean():.2f} %, top-10 {100 * (ranks < 10).mean():.2f} % "
               f"({time.time() - started:.0f} s, {args.workers} workers)", flush=True)
+        if args.mcnemar:
+            base = score_set(name, args.mcnemar, args.limit, args.workers, args.ngram, args.alpha,
+                             swift_parity=args.swift_parity)
+            wins = int(((ranks == 0) & (base != 0)).sum())
+            losses = int(((ranks != 0) & (base == 0)).sum())
+            pval = mcnemar_exact(wins, losses)
+            print(f"  vs {args.mcnemar}: {wins - losses:+d} net ({wins} won / {losses} lost), McNemar p={pval:.4g}",
+                  flush=True)
         if args.compare:
             swift = np.fromfile(EVAL_DIR / name / f"ranks-{args.model}-{'context' if args.ngram else 'isolated'}.u8",
                                 dtype=np.uint8)[:n]

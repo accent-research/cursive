@@ -208,12 +208,16 @@ struct LocalizationTests {
                 + "the QWERTY key in its place (the top row is 1–0). Keyboard height scales the keys. "
                 + "Always show uppercase keys keeps letter key caps in A–Z block capitals even when "
                 + "unshifted without changing what typing inserts. Credits are in About.",
+            "Regional English and multilingual web text used offline to build optional language pack "
+                + "context models (4-gram tables and per-language neural sentence models).",
         ]
         for code in Self.supportedLocales where code != "en" {
             for key in keys {
                 let value = try localized(key, in: .main, code: code)
                 #expect(value != key, "Cursive missing '\(code)' translation for \(key)")
-                #expect(value.contains("ClearFlow"), "Cursive '\(code)' lost ClearFlow in \(key)")
+                if key.contains("ClearFlow") {
+                    #expect(value.contains("ClearFlow"), "Cursive '\(code)' lost ClearFlow in \(key)")
+                }
             }
         }
     }

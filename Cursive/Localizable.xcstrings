@@ -89654,6 +89654,370 @@
         }
       }
     },
+    "Regional English and multilingual web text used offline to build optional language pack context models (4-gram tables and per-language neural sentence models).": {
+      "localizations": {
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Streeks-Engels en veeltalige webteks wat vanlyn gebruik word om opsionele konteksmodelle vir taalpakkette (4-gram-tabelle en neurale sinmodelle per taal) te bou."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "نصوص ويب إنجليزية إقليمية ومتعددة اللغات تُستخدم دون اتصال بالإنترنت لبناء نماذج سياق اختيارية لحزم اللغات (جداول 4-gram ونماذج جمل عصبية لكل لغة)."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İstəyə bağlı dil paketi kontekst modellərini (4-gram cədvəlləri və hər dil üçün neyron cümlə modelləri) oflayn yaratmaq üçün istifadə olunan regional ingilis və çoxdilli veb mətnləri."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рэгіянальныя англійскія і шматмоўныя вэб-тэксты, якія выкарыстоўваюцца афлайн для стварэння неабавязковых кантэкстных мадэляў моўных пакетаў (табліц 4-gram і нейронных мадэляў сказаў для кожнай мовы)."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Регионални английски и многоезични уеб текстове, използвани офлайн за изграждане на незадължителни контекстни модели за езикови пакети (4-gram таблици и невронни модели на изречения за всеки език)."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text web en anglès regional i multilingüe utilitzat fora de línia per crear models de context opcionals per a paquets d'idiomes (taules de 4-grames i models neuronals d'oracions per idioma)."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regionální anglické a vícejazyčné webové texty používané offline k vytváření volitelných kontextových modelů jazykových balíčků (tabulky 4-gramů a neuronové modely vět pro jednotlivé jazyky)."
+          }
+        },
+        "cy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Testun gwe Saesneg rhanbarthol ac amlieithog a ddefnyddir all-lein i adeiladu modelau cyd-destun dewisol ar gyfer pecynnau iaith (tablau 4-gram a modelau brawddegau niwral ar gyfer pob iaith)."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regional engelsk og flersproget webtekst, der bruges offline til at opbygge valgfrie kontekstmodeller til sprogpakker (4-gram-tabeller og neurale sætningsmodeller pr. sprog)."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regionale englische und mehrsprachige Webtexte, die offline zur Erstellung optionaler Kontextmodelle für Sprachpakete (4-Gramm-Tabellen und neuronale Satzmodelle pro Sprache) verwendet werden."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Περιφερειακά αγγλικά και πολύγλωσσα κείμενα ιστού που χρησιμοποιούνται εκτός σύνδεσης για τη δημιουργία προαιρετικών μοντέλων συμφραζομένων για πακέτα γλώσσας (πίνακες 4-gram και νευρωνικά μοντέλα προτάσεων ανά γλώσσα)."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regional English and multilingual web text used offline to build optional language pack context models (4-gram tables and per-language neural sentence models)."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texto web en inglés regional y multilingüe usado sin conexión para crear modelos de contexto opcionales para paquetes de idioma (tablas de 4-gramas y modelos neuronales de oraciones por idioma)."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Piirkondlik ingliskeelne ja mitmekeelne veebitekst, mida kasutatakse võrguühenduseta keelepakettide valikuliste kontekstimudelite (4-grammi tabelid ja keelepõhised neuraalsed lausemudelid) koostamiseks."
+          }
+        },
+        "eu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hizkuntza-paketeetarako aukerako testuinguru-ereduak (4-grama taulak eta hizkuntza bakoitzeko esaldi-eredu neuronalak) lineaz kanpo eraikitzeko erabiltzen den eskualdeko ingelesezko eta hizkuntza anitzeko web-testua."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "متن‌های وب انگلیسی منطقه‌ای و چندزبانه که به‌صورت آفلاین برای ساخت مدل‌های زمینه اختیاری بسته‌های زبان (جداول 4-gram و مدل‌های جمله عصبی برای هر زبان) استفاده می‌شوند."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Alueellinen englanninkielinen ja monikielinen verkkoteksti, jota käytetään offline-tilassa valinnaisten kielipakettien kontekstimallien (4-gram-taulukoiden ja kielikohtaisten neuroverkkopohjaisten lausemallien) rakentamiseen."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Rehiyonal na Ingles at multilingguwal na teksto sa web na ginagamit offline upang bumuo ng mga opsyonal na modelo ng konteksto ng language pack (mga talahanayan ng 4-gram at mga neural sentence model para sa bawat wika)."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Texte web en anglais régional et multilingue utilisé hors ligne pour créer des modèles contextuels facultatifs pour les packs de langues (tables de 4-grammes et modèles neuronaux de phrases par langue)."
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Téacs gréasáin ilteangach agus i mBéarla réigiúnach a úsáidtear as líne chun samhlacha comhthéacs roghnacha do phacáistí teanga (táblaí 4-gram agus samhlacha abairte néaracha do gach teanga) a thógáil."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inglés rexional e texto web multilingüe usados sen conexión para crear modelos de contexto de paquetes de idiomas opcionais (táboas de 4-gramas e modelos neuronais de oracións por idioma)."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "אנגלית אזורית וטקסט אינטרנט רב-לשוני המשמשים במצב לא מקוון לבניית מודלי הקשר עבור חבילות שפה אופציונליות (טבלאות 4-gram ומודלי משפטים עצביים לכל שפה)."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "क्षेत्रीय अंग्रेज़ी और बहुभाषी वेब टेक्स्ट, जिसका उपयोग ऑफ़लाइन रूप से वैकल्पिक भाषा पैक संदर्भ मॉडल (4-ग्राम तालिकाएँ और प्रति-भाषा न्यूरल वाक्य मॉडल) बनाने के लिए किया जाता है।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regionális angol és többnyelvű webes szöveg, amely offline módon opcionális nyelvi csomagok kontextusmodelljeinek (4-gram-táblázatok és nyelvenkénti neurális mondatmodellek) felépítésére szolgál."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Տարածաշրջանային անգլերեն և բազմալեզու վեբ տեքստ, որն օգտագործվում է անցանց ռեժիմում՝ կամընտրական լեզվական փաթեթների համատեքստային մոդելներ (4-գրամ աղյուսակներ և յուրաքանչյուր լեզվի համար նախադասությունների նեյրոնային մոդելներ) կառուցելու համար։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teks web berbahasa Inggris regional dan multibahasa yang digunakan secara offline untuk membangun model konteks paket bahasa opsional (tabel 4-gram dan model kalimat neural per bahasa)."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Svæðisbundin enska og fjöltyngdur veftexti sem notuð eru án nettengingar til að byggja upp samhengislíkön fyrir valfrjálsa tungumálapakka (4-gram-töflur og tauganetslíkön fyrir setningar á hverju tungumáli)."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inglese regionale e testo web multilingue utilizzati offline per creare modelli di contesto per i pacchetti lingua opzionali (tabelle 4-gram e modelli neurali di frase per lingua)."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "オプションの言語パックのコンテキストモデル（4-gramテーブルおよび言語ごとのニューラル文モデル）を構築するためにオフラインで使用される、地域別英語および多言語のWebテキスト。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "რეგიონული ინგლისური და მრავალენოვანი ვებტექსტი, რომელიც ხაზგარეშე გამოიყენება არასავალდებულო ენის პაკეტების კონტექსტური მოდელების (4-გრამიანი ცხრილებისა და თითოეული ენის ნეირონული წინადადებების მოდელების) ასაგებად."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Міндетті емес тіл бумаларының контекстік модельдерін (4-граммалық кестелер мен әр тілге арналған нейрондық сөйлем модельдері) құру үшін офлайн режимде пайдаланылатын өңірлік ағылшын және көптілді веб-мәтін."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "선택적 언어 팩의 컨텍스트 모델(4-gram 테이블 및 언어별 신경망 문장 모델)을 구축하기 위해 오프라인에서 사용되는 지역별 영어 및 다국어 웹 텍스트."
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Милдеттүү эмес тил топтомдорунун контексттик моделдерин (4-грамма таблицалары жана ар бир тил үчүн нейрондук сүйлөм моделдери) түзүү үчүн офлайн режимде колдонулган аймактык англис тили жана көп тилдүү веб-текст."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regioninė anglų kalba ir daugiakalbis žiniatinklio tekstas, naudojami neprisijungus pasirenkamųjų kalbų paketų konteksto modeliams (4-gramų lentelėms ir kiekvienos kalbos neuroniniams sakinių modeliams) kurti."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reģionālā angļu valoda un daudzvalodu tīmekļa teksts, ko izmanto bezsaistē, lai veidotu neobligāto valodu pakotņu konteksta modeļus (4-grammu tabulas un neironu teikumu modeļus katrai valodai)."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Регионален англиски и повеќејазичен веб-текст што се користат офлајн за градење контекстни модели за опционални јазични пакети (табели со 4-грами и невронски модели на реченици за секој јазик)."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сонголтот хэлний багцын контекст загваруудыг (4-грам хүснэгт болон хэл тус бүрийн нейрон өгүүлбэрийн загвар) байгуулахад офлайнаар ашигладаг бүс нутгийн англи болон олон хэлний вэб текст."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bahasa Inggeris serantau dan teks web berbilang bahasa yang digunakan secara luar talian untuk membina model konteks pek bahasa pilihan (jadual 4-gram dan model ayat neural mengikut bahasa)."
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ingliż reġjonali u test tal-web multilingwi użati offline biex jinbnew mudelli ta' kuntest għal pakketti tal-lingwa opzjonali (tabelli ta' 4-gram u mudelli newrali tas-sentenzi għal kull lingwa)."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regionaal Engels en meertalige webtekst die offline worden gebruikt om contextmodellen voor optionele taalpakketten te bouwen (4-gramtabellen en neurale zinsmodellen per taal)."
+          }
+        },
+        "no": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regional engelsk og flerspråklig netttekst som brukes frakoblet til å bygge kontekstmodeller for valgfrie språkpakker (4-gram-tabeller og nevrale setningsmodeller per språk)."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regionalny język angielski i wielojęzyczne teksty internetowe używane offline do tworzenia modeli kontekstowych opcjonalnych pakietów językowych (tabel 4-gramów i neuronowych modeli zdań dla poszczególnych języków)."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inglês regional e texto multilíngue da web usados offline para criar modelos de contexto de pacotes de idiomas opcionais (tabelas de 4-gramas e modelos neurais de frases por idioma)."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Text web în engleză regională și multilingv folosit offline pentru a construi modele contextuale ale pachetelor lingvistice opționale (tabele de 4-grame și modele neuronale de propoziții pentru fiecare limbă)."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Региональные варианты английского языка и многоязычные веб-тексты, используемые офлайн для создания контекстных моделей необязательных языковых пакетов (таблиц 4-грамм и нейронных моделей предложений для каждого языка)."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regionálna angličtina a viacjazyčný webový text používané offline na vytváranie kontextových modelov voliteľných jazykových balíkov (tabuľky 4-gramov a neurónové modely viet pre jednotlivé jazyky)."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regionalna angleščina in večjezična spletna besedila, ki se uporabljajo brez povezave za izdelavo kontekstnih modelov izbirnih jezikovnih paketov (tabele 4-gramov in nevronski modeli stavkov za posamezne jezike)."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Anglishtja rajonale dhe tekstet shumëgjuhëshe në ueb që përdoren jashtë linje për të ndërtuar modele kontekstuale të paketave opsionale të gjuhëve (tabela 4-gramësh dhe modele neurale fjalish për çdo gjuhë)."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Регионални енглески и вишејезични веб-текст који се користе ван мреже за израду контекстних модела опционих језичких пакета (табела 4-грама и неуронских модела реченица за сваки језик)."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Regional engelska och flerspråkig webbtext som används offline för att bygga kontextmodeller för valfria språkpaket (4-gramtabeller och neurala meningsmodeller per språk)."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kiingereza cha kikanda na maandishi ya wavuti ya lugha nyingi yanayotumika nje ya mtandao kujenga miundo ya muktadha ya vifurushi vya lugha vya hiari (majedwali ya 4-gram na miundo ya neva ya sentensi kwa kila lugha)."
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Забони англисии минтақавӣ ва матнҳои бисёрзабонаи веб, ки ба таври офлайн барои сохтани моделҳои контекстии бастаҳои ихтиёрии забон (ҷадвалҳои 4-грамма ва моделҳои нейронии ҷумла барои ҳар як забон) истифода мешаванд."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ข้อความเว็บภาษาอังกฤษระดับภูมิภาคและหลายภาษาที่ใช้แบบออฟไลน์เพื่อสร้างโมเดลบริบทสำหรับชุดภาษาเสริม (ตาราง 4-gram และโมเดลประโยคโครงข่ายประสาทเทียมแยกตามภาษา)"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "İsteğe bağlı dil paketi bağlam modellerini (4-gram tabloları ve her dil için sinirsel cümle modelleri) oluşturmak için çevrim dışı kullanılan bölgesel İngilizce ve çok dilli web metinleri."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Регіональна англійська та багатомовні вебтексти, які використовуються офлайн для створення контекстних моделей необов’язкових мовних пакетів (таблиць 4-грам і нейронних моделей речень для кожної мови)."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "علاقائی انگریزی اور کثیر لسانی ویب متن جو اختیاری لینگویج پیکس کے سیاق و سباق کے ماڈلز (4-گرام ٹیبلز اور ہر زبان کے لیے نیورل جملہ ماڈلز) بنانے کے لیے آف لائن استعمال ہوتے ہیں۔"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ixtiyoriy til paketlarining kontekst modellarini (4-gram jadvallari va har bir til uchun neyron gap modellarini) yaratish uchun oflayn ishlatiladigan mintaqaviy ingliz tili va koʻp tilli veb-matnlar."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Văn bản web tiếng Anh khu vực và đa ngôn ngữ được sử dụng ngoại tuyến để xây dựng mô hình ngữ cảnh cho các gói ngôn ngữ tùy chọn (bảng 4-gram và mô hình câu nơ-ron theo từng ngôn ngữ)."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用于离线构建可选语言包上下文模型（4-gram 表和各语言神经句子模型）的区域英语和多语言网页文本。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "用於離線建構選用語言套件上下文模型（4-gram 表格與各語言類神經句子模型）的區域英語與多語言網頁文字。"
+          }
+        }
+      }
+    },
     "Remove": {
       "localizations": {
         "af": {

@@ -10,6 +10,8 @@ nonisolated struct DownloadedLanguagePack: Sendable {
     var ngram: Data?
     var connection: Data?
     var transliterator: Data?
+    var neuralModelArchive: Data?
+    var neuralVocab: Data?
     var version: Int?
 }
 
@@ -74,9 +76,12 @@ nonisolated struct AppleAssetPackClient: LanguageAssetPackClient {
         let ngram = try? readFile(named: "\(name).ngram", folder: name, inPack: packID, from: manager)
         let connection = try? readFile(named: "\(name).conn", folder: name, inPack: packID, from: manager)
         let transliterator = try? readFile(named: "\(name).pair", folder: name, inPack: packID, from: manager)
+        let neuralModel = try? readFile(named: "\(name).mlmodelc.pack", folder: name, inPack: packID, from: manager)
+        let neuralVocab = try? readFile(named: "\(name).cvoc", folder: name, inPack: packID, from: manager)
         return DownloadedLanguagePack(
             lexicon: lexicon, ngram: ngram, connection: connection,
-            transliterator: transliterator, version: version
+            transliterator: transliterator, neuralModelArchive: neuralModel,
+            neuralVocab: neuralVocab, version: version
         )
     }
 
@@ -231,6 +236,8 @@ final class LanguagePackManager {
                 ngramData: pack.ngram,
                 connectionData: pack.connection,
                 transliteratorData: pack.transliterator,
+                neuralModelArchiveData: pack.neuralModelArchive,
+                neuralVocabData: pack.neuralVocab,
                 version: pack.version,
                 container: containerURL
             )
@@ -313,6 +320,8 @@ final class LanguagePackManager {
                 ngramData: pack.ngram,
                 connectionData: pack.connection,
                 transliteratorData: pack.transliterator,
+                neuralModelArchiveData: pack.neuralModelArchive,
+                neuralVocabData: pack.neuralVocab,
                 version: pack.version,
                 container: containerURL
             )

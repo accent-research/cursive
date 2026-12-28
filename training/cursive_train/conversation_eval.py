@@ -155,16 +155,27 @@ class Arpa:
         return vec
 
 
+def default_device() -> str:
+    if torch.cuda.is_available():
+        return "cuda"
+    if torch.backends.mps.is_available():
+        return "mps"
+    return "cpu"
+
+
 @torch.no_grad()
-def neural_batch(scorer, contexts: list[list[str]]) -> np.ndarray:
+def neural_batch(scorer, contexts: list[list[str]], device: str = "cpu") -> np.ndarray:
     n = scorer.context
     tokens = torch.full((len(contexts), n), PAD, dtype=torch.long)
     for row, context in enumerate(contexts):
-        ids = ([BOS] + [scorer.word_id(w) or UNKNOWN for w in context])[-n:]
+        ids = ([BOS] + [
+            scorer.token_id(w, is_sentence_start=(idx == 0 and len(context) < n))
+            for idx, w in enumerate(context)
+        ])[-n:]
         tokens[row, n - len(ids):] = torch.tensor(ids)
-    logits = scorer.model(tokens)[:, -1]
-    logits[:, [PAD, BOS, UNKNOWN]] = -1e9
-    return torch.log_softmax(logits, 1).numpy()
+    logits = scorer.model(tokens.to(device))[:, -1].float()
+    logits[:, :scorer.n_specials] = -1e9
+    return torch.log_softmax(logits, 1).cpu().numpy()
 
 
 def ngram_distribution(ng, context: list[str]) -> np.ndarray:
@@ -242,14 +253,16 @@ def gpt2_scores(name: str, items, limit_words: set[str]):
 
 
 def run(args):
-    scorer = le.Scorer(args.checkpoint.resolve())
+    scorer = le.Scorer(args.checkpoint.resolve(), int8=args.int8)
+    device = args.device or default_device()
+    scorer.model = scorer.model.to(device)
     ng = bs.NGram(le.NGRAM, le.LEXICON)
     ng_words = [None] * len(ng.uni)
     for w, i in ng.ids.items():
         if ng_words[i] is None:
             ng_words[i] = w
     arpa = Arpa(args.arpa) if args.arpa else None
-    vocab = [w for w, i in scorer.ids.items() if i > UNKNOWN and ng.ids.get(w) is not None]
+    vocab = [w for w, i in scorer.ids.items() if i >= scorer.n_specials and ng.ids.get(w) is not None]
     if arpa:
         vocab = [w for w in vocab if w in arpa.index]
     vocab.sort()
@@ -259,12 +272,14 @@ def run(args):
     ng_ids = np.array([ng.ids[w] for w in vocab])
     ar_ids = np.array([arpa.index[w] for w in vocab]) if arpa else None
     prefix_index = (vocab, np.arange(C))
-    print(f"shared vocabulary C: {C:,} words (ours {len(scorer.ids) - 3:,}, table {len(ng.uni) - 2:,}"
-          + (f", ARPA {len(arpa.words):,}" if arpa else "") + ")", flush=True)
+    print(f"shared vocabulary C: {C:,} words (ours {len(scorer.ids) - scorer.n_specials:,}, table {len(ng.uni) - 2:,}"
+          + (f", ARPA {len(arpa.words):,}" if arpa else "") + f", device {device})", flush=True)
 
     for name in args.sets:
         started = time.time()
         items = list(sentences(load_set(name)))
+        if args.offset:
+            items = items[args.offset:]
         if args.limit:
             items = items[: args.limit]
         jobs = []  # (context, word)
@@ -277,7 +292,7 @@ def run(args):
         oov = 0
         for b in range(0, len(jobs), 256):
             chunk = jobs[b:b + 256]
-            nn = neural_batch(scorer, [c for c, _ in chunk])
+            nn = neural_batch(scorer, [c for c, _ in chunk], device=device)
             for row, (context, word) in enumerate(chunk):
                 total_cost += len(word) + 1
                 t = c_index.get(word)
@@ -313,7 +328,10 @@ def main():
     parser.add_argument("--sets", nargs="*", default=["enron", "taskmaster", "tatoeba"])
     parser.add_argument("--arpa", type=Path)
     parser.add_argument("--gpt2", help="a Hugging Face causal LM name, e.g. gpt2")
+    parser.add_argument("--offset", type=int, default=0, help="skip the first N sentences (for disjoint dev/test)")
     parser.add_argument("--limit", type=int, help="sentences per set (for a quick look)")
+    parser.add_argument("--device", default=default_device())
+    parser.add_argument("--int8", action="store_true", help="evaluate 8-bit quantized weights")
     run(parser.parse_args())
 
 

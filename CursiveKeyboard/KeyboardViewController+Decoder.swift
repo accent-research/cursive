@@ -17,8 +17,41 @@ extension KeyboardViewController {
 
     /// The decoder and models, loaded once per keyboard process (see `setUpDecoder`).
     static var sharedDecoder: SharedDecoder?
-    /// Cached English neural context model reused when switching between English variants.
-    nonisolated(unsafe) static var sharedEnglishNeuralModel: NeuralContextModel?
+    /// Single-resident neural context model cache; evicts the previous language before loading
+    /// another so active dirty memory stays flat across language switches.
+    nonisolated final class NeuralModelCache: @unchecked Sendable {
+        private let lock = NSLock()
+        private var resident: (key: String, model: NeuralContextModel)?
+
+        var residentKey: String? {
+            lock.lock()
+            defer { lock.unlock() }
+            return resident?.key
+        }
+
+        func model(for key: String, modelURL: URL, vocabularyURL: URL) -> NeuralContextModel? {
+            lock.lock()
+            defer { lock.unlock() }
+            if let resident, resident.key == key {
+                return resident.model
+            }
+            // Release prior language's model BEFORE loading the replacement to stay single-resident.
+            resident = nil
+            guard let loaded = NeuralContextModel(compiledModelURL: modelURL, vocabularyURL: vocabularyURL) else {
+                return nil
+            }
+            resident = (key, loaded)
+            return loaded
+        }
+
+        func evict() {
+            lock.lock()
+            resident = nil
+            lock.unlock()
+        }
+    }
+
+    nonisolated static let sharedNeuralModelCache = NeuralModelCache()
 
     func setUpDecoder() {
         setUpReadout()
@@ -91,7 +124,9 @@ extension KeyboardViewController {
             }
             // The keyboard works with the n-gram table from here; the neural model joins when
             // it has loaded (~0.2 s on the phone; 2026-11-25).
-            if let engine, let note = Self.addNeuralModel(to: engine, language: initialLanguage) {
+            if let engine, let note = Self.addNeuralModel(
+                to: engine, language: initialLanguage, bundle: bundle, container: container
+            ) {
                 StartupSignposts.mark("neural model loaded")
                 await MainActor.run {
                     let full = readout + note
@@ -166,22 +201,41 @@ extension KeyboardViewController {
         return (engine, readout)
     }
 
-    /// Loads the neural context model and blends it into `engine`'s n-gram table, if it's
-    /// bundled (English only). Returns the readout's note about it.
+    /// Loads the active language's neural context model (bundled English or per-pack `.mlmodelc`
+    /// + `.cvoc`) and blends it into `engine`'s n-gram table, evicting any prior language first.
+    nonisolated static func resolveNeuralModel(
+        for resources: LanguagePackStore.Resources,
+        bundle: Bundle = .main
+    ) -> NeuralContextModel? {
+        if resources.usesEnglishNeuralLM {
+            guard let model = bundle.url(forResource: "CursiveContext", withExtension: "mlmodelc"),
+                  let vocabulary = bundle.url(forResource: "CursiveContext-vocab", withExtension: "txt")
+            else {
+                sharedNeuralModelCache.evict()
+                return nil
+            }
+            return sharedNeuralModelCache.model(for: "en", modelURL: model, vocabularyURL: vocabulary)
+        }
+        guard let model = resources.neuralModelURL, let vocabulary = resources.neuralVocabURL else {
+            sharedNeuralModelCache.evict()
+            return nil
+        }
+        return sharedNeuralModelCache.model(
+            for: resources.language.rawValue, modelURL: model, vocabularyURL: vocabulary
+        )
+    }
+
     nonisolated static func addNeuralModel(
         to engine: SwipeDecoderEngine,
-        language: KeyboardLanguage = .enUS
+        language: KeyboardLanguage = .enUS,
+        bundle: Bundle = .main,
+        container: URL? = LanguagePackStore.defaultContainerURL()
     ) -> String? {
-        guard language.isEnglish else { return nil }
         let start = ProcessInfo.processInfo.systemUptime
-        let bundle = Bundle.main
         guard let ngram = engine.contextModel as? NGramModel,
-              let model = bundle.url(forResource: "CursiveContext", withExtension: "mlmodelc"),
-              let vocabulary = bundle.url(forResource: "CursiveContext-vocab", withExtension: "txt"),
-              let neural = sharedEnglishNeuralModel
-                ?? NeuralContextModel(compiledModelURL: model, vocabularyURL: vocabulary)
+              let resources = LanguagePackStore.resolveResources(for: language, bundle: bundle, container: container),
+              let neural = resolveNeuralModel(for: resources, bundle: bundle)
         else { return nil }
-        sharedEnglishNeuralModel = neural
         engine.contextModel = BlendedContextModel(ngram: ngram, neural: neural, weight: Self.neuralContextWeight)
         return String(format: " · neural +%.0f ms", (ProcessInfo.processInfo.systemUptime - start) * 1000)
     }

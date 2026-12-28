@@ -40,6 +40,7 @@ from .paths import RUNS_DIR, TRAINING_DIR
 
 DEFAULTS = {
     "dim": 64, "layers": 2, "heads": 4, "mlp": None, "context": 16, "dropout": 0.0,
+    "vocab": 32768,
     "window": 32, "batch": 256, "steps": 20000, "lr": 3e-3, "warmup": 500, "weight_decay": 0.01,
     "shards": 15, "val_fraction": 0.005, "val_batches": 50, "eval_every": 1000, "seed": 1,
     "init": None, "selected": None, "end_token": False, "morph_unk": False, "n_specials": None,
@@ -169,7 +170,9 @@ def main():
 
     n_specials = int(cfg["n_specials"] or (9 if cfg["morph_unk"] else 3))
     cfg["n_specials"] = n_specials
-    model = ContextLM(dim=cfg["dim"], layers=cfg["layers"], heads=cfg["heads"], mlp=cfg["mlp"],
+    vocab_size = int(cfg.get("vocab") or 32768)
+    cfg["vocab"] = vocab_size
+    model = ContextLM(vocab=vocab_size, dim=cfg["dim"], layers=cfg["layers"], heads=cfg["heads"], mlp=cfg["mlp"],
                       context=cfg["context"], dropout=cfg["dropout"], n_specials=n_specials).to(device)
     if cfg["init"]:
         model.load_state_dict(torch.load(TRAINING_DIR / cfg["init"], map_location=device)["model"])
