@@ -60,6 +60,36 @@ struct BackgroundIOStressTests {
         }
     }
 
+    @Test func coalescedAppGroupReloadCompletesWhenAllControllersDeallocate() async throws {
+        let fixture = AsyncIOFixture(loadFromDisk: true)
+        let startStamp = Date(timeIntervalSince1970: 1_700_000_000)
+        try fixture.writePersonalWords(["alpha"], timestamp: startStamp)
+        let gate = AsyncGate()
+        fixture.state.onAfterAppGroupReload = { await gate.enterAndWait() }
+
+        var controller1: KeyboardViewController? = fixture.makeController()
+        weak let weakOne = controller1
+        var controller2: KeyboardViewController? = fixture.makeController()
+        weak let weakTwo = controller2
+        controller1?.reloadAppGroupDictionariesAsync()
+        await gate.waitUntilEntered()
+
+        try fixture.writePersonalWords(["alpha", "beta"], timestamp: startStamp.addingTimeInterval(2))
+        controller2?.reloadAppGroupDictionariesAsync()
+        controller1 = nil
+        controller2 = nil
+        #expect(weakOne == nil)
+        #expect(weakTwo == nil)
+
+        fixture.state.onAfterAppGroupReload = nil
+        await gate.open()
+        try await waitUntil {
+            !fixture.state.isReloadingAppGroupDictionaries
+                && !fixture.state.needsAppGroupReload
+                && fixture.state.learnedWords.personalWords == ["alpha", "beta"]
+        }
+    }
+
     @Test func endSessionBackgroundSaveDuringColdLoadPreservesBothOldAndNewData() async throws {
         let fixture = AsyncIOFixture()
         fixture.seedLearningDisk(words: ["prior": 3])

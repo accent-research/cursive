@@ -102,6 +102,11 @@ jobs:
           udid=$(xcrun simctl list devices available | grep -E '^    iPhone [0-9]+ Pro \(' | tail -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
           [ -n "$udid" ] || { echo "::error::no iPhone simulator on the image"; xcrun simctl list devices available; exit 1; }
           xcrun simctl list devices available | grep "$udid"
-          xcodebuild -project Cursive.xcodeproj -scheme Cursive -destination "id=$udid" \
+          if ! xcodebuild -project Cursive.xcodeproj -scheme Cursive -destination "id=$udid" \
             -derivedDataPath "$RUNNER_TEMP/dd" SWIFT_TREAT_WARNINGS_AS_ERRORS=YES test 2>&1 \
-            | tee "$RUNNER_TEMP/test.log" | grep -E 'error:|Test run with|failed after|TEST (EXECUTE )?(SUCCEEDED|FAILED)'
+            | tee "$RUNNER_TEMP/test.log" | grep -E 'error:|Test run with|failed after|TEST (EXECUTE )?(SUCCEEDED|FAILED)'; then
+            echo "::group::Failure details"
+            grep -E '✘|Expectation failed|Failing tests:' -A 2 "$RUNNER_TEMP/test.log" | tail -n 120 || true
+            echo "::endgroup::"
+            exit 65
+          fi
