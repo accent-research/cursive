@@ -900,18 +900,40 @@ def write_cng3_v5(
     return len(sorted_bi_entries), len(c2_entries), len(t_entries), len(c3_entries), len(q_entries)
 
 
+CMLC_MAGIC = 0x434C4D43  # "CMLC" little-endian
+CMLC_VERSION = 1
+
+
+def pack_cmlc_archive(model_dir: Path, out_path: Path) -> Path:
+    """Packs a compiled `.mlmodelc` directory into a deterministic `CMLC` v1 flat archive."""
+    root = model_dir.resolve()
+    files = sorted(
+        (path.relative_to(root).as_posix(), path)
+        for path in root.rglob("*")
+        if path.is_file() and not path.name.startswith(".")
+    )
+    chunks = [struct.pack("<III", CMLC_MAGIC, CMLC_VERSION, len(files))]
+    for rel_path, file_path in files:
+        rel_bytes = rel_path.encode("utf-8")
+        payload = file_path.read_bytes()
+        chunks.append(struct.pack("<HQ", len(rel_bytes), len(payload)))
+        chunks.append(rel_bytes)
+        chunks.append(payload)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    out_path.write_bytes(b"".join(chunks))
+    return out_path
+
+
 def write_ba_manifest(manifest_path: Path, lang: str, out_dir: Path) -> None:
     pack_id = f"lang-{lang.lower()}"
     selectors = [
         {"fileSource": str((out_dir / f"{lang}.lexicon").name), "fileDestination": f"{lang}.lexicon"},
         {"fileSource": str((out_dir / f"{lang}.ngram").name), "fileDestination": f"{lang}.ngram"},
     ]
-    conn_file = out_dir / f"{lang}.conn"
-    if conn_file.is_file():
-        selectors.append({"fileSource": conn_file.name, "fileDestination": f"{lang}.conn"})
-    pair_file = out_dir / f"{lang}.pair"
-    if pair_file.is_file():
-        selectors.append({"fileSource": pair_file.name, "fileDestination": f"{lang}.pair"})
+    for ext in (".conn", ".pair", ".mlmodelc.pack", ".cvoc"):
+        extra = out_dir / f"{lang}{ext}"
+        if extra.is_file():
+            selectors.append({"fileSource": extra.name, "fileDestination": extra.name})
     manifest = {
         "assetPackID": pack_id,
         "downloadPolicy": {"onDemand": {}},

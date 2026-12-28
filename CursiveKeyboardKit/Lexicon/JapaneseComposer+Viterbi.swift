@@ -108,7 +108,12 @@ extension JapaneseComposer {
         query: QueryContext,
         beams: inout [[SentenceState]]
     ) {
-        let lmScores: [Float]? = if let model = query.contextModel, !state.lastWords.isEmpty {
+        let activeModel: (any ContextModel)? = if start == 0 {
+            query.contextModel
+        } else {
+            (query.contextModel as? BlendedContextModel)?.ngram ?? query.contextModel
+        }
+        let lmScores: [Float]? = if let model = activeModel, !state.lastWords.isEmpty {
             model.contextualLogProbabilities(of: headSpellings, after: state.lastWords)
         } else {
             nil

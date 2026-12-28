@@ -111,7 +111,12 @@ extension ThaiSegmenter {
         )
         insertBeamState(fallback, into: &beams[start + 1])
         guard !matches.isEmpty else { return }
-        let lmScores = contextModel.contextualLogProbabilities(
+        let activeModel: any ContextModel = if start == 0 {
+            contextModel
+        } else {
+            (contextModel as? BlendedContextModel)?.ngram ?? contextModel
+        }
+        let lmScores = activeModel.contextualLogProbabilities(
             of: matches.map(\.spelling), after: state.contextSuffix
         )
         for (index, match) in matches.enumerated() {

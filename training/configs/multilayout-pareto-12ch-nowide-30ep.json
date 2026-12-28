@@ -1,0 +1,20 @@
+{
+ "description": "T2.3a Run 2 (30-epoch diagnostic): isolate pareto_12ch kinematics with standard non-wide augmentation and AuxSpectralAED (aed_alpha=0.25); KASROZ and ClearFlow held out",
+ "seed": 1,
+ "train": [
+  {"source": "swipe1-train"},
+  {"source": "swipe2", "max_distance": 136},
+  {"source": "swipe3", "max_distance": 136},
+  {"source": "swipe4", "max_distance": 136},
+  {"source": "swipe5", "layouts": ["qwerty"], "max_distance": 136},
+  {"source": "swipe5", "exclude_layouts": ["qwerty", "kasroz", "clearflow"], "session_split": {"part": "train", "dev_fraction": 0.10}, "max_distance": 136, "repeat": 10}
+ ],
+ "dev": [
+  {"source": "swipe1-dev", "fraction": 0.2},
+  {"source": "swipe5", "exclude_layouts": ["qwerty", "kasroz", "clearflow"], "session_split": {"part": "dev", "dev_fraction": 0.10}, "max_distance": 136, "repeat": 5}
+ ],
+ "model": {"kinematics": "pareto_12ch"},
+ "pause_augment": 0.25,
+ "aed_alpha": 0.25,
+ "epochs": 30
+}

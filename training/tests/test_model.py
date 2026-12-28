@@ -3,7 +3,7 @@ import torch
 from cursive_train.layouts import MAX_KEYS
 from cursive_train.lm_data import classify_unk
 from cursive_train.lm_model import BOS, UNKNOWN, UNK_CAP, UNK_ED, UNK_ING, UNK_LY, UNK_NUM, UNK_S, ContextLM
-from cursive_train.model import EncoderConfig, Features, SwipeEncoder, layout_pitch, parameter_count
+from cursive_train.model import AuxSpectralAED, EncoderConfig, Features, SwipeEncoder, layout_pitch, parameter_count
 
 
 def test_shapes_and_initial_gate():
@@ -150,6 +150,31 @@ def test_dwell_sincos_norm_hunting_invariance_and_trace():
     torch.testing.assert_close(ref.exp().sum(-1), torch.ones(1, 32))
 
 
+def test_pareto_12ch_and_aux_spectral_aed():
+    model = SwipeEncoder(EncoderConfig(kinematics="pareto_12ch"))
+    keys, mask = _grid_keys(10, 3)
+    keys = keys.expand(2, -1, -1)
+    mask = mask.expand(2, -1)
+    path = torch.rand(2, 2, 64)
+    out, gate, hidden = model(path, keys, mask, return_hidden=True)
+    assert out.shape == (2, 32, MAX_KEYS + 1)
+    assert gate.shape == (2, 32)
+    assert hidden.shape == (2, 32, 256)
+    torch.testing.assert_close(out.exp().sum(-1), torch.ones(2, 32), atol=1e-4, rtol=0)
+
+    aed = AuxSpectralAED(head_width=256, dct=8)
+    labels = torch.zeros(2, 16, dtype=torch.long)
+    labels[0, :4] = torch.tensor([0, 4, 11, 14])
+    labels[1, :3] = torch.tensor([1, 2, 3])
+    lengths = torch.tensor([4, 3], dtype=torch.long)
+    loss = aed(hidden, model.basis(keys), mask, labels, lengths)
+    assert torch.isfinite(loss) and loss.item() > 0.0
+    loss.backward()
+    assert model.stem[0].weight.grad is not None
+    # Verify SwipeEncoder state_dict stays clean (AED head is strictly training-only).
+    assert not any("aed" in name for name in model.state_dict())
+
+
 def test_sincos_9ch_features_and_trace():
     feats = Features("sincos")
     t = torch.linspace(0, 1, 64)
@@ -169,3 +194,28 @@ def test_sincos_9ch_features_and_trace():
     torch.testing.assert_close(got, ref, atol=1e-5, rtol=1e-5)
     assert ref.shape == (1, 32, MAX_KEYS + 1)
     torch.testing.assert_close(ref.exp().sum(-1), torch.ones(1, 32))
+
+
+def test_pareto_12ch_and_aux_spectral_aed():
+    model = SwipeEncoder(EncoderConfig(kinematics="pareto_12ch"))
+    keys, mask = _grid_keys(10, 3)
+    keys = keys.expand(2, -1, -1)
+    mask = mask.expand(2, -1)
+    path = torch.rand(2, 2, 64)
+    out, gate, hidden = model(path, keys, mask, return_hidden=True)
+    assert out.shape == (2, 32, MAX_KEYS + 1)
+    assert gate.shape == (2, 32)
+    assert hidden.shape == (2, 32, 256)
+    torch.testing.assert_close(out.exp().sum(-1), torch.ones(2, 32), atol=1e-4, rtol=0)
+
+    aed = AuxSpectralAED(head_width=256, dct=8)
+    labels = torch.zeros(2, 16, dtype=torch.long)
+    labels[0, :4] = torch.tensor([0, 4, 11, 14])
+    labels[1, :3] = torch.tensor([1, 2, 3])
+    lengths = torch.tensor([4, 3], dtype=torch.long)
+    loss = aed(hidden, model.basis(keys), mask, labels, lengths)
+    assert torch.isfinite(loss) and loss.item() > 0.0
+    loss.backward()
+    assert model.stem[0].weight.grad is not None
+    # Verify SwipeEncoder state_dict stays clean (AED head is strictly training-only).
+    assert not any("aed" in name for name in model.state_dict())

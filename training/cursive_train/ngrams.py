@@ -426,7 +426,7 @@ def lexicon_vocabulary(path: Path) -> tuple[dict[str, int], int, int]:
     Returns (word → id, entry count, pool size); `<s>` and `<unk>` take ids entryCount and +1."""
     data = path.read_bytes()
     magic, version, nodes, entries, pool = struct.unpack_from("<5I", data, 0)
-    assert magic == 0x584C5643 and version == 1, f"{path}: not a CVLX v1 lexicon"
+    assert magic == 0x584C5643 and version in (1, 2), f"{path}: not a CVLX v1/v2 lexicon"
     entries_at = 32 + 12 * nodes
     pool_at = entries_at + 8 * entries
     ids: dict[str, int] = {}
