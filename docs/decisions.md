@@ -768,3 +768,24 @@ Append-only. Newest at the bottom. One dated entry per decision or finding; link
     - `el` (`37.7k` / `3k`): `0.82 MB → 1.02 MB (+0.20 MB)`, PPL `1152.9 → 898.9 (-22.0%)`, top-1 `12.72% → 13.14% (+0.43 pp)`, top-3 `21.02% → 21.48% (+0.46 pp)`, `Z5 = 1.000`.
     - **Macro average (6 languages):** `1.11 MB → 1.46 MB (+0.35 MB)` clean `mmap`, PPL `1342.0 → 1096.1 (-19.6%)`, top-1 `13.27% → 13.82% (+0.55 pp)`, top-3 `21.52% → 22.25% (+0.73 pp)`.
 - No new user data is stored or collected (`docs/privacy.md` unchanged; `RequestsOpenAccess = NO`; zero networking).
+
+### 2026-12-27 — `T2.2` fuzzy/spatial Pinyin syllable lattice and Pair 4-gram Hinglish transliterator (`hi.pair`)
+
+- **Fuzzy & spatial Pinyin syllable lattice (`CursiveKeyboardKit/Lexicon/PinyinComposer+FuzzyLattice.swift`, `PinyinComposer+FuzzySearch.swift`, `KeyboardView+TapContext.swift`, `KeyboardViewController+Pinyin.swift`):**
+  - Adds a trie-synchronized lattice over the ~417 standard Hanyu Pinyin syllables (`0 KB` pack delta) supporting QWERTY-neighbor / spatial `TapContext` substitutions (`Autocorrection.tapLogLikelihood` calibrated via `SessionTouchCalibration`), within- and cross-syllable adjacent transpositions, Mandarin fuzzy-Pinyin phonetic equivalences (`zh↔z`, `ch↔c`, `sh↔s`, `n↔l`, `in↔ing`, `en↔eng`, `an↔ang`, `ian↔iang`, `uan↔uang`), stray-brush deletions, and single-letter omissions, honoring explicit `'` separators.
+  - Uses non-destructive `KeyboardView.currentPinyinTapContext(for:)` snapshots during live QWERTY composition and `dropLeadingWordTaps(_:)` when committing prefix candidates.
+  - Keeps exact full-span and valid multi-word sentence parses first (overriding with a spatial phrase only when the tap landed past a key boundary, `penalty ≤ 1.9` / `≤ 1.5`), preventing clean-Pinyin regressions while surfacing fuzzy alternatives immediately behind exact parses.
+  - **Disjoint held-out `allenai/c4` `zh` benchmark (`n = 2,000` multi-char words from docs `50,501..53,264` vs. `zh-Hans.lexicon`):**
+    - Clean top-1: `100.00% → 100.00%` (`0.00 pp` regression).
+    - 1-slip top-1: `0.00% → 67.60%` discrete (`+67.60 pp`) → **`68.50%` spatial (`+68.50 pp`)**; 1-slip top-3: **`97.65%` discrete / `97.60%` spatial** (by kind: `transpose` `84.7%`, `brush` `82.3%`, `spatial_sub` `74.3%`, `fuzzy_phon` `0.8%` top-1 because exact valid 2-word parses like `"zong+guo"` stay at rank 1 to preserve clean Pinyin, with fuzzy targets rescued into top-3).
+    - Latency: clean `p50 = 0.219 ms`, `p95 = 0.432 ms`; 1-slip `p50 = 0.198 ms`, `p95 = 0.401 ms` (`< 1.0 ms`).
+- **Pair 4-gram Hinglish transliterator (`CPAR` v1, `CursiveKeyboardKit/Lexicon/DevanagariPairTransliterator.swift`, `DevanagariTransliterator.swift`, `DevanagariComposer.swift`, `scripts/dictionary/hindi_pair_model.py`, `scripts/dictionary/build_hindi_pack.py`):**
+  - Extends `DevanagariTransliterator.normalizedQueryKeys` with colloquial Hinglish clusters (`kyunki→kyonki`, `chahiye→chahie`, `accha→achchha`, `jyada→zyada`, `mein→men`) and bounded Hindi medial schwa restorations (`VC₁C₂V → VC₁aC₂V`, capped at 16 unique keys).
+  - Adds memory-mapped `CPAR` v1 (`Int16` quantized log-probs `× 0.005` nats + ARPA backoff weights, `0 KB` dirty RAM for n-gram arrays) trained with pure-stdlib monotone Viterbi alignment from `allenai/c4` `hi` unigrams, Ohala medial schwa syncope, colloquial vowel/nasal/glide variants, and consonant-skeleton-verified parenthetical loanword pairs (`is_phonetic_pair`, rejecting translations).
+  - Wired `<lang>.pair` (and optional `<lang>.conn`) through `LanguagePackStore`, `LanguagePackManager`, `SwipeDecoderEngine`, `KeyboardViewController+Decoder`, `KeyboardViewController+Hindi`, and `write_ba_manifest`, and updated `build_hindi_pack.py` to default to `CNG3` v5 alongside `hi.pair`.
+  - **Disjoint held-out `allenai/c4` `hi` benchmark (trained on docs `1..15,000`, evaluated on docs `16,501..18,074`):**
+    - Pack artifacts: `hi.lexicon` `3,320 KB`, `hi.ngram` (`CNG3` v5) `833 KB`, **`hi.pair` `176,296` bytes (`172.2 KB`, `172` graphones, `4,429` bigrams, `10,863` trigrams, `9,537` 4-grams, `473` mined loanwords)**.
+    - In-vocab colloquial Hinglish (`n = 2,000`): top-1 `56.30% → 74.55%` (**`+18.25 pp`**), top-3 `61.80% → 82.30%` (**`+20.50 pp`**); `p50 = 0.242 ms`, `p95 = 0.467 ms`.
+    - Held-out mined loanwords (`n = 32`): top-1 `18.75% → 21.88%` (`+3.12 pp`), top-3 `25.00%`.
+    - Strict OOV Devanagari words (`n = 353`, absent from docs `1..15,000`): rule `9.35%` → Pair 4-gram **`20.40%` (`+11.05 pp`)**, Pair top-3 **`37.96%`**, CER `0.339 → 0.240` (`-0.099`, `-29.2%` relative); `p50 = 0.291 ms`, `p95 = 0.621 ms`.
+- No new user data is stored or collected (`docs/privacy.md` unchanged; `RequestsOpenAccess = NO`; zero networking).

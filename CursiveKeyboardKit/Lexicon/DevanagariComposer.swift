@@ -12,6 +12,7 @@ public nonisolated enum DevanagariComposer {
         lexicons: [Lexicon],
         contextModel: (any ContextModel)? = nil,
         before context: [String] = [],
+        transliterator: DevanagariPairTransliterator? = nil,
         deprioritized: Set<String> = [],
         limit: Int = 12
     ) -> [String] {
@@ -39,6 +40,9 @@ public nonisolated enum DevanagariComposer {
                 }
             }
         }
+        // 1b. Merge lexicon-verified Pair 4-gram hypotheses (loanwords & schwa-deleted words).
+        let pairHypotheses = transliterator?.transliterate(clean, beamWidth: 16, limit: 6) ?? []
+        mergePairHypotheses(pairHypotheses, lexicons: lexicons, into: &exactBySpelling)
         let rankedExact = rankEntries(exactBySpelling, contextModel: contextModel, before: context)
         for spelling in rankedExact {
             add(spelling)
@@ -47,7 +51,10 @@ public nonisolated enum DevanagariComposer {
         // 2. Partial-prefix completions (e.g. "namas" -> "नमस्ते").
         appendCompletions(queryKeys: queryKeys, in: lexicons, limit: limit, add: add, count: { results.count })
 
-        // 3. Deterministic rule-based transliteration fallback for OOV words & names.
+        // 3. Pair 4-gram OOV hypotheses ahead of legacy rule-based fallback.
+        for hyp in pairHypotheses.prefix(3) {
+            add(hyp.text)
+        }
         if results.count < limit {
             add(DevanagariTransliterator.transliterate(clean))
         }
@@ -57,6 +64,24 @@ public nonisolated enum DevanagariComposer {
             add(raw)
         }
         return demoteDeprioritized(results, raw: raw, deprioritized: deprioritized)
+    }
+
+    private static func mergePairHypotheses(
+        _ hypotheses: [DevanagariPairTransliterator.Hypothesis],
+        lexicons: [Lexicon],
+        into exactBySpelling: inout [String: UInt8]
+    ) {
+        for (rankIdx, hyp) in hypotheses.enumerated() {
+            let penalty = UInt8(min(24, 8 + rankIdx * 4))
+            let hypKey = DevanagariTransliterator.devanagariToKey(hyp.text)
+            guard !hypKey.isEmpty else { continue }
+            for lexicon in lexicons where lexicon.script == .latin {
+                for entry in lexicon.lookup(hypKey) where entry.spelling == hyp.text || rankIdx < 3 {
+                    let score = entry.frequency > penalty ? entry.frequency - penalty : 1
+                    exactBySpelling[entry.spelling] = max(exactBySpelling[entry.spelling] ?? 0, score)
+                }
+            }
+        }
     }
 
     private static func appendCompletions(

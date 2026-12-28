@@ -67,6 +67,30 @@ extension KeyboardView {
         return TapContext(points: wordTaps.points, keyCentres: wordTaps.keyCentres)
     }
 
+    /// Non-destructively snapshots current Latin tap coordinates for live Pinyin composition.
+    public func currentPinyinTapContext(for cleanLetters: String) -> TapContext? {
+        guard wordTaps.isValid,
+              let key = LexiconFormat.key(for: cleanLetters, script: .latin),
+              !key.isEmpty,
+              wordTaps.letters == key,
+              wordTaps.points.count == key.count,
+              !wordTaps.keyCentres.isEmpty,
+              wordTaps.keyCentres.count <= LexiconFormat.maxAlphabetSize
+        else { return nil }
+        return TapContext(points: wordTaps.points, keyCentres: wordTaps.keyCentres)
+    }
+
+    /// Drops `count` leading buffered taps after committing a Pinyin prefix candidate.
+    public func dropLeadingWordTaps(_ count: Int) {
+        guard count > 0 else { return }
+        if wordTaps.isValid, count < wordTaps.letters.count, wordTaps.points.count == wordTaps.letters.count {
+            wordTaps.letters.removeFirst(count)
+            wordTaps.points.removeFirst(count)
+        } else {
+            wordTaps.reset()
+        }
+    }
+
     /// Simulates a finger tap lifting at `point` in `KeyboardView` coordinates (used by tests).
     public func tap(at point: CGPoint) {
         guard let target = key(at: point) else { return }

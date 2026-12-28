@@ -150,6 +150,9 @@ extension KeyboardViewController {
                 contentsOf: connURL, expectedEntries: lexicon.entryCount
             )
         }
+        if let engine, let pairURL = resources?.transliteratorURL {
+            engine.devanagariTransliterator = DevanagariPairTransliterator(contentsOf: pairURL)
+        }
         let loadMs = (ProcessInfo.processInfo.systemUptime - start) * 1000
         SwipeSignposts.event("ModelsLoad", milliseconds: loadMs)
         let readout = engine == nil

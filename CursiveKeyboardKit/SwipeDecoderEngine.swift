@@ -71,6 +71,8 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     /// Optional memory-mapped POS-class transition matrix (`ja.conn`, `CCON` v1) for Japanese
     /// Kana-Kanji multi-bunsetsu sentence conversion.
     public var japaneseConnectionMatrix: JapaneseConnectionMatrix?
+    /// Optional memory-mapped Pair 4-gram transliterator (`hi.pair`, `CPAR` v1) for Hindi.
+    public var devanagariTransliterator: DevanagariPairTransliterator?
     /// Ranks candidates by the words before them (sentence starts included), and makes the
     /// bar's next-word predictions. Nil: no context (the table wasn't built).
     /// Swapped once the neural model has loaded (the n-gram table alone until then; 2026-11-25),
@@ -239,7 +241,7 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     var doubleLetterPenalty: Float? = CTCBeamSearch.Parameters.encoderOnly.doubleLetterPenalty
     /// See `CTCBeamSearch.Parameters.capitalizedPenalty`.
     var capitalizedPenalty = CTCBeamSearch.Parameters.encoderOnly.capitalizedPenalty
-    public private(set) var lastTiming: Timing?
+    public internal(set) var lastTiming: Timing?
     /// The last finished swipe's candidates and their scores without the context term (search,
     /// learned boosts and demotions, template), for pair decoding (`revisePair`).
     public internal(set) var lastSwipeScores: [String: Double] = [:]
@@ -355,45 +357,5 @@ extension SwipeDecoderEngine {
         }
         candidates.sort { $0.score > $1.score }
         return Array(candidates.prefix(Self.searchLimit))
-    }
-
-    /// Adds the template term to each candidate's score; returns the terms (nil where none).
-    private func addTemplateTerms(
-        to candidates: inout [CTCBeamSearch.Candidate], path: SwipePath, emissions: Emissions
-    ) {
-        guard usesTemplate, !path.isTwoThumbs,
-              let geometry = SwipeTemplate.Geometry(
-                  features: emissions.features, centres: emissions.letterCentres, script: lexicon.script
-              )
-        else { return }
-        for index in candidates.indices {
-            candidates[index].score += (candidates[index].key.isEmpty
-                ? geometry.term(for: candidates[index].spelling)
-                : geometry.term(forKey: candidates[index].key)) ?? 0
-        }
-    }
-
-    /// Adds the context model's term (blended with the user's unigram and pair tables) to each
-    /// candidate's score.
-    private func addContextTerms(to candidates: inout [CTCBeamSearch.Candidate], context: [String]) {
-        guard let contextModel, !candidates.isEmpty else { return }
-        let spellings = candidates.map(\.spelling)
-        let scores = Self.blendPersonalContext(
-            model: contextModel, unigrams: queueUnigramTable, phrases: queuePhraseTable,
-            session: queueSessionCache, candidates: spellings, after: context
-        )
-        for index in candidates.indices {
-            candidates[index].score += search.parameters.alpha * ContextScore.swipeScore(Double(scores[index]))
-        }
-    }
-
-    /// A finished swipe's timing and its scores without the context term, for pair decoding.
-    private func record(_ candidates: [CTCBeamSearch.Candidate], bases: [Double], timing: Timing) {
-        lastTiming = timing
-        var swipeScores: [String: Double] = [:]
-        for (candidate, base) in zip(candidates, bases) where swipeScores[candidate.spelling] == nil {
-            swipeScores[candidate.spelling] = base
-        }
-        lastSwipeScores = swipeScores
     }
 }

@@ -11,6 +11,7 @@ public nonisolated enum LanguagePackStore {
         public var lexiconURL: URL
         public var ngramURL: URL?
         public var connectionURL: URL?
+        public var transliteratorURL: URL?
         public var usesEnglishNeuralLM: Bool
 
         public init(
@@ -18,12 +19,14 @@ public nonisolated enum LanguagePackStore {
             lexiconURL: URL,
             ngramURL: URL?,
             connectionURL: URL? = nil,
+            transliteratorURL: URL? = nil,
             usesEnglishNeuralLM: Bool
         ) {
             self.language = language
             self.lexiconURL = lexiconURL
             self.ngramURL = ngramURL
             self.connectionURL = connectionURL
+            self.transliteratorURL = transliteratorURL
             self.usesEnglishNeuralLM = usesEnglishNeuralLM
         }
     }
@@ -56,11 +59,14 @@ public nonisolated enum LanguagePackStore {
                 let ngramURL = manager.fileExists(atPath: ngramCandidate.path) ? ngramCandidate : nil
                 let connCandidate = dir.appending(path: "\(language.rawValue).conn")
                 let connectionURL = manager.fileExists(atPath: connCandidate.path) ? connCandidate : nil
+                let pairCandidate = dir.appending(path: "\(language.rawValue).pair")
+                let transliteratorURL = manager.fileExists(atPath: pairCandidate.path) ? pairCandidate : nil
                 return Resources(
                     language: language,
                     lexiconURL: lexURL,
                     ngramURL: ngramURL,
                     connectionURL: connectionURL,
+                    transliteratorURL: transliteratorURL,
                     usesEnglishNeuralLM: language.isEnglish
                 )
             }
@@ -68,11 +74,13 @@ public nonisolated enum LanguagePackStore {
         if let lexURL = bundle.url(forResource: language.rawValue, withExtension: "lexicon") {
             let ngramURL = bundle.url(forResource: language.rawValue, withExtension: "ngram")
             let connectionURL = bundle.url(forResource: language.rawValue, withExtension: "conn")
+            let transliteratorURL = bundle.url(forResource: language.rawValue, withExtension: "pair")
             return Resources(
                 language: language,
                 lexiconURL: lexURL,
                 ngramURL: ngramURL,
                 connectionURL: connectionURL,
+                transliteratorURL: transliteratorURL,
                 usesEnglishNeuralLM: language.isEnglish
             )
         }
@@ -147,40 +155,44 @@ public nonisolated enum LanguagePackStore {
               let lexSize = lexAttrs[.size] as? NSNumber
         else { return nil }
         let ngramURL = dir.appending(path: "\(language.rawValue).ngram")
-        let ngramSize: Int64 = if manager.fileExists(atPath: ngramURL.path),
-            let attrs = try? manager.attributesOfItem(atPath: ngramURL.path),
-            let size = attrs[.size] as? NSNumber
-        {
-            size.int64Value
-        } else {
-            0
-        }
-        let connURL = dir.appending(path: "\(language.rawValue).conn")
-        let extraSize: Int64 = if manager.fileExists(atPath: connURL.path),
-            let attrs = try? manager.attributesOfItem(atPath: connURL.path),
-            let size = attrs[.size] as? NSNumber
-        {
-            size.int64Value
-        } else {
-            0
-        }
+        let extraSize = fileByteSize(dir.appending(path: "\(language.rawValue).conn"))
+            + fileByteSize(dir.appending(path: "\(language.rawValue).pair"))
         let versionURL = dir.appending(path: "version.txt")
         let version: Int? = (try? String(contentsOf: versionURL, encoding: .utf8))
             .flatMap { Int($0.trimmingCharacters(in: .whitespacesAndNewlines)) }
         return InstalledPackInfo(
             language: language,
             lexiconBytes: lexSize.int64Value,
-            ngramBytes: ngramSize,
+            ngramBytes: fileByteSize(ngramURL),
             extraBytes: extraSize,
             version: version
         )
     }
 
-    public static func installPack(
+    private static func fileByteSize(_ url: URL) -> Int64 {
+        guard FileManager.default.fileExists(atPath: url.path),
+              let attrs = try? FileManager.default.attributesOfItem(atPath: url.path),
+              let size = attrs[.size] as? NSNumber
+        else { return 0 }
+        return size.int64Value
+    }
+
+    private static func writeOptionalFile(_ data: Data?, to url: URL) throws {
+        if let data {
+            try data.write(to: url, options: .atomic)
+        } else if FileManager.default.fileExists(atPath: url.path) {
+            try? FileManager.default.removeItem(at: url)
+        }
+    }
+}
+
+public extension LanguagePackStore {
+    static func installPack(
         for language: KeyboardLanguage,
         lexiconData: Data,
         ngramData: Data?,
         connectionData: Data? = nil,
+        transliteratorData: Data? = nil,
         version: Int? = nil,
         container: URL? = defaultContainerURL()
     ) throws {
@@ -189,35 +201,19 @@ public nonisolated enum LanguagePackStore {
             throw InstallError.unavailableContainer
         }
         guard Lexicon(data: lexiconData) != nil else { throw InstallError.invalidLexicon }
-        let manager = FileManager.default
-        try manager.createDirectory(at: dir, withIntermediateDirectories: true)
-        let lexURL = dir.appending(path: "\(language.rawValue).lexicon")
-        try lexiconData.write(to: lexURL, options: .atomic)
-        let ngramURL = dir.appending(path: "\(language.rawValue).ngram")
-        if let ngramData {
-            try ngramData.write(to: ngramURL, options: .atomic)
-        } else if manager.fileExists(atPath: ngramURL.path) {
-            try? manager.removeItem(at: ngramURL)
-        }
-        let connURL = dir.appending(path: "\(language.rawValue).conn")
-        if let connectionData {
-            try connectionData.write(to: connURL, options: .atomic)
-        } else if manager.fileExists(atPath: connURL.path) {
-            try? manager.removeItem(at: connURL)
-        }
-        let versionURL = dir.appending(path: "version.txt")
-        if let version {
-            try Data("\(version)".utf8).write(to: versionURL, options: .atomic)
-        } else if manager.fileExists(atPath: versionURL.path) {
-            try? manager.removeItem(at: versionURL)
-        }
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try lexiconData.write(to: dir.appending(path: "\(language.rawValue).lexicon"), options: .atomic)
+        try writeOptionalFile(ngramData, to: dir.appending(path: "\(language.rawValue).ngram"))
+        try writeOptionalFile(connectionData, to: dir.appending(path: "\(language.rawValue).conn"))
+        try writeOptionalFile(transliteratorData, to: dir.appending(path: "\(language.rawValue).pair"))
+        try writeOptionalFile(version.map { Data("\($0)".utf8) }, to: dir.appending(path: "version.txt"))
         var excludedDir = dir
         var values = URLResourceValues()
         values.isExcludedFromBackup = true
         try? excludedDir.setResourceValues(values)
     }
 
-    public static func removePack(
+    static func removePack(
         for language: KeyboardLanguage,
         container: URL? = defaultContainerURL()
     ) throws {
@@ -233,7 +229,7 @@ public nonisolated enum LanguagePackStore {
 
     /// All installed languages (always including bundled `en-US`), ordered with `primaryLanguage`
     /// first, then remaining `enabledLanguages`, then any other installed pack in declaration order.
-    public static func availableLanguages(
+    static func availableLanguages(
         for settings: KeyboardSettings,
         bundle: Bundle = .main,
         container: URL? = defaultContainerURL()
