@@ -25,9 +25,14 @@ Commands:
     sync-store-localizations <json_path> [--version <marketing_version>]
                                  upsert appInfoLocalizations and appStoreVersionLocalizations for
                                  every locale in <json_path> when the target version is editable
-    media <dir> <kind>           replace the App Store version's screenshots and preview for one
-                                 device size (kind: iphone or ipad) with <dir>/*.png and preview.mp4,
-                                 made by scripts/app-store-media.sh
+    media <dir> <kind> [--locale <asc_locale>] [--version <marketing_version>]
+                                 replace the App Store version's screenshots and preview for one
+                                 device size (kind: iphone, iphone63, duo, or ipad) and locale
+                                 (default en-US) with <dir>/*.png and preview.mp4, made by
+                                 scripts/app-store-media.sh
+    media-all <root_dir> [--version <marketing_version>] [--locales <csv>]
+                                 upload <root_dir>/<locale>/<kind>/ for every locale and device
+                                 directory containing PNG screenshots
 """
 
 from __future__ import annotations  # Python 3.9 (macOS's own python3) reads the annotations
@@ -186,7 +191,41 @@ def main():
             sys.exit("usage: sync-store-localizations <json_path> [--version <marketing_version>]")
         sync_store_localizations(Path(positional[0]), marketing_version=marketing_version)
     elif cmd == "media":
-        upload_media(Path(args[0]), args[1])
+        locale = "en-US"
+        marketing_version = None
+        positional = []
+        idx = 0
+        while idx < len(args):
+            if args[idx] == "--locale" and idx + 1 < len(args):
+                locale = args[idx + 1]
+                idx += 2
+            elif args[idx] == "--version" and idx + 1 < len(args):
+                marketing_version = args[idx + 1]
+                idx += 2
+            else:
+                positional.append(args[idx])
+                idx += 1
+        if len(positional) != 2:
+            sys.exit("usage: media <dir> <kind> [--locale <asc_locale>] [--version <marketing_version>]")
+        upload_media(Path(positional[0]), positional[1], locale=locale, marketing_version=marketing_version)
+    elif cmd == "media-all":
+        marketing_version = None
+        locales_filter: list[str] | None = None
+        positional = []
+        idx = 0
+        while idx < len(args):
+            if args[idx] == "--version" and idx + 1 < len(args):
+                marketing_version = args[idx + 1]
+                idx += 2
+            elif args[idx] == "--locales" and idx + 1 < len(args):
+                locales_filter = [item.strip() for item in args[idx + 1].split(",") if item.strip()]
+                idx += 2
+            else:
+                positional.append(args[idx])
+                idx += 1
+        if len(positional) != 1:
+            sys.exit("usage: media-all <root_dir> [--version <marketing_version>] [--locales <csv>]")
+        upload_media_all(Path(positional[0]), marketing_version=marketing_version, locales=locales_filter)
     else:
         sys.exit(__doc__)
 
@@ -561,10 +600,27 @@ def upload_file(kind: str, parent_rel: str, parent_type: str, parent_id: str, pa
     print(f"uploaded {path.name}")
 
 
-def upload_media(folder: Path, device: str) -> None:
-    version = call("GET", f"/apps/{app_id()}/appStoreVersions")["data"][0]
-    loc = next(l for l in call("GET", f"/appStoreVersions/{version['id']}/appStoreVersionLocalizations")["data"]
-               if l["attributes"]["locale"] == "en-US")
+def upload_media(
+    folder: Path,
+    device: str,
+    locale: str = "en-US",
+    marketing_version: str | None = None,
+    prefix: str = "",
+) -> None:
+    if device not in SCREENSHOT_TYPES:
+        sys.exit(f"unknown device kind {device!r} (expected one of {', '.join(SCREENSHOT_TYPES)})")
+    versions = call("GET", f"/apps/{app_id()}/appStoreVersions?limit=10")["data"]
+    if marketing_version:
+        version = next((v for v in versions if v["attributes"].get("versionString") == marketing_version), None)
+        if version is None:
+            sys.exit(f"no appStoreVersion {marketing_version!r}")
+    else:
+        version = versions[0]
+    localizations = call("GET", f"/appStoreVersions/{version['id']}/appStoreVersionLocalizations?limit=100")["data"]
+    loc = next((l for l in localizations if l["attributes"]["locale"] == locale), None)
+    if loc is None:
+        ver_str = version["attributes"].get("versionString", "?")
+        sys.exit(f"no appStoreVersionLocalization for locale {locale!r} on version {ver_str}")
     # Screenshots: the set for this size, emptied, then the PNGs in name order.
     shot_type = SCREENSHOT_TYPES[device]
     sets = call("GET", f"/appStoreVersionLocalizations/{loc['id']}/appScreenshotSets")["data"]
@@ -577,6 +633,8 @@ def upload_media(folder: Path, device: str) -> None:
         call("DELETE", f"/appScreenshots/{old['id']}")
     for png in sorted(folder.glob("*.png")):
         upload_file("appScreenshots", "appScreenshotSet", "appScreenshotSets", shot_set["id"], png)
+        if prefix:
+            print(f"  ({prefix})")
     # The preview video.
     video = folder / "preview.mp4"
     if video.exists():
@@ -590,6 +648,32 @@ def upload_media(folder: Path, device: str) -> None:
         for old in call("GET", f"/appPreviewSets/{preview_set['id']}/appPreviews")["data"]:
             call("DELETE", f"/appPreviews/{old['id']}")
         upload_file("appPreviews", "appPreviewSet", "appPreviewSets", preview_set["id"], video)
+        if prefix:
+            print(f"  ({prefix})")
+
+
+def upload_media_all(
+    root_dir: Path,
+    marketing_version: str | None = None,
+    locales: list[str] | None = None,
+) -> None:
+    if not root_dir.is_dir():
+        sys.exit(f"missing media directory: {root_dir}")
+    locale_dirs = sorted(p for p in root_dir.iterdir() if p.is_dir())
+    if locales is not None:
+        wanted = set(locales)
+        locale_dirs = [p for p in locale_dirs if p.name in wanted]
+    uploaded = 0
+    for locale_dir in locale_dirs:
+        locale = locale_dir.name
+        for device in ("iphone", "iphone63", "duo", "ipad"):
+            folder = locale_dir / device
+            if folder.is_dir() and any(folder.glob("*.png")):
+                print(f"uploading {locale}/{device} from {folder}")
+                upload_media(folder, device, locale=locale, marketing_version=marketing_version,
+                             prefix=f"{locale}/{device}")
+                uploaded += 1
+    print(f"media-all complete: {uploaded} locale/device sets uploaded")
 
 
 if __name__ == "__main__":

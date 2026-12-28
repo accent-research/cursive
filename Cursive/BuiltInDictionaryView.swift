@@ -153,11 +153,20 @@ struct BuiltInDictionaryView: View {
         }
     }
 
-    /// The lexicon inside the keyboard extension's bundle.
-    nonisolated static func load() -> BuiltInWordList? {
-        guard let url = Bundle.main.builtInPlugInsURL?
-            .appending(path: "CursiveKeyboard.appex/en-US.lexicon"),
-            let lexicon = Lexicon(contentsOf: url)
+    /// The lexicon for `language` (from the App Group pack or keyboard extension bundle),
+    /// falling back to bundled `en-US.lexicon`.
+    nonisolated static func load(
+        for language: KeyboardLanguage = KeyboardSettings.load().primaryLanguage
+    ) -> BuiltInWordList? {
+        let appexURL = Bundle.main.builtInPlugInsURL?.appending(path: "CursiveKeyboard.appex")
+        let appexBundle = appexURL.flatMap(Bundle.init(url:)) ?? .main
+        if let resources = LanguagePackStore.resolveResources(for: language, bundle: appexBundle),
+           let lexicon = Lexicon(contentsOf: resources.lexiconURL)
+        {
+            return BuiltInWordList(lexicon: lexicon)
+        }
+        guard let fallbackURL = appexURL?.appending(path: "en-US.lexicon"),
+              let lexicon = Lexicon(contentsOf: fallbackURL)
         else { return nil }
         return BuiltInWordList(lexicon: lexicon)
     }
