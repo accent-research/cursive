@@ -120,6 +120,7 @@
     },
     { "kind": "folder", "path": "CursiveTests", "target-membership": [ "CursiveTests" ] },
     { "kind": "folder", "path": "CursiveUITests", "target-membership": [ "CursiveUITests" ] },
+    { "kind": "folder", "path": "CursiveTestSupport", "target-membership": [ "CursiveTests", "CursiveUITests" ] },
     { "kind": "folder", "path": "CursiveKeyboardKit", "target-membership": [ "CursiveKeyboardKit" ] },
     {
       "kind": "group",

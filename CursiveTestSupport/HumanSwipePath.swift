@@ -46,7 +46,7 @@ struct DoubleSpaceTiming: Sendable, Equatable {
 }
 
 /// Deterministic 64-bit SplitMix64 generator used so demo trajectories never vary randomly across runs.
-struct SplitMix64: Sendable {
+private struct HumanSwipeRNG: Sendable {
     private var state: UInt64
 
     init(seed: UInt64) {
@@ -115,7 +115,7 @@ enum HumanSwipePath {
             ]
         }
 
-        var rng = SplitMix64(seed: seed)
+        var rng = HumanSwipeRNG(seed: seed)
         let scattered = applyTargetScatter(
             expanded, keyWidth: keyWidth, keyHeight: keyHeight, parameters: parameters, rng: &rng
         )
@@ -140,7 +140,7 @@ enum HumanSwipePath {
 
     /// Natural pause after swiping a word, slightly longer after long words or sentence endings.
     static func wordPause(after word: String, endOfSentence: Bool, seed: UInt64) -> TimeInterval {
-        var rng = SplitMix64(seed: seed ^ 0xA5A5_5A5A_1234_5678)
+        var rng = HumanSwipeRNG(seed: seed ^ 0xA5A5_5A5A_1234_5678)
         if endOfSentence {
             return 0.38 + rng.nextSigned() * 0.06
         }
@@ -150,7 +150,7 @@ enum HumanSwipePath {
 
     /// Double-space period tap durations and inter-tap gap with subtle organic variation.
     static func doubleSpaceTiming(seed: UInt64) -> DoubleSpaceTiming {
-        var rng = SplitMix64(seed: seed ^ 0x55AA_55AA_8765_4321)
+        var rng = HumanSwipeRNG(seed: seed ^ 0x55AA_55AA_8765_4321)
         let press1 = max(0.035, 0.055 + rng.nextSigned() * 0.012)
         let gap = max(0.075, 0.10 + rng.nextSigned() * 0.012)
         let press2 = max(0.035, 0.055 + rng.nextSigned() * 0.012)
@@ -226,7 +226,7 @@ enum HumanSwipePath {
         keyWidth: CGFloat,
         keyHeight: CGFloat,
         parameters: HumanSwipeParameters,
-        rng: inout SplitMix64
+        rng: inout HumanSwipeRNG
     ) -> [CGPoint] {
         points.enumerated().map { index, point in
             let isEnd = index == 0 || index == points.count - 1
@@ -273,7 +273,7 @@ enum HumanSwipePath {
         keyWidth: CGFloat,
         keyHeight: CGFloat,
         parameters: HumanSwipeParameters,
-        rng: inout SplitMix64
+        rng: inout HumanSwipeRNG
     ) -> [TimeInterval] {
         (0 ..< targets.count - 1).map { segment in
             let deltaX = (targets[segment + 1].x - targets[segment].x) / keyWidth
@@ -325,7 +325,7 @@ enum HumanSwipePath {
         keyWidth: CGFloat,
         keyHeight: CGFloat,
         parameters: HumanSwipeParameters,
-        rng: inout SplitMix64
+        rng: inout HumanSwipeRNG
     ) -> CGPoint? {
         guard targets.count == 2, parameters.twoLetterBow > 0 else { return nil }
         let dx = targets[1].x - targets[0].x
