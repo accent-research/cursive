@@ -47,42 +47,42 @@ final class AppStoreMediaUITests: XCTestCase {
         settings.terminate()
     }
 
-    /// The still shots: live typing/swipe shot, completed phrase, themes, dictionary, privacy,
-    /// and landscape on wide screens.
+    /// The still shots: live typing/swipe shot, themes, dictionary, privacy,
+    /// and landscape full-width on wide screens.
     func testScreenshots() throws {
-        try performSentence(shot: "1-swiping", finishAfterShot: true)
-        Thread.sleep(forTimeInterval: 0.6)
-        shot("3-sentence")
-        page("4-themes", through: ["themeLink", "lightThemeLink"])
+        try performSentence(shot: "1-swiping")
+        page("3-themes", through: ["themeLink", "lightThemeLink"])
         page(
-            "5-dictionary", through: ["learningLink", "personalDictionaryLink", "builtInDictionaryLink"],
+            "4-dictionary", through: ["learningLink", "personalDictionaryLink", "builtInDictionaryLink"],
             settle: 3, arguments: ["-CursiveUITestSearch", spec.dictionarySearch]
         )
         let privacyScroll = app.windows.firstMatch.frame.height < 720 ? 305 : 260
-        page("6-privacy", through: ["aboutLink"], scroll: privacyScroll)
+        page("5-privacy", through: ["aboutLink"], scroll: privacyScroll)
         guard app.windows.firstMatch.frame.width >= 600 else { return }
         defer { XCUIDevice.shared.orientation = .portrait }
-        try performSentence(shot: "7-landscape", landscape: true)
+        try performSentence(shot: "6-landscape", landscape: true)
     }
 
-    /// Dark Mode shot (and landscape dark on wide screens). The script sets simulator appearance
-    /// dark first (`simctl ui appearance dark`).
+    /// Dark Mode shot (and Split keyboard landscape dark on wide screens). The script sets
+    /// simulator appearance dark first (`simctl ui appearance dark`).
     func testDarkScreenshots() throws {
         try performSentence(shot: "2-dark")
         guard app.windows.firstMatch.frame.width >= 600 else { return }
         defer { XCUIDevice.shared.orientation = .portrait }
-        try performSentence(shot: "8-landscape-dark", landscape: true)
+        try performSentence(
+            shot: "7-landscape-dark", landscape: true, extraArguments: ["-padKeyWidth", "split"]
+        )
     }
 
     private func performSentence(
-        shot name: String, landscape: Bool = false, finishAfterShot: Bool = false
+        shot name: String, landscape: Bool = false, extraArguments: [String] = []
     ) throws {
         XCUIDevice.shared.orientation = .portrait
         landscapeHeight = nil
-        try openTryIt()
+        try openTryIt(extra: extraArguments)
         if landscape {
             XCUIDevice.shared.orientation = .landscapeLeft
-            Thread.sleep(forTimeInterval: 1.5)
+            Thread.sleep(forTimeInterval: 2.0)
             keyFrames = [:]
             landscapeHeight = app.windows.firstMatch.frame.height
         }
@@ -92,17 +92,15 @@ final class AppStoreMediaUITests: XCTestCase {
                 swipe(word.keys, seed: HumanSwipePath.seed(for: word.keys, occurrence: 0))
             }
             if let last = words.last {
-                swipe(last.keys, seed: HumanSwipePath.seed(for: last.keys, occurrence: 0)) {
+                let options = SwipeOptions(expectedTop1: last.expected)
+                swipe(last.keys, seed: HumanSwipePath.seed(for: last.keys, occurrence: 0), options: options) {
                     self.shot(name)
                 }
             }
-        case let .tapOnly(prefix, remainder, _, _, _):
+        case let .tapOnly(prefix, _, _, _, _):
             tapText(prefix, charDelay: 0.09)
             Thread.sleep(forTimeInterval: 0.35)
             shot(name)
-            if finishAfterShot {
-                tapText(remainder, charDelay: 0.09)
-            }
         }
     }
 
@@ -202,7 +200,8 @@ final class AppStoreMediaUITests: XCTestCase {
                 let after = isLastWord
                     ? 0.12
                     : HumanSwipePath.wordPause(after: word.keys, endOfSentence: false, seed: seed)
-                swipe(word.keys, parameters: .default, seed: seed, after: after)
+                let options = SwipeOptions(parameters: .default, after: after, gesture: word.gesture)
+                swipe(word.keys, seed: seed, options: options)
             }
             finishSentence(sentence.terminator, lastWord: sentence.words.last?.keys ?? "",
                            lastSeed: lastSeed, isLastSentence: isLastSentence)
@@ -210,8 +209,8 @@ final class AppStoreMediaUITests: XCTestCase {
         return startedAt
     }
 
-    private func openTryIt() throws {
-        launch()
+    private func openTryIt(extra: [String] = []) throws {
+        launch(extra: extra)
         let space = app.descendants(matching: .any)["key-space"].firstMatch
         let anchor = app.descendants(matching: .any)["key-\(spec.anchorKey)"].firstMatch
         if !space.waitForExistence(timeout: 3) {

@@ -14,10 +14,12 @@ extension LocaleMediaSpec {
                 screenshotWords: [w("escriu"), w("rapid", "ràpid"), w("privat")],
                 expectedScreenshot: "Escriu ràpid privat",
                 videoSentences: [
-                    s(["teclat", "privat", "sempre", "offline"]),
+                    .init(words: [
+                        w("teclat"), w("privat"), w("sempre"), w("offline", gesture: .loopAllCaps),
+                    ], terminator: .doubleSpace),
                     s(["sense", "telemetria"]),
                 ],
-                expectedVideo: "Teclat privat sempre offline. Sense telemetria."
+                expectedVideo: "Teclat privat sempre OFFLINE. Sense telemetria."
             )
         ),
         "cs": .init(
@@ -28,9 +30,11 @@ extension LocaleMediaSpec {
                 expectedScreenshot: "Rychle slova offline",
                 videoSentences: [
                     s(["ahoj", "slova", "rychle"]),
-                    .init(words: [w("vzdy", "vždy"), w("offline")], terminator: .doubleSpace),
+                    .init(words: [
+                        w("vzdy", "vždy"), w("offline", gesture: .loopAllCaps),
+                    ], terminator: .doubleSpace),
                 ],
-                expectedVideo: "Ahoj slova rychle. Vždy offline."
+                expectedVideo: "Ahoj slova rychle. Vždy OFFLINE."
             )
         ),
         "da": .init(
@@ -41,9 +45,9 @@ extension LocaleMediaSpec {
                 expectedScreenshot: "Skriv hurtigt privat",
                 videoSentences: [
                     s(["skriv", "hurtigt", "privat"]),
-                    s(["altid", "offline"]),
+                    .init(words: [w("altid"), w("offline", gesture: .loopAllCaps)], terminator: .doubleSpace),
                 ],
-                expectedVideo: "Skriv hurtigt privat. Altid offline."
+                expectedVideo: "Skriv hurtigt privat. Altid OFFLINE."
             )
         ),
         "de-DE": .init(
@@ -54,10 +58,10 @@ extension LocaleMediaSpec {
                 expectedScreenshot: "Schreibe schnell privat",
                 videoSentences: [
                     s(["schreibe", "schnell", "privat"]),
-                    s(["immer", "offline"]),
+                    .init(words: [w("immer"), w("offline", gesture: .loopAllCaps)], terminator: .doubleSpace),
                     s(["deine", "worte"]),
                 ],
-                expectedVideo: "Schreibe schnell privat. Immer offline. Deine Worte."
+                expectedVideo: "Schreibe schnell privat. Immer OFFLINE. Deine Worte."
             )
         ),
         "es-ES": spanishVariant("es-ES"),
@@ -70,9 +74,9 @@ extension LocaleMediaSpec {
                 expectedScreenshot: "Kirjoita nopeasti vapaasti",
                 videoSentences: [
                     s(["kirjoita", "nopeasti", "vapaasti"]),
-                    s(["aina", "offline"]),
+                    .init(words: [w("aina"), w("offline", gesture: .loopAllCaps)], terminator: .doubleSpace),
                 ],
-                expectedVideo: "Kirjoita nopeasti vapaasti. Aina offline."
+                expectedVideo: "Kirjoita nopeasti vapaasti. Aina OFFLINE."
             )
         ),
         "fr-FR": frenchVariant("fr-FR", layoutID: "azerty"),
@@ -84,10 +88,12 @@ extension LocaleMediaSpec {
                 screenshotWords: [w("szia"), w("gyorsan"), w("offline")],
                 expectedScreenshot: "Szia gyorsan offline",
                 videoSentences: [
-                    s(["szavak", "mindig", "offline"]),
+                    .init(words: [
+                        w("szavak"), w("mindig"), w("offline", gesture: .loopAllCaps),
+                    ], terminator: .doubleSpace),
                     .init(words: [w("gyorsan"), w("egyszeru", "egyszerű")], terminator: .doubleSpace),
                 ],
-                expectedVideo: "Szavak mindig offline. Gyorsan egyszerű."
+                expectedVideo: "Szavak mindig OFFLINE. Gyorsan egyszerű."
             )
         ),
         "id": .init(
@@ -99,9 +105,9 @@ extension LocaleMediaSpec {
                 videoSentences: [
                     s(["ketik", "cepat", "pribadi"]),
                     s(["tanpa", "sensor"]),
-                    s(["selalu", "offline"]),
+                    .init(words: [w("selalu"), w("offline", gesture: .loopAllCaps)], terminator: .doubleSpace),
                 ],
-                expectedVideo: "Ketik cepat pribadi. Tanpa sensor. Selalu offline."
+                expectedVideo: "Ketik cepat pribadi. Tanpa sensor. Selalu OFFLINE."
             )
         ),
         "it": .init(
@@ -113,9 +119,9 @@ extension LocaleMediaSpec {
                 videoSentences: [
                     s(["scrivi", "veloce", "privato"]),
                     s(["senza", "telemetria"]),
-                    s(["sempre", "offline"]),
+                    .init(words: [w("sempre"), w("offline", gesture: .loopAllCaps)], terminator: .doubleSpace),
                 ],
-                expectedVideo: "Scrivi veloce privato. Senza telemetria. Sempre offline."
+                expectedVideo: "Scrivi veloce privato. Senza telemetria. Sempre OFFLINE."
             )
         ),
         "ms": .init(
@@ -126,10 +132,10 @@ extension LocaleMediaSpec {
                 expectedScreenshot: "Tulis pantas selamat",
                 videoSentences: [
                     s(["tulis", "pantas", "peribadi"]),
-                    s(["tanpa", "sensor"]),
+                    .init(words: [w("tanpa", gesture: .loopAllCaps), w("sensor")], terminator: .doubleSpace),
                     s(["luar", "talian"]),
                 ],
-                expectedVideo: "Tulis pantas peribadi. Tanpa sensor. Luar talian."
+                expectedVideo: "Tulis pantas peribadi. TANPA sensor. Luar talian."
             )
         ),
         "nl-NL": .init(
@@ -139,10 +145,12 @@ extension LocaleMediaSpec {
                 screenshotWords: [w("schrijf"), w("snel"), w("offline")],
                 expectedScreenshot: "Schrijf snel offline",
                 videoSentences: [
-                    s(["jouw", "bericht", "altijd", "offline"]),
+                    .init(words: [
+                        w("jouw"), w("bericht"), w("altijd"), w("offline", gesture: .loopAllCaps),
+                    ], terminator: .doubleSpace),
                     s(["snel", "toetsenbord"]),
                 ],
-                expectedVideo: "Jouw bericht altijd offline. Snel toetsenbord."
+                expectedVideo: "Jouw bericht altijd OFFLINE. Snel toetsenbord."
             )
         ),
         "no": .init(
@@ -153,10 +161,10 @@ extension LocaleMediaSpec {
                 expectedScreenshot: "Skriv raskt privat",
                 videoSentences: [
                     s(["skriv", "raskt", "privat"]),
-                    s(["alltid", "offline"]),
+                    .init(words: [w("alltid"), w("offline", gesture: .loopAllCaps)], terminator: .doubleSpace),
                     s(["dine", "ord"]),
                 ],
-                expectedVideo: "Skriv raskt privat. Alltid Offline. Dine ord."
+                expectedVideo: "Skriv raskt privat. Alltid OFFLINE. Dine ord."
             )
         ),
         "pl": .init(
@@ -167,10 +175,10 @@ extension LocaleMediaSpec {
                 expectedScreenshot: "Prosto szybko prywatnie",
                 videoSentences: [
                     s(["prosto", "szybko", "prywatnie"]),
-                    s(["zawsze", "offline"]),
+                    .init(words: [w("zawsze"), w("offline", gesture: .loopAllCaps)], terminator: .doubleSpace),
                     .init(words: [w("twoje"), w("slowa", "słowa")], terminator: .doubleSpace),
                 ],
-                expectedVideo: "Prosto szybko prywatnie. Zawsze offline. Twoje słowa."
+                expectedVideo: "Prosto szybko prywatnie. Zawsze OFFLINE. Twoje słowa."
             )
         ),
         "pt-BR": portugueseVariant("pt-BR"),
@@ -183,9 +191,9 @@ extension LocaleMediaSpec {
                 expectedScreenshot: "Scrie rapid privat",
                 videoSentences: [
                     s(["scrie", "rapid", "privat"]),
-                    s(["mereu", "offline"]),
+                    .init(words: [w("mereu"), w("offline", gesture: .loopAllCaps)], terminator: .doubleSpace),
                 ],
-                expectedVideo: "Scrie rapid privat. Mereu offline."
+                expectedVideo: "Scrie rapid privat. Mereu OFFLINE."
             )
         ),
         "sk": .init(
@@ -196,13 +204,13 @@ extension LocaleMediaSpec {
                 expectedScreenshot: "Ahoj rýchlo offline",
                 videoSentences: [
                     .init(words: [
-                        w("slova", "slová"), w("rychlo", "rýchlo"), w("offline"),
+                        w("slova", "slová"), w("rychlo", "rýchlo"), w("offline", gesture: .loopAllCaps),
                     ], terminator: .doubleSpace),
                     .init(words: [
                         w("vzdy", "vždy"), w("sukromne", "súkromné"),
                     ], terminator: .doubleSpace),
                 ],
-                expectedVideo: "Slová rýchlo offline. Vždy súkromné."
+                expectedVideo: "Slová rýchlo OFFLINE. Vždy súkromné."
             )
         ),
         "sv": .init(
@@ -213,10 +221,10 @@ extension LocaleMediaSpec {
                 expectedScreenshot: "Skriv snabbt privat",
                 videoSentences: [
                     s(["skriv", "snabbt", "privat"]),
-                    s(["alltid", "offline"]),
+                    .init(words: [w("alltid"), w("offline", gesture: .loopAllCaps)], terminator: .doubleSpace),
                     s(["dina", "ord"]),
                 ],
-                expectedVideo: "Skriv snabbt privat. Alltid offline. Dina ord."
+                expectedVideo: "Skriv snabbt privat. Alltid OFFLINE. Dina ord."
             )
         ),
         "tr": .init(
@@ -226,10 +234,12 @@ extension LocaleMediaSpec {
                 screenshotWords: [w("merhaba"), w("gizli"), w("klavye")],
                 expectedScreenshot: "Merhaba gizli klavye",
                 videoSentences: [
-                    s(["gizli", "klavye", "zaman", "offline"]),
+                    .init(words: [
+                        w("gizli"), w("klavye"), w("zaman"), w("offline", gesture: .loopAllCaps),
+                    ], terminator: .doubleSpace),
                     .init(words: [w("kelimeler"), w("guvenli", "güvenli")], terminator: .doubleSpace),
                 ],
-                expectedVideo: "Gizli klavye zaman Offline. Kelimeler güvenli."
+                expectedVideo: "Gizli klavye zaman OFFLINE. Kelimeler güvenli."
             )
         ),
         "vi": .init(
@@ -240,9 +250,11 @@ extension LocaleMediaSpec {
                 expectedScreenshot: "Nhanh riêng offline",
                 videoSentences: [
                     .init(words: [w("xin"), w("chao", "chào"), w("nhanh")], terminator: .doubleSpace),
-                    .init(words: [w("an"), w("toan", "toàn"), w("offline")], terminator: .doubleSpace),
+                    .init(words: [
+                        w("an"), w("toan", "toàn"), w("offline", gesture: .loopAllCaps),
+                    ], terminator: .doubleSpace),
                 ],
-                expectedVideo: "Xin chào nhanh. An toàn offline."
+                expectedVideo: "Xin chào nhanh. An toàn OFFLINE."
             )
         ),
     ]

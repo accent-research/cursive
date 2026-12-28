@@ -73,17 +73,28 @@ extension AppStoreMediaUITests {
         }
     }
 
+    struct SwipeOptions {
+        var parameters: HumanSwipeParameters = .screenshot
+        var after: TimeInterval = 0.25
+        var gesture: SwipeGestureKind = .normal
+        var expectedTop1: String?
+    }
+
     func swipe(
         _ word: String,
-        parameters: HumanSwipeParameters = .screenshot,
         seed: UInt64,
-        after: TimeInterval = 0.25,
-        shotAt: Double = 0,
+        options: SwipeOptions = .init(),
         whileSwiping: (() -> Void)? = nil
     ) {
         let centres = word.map { centre("key-\($0)") }
+        let excursion: SwipeExcursionGeometry? = if options.gesture != .normal {
+            barExcursionGeometry()
+        } else {
+            nil
+        }
         let samples = HumanSwipePath.generate(
-            through: centres, keySize: keySize(), seed: seed, parameters: parameters
+            through: centres, keySize: keySize(), seed: seed,
+            parameters: options.parameters, gesture: options.gesture, excursion: excursion
         )
         let portraitSamples = samples.map { HumanSwipeSample(point: toPortrait($0.point), time: $0.time) }
         guard let firstSample = portraitSamples.first else { return }
@@ -96,13 +107,13 @@ extension AppStoreMediaUITests {
         }
         let arrivalTime = time
         if whileSwiping != nil, let lastPoint = portraitSamples.last?.point {
-            for step in 1 ... 14 {
+            for step in 1 ... 34 {
                 time += 0.05
                 let offset = CGFloat(step % 2 == 0 ? 1 : -1) * 1.5
                 path.move(to: CGPoint(x: lastPoint.x + offset, y: lastPoint.y), at: time)
             }
         }
-        path.liftUp(at: time + parameters.liftUpSettle)
+        path.liftUp(at: time + options.parameters.liftUpSettle)
         if let whileSwiping {
             let done = DispatchSemaphore(value: 0)
             let held = path
@@ -110,14 +121,44 @@ extension AppStoreMediaUITests {
                 PointerPath.synthesize([held], name: "swipe \(word)")
                 done.signal()
             }
-            let waitTime = shotAt > 0 ? arrivalTime * shotAt : (arrivalTime * 1.20 + 0.08)
-            Thread.sleep(forTimeInterval: waitTime)
+            waitForExpectedTop1(options.expectedTop1, arrivalTime: arrivalTime)
             whileSwiping()
             done.wait()
         } else {
             PointerPath.synthesize([path], name: "swipe \(word)")
         }
-        Thread.sleep(forTimeInterval: after)
+        Thread.sleep(forTimeInterval: options.after)
+    }
+
+    private func barExcursionGeometry() -> SwipeExcursionGeometry {
+        let bar = app.descendants(matching: .any)["suggestionScroll"].firstMatch.frame
+        return SwipeExcursionGeometry(
+            barMinY: bar.minY, barMaxY: bar.maxY,
+            boardMinX: bar.minX, boardMaxX: bar.maxX
+        )
+    }
+
+    private func waitForExpectedTop1(_ expected: String?, arrivalTime: TimeInterval) {
+        guard let expected, !expected.isEmpty else {
+            Thread.sleep(forTimeInterval: arrivalTime * 1.20 + 0.08)
+            return
+        }
+        Thread.sleep(forTimeInterval: arrivalTime * 0.95)
+        let deadline = Date().addingTimeInterval(2.2)
+        let centerSlot = app.descendants(matching: .any)["suggestion1"].firstMatch
+        let needle = expected.trimmingCharacters(in: .whitespacesAndNewlines)
+        while Date() < deadline {
+            let label = centerSlot.label.trimmingCharacters(in: .whitespacesAndNewlines)
+            if !label.isEmpty,
+               label.localizedCaseInsensitiveCompare(needle) == .orderedSame
+               || label.localizedCaseInsensitiveContains(needle)
+            {
+                Thread.sleep(forTimeInterval: 0.05)
+                return
+            }
+            Thread.sleep(forTimeInterval: 0.04)
+        }
+        print("CURSIVE_MEDIA_TOP1_TIMEOUT expected=\(needle) actual=\(centerSlot.label)")
     }
 }
 

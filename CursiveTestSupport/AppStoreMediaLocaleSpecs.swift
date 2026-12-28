@@ -8,6 +8,14 @@ struct LocaleMediaSpec: Sendable {
         let keys: String
         /// Expected text produced by swiping `keys` (before sentence-initial capitalization).
         let expected: String
+        /// Optional swipe-up capitalization or double-loop `ALL CAPS` gesture.
+        let gesture: SwipeGestureKind
+
+        init(keys: String, expected: String, gesture: SwipeGestureKind = .normal) {
+            self.keys = keys
+            self.expected = expected
+            self.gesture = gesture
+        }
     }
 
     enum SentenceTerminator: Sendable, Equatable {
@@ -91,7 +99,7 @@ struct LocaleMediaSpec: Sendable {
             videoSentences: [
                 .init(words: [
                     .init(keys: "cursive", expected: "cursive"),
-                    .init(keys: "swipe", expected: "swipe"),
+                    .init(keys: "swipe", expected: "swipe", gesture: .swipeUpCapitalize),
                     .init(keys: "is", expected: "is"),
                     .init(keys: "your", expected: "your"),
                     .init(keys: "keyboard", expected: "keyboard"),
@@ -101,16 +109,16 @@ struct LocaleMediaSpec: Sendable {
                     .init(keys: "telemetry", expected: "telemetry"),
                 ], terminator: .doubleSpace),
                 .init(words: [
-                    .init(keys: "no", expected: "no"),
+                    .init(keys: "no", expected: "no", gesture: .loopAllCaps),
                     .init(keys: "censorship", expected: "censorship"),
                 ], terminator: .doubleSpace),
             ],
-            expectedVideo: "Cursive swipe is your keyboard. No telemetry. No censorship."
+            expectedVideo: "Cursive Swipe is your keyboard. No telemetry. NO censorship."
         )
     )
 
-    static func w(_ keys: String, _ expected: String? = nil) -> SwipeWord {
-        SwipeWord(keys: keys, expected: expected ?? keys)
+    static func w(_ keys: String, _ expected: String? = nil, gesture: SwipeGestureKind = .normal) -> SwipeWord {
+        SwipeWord(keys: keys, expected: expected ?? keys, gesture: gesture)
     }
 
     static func s(
@@ -139,9 +147,11 @@ struct LocaleMediaSpec: Sendable {
                 expectedScreenshot: "Escribe privado siempre",
                 videoSentences: [
                     s(["escribe", "con", "libertad"]),
-                    s(["teclado", "privado", "offline"]),
+                    .init(words: [
+                        w("teclado"), w("privado"), w("offline", gesture: .loopAllCaps),
+                    ], terminator: .doubleSpace),
                 ],
-                expectedVideo: "Escribe con libertad. Teclado privado offline."
+                expectedVideo: "Escribe con libertad. Teclado privado OFFLINE."
             )
         )
     }
@@ -157,9 +167,11 @@ struct LocaleMediaSpec: Sendable {
                     .init(words: [
                         w("clavier"), w("prive", "privé"), w("simple"),
                     ], terminator: .doubleSpace),
-                    s(["toujours", "offline"]),
+                    .init(words: [
+                        w("toujours"), w("offline", gesture: .loopAllCaps),
+                    ], terminator: .doubleSpace),
                 ],
-                expectedVideo: "Clavier privé simple. Toujours offline."
+                expectedVideo: "Clavier privé simple. Toujours OFFLINE."
             )
         )
     }
@@ -174,9 +186,11 @@ struct LocaleMediaSpec: Sendable {
                 videoSentences: [
                     s(["teclado", "privado", "seguro"]),
                     s(["sem", "telemetria"]),
-                    s(["sempre", "offline"]),
+                    .init(words: [
+                        w("sempre"), w("offline", gesture: .loopAllCaps),
+                    ], terminator: .doubleSpace),
                 ],
-                expectedVideo: "Teclado privado seguro. Sem telemetria. Sempre offline."
+                expectedVideo: "Teclado privado seguro. Sem telemetria. Sempre OFFLINE."
             )
         )
     }

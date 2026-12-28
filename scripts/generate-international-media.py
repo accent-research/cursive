@@ -32,10 +32,10 @@ REPO_SLUG = "accent-research/cursive"
 NIGHTLY_PAUSE_START_MIN = 6 * 60 + 45   # 06:45 UTC (15 min before 07:00 UTC nightly cron)
 NIGHTLY_PAUSE_END_MIN = 7 * 60 + 20     # 07:20 UTC (gives nightly run time to register/start)
 PORTRAIT_SHOTS = [
-    "1-swiping.png", "2-dark.png", "3-sentence.png",
-    "4-themes.png", "5-dictionary.png", "6-privacy.png",
+    "1-swiping.png", "2-dark.png", "3-themes.png",
+    "4-dictionary.png", "5-privacy.png",
 ]
-WIDE_SHOTS = PORTRAIT_SHOTS + ["7-landscape.png", "8-landscape-dark.png"]
+WIDE_SHOTS = PORTRAIT_SHOTS + ["6-landscape.png", "7-landscape-dark.png"]
 MIN_VIDEO_BYTES = 50_000
 
 

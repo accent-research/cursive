@@ -35,10 +35,10 @@ extension LocaleMediaSpec {
                     ], terminator: .doubleSpace),
                     .init(words: [
                         w("χωρις", "χωρίς"),
-                        w("ιντερνετ", "ίντερνετ"),
+                        w("ιντερνετ", "ίντερνετ", gesture: .loopAllCaps),
                     ], terminator: .doubleSpace),
                 ],
-                expectedVideo: "Γεια πληκτρολόγιο. Χωρίς ίντερνετ."
+                expectedVideo: "Γεια πληκτρολόγιο. Χωρίς ΊΝΤΕΡΝΕΤ."
             )
         ),
         "he": .init(
@@ -134,9 +134,11 @@ extension LocaleMediaSpec {
                     .init(words: [
                         w("привет"), w("клавиатура"), w("работает"), w("офлайн", "оффлайн"),
                     ], terminator: .doubleSpace),
-                    s(["без", "рекламы"]),
+                    .init(words: [
+                        w("без", gesture: .loopAllCaps), w("рекламы"),
+                    ], terminator: .doubleSpace),
                 ],
-                expectedVideo: "Привет клавиатура работает оффлайн. Без рекламы."
+                expectedVideo: "Привет клавиатура работает оффлайн. БЕЗ рекламы."
             )
         ),
         "th": .init(
@@ -159,9 +161,11 @@ extension LocaleMediaSpec {
                 videoSentences: [
                     s(["текст", "зручна", "клавіатура"]),
                     s(["без", "реклами"]),
-                    s(["без", "інтернету"]),
+                    .init(words: [
+                        w("без", gesture: .loopAllCaps), w("інтернету"),
+                    ], terminator: .doubleSpace),
                 ],
-                expectedVideo: "Текст зручна клавіатура. Без реклами. Без інтернету."
+                expectedVideo: "Текст зручна клавіатура. Без реклами. БЕЗ інтернету."
             )
         ),
         "zh-Hans": .init(

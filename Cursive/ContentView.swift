@@ -54,7 +54,6 @@ struct ContentView: View {
                             .onGeometryChange(for: CGFloat.self) { $0.frame(in: .global).maxY } action: {
                                 tryItBottom = $0
                             }
-                            .id(Self.tryItRow)
                         Picker("Keys", selection: $tryItKeys) {
                             Text("Letters").tag(UIKeyboardType.default)
                             Text("Number pad").tag(UIKeyboardType.numberPad)
@@ -72,11 +71,12 @@ struct ContentView: View {
                     } header: {
                         Text("Try it")
                     } footer: {
-                        Text(
-                            "Slide from a word's first letter up into the suggestions bar to capitalize it, "
-                                + "or loop above the keys for ALL CAPS."
-                        )
+                        Text("""
+                            Slide from a word's first letter up into the suggestions bar to capitalize it, \
+                            or loop above the keys for ALL CAPS.
+                            """)
                     }
+                    .id(Self.tryItRow)
 
                     Section {
                         NavigationLink {
@@ -185,7 +185,7 @@ struct ContentView: View {
                           let frame = note.userInfo?[UIResponder.keyboardFrameEndUserInfoKey] as? CGRect,
                           tryItBottom > frame.minY
                     else { return }
-                    withAnimation { scroller.scrollTo(Self.tryItRow, anchor: UnitPoint(x: 0.5, y: 0.15)) }
+                    withAnimation { scroller.scrollTo(Self.tryItRow, anchor: .top) }
                 }
             }
         }
