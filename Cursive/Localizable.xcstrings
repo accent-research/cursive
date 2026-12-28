@@ -111494,366 +111494,366 @@
         }
       }
     },
-    "Swiping works with every layout. KASROZ and ClearFlow are five-row grids designed for swiping, on a taller keyboard. On QWERTY-shaped layouts a key's hold has the symbol of the QWERTY key in its place (the top row is 1–0). Keyboard height scales the keys. Always show uppercase keys keeps letter key caps in A–Z block capitals even when unshifted without changing what typing inserts. Credits are in About.": {
+    "Swiping works with every layout. KASROZ and ClearFlow (English) are five-row grids designed for swiping, on a taller keyboard. On QWERTY-shaped layouts a key's hold has the symbol of the QWERTY key in its place (the top row is 1–0). Keyboard height scales the keys. Always show uppercase keys keeps letter key caps in A–Z block capitals even when unshifted without changing what typing inserts. Credits are in About.": {
       "localizations": {
         "af": {
           "stringUnit": {
             "state": "translated",
-            "value": "Veeg werk met elke uitleg. KASROZ en ClearFlow is vyf-ry roosters wat ontwerp is vir veeg, op 'n hoër sleutelbord. Op QWERTY-vormige uitlegte het 'n sleutel se inhou die simbool van die QWERTY-sleutel in sy plek (die boonste ry is 1–0). Sleutelbordhoogte skaal die sleutels. Wys altyd hooflettersleutels hou lettersleutel-opskrifte in A–Z blokhoofletters selfs wanneer nie met Shift nie sonder om te verander wat tik invoeg. Erkennings is in Oor."
+            "value": "Veeg werk met elke uitleg. KASROZ en ClearFlow (Engels) is vyf-ry roosters wat ontwerp is vir veeg, op 'n hoër sleutelbord. Op QWERTY-vormige uitlegte het 'n sleutel se inhou die simbool van die QWERTY-sleutel in sy plek (die boonste ry is 1–0). Sleutelbordhoogte skaal die sleutels. Wys altyd hooflettersleutels hou lettersleutel-opskrifte in A–Z blokhoofletters selfs wanneer nie met Shift nie sonder om te verander wat tik invoeg. Erkennings is in Oor."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "يعمل السحب مع كل تخطيط. ويُعد KASROZ وClearFlow شبكتين من خمسة صفوف مصمّمتين للسحب على لوحة مفاتيح أطول. وفي التخطيطات الشبيهة بـ QWERTY، يحمل الضغط المطوّل على المفتاح رمز مفتاح QWERTY المقابل له (الصف العلوي هو 1–0). يغيّر ارتفاع لوحة المفاتيح حجم المفاتيح. ويبقي خيار «إظهار المفاتيح بأحرف كبيرة دائمًا» أحرف المفاتيح بأحرف كبيرة A–Z حتى دون تفعيل Shift دون تغيير ما تُدرجه الكتابة. الحقوق مذكورة في «حول»."
+            "value": "يعمل السحب مع كل تخطيط. ويُعد KASROZ وClearFlow (الإنجليزية) شبكتين من خمسة صفوف مصمّمتين للسحب على لوحة مفاتيح أطول. وفي التخطيطات الشبيهة بـ QWERTY، يحمل الضغط المطوّل على المفتاح رمز مفتاح QWERTY المقابل له (الصف العلوي هو 1–0). يغيّر ارتفاع لوحة المفاتيح حجم المفاتيح. ويبقي خيار «إظهار المفاتيح بأحرف كبيرة دائمًا» أحرف المفاتيح بأحرف كبيرة A–Z حتى دون تفعيل Shift دون تغيير ما تُدرجه الكتابة. الحقوق مذكورة في «حول»."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sürüşdürmə hər düzülüşlə işləyir. KASROZ və ClearFlow daha hündür klaviaturada sürüşdürmək üçün nəzərdə tutulmuş beşsətirli şəbəkələrdir. QWERTY formalı düzülüşlərdə düyməni basılı saxladıqda həmin yerdəki QWERTY düyməsinin simvolu görünür (üst sətir 1–0-dır). Klaviatura hündürlüyü düymələrin ölçüsünü dəyişir. Düymələrdə həmişə böyük hərfləri göstər seçimi yazılan mətni dəyişmədən Shift açıq olmadıqda belə hərf düymələrini A–Z böyük hərflərdə saxlayır. Təşəkkürlər Haqqında bölməsindədir."
+            "value": "Sürüşdürmə hər düzülüşlə işləyir. KASROZ və ClearFlow (i̇ngilis) daha hündür klaviaturada sürüşdürmək üçün nəzərdə tutulmuş beşsətirli şəbəkələrdir. QWERTY formalı düzülüşlərdə düyməni basılı saxladıqda həmin yerdəki QWERTY düyməsinin simvolu görünür (üst sətir 1–0-dır). Klaviatura hündürlüyü düymələrin ölçüsünü dəyişir. Düymələrdə həmişə böyük hərfləri göstər seçimi yazılan mətni dəyişmədən Shift açıq olmadıqda belə hərf düymələrini A–Z böyük hərflərdə saxlayır. Təşəkkürlər Haqqında bölməsindədir."
           }
         },
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "Увод слізганнем працуе з кожнай раскладкай. KASROZ і ClearFlow — пяцірадовыя сеткі для слізгання на больш высокай клавіятуры. На раскладках фармату QWERTY утрыманне клавішы дае сімвал клавішы QWERTY на тым жа месцы (верхні радок — 1–0). Вышыня клавіятуры маштабуе клавішы. «Заўсёды паказваць вялікія літары на клавішах» паказвае літары A–Z вялікімі нават без Shift, не змяняючы тэкст, які ўводзіцца. Падзякі знаходзяцца ў раздзеле «Пра праграму»."
+            "value": "Увод слізганнем працуе з кожнай раскладкай. KASROZ і ClearFlow (англійская) — пяцірадовыя сеткі для слізгання на больш высокай клавіятуры. На раскладках фармату QWERTY утрыманне клавішы дае сімвал клавішы QWERTY на тым жа месцы (верхні радок — 1–0). Вышыня клавіятуры маштабуе клавішы. «Заўсёды паказваць вялікія літары на клавішах» паказвае літары A–Z вялікімі нават без Shift, не змяняючы тэкст, які ўводзіцца. Падзякі знаходзяцца ў раздзеле «Пра праграму»."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Писането с плъзгане работи с всяка подредба. KASROZ и ClearFlow са петредови решетки, създадени за плъзгане, върху по-висока клавиатура. При подредбите с форма на QWERTY задържането на клавиш дава символа на QWERTY клавиша на същото място (горният ред е 1–0). Височината на клавиатурата мащабира клавишите. Винаги главни букви на клавишите запазва надписите на буквите в главни букви A–Z дори без Shift, без да променя въвеждания текст. Признанията са в Относно."
+            "value": "Писането с плъзгане работи с всяка подредба. KASROZ и ClearFlow (английски) са петредови решетки, създадени за плъзгане, върху по-висока клавиатура. При подредбите с форма на QWERTY задържането на клавиш дава символа на QWERTY клавиша на същото място (горният ред е 1–0). Височината на клавиатурата мащабира клавишите. Винаги главни букви на клавишите запазва надписите на буквите в главни букви A–Z дори без Shift, без да променя въвеждания текст. Признанията са в Относно."
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "El lliscament funciona amb totes les disposicions. KASROZ i ClearFlow són graelles de cinc files dissenyades per lliscar, en un teclat més alt. En disposicions de tipus QWERTY, mantenir premuda una tecla dona el símbol de la tecla QWERTY en aquella posició (la fila superior és 1–0). Alçada del teclat escala les tecles. Mostra sempre les tecles en majúscules manté les lletres de les tecles en majúscules A–Z encara que no estigui activada la majúscula, sense canviar el que s'escriu. Els crèdits són a Quant a."
+            "value": "El lliscament funciona amb totes les disposicions. KASROZ i ClearFlow (anglès) són graelles de cinc files dissenyades per lliscar, en un teclat més alt. En disposicions de tipus QWERTY, mantenir premuda una tecla dona el símbol de la tecla QWERTY en aquella posició (la fila superior és 1–0). Alçada del teclat escala les tecles. Mostra sempre les tecles en majúscules manté les lletres de les tecles en majúscules A–Z encara que no estigui activada la majúscula, sense canviar el que s'escriu. Els crèdits són a Quant a."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Psaní tahem funguje s každým rozložením. KASROZ a ClearFlow jsou pětiřadé mřížky navržené pro psaní tahem na vyšší klávesnici. Na rozloženích tvaru QWERTY má podržení klávesy symbol klávesy QWERTY na stejném místě (horní řada je 1–0). Výška klávesnice mění velikost kláves. Vždy zobrazovat velká písmena ponechává popisky kláves jako velká písmena A–Z i bez Shiftu, aniž by měnilo psaný text. Zásluhy najdete v O aplikaci."
+            "value": "Psaní tahem funguje s každým rozložením. KASROZ a ClearFlow (angličtina) jsou pětiřadé mřížky navržené pro psaní tahem na vyšší klávesnici. Na rozloženích tvaru QWERTY má podržení klávesy symbol klávesy QWERTY na stejném místě (horní řada je 1–0). Výška klávesnice mění velikost kláves. Vždy zobrazovat velká písmena ponechává popisky kláves jako velká písmena A–Z i bez Shiftu, aniž by měnilo psaný text. Zásluhy najdete v O aplikaci."
           }
         },
         "cy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mae llusgo’n gweithio gyda phob cynllun. Mae KASROZ a ClearFlow yn gridiau pum rhes wedi’u cynllunio ar gyfer llusgo, ar fysellfwrdd talach. Ar gynlluniau siâp QWERTY mae gan ddal bysell symbol y fysell QWERTY yn ei lle (y rhes uchaf yw 1–0). Mae uchder bysellfwrdd yn graddio’r bysellau. Mae Dangos bysellau priflythrennau bob amser yn cadw capiau bysellau llythrennau mewn priflythrennau bloc A–Z hyd yn oed heb Shift heb newid yr hyn y mae teipio’n ei fewnosod. Mae clodrestr yn Ynglŷn â."
+            "value": "Mae llusgo’n gweithio gyda phob cynllun. Mae KASROZ a ClearFlow (Saesneg) yn gridiau pum rhes wedi’u cynllunio ar gyfer llusgo, ar fysellfwrdd talach. Ar gynlluniau siâp QWERTY mae gan ddal bysell symbol y fysell QWERTY yn ei lle (y rhes uchaf yw 1–0). Mae uchder bysellfwrdd yn graddio’r bysellau. Mae Dangos bysellau priflythrennau bob amser yn cadw capiau bysellau llythrennau mewn priflythrennau bloc A–Z hyd yn oed heb Shift heb newid yr hyn y mae teipio’n ei fewnosod. Mae clodrestr yn Ynglŷn â."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Swiping virker med alle layouts. KASROZ og ClearFlow er femrækkede gitre designet til swiping på et højere tastatur. På QWERTY-formede layouts giver et langt tryk på en tast symbolet fra QWERTY-tasten på den plads (øverste række er 1–0). Tastaturhøjden skalerer tasterne. Vis altid store bogstaver på taster holder bogstavtasterne i store bogstaver, selv når Skift ikke er aktivt, uden at ændre det, der skrives. Krediteringer findes under Om."
+            "value": "Swiping virker med alle layouts. KASROZ og ClearFlow (engelsk) er femrækkede gitre designet til swiping på et højere tastatur. På QWERTY-formede layouts giver et langt tryk på en tast symbolet fra QWERTY-tasten på den plads (øverste række er 1–0). Tastaturhøjden skalerer tasterne. Vis altid store bogstaver på taster holder bogstavtasterne i store bogstaver, selv når Skift ikke er aktivt, uden at ændre det, der skrives. Krediteringer findes under Om."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Wischen funktioniert auf jeder Belegung. KASROZ und ClearFlow sind fünfreihige Raster auf einer höheren Tastatur. Bei QWERTY-ähnlichen Belegungen zeigt Halten das Symbol der QWERTY-Taste an derselben Stelle (obere Reihe 1–0). Tastaturhöhe skaliert die Tasten. Immer Großbuchstaben hält die Tastenköpfe in A–Z, ohne die Eingabe zu ändern. Danksagungen unter Info."
+            "value": "Wischen funktioniert auf jeder Belegung. KASROZ und ClearFlow (Englisch) sind fünfreihige Raster auf einer höheren Tastatur. Bei QWERTY-ähnlichen Belegungen zeigt Halten das Symbol der QWERTY-Taste an derselben Stelle (obere Reihe 1–0). Tastaturhöhe skaliert die Tasten. Immer Großbuchstaben hält die Tastenköpfe in A–Z, ohne die Eingabe zu ändern. Danksagungen unter Info."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Το σύρσιμο λειτουργεί με κάθε διάταξη. Τα KASROZ και ClearFlow είναι πλέγματα πέντε σειρών σχεδιασμένα για σύρσιμο, σε ψηλότερο πληκτρολόγιο. Στις διατάξεις τύπου QWERTY το παρατεταμένο πάτημα ενός πλήκτρου έχει το σύμβολο του αντίστοιχου πλήκτρου QWERTY (η επάνω σειρά είναι 1–0). Το ύψος πληκτρολογίου κλιμακώνει τα πλήκτρα. Η «Εμφάνιση πλήκτρων πάντα με κεφαλαία» διατηρεί τα γράμματα στα πλήκτρα ως κεφαλαία A–Z ακόμη και χωρίς Shift, χωρίς να αλλάζει αυτό που εισάγεται. Οι συντελεστές βρίσκονται στα Σχετικά."
+            "value": "Το σύρσιμο λειτουργεί με κάθε διάταξη. Τα KASROZ και ClearFlow (αγγλικά) είναι πλέγματα πέντε σειρών σχεδιασμένα για σύρσιμο, σε ψηλότερο πληκτρολόγιο. Στις διατάξεις τύπου QWERTY το παρατεταμένο πάτημα ενός πλήκτρου έχει το σύμβολο του αντίστοιχου πλήκτρου QWERTY (η επάνω σειρά είναι 1–0). Το ύψος πληκτρολογίου κλιμακώνει τα πλήκτρα. Η «Εμφάνιση πλήκτρων πάντα με κεφαλαία» διατηρεί τα γράμματα στα πλήκτρα ως κεφαλαία A–Z ακόμη και χωρίς Shift, χωρίς να αλλάζει αυτό που εισάγεται. Οι συντελεστές βρίσκονται στα Σχετικά."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Swiping works with every layout. KASROZ and ClearFlow are five-row grids designed for swiping, on a taller keyboard. On QWERTY-shaped layouts a key's hold has the symbol of the QWERTY key in its place (the top row is 1–0). Keyboard height scales the keys. Always show uppercase keys keeps letter key caps in A–Z block capitals even when unshifted without changing what typing inserts. Credits are in About."
+            "value": "Swiping works with every layout. KASROZ and ClearFlow (English) are five-row grids designed for swiping, on a taller keyboard. On QWERTY-shaped layouts a key's hold has the symbol of the QWERTY key in its place (the top row is 1–0). Keyboard height scales the keys. Always show uppercase keys keeps letter key caps in A–Z block capitals even when unshifted without changing what typing inserts. Credits are in About."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deslizar funciona en todas las disposiciones. KASROZ y ClearFlow son cuadrículas de cinco filas para deslizar, en un teclado más alto. En diseños tipo QWERTY, mantener una tecla ofrece el símbolo de su posición QWERTY (fila superior 1–0). Altura escala las teclas. Mostrar siempre mayúsculas mantiene A–Z en mayúscula sin cambiar el texto insertado. Créditos en Acerca de."
+            "value": "Deslizar funciona en todas las disposiciones. KASROZ y ClearFlow (inglés) son cuadrículas de cinco filas para deslizar, en un teclado más alto. En diseños tipo QWERTY, mantener una tecla ofrece el símbolo de su posición QWERTY (fila superior 1–0). Altura escala las teclas. Mostrar siempre mayúsculas mantiene A–Z en mayúscula sin cambiar el texto insertado. Créditos en Acerca de."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Libistamine töötab iga paigutusega. KASROZ ja ClearFlow on kõrgema klaviatuuri jaoks loodud viierealised ruudustikud libistamiseks. QWERTY-kujulistel paigutustel annab klahvi allhoidmine sellel kohal oleva QWERTY-klahvi sümboli (ülemine rida on 1–0). Klaviatuuri kõrgus skaleerib klahve. Kuva klahvidel alati suurtähed hoiab täheklahvidel suured tähed A–Z ka ilma Shiftita, muutmata seda, mida tippimine sisestab. Autorid on toodud jaotises Teave."
+            "value": "Libistamine töötab iga paigutusega. KASROZ ja ClearFlow (inglise) on kõrgema klaviatuuri jaoks loodud viierealised ruudustikud libistamiseks. QWERTY-kujulistel paigutustel annab klahvi allhoidmine sellel kohal oleva QWERTY-klahvi sümboli (ülemine rida on 1–0). Klaviatuuri kõrgus skaleerib klahve. Kuva klahvidel alati suurtähed hoiab täheklahvidel suured tähed A–Z ka ilma Shiftita, muutmata seda, mida tippimine sisestab. Autorid on toodud jaotises Teave."
           }
         },
         "eu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Irristatzeak diseinu guztiekin funtzionatzen du. KASROZ eta ClearFlow irristatzeko diseinatutako bost errenkadako saretak dira, teklatu altuago batean. QWERTY formako diseinuetan, tekla bat sakatuta mantentzeak bere tokiko QWERTY teklaren ikurra du (goiko errenkada 1–0 da). Teklatuaren altuerak teklak eskalatzen ditu. Erakutsi beti teklak maiuskulaz aukerak letren teklak A–Z maiuskula larrian mantentzen ditu Shift aktibo ez dagoenean ere, idazten dena aldatu gabe. Kredituak Honi buruz atalean daude."
+            "value": "Irristatzeak diseinu guztiekin funtzionatzen du. KASROZ eta ClearFlow (ingelesa) irristatzeko diseinatutako bost errenkadako saretak dira, teklatu altuago batean. QWERTY formako diseinuetan, tekla bat sakatuta mantentzeak bere tokiko QWERTY teklaren ikurra du (goiko errenkada 1–0 da). Teklatuaren altuerak teklak eskalatzen ditu. Erakutsi beti teklak maiuskulaz aukerak letren teklak A–Z maiuskula larrian mantentzen ditu Shift aktibo ez dagoenean ere, idazten dena aldatu gabe. Kredituak Honi buruz atalean daude."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "کشیدن با هر چیدمانی کار می‌کند. KASROZ و ClearFlow شبکه‌های پنج‌ردیفه‌ای هستند که برای کشیدن روی صفحه‌کلید بلندتر طراحی شده‌اند. در چیدمان‌های هم‌شکل QWERTY، نگه داشتن کلید نماد کلید هم‌جای QWERTY را درج می‌کند (ردیف بالا 1–0 است). ارتفاع صفحه‌کلید اندازهٔ کلیدها را تغییر می‌دهد. «نمایش همیشگی کلیدها با حروف بزرگ» برچسب حروف را حتی در حالت کوچک به‌صورت A–Z بزرگ نگه می‌دارد، بی‌آنکه خروجی تایپ تغییر کند. فهرست دست‌اندرکاران در بخش «درباره» است."
+            "value": "کشیدن با هر چیدمانی کار می‌کند. KASROZ و ClearFlow (انگلیسی) شبکه‌های پنج‌ردیفه‌ای هستند که برای کشیدن روی صفحه‌کلید بلندتر طراحی شده‌اند. در چیدمان‌های هم‌شکل QWERTY، نگه داشتن کلید نماد کلید هم‌جای QWERTY را درج می‌کند (ردیف بالا 1–0 است). ارتفاع صفحه‌کلید اندازهٔ کلیدها را تغییر می‌دهد. «نمایش همیشگی کلیدها با حروف بزرگ» برچسب حروف را حتی در حالت کوچک به‌صورت A–Z بزرگ نگه می‌دارد، بی‌آنکه خروجی تایپ تغییر کند. فهرست دست‌اندرکاران در بخش «درباره» است."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Pyyhkäisy toimii kaikilla asetteluilla. KASROZ ja ClearFlow ovat korkeampia viisirivisiä ruudukoita, jotka on suunniteltu pyyhkäisyyn. QWERTY-muotoisilla asetteluilla näppäimen pitkä painallus sisältää kyseisessä kohdassa olevan QWERTY-näppäimen symbolin (ylärivi on 1–0). Näppäimistön korkeus skaalaa näppäimiä. Näytä näppäimet aina isoina kirjaimina pitää kirjainten merkinnät isoina A–Z-kirjaimina myös silloin, kun Vaihto ei ole päällä, muuttamatta kirjoitettavia merkkejä. Kiitokset ovat kohdassa Tietoja."
+            "value": "Pyyhkäisy toimii kaikilla asetteluilla. KASROZ ja ClearFlow (englanti) ovat korkeampia viisirivisiä ruudukoita, jotka on suunniteltu pyyhkäisyyn. QWERTY-muotoisilla asetteluilla näppäimen pitkä painallus sisältää kyseisessä kohdassa olevan QWERTY-näppäimen symbolin (ylärivi on 1–0). Näppäimistön korkeus skaalaa näppäimiä. Näytä näppäimet aina isoina kirjaimina pitää kirjainten merkinnät isoina A–Z-kirjaimina myös silloin, kun Vaihto ei ole päällä, muuttamatta kirjoitettavia merkkejä. Kiitokset ovat kohdassa Tietoja."
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Gumagana ang pag-swipe sa bawat layout. Ang KASROZ at ClearFlow ay mga limang-hilera na grid na idinisenyo para sa pag-swipe, sa mas mataas na keyboard. Sa mga layout na hugis QWERTY, ang pagdiin sa key ay may simbolo ng QWERTY key sa puwesto nito (ang itaas na hilera ay 1–0). Binabago ng Taas ng keyboard ang sukat ng mga key. Pinananatili ng Laging ipakita ang malalaking titik sa key ang A–Z na malalaking titik sa key kahit hindi naka-shift nang hindi binabago ang inilalagay sa pag-type. Nasa Tungkol sa ang mga kredito."
+            "value": "Gumagana ang pag-swipe sa bawat layout. Ang KASROZ at ClearFlow (ingles) ay mga limang-hilera na grid na idinisenyo para sa pag-swipe, sa mas mataas na keyboard. Sa mga layout na hugis QWERTY, ang pagdiin sa key ay may simbolo ng QWERTY key sa puwesto nito (ang itaas na hilera ay 1–0). Binabago ng Taas ng keyboard ang sukat ng mga key. Pinananatili ng Laging ipakita ang malalaking titik sa key ang A–Z na malalaking titik sa key kahit hindi naka-shift nang hindi binabago ang inilalagay sa pag-type. Nasa Tungkol sa ang mga kredito."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Le glissement fonctionne sur toutes les dispositions. KASROZ et ClearFlow sont des grilles à cinq rangées conçues pour glisser, sur un clavier plus haut. Sur les dispositions de type QWERTY, maintenir une touche donne le symbole QWERTY correspondant (rangée du haut 1–0). Hauteur redimensionne les touches. Majuscules permanentes garde les touches A–Z en capitales sans changer le texte saisi. Crédits dans À propos."
+            "value": "Le glissement fonctionne sur toutes les dispositions. KASROZ et ClearFlow (anglais) sont des grilles à cinq rangées conçues pour glisser, sur un clavier plus haut. Sur les dispositions de type QWERTY, maintenir une touche donne le symbole QWERTY correspondant (rangée du haut 1–0). Hauteur redimensionne les touches. Majuscules permanentes garde les touches A–Z en capitales sans changer le texte saisi. Crédits dans À propos."
           }
         },
         "ga": {
           "stringUnit": {
             "state": "translated",
-            "value": "Oibríonn sváil le gach leagan amach. Is eangacha cúig shraith iad KASROZ agus ClearFlow atá deartha don sváil, ar mhéarchlár níos airde. Ar leaganacha amach i gcruth QWERTY tá siombail na heochrach QWERTY ina háit ag coimeád eochrach (is é 1–0 an tsraith uachtarach). Scálann airde méarchláir na heochracha. Coinníonn Taispeáin eochracha ceannlitreach i gcónaí caipíní eochracha litreach i gceannlitreacha bloc A–Z fiú gan Shift gan athrú a dhéanamh ar a gcuireann clóscríobh isteach. Tá na creidiúintí i Faoi."
+            "value": "Oibríonn sváil le gach leagan amach. Is eangacha cúig shraith iad KASROZ agus ClearFlow (Béarla) atá deartha don sváil, ar mhéarchlár níos airde. Ar leaganacha amach i gcruth QWERTY tá siombail na heochrach QWERTY ina háit ag coimeád eochrach (is é 1–0 an tsraith uachtarach). Scálann airde méarchláir na heochracha. Coinníonn Taispeáin eochracha ceannlitreach i gcónaí caipíní eochracha litreach i gceannlitreacha bloc A–Z fiú gan Shift gan athrú a dhéanamh ar a gcuireann clóscríobh isteach. Tá na creidiúintí i Faoi."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "O deslizamento funciona con todas as disposicións. KASROZ e ClearFlow son grellas de cinco filas deseñadas para deslizar, nun teclado máis alto. Nas disposicións tipo QWERTY, manter premida unha tecla ten o símbolo da tecla QWERTY nesa posición (a fila superior é 1–0). A altura do teclado escala as teclas. Mostrar sempre teclas en maiúsculas mantén as teclas de letras en maiúsculas A–Z mesmo sen Shift activo, sen cambiar o que se escribe. Os créditos están en Acerca de."
+            "value": "O deslizamento funciona con todas as disposicións. KASROZ e ClearFlow (inglés) son grellas de cinco filas deseñadas para deslizar, nun teclado máis alto. Nas disposicións tipo QWERTY, manter premida unha tecla ten o símbolo da tecla QWERTY nesa posición (a fila superior é 1–0). A altura do teclado escala as teclas. Mostrar sempre teclas en maiúsculas mantén as teclas de letras en maiúsculas A–Z mesmo sen Shift activo, sen cambiar o que se escribe. Os créditos están en Acerca de."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "החלקה עובדת בכל פריסה. KASROZ ו-ClearFlow הן רשתות של חמש שורות שתוכננו להחלקה, על מקלדת גבוהה יותר. בפריסות דמויות QWERTY, לחיצה ממושכת על מקש מניבה את הסמל של מקש ה-QWERTY שבמקומו (השורה העליונה היא 1–0). גובה המקלדת משנה את קנה המידה של המקשים. הצג תמיד מקשים באותיות גדולות משאיר את כיתוב מקשי האותיות באותיות A–Z גדולות גם ללא Shift, מבלי לשנות את מה שמוקלד. הקרדיטים מופיעים באודות."
+            "value": "החלקה עובדת בכל פריסה. KASROZ ו-ClearFlow (אנגלית) הן רשתות של חמש שורות שתוכננו להחלקה, על מקלדת גבוהה יותר. בפריסות דמויות QWERTY, לחיצה ממושכת על מקש מניבה את הסמל של מקש ה-QWERTY שבמקומו (השורה העליונה היא 1–0). גובה המקלדת משנה את קנה המידה של המקשים. הצג תמיד מקשים באותיות גדולות משאיר את כיתוב מקשי האותיות באותיות A–Z גדולות גם ללא Shift, מבלי לשנות את מה שמוקלד. הקרדיטים מופיעים באודות."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "स्वाइपिंग हर लेआउट के साथ काम करती है। KASROZ और ClearFlow एक ऊँचे कीबोर्ड पर स्वाइपिंग के लिए बने पाँच-पंक्ति ग्रिड हैं। QWERTY-आकार के लेआउट पर कुंजी दबाए रखने पर उसकी जगह वाले QWERTY कुंजी का प्रतीक मिलता है (शीर्ष पंक्ति 1–0 है)। कीबोर्ड की ऊँचाई कुंजियों का आकार बदलती है। कुंजियों पर हमेशा बड़े अक्षर दिखाएँ से बिना Shift के भी कुंजियाँ A–Z बड़े अक्षरों में दिखती हैं, टाइप होने वाले अक्षर नहीं बदलते। श्रेय परिचय में हैं।"
+            "value": "स्वाइपिंग हर लेआउट के साथ काम करती है। KASROZ और ClearFlow (अंग्रेज़ी) एक ऊँचे कीबोर्ड पर स्वाइपिंग के लिए बने पाँच-पंक्ति ग्रिड हैं। QWERTY-आकार के लेआउट पर कुंजी दबाए रखने पर उसकी जगह वाले QWERTY कुंजी का प्रतीक मिलता है (शीर्ष पंक्ति 1–0 है)। कीबोर्ड की ऊँचाई कुंजियों का आकार बदलती है। कुंजियों पर हमेशा बड़े अक्षर दिखाएँ से बिना Shift के भी कुंजियाँ A–Z बड़े अक्षरों में दिखती हैं, टाइप होने वाले अक्षर नहीं बदलते। श्रेय परिचय में हैं।"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "A csúsztatás minden kiosztással működik. A KASROZ és a ClearFlow kifejezetten csúsztatásra tervezett ötsoros rácsok, magasabb billentyűzeten. A QWERTY-formájú kiosztásokon egy billentyű nyomva tartása az adott helyen lévő QWERTY-billentyű szimbólumát adja (a felső sor 1–0). A Billentyűzet magassága arányosan méretezi a billentyűket. A Mindig nagybetűs billentyűk A–Z nyomtatott nagybetűkkel mutatja a feliratokat kisbetűs módban is, a beírt szöveg megváltoztatása nélkül. A források a Névjegyben találhatók."
+            "value": "A csúsztatás minden kiosztással működik. A KASROZ és a ClearFlow (angol) kifejezetten csúsztatásra tervezett ötsoros rácsok, magasabb billentyűzeten. A QWERTY-formájú kiosztásokon egy billentyű nyomva tartása az adott helyen lévő QWERTY-billentyű szimbólumát adja (a felső sor 1–0). A Billentyűzet magassága arányosan méretezi a billentyűket. A Mindig nagybetűs billentyűk A–Z nyomtatott nagybetűkkel mutatja a feliratokat kisbetűs módban is, a beírt szöveg megváltoztatása nélkül. A források a Névjegyben találhatók."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Սահեցումն աշխատում է ցանկացած դասավորությամբ։ KASROZ-ը և ClearFlow-ն սահեցման համար նախագծված հինգշարք ցանցեր են՝ ավելի բարձր ստեղնաշարով։ QWERTY-աձև դասավորություններում ստեղնը պահելիս երևում է իր տեղում գտնվող QWERTY ստեղնի նշանը (վերին շարքը 1–0 է)։ Ստեղնաշարի բարձրությունը չափափոխում է ստեղները։ «Միշտ ցուցադրել մեծատառ ստեղներ»-ը պահում է տառային ստեղները A–Z մեծատառերով նույնիսկ փոքրատառ ռեժիմում՝ չփոխելով մուտքագրվող տեքստը։ Երախտագիտությունները Հավելվածի մասին բաժնում են։"
+            "value": "Սահեցումն աշխատում է ցանկացած դասավորությամբ։ KASROZ-ը և ClearFlow-ն (անգլերեն) սահեցման համար նախագծված հինգշարք ցանցեր են՝ ավելի բարձր ստեղնաշարով։ QWERTY-աձև դասավորություններում ստեղնը պահելիս երևում է իր տեղում գտնվող QWERTY ստեղնի նշանը (վերին շարքը 1–0 է)։ Ստեղնաշարի բարձրությունը չափափոխում է ստեղները։ «Միշտ ցուցադրել մեծատառ ստեղներ»-ը պահում է տառային ստեղները A–Z մեծատառերով նույնիսկ փոքրատառ ռեժիմում՝ չփոխելով մուտքագրվող տեքստը։ Երախտագիտությունները Հավելվածի մասին բաժնում են։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mengusap berfungsi di setiap tata letak. KASROZ dan ClearFlow adalah kisi lima baris yang dirancang untuk mengusap, pada papan ketik yang lebih tinggi. Pada tata letak berbentuk QWERTY, menahan tombol memunculkan simbol dari tombol QWERTY di posisi yang sama (baris atas adalah 1–0). Tinggi papan ketik mengatur skala tombol. Selalu tampilkan tombol huruf kapital menjaga tampilan tombol huruf dalam kapital A–Z meski Shift tidak aktif tanpa mengubah huruf yang diketik. Kredit ada di Tentang."
+            "value": "Mengusap berfungsi di setiap tata letak. KASROZ dan ClearFlow (inggris) adalah kisi lima baris yang dirancang untuk mengusap, pada papan ketik yang lebih tinggi. Pada tata letak berbentuk QWERTY, menahan tombol memunculkan simbol dari tombol QWERTY di posisi yang sama (baris atas adalah 1–0). Tinggi papan ketik mengatur skala tombol. Selalu tampilkan tombol huruf kapital menjaga tampilan tombol huruf dalam kapital A–Z meski Shift tidak aktif tanpa mengubah huruf yang diketik. Kredit ada di Tentang."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Strok virkar með öllum uppsetningum. KASROZ og ClearFlow eru fimm raða net hönnuð fyrir strok, á hærra lyklaborði. Á QWERTY-löguðum uppsetningum hefur langur smellur á lykil tákn QWERTY-lykilsins á þeim stað (efsta röðin er 1–0). Hæð lyklaborðs stækkar eða minnkar lyklana. Alltaf sýna hástafalykla heldur merkingu bókstafalykla í hástöfum A–Z jafnvel þegar hástafur er óvirkur, án þess að breyta því sem slegið er inn. Þakkir eru í Um."
+            "value": "Strok virkar með öllum uppsetningum. KASROZ og ClearFlow (enska) eru fimm raða net hönnuð fyrir strok, á hærra lyklaborði. Á QWERTY-löguðum uppsetningum hefur langur smellur á lykil tákn QWERTY-lykilsins á þeim stað (efsta röðin er 1–0). Hæð lyklaborðs stækkar eða minnkar lyklana. Alltaf sýna hástafalykla heldur merkingu bókstafalykla í hástöfum A–Z jafnvel þegar hástafur er óvirkur, án þess að breyta því sem slegið er inn. Þakkir eru í Um."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lo scorrimento funziona su ogni layout. KASROZ e ClearFlow sono griglie a cinque righe su una tastiera più alta. Sui layout tipo QWERTY, tenere premuto offre il simbolo QWERTY corrispondente (riga superiore 1–0). Altezza scala i tasti. Maiuscole fisse mostra sempre A–Z senza cambiare il testo inserito. Crediti in Info."
+            "value": "Lo scorrimento funziona su ogni layout. KASROZ e ClearFlow (inglese) sono griglie a cinque righe su una tastiera più alta. Sui layout tipo QWERTY, tenere premuto offre il simbolo QWERTY corrispondente (riga superiore 1–0). Altezza scala i tasti. Maiuscole fisse mostra sempre A–Z senza cambiare il testo inserito. Crediti in Info."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "スワイプ入力はすべての配列で使えます。KASROZ と ClearFlow はスワイプ向けに設計された 5 行グリッドで、高さが少し高くなります。QWERTY 型の配列では、各キーを長押しすると同じ位置の QWERTY キーの記号（最上段は 1〜0）を入力できます。「キーボードの高さ」でキーの大きさを調整できます。「常に大文字キーを表示」を有効にすると、入力される文字は変えずに、Shift 未押下時もキー表示を A〜Z の大文字に保ちます。クレジットは「このアプリについて」に記載されています。"
+            "value": "スワイプ入力はすべての配列で使えます。KASROZ と ClearFlow（英語）はスワイプ向けに設計された 5 行グリッドで、高さが少し高くなります。QWERTY 型の配列では、各キーを長押しすると同じ位置の QWERTY キーの記号（最上段は 1〜0）を入力できます。「キーボードの高さ」でキーの大きさを調整できます。「常に大文字キーを表示」を有効にすると、入力される文字は変えずに、Shift 未押下時もキー表示を A〜Z の大文字に保ちます。クレジットは「このアプリについて」に記載されています。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "სვაიპი მუშაობს ყველა განლაგებაზე. KASROZ და ClearFlow არის ხუთრიგიანი ბადეები, შექმნილი სვაიპისთვის, უფრო მაღალ კლავიატურაზე. QWERTY-ს ფორმის განლაგებებზე ღილაკზე დაჭერა იძლევა მის ადგილას მყოფი QWERTY ღილაკის სიმბოლოს (ზედა რიგია 1–0). კლავიატურის სიმაღლე ცვლის ღილაკების მასშტაბს. „ყოველთვის მთავრული ღილაკების ჩვენება“ ტოვებს ასოების ღილაკებს A–Z მთავრულ ასოებად მაშინაც კი, როცა რეგისტრი ჩართული არ არის, ჩასმული ტექსტის შეუცვლელად. ავტორები მითითებულია განყოფილებაში „შესახებ“."
+            "value": "სვაიპი მუშაობს ყველა განლაგებაზე. KASROZ და ClearFlow (ინგლისური) არის ხუთრიგიანი ბადეები, შექმნილი სვაიპისთვის, უფრო მაღალ კლავიატურაზე. QWERTY-ს ფორმის განლაგებებზე ღილაკზე დაჭერა იძლევა მის ადგილას მყოფი QWERTY ღილაკის სიმბოლოს (ზედა რიგია 1–0). კლავიატურის სიმაღლე ცვლის ღილაკების მასშტაბს. „ყოველთვის მთავრული ღილაკების ჩვენება“ ტოვებს ასოების ღილაკებს A–Z მთავრულ ასოებად მაშინაც კი, როცა რეგისტრი ჩართული არ არის, ჩასმული ტექსტის შეუცვლელად. ავტორები მითითებულია განყოფილებაში „შესახებ“."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сырғытып теру барлық жаймада жұмыс істейді. KASROZ және ClearFlow — биігірек пернетақтада сырғытуға арналған бес қатарлы торлар. QWERTY пішінді жаймаларда пернені басып тұру өз орнындағы QWERTY пернесінің белгісін береді (жоғарғы қатар — 1–0). Пернетақта биіктігі пернелерді масштабтайды. «Пернелерде әрдайым бас әріптерді көрсету» пернелердегі әріптерді Shift өшірулі болса да A–Z бас әріптерімен көрсетеді, бірақ терілетін мәтінді өзгертпейді. Алғыстар «Қолданба туралы» бөлімінде."
+            "value": "Сырғытып теру барлық жаймада жұмыс істейді. KASROZ және ClearFlow (ағылшын тілі) — биігірек пернетақтада сырғытуға арналған бес қатарлы торлар. QWERTY пішінді жаймаларда пернені басып тұру өз орнындағы QWERTY пернесінің белгісін береді (жоғарғы қатар — 1–0). Пернетақта биіктігі пернелерді масштабтайды. «Пернелерде әрдайым бас әріптерді көрсету» пернелердегі әріптерді Shift өшірулі болса да A–Z бас әріптерімен көрсетеді, бірақ терілетін мәтінді өзгертпейді. Алғыстар «Қолданба туралы» бөлімінде."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "모든 레이아웃에서 스와이프를 사용할 수 있어요. KASROZ와 ClearFlow는 스와이프용으로 설계된 5행 격자로 키보드 높이가 더 높아요. QWERTY 형태 레이아웃에서는 키를 길게 누르면 해당 위치의 QWERTY 키 기호가 입력돼요(맨 윗줄은 1–0). '키보드 높이'는 키 크기를 조절해요. '항상 대문자 키 표시'는 입력되는 문자를 바꾸지 않으면서 소문자 상태에서도 키 표기를 A–Z 대문자로 유지해요. 저작권 정보는 '정보'에서 확인할 수 있어요."
+            "value": "모든 레이아웃에서 스와이프를 사용할 수 있어요. KASROZ와 ClearFlow(영어)는 스와이프용으로 설계된 5행 격자로 키보드 높이가 더 높아요. QWERTY 형태 레이아웃에서는 키를 길게 누르면 해당 위치의 QWERTY 키 기호가 입력돼요(맨 윗줄은 1–0). '키보드 높이'는 키 크기를 조절해요. '항상 대문자 키 표시'는 입력되는 문자를 바꾸지 않으면서 소문자 상태에서도 키 표기를 A–Z 대문자로 유지해요. 저작권 정보는 '정보'에서 확인할 수 있어요."
           }
         },
         "ky": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сыдырып жазуу бардык жайгашууда иштейт. KASROZ жана ClearFlow — бийигирээк клавиатурада сыдырып жазуу үчүн иштелип чыккан беш катарлуу торчолор. QWERTY формасындагы жайгашууларда баскычты басып турганда анын ордундагы QWERTY баскычынын символу чыгат (жогорку катар — 1–0). Клавиатуранын бийиктиги баскычтардын өлчөмүн өзгөртөт. «Баскычтарда ар дайым баш тамгаларды көрсөтүү» терүү киргизген текстти өзгөртпөстөн, баш тамга режими өчүк кезде да баскычтардагы тамгаларды баш тамга түрүндө кармайт. Авторлор жөнүндө маалымат Колдонмо жөнүндө бөлүмүндө."
+            "value": "Сыдырып жазуу бардык жайгашууда иштейт. KASROZ жана ClearFlow (англисче) — бийигирээк клавиатурада сыдырып жазуу үчүн иштелип чыккан беш катарлуу торчолор. QWERTY формасындагы жайгашууларда баскычты басып турганда анын ордундагы QWERTY баскычынын символу чыгат (жогорку катар — 1–0). Клавиатуранын бийиктиги баскычтардын өлчөмүн өзгөртөт. «Баскычтарда ар дайым баш тамгаларды көрсөтүү» терүү киргизген текстти өзгөртпөстөн, баш тамга режими өчүк кезде да баскычтардагы тамгаларды баш тамга түрүндө кармайт. Авторлор жөнүндө маалымат Колдонмо жөнүндө бөлүмүндө."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Braukimas veikia su kiekvienu išdėstymu. KASROZ ir ClearFlow yra penkių eilučių tinkleliai, sukurti braukimui aukštesnėje klaviatūroje. QWERTY formos išdėstymuose palaikius klavišą rodomas jo vietoje esančio QWERTY klavišo simbolis (viršutinė eilutė yra 1–0). Klaviatūros aukštis keičia klavišų dydį. Visada rodyti didžiąsias raides ant klavišų išlaiko A–Z didžiąsias raides ant klavišų net neišjungus mažųjų raidžių režimo, nekeičiant įvedamo teksto. Padėkos pateiktos skiltyje Apie."
+            "value": "Braukimas veikia su kiekvienu išdėstymu. KASROZ ir ClearFlow (anglų) yra penkių eilučių tinkleliai, sukurti braukimui aukštesnėje klaviatūroje. QWERTY formos išdėstymuose palaikius klavišą rodomas jo vietoje esančio QWERTY klavišo simbolis (viršutinė eilutė yra 1–0). Klaviatūros aukštis keičia klavišų dydį. Visada rodyti didžiąsias raides ant klavišų išlaiko A–Z didžiąsias raides ant klavišų net neišjungus mažųjų raidžių režimo, nekeičiant įvedamo teksto. Padėkos pateiktos skiltyje Apie."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vilkšana darbojas ar jebkuru izkārtojumu. KASROZ un ClearFlow ir piecu rindu režģi, kas paredzēti vilkšanai uz augstākas tastatūras. QWERTY formas izkārtojumos, turot taustiņu, tiek parādīts tā vietā esošā QWERTY taustiņa simbols (augšējā rinda ir 1–0). Tastatūras augstums mērogo taustiņus. Vienmēr rādīt lielos burtus uz taustiņiem saglabā A–Z lielos burtus uz taustiņu uzrakstiem pat tad, ja nav ieslēgts Shift, nemainot ievadīto tekstu. Atsauces skatiet sadaļā Par lietotni."
+            "value": "Vilkšana darbojas ar jebkuru izkārtojumu. KASROZ un ClearFlow (angļu) ir piecu rindu režģi, kas paredzēti vilkšanai uz augstākas tastatūras. QWERTY formas izkārtojumos, turot taustiņu, tiek parādīts tā vietā esošā QWERTY taustiņa simbols (augšējā rinda ir 1–0). Tastatūras augstums mērogo taustiņus. Vienmēr rādīt lielos burtus uz taustiņiem saglabā A–Z lielos burtus uz taustiņu uzrakstiem pat tad, ja nav ieslēgts Shift, nemainot ievadīto tekstu. Atsauces skatiet sadaļā Par lietotni."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Повлекувањето работи со секој распоред. KASROZ и ClearFlow се мрежи од пет реда осмислени за повлекување, на повисока тастатура. На распоредите со облик на QWERTY, задржувањето на копче го има симболот на QWERTY копчето на неговото место (горниот ред е 1–0). Висината на тастатурата ги скалира копчињата. „Секогаш прикажувај големи букви на копчињата“ ги чува ознаките на буквите како големи букви дури и кога не е вклучен Shift, без да го менува она што се внесува. Заслугите се во За апликацијата."
+            "value": "Повлекувањето работи со секој распоред. KASROZ и ClearFlow (англиски) се мрежи од пет реда осмислени за повлекување, на повисока тастатура. На распоредите со облик на QWERTY, задржувањето на копче го има симболот на QWERTY копчето на неговото место (горниот ред е 1–0). Висината на тастатурата ги скалира копчињата. „Секогаш прикажувај големи букви на копчињата“ ги чува ознаките на буквите како големи букви дури и кога не е вклучен Shift, без да го менува она што се внесува. Заслугите се во За апликацијата."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "Шудралт бүх байрлалд ажиллана. KASROZ ба ClearFlow нь шударч бичихэд зориулсан таван эгнээт тор бүхий илүү өндөр гар юм. QWERTY хэлбэрийн байрлалд товчийг удаан дарахад тухайн байрлал дахь QWERTY товчны тэмдэгт гарна (дээд эгнээ нь 1–0). Гарын өндөр товчны хэмжээг өөрчилнө. «Товчнуудыг үргэлж том үсгээр харуулах» нь бичих үсгийг өөрчлөхгүйгээр том үсгийн горимгүй үед ч үсгийн товчнуудыг A–Z том үсгээр харуулна. Талархал Тухай хэсэгт бий."
+            "value": "Шудралт бүх байрлалд ажиллана. KASROZ ба ClearFlow (англи) нь шударч бичихэд зориулсан таван эгнээт тор бүхий илүү өндөр гар юм. QWERTY хэлбэрийн байрлалд товчийг удаан дарахад тухайн байрлал дахь QWERTY товчны тэмдэгт гарна (дээд эгнээ нь 1–0). Гарын өндөр товчны хэмжээг өөрчилнө. «Товчнуудыг үргэлж том үсгээр харуулах» нь бичих үсгийг өөрчлөхгүйгээр том үсгийн горимгүй үед ч үсгийн товчнуудыг A–Z том үсгээр харуулна. Талархал Тухай хэсэгт бий."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Meleret berfungsi dengan setiap susun atur. KASROZ dan ClearFlow ialah grid lima baris yang direka untuk meleret, pada papan kekunci yang lebih tinggi. Pada susun atur berbentuk QWERTY, menahan kekunci mempunyai simbol kekunci QWERTY pada kedudukannya (baris atas ialah 1–0). Ketinggian papan kekunci menskalakan kekunci. Sentiasa tunjukkan kekunci huruf besar mengekalkan paparan kekunci huruf dalam huruf besar A–Z walaupun tidak di-Shift tanpa mengubah huruf yang ditaip. Penghargaan terdapat dalam Perihal."
+            "value": "Meleret berfungsi dengan setiap susun atur. KASROZ dan ClearFlow (inggeris) ialah grid lima baris yang direka untuk meleret, pada papan kekunci yang lebih tinggi. Pada susun atur berbentuk QWERTY, menahan kekunci mempunyai simbol kekunci QWERTY pada kedudukannya (baris atas ialah 1–0). Ketinggian papan kekunci menskalakan kekunci. Sentiasa tunjukkan kekunci huruf besar mengekalkan paparan kekunci huruf dalam huruf besar A–Z walaupun tidak di-Shift tanpa mengubah huruf yang ditaip. Penghargaan terdapat dalam Perihal."
           }
         },
         "mt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Iż-żerżiq jaħdem ma' kull tqassim. KASROZ u ClearFlow huma grilji ta' ħames ringieli ddisinjati għaż-żerżiq, fuq tastiera ogħla. Fuq tqassim b'forma ta' QWERTY, meta żżomm tast għandu s-simbolu tat-tast QWERTY f'postu (l-ewwel ringiela hija 1–0). L-għoli tat-tastiera jibdel id-daqs tat-tasti. Dejjem uri t-tasti b'ittri kbar iżomm it-tasti tal-ittri f'kapitali A–Z anke meta ma jkunux b'Shift mingħajr ma jbiddel dak li ddaħħal il-kitba. Il-krediti jinsabu f'Dwar."
+            "value": "Iż-żerżiq jaħdem ma' kull tqassim. KASROZ u ClearFlow (ingliż) huma grilji ta' ħames ringieli ddisinjati għaż-żerżiq, fuq tastiera ogħla. Fuq tqassim b'forma ta' QWERTY, meta żżomm tast għandu s-simbolu tat-tast QWERTY f'postu (l-ewwel ringiela hija 1–0). L-għoli tat-tastiera jibdel id-daqs tat-tasti. Dejjem uri t-tasti b'ittri kbar iżomm it-tasti tal-ittri f'kapitali A–Z anke meta ma jkunux b'Shift mingħajr ma jbiddel dak li ddaħħal il-kitba. Il-krediti jinsabu f'Dwar."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Vegen werkt met elke indeling. KASROZ en ClearFlow zijn rasters van vijf rijen op een hoger toetsenbord. Bij QWERTY-achtige indelingen geeft vasthouden het symbool van de QWERTY-toets op die plek (bovenste rij 1–0). Toetsenbordhoogte schaalt de toetsen. Altijd hoofdletters toont A–Z als hoofdletters zonder te veranderen wat je typt. Credits staan bij Over."
+            "value": "Vegen werkt met elke indeling. KASROZ en ClearFlow (Engels) zijn rasters van vijf rijen op een hoger toetsenbord. Bij QWERTY-achtige indelingen geeft vasthouden het symbool van de QWERTY-toets op die plek (bovenste rij 1–0). Toetsenbordhoogte schaalt de toetsen. Altijd hoofdletters toont A–Z als hoofdletters zonder te veranderen wat je typt. Credits staan bij Over."
           }
         },
         "no": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sveiping fungerer med alle oppsett. KASROZ og ClearFlow er femrads rutenett laget for sveiping, på et høyere tastatur. På QWERTY-formede oppsett har langt trykk på en tast symbolet til QWERTY-tasten på samme plass (øverste rad er 1–0). Tastaturhøyden skalerer tastene. Vis alltid store bokstaver på taster viser bokstavtastene i store bokstaver selv uten Skift, uten å endre det som skrives inn. Krediteringer finnes under Om."
+            "value": "Sveiping fungerer med alle oppsett. KASROZ og ClearFlow (engelsk) er femrads rutenett laget for sveiping, på et høyere tastatur. På QWERTY-formede oppsett har langt trykk på en tast symbolet til QWERTY-tasten på samme plass (øverste rad er 1–0). Tastaturhøyden skalerer tastene. Vis alltid store bokstaver på taster viser bokstavtastene i store bokstaver selv uten Skift, uten å endre det som skrives inn. Krediteringer finnes under Om."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Przeciąganie działa z każdym układem. KASROZ i ClearFlow to pięciorzędowe siatki zaprojektowane do przeciągania na wyższej klawiaturze. W układach opartych na QWERTY przytrzymanie klawisza daje symbol przypisany do tego miejsca na QWERTY (górny rząd to 1–0). Wysokość klawiatury skaluje klawisze. Opcja Zawsze pokazuj wielkie litery na klawiszach utrzymuje etykiety A–Z jako wielkie litery nawet bez włączonego Shift, nie zmieniając wpisywanego tekstu. Informacje o autorach znajdziesz w O aplikacji."
+            "value": "Przeciąganie działa z każdym układem. KASROZ i ClearFlow (angielski) to pięciorzędowe siatki zaprojektowane do przeciągania na wyższej klawiaturze. W układach opartych na QWERTY przytrzymanie klawisza daje symbol przypisany do tego miejsca na QWERTY (górny rząd to 1–0). Wysokość klawiatury skaluje klawisze. Opcja Zawsze pokazuj wielkie litery na klawiszach utrzymuje etykiety A–Z jako wielkie litery nawet bez włączonego Shift, nie zmieniając wpisywanego tekstu. Informacje o autorach znajdziesz w O aplikacji."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Deslizar funciona em todos os layouts. KASROZ e ClearFlow são grades de cinco linhas em um teclado mais alto. Em layouts estilo QWERTY, segurar mostra o símbolo da tecla QWERTY correspondente (linha superior 1–0). Altura escala as teclas. Sempre maiúsculas mantém A–Z em caixa alta sem alterar o texto inserido. Créditos em Sobre."
+            "value": "Deslizar funciona em todos os layouts. KASROZ e ClearFlow (inglês) são grades de cinco linhas em um teclado mais alto. Em layouts estilo QWERTY, segurar mostra o símbolo da tecla QWERTY correspondente (linha superior 1–0). Altura escala as teclas. Sempre maiúsculas mantém A–Z em caixa alta sem alterar o texto inserido. Créditos em Sobre."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Glisarea funcționează cu orice aranjament. KASROZ și ClearFlow sunt grile cu cinci rânduri concepute pentru glisare, pe o tastatură mai înaltă. Pe aranjamentele de tip QWERTY, menținerea unei taste oferă simbolul tastei QWERTY de pe acea poziție (rândul de sus este 1–0). Înălțimea tastaturii redimensionează tastele. Afișează mereu tastele cu majuscule păstrează literele de pe taste ca majuscule A–Z chiar și fără Shift, fără a schimba textul introdus. Creditele sunt în Despre."
+            "value": "Glisarea funcționează cu orice aranjament. KASROZ și ClearFlow (engleză) sunt grile cu cinci rânduri concepute pentru glisare, pe o tastatură mai înaltă. Pe aranjamentele de tip QWERTY, menținerea unei taste oferă simbolul tastei QWERTY de pe acea poziție (rândul de sus este 1–0). Înălțimea tastaturii redimensionează tastele. Afișează mereu tastele cu majuscule păstrează literele de pe taste ca majuscule A–Z chiar și fără Shift, fără a schimba textul introdus. Creditele sunt în Despre."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Свайп работает с любой раскладкой. KASROZ и ClearFlow — пятирядные сетки для свайпа на более высокой клавиатуре. На раскладках типа QWERTY удержание клавиши вводит символ клавиши QWERTY на том же месте (верхний ряд — 1–0). Высота клавиатуры масштабирует клавиши. «Всегда заглавные на клавишах» оставляет прописные буквы на клавишах даже при выключенном Shift, не меняя вводимый текст. Благодарности — в разделе «О приложении»."
+            "value": "Свайп работает с любой раскладкой. KASROZ и ClearFlow (английский) — пятирядные сетки для свайпа на более высокой клавиатуре. На раскладках типа QWERTY удержание клавиши вводит символ клавиши QWERTY на том же месте (верхний ряд — 1–0). Высота клавиатуры масштабирует клавиши. «Всегда заглавные на клавишах» оставляет прописные буквы на клавишах даже при выключенном Shift, не меняя вводимый текст. Благодарности — в разделе «О приложении»."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Písanie ťahom funguje s každým rozložením. KASROZ a ClearFlow sú päťradové mriežky navrhnuté na písanie ťahom na vyššej klávesnici. Na rozloženiach tvaru QWERTY má podržanie klávesu symbol klávesu QWERTY na rovnakom mieste (horný rad je 1–0). Výška klávesnice mení veľkosť klávesov. Vždy zobrazovať veľké písmená ponecháva popisy klávesov ako veľké písmená A–Z aj bez Shiftu bez zmeny písaného textu. Poďakovania nájdete v časti O aplikácii."
+            "value": "Písanie ťahom funguje s každým rozložením. KASROZ a ClearFlow (angličtina) sú päťradové mriežky navrhnuté na písanie ťahom na vyššej klávesnici. Na rozloženiach tvaru QWERTY má podržanie klávesu symbol klávesu QWERTY na rovnakom mieste (horný rad je 1–0). Výška klávesnice mení veľkosť klávesov. Vždy zobrazovať veľké písmená ponecháva popisy klávesov ako veľké písmená A–Z aj bez Shiftu bez zmeny písaného textu. Poďakovania nájdete v časti O aplikácii."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Drsenje deluje z vsako postavitvijo. KASROZ in ClearFlow sta petvrstični mreži, zasnovani za drsenje, na višji tipkovnici. Pri postavitvah v obliki QWERTY pridržanje tipke ponudi simbol tipke QWERTY na njenem mestu (zgornja vrstica je 1–0). Višina tipkovnice prilagodi velikost tipk. Vedno prikaži velike črke na tipkah ohrani oznake črkovnih tipk v velikih tiskanih črkah A–Z tudi brez dvigalke, ne da bi spremenila vneseno besedilo. Zasluge so v razdelku O aplikaciji."
+            "value": "Drsenje deluje z vsako postavitvijo. KASROZ in ClearFlow (angleščina) sta petvrstični mreži, zasnovani za drsenje, na višji tipkovnici. Pri postavitvah v obliki QWERTY pridržanje tipke ponudi simbol tipke QWERTY na njenem mestu (zgornja vrstica je 1–0). Višina tipkovnice prilagodi velikost tipk. Vedno prikaži velike črke na tipkah ohrani oznake črkovnih tipk v velikih tiskanih črkah A–Z tudi brez dvigalke, ne da bi spremenila vneseno besedilo. Zasluge so v razdelku O aplikaciji."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Rrëshqitja funksionon me çdo paraqitje. KASROZ dhe ClearFlow janë rrjeta me pesë rreshta të krijuara për rrëshqitje, në një tastierë më të lartë. Në paraqitjet në formë QWERTY, mbajtja e një tasti ka simbolin e tastit QWERTY në atë vend (rreshti i sipërm është 1–0). Lartësia e tastierës shkallëzon tastet. Shfaq gjithmonë tastet me shkronja të mëdha i mban etiketat e shkronjave në A–Z të mëdha edhe kur Shift nuk është aktiv, pa ndryshuar çfarë futet kur shkruan. Meritat janë te Rreth aplikacionit."
+            "value": "Rrëshqitja funksionon me çdo paraqitje. KASROZ dhe ClearFlow (anglisht) janë rrjeta me pesë rreshta të krijuara për rrëshqitje, në një tastierë më të lartë. Në paraqitjet në formë QWERTY, mbajtja e një tasti ka simbolin e tastit QWERTY në atë vend (rreshti i sipërm është 1–0). Lartësia e tastierës shkallëzon tastet. Shfaq gjithmonë tastet me shkronja të mëdha i mban etiketat e shkronjave në A–Z të mëdha edhe kur Shift nuk është aktiv, pa ndryshuar çfarë futet kur shkruan. Meritat janë te Rreth aplikacionit."
           }
         },
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Превлачење ради са сваким распоредом. KASROZ и ClearFlow су мреже са пет редова осмишљене за превлачење, на вишој тастатури. На распоредима облика QWERTY држање тастера има симбол QWERTY тастера на том месту (горњи ред је 1–0). Висина тастатуре скалира тастере. „Увек приказуј велика слова на тастерима“ држи ознаке тастера у великим словима чак и када Shift није укључен, без промене онога што куцање уноси. Заслуге су у О апликацији."
+            "value": "Превлачење ради са сваким распоредом. KASROZ и ClearFlow (енглески) су мреже са пет редова осмишљене за превлачење, на вишој тастатури. На распоредима облика QWERTY држање тастера има симбол QWERTY тастера на том месту (горњи ред је 1–0). Висина тастатуре скалира тастере. „Увек приказуј велика слова на тастерима“ држи ознаке тастера у великим словима чак и када Shift није укључен, без промене онога што куцање уноси. Заслуге су у О апликацији."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Svepning fungerar med alla layouter. KASROZ och ClearFlow är femradiga rutnät utformade för svepning på ett högre tangentbord. På QWERTY-formade layouter ger ett långtryck på en tangent symbolen för motsvarande QWERTY-tangent på den platsen (översta raden är 1–0). Tangentbordshöjden skalar tangenterna. Visa alltid versaler på tangenter behåller bokstavstangenterna i versaler även när Skift inte är aktivt, utan att ändra vad som skrivs in. Tack och källor finns under Om."
+            "value": "Svepning fungerar med alla layouter. KASROZ och ClearFlow (engelska) är femradiga rutnät utformade för svepning på ett högre tangentbord. På QWERTY-formade layouter ger ett långtryck på en tangent symbolen för motsvarande QWERTY-tangent på den platsen (översta raden är 1–0). Tangentbordshöjden skalar tangenterna. Visa alltid versaler på tangenter behåller bokstavstangenterna i versaler även när Skift inte är aktivt, utan att ändra vad som skrivs in. Tack och källor finns under Om."
           }
         },
         "sw": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kutelezesha hufanya kazi na kila mpangilio. KASROZ na ClearFlow ni gridi za safu tano zilizoundwa kwa ajili ya kutelezesha, kwenye kibodi ndefu zaidi. Kwenye mipangilio yenye umbo la QWERTY kushikilia kitufe kuna alama ya kitufe cha QWERTY mahali pake (safu ya juu ni 1–0). Urefu wa kibodi hubadilisha ukubwa wa vitufe. Onyesha vitufe vya herufi kubwa kila wakati huweka herufi za vitufe katika herufi kubwa za A–Z hata wakati Shift haijabonyezwa bila kubadilisha kinachoingizwa na uchapaji. Sifa ziko katika Kuhusu."
+            "value": "Kutelezesha hufanya kazi na kila mpangilio. KASROZ na ClearFlow (kiingereza) ni gridi za safu tano zilizoundwa kwa ajili ya kutelezesha, kwenye kibodi ndefu zaidi. Kwenye mipangilio yenye umbo la QWERTY kushikilia kitufe kuna alama ya kitufe cha QWERTY mahali pake (safu ya juu ni 1–0). Urefu wa kibodi hubadilisha ukubwa wa vitufe. Onyesha vitufe vya herufi kubwa kila wakati huweka herufi za vitufe katika herufi kubwa za A–Z hata wakati Shift haijabonyezwa bila kubadilisha kinachoingizwa na uchapaji. Sifa ziko katika Kuhusu."
           }
         },
         "tg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Лағжиш бо ҳар тарҳбандӣ кор мекунад. KASROZ ва ClearFlow шабакаҳои панҷқатора барои лағжиш дар клавиатураи баландтар мебошанд. Дар тарҳбандиҳои шакли QWERTY нигоҳ доштани тугма рамзи тугмаи QWERTY-ро дар ҷои он меорад (қатори болоӣ 1–0 аст). Баландии клавиатура андозаи тугмаҳоро тағйир медиҳад. «Тугмаҳоро ҳамеша бо ҳарфҳои калон нишон додан» ҳарфҳои рӯи тугмаҳоро бе тағйири матни чопшуда ҳамеша бо ҳарфҳои калони A–Z нишон медиҳад. Ташаккурнома дар «Дар бораи барнома» аст."
+            "value": "Лағжиш бо ҳар тарҳбандӣ кор мекунад. KASROZ ва ClearFlow (англисӣ) шабакаҳои панҷқатора барои лағжиш дар клавиатураи баландтар мебошанд. Дар тарҳбандиҳои шакли QWERTY нигоҳ доштани тугма рамзи тугмаи QWERTY-ро дар ҷои он меорад (қатори болоӣ 1–0 аст). Баландии клавиатура андозаи тугмаҳоро тағйир медиҳад. «Тугмаҳоро ҳамеша бо ҳарфҳои калон нишон додан» ҳарфҳои рӯи тугмаҳоро бе тағйири матни чопшуда ҳамеша бо ҳарфҳои калони A–Z нишон медиҳад. Ташаккурнома дар «Дар бораи барнома» аст."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "การปัดพิมพ์ใช้ได้กับทุกรูปแบบ KASROZ และ ClearFlow เป็นตารางห้าแถวที่ออกแบบมาสำหรับการปัดโดยเฉพาะบนแป้นพิมพ์ที่สูงขึ้น สำหรับรูปแบบทรง QWERTY การกดแป้นค้างจะแสดงสัญลักษณ์ของแป้น QWERTY ในตำแหน่งเดียวกัน (แถวบนสุดคือ 1–0) ความสูงแป้นพิมพ์จะปรับขนาดแป้น แสดงแป้นพิมพ์ตัวพิมพ์ใหญ่เสมอจะคงตัวอักษรบนแป้นไว้เป็น A–Z ตัวพิมพ์ใหญ่แม้ไม่ได้เปิด Shift โดยไม่เปลี่ยนตัวอักษรที่พิมพ์จริง ดูเครดิตได้ใน เกี่ยวกับ"
+            "value": "การปัดพิมพ์ใช้ได้กับทุกรูปแบบ KASROZ และ ClearFlow (อังกฤษ) เป็นตารางห้าแถวที่ออกแบบมาสำหรับการปัดโดยเฉพาะบนแป้นพิมพ์ที่สูงขึ้น สำหรับรูปแบบทรง QWERTY การกดแป้นค้างจะแสดงสัญลักษณ์ของแป้น QWERTY ในตำแหน่งเดียวกัน (แถวบนสุดคือ 1–0) ความสูงแป้นพิมพ์จะปรับขนาดแป้น แสดงแป้นพิมพ์ตัวพิมพ์ใหญ่เสมอจะคงตัวอักษรบนแป้นไว้เป็น A–Z ตัวพิมพ์ใหญ่แม้ไม่ได้เปิด Shift โดยไม่เปลี่ยนตัวอักษรที่พิมพ์จริง ดูเครดิตได้ใน เกี่ยวกับ"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kaydırma her düzende çalışır. KASROZ ve ClearFlow, daha yüksek bir klavyede kaydırma için tasarlanmış beş satırlı ızgaralardır. QWERTY biçimli düzenlerde bir tuşu basılı tutmak, kendi yerindeki QWERTY tuşunun sembolünü verir (üst satır 1–0'dır). Klavye yüksekliği tuşları ölçeklendirir. Tuşları her zaman büyük harfle göster, yazılanı değiştirmeden büyük harf seçili değilken bile harf tuşlarını A–Z büyük harflerle gösterir. Emeği geçenler Hakkında bölümündedir."
+            "value": "Kaydırma her düzende çalışır. KASROZ ve ClearFlow (i̇ngilizce), daha yüksek bir klavyede kaydırma için tasarlanmış beş satırlı ızgaralardır. QWERTY biçimli düzenlerde bir tuşu basılı tutmak, kendi yerindeki QWERTY tuşunun sembolünü verir (üst satır 1–0'dır). Klavye yüksekliği tuşları ölçeklendirir. Tuşları her zaman büyük harfle göster, yazılanı değiştirmeden büyük harf seçili değilken bile harf tuşlarını A–Z büyük harflerle gösterir. Emeği geçenler Hakkında bölümündedir."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Свайп працює на кожній розкладці. KASROZ і ClearFlow — п'ятирядкові сітки, розроблені для свайпу на вищій клавіатурі. На розкладках форми QWERTY утримання клавіші дає символ клавіші QWERTY на цьому місці (верхній ряд — 1–0). Висота клавіатури масштабує клавіші. «Завжди показувати великі літери на клавішах» залишає написи на літерах у верхньому регістрі без зміни введеного тексту. Подяки — у розділі «Про програму»."
+            "value": "Свайп працює на кожній розкладці. KASROZ і ClearFlow (англійська) — п'ятирядкові сітки, розроблені для свайпу на вищій клавіатурі. На розкладках форми QWERTY утримання клавіші дає символ клавіші QWERTY на цьому місці (верхній ряд — 1–0). Висота клавіатури масштабує клавіші. «Завжди показувати великі літери на клавішах» залишає написи на літерах у верхньому регістрі без зміни введеного тексту. Подяки — у розділі «Про програму»."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "سوائپنگ ہر لے آؤٹ کے ساتھ کام کرتی ہے۔ KASROZ اور ClearFlow پانچ قطاروں والے گرڈ ہیں جو اونچے کی بورڈ پر سوائپنگ کے لیے بنائے گئے ہیں۔ QWERTY جیسی شکل والے لے آؤٹس پر کلید کو دبائے رکھنے سے اس کی جگہ موجود QWERTY کلید کی علامت آتی ہے (اوپری قطار 1–0 ہے)۔ کی بورڈ کی اونچائی کلیدوں کا سائز بدلتی ہے۔ کلیدیں ہمیشہ بڑے حروف میں دکھائیں بغیر شفٹ کے بھی حروف کی کلیدوں کو A–Z بڑے حروف میں رکھتا ہے، ٹائپ ہونے والی تحریر بدلے بغیر۔ کریڈٹس تعارف میں ہیں۔"
+            "value": "سوائپنگ ہر لے آؤٹ کے ساتھ کام کرتی ہے۔ KASROZ اور ClearFlow (انگریزی) پانچ قطاروں والے گرڈ ہیں جو اونچے کی بورڈ پر سوائپنگ کے لیے بنائے گئے ہیں۔ QWERTY جیسی شکل والے لے آؤٹس پر کلید کو دبائے رکھنے سے اس کی جگہ موجود QWERTY کلید کی علامت آتی ہے (اوپری قطار 1–0 ہے)۔ کی بورڈ کی اونچائی کلیدوں کا سائز بدلتی ہے۔ کلیدیں ہمیشہ بڑے حروف میں دکھائیں بغیر شفٹ کے بھی حروف کی کلیدوں کو A–Z بڑے حروف میں رکھتا ہے، ٹائپ ہونے والی تحریر بدلے بغیر۔ کریڈٹس تعارف میں ہیں۔"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "Sirpantirib yozish har bir joylashuvda ishlaydi. KASROZ va ClearFlow balandroq klaviaturada sirpantirib yozish uchun moʻljallangan besh qatorli toʻrlardir. QWERTY shaklidagi joylashuvlarda tugmani bosib turganda oʻsha oʻrindagi QWERTY tugmasining belgisi chiqadi (yuqori qator 1–0). Klaviatura balandligi tugmalar oʻlchamini oʻzgartiradi. Tugmalarda har doim bosh harflarni koʻrsatish yoziladigan matnni oʻzgartirmasdan, Shift yoqilmagan boʻlsa ham harf tugmalarini A–Z bosh harflarda saqlaydi. Minnatdorchiliklar Ilova haqida boʻlimida."
+            "value": "Sirpantirib yozish har bir joylashuvda ishlaydi. KASROZ va ClearFlow (inglizcha) balandroq klaviaturada sirpantirib yozish uchun moʻljallangan besh qatorli toʻrlardir. QWERTY shaklidagi joylashuvlarda tugmani bosib turganda oʻsha oʻrindagi QWERTY tugmasining belgisi chiqadi (yuqori qator 1–0). Klaviatura balandligi tugmalar oʻlchamini oʻzgartiradi. Tugmalarda har doim bosh harflarni koʻrsatish yoziladigan matnni oʻzgartirmasdan, Shift yoqilmagan boʻlsa ham harf tugmalarini A–Z bosh harflarda saqlaydi. Minnatdorchiliklar Ilova haqida boʻlimida."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Kiểu vuốt hoạt động với mọi bố cục. KASROZ và ClearFlow là lưới năm hàng được thiết kế để vuốt trên bàn phím cao hơn. Trên các bố cục dạng QWERTY, nhấn giữ phím sẽ nhập ký hiệu của phím QWERTY tại vị trí tương ứng (hàng trên cùng là 1–0). Chiều cao bàn phím điều chỉnh tỷ lệ các phím. Luôn hiển thị phím chữ hoa giữ mặt phím chữ luôn ở dạng chữ in hoa A–Z ngay cả khi không bật Shift mà không làm thay đổi chữ được nhập. Thông tin ghi công có trong Giới thiệu."
+            "value": "Kiểu vuốt hoạt động với mọi bố cục. KASROZ và ClearFlow (tiếng Anh) là lưới năm hàng được thiết kế để vuốt trên bàn phím cao hơn. Trên các bố cục dạng QWERTY, nhấn giữ phím sẽ nhập ký hiệu của phím QWERTY tại vị trí tương ứng (hàng trên cùng là 1–0). Chiều cao bàn phím điều chỉnh tỷ lệ các phím. Luôn hiển thị phím chữ hoa giữ mặt phím chữ luôn ở dạng chữ in hoa A–Z ngay cả khi không bật Shift mà không làm thay đổi chữ được nhập. Thông tin ghi công có trong Giới thiệu."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "所有布局均支持滑动输入。KASROZ 和 ClearFlow 是专为滑动设计的五行网格，键盘高度更高。在类 QWERTY 布局上，长按按键会显示对应 QWERTY 位置的符号（顶行为 1–0）。“键盘高度”可缩放按键大小。“始终显示大写字母键”会在未按 Shift 时也让字母键帽保持 A–Z 大写显示，不影响实际输入内容。致谢信息见“关于”。"
+            "value": "所有布局均支持滑动输入。KASROZ 和 ClearFlow（英语）是专为滑动设计的五行网格，键盘高度更高。在类 QWERTY 布局上，长按按键会显示对应 QWERTY 位置的符号（顶行为 1–0）。“键盘高度”可缩放按键大小。“始终显示大写字母键”会在未按 Shift 时也让字母键帽保持 A–Z 大写显示，不影响实际输入内容。致谢信息见“关于”。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "所有配置皆支援滑動輸入。KASROZ 與 ClearFlow 是專為滑動設計的五列網格，鍵盤高度較高。在類 QWERTY 配置上，長按按鍵會顯示該位置在 QWERTY 鍵盤上對應的符號（頂列為 1–0）。「鍵盤高度」可縮放按鍵大小。「永遠顯示大寫字母鍵」會在未按下 Shift 時仍讓字母鍵帽保持 A–Z 大寫顯示，但不影響實際輸入的字元。致謝資訊請見「關於」。"
+            "value": "所有配置皆支援滑動輸入。KASROZ 與 ClearFlow（英文）是專為滑動設計的五列網格，鍵盤高度較高。在類 QWERTY 配置上，長按按鍵會顯示該位置在 QWERTY 鍵盤上對應的符號（頂列為 1–0）。「鍵盤高度」可縮放按鍵大小。「永遠顯示大寫字母鍵」會在未按下 Shift 時仍讓字母鍵帽保持 A–Z 大寫顯示，但不影響實際輸入的字元。致謝資訊請見「關於」。"
           }
         }
       }
@@ -128982,366 +128982,366 @@
         }
       }
     },
-    "Timed practice levels on QWERTY, KASROZ, and ClearFlow, plus an interactive guide to capitalizing words by swiping up into the suggestions bar.": {
+    "Timed practice levels on QWERTY, KASROZ, and ClearFlow (English), plus an interactive guide to capitalizing words by swiping up into the suggestions bar.": {
       "localizations": {
         "af": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tydgebonde oefenvlakke op QWERTY, KASROZ en ClearFlow, plus 'n interaktiewe gids om woorde met hoofletters te skryf deur op te veeg na die voorstelbalk."
+            "value": "Tydgebonde oefenvlakke op QWERTY, KASROZ en ClearFlow (Engels), plus 'n interaktiewe gids om woorde met hoofletters te skryf deur op te veeg na die voorstelbalk."
           }
         },
         "ar": {
           "stringUnit": {
             "state": "translated",
-            "value": "مستويات تدريب محدّدة بوقت على QWERTY وKASROZ وClearFlow، بالإضافة إلى دليل تفاعلي لكتابة الكلمات بحرف كبير عبر السحب للأعلى نحو شريط الاقتراحات."
+            "value": "مستويات تدريب محدّدة بوقت على QWERTY وKASROZ وClearFlow (الإنجليزية)، بالإضافة إلى دليل تفاعلي لكتابة الكلمات بحرف كبير عبر السحب للأعلى نحو شريط الاقتراحات."
           }
         },
         "az": {
           "stringUnit": {
             "state": "translated",
-            "value": "QWERTY, KASROZ və ClearFlow düzülüşlərində vaxtlı məşq səviyyələri, üstəlik təkliflər panelinə yuxarı sürüşdürərək sözləri böyük hərflə yazmaq üçün interaktiv bələdçi."
+            "value": "QWERTY, KASROZ və ClearFlow (i̇ngilis) düzülüşlərində vaxtlı məşq səviyyələri, üstəlik təkliflər panelinə yuxarı sürüşdürərək sözləri böyük hərflə yazmaq üçün interaktiv bələdçi."
           }
         },
         "be": {
           "stringUnit": {
             "state": "translated",
-            "value": "Узроўні трэніроўкі на час для QWERTY, KASROZ і ClearFlow, а таксама інтэрактыўны дапаможнік па напісанні слоў з вялікай літары праз правядзенне ўверх на панэль прапаноў."
+            "value": "Узроўні трэніроўкі на час для QWERTY, KASROZ і ClearFlow (англійская), а таксама інтэрактыўны дапаможнік па напісанні слоў з вялікай літары праз правядзенне ўверх на панэль прапаноў."
           }
         },
         "bg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Нива за тренировка с време на QWERTY, KASROZ и ClearFlow, плюс интерактивно ръководство за изписване на думи с главна буква чрез плъзгане нагоре в лентата с предложения."
+            "value": "Нива за тренировка с време на QWERTY, KASROZ и ClearFlow (английски), плюс интерактивно ръководство за изписване на думи с главна буква чрез плъзгане нагоре в лентата с предложения."
           }
         },
         "ca": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nivells de pràctica cronometrats en QWERTY, KASROZ i ClearFlow, més una guia interactiva per posar paraules en majúscula lliscant amunt cap a la barra de suggeriments."
+            "value": "Nivells de pràctica cronometrats en QWERTY, KASROZ i ClearFlow (anglès), més una guia interactiva per posar paraules en majúscula lliscant amunt cap a la barra de suggeriments."
           }
         },
         "cs": {
           "stringUnit": {
             "state": "translated",
-            "value": "Časované cvičné úrovně pro QWERTY, KASROZ a ClearFlow a interaktivní průvodce psaním velkých písmen tahem nahoru do pruhu návrhů."
+            "value": "Časované cvičné úrovně pro QWERTY, KASROZ a ClearFlow (angličtina) a interaktivní průvodce psaním velkých písmen tahem nahoru do pruhu návrhů."
           }
         },
         "cy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Lefelau ymarfer wedi’u hamseru ar QWERTY, KASROZ, a ClearFlow, ynghyd â chanllaw rhyngweithiol i briflythrennu geiriau drwy lusgo i fyny i’r bar awgrymiadau."
+            "value": "Lefelau ymarfer wedi’u hamseru ar QWERTY, KASROZ, a ClearFlow (Saesneg), ynghyd â chanllaw rhyngweithiol i briflythrennu geiriau drwy lusgo i fyny i’r bar awgrymiadau."
           }
         },
         "da": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidsbegrænsede øvelsesniveauer på QWERTY, KASROZ og ClearFlow samt en interaktiv guide til at skrive ord med stort begyndelsesbogstav ved at swipe op i forslagslinjen."
+            "value": "Tidsbegrænsede øvelsesniveauer på QWERTY, KASROZ og ClearFlow (engelsk) samt en interaktiv guide til at skrive ord med stort begyndelsesbogstav ved at swipe op i forslagslinjen."
           }
         },
         "de": {
           "stringUnit": {
             "state": "translated",
-            "value": "Zeitstufen auf QWERTY, KASROZ und ClearFlow sowie eine interaktive Anleitung zum Großschreiben durch Hochwischen."
+            "value": "Zeitstufen auf QWERTY, KASROZ und ClearFlow (Englisch) sowie eine interaktive Anleitung zum Großschreiben durch Hochwischen."
           }
         },
         "el": {
           "stringUnit": {
             "state": "translated",
-            "value": "Χρονομετρημένα επίπεδα εξάσκησης σε QWERTY, KASROZ και ClearFlow, συν ένας διαδραστικός οδηγός για κεφαλαίο αρχικό στις λέξεις με σύρσιμο στη γραμμή προτάσεων."
+            "value": "Χρονομετρημένα επίπεδα εξάσκησης σε QWERTY, KASROZ και ClearFlow (αγγλικά), συν ένας διαδραστικός οδηγός για κεφαλαίο αρχικό στις λέξεις με σύρσιμο στη γραμμή προτάσεων."
           }
         },
         "en": {
           "stringUnit": {
             "state": "translated",
-            "value": "Timed practice levels on QWERTY, KASROZ, and ClearFlow, plus an interactive guide to capitalizing words by swiping up into the suggestions bar."
+            "value": "Timed practice levels on QWERTY, KASROZ, and ClearFlow (English), plus an interactive guide to capitalizing words by swiping up into the suggestions bar."
           }
         },
         "es": {
           "stringUnit": {
             "state": "translated",
-            "value": "Niveles cronometrados en QWERTY, KASROZ y ClearFlow, y una guía interactiva para poner mayúsculas deslizando hacia la barra de sugerencias."
+            "value": "Niveles cronometrados en QWERTY, KASROZ y ClearFlow (inglés), y una guía interactiva para poner mayúsculas deslizando hacia la barra de sugerencias."
           }
         },
         "et": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajastatud harjutustasemed QWERTY, KASROZ-i ja ClearFlow’ jaoks ning interaktiivne juhend sõnade suurtähega alustamiseks üles soovituste ribale libistades."
+            "value": "Ajastatud harjutustasemed QWERTY, KASROZ-i ja ClearFlow’ (inglise) jaoks ning interaktiivne juhend sõnade suurtähega alustamiseks üles soovituste ribale libistades."
           }
         },
         "eu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Denbora-mugadun praktika-mailak QWERTY, KASROZ eta ClearFlow-n, baita iradokizun-barrara gora irristatuz hitzak maiuskulaz jartzeko gida interaktibo bat ere."
+            "value": "Denbora-mugadun praktika-mailak QWERTY, KASROZ eta ClearFlow-n (ingelesa), baita iradokizun-barrara gora irristatuz hitzak maiuskulaz jartzeko gida interaktibo bat ere."
           }
         },
         "fa": {
           "stringUnit": {
             "state": "translated",
-            "value": "مراحل تمرین زمان‌دار در QWERTY، KASROZ و ClearFlow، به‌همراه راهنمای تعاملی بزرگ کردن حرف اول واژه‌ها با کشیدن به بالا درون نوار پیشنهادها."
+            "value": "مراحل تمرین زمان‌دار در QWERTY، KASROZ و ClearFlow (انگلیسی)، به‌همراه راهنمای تعاملی بزرگ کردن حرف اول واژه‌ها با کشیدن به بالا درون نوار پیشنهادها."
           }
         },
         "fi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ajastetut harjoitustasot QWERTY-, KASROZ- ja ClearFlow-asetteluille sekä interaktiivinen opas sanojen kirjoittamiseen isolla alkukirjaimella pyyhkäisemällä ylös ehdotusriville."
+            "value": "Ajastetut harjoitustasot QWERTY-, KASROZ- ja ClearFlow-asetteluille (englanti) sekä interaktiivinen opas sanojen kirjoittamiseen isolla alkukirjaimella pyyhkäisemällä ylös ehdotusriville."
           }
         },
         "fil": {
           "stringUnit": {
             "state": "translated",
-            "value": "Mga may-oras na antas ng pag-practice sa QWERTY, KASROZ, at ClearFlow, kasama ang interaktibong gabay sa paggawa ng malaking titik sa mga salita sa pamamagitan ng pag-swipe pataas sa suggestions bar."
+            "value": "Mga may-oras na antas ng pag-practice sa QWERTY, KASROZ, at ClearFlow (ingles), kasama ang interaktibong gabay sa paggawa ng malaking titik sa mga salita sa pamamagitan ng pag-swipe pataas sa suggestions bar."
           }
         },
         "fr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Niveaux chronométrés sur QWERTY, KASROZ et ClearFlow, plus un guide interactif pour la majuscule par glissement vers le haut."
+            "value": "Niveaux chronométrés sur QWERTY, KASROZ et ClearFlow (anglais), plus un guide interactif pour la majuscule par glissement vers le haut."
           }
         },
         "ga": {
           "stringUnit": {
             "state": "translated",
-            "value": "Leibhéil chleachtaidh uainithe ar QWERTY, KASROZ, agus ClearFlow, chomh maith le treoir idirghníomhach chun ceannlitreacha a chur ar fhocail trí sváil suas isteach sa bharra moltaí."
+            "value": "Leibhéil chleachtaidh uainithe ar QWERTY, KASROZ, agus ClearFlow (Béarla), chomh maith le treoir idirghníomhach chun ceannlitreacha a chur ar fhocail trí sváil suas isteach sa bharra moltaí."
           }
         },
         "gl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Niveis de práctica cronometrados en QWERTY, KASROZ e ClearFlow, ademais dunha guía interactiva para poñer palabras en maiúscula deslizando cara arriba ata a barra de suxestións."
+            "value": "Niveis de práctica cronometrados en QWERTY, KASROZ e ClearFlow (inglés), ademais dunha guía interactiva para poñer palabras en maiúscula deslizando cara arriba ata a barra de suxestións."
           }
         },
         "he": {
           "stringUnit": {
             "state": "translated",
-            "value": "שלבי תרגול מתוזמנים ב-QWERTY,‏ KASROZ ו-ClearFlow, בתוספת מדריך אינטראקטיבי לכתיבת מילים באות גדולה על ידי החלקה למעלה לשורת ההצעות."
+            "value": "שלבי תרגול מתוזמנים ב-QWERTY,‏ KASROZ ו-ClearFlow (אנגלית), בתוספת מדריך אינטראקטיבי לכתיבת מילים באות גדולה על ידי החלקה למעלה לשורת ההצעות."
           }
         },
         "hi": {
           "stringUnit": {
             "state": "translated",
-            "value": "QWERTY, KASROZ और ClearFlow पर समयबद्ध अभ्यास स्तर, साथ ही सुझाव पट्टी में ऊपर स्वाइप करके शब्दों का पहला अक्षर बड़ा करने की इंटरैक्टिव गाइड।"
+            "value": "QWERTY, KASROZ और ClearFlow (अंग्रेज़ी) पर समयबद्ध अभ्यास स्तर, साथ ही सुझाव पट्टी में ऊपर स्वाइप करके शब्दों का पहला अक्षर बड़ा करने की इंटरैक्टिव गाइड।"
           }
         },
         "hu": {
           "stringUnit": {
             "state": "translated",
-            "value": "Időre menő gyakorlószintek QWERTY, KASROZ és ClearFlow kiosztáson, valamint interaktív útmutató a szavak nagybetűsítéséhez a javaslatsávba való felfelé csúsztatással."
+            "value": "Időre menő gyakorlószintek QWERTY, KASROZ és ClearFlow (angol) kiosztáson, valamint interaktív útmutató a szavak nagybetűsítéséhez a javaslatsávba való felfelé csúsztatással."
           }
         },
         "hy": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ժամանակով պարապմունքի մակարդակներ QWERTY, KASROZ և ClearFlow դասավորություններով, գումարած ինտերակտիվ ուղեցույց՝ առաջարկների գոտի վերև սահեցնելով բառերը մեծատառով գրելու համար։"
+            "value": "Ժամանակով պարապմունքի մակարդակներ QWERTY, KASROZ և ClearFlow (անգլերեն) դասավորություններով, գումարած ինտերակտիվ ուղեցույց՝ առաջարկների գոտի վերև սահեցնելով բառերը մեծատառով գրելու համար։"
           }
         },
         "id": {
           "stringUnit": {
             "state": "translated",
-            "value": "Level latihan berbatas waktu di QWERTY, KASROZ, dan ClearFlow, plus panduan interaktif untuk mengkapitalkan kata dengan mengusap ke atas ke bilah saran."
+            "value": "Level latihan berbatas waktu di QWERTY, KASROZ, dan ClearFlow (inggris), plus panduan interaktif untuk mengkapitalkan kata dengan mengusap ke atas ke bilah saran."
           }
         },
         "is": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tímasett æfingaborð á QWERTY, KASROZ og ClearFlow, auk gagnvirks leiðarvísis um hvernig á að skrifa upphafsstafi með því að strjúka upp í tillögustikuna."
+            "value": "Tímasett æfingaborð á QWERTY, KASROZ og ClearFlow (enska), auk gagnvirks leiðarvísis um hvernig á að skrifa upphafsstafi með því að strjúka upp í tillögustikuna."
           }
         },
         "it": {
           "stringUnit": {
             "state": "translated",
-            "value": "Livelli a tempo su QWERTY, KASROZ e ClearFlow, più una guida interattiva per le maiuscole scorrendo in alto."
+            "value": "Livelli a tempo su QWERTY, KASROZ e ClearFlow (inglese), più una guida interattiva per le maiuscole scorrendo in alto."
           }
         },
         "ja": {
           "stringUnit": {
             "state": "translated",
-            "value": "QWERTY、KASROZ、ClearFlow の時間制限付き練習レベルと、候補バーへ上にスワイプして先頭を大文字にするインタラクティブガイド。"
+            "value": "QWERTY、KASROZ、ClearFlow（英語）の時間制限付き練習レベルと、候補バーへ上にスワイプして先頭を大文字にするインタラクティブガイド。"
           }
         },
         "ka": {
           "stringUnit": {
             "state": "translated",
-            "value": "დროზე გათვლილი სავარჯიშო დონეები QWERTY-ზე, KASROZ-ზე და ClearFlow-ზე, პლუს ინტერაქტიული გზამკვლევი შეთავაზებების ზოლში ზემოთ ასრიალებით სიტყვების მთავრულით დასაწყებად."
+            "value": "დროზე გათვლილი სავარჯიშო დონეები QWERTY-ზე, KASROZ-ზე და ClearFlow-ზე (ინგლისური), პლუს ინტერაქტიული გზამკვლევი შეთავაზებების ზოლში ზემოთ ასრიალებით სიტყვების მთავრულით დასაწყებად."
           }
         },
         "kk": {
           "stringUnit": {
             "state": "translated",
-            "value": "QWERTY, KASROZ және ClearFlow жаймаларында уақытпен жаттығу деңгейлері, сондай-ақ ұсыныстар жолағына жоғары сырғыту арқылы сөздерді бас әріппен жазу жөніндегі интерактивті нұсқаулық."
+            "value": "QWERTY, KASROZ және ClearFlow (ағылшын тілі) жаймаларында уақытпен жаттығу деңгейлері, сондай-ақ ұсыныстар жолағына жоғары сырғыту арқылы сөздерді бас әріппен жазу жөніндегі интерактивті нұсқаулық."
           }
         },
         "ko": {
           "stringUnit": {
             "state": "translated",
-            "value": "QWERTY, KASROZ, ClearFlow의 시간 제한 연습 레벨과 추천 막대로 위로 스와이프해 대문자를 입력하는 대화형 가이드예요."
+            "value": "QWERTY, KASROZ, ClearFlow(영어)의 시간 제한 연습 레벨과 추천 막대로 위로 스와이프해 대문자를 입력하는 대화형 가이드예요."
           }
         },
         "ky": {
           "stringUnit": {
             "state": "translated",
-            "value": "QWERTY, KASROZ жана ClearFlow жайгашууларында убакыт чектелген машыгуу деңгээлдери, ошондой эле сунуштар тилкесине өйдө сыдыруу менен сөздөрдү баш тамга менен жазуу боюнча интерактивдүү колдонмо."
+            "value": "QWERTY, KASROZ жана ClearFlow (англисче) жайгашууларында убакыт чектелген машыгуу деңгээлдери, ошондой эле сунуштар тилкесине өйдө сыдыруу менен сөздөрдү баш тамга менен жазуу боюнча интерактивдүү колдонмо."
           }
         },
         "lt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Laiku riboti praktikos lygiai QWERTY, KASROZ ir ClearFlow išdėstymams bei interaktyvus vadovas, kaip pradėti žodžius didžiąja raide braukiant aukštyn į pasiūlymų juostą."
+            "value": "Laiku riboti praktikos lygiai QWERTY, KASROZ ir ClearFlow (anglų) išdėstymams bei interaktyvus vadovas, kaip pradėti žodžius didžiąja raide braukiant aukštyn į pasiūlymų juostą."
           }
         },
         "lv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Ar laika ierobežojumu treniņu līmeņi izkārtojumiem QWERTY, KASROZ un ClearFlow, kā arī interaktīvs ceļvedis vārdu rakstīšanai ar lielo sākumburtu, velkot augšup ieteikumu joslā."
+            "value": "Ar laika ierobežojumu treniņu līmeņi izkārtojumiem QWERTY, KASROZ un ClearFlow (angļu), kā arī interaktīvs ceļvedis vārdu rakstīšanai ar lielo sākumburtu, velkot augšup ieteikumu joslā."
           }
         },
         "mk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Временски ограничени нивоа за вежбање на QWERTY, KASROZ и ClearFlow, плус интерактивен водич за пишување зборови со голема почетна буква со повлекување нагоре во лентата со предлози."
+            "value": "Временски ограничени нивоа за вежбање на QWERTY, KASROZ и ClearFlow (англиски), плус интерактивен водич за пишување зборови со голема почетна буква со повлекување нагоре во лентата со предлози."
           }
         },
         "mn": {
           "stringUnit": {
             "state": "translated",
-            "value": "QWERTY, KASROZ, ClearFlow дээрх хугацаатай дадлагын түвшингүүд, мөн саналын мөр рүү дээш шударч үгийг том үсгээр эхлүүлэх интерактив гарын авлага."
+            "value": "QWERTY, KASROZ, ClearFlow (англи) дээрх хугацаатай дадлагын түвшингүүд, мөн саналын мөр рүү дээш шударч үгийг том үсгээр эхлүүлэх интерактив гарын авлага."
           }
         },
         "ms": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tahap latihan bermasa pada QWERTY, KASROZ dan ClearFlow, serta panduan interaktif untuk menghurufbesarkan perkataan dengan meleret ke atas ke dalam bar cadangan."
+            "value": "Tahap latihan bermasa pada QWERTY, KASROZ dan ClearFlow (inggeris), serta panduan interaktif untuk menghurufbesarkan perkataan dengan meleret ke atas ke dalam bar cadangan."
           }
         },
         "mt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Livelli ta' prattika bil-ħin fuq QWERTY, KASROZ, u ClearFlow, flimkien ma' gwida interattiva biex tikteb kliem b'ittra kapitali billi żżerżaq 'il fuq fil-bar tas-suġġerimenti."
+            "value": "Livelli ta' prattika bil-ħin fuq QWERTY, KASROZ, u ClearFlow (ingliż), flimkien ma' gwida interattiva biex tikteb kliem b'ittra kapitali billi żżerżaq 'il fuq fil-bar tas-suġġerimenti."
           }
         },
         "nl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Getimede oefenniveaus op QWERTY, KASROZ en ClearFlow, plus een interactieve gids voor hoofdletters via omhoog vegen."
+            "value": "Getimede oefenniveaus op QWERTY, KASROZ en ClearFlow (Engels), plus een interactieve gids voor hoofdletters via omhoog vegen."
           }
         },
         "no": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidsbegrensede øvingsnivåer på QWERTY, KASROZ og ClearFlow, samt en interaktiv veiledning i å skrive ord med stor forbokstav ved å sveipe opp i forslagsraden."
+            "value": "Tidsbegrensede øvingsnivåer på QWERTY, KASROZ og ClearFlow (engelsk), samt en interaktiv veiledning i å skrive ord med stor forbokstav ved å sveipe opp i forslagsraden."
           }
         },
         "pl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Poziomy ćwiczeń na czas dla QWERTY, KASROZ i ClearFlow oraz interaktywny przewodnik pisania słów wielką literą przez przeciągnięcie w górę na pasek sugestii."
+            "value": "Poziomy ćwiczeń na czas dla QWERTY, KASROZ i ClearFlow (angielski) oraz interaktywny przewodnik pisania słów wielką literą przez przeciągnięcie w górę na pasek sugestii."
           }
         },
         "pt": {
           "stringUnit": {
             "state": "translated",
-            "value": "Níveis cronometrados em QWERTY, KASROZ e ClearFlow, além de um guia interativo para capitalizar deslizando para cima."
+            "value": "Níveis cronometrados em QWERTY, KASROZ e ClearFlow (inglês), além de um guia interativo para capitalizar deslizando para cima."
           }
         },
         "ro": {
           "stringUnit": {
             "state": "translated",
-            "value": "Niveluri de exersare cronometrate pe QWERTY, KASROZ și ClearFlow, plus un ghid interactiv pentru scrierea cuvintelor cu majusculă prin glisare în sus în bara de sugestii."
+            "value": "Niveluri de exersare cronometrate pe QWERTY, KASROZ și ClearFlow (engleză), plus un ghid interactiv pentru scrierea cuvintelor cu majusculă prin glisare în sus în bara de sugestii."
           }
         },
         "ru": {
           "stringUnit": {
             "state": "translated",
-            "value": "Уровни тренировки на время для QWERTY, KASROZ и ClearFlow, а также интерактивное руководство по вводу заглавных слов свайпом вверх в панель подсказок."
+            "value": "Уровни тренировки на время для QWERTY, KASROZ и ClearFlow (английский), а также интерактивное руководство по вводу заглавных слов свайпом вверх в панель подсказок."
           }
         },
         "sk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Časované cvičné úrovne pre QWERTY, KASROZ a ClearFlow a interaktívny sprievodca písaním veľkých písmen ťahom nahor do lišty návrhov."
+            "value": "Časované cvičné úrovne pre QWERTY, KASROZ a ClearFlow (angličtina) a interaktívny sprievodca písaním veľkých písmen ťahom nahor do lišty návrhov."
           }
         },
         "sl": {
           "stringUnit": {
             "state": "translated",
-            "value": "Časovno omejene ravni vadbe na postavitvah QWERTY, KASROZ in ClearFlow ter interaktivni vodnik za zapis besed z veliko začetnico s potegom navzgor v vrstico s predlogi."
+            "value": "Časovno omejene ravni vadbe na postavitvah QWERTY, KASROZ in ClearFlow (angleščina) ter interaktivni vodnik za zapis besed z veliko začetnico s potegom navzgor v vrstico s predlogi."
           }
         },
         "sq": {
           "stringUnit": {
             "state": "translated",
-            "value": "Nivele praktike me kohë në QWERTY, KASROZ dhe ClearFlow, plus një udhëzues interaktiv për shkrimin e fjalëve me shkronjë të madhe duke rrëshqitur lart në shiritin e sugjerimeve."
+            "value": "Nivele praktike me kohë në QWERTY, KASROZ dhe ClearFlow (anglisht), plus një udhëzues interaktiv për shkrimin e fjalëve me shkronjë të madhe duke rrëshqitur lart në shiritin e sugjerimeve."
           }
         },
         "sr": {
           "stringUnit": {
             "state": "translated",
-            "value": "Временски ограничени нивои за вежбање на QWERTY, KASROZ и ClearFlow, плус интерактивни водич за писање речи великим почетним словом превлачењем нагоре у траку са предлозима."
+            "value": "Временски ограничени нивои за вежбање на QWERTY, KASROZ и ClearFlow (енглески), плус интерактивни водич за писање речи великим почетним словом превлачењем нагоре у траку са предлозима."
           }
         },
         "sv": {
           "stringUnit": {
             "state": "translated",
-            "value": "Tidsbegränsade övningsnivåer på QWERTY, KASROZ och ClearFlow, samt en interaktiv guide till att inleda ord med stor bokstav genom att svepa upp i förslagsraden."
+            "value": "Tidsbegränsade övningsnivåer på QWERTY, KASROZ och ClearFlow (engelska), samt en interaktiv guide till att inleda ord med stor bokstav genom att svepa upp i förslagsraden."
           }
         },
         "sw": {
           "stringUnit": {
             "state": "translated",
-            "value": "Viwango vya mazoezi yenye muda kwenye QWERTY, KASROZ, na ClearFlow, pamoja na mwongozo shirikishi wa kuweka herufi kubwa kwenye maneno kwa kutelezesha juu kwenye upau wa mapendekezo."
+            "value": "Viwango vya mazoezi yenye muda kwenye QWERTY, KASROZ, na ClearFlow (kiingereza), pamoja na mwongozo shirikishi wa kuweka herufi kubwa kwenye maneno kwa kutelezesha juu kwenye upau wa mapendekezo."
           }
         },
         "tg": {
           "stringUnit": {
             "state": "translated",
-            "value": "Сатҳҳои машқи вақтдор дар QWERTY, KASROZ ва ClearFlow, инчунин роҳнамои интерактивӣ барои бо ҳарфи калон оғоз кардани калимаҳо бо лағжиш ба сатри пешниҳодҳо."
+            "value": "Сатҳҳои машқи вақтдор дар QWERTY, KASROZ ва ClearFlow (англисӣ), инчунин роҳнамои интерактивӣ барои бо ҳарфи калон оғоз кардани калимаҳо бо лағжиш ба сатри пешниҳодҳо."
           }
         },
         "th": {
           "stringUnit": {
             "state": "translated",
-            "value": "ด่านฝึกแบบจับเวลาบน QWERTY, KASROZ และ ClearFlow พร้อมคำแนะนำแบบโต้ตอบสำหรับทำให้เป็นตัวพิมพ์ใหญ่ด้วยการปัดขึ้นไปยังแถบคำแนะนำ"
+            "value": "ด่านฝึกแบบจับเวลาบน QWERTY, KASROZ และ ClearFlow (อังกฤษ) พร้อมคำแนะนำแบบโต้ตอบสำหรับทำให้เป็นตัวพิมพ์ใหญ่ด้วยการปัดขึ้นไปยังแถบคำแนะนำ"
           }
         },
         "tr": {
           "stringUnit": {
             "state": "translated",
-            "value": "QWERTY, KASROZ ve ClearFlow düzenlerinde süreli alıştırma düzeyleri ve öneri çubuğuna doğru yukarı kaydırarak kelimeleri büyük harfle başlatma üzerine etkileşimli bir rehber."
+            "value": "QWERTY, KASROZ ve ClearFlow (i̇ngilizce) düzenlerinde süreli alıştırma düzeyleri ve öneri çubuğuna doğru yukarı kaydırarak kelimeleri büyük harfle başlatma üzerine etkileşimli bir rehber."
           }
         },
         "uk": {
           "stringUnit": {
             "state": "translated",
-            "value": "Рівні тренування на час для QWERTY, KASROZ і ClearFlow, а також інтерактивний посібник із введення слів із великої літери свайпом угору на панель підказок."
+            "value": "Рівні тренування на час для QWERTY, KASROZ і ClearFlow (англійська), а також інтерактивний посібник із введення слів із великої літери свайпом угору на панель підказок."
           }
         },
         "ur": {
           "stringUnit": {
             "state": "translated",
-            "value": "QWERTY، KASROZ اور ClearFlow پر وقت کے ساتھ مشق کے لیولز، نیز تجاویز بار میں اوپر سوائپ کر کے الفاظ کا پہلا حرف بڑا کرنے کا انٹرایکٹو گائیڈ۔"
+            "value": "QWERTY، KASROZ اور ClearFlow (انگریزی) پر وقت کے ساتھ مشق کے لیولز، نیز تجاویز بار میں اوپر سوائپ کر کے الفاظ کا پہلا حرف بڑا کرنے کا انٹرایکٹو گائیڈ۔"
           }
         },
         "uz": {
           "stringUnit": {
             "state": "translated",
-            "value": "QWERTY, KASROZ va ClearFlow joylashuvlarida vaqtli mashq bosqichlari hamda takliflar paneliga yuqoriga sirpantirib soʻzlarni bosh harf bilan yozish boʻyicha interaktiv qoʻllanma."
+            "value": "QWERTY, KASROZ va ClearFlow (inglizcha) joylashuvlarida vaqtli mashq bosqichlari hamda takliflar paneliga yuqoriga sirpantirib soʻzlarni bosh harf bilan yozish boʻyicha interaktiv qoʻllanma."
           }
         },
         "vi": {
           "stringUnit": {
             "state": "translated",
-            "value": "Các cấp độ luyện tập tính giờ trên QWERTY, KASROZ và ClearFlow, cùng hướng dẫn tương tác cách viết hoa từ bằng cách vuốt lên thanh gợi ý."
+            "value": "Các cấp độ luyện tập tính giờ trên QWERTY, KASROZ và ClearFlow (tiếng Anh), cùng hướng dẫn tương tác cách viết hoa từ bằng cách vuốt lên thanh gợi ý."
           }
         },
         "zh-Hans": {
           "stringUnit": {
             "state": "translated",
-            "value": "在 QWERTY、KASROZ 和 ClearFlow 上提供限时练习关卡，并附有上滑至建议栏实现首字母大写的交互式指南。"
+            "value": "在 QWERTY、KASROZ 和 ClearFlow（英语）上提供限时练习关卡，并附有上滑至建议栏实现首字母大写的交互式指南。"
           }
         },
         "zh-Hant": {
           "stringUnit": {
             "state": "translated",
-            "value": "提供 QWERTY、KASROZ 與 ClearFlow 的限時練習關卡，並附有向上滑入建議列以將首字母大寫的互動式指南。"
+            "value": "提供 QWERTY、KASROZ 與 ClearFlow（英文）的限時練習關卡，並附有向上滑入建議列以將首字母大寫的互動式指南。"
           }
         }
       }

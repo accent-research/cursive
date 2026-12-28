@@ -198,4 +198,23 @@ struct LocalizationTests {
             }
         }
     }
+
+    @Test func kasrozClearFlowEnglishQualifierTranslatesAcrossAllNonEnglishLocales() throws {
+        let keys = [
+            "Timed practice levels on QWERTY, KASROZ, and ClearFlow (English), plus an interactive "
+                + "guide to capitalizing words by swiping up into the suggestions bar.",
+            "Swiping works with every layout. KASROZ and ClearFlow (English) are five-row grids designed for "
+                + "swiping, on a taller keyboard. On QWERTY-shaped layouts a key's hold has the symbol of "
+                + "the QWERTY key in its place (the top row is 1–0). Keyboard height scales the keys. "
+                + "Always show uppercase keys keeps letter key caps in A–Z block capitals even when "
+                + "unshifted without changing what typing inserts. Credits are in About.",
+        ]
+        for code in Self.supportedLocales where code != "en" {
+            for key in keys {
+                let value = try localized(key, in: .main, code: code)
+                #expect(value != key, "Cursive missing '\(code)' translation for \(key)")
+                #expect(value.contains("ClearFlow"), "Cursive '\(code)' lost ClearFlow in \(key)")
+            }
+        }
+    }
 }

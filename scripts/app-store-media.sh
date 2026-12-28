@@ -5,7 +5,7 @@
 # Cursive the keyboard, then runs AppStoreMediaUITests.
 #
 #   scripts/app-store-media.sh [--locale <asc_locale>] [--out <dir>] [--packs-dir <dir>]
-#                              [--skip-build | --build-only] [iphone|iphone63|duo|ipad]...
+#                              [--site-dark] [--skip-build | --build-only] [iphone|iphone63|duo|ipad]...
 set -eu
 
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -22,6 +22,7 @@ OUT=""
 PACKS_DIR=${CURSIVE_PACKS_DIR:-"$REPO/ThirdParty/LanguagePacks"}
 SKIP_BUILD=0
 BUILD_ONLY=0
+SITE_DARK=0
 
 while [ $# -gt 0 ]; do
 	case "$1" in
@@ -37,6 +38,10 @@ while [ $# -gt 0 ]; do
 	--packs-dir)
 		PACKS_DIR=${2:?missing value for --packs-dir}
 		shift 2
+		;;
+	--site-dark)
+		SITE_DARK=1
+		shift
 		;;
 	--skip-build)
 		SKIP_BUILD=1
@@ -213,19 +218,40 @@ run() { # kind name type preview-size
 		fi
 		[ "$try" = 2 ] && { echo "dark screenshots failed twice on $kind ($LOCALE)" >&2; exit 1; }
 	done
+	# Website-only dark settings pages live in site-dark/ so asc.py's *.png glob stays strictly
+	# the 5 App Store Connect screenshots.
+	if [ "$SITE_DARK" = 1 ] && [ "$kind" = "iphone" ]; then
+		for try in 1 2; do
+			rm -rf "$dir/sitedark.xcresult"
+			if run_test "$udid" "$dir/sitedark.xcresult" "$test/testSiteDarkPages"; then
+				break
+			fi
+			[ "$try" = 2 ] && { echo "site-dark screenshots failed twice on $kind ($LOCALE)" >&2; exit 1; }
+		done
+	fi
 	xcrun simctl ui "$udid" appearance light
 	for bundle in shots dark; do
 		xcrun xcresulttool export attachments --path "$dir/$bundle.xcresult" --output-path "$dir/attachments-$bundle" >/dev/null
 	done
-	python3 - "$dir" <<'PY'
+	if [ "$SITE_DARK" = 1 ] && [ "$kind" = "iphone" ]; then
+		xcrun xcresulttool export attachments --path "$dir/sitedark.xcresult" --output-path "$dir/attachments-sitedark" >/dev/null
+		mkdir -p "$dir/site-dark"
+	fi
+	python3 - "$dir" "$SITE_DARK" "$kind" <<'PY'
 import json, os, shutil, sys
-d = sys.argv[1]
+d, site_dark, kind = sys.argv[1], sys.argv[2] == "1", sys.argv[3]
 for bundle in ("shots", "dark"):
     folder = os.path.join(d, "attachments-" + bundle)
     for test in json.load(open(os.path.join(folder, "manifest.json"))):
         for a in test["attachments"]:
             name = a["suggestedHumanReadableName"].split("_")[0]
             shutil.copy(os.path.join(folder, a["exportedFileName"]), os.path.join(d, name + ".png"))
+if site_dark and kind == "iphone":
+    folder = os.path.join(d, "attachments-sitedark")
+    for test in json.load(open(os.path.join(folder, "manifest.json"))):
+        for a in test["attachments"]:
+            name = a["suggestedHumanReadableName"].split("_")[0]
+            shutil.copy(os.path.join(folder, a["exportedFileName"]), os.path.join(d, "site-dark", name + ".png"))
 PY
 	# Landscape shots come out with their pixels turned a quarter clockwise and an EXIF tag
 	# (eXIf chunk) that some viewers apply and others don't: the pixels are turned upright
@@ -239,7 +265,7 @@ PY
 			ffmpeg -loglevel error -y -i "$png" -vf transpose=2 "$dir/upright.png" && mv "$dir/upright.png" "$png"
 		fi
 	done
-	rm -rf "$dir"/attachments-* "$dir/shots.xcresult" "$dir/dark.xcresult"
+	rm -rf "$dir"/attachments-* "$dir/shots.xcresult" "$dir/dark.xcresult" "$dir/sitedark.xcresult"
 	# No preview size: screenshots only (the Duo: App Preview's size for it isn't known yet).
 	if [ -z "$size" ]; then
 		cleanup_active_sim
@@ -287,6 +313,6 @@ for kind in "$@"; do
 	# an assignment made before a function call, so the next kind got the Duo's runtime (2026-11-24).
 	duo) (RUNTIME=$DUO_RUNTIME run duo "Cursive Media iPhone Duo" com.apple.CoreSimulator.SimDeviceType.iPhone-Duo "") ;;
 	ipad) run ipad "Cursive Media iPad 13" com.apple.CoreSimulator.SimDeviceType.iPad-Pro-13-inch-M5-12GB 1200:1600 ;;
-	*) echo "usage: $0 [--locale <asc_locale>] [--out <dir>] [--packs-dir <dir>] [--skip-build|--build-only] [iphone|iphone63|duo|ipad]..." >&2; exit 2 ;;
+	*) echo "usage: $0 [--locale <asc_locale>] [--out <dir>] [--packs-dir <dir>] [--site-dark] [--skip-build|--build-only] [iphone|iphone63|duo|ipad]..." >&2; exit 2 ;;
 	esac
 done

@@ -51,7 +51,7 @@ final class AppStoreMediaUITests: XCTestCase {
     /// and landscape full-width on wide screens.
     func testScreenshots() throws {
         try performSentence(shot: "1-swiping")
-        page("3-themes", through: ["themeLink", "lightThemeLink"])
+        page("3-themes", through: ["themeLink", "lightThemeLink", "theme-Solarized Dark"], scrollToTop: true)
         page(
             "4-dictionary", through: ["learningLink", "personalDictionaryLink", "builtInDictionaryLink"],
             settle: 3, arguments: ["-CursiveUITestSearch", spec.dictionarySearch]
@@ -72,6 +72,18 @@ final class AppStoreMediaUITests: XCTestCase {
         try performSentence(
             shot: "7-landscape-dark", landscape: true, extraArguments: ["-padKeyWidth", "split"]
         )
+    }
+
+    /// Optional Dark Mode settings pages exported solely for the website (`--site-dark`).
+    /// Run while the simulator appearance is already `dark`.
+    func testSiteDarkPages() throws {
+        page("3-themes-dark", through: ["themeLink", "darkThemeLink", "theme-Solarized Dark"], scrollToTop: true)
+        page(
+            "4-dictionary-dark", through: ["learningLink", "personalDictionaryLink", "builtInDictionaryLink"],
+            settle: 3, arguments: ["-CursiveUITestSearch", spec.dictionarySearch]
+        )
+        let privacyScroll = app.windows.firstMatch.frame.height < 720 ? 305 : 260
+        page("5-privacy-dark", through: ["aboutLink"], scroll: privacyScroll)
     }
 
     private func performSentence(
@@ -107,18 +119,30 @@ final class AppStoreMediaUITests: XCTestCase {
     /// Relaunches the app, taps through the links, and takes a shot of the page reached.
     private func page(
         _ name: String, through links: [String], settle: TimeInterval = 1.5,
-        arguments: [String] = [], scroll: Int = 0
+        arguments: [String] = [], scroll: Int = 0, scrollToTop: Bool = false
     ) {
-        launch(extra: arguments)
+        launch(extra: ["-CursiveUITestNoFocus", "YES"] + arguments)
+        var scrolledDown = false
         for link in links {
             let byIdentifier = app.descendants(matching: .any)[link].firstMatch
             let byText = app.staticTexts[link].firstMatch
-            for _ in 0 ..< 6 where !byIdentifier.waitForExistence(timeout: 2) && !byText.exists {
+            var scrolledForLink = false
+            for _ in 0 ..< 6 {
+                let idReady = byIdentifier.waitForExistence(timeout: 1.5) && byIdentifier.isHittable
+                let textReady = byText.exists && byText.isHittable
+                if idReady || textReady { break }
                 let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.45))
-                start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -300)))
+                start.press(forDuration: 0.05, thenDragTo: start.withOffset(CGVector(dx: 0, dy: -220)))
+                scrolledForLink = true
             }
+            scrolledDown = scrolledDown || scrolledForLink
             (byIdentifier.exists ? byIdentifier : byText).tap()
             Thread.sleep(forTimeInterval: 0.8)
+        }
+        if scrollToTop, scrolledDown {
+            let top = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.30))
+            let bottom = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.78))
+            top.press(forDuration: 0.05, thenDragTo: bottom)
         }
         if scroll > 0 {
             let start = app.coordinate(withNormalizedOffset: CGVector(dx: 0.5, dy: 0.75))
@@ -136,6 +160,7 @@ final class AppStoreMediaUITests: XCTestCase {
         keyFrames = [:]
         app.launchArguments = [
             "-CursiveUITest", "YES",
+            "-CursiveUITestResetThemes", "YES",
             "-CursiveUITestText", "",
             "-primaryLanguage", spec.languageID,
             "-letterLayout", spec.layoutID,
@@ -233,7 +258,9 @@ final class AppStoreMediaUITests: XCTestCase {
         }
         Thread.sleep(forTimeInterval: 1.0)
     }
+}
 
+extension AppStoreMediaUITests {
     func keyFrame(_ identifier: String) -> CGRect {
         if let known = keyFrames[identifier] { return known }
         let rect = app.descendants(matching: .any)[identifier].firstMatch.frame

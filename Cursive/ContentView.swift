@@ -80,7 +80,7 @@ struct ContentView: View {
 
                     Section {
                         NavigationLink {
-                            ThemeSettingsView(themes: $themes)
+                            ThemeSettingsView(themes: $themes, settings: settings)
                         } label: {
                             Label("Theme", systemImage: "paintpalette")
                         }
@@ -144,7 +144,7 @@ struct ContentView: View {
                         .accessibilityIdentifier("swipeUpTutorialLink")
                     } footer: {
                         Text("""
-                            Timed practice levels on QWERTY, KASROZ, and ClearFlow, plus an interactive \
+                            Timed practice levels on QWERTY, KASROZ, and ClearFlow (English), plus an interactive \
                             guide to capitalizing words by swiping up into the suggestions bar.
                             """)
                     }
@@ -349,6 +349,9 @@ enum UITestHook {
     static func applySettings() {
         guard isActive else { return }
         KeyboardSettings.load(from: .standard).save()
+        if UserDefaults.standard.bool(forKey: "CursiveUITestResetThemes") {
+            ThemeLibrary().save()
+        }
         KeyboardSettings.writeSharedFile()
     }
 }

@@ -61,6 +61,7 @@ extension KeyboardView {
         }
         splitKeys(area: area)
         swipeLayoutCache = nil
+        updateStaticPreviewTrail()
     }
 
     /// Pulls the split keyboard's halves to the screen's edges: each key by its centre, the
@@ -161,4 +162,49 @@ public extension KeyboardView {
     /// The grid layouts in landscape keep their keys to a block in the middle rather than
     /// stretching eight columns across the whole screen.
     internal static let landscapeGridMaxWidth: CGFloat = 560
+
+    /// Draws a static tapering swipe swoosh across four interior keys when previewing a theme.
+    func updateStaticPreviewTrail() {
+        guard showsStaticPreviewTrail else { return }
+        guard letterLayout.supportsSwiping, currentLayer == .letters,
+              bounds.width > 10, bounds.height > 10
+        else {
+            trailView.clear()
+            return
+        }
+        trailView.showStaticPreview(through: previewTrailPoints())
+    }
+
+    private func previewTrailPoints() -> [CGPoint] {
+        var latinByChar: [String: CGPoint] = [:]
+        for key in keyViews.joined() {
+            if case let .character(char) = key.spec.action, !key.frame.isEmpty {
+                latinByChar[char.lowercased()] = CGPoint(x: key.frame.midX, y: key.frame.midY)
+            }
+        }
+        let target = ["s", "i", "v", "e"]
+        let matched = target.compactMap { latinByChar[$0] }
+        if matched.count == target.count {
+            return matched
+        }
+        let rows = keyViews.prefix(3).map { row in
+            row.filter { key in
+                if case .character = key.spec.action { return !key.frame.isEmpty }
+                return false
+            }
+        }
+        guard rows.count >= 3, rows.allSatisfy({ !$0.isEmpty }) else { return [] }
+        func pick(row: Int, fraction: Double) -> CGPoint {
+            let keys = rows[row]
+            let idx = min(max(Int((Double(keys.count - 1) * fraction).rounded()), 0), keys.count - 1)
+            let frame = keys[idx].frame
+            return CGPoint(x: frame.midX, y: frame.midY)
+        }
+        return [
+            pick(row: 1, fraction: 0.20),
+            pick(row: 0, fraction: 0.72),
+            pick(row: 2, fraction: 0.42),
+            pick(row: 0, fraction: 0.28),
+        ]
+    }
 }
