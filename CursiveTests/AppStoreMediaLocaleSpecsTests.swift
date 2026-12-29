@@ -55,39 +55,29 @@ struct AppStoreMediaLocaleSpecsTests {
         #expect(Set(LocaleMediaSpec.all.keys) == Set(dict.keys))
     }
 
+    private static let mediaLayoutOverrides: [String: LetterLayout] = [
+        "de-DE": .qwertzUmlaut,
+        "tr": .qwertyTurkish,
+        "ja": .japaneseKana,
+        "zh-Hant": .zhuyin,
+        "hi": .devanagariInScript,
+    ]
+
     @Test func everyKeyAndTerminatorExistsOnDefaultLayout() throws {
         for (locale, spec) in LocaleMediaSpec.all.sorted(by: { $0.key < $1.key }) {
             let language = try #require(KeyboardLanguage(rawValue: spec.languageID), "\(locale) language")
             let layout = try #require(LetterLayout(rawValue: spec.layoutID), "\(locale) layout")
-            #expect(layout == language.defaultLayout, "\(locale) should use default layout")
+            #expect(language.allowedLayouts.contains(layout), "\(locale) layout must be allowed")
+            let expectedLayout = Self.mediaLayoutOverrides[locale] ?? language.defaultLayout
+            #expect(layout == expectedLayout, "\(locale) expected layout \(expectedLayout), got \(layout)")
             let scalars = Set(layout.rowStrings.joined().unicodeScalars)
             #expect(
                 spec.anchorKey.unicodeScalars.allSatisfy { scalars.contains($0) },
                 "\(locale) anchorKey \(spec.anchorKey)"
             )
-            switch spec.inputMode {
-            case let .swipe(shotWords, _, videoSentences, _):
-                #expect(layout.supportsSwiping, "\(locale) swipe spec requires swipeable layout")
-                for word in shotWords + videoSentences.flatMap(\.words) {
-                    for scalar in word.keys.unicodeScalars {
-                        #expect(scalars.contains(scalar), "\(locale) missing key '\(scalar)' for '\(word.keys)'")
-                    }
-                }
-                for sentence in videoSentences {
-                    if case let .numbersPunctuation(symbol) = sentence.terminator {
-                        #expect(
-                            language.numbersPunctuationRow.contains(symbol),
-                            "\(locale) missing terminator '\(symbol)' in numbersPunctuationRow"
-                        )
-                    }
-                }
-            case let .tapOnly(prefix, remainder, _, videoText, _):
-                #expect(!layout.supportsSwiping, "\(locale) tapOnly spec should be tap-only layout")
-                for scalar in (prefix + remainder + videoText).unicodeScalars where scalar != " " {
-                    let base = LocaleMediaSpec.thaiUnshiftedBase[scalar] ?? scalar
-                    #expect(scalars.contains(base), "\(locale) missing base key '\(base)' for '\(scalar)'")
-                }
-            }
+            try validateInputModeKeys(
+                locale: locale, spec: spec, language: language, layout: layout, scalars: scalars
+            )
         }
     }
 
@@ -111,12 +101,12 @@ struct AppStoreMediaLocaleSpecsTests {
     }
 }
 
-private extension AppStoreMediaLocaleSpecsTests {
+extension AppStoreMediaLocaleSpecsTests {
     func validateLocale(
         locale: String, spec: LocaleMediaSpec, packsDir: URL, failures: inout [String]
     ) -> Bool {
         guard let language = KeyboardLanguage(rawValue: spec.languageID),
-              let layout = LetterLayout(rawValue: spec.layoutID)
+              LetterLayout(rawValue: spec.layoutID) != nil
         else {
             failures.append("\(locale): invalid language/layout")
             return false
@@ -125,32 +115,32 @@ private extension AppStoreMediaLocaleSpecsTests {
         if BuiltInWordList(lexicon: assets.lexicon).matches(spec.dictionarySearch).isEmpty {
             failures.append("\(locale): dictionarySearch '\(spec.dictionarySearch)' returned no matches")
         }
-        guard case let .swipe(shotWords, expectedShot, videoSentences, expectedVideo) = spec.inputMode else {
+        switch spec.inputMode {
+        case .tapOnly:
             return true
-        }
-        guard let engine = TestModels.engine(lexicon: assets.lexicon, contextModel: assets.ngram) else {
-            failures.append("\(locale): failed to construct SwipeDecoderEngine")
-            return true
-        }
-        engine.japaneseConnectionMatrix = assets.connection
-        engine.devanagariTransliterator = assets.transliterator
-        let expectation = SwipeExpectation(
-            shotWords: shotWords, expectedShot: expectedShot,
-            videoSentences: videoSentences, expectedVideo: expectedVideo
-        )
-        for geometry in [("phone", CGFloat(390)), ("ipad", CGFloat(1024))] {
-            let view = makeKeyboardView(language: language, layout: layout, width: geometry.1)
-            let keys = view.swipeKeys()
-            let ctx = CheckContext(
-                locale: locale, language: language, geometry: geometry.0, section: "shot",
-                usesWordSpaces: spec.usesWordSpaces, keys: keys,
-                lookup: keyCenters(from: keys, boardSize: view.bounds.size),
-                keySize: keyDimensions(from: keys, anchor: spec.anchorKey, boardSize: view.bounds.size),
-                boardSize: view.bounds.size, engine: engine, view: view
+        case let .zhuyin(shotWords, expectedShot, videoSentences, expectedVideo):
+            let exp = ComposedExpectation(
+                locale: locale, shotWords: shotWords, expectedShot: expectedShot,
+                videoSentences: videoSentences, expectedVideo: expectedVideo
             )
-            validateGeometry(expectation: expectation, context: ctx, failures: &failures)
+            validateZhuyin(exp, assets: assets, failures: &failures)
+            return true
+        case let .kanaFlick(shotWords, expectedShot, videoSentences, expectedVideo):
+            let exp = ComposedExpectation(
+                locale: locale, shotWords: shotWords, expectedShot: expectedShot,
+                videoSentences: videoSentences, expectedVideo: expectedVideo
+            )
+            validateKanaFlick(exp, assets: assets, failures: &failures)
+            return true
+        case let .swipe(shotWords, expectedShot, videoSentences, expectedVideo):
+            let exp = SwipeExpectation(
+                shotWords: shotWords, expectedShot: expectedShot,
+                videoSentences: videoSentences, expectedVideo: expectedVideo
+            )
+            return validateSwipe(
+                locale: locale, spec: spec, assets: assets, expectation: exp, failures: &failures
+            )
         }
-        return true
     }
 
     func validateGeometry(

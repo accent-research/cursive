@@ -141,6 +141,20 @@ public nonisolated struct KeyboardTheme: Codable, Hashable, Identifiable, Sendab
 
     public var id: String
     public var name: String
+    public var displayName: String {
+        switch id {
+        case "amber": String(localized: "Amber", bundle: KeyboardKitStrings.bundle)
+        case "amberLight": String(localized: "Amber Light", bundle: KeyboardKitStrings.bundle)
+        case "dark": String(localized: "Dark", bundle: KeyboardKitStrings.bundle)
+        case "light": String(localized: "Light", bundle: KeyboardKitStrings.bundle)
+        case "highContrast": String(localized: "High Contrast", bundle: KeyboardKitStrings.bundle)
+        case "solarizedDark": String(localized: "Solarized Dark", bundle: KeyboardKitStrings.bundle)
+        case "solarizedLight": String(localized: "Solarized Light", bundle: KeyboardKitStrings.bundle)
+        case "gruvboxDark": String(localized: "Gruvbox Dark", bundle: KeyboardKitStrings.bundle)
+        case "gruvboxLight": String(localized: "Gruvbox Light", bundle: KeyboardKitStrings.bundle)
+        default: name
+        }
+    }
     /// Missing roles (a file from an older version) fall back to the default theme's colors.
     public var colors: [Role: ThemeColor]
     /// Liquid Glass, the user's choice for this theme (user, 2026-11-24, one setting for what

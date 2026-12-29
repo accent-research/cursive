@@ -28,6 +28,33 @@ struct LocaleMediaSpec: Sendable {
         let terminator: SentenceTerminator
     }
 
+    struct ComposedWord: Sendable, Equatable {
+        /// Compositional input sequence (Zhuyin Bopomofo or Hiragana) for the word.
+        let keys: String
+        /// Expected committed text produced by selecting the top-1 candidate.
+        let expected: String
+    }
+
+    struct ComposedSentence: Sendable, Equatable {
+        let words: [ComposedWord]
+        let terminator: SentenceTerminator
+    }
+
+    enum KanaFlickDirection: Sendable, Equatable {
+        case center
+        case left
+        // swiftlint:disable:next identifier_name
+        case up
+        case right
+        case down
+    }
+
+    struct KanaFlickStep: Sendable, Equatable {
+        let baseKey: String
+        let direction: KanaFlickDirection
+        let dakutenTaps: Int
+    }
+
     enum InputMode: Sendable, Equatable {
         case swipe(
             screenshotWords: [SwipeWord],
@@ -40,6 +67,18 @@ struct LocaleMediaSpec: Sendable {
             screenshotRemainder: String,
             expectedScreenshot: String,
             videoText: String,
+            expectedVideo: String
+        )
+        case zhuyin(
+            screenshotWords: [ComposedWord],
+            expectedScreenshot: String,
+            videoSentences: [ComposedSentence],
+            expectedVideo: String
+        )
+        case kanaFlick(
+            screenshotWords: [ComposedWord],
+            expectedScreenshot: String,
+            videoSentences: [ComposedSentence],
             expectedVideo: String
         )
     }
@@ -66,6 +105,18 @@ struct LocaleMediaSpec: Sendable {
             ("ซ", "ว"), (".", "ง"),
             ("(", "ผ"), (")", "ป"), ("ฉ", "แ"), ("ฮ", "อ"), ("ฺ", "ิ"), ("์", "ื"), ("?", "ท"), ("ฒ", "ม"), ("ฬ", "ใ"),
             ("ฦ", "ฝ"),
+        ]
+        return Dictionary(uniqueKeysWithValues: pairs)
+    }()
+
+    /// Maps shifted `.devanagariInScript` scalars (only those absent from the unshifted rows)
+    /// back to their unshifted base keycap scalar.
+    static let devanagariUnshiftedBase: [UnicodeScalar: UnicodeScalar] = {
+        let pairs: [(UnicodeScalar, UnicodeScalar)] = [
+            ("ऋ", "अ"), ("ऑ", "आ"), ("ऍ", "इ"), ("ॉ", "ई"), ("ॅ", "उ"), ("ॐ", "ऊ"), ("ऽ", "ऐ"), ("।", "औ"),
+            ("भ", "ब"), ("ङ", "ह"), ("घ", "ग"), ("ध", "द"), ("झ", "ज"), ("ढ", "ड"),
+            ("फ", "प"), ("ृ", "र"), ("ख", "क"), ("थ", "त"), ("छ", "च"), ("ठ", "ट"),
+            ("ँ", "ं"), ("ण", "म"), ("ञ", "न"), ("ळ", "व"), ("ष", "ल"), ("ः", "स"), ("़", "य"),
         ]
         return Dictionary(uniqueKeysWithValues: pairs)
     }()
@@ -193,5 +244,65 @@ struct LocaleMediaSpec: Sendable {
                 expectedVideo: "Teclado privado seguro. Sem telemetria. Sempre OFFLINE."
             )
         )
+    }
+}
+
+extension LocaleMediaSpec {
+    static func unshiftedBase(for scalar: UnicodeScalar, layoutID: String) -> UnicodeScalar? {
+        switch layoutID {
+        case "thaiKedmanee": thaiUnshiftedBase[scalar]
+        case "devanagariInScript": devanagariUnshiftedBase[scalar]
+        default: nil
+        }
+    }
+
+    private static let kanaFlickMap: [Character: KanaFlickStep] = {
+        let rows: [(String, [Character])] = [
+            ("あ", ["あ", "い", "う", "え", "お"]),
+            ("か", ["か", "き", "く", "け", "こ"]),
+            ("さ", ["さ", "し", "す", "せ", "そ"]),
+            ("た", ["た", "ち", "つ", "て", "と"]),
+            ("な", ["な", "に", "ぬ", "ね", "の"]),
+            ("は", ["は", "ひ", "ふ", "へ", "ほ"]),
+            ("ま", ["ま", "み", "む", "め", "も"]),
+            ("や", ["や", "（", "ゆ", "）", "よ"]),
+            ("ら", ["ら", "り", "る", "れ", "ろ"]),
+            ("わ", ["わ", "を", "ん", "ー", "〜"]),
+            ("、", ["、", "。", "？", "！", "・"]),
+        ]
+        let directions: [KanaFlickDirection] = [.center, .left, .up, .right, .down]
+        var map: [Character: KanaFlickStep] = [:]
+        for (base, chars) in rows {
+            for (index, char) in chars.enumerated() {
+                map[char] = KanaFlickStep(baseKey: base, direction: directions[index], dakutenTaps: 0)
+            }
+        }
+        let oneTap: [(Character, Character)] = [
+            ("ぁ", "あ"), ("ぃ", "い"), ("ぅ", "う"), ("ぇ", "え"), ("ぉ", "お"),
+            ("が", "か"), ("ぎ", "き"), ("ぐ", "く"), ("げ", "け"), ("ご", "こ"),
+            ("ざ", "さ"), ("じ", "し"), ("ず", "す"), ("ぜ", "せ"), ("ぞ", "そ"),
+            ("だ", "た"), ("ぢ", "ち"), ("っ", "つ"), ("で", "て"), ("ど", "と"),
+            ("ば", "は"), ("び", "ひ"), ("ぶ", "ふ"), ("べ", "へ"), ("ぼ", "ほ"),
+            ("ゃ", "や"), ("ゅ", "ゆ"), ("ょ", "よ"), ("ゎ", "わ"),
+        ]
+        for (target, baseChar) in oneTap {
+            if let step = map[baseChar] {
+                map[target] = KanaFlickStep(baseKey: step.baseKey, direction: step.direction, dakutenTaps: 1)
+            }
+        }
+        let twoTap: [(Character, Character)] = [
+            ("ゔ", "う"), ("づ", "つ"),
+            ("ぱ", "は"), ("ぴ", "ひ"), ("ぷ", "ふ"), ("ぺ", "へ"), ("ぽ", "ほ"),
+        ]
+        for (target, baseChar) in twoTap {
+            if let step = map[baseChar] {
+                map[target] = KanaFlickStep(baseKey: step.baseKey, direction: step.direction, dakutenTaps: 2)
+            }
+        }
+        return map
+    }()
+
+    static func kanaFlickStep(for char: Character) -> KanaFlickStep? {
+        kanaFlickMap[char]
     }
 }

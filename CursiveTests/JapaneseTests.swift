@@ -188,6 +188,15 @@ struct JapaneseTests {
         harness.tap(.character("゛"))
         #expect(harness.text == "いうが")
         #expect(harness.controller.japaneseDisplayBuffer == "が")
+
+        harness.tap(.space)
+        harness.tap(.character("。"))
+        #expect(harness.controller.japaneseDisplayBuffer.isEmpty)
+        harness.tap(.character("に"))
+        harness.tap(.character("ほ"))
+        harness.tap(.character("ん"))
+        harness.tap(.space)
+        #expect(harness.text == "いうが。日本")
     }
 
     @Test(.enabled(if: TestModels.encoderURL != nil))
@@ -212,7 +221,9 @@ struct JapaneseTests {
             #expect(top == expected, "Expected \(expected) for swipe '\(romaji)', got \(top ?? "nil")")
         }
     }
+}
 
+extension JapaneseTests {
     @Test func japanesePackRoundTripsWithCompactNGramModelAndContext() throws {
         let container = FileManager.default.temporaryDirectory
             .appending(path: "pack-ja-\(UUID().uuidString)")
@@ -299,7 +310,9 @@ extension JapaneseTests {
         blob.append(contentsOf: matrix.map { UInt8(bitPattern: $0) })
         return blob
     }
+}
 
+extension JapaneseTests {
     @Test func connectionMatrixRoundTripsAndContextualBeamViterbiSelectsHomophones() throws {
         let lexData = try LexiconBuilder.build([
             .init(spelling: "私", count: 800_000, explicitKey: "watashi"),

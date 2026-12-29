@@ -60,8 +60,10 @@ extension KeyboardViewController {
     }
 
     private func handleJapaneseCharacter(_ char: String, in view: KeyboardView) -> Bool {
-        if isComposingJapanese, Self.japaneseCommitPunctuation.contains(char) {
-            commitTopJapaneseCandidate(fallbackToRaw: true)
+        if Self.japaneseCommitPunctuation.contains(char) {
+            if isComposingJapanese {
+                commitTopJapaneseCandidate(fallbackToRaw: true)
+            }
             return false
         }
         if view.letterLayout == .japaneseKana {

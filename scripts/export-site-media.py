@@ -94,20 +94,42 @@ def main() -> int:
         print(f"OK: all {len(jobs)} source PNG(s) present for {len(locales)} site locale(s)")
         return 0
 
-    for src, dst in jobs:
-        dst.parent.mkdir(parents=True, exist_ok=True)
+    def has_ffmpeg_libwebp() -> bool:
         proc = subprocess.run(
-            [
-                "ffmpeg", "-loglevel", "error", "-y", "-i", str(src),
-                "-vf", "scale=600:1304",
-                "-c:v", "libwebp", "-quality", str(args.quality),
-                str(dst),
-            ],
-            check=False,
+            ["ffmpeg", "-hide_banner", "-encoders"],
+            capture_output=True, text=True, check=False,
         )
-        if proc.returncode != 0:
-            print(f"ffmpeg failed converting {src} -> {dst}", file=sys.stderr)
+        return proc.returncode == 0 and "libwebp" in proc.stdout
+
+    if has_ffmpeg_libwebp():
+        for src, dst in jobs:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            proc = subprocess.run(
+                [
+                    "ffmpeg", "-loglevel", "error", "-y", "-i", str(src),
+                    "-vf", "scale=600:1304",
+                    "-c:v", "libwebp", "-quality", str(args.quality),
+                    str(dst),
+                ],
+                check=False,
+            )
+            if proc.returncode != 0:
+                print(f"ffmpeg failed converting {src} -> {dst}", file=sys.stderr)
+                return proc.returncode
+    else:
+        try:
+            from PIL import Image
+        except ImportError:
+            proc = subprocess.run(
+                ["uv", "run", "--no-project", "--with", "pillow", "python", __file__, *sys.argv[1:]],
+                check=False,
+            )
             return proc.returncode
+        for src, dst in jobs:
+            dst.parent.mkdir(parents=True, exist_ok=True)
+            with Image.open(src) as image:
+                resized = image.convert("RGB").resize((600, 1304), Image.Resampling.LANCZOS)
+                resized.save(dst, "WEBP", quality=args.quality, method=6)
 
     print(f"Exported {len(jobs)} WebP assets across {len(locales)} site locale(s).")
     return 0

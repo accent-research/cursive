@@ -35,7 +35,7 @@ struct ThemeSettingsView: View {
                 ThemeSwatch(theme: themes.theme(isDark: isDark))
                 LabeledContent(
                     isDark ? LocalizedStringKey("Dark Mode") : LocalizedStringKey("Light Mode"),
-                    value: themes.theme(isDark: isDark).name
+                    value: themes.theme(isDark: isDark).displayName
                 )
             }
         }
