@@ -51,6 +51,14 @@ extension KeyboardPanelView {
 
     private func configureWordsLinkCell(_ cell: UITableViewCell) {
         cell.textLabel?.text = String(localized: "Learned words", bundle: KeyboardKitStrings.bundle)
+        if state.wordListsLocked {
+            cell.detailTextLabel?.text = String(localized: "Locked", bundle: KeyboardKitStrings.bundle)
+            cell.accessoryView = UIImageView(image: UIImage(systemName: "lock.fill"))
+            cell.accessoryView?.tintColor = theme.barText
+            cell.accessibilityIdentifier = "learnedWordsLink"
+            cell.selectionStyle = .default
+            return
+        }
         let waiting = state.notYetSwipeable.count
         let countText = "\(state.learnedWords.count)"
         if waiting > 0 {

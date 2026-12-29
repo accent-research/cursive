@@ -20,9 +20,16 @@ public extension KeyboardPanelView {
 
         /// The emoji picker remembers recent emoji or skin tones (deleted with the rest).
         public var hasEmojiHistory = false
+        /// Word lists are gated behind device authentication; counts and words are withheld.
+        public var wordListsLocked = false
+        /// Optional inline status notice shown under the Locked words row after a failed unlock.
+        public var wordListsLockNotice: String?
+        /// True when learned words/demotions exist on disk while their lists are withheld.
+        public var hasStoredLearnedData = false
 
         public var hasLearnedData: Bool {
-            !learnedWords.isEmpty || !notYetSwipeable.isEmpty || !demotedWords.isEmpty || hasEmojiHistory
+            hasStoredLearnedData || !learnedWords.isEmpty || !notYetSwipeable.isEmpty
+                || !demotedWords.isEmpty || hasEmojiHistory
         }
 
         public init(
@@ -73,5 +80,7 @@ public extension KeyboardPanelView {
         case endSearch
         /// The learned-word lists by use (true) or alphabetically; for the keyboard to keep.
         case setSortByUse(Bool)
+        /// Authenticate before revealing the locked learned-word lists.
+        case unlockWordLists
     }
 }

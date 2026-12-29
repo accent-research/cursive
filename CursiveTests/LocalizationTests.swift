@@ -221,4 +221,43 @@ struct LocalizationTests {
             }
         }
     }
+
+    @Test func wordListLockStringsTranslateAcrossAllNonEnglishLocales() throws {
+        let appKeys = [
+            "Lock word lists",
+            "Requires Face ID, Touch ID, or your device passcode to view, search, or export "
+                + "learned words in the keyboard and your personal dictionary here. Swiping and "
+                + "predictions still use your words unless Private mode is on.",
+            "Locked",
+            "Passcode required",
+            "Set a passcode in iOS Settings first to lock your word lists.",
+            "Authenticate to turn off Lock word lists.",
+            "Unlock your Cursive word lists.",
+            "Couldn't verify with Face ID or passcode.",
+            "Authenticate to reset Cursive settings.",
+            "Personal dictionary is locked",
+            "Authenticate to view, search, edit, or export your personal dictionary.",
+            "Unlock",
+        ]
+        let kitKeys = [
+            "Locked",
+            "Authenticate to view, search, or edit learned words. Swiping and predictions "
+                + "still use them unless Private mode is on.",
+            "Unlock your learned words.",
+            "Set a passcode in iOS Settings to unlock word lists, or turn off Lock word lists "
+                + "in the Cursive app.",
+            "Couldn't verify with Face ID or passcode here. To view learned words, turn off "
+                + "Lock word lists in the Cursive app.",
+        ]
+        for code in Self.supportedLocales where code != "en" {
+            for key in appKeys {
+                let value = try localized(key, in: .main, code: code)
+                #expect(value != key, "Cursive missing '\(code)' translation for \(key)")
+            }
+            for key in kitKeys {
+                let value = try localized(key, in: KeyboardKitStrings.baseBundle, code: code)
+                #expect(value != key, "CursiveKeyboardKit missing '\(code)' translation for \(key)")
+            }
+        }
+    }
 }

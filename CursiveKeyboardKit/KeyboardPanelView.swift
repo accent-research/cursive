@@ -36,7 +36,7 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     var sections: [Section] {
         switch page {
         case .main:
-            [.learning, .wordsLink]
+            state.wordListsLocked ? [.learning, .wordsLink, .deleteAll] : [.learning, .wordsLink]
         // The swipeable words are this page's own list (user, 2026-11-13), last: long lists
         // go at the bottom of a page, with every row and button above them.
         case .words: isSearching ? [.search, .words] : [.wordLists, .deleteAll, .sort, .search, .words]
@@ -272,6 +272,10 @@ public final class KeyboardPanelView: UIView, UITableViewDataSource, UITableView
     public func show(_ newState: State) {
         state = newState
         armed = nil
+        if newState.wordListsLocked && page != .main {
+            showPage(.main)
+            return
+        }
         applyLocalizedChrome()
         table.reloadData()
     }

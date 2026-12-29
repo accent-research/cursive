@@ -106,6 +106,7 @@ extension KeyboardViewController {
         var buttonShapesOverride: Bool?
         var differentiateWithoutColorOverride: Bool?
         var reduceMotionOverride: Bool?
+        var wordListAuthenticator: (any WordListAuthenticating)?
         var announcements: [String] = []
 
         init(

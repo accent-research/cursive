@@ -7,6 +7,8 @@ import UniformTypeIdentifiers
 /// changes. Import and export go through the Files app.
 struct PersonalDictionaryView: View {
     @Binding var dictionary: PersonalDictionary
+    var isLocked = false
+    var onUnlock: (() async -> Bool)?
     @State private var search = ""
     @State private var isAdding = false
     @State private var editing: String?
@@ -17,6 +19,7 @@ struct PersonalDictionaryView: View {
     @State private var isConfirmingDeleteAll = false
     @State var message: String?
     @State var isReading = false
+    @State private var didAutoPromptUnlock = false
 
     /// Files bigger than this aren't read (a whole Wiktionary extract is gigabytes).
     nonisolated static let maxImportBytes = 200_000_000
@@ -26,6 +29,41 @@ struct PersonalDictionaryView: View {
     }
 
     var body: some View {
+        Group {
+            if isLocked {
+                lockedView
+            } else {
+                unlockedView
+            }
+        }
+        .onChange(of: isLocked) { _, locked in
+            if !locked {
+                didAutoPromptUnlock = false
+            }
+        }
+    }
+
+    private var lockedView: some View {
+        ContentUnavailableView {
+            Label("Personal dictionary is locked", systemImage: "lock.fill")
+        } description: {
+            Text("Authenticate to view, search, edit, or export your personal dictionary.")
+        } actions: {
+            Button("Unlock") {
+                Task { @MainActor in _ = await onUnlock?() }
+            }
+            .buttonStyle(.borderedProminent)
+            .accessibilityIdentifier("unlockPersonalDictionaryButton")
+        }
+        .navigationTitle("Personal dictionary")
+        .task {
+            guard !didAutoPromptUnlock else { return }
+            didAutoPromptUnlock = true
+            _ = await onUnlock?()
+        }
+    }
+
+    private var unlockedView: some View {
         List {
             // Actions and notes first: the list can run to 10,000 words.
             Section {
