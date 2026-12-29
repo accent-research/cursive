@@ -31,7 +31,7 @@ struct ThemePickerView: View {
                     .accessibilityIdentifier("liquidGlass")
             } footer: {
                 Text("""
-                    \(library.theme(isDark: isDark).name): glass keys over Apple's keyboard background, \
+                    \(library.theme(isDark: isDark).displayName): glass keys over Apple's keyboard background, \
                     light or dark with the iPhone, like Apple's keyboard; off, the theme's own \
                     background and solid keys. On by default for most built-in themes.
                     """)
@@ -91,7 +91,7 @@ struct ThemePickerView: View {
             } label: {
                 HStack(spacing: 12) {
                     ThemeSwatch(theme: theme)
-                    Text(theme.name)
+                    Text(theme.displayName)
                         .foregroundStyle(.primary)
                     Spacer()
                     if library.themeID(isDark: isDark) == theme.id {

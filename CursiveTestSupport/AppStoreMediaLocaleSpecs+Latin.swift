@@ -51,7 +51,7 @@ extension LocaleMediaSpec {
             )
         ),
         "de-DE": .init(
-            ascLocale: "de-DE", languageID: "de", layoutID: "qwertz",
+            ascLocale: "de-DE", languageID: "de", layoutID: "qwertzUmlaut",
             anchorKey: "g", dictionarySearch: "tastatur",
             inputMode: .swipe(
                 screenshotWords: [w("schreibe"), w("schnell"), w("privat")],
@@ -171,8 +171,8 @@ extension LocaleMediaSpec {
             ascLocale: "pl", languageID: "pl", layoutID: "qwerty",
             anchorKey: "g", dictionarySearch: "klawiatura",
             inputMode: .swipe(
-                screenshotWords: [w("prosto"), w("szybko"), w("prywatnie")],
-                expectedScreenshot: "Prosto szybko prywatnie",
+                screenshotWords: [w("twoje"), w("slowa", "słowa"), w("prywatnie")],
+                expectedScreenshot: "Twoje słowa prywatnie",
                 videoSentences: [
                     s(["prosto", "szybko", "prywatnie"]),
                     .init(words: [w("zawsze"), w("offline", gesture: .loopAllCaps)], terminator: .doubleSpace),
@@ -228,7 +228,7 @@ extension LocaleMediaSpec {
             )
         ),
         "tr": .init(
-            ascLocale: "tr", languageID: "tr", layoutID: "qwerty",
+            ascLocale: "tr", languageID: "tr", layoutID: "qwertyTurkish",
             anchorKey: "g", dictionarySearch: "klavye",
             inputMode: .swipe(
                 screenshotWords: [w("merhaba"), w("gizli"), w("klavye")],
@@ -237,7 +237,7 @@ extension LocaleMediaSpec {
                     .init(words: [
                         w("gizli"), w("klavye"), w("zaman"), w("offline", gesture: .loopAllCaps),
                     ], terminator: .doubleSpace),
-                    .init(words: [w("kelimeler"), w("guvenli", "güvenli")], terminator: .doubleSpace),
+                    .init(words: [w("kelimeler"), w("güvenli")], terminator: .doubleSpace),
                 ],
                 expectedVideo: "Gizli klavye zaman OFFLINE. Kelimeler güvenli."
             )

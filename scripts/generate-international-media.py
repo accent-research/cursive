@@ -163,6 +163,8 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--locales", default=",".join(DEFAULT_LOCALES))
     parser.add_argument("--devices", default=",".join(DEFAULT_DEVICES))
     parser.add_argument("--skip-initial-build", action="store_true")
+    parser.add_argument("--force", action="store_true", help="Re-run all requested units even if complete")
+    parser.add_argument("--themes-only", action="store_true", help="Refresh only 3-themes screenshots")
     parser.add_argument("--dry-run", action="store_true")
     return parser.parse_args()
 
@@ -177,7 +179,10 @@ def main() -> int:
     devices = [item.strip() for item in args.devices.split(",") if item.strip()]
 
     queue = [(loc, dev) for loc in locales for dev in devices]
-    pending = [(loc, dev) for loc, dev in queue if not is_unit_complete(out_dir, loc, dev)]
+    if args.force or args.themes_only:
+        pending = list(queue)
+    else:
+        pending = [(loc, dev) for loc, dev in queue if not is_unit_complete(out_dir, loc, dev)]
     reason = pause_reason(out_dir)
 
     if args.dry_run:
@@ -197,7 +202,11 @@ def main() -> int:
         "completed": len(queue) - len(pending),
         "failed": [],
         "current": None,
-        "done": [f"{loc}/{dev}" for loc, dev in queue if is_unit_complete(out_dir, loc, dev)],
+        "done": (
+            []
+            if (args.force or args.themes_only)
+            else [f"{loc}/{dev}" for loc, dev in queue if is_unit_complete(out_dir, loc, dev)]
+        ),
     }
     write_status(out_dir, status)
 
@@ -229,10 +238,13 @@ def main() -> int:
         ]
         if dev == "iphone" and loc in SITE_LOCALES:
             cmd.append("--site-dark")
+        if args.themes_only:
+            cmd.append("--themes-only")
         cmd.append(dev)
         proc = subprocess.run(cmd, cwd=repo_root, check=False)
         elapsed = time.monotonic() - started
-        if proc.returncode == 0 and is_unit_complete(out_dir, loc, dev):
+        unit_ok = proc.returncode == 0 and (args.themes_only or is_unit_complete(out_dir, loc, dev))
+        if unit_ok:
             log(f"finished {unit} in {elapsed:.1f}s")
             status["done"].append(unit)
             status["completed"] = len(status["done"])

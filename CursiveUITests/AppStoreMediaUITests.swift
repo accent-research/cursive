@@ -113,11 +113,31 @@ final class AppStoreMediaUITests: XCTestCase {
             tapText(prefix, charDelay: 0.09)
             Thread.sleep(forTimeInterval: 0.35)
             shot(name)
+        case let .zhuyin(words, _, _, _):
+            for word in words.dropLast() {
+                tapComposedWord(word.keys, charDelay: 0.09)
+                quickTap("key-space", pressDuration: 0.05, after: 0.14)
+            }
+            if let last = words.last {
+                tapComposedWord(last.keys, charDelay: 0.09)
+                waitForExpectedTop1(last.expected, arrivalTime: 0.15)
+                shot(name)
+            }
+        case let .kanaFlick(words, _, _, _):
+            for word in words.dropLast() {
+                flickKanaWord(word.keys, charDelay: 0.11)
+                quickTap("key-space", pressDuration: 0.05, after: 0.14)
+            }
+            if let last = words.last {
+                flickKanaWord(last.keys, charDelay: 0.11)
+                waitForExpectedTop1(last.expected, arrivalTime: 0.15)
+                shot(name)
+            }
         }
     }
 
     /// Relaunches the app, taps through the links, and takes a shot of the page reached.
-    private func page(
+    func page(
         _ name: String, through links: [String], settle: TimeInterval = 1.5,
         arguments: [String] = [], scroll: Int = 0, scrollToTop: Bool = false
     ) {
@@ -155,7 +175,7 @@ final class AppStoreMediaUITests: XCTestCase {
         shot(name)
     }
 
-    private func launch(extra: [String] = []) {
+    func launch(extra: [String] = []) {
         app.terminate()
         keyFrames = [:]
         app.launchArguments = [
@@ -181,6 +201,12 @@ final class AppStoreMediaUITests: XCTestCase {
         case let .tapOnly(_, _, _, videoText, expectedVideo):
             expected = expectedVideo
             startedAt = recordTapVideo(videoText)
+        case let .zhuyin(_, _, sentences, expectedVideo):
+            expected = expectedVideo
+            startedAt = recordZhuyinVideo(sentences)
+        case let .kanaFlick(_, _, sentences, expectedVideo):
+            expected = expectedVideo
+            startedAt = recordKanaFlickVideo(sentences)
         }
         let endedAt = Date()
         print("CURSIVE_MEDIA_END \(endedAt.timeIntervalSince1970)")
@@ -234,7 +260,10 @@ final class AppStoreMediaUITests: XCTestCase {
         return startedAt
     }
 
-    private func openTryIt(extra: [String] = []) throws {
+}
+
+extension AppStoreMediaUITests {
+    func openTryIt(extra: [String] = []) throws {
         launch(extra: extra)
         let space = app.descendants(matching: .any)["key-space"].firstMatch
         let anchor = app.descendants(matching: .any)["key-\(spec.anchorKey)"].firstMatch
@@ -258,9 +287,17 @@ final class AppStoreMediaUITests: XCTestCase {
         }
         Thread.sleep(forTimeInterval: 1.0)
     }
-}
 
-extension AppStoreMediaUITests {
+    /// Refreshes only the Light Mode Themes screenshot (`--themes-only`).
+    func testThemesOnly() {
+        page("3-themes", through: ["themeLink", "lightThemeLink", "theme-Solarized Dark"], scrollToTop: true)
+    }
+
+    /// Refreshes only the Dark Mode Themes screenshot for the website (`--themes-only --site-dark`).
+    func testSiteDarkThemesOnly() {
+        page("3-themes-dark", through: ["themeLink", "darkThemeLink", "theme-Solarized Dark"], scrollToTop: true)
+    }
+
     func keyFrame(_ identifier: String) -> CGRect {
         if let known = keyFrames[identifier] { return known }
         let rect = app.descendants(matching: .any)[identifier].firstMatch.frame

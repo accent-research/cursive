@@ -56,46 +56,34 @@ extension LocaleMediaSpec {
             )
         ),
         "hi": .init(
-            ascLocale: "hi", languageID: "hi", layoutID: "qwerty",
-            anchorKey: "g", dictionarySearch: "हिंदी",
-            inputMode: .swipe(
-                screenshotWords: [
-                    w("namaste", "नमस्ते"),
-                    w("bharat", "भारत"),
-                    w("hindi", "हिंदी"),
-                ],
+            ascLocale: "hi", languageID: "hi", layoutID: "devanagariInScript",
+            anchorKey: "क", dictionarySearch: "हिंदी",
+            inputMode: .tapOnly(
+                screenshotPrefix: "नमस्ते भारत हिं",
+                screenshotRemainder: "दी",
                 expectedScreenshot: "नमस्ते भारत हिंदी",
-                videoSentences: [
-                    .init(words: [
-                        w("namaste", "नमस्ते"),
-                        w("hindi", "हिंदी"),
-                    ], terminator: .numbersPunctuation("।")),
-                    .init(words: [
-                        w("surakshit", "सुरक्षित"),
-                        w("shabd", "शब्द"),
-                    ], terminator: .numbersPunctuation("।")),
-                ],
+                videoText: "नमस्ते हिंदी। सुरक्षित शब्द।",
                 expectedVideo: "नमस्ते हिंदी। सुरक्षित शब्द।"
             )
         ),
         "ja": .init(
-            ascLocale: "ja", languageID: "ja", layoutID: "qwerty",
-            anchorKey: "g", dictionarySearch: "日本",
-            inputMode: .swipe(
+            ascLocale: "ja", languageID: "ja", layoutID: "japaneseKana",
+            anchorKey: "な", dictionarySearch: "日本",
+            inputMode: .kanaFlick(
                 screenshotWords: [
-                    w("nihongo", "日本語"),
-                    w("shizen", "自然"),
-                    w("nyuuryoku", "入力"),
+                    .init(keys: "にほんご", expected: "日本語"),
+                    .init(keys: "しぜん", expected: "自然"),
+                    .init(keys: "にゅうりょく", expected: "入力"),
                 ],
                 expectedScreenshot: "日本語自然入力",
                 videoSentences: [
                     .init(words: [
-                        w("arigatou", "ありがとう"),
-                        w("nihon", "日本"),
+                        .init(keys: "ありがとう", expected: "ありがとう"),
+                        .init(keys: "にほん", expected: "日本"),
                     ], terminator: .numbersPunctuation("。")),
                     .init(words: [
-                        w("anzen", "安全"),
-                        w("anshin", "安心"),
+                        .init(keys: "あんぜん", expected: "安全"),
+                        .init(keys: "あんしん", expected: "安心"),
                     ], terminator: .numbersPunctuation("。")),
                 ],
                 expectedVideo: "ありがとう日本。安全安心。"
@@ -196,27 +184,27 @@ extension LocaleMediaSpec {
             )
         ),
         "zh-Hant": .init(
-            ascLocale: "zh-Hant", languageID: "zh-Hant", layoutID: "qwerty",
-            anchorKey: "g", dictionarySearch: "鍵盤",
-            inputMode: .swipe(
+            ascLocale: "zh-Hant", languageID: "zh-Hant", layoutID: "zhuyin",
+            anchorKey: "ㄍ", dictionarySearch: "鍵盤",
+            inputMode: .zhuyin(
                 screenshotWords: [
-                    w("yinsi", "隱私"),
-                    w("shuru", "輸入"),
-                    w("zhunque", "準確"),
+                    .init(keys: "ㄧㄣˇㄙ", expected: "隱私"),
+                    .init(keys: "ㄕㄨˋㄖㄨˋ", expected: "輸入"),
+                    .init(keys: "ㄓㄨㄣˇㄑㄩㄝˋ", expected: "準確"),
                 ],
                 expectedScreenshot: "隱私輸入準確",
                 videoSentences: [
                     .init(words: [
-                        w("nihao", "你好"),
-                        w("jianpan", "鍵盤"),
+                        .init(keys: "ㄋㄧˇㄏㄠˇ", expected: "你好"),
+                        .init(keys: "ㄐㄧㄢˋㄆㄢˊ", expected: "鍵盤"),
                     ], terminator: .numbersPunctuation("。")),
                     .init(words: [
-                        w("yinsi", "隱私"),
-                        w("anquan", "安全"),
+                        .init(keys: "ㄧㄣˇㄙ", expected: "隱私"),
+                        .init(keys: "ㄢㄑㄩㄢˊ", expected: "安全"),
                     ], terminator: .numbersPunctuation("。")),
                     .init(words: [
-                        w("shuru", "輸入"),
-                        w("zhunque", "準確"),
+                        .init(keys: "ㄕㄨˋㄖㄨˋ", expected: "輸入"),
+                        .init(keys: "ㄓㄨㄣˇㄑㄩㄝˋ", expected: "準確"),
                     ], terminator: .numbersPunctuation("。")),
                 ],
                 expectedVideo: "你好鍵盤。隱私安全。輸入準確。"

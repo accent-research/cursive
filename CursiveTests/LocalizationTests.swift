@@ -261,3 +261,32 @@ struct LocalizationTests {
         }
     }
 }
+
+extension LocalizationTests {
+    @Test func presetThemeNamesLocalizeWhilePreservingCommunityBrands() throws {
+        let translatedKeys = ["Dark", "Light", "High Contrast"]
+        let brandKeys = [
+            ("Solarized Dark", "Solarized"),
+            ("Solarized Light", "Solarized"),
+            ("Gruvbox Dark", "Gruvbox"),
+            ("Gruvbox Light", "Gruvbox"),
+        ]
+        for code in Self.supportedLocales where code != "en" {
+            for key in translatedKeys {
+                let value = try localized(key, in: KeyboardKitStrings.baseBundle, code: code)
+                #expect(value != key, "CursiveKeyboardKit missing '\(code)' translation for theme '\(key)'")
+            }
+            for (key, brand) in brandKeys {
+                let value = try localized(key, in: KeyboardKitStrings.baseBundle, code: code)
+                #expect(value.contains(brand), "CursiveKeyboardKit '\(code)' lost brand '\(brand)' in '\(key)'")
+                #expect(value != key, "CursiveKeyboardKit missing '\(code)' qualifier translation for '\(key)'")
+            }
+            for key in ["Amber", "Amber Light"] {
+                let value = try localized(key, in: KeyboardKitStrings.baseBundle, code: code)
+                #expect(!value.isEmpty, "CursiveKeyboardKit empty '\(code)' value for '\(key)'")
+            }
+        }
+        #expect(KeyboardTheme.nord.displayName == "Nord")
+        #expect(KeyboardTheme.dracula.displayName == "Dracula")
+    }
+}

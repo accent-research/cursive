@@ -44,7 +44,7 @@ extension AppStoreMediaUITests {
     func recordTapVideo(_ text: String) -> Date {
         var neededKeys = Set<String>(["key-space", "key-shift"])
         for scalar in text.unicodeScalars where scalar != " " {
-            let base = LocaleMediaSpec.thaiUnshiftedBase[scalar] ?? scalar
+            let base = LocaleMediaSpec.unshiftedBase(for: scalar, layoutID: spec.layoutID) ?? scalar
             neededKeys.insert("key-\(base)")
         }
         for id in neededKeys {
@@ -64,13 +64,126 @@ extension AppStoreMediaUITests {
         for scalar in text.unicodeScalars {
             if scalar == " " {
                 quickTap("key-space", pressDuration: 0.05, after: charDelay)
-            } else if let base = LocaleMediaSpec.thaiUnshiftedBase[scalar] {
+            } else if let base = LocaleMediaSpec.unshiftedBase(for: scalar, layoutID: spec.layoutID) {
                 quickTap("key-shift", pressDuration: 0.045, after: 0.07)
                 quickTap("key-\(base)", pressDuration: 0.05, after: charDelay)
             } else {
                 quickTap("key-\(scalar)", pressDuration: 0.05, after: charDelay)
             }
         }
+    }
+
+    func tapComposedWord(_ text: String, charDelay: TimeInterval) {
+        for scalar in text.unicodeScalars {
+            quickTap("key-\(scalar)", pressDuration: 0.05, after: charDelay)
+        }
+    }
+
+    func recordZhuyinVideo(_ sentences: [LocaleMediaSpec.ComposedSentence]) -> Date {
+        var neededKeys = Set<String>(["key-space"])
+        var needsNumbers = false
+        for sentence in sentences {
+            for word in sentence.words {
+                for scalar in word.keys.unicodeScalars {
+                    neededKeys.insert("key-\(scalar)")
+                }
+            }
+            if case .numbersPunctuation = sentence.terminator {
+                needsNumbers = true
+            }
+        }
+        if needsNumbers {
+            neededKeys.insert("key-layer-numbers")
+        }
+        for id in neededKeys {
+            _ = centre(id)
+        }
+        let keyCount = sentences.flatMap(\.words).reduce(0) { $0 + $1.keys.unicodeScalars.count + 1 }
+        let charDelay = min(0.26, max(0.14, 13.5 / Double(max(1, keyCount))))
+        let startedAt = Date()
+        print("CURSIVE_MEDIA_START \(startedAt.timeIntervalSince1970)")
+        Thread.sleep(forTimeInterval: 0.45)
+        for (sentenceIndex, sentence) in sentences.enumerated() {
+            let isLast = sentenceIndex == sentences.count - 1
+            for word in sentence.words {
+                tapComposedWord(word.keys, charDelay: charDelay)
+                quickTap("key-space", pressDuration: 0.05, after: 0.16)
+            }
+            finishSentence(sentence.terminator, lastWord: "", lastSeed: 0, isLastSentence: isLast)
+        }
+        return startedAt
+    }
+
+    func flickKanaWord(_ text: String, charDelay: TimeInterval) {
+        for char in text {
+            guard let step = LocaleMediaSpec.kanaFlickStep(for: char) else { continue }
+            performKanaFlick(step, delay: charDelay)
+        }
+    }
+
+    func performKanaFlick(_ step: LocaleMediaSpec.KanaFlickStep, delay: TimeInterval) {
+        let afterBase = step.dakutenTaps > 0 ? 0.08 : delay
+        if step.direction == .center {
+            quickTap("key-\(step.baseKey)", pressDuration: 0.05, after: afterBase)
+        } else {
+            let start = centre("key-\(step.baseKey)")
+            let offset: CGVector = switch step.direction {
+            case .center: .zero
+            case .left: CGVector(dx: -34, dy: 0)
+            case .up: CGVector(dx: 0, dy: -34)
+            case .right: CGVector(dx: 34, dy: 0)
+            case .down: CGVector(dx: 0, dy: 34)
+            }
+            let end = CGPoint(x: start.x + offset.dx, y: start.y + offset.dy)
+            let path = PointerPath(touchAt: toPortrait(start), offset: 0)
+            path.move(to: toPortrait(end), at: 0.06)
+            path.liftUp(at: 0.08)
+            PointerPath.synthesize([path], name: "flick \(step.baseKey)")
+            Thread.sleep(forTimeInterval: afterBase)
+        }
+        for idx in 0 ..< step.dakutenTaps {
+            let isLastTap = idx == step.dakutenTaps - 1
+            quickTap("key-゛", pressDuration: 0.05, after: isLastTap ? delay : 0.08)
+        }
+    }
+
+    func recordKanaFlickVideo(_ sentences: [LocaleMediaSpec.ComposedSentence]) -> Date {
+        var neededKeys = Set<String>(["key-space", "key-゛", "key-、"])
+        for sentence in sentences {
+            for word in sentence.words {
+                for char in word.keys {
+                    if let step = LocaleMediaSpec.kanaFlickStep(for: char) {
+                        neededKeys.insert("key-\(step.baseKey)")
+                    }
+                }
+            }
+        }
+        for id in neededKeys {
+            _ = centre(id)
+        }
+        let stepCount = sentences.flatMap(\.words).reduce(0) { total, word in
+            total + word.keys.reduce(0) { $0 + 1 + (LocaleMediaSpec.kanaFlickStep(for: $1)?.dakutenTaps ?? 0) } + 1
+        }
+        let charDelay = min(0.28, max(0.15, 13.5 / Double(max(1, stepCount))))
+        let startedAt = Date()
+        print("CURSIVE_MEDIA_START \(startedAt.timeIntervalSince1970)")
+        Thread.sleep(forTimeInterval: 0.45)
+        for (sentenceIndex, sentence) in sentences.enumerated() {
+            let isLast = sentenceIndex == sentences.count - 1
+            for word in sentence.words {
+                flickKanaWord(word.keys, charDelay: charDelay)
+                quickTap("key-space", pressDuration: 0.05, after: 0.16)
+            }
+            if case let .numbersPunctuation(symbol) = sentence.terminator,
+               let punctChar = symbol.first,
+               let step = LocaleMediaSpec.kanaFlickStep(for: punctChar)
+            {
+                performKanaFlick(step, delay: isLast ? 0.45 : 0.22)
+            } else {
+                finishSentence(sentence.terminator, lastWord: "", lastSeed: 0, isLastSentence: isLast)
+            }
+        }
+        return startedAt
     }
 
     struct SwipeOptions {
@@ -138,7 +251,7 @@ extension AppStoreMediaUITests {
         )
     }
 
-    private func waitForExpectedTop1(_ expected: String?, arrivalTime: TimeInterval) {
+    func waitForExpectedTop1(_ expected: String?, arrivalTime: TimeInterval) {
         guard let expected, !expected.isEmpty else {
             Thread.sleep(forTimeInterval: arrivalTime * 1.20 + 0.08)
             return

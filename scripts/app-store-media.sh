@@ -23,6 +23,7 @@ PACKS_DIR=${CURSIVE_PACKS_DIR:-"$REPO/ThirdParty/LanguagePacks"}
 SKIP_BUILD=0
 BUILD_ONLY=0
 SITE_DARK=0
+THEMES_ONLY=0
 
 while [ $# -gt 0 ]; do
 	case "$1" in
@@ -41,6 +42,10 @@ while [ $# -gt 0 ]; do
 		;;
 	--site-dark)
 		SITE_DARK=1
+		shift
+		;;
+	--themes-only)
+		THEMES_ONLY=1
 		shift
 		;;
 	--skip-build)
@@ -175,7 +180,11 @@ run() { # kind name type preview-size
 	udid=$(device "$name" "$type")
 	ACTIVE_UDID="$udid"
 	dir="$OUT/$kind"
-	rm -rf "$dir" && mkdir -p "$dir"
+	if [ "$THEMES_ONLY" = 1 ]; then
+		mkdir -p "$dir"
+	else
+		rm -rf "$dir" && mkdir -p "$dir"
+	fi
 	xcrun simctl boot "$udid" 2>/dev/null || true
 	xcrun simctl bootstatus "$udid" -b >/dev/null
 	xcrun simctl ui "$udid" appearance light
@@ -199,6 +208,51 @@ run() { # kind name type preview-size
 	# The iPad: full-screen apps, not windows (a no-op on iPhones).
 	run_test "$udid" "" "$test/testFullScreenApps" >/dev/null 2>&1 ||
 		echo "couldn't set full-screen apps on $kind ($LOCALE)" >&2
+	if [ "$THEMES_ONLY" = 1 ]; then
+		for try in 1 2; do
+			rm -rf "$dir/shots.xcresult"
+			if run_test "$udid" "$dir/shots.xcresult" "$test/testThemesOnly"; then
+				break
+			fi
+			[ "$try" = 2 ] && { echo "themes-only failed twice on $kind ($LOCALE)" >&2; exit 1; }
+		done
+		xcrun xcresulttool export attachments --path "$dir/shots.xcresult" --output-path "$dir/attachments-shots" >/dev/null
+		python3 - "$dir" <<'PY'
+import json, os, shutil, sys
+d = sys.argv[1]
+folder = os.path.join(d, "attachments-shots")
+for test in json.load(open(os.path.join(folder, "manifest.json"))):
+    for a in test["attachments"]:
+        name = a["suggestedHumanReadableName"].split("_")[0]
+        shutil.copy(os.path.join(folder, a["exportedFileName"]), os.path.join(d, name + ".png"))
+PY
+		if [ "$SITE_DARK" = 1 ] && [ "$kind" = "iphone" ]; then
+			xcrun simctl ui "$udid" appearance dark
+			for try in 1 2; do
+				rm -rf "$dir/sitedark.xcresult"
+				if run_test "$udid" "$dir/sitedark.xcresult" "$test/testSiteDarkThemesOnly"; then
+					break
+				fi
+				[ "$try" = 2 ] && { echo "site-dark themes-only failed twice on $kind ($LOCALE)" >&2; exit 1; }
+			done
+			xcrun xcresulttool export attachments --path "$dir/sitedark.xcresult" --output-path "$dir/attachments-sitedark" >/dev/null
+			mkdir -p "$dir/site-dark"
+			python3 - "$dir" <<'PY'
+import json, os, shutil, sys
+d = sys.argv[1]
+folder = os.path.join(d, "attachments-sitedark")
+for test in json.load(open(os.path.join(folder, "manifest.json"))):
+    for a in test["attachments"]:
+        name = a["suggestedHumanReadableName"].split("_")[0]
+        shutil.copy(os.path.join(folder, a["exportedFileName"]), os.path.join(d, "site-dark", name + ".png"))
+PY
+			xcrun simctl ui "$udid" appearance light
+		fi
+		rm -rf "$dir"/attachments-* "$dir/shots.xcresult" "$dir/sitedark.xcresult"
+		cleanup_active_sim
+		echo "$LOCALE/$kind (themes-only): 3-themes.png"
+		return
+	fi
 	# Screenshots come back as test attachments.
 	# Tried twice: the iPad run fails now and then on the first launch.
 	for try in 1 2; do

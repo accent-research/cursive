@@ -86,7 +86,7 @@ public nonisolated struct ThemeLibrary: Codable, Equatable, Sendable {
         copy.id = UUID().uuidString
         liquidGlass[copy.id] = theme.liquidGlass
         let baseName = theme.isPreset
-            ? String(localized: "My \(theme.name)", bundle: KeyboardKitStrings.bundle)
+            ? String(localized: "My \(theme.displayName)", bundle: KeyboardKitStrings.bundle)
             : String(localized: "\(theme.name) Copy", bundle: KeyboardKitStrings.bundle)
         copy.name = uniqueName(startingWith: baseName)
         custom.append(Self.stored(copy))
