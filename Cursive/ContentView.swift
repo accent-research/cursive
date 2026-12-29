@@ -19,6 +19,7 @@ struct ContentView: View {
     @State private var dictionaryPacks = DictionaryPackStore.loadPacks()
     @State private var themes = ThemeLibrary.load()
     @State private var languagePackManager = LanguagePackManager()
+    @State private var wordListLock = WordListLockController()
 
     var body: some View {
         NavigationStack {
@@ -113,7 +114,8 @@ struct ContentView: View {
                         NavigationLink {
                             LearningSettingsView(
                                 settings: $settings, dictionary: $dictionary,
-                                dictionaryPacks: $dictionaryPacks, deleteRequested: $deleteRequested
+                                dictionaryPacks: $dictionaryPacks, deleteRequested: $deleteRequested,
+                                wordListLock: wordListLock
                             )
                         } label: {
                             LabeledContent {
@@ -160,7 +162,11 @@ struct ContentView: View {
                             titleVisibility: .visible
                         ) {
                             Button("Reset settings", role: .destructive) {
-                                settings = .defaults
+                                Task { @MainActor in
+                                    if await wordListLock.authorizeSettingsReset(settings: settings) {
+                                        settings = .defaults
+                                    }
+                                }
                             }
                         } message: {
                             Text("Themes, your dictionary and learned data stay as they are.")
@@ -227,6 +233,7 @@ struct ContentView: View {
         )
         .languagePackUpdatePrompt(settings: $settings, manager: languagePackManager)
         .onChange(of: scenePhase) { _, phase in
+            wordListLock.handleScenePhase(phase)
             if phase == .active {
                 SystemAccessibility.syncCurrent()
             }

@@ -5,6 +5,10 @@ extension KeyboardPanelView {
         searchQuery != nil
     }
 
+    public func showWordsPage() {
+        showPage(.words)
+    }
+
     public func setSearchQuery(_ query: String?) {
         guard query?.lowercased() != searchQuery else { return }
         searchQuery = query?.lowercased()

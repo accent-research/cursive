@@ -126,10 +126,7 @@ public extension KeyboardPanelView {
             }
             return String(localized: "Learn my words is off in the Cursive app.", bundle: KeyboardKitStrings.bundle)
         case .wordsLink:
-            return String(localized: """
-                Words and how often you use them, nothing else. Stays on this \(UIDevice.current.model). Words you \
-                add on purpose, or import from a file, are in the Cursive app's Personal dictionary.
-                """, bundle: KeyboardKitStrings.bundle)
+            return wordsLinkFooter()
         case .wordLists, .search, .sort: return nil
         case .words:
             return String(localized: """
@@ -157,6 +154,25 @@ public extension KeyboardPanelView {
         }
     }
 
+    private func wordsLinkFooter() -> String {
+        if let notice = state.wordListsLockNotice {
+            return notice
+        }
+        if state.wordListsLocked {
+            return String(
+                localized: """
+                    Authenticate to view, search, or edit learned words. Swiping and predictions \
+                    still use them unless Private mode is on.
+                    """,
+                bundle: KeyboardKitStrings.bundle
+            )
+        }
+        return String(localized: """
+            Words and how often you use them, nothing else. Stays on this \(UIDevice.current.model). Words you \
+            add on purpose, or import from a file, are in the Cursive app's Personal dictionary.
+            """, bundle: KeyboardKitStrings.bundle)
+    }
+
     func tableView(_: UITableView, cellForRowAt indexPath: IndexPath) -> UITableViewCell {
         let cell = UITableViewCell(style: .value1, reuseIdentifier: nil)
         cell.backgroundColor = theme.keyFill
@@ -175,7 +191,11 @@ public extension KeyboardPanelView {
 
     func tableView(_ tableView: UITableView, didSelectRowAt indexPath: IndexPath) {
         if section(indexPath.section) == .wordsLink {
-            showPage(.words)
+            if state.wordListsLocked {
+                onAction?(.unlockWordLists)
+            } else {
+                showPage(.words)
+            }
             return
         }
         if section(indexPath.section) == .wordLists, indexPath.row < wordListPages.count {

@@ -42,6 +42,7 @@ struct KeyboardSettingsTests {
         #expect(settings.symbolHintsShown)
         #expect(!settings.stickyShift)
         #expect(!settings.stickyNumbers)
+        #expect(!settings.lockWordLists)
         #expect(settings.tapDriftThreshold == 1.0)
         #expect(settings.hand == .right)
         #expect(settings.oneHandedWidth == 0.8)
@@ -144,6 +145,7 @@ struct KeyboardSettingsTests {
         settings.symbolHintsShown = useMinimums
         settings.stickyShift = !useMinimums
         settings.stickyNumbers = useMinimums
+        settings.lockWordLists = !useMinimums
         settings.tapDriftThreshold = pick(KeyboardSettings.tapDriftThresholdSpec)
         settings.hand = useMinimums ? .left : .right
         settings.oneHandedWidth = pick(KeyboardSettings.oneHandedWidthSpec)
@@ -198,6 +200,7 @@ struct KeyboardSettingsTests {
         settings.symbolHintsShown = false
         settings.stickyShift = true
         settings.stickyNumbers = true
+        settings.lockWordLists = true
         settings.tapDriftThreshold = 1.6
         settings.hand = .left
         settings.oneHandedWidth = 0.7

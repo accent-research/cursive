@@ -8,5 +8,7 @@
 	<true/>
 	<key>BAUsesAppleHosting</key>
 	<true/>
+	<key>NSFaceIDUsageDescription</key>
+	<string>Authenticate to view or change your Cursive word lists.</string>
 </dict>
 </plist>

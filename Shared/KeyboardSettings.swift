@@ -235,6 +235,10 @@ public nonisolated struct KeyboardSettings: Equatable, Sendable {
     /// Off by default: pairs keep more of what was typed than single words (user, 2026-11-14).
     public var learnPhrases = false
 
+    /// Require Face ID, Touch ID, or device passcode before viewing, searching, or exporting
+    /// learned words in the keyboard's panel or the personal dictionary in the app. Off by default.
+    public var lockWordLists = false
+
     /// Next-word predictions in the empty suggestions bar. They're drawn from the words before
     /// the cursor, so they hint at what was typed; some people want them off for that reason.
     public var predictionsEnabled = true

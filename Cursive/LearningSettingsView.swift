@@ -7,6 +7,7 @@ struct LearningSettingsView: View {
     @Binding var dictionary: PersonalDictionary
     @Binding var dictionaryPacks: [DictionaryPack]
     @Binding var deleteRequested: Bool
+    var wordListLock: WordListLockController
     @State private var isConfirmingDelete = false
     @State private var isConfirmingBackups = false
 
@@ -28,6 +29,19 @@ struct LearningSettingsView: View {
                     isConfirmingBackups = true
                 } else {
                     settings.learnedDataInBackups = false
+                }
+            }
+        )
+    }
+
+    private var lockWordListsBinding: Binding<Bool> {
+        Binding(
+            get: { settings.lockWordLists },
+            set: { newValue in
+                Task { @MainActor in
+                    if let updated = await wordListLock.authorizeLockChange(newValue, settings: settings) {
+                        settings.lockWordLists = updated
+                    }
                 }
             }
         )
@@ -115,10 +129,33 @@ struct LearningSettingsView: View {
             }
 
             Section {
+                Toggle("Lock word lists", isOn: lockWordListsBinding)
+                    .accessibilityIdentifier("lockWordListsToggle")
+            } footer: {
+                Text("""
+                    Requires Face ID, Touch ID, or your device passcode to view, search, or export \
+                    learned words in the keyboard and your personal dictionary here. Swiping and \
+                    predictions still use your words unless Private mode is on.
+                    """)
+            }
+
+            Section {
                 NavigationLink {
-                    PersonalDictionaryView(dictionary: $dictionary)
+                    PersonalDictionaryView(
+                        dictionary: $dictionary,
+                        isLocked: wordListLock.isLocked(settings: settings),
+                        onUnlock: { await wordListLock.unlockWordLists() }
+                    )
                 } label: {
-                    LabeledContent("Personal dictionary", value: dictionary.words.count.formatted())
+                    if wordListLock.isLocked(settings: settings) {
+                        LabeledContent("Personal dictionary") {
+                            Image(systemName: "lock.fill")
+                                .foregroundStyle(.secondary)
+                                .accessibilityLabel("Locked")
+                        }
+                    } else {
+                        LabeledContent("Personal dictionary", value: dictionary.words.count.formatted())
+                    }
                 }
                 .accessibilityIdentifier("personalDictionaryLink")
                 NavigationLink {
@@ -168,5 +205,16 @@ struct LearningSettingsView: View {
         }
         .navigationTitle("Learning")
         .navigationBarTitleDisplayMode(.inline)
+        .alert(
+            "Passcode required",
+            isPresented: Binding(
+                get: { wordListLock.alertMessage != nil },
+                set: { if !$0 { wordListLock.alertMessage = nil } }
+            )
+        ) {
+            Button("OK") { wordListLock.alertMessage = nil }
+        } message: {
+            Text(wordListLock.alertMessage ?? "")
+        }
     }
 }

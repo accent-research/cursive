@@ -43,6 +43,9 @@ extension KeyboardViewController {
         emojiHistoryLoaded?.includedInBackups = settings.learnedDataInBackups
         learnedWords.requiredTrialUses = Int(settings.typoUsesPerDay)
         updatePersonalization()
+        if panelIfLoaded?.isHidden == false {
+            refreshPanel()
+        }
     }
 
     func wipeAllLearningStores() {

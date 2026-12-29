@@ -156685,6 +156685,4374 @@
           }
         }
       }
+    },
+    "Lock word lists": {
+      "localizations": {
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sluit woordelyste"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قفل قوائم الكلمات"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Söz siyahılarını kilidlə"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Блакіраваць спісы слоў"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заключване на списъците с думи"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqueja les llistes de paraules"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uzamknout seznamy slov"
+          }
+        },
+        "cy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cloi rhestrau geiriau"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lås ordlister"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wortlisten sperren"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κλείδωμα λιστών λέξεων"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lock word lists"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquear listas de palabras"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lukusta sõnaloendid"
+          }
+        },
+        "eu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blokeatu hitz-zerrendak"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قفل کردن فهرست‌های واژه"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lukitse sanaluettelot"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I-lock ang mga listahan ng salita"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verrouiller les listes de mots"
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cuir glas ar liostaí focal"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquear listas de palabras"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נעילת רשימות מילים"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "शब्द सूचियाँ लॉक करें"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Szólisták zárolása"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Կողպել բառացանկերը"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunci daftar kata"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Læsa orðalistum"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocca elenchi di parole"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "単語リストをロック"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "სიტყვების სიების დაბლოკვა"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сөздер тізімін құлыптау"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "단어 목록 잠금"
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сөз тизмелерин кулпулоо"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Užrakinti žodžių sąrašus"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloķēt vārdu sarakstus"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заклучи листи на зборови"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үгийн жагсаалтыг түгжих"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunci senarai perkataan"
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Illokkja l-listi tal-kliem"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Woordenlijsten vergrendelen"
+          }
+        },
+        "no": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lås ordlister"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zablokuj listy słów"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquear listas de palavras"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blochează listele de cuvinte"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Блокировать списки слов"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zamknúť zoznamy slov"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zakleni sezname besed"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kyç listat e fjalëve"
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закључај листе речи"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lås ordlistor"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Funga orodha za maneno"
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қулф кардани рӯйхатҳои калимаҳо"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ล็อกรายการคำ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kelime listelerini kilitle"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Блокувати списки слів"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "الفاظ کی فہرستیں لاک کریں"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soʻzlar roʻyxatini qulflash"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Khóa danh sách từ"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "锁定词表"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "鎖定字詞清單"
+          }
+        }
+      }
+    },
+    "Requires Face ID, Touch ID, or your device passcode to view, search, or export learned words in the keyboard and your personal dictionary here. Swiping and predictions still use your words unless Private mode is on.": {
+      "localizations": {
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vereis Face ID, Touch ID of jou toestel se wagkode om aangeleerde woorde in die sleutelbord en jou persoonlike woordeboek hier te bekyk, te deursoek of uit te voer. Veeg en voorspellings gebruik steeds jou woorde tensy Privaatmodus aan is."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "يتطلب Face ID أو Touch ID أو رمز مرور جهازك لعرض الكلمات المتعلّمة في لوحة المفاتيح وقاموسك الشخصي هنا أو البحث فيها أو تصديرها. يظل السحب والتوقّعات يستخدمان كلماتك ما لم يكن الوضع الخاص قيد التشغيل."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klaviaturadakı öyrənilmiş sözlərə və buradakı şəxsi lüğətinizə baxmaq, axtarmaq və ya ixrac etmək üçün Face ID, Touch ID və ya cihazınızın giriş kodunu tələb edir. Məxfi rejim açıq olmadıqca sürüşdürmə və proqnozlar sözlərinizdən istifadə etməyə davam edir."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Патрабуе Face ID, Touch ID або код-пароль прылады, каб праглядаць, шукаць або экспартаваць вывучаныя словы на клавіятуры і ваш асабісты слоўнік тут. Слізганне і прадказанні ўсё роўна выкарыстоўваюць вашы словы, калі не ўключаны прыватны рэжым."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Изисква Face ID, Touch ID или кода за достъп на устройството ви, за да преглеждате, търсите или експортирате научените думи в клавиатурата и личния ви речник тук. Плъзгането и предвижданията продължават да използват думите ви, освен ако поверителният режим не е включен."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requereix Face ID, Touch ID o el codi del dispositiu per veure, cercar o exportar les paraules apreses al teclat i el diccionari personal aquí. El lliscament i les prediccions continuen usant les teves paraules tret que el Mode privat estigui activat."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vyžaduje Face ID, Touch ID nebo přístupový kód zařízení k zobrazení, vyhledávání či exportu naučených slov v klávesnici a vašeho osobního slovníku zde. Psaní tahem a předpovědi vaše slova nadále používají, pokud není zapnutý soukromý režim."
+          }
+        },
+        "cy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mae angen Face ID, Touch ID, neu gyfrin-god eich dyfais i weld, chwilio, neu allforio geiriau wedi’u dysgu yn y bysellfwrdd a’ch geiriadur personol yma. Mae llusgo a rhagfynegiadau yn parhau i ddefnyddio’ch geiriau oni bai bod Modd preifat ymlaen."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kræver Face ID, Touch ID eller enhedens adgangskode for at se, søge i eller eksportere lærte ord i tastaturet og din personlige ordbog her. Swipe og forudsigelser bruger stadig dine ord, medmindre Privat tilstand er slået til."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Erfordert Face ID, Touch ID oder deinen Gerätecode, um gelernte Wörter in der Tastatur und dein persönliches Wörterbuch hier anzusehen, zu durchsuchen oder zu exportieren. Wischen und Vorhersagen nutzen deine Wörter weiterhin, sofern der Privatmodus nicht aktiviert ist."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Απαιτεί Face ID, Touch ID ή τον κωδικό της συσκευής σας για προβολή, αναζήτηση ή εξαγωγή των εκμαθημένων λέξεων στο πληκτρολόγιο και του προσωπικού λεξικού σας εδώ. Το σύρσιμο και οι προβλέψεις συνεχίζουν να χρησιμοποιούν τις λέξεις σας, εκτός αν είναι ενεργή η Ιδιωτική λειτουργία."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requires Face ID, Touch ID, or your device passcode to view, search, or export learned words in the keyboard and your personal dictionary here. Swiping and predictions still use your words unless Private mode is on."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requiere Face ID, Touch ID o el código del dispositivo para ver, buscar o exportar las palabras aprendidas en el teclado y tu diccionario personal aquí. El deslizamiento y las predicciones siguen usando tus palabras salvo que el modo privado esté activado."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nõuab Face ID-d, Touch ID-d või seadme pääsukoodi, et vaadata, otsida või eksportida klaviatuuri õpitud sõnu ja siinset isiklikku sõnastikku. Libistamine ja ennustused kasutavad teie sõnu endiselt, kui privaatrežiim pole sisse lülitatud."
+          }
+        },
+        "eu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID, Touch ID edo gailuaren pasakodea behar da teklatuko ikasitako hitzak eta hemengo hiztegi pertsonala ikusteko, bilatzeko edo esportatzeko. Irristatzeak eta iragarpenek zure hitzak erabiltzen jarraitzen dute, modu pribatua aktibatuta ez badago."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای مشاهده، جست‌وجو یا خروجی گرفتن از واژه‌های آموخته‌شده در صفحه‌کلید و واژه‌نامهٔ شخصی خود در اینجا، به Face ID، Touch ID یا رمز دستگاه نیاز است. کشیدن و پیش‌بینی‌ها همچنان از واژه‌های شما استفاده می‌کنند مگر اینکه حالت خصوصی روشن باشد."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Edellyttää Face ID:tä, Touch ID:tä tai laitteen pääsykoodia, jotta voit tarkastella, hakea tai viedä näppäimistön opittuja sanoja ja omaa sanakirjaasi täällä. Pyyhkäisy ja ennusteet käyttävät sanojasi edelleen, ellei yksityinen tila ole päällä."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nangangailangan ng Face ID, Touch ID, o passcode ng iyong device upang tingnan, hanapin, o i-export ang mga natutunang salita sa keyboard at ang personal na diksyunaryo mo rito. Ginagamit pa rin ng pag-swipe at mga hula ang mga salita mo maliban kung naka-on ang pribadong mode."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requiert Face ID, Touch ID ou le code de votre appareil pour consulter, rechercher ou exporter les mots appris dans le clavier et votre dictionnaire personnel ici. Le glissement et les prédictions continuent d’utiliser vos mots sauf si le Mode privé est activé."
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Teastaíonn Face ID, Touch ID, nó paschód do ghléis chun focail foghlamtha sa mhéarchlár agus d’fhoclóir pearsanta anseo a fheiceáil, a chuardach, nó a easpórtáil. Úsáideann sváil agus tuartha do chuid focal fós mura bhfuil Mód príobháideach ann."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Require Face ID, Touch ID ou o código do dispositivo para ver, buscar ou exportar as palabras aprendidas no teclado e o teu dicionario persoal aquí. O deslizamento e as predicións seguen usando as túas palabras agás que o modo privado estea activado."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נדרשים Face ID, Touch ID או קוד הגישה של המכשיר כדי להציג, לחפש או לייצא מילים שנלמדו במקלדת ואת המילון האישי שלך כאן. החלקה וחיזויים עדיין משתמשים במילים שלך, אלא אם מצב פרטי מופעל."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "यहाँ कीबोर्ड में सीखे गए शब्दों और आपके व्यक्तिगत शब्दकोश को देखने, खोजने या एक्सपोर्ट करने के लिए Face ID, Touch ID या आपके डिवाइस के पासकोड की आवश्यकता होती है। जब तक निजी मोड चालू न हो, स्वाइपिंग और पूर्वानुमान आपके शब्दों का उपयोग करते रहेंगे।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID, Touch ID vagy a készülék jelkódja szükséges a billentyűzeten tanult szavak és az Ön személyes szótárának megtekintéséhez, kereséséhez vagy exportálásához. A csúsztatás és az előrejelzések továbbra is használják a szavait, kivéve, ha a Privát mód be van kapcsolva."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ստեղնաշարի սովորած բառերը և ձեր անձնական բառարանն այստեղ դիտելու, որոնելու կամ արտահանելու համար պահանջվում է Face ID, Touch ID կամ սարքի անցակոդը։ Սահեցնելով մուտքագրումն ու կանխատեսումները շարունակում են օգտագործել ձեր բառերը, եթե Մասնավոր ռեժիմը միացված չէ։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memerlukan Face ID, Touch ID, atau kode sandi perangkat untuk melihat, mencari, atau mengekspor kata yang dipelajari di papan ketik dan kamus pribadi Anda di sini. Gesek dan prediksi tetap menggunakan kata-kata Anda kecuali mode Privat aktif."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krefst Face ID, Touch ID eða aðgangskóða tækisins til að skoða, leita að eða flytja út lærð orð á lyklaborðinu og persónulegu orðabókina þína hér. Straukritun og orðspár nota áfram orðin þín nema einkahamur sé virkur."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Richiede Face ID, Touch ID o il codice del dispositivo per visualizzare, cercare o esportare le parole apprese dalla tastiera e il tuo dizionario personale qui. Scorrimento e previsioni continuano a usare le tue parole, a meno che la modalità privata non sia attiva."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "キーボードで学習した単語と個人用辞書をここで表示、検索、または書き出すには、Face ID、Touch ID、またはデバイスのパスコードが必要です。プライベートモードがオンでない限り、スワイプ入力と予測変換では引き続きこれらの単語が使用されます。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "აქ კლავიატურაში ნასწავლი სიტყვებისა და თქვენი პირადი ლექსიკონის სანახავად, მოსაძებნად ან ექსპორტისთვის საჭიროა Face ID, Touch ID ან მოწყობილობის წვდომის კოდი. სრიალით აკრეფა და პროგნოზები კვლავ იყენებს თქვენს სიტყვებს, თუ პირადი რეჟიმი ჩართული არ არის."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Пернетақтадағы үйренілген сөздер мен жеке сөздігіңізді осында көру, іздеу немесе экспорттау үшін Face ID, Touch ID немесе құрылғының кіру коды қажет. Жеке режим қосулы болмаса, сырғытып теру мен болжамдар сөздеріңізді әлі де пайдаланады."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "키보드에서 학습한 단어와 개인 사전을 여기에서 보거나 검색하거나 내보내려면 Face ID, Touch ID 또는 기기 암호가 필요합니다. 비공개 모드가 켜져 있지 않으면 스와이프 및 예측에 계속 이 단어가 사용됩니다."
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Баскычтоптогу үйрөнүлгөн сөздөрдү жана жеке сөздүгүңүздү бул жерде көрүү, издөө же экспорттоо үчүн Face ID, Touch ID же түзмөктүн кирүү коду талап кылынат. Жеке режим күйүп турбаса, сүрүп терүү жана божомолдор сөздөрүңүздү колдоно берет."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Norint čia peržiūrėti, ieškoti arba eksportuoti klaviatūroje išmoktus žodžius ir asmeninį žodyną, reikia Face ID, Touch ID arba įrenginio prieigos kodo. Braukimas ir spėjimai toliau naudoja jūsų žodžius, nebent įjungtas privatus režimas."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lai šeit skatītu, meklētu vai eksportētu tastatūrā apgūtos vārdus un savu personīgo vārdnīcu, ir nepieciešams Face ID, Touch ID vai ierīces piekļuves kods. Rakstīšana velkot un prognozes joprojām izmanto jūsu vārdus, ja vien nav ieslēgts privātais režīms."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потребен е Face ID, Touch ID или код за пристап на уредот за да ги прегледувате, пребарувате или извезувате научените зборови на тастатурата и вашиот личен речник овде. Лизгањето и предвидувањата сè уште ги користат вашите зборови освен ако не е вклучен Приватниот режим."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Гарын сурсан үгс болон хувийн толь бичгээ энд харах, хайх эсвэл экспортлохын тулд Face ID, Touch ID эсвэл төхөөрөмжийн нууц код шаардлагатай. Хувийн горим асаагүй бол шударч бичих болон таамаглал нь таны үгсийг ашигласаар байх болно."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Memerlukan Face ID, Touch ID atau kod laluan peranti anda untuk melihat, mencari atau mengeksport perkataan yang dipelajari dalam papan kekunci dan kamus peribadi anda di sini. Leretan dan ramalan masih menggunakan perkataan anda melainkan mod Peribadi diaktifkan."
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jeħtieġ Face ID, Touch ID, jew il-kodiċi ta’ aċċess tat-tagħmir tiegħek biex tara, tfittex, jew tesporta kliem li tgħallimt fit-tastiera u d-dizzjunarju personali tiegħek hawnhekk. Il-kitba billi tkaxkar u t-tbassir xorta jużaw kliemek sakemm il-modalità Privata ma tkunx mixgħula."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vereist Face ID, Touch ID of de toegangscode van je apparaat om hier geleerde woorden op het toetsenbord en je persoonlijk woordenboek te bekijken, te doorzoeken of te exporteren. Vegen en voorspellingen blijven je woorden gebruiken, tenzij de privémodus is ingeschakeld."
+          }
+        },
+        "no": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Krever Face ID, Touch ID eller enhetens kode for å vise, søke i eller eksportere lærte ord fra tastaturet og den personlige ordboken din her. Sveiping og prediksjoner bruker fortsatt ordene dine med mindre privatmodus er slått på."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wymaga Face ID, Touch ID lub kodu urządzenia, aby wyświetlać, wyszukiwać lub eksportować wyuczone słowa w klawiaturze oraz słownik osobisty tutaj. Przeciąganie i przewidywanie nadal używają Twoich słów, chyba że włączony jest Tryb prywatny."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Exige Face ID, Touch ID ou o código do dispositivo para visualizar, pesquisar ou exportar palavras aprendidas no teclado e seu dicionário pessoal aqui. Deslizar e previsões continuam usando suas palavras, a menos que o Modo privado esteja ativado."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Necesită Face ID, Touch ID sau codul de acces al dispozitivului pentru a vedea, căuta sau exporta cuvintele învățate din tastatură și dicționarul personal aici. Glisarea și predicțiile folosesc în continuare cuvintele tale, cu excepția cazului în care este activat Modul privat."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Требует Face ID, Touch ID или код-пароль устройства для просмотра, поиска или экспорта изученных слов на клавиатуре и личного словаря здесь. Свайп и подсказки продолжают использовать ваши слова, если не включён приватный режим."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vyžaduje Face ID, Touch ID alebo prístupový kód zariadenia na zobrazenie, vyhľadávanie alebo export naučených slov v klávesnici a vášho osobného slovníka tu. Ťahy a predpovede naďalej používajú vaše slová, pokiaľ nie je zapnutý súkromný režim."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahteva Face ID, Touch ID ali kodo za dostop naprave za ogled, iskanje ali izvoz naučenih besed v tipkovnici ter vašega osebnega slovarja tukaj. Drsenje in predlogi še naprej uporabljajo vaše besede, razen če je vklopljen zasebni način."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kërkon Face ID, Touch ID ose kodin e pajisjes për të parë, kërkuar ose eksportuar fjalët e mësuara në tastierë dhe fjalorin personal këtu. Rrëshqitja dhe parashikimet vazhdojnë t’i përdorin fjalët e tua, përveç kur modaliteti privat është aktiv."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Захтева Face ID, Touch ID или шифру уређаја за преглед, претрагу или извоз научених речи на тастатури и вашег личног речника овде. Превлачење и предвиђања и даље користе ваше речи, осим ако је укључен приватни режим."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kräver Face ID, Touch ID eller enhetens lösenkod för att visa, söka eller exportera inlärda ord i tangentbordet och din personliga ordlista här. Svepning och förutsägelser använder fortfarande dina ord om inte privat läge är på."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Inahitaji Face ID, Touch ID au nambari ya siri ya kifaa chako ili kutazama, kutafuta au kuhamisha maneno yaliyojifunzwa kwenye kibodi na kamusi yako binafsi hapa. Utelezeshaji na utabiri bado hutumia maneno yako isipokuwa hali ya faragha imewashwa."
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Барои дидан, ҷустуҷӯ ё содироти калимаҳои омӯхташуда дар клавиатура ва луғати шахсии шумо дар ин ҷо Face ID, Touch ID ё рамзи дастгоҳро талаб мекунад. Агар ҳолати махфӣ фаъол набошад, лағжиш ва пешгӯиҳо ҳанӯз аз калимаҳои шумо истифода мебаранд."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ต้องใช้ Face ID, Touch ID หรือรหัสผ่านอุปกรณ์เพื่อดู ค้นหา หรือส่งออกคำที่เรียนรู้บนแป้นพิมพ์และพจนานุกรมส่วนตัวของคุณที่นี่ การปัดพิมพ์และการคาดเดาคำยังคงใช้คำของคุณ เว้นแต่จะเปิดโหมดส่วนตัวไว้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klavyedeki öğrenilen kelimeleri ve kişisel sözlüğünüzü burada görüntülemek, aramak veya dışa aktarmak için Face ID, Touch ID ya da aygıt parolanızı gerektirir. Gizli mod açık olmadıkça kaydırma ve tahminler kelimelerinizi kullanmaya devam eder."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Вимагає Face ID, Touch ID або код допуску пристрою для перегляду, пошуку чи експорту вивчених слів у клавіатурі та власного словника тут. Свайп і передбачення й надалі використовують ваші слова, якщо не ввімкнено приватний режим."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "کی بورڈ میں سیکھے ہوئے الفاظ اور اپنی ذاتی لغت یہاں دیکھنے، تلاش کرنے یا برآمد کرنے کے لیے Face ID، Touch ID یا آلے کا پاس کوڈ درکار ہے۔ جب تک نجی موڈ چالو نہ ہو، سوائپنگ اور پیش گوئیاں پھر بھی آپ کے الفاظ استعمال کرتی رہتی ہیں۔"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Klaviaturadagi oʻrganilgan soʻzlarni va shaxsiy lugʻatingizni bu yerda koʻrish, qidirish yoki eksport qilish uchun Face ID, Touch ID yoki qurilma kirish kodini talab qiladi. Maxfiy rejim yoniq boʻlmasa, sirpantirib yozish va bashoratlar soʻzlaringizdan foydalanishda davom etadi."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Yêu cầu Face ID, Touch ID hoặc mật mã thiết bị để xem, tìm kiếm hoặc xuất các từ đã học trong bàn phím và từ điển cá nhân của bạn tại đây. Vuốt và dự đoán vẫn sử dụng các từ của bạn trừ khi chế độ riêng tư đang bật."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要 Face ID、Touch ID 或设备密码才能在此查看、搜索或导出键盘中已学的词汇和个人词典。除非开启私密模式，否则滑动和预测仍会使用你的词汇。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要 Face ID、Touch ID 或裝置密碼，才能在此檢視、搜尋或匯出鍵盤中的已學習字詞與個人辭典。除非開啟隱私模式，否則滑動與預測仍會使用你的字詞。"
+          }
+        }
+      }
+    },
+    "Locked": {
+      "localizations": {
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesluit"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "مقفلة"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilidlidir"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заблакіравана"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заключено"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloquejat"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uzamčeno"
+          }
+        },
+        "cy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wedi’i gloi"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Låst"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gesperrt"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Κλειδωμένο"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Locked"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqueado"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lukustatud"
+          }
+        },
+        "eu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blokeatuta"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قفل‌شده"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lukittu"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naka-lock"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Verrouillé"
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Faoi ghlas"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqueado"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נעול"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "लॉक है"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zárolva"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Կողպված է"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Terkunci"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Læst"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloccato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ロック中"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დაბლოკილია"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Құлыпталған"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잠김"
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кулпуланган"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Užrakinta"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloķēts"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заклучено"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Түгжигдсэн"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dikunci"
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Illokkjat"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vergrendeld"
+          }
+        },
+        "no": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Låst"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zablokowane"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bloqueado"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Blocat"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заблокировано"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zamknuté"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zaklenjeno"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "E kyçur"
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Закључано"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Låst"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imefungwa"
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Қулфшуда"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ล็อกอยู่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilitli"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Заблоковано"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "لاک ہے"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qulflangan"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Đã khóa"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已锁定"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已鎖定"
+          }
+        }
+      }
+    },
+    "Passcode required": {
+      "localizations": {
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wagkode vereis"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رمز المرور مطلوب"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Giriş kodu tələb olunur"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Патрабуецца код-пароль"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Необходим е код за достъп"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cal un codi"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vyžadován kód"
+          }
+        },
+        "cy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angen cyfrin-god"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Adgangskode påkrævet"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code erforderlich"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Απαιτείται κωδικός"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Passcode required"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Se requiere un código"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vajalik on pääsukood"
+          }
+        },
+        "eu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pasakodea behar da"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "رمز دستگاه لازم است"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Pääsykoodi vaaditaan"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kailangan ng passcode"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Code requis"
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Paschód de dhíth"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Requírese un código"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "נדרש קוד גישה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "पासकोड आवश्यक है"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Jelkód szükséges"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Անցակոդ է պահանջվում"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kode sandi diperlukan"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aðgangskóða krafist"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Codice richiesto"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パスコードが必要です"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "საჭიროა წვდომის კოდი"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кіру коды қажет"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "암호 필요"
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кирүү коду талап кылынат"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Reikalingas prieigos kodas"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nepieciešams piekļuves kods"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потребен е код за пристап"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Нууц код шаардлагатай"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kod laluan diperlukan"
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Meħtieġ kodiċi ta’ aċċess"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Toegangscode vereist"
+          }
+        },
+        "no": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kode kreves"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Wymagany kod"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Código necessário"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cod de acces necesar"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Требуется код-пароль"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vyžaduje sa prístupový kód"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Zahtevana je koda za dostop"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kërkohet kod kalimi"
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потребна је шифра"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lösenkod krävs"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nambari ya siri inahitajika"
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рамз лозим аст"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ต้องใช้รหัสผ่าน"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Parola gerekli"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потрібен код допуску"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "پاس کوڈ درکار ہے"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kirish kodi kerak"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cần có mật mã"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要密码"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "需要密碼"
+          }
+        }
+      }
+    },
+    "Set a passcode in iOS Settings first to lock your word lists.": {
+      "localizations": {
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stel eers 'n wagkode in iOS-instellings om jou woordelyste te sluit."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "عيّن رمز مرور في إعدادات iOS أولًا لقفل قوائم الكلمات."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Söz siyahılarınızı kilidləmək üçün əvvəlcə iOS Ayarlarında giriş kodu təyin edin."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спачатку задайце код-пароль у Наладах iOS, каб блакіраваць спісы слоў."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Първо задайте код за достъп в Настройки на iOS, за да заключите списъците си с думи."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configura primer un codi a la Configuració d’iOS per bloquejar les llistes de paraules."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Chcete-li seznamy slov uzamknout, nastavte nejprve přístupový kód v Nastavení iOS."
+          }
+        },
+        "cy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Gosodwch gyfrin-god yng Ngosodiadau iOS yn gyntaf i gloi eich rhestrau geiriau."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Indstil først en adgangskode i iOS-indstillinger for at låse dine ordlister."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lege zuerst in den iOS-Einstellungen einen Code fest, um deine Wortlisten zu sperren."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ορίστε πρώτα έναν κωδικό στις Ρυθμίσεις iOS για να κλειδώσετε τις λίστες λέξεών σας."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Set a passcode in iOS Settings first to lock your word lists."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configura primero un código en los Ajustes de iOS para bloquear tus listas de palabras."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sõnaloendite lukustamiseks määrake esmalt iOS-i seadetes pääsukood."
+          }
+        },
+        "eu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ezarri pasakode bat iOSeko Ezarpenetan lehenik zure hitz-zerrendak blokeatzeko."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای قفل کردن فهرست‌های واژه، ابتدا در تنظیمات iOS یک رمز تعیین کنید."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aseta ensin pääsykoodi iOS:n Asetuksissa sanaluetteloiden lukitsemiseksi."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Magtakda muna ng passcode sa Mga Setting ng iOS upang i-lock ang mga listahan ng salita mo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Définissez d’abord un code dans Réglages iOS pour verrouiller vos listes de mots."
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Socraigh paschód i Socruithe iOS ar dtús chun glas a chur ar do liostaí focal."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Configura primeiro un código nos Axustes de iOS para bloquear as túas listas de palabras."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש להגדיר קוד גישה תחילה בהגדרות של iOS כדי לנעול את רשימות המילים שלך."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपनी शब्द सूचियों को लॉक करने के लिए पहले iOS सेटिंग्स में पासकोड सेट करें।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A szólisták zárolásához először állítson be jelkódot az iOS Beállításaiban."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Բառացանկերը կողպելու համար նախ անցակոդ սահմանեք iOS-ի Կարգավորումներում։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atur kode sandi di Pengaturan iOS terlebih dahulu untuk mengunci daftar kata Anda."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stilltu fyrst aðgangskóða í iOS Stillingum til að læsa orðalistunum þínum."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imposta prima un codice nelle Impostazioni di iOS per bloccare gli elenchi di parole."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "単語リストをロックするには、先にiOSの「設定」でパスコードを設定してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "სიტყვების სიების დასაბლოკად ჯერ დააყენეთ წვდომის კოდი iOS-ის პარამეტრებში."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сөздер тізімін құлыптау үшін алдымен iOS Баптауларында кіру кодын орнатыңыз."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "단어 목록을 잠그려면 먼저 iOS 설정에서 암호를 설정하세요."
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сөз тизмелерин кулпулоо үчүн алгач iOS Жөндөөлөрүндө кирүү кодун орнотуңуз."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Norėdami užrakinti žodžių sąrašus, pirmiausia nustatykite prieigos kodą iOS Nustatymuose."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lai bloķētu vārdu sarakstus, vispirms iestatiet piekļuves kodu iOS Iestatījumos."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прво поставете код за пристап во Поставки на iOS за да ги заклучите вашите листи на зборови."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Үгийн жагсаалтаа түгжихийн тулд эхлээд iOS Тохиргоонд нууц код тохируулна уу."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tetapkan kod laluan dalam Tetapan iOS terlebih dahulu untuk mengunci senarai perkataan anda."
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Issettja kodiċi ta’ aċċess fl-Issettjar ta’ iOS l-ewwel biex tillokkja l-listi tal-kliem tiegħek."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Stel eerst een toegangscode in via iOS-instellingen om je woordenlijsten te vergrendelen."
+          }
+        },
+        "no": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Angi en kode i Innstillinger i iOS først for å låse ordlistene dine."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najpierw ustaw kod w Ustawieniach iOS, aby zablokować listy słów."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Defina um código nos Ajustes do iOS primeiro para bloquear suas listas de palavras."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Setează mai întâi un cod de acces în Configurări iOS pentru a-ți bloca listele de cuvinte."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Сначала задайте код-пароль в Настройках iOS, чтобы заблокировать списки слов."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ak chcete zamknúť zoznamy slov, najskôr nastavte prístupový kód v Nastaveniach iOS."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Najprej nastavite kodo za dostop v Nastavitvah iOS, da zaklenete sezname besed."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vendos më parë një kod kalimi te Cilësimet e iOS për të kyçur listat e fjalëve."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прво подесите шифру у iOS Подешавањима да бисте закључали листе речи."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ställ in en lösenkod i iOS Inställningar först för att låsa dina ordlistor."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Weka nambari ya siri katika Mipangilio ya iOS kwanza ili kufunga orodha zako za maneno."
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Барои қулф кардани рӯйхатҳои калимаҳо аввал дар Танзимоти iOS рамз таъин кунед."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ตั้งค่ารหัสผ่านในการตั้งค่า iOS ก่อนเพื่อล็อกรายการคำของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kelime listelerinizi kilitlemek için önce iOS Ayarlar’da bir parola belirleyin."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Спочатку задайте код допуску в Параметрах iOS, щоб заблокувати списки слів."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اپنی الفاظ کی فہرستیں لاک کرنے کے لیے پہلے iOS کی ترتیبات میں پاس کوڈ مقرر کریں۔"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Soʻzlar roʻyxatini qulflash uchun avval iOS Sozlamalarida kirish kodi oʻrnating."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hãy đặt mật mã trong Cài đặt iOS trước để khóa danh sách từ của bạn."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "请先在 iOS“设置”中设置密码，再锁定你的词表。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "請先在 iOS「設定」中設定密碼，再鎖定你的字詞清單。"
+          }
+        }
+      }
+    },
+    "Authenticate to turn off Lock word lists.": {
+      "localizations": {
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Staaf om Sluit woordelyste af te skakel."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قم بالمصادقة لإيقاف «قفل قوائم الكلمات»."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Söz siyahılarını kilidlə” seçimini söndürmək üçün təsdiqləyin."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прайдзіце аўтэнтыфікацыю, каб выключыць «Блакіраваць спісы слоў»."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потвърдете самоличността си, за да изключите „Заключване на списъците с думи“."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentica’t per desactivar Bloqueja les llistes de paraules."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ověřte se pro vypnutí volby Uzamknout seznamy slov."
+          }
+        },
+        "cy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dilyswch i droi Cloi rhestrau geiriau i ffwrdd."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Godkend for at slå Lås ordlister fra."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Authentifiziere dich, um „Wortlisten sperren“ zu deaktivieren."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πραγματοποιήστε έλεγχο ταυτότητας για απενεργοποίηση του «Κλείδωμα λιστών λέξεων»."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Authenticate to turn off Lock word lists."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentícate para desactivar Bloquear listas de palabras."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentige, et lülitada „Lukusta sõnaloendid” välja."
+          }
+        },
+        "eu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentifikatu \"Blokeatu hitz-zerrendak\" desaktibatzeko."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای خاموش کردن «قفل کردن فهرست‌های واژه» احراز هویت کنید."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todenna poistaaksesi toiminnon ”Lukitse sanaluettelot” käytöstä."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mag-authenticate upang i-off ang I-lock ang mga listahan ng salita."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Authentifiez-vous pour désactiver « Verrouiller les listes de mots »."
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fíordheimhnigh chun \"Cuir glas ar liostaí focal\" a mhúchadh."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentícate para desactivar Bloquear listas de palabras."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לאמת זהות כדי לכבות את ״נעילת רשימות מילים״."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“शब्द सूचियाँ लॉक करें” बंद करने के लिए प्रमाणित करें।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A „Szólisták zárolása” kikapcsolásához hitelesítse magát."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Նույնականացվեք՝ «Կողպել բառացանկերը» գործառույթն անջատելու համար։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentikasi untuk mematikan Kunci daftar kata."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auðkenndu þig til að slökkva á „Læsa orðalistum“."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autenticati per disattivare “Blocca elenchi di parole”."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「単語リストをロック」をオフにするには認証してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დაადასტურეთ ვინაობა „სიტყვების სიების დაბლოკვის“ გამოსართავად."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Сөздер тізімін құлыптау» параметрін өшіру үшін аутентификациядан өтіңіз."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "'단어 목록 잠금'을 끄려면 인증하세요."
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Сөз тизмелерин кулпулоо» параметрин өчүрүү үчүн аутентификациядан өтүңүз."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patvirtinkite tapatybę, kad išjungtumėte „Užrakinti žodžių sąrašus“."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentificējieties, lai izslēgtu iestatījumu “Bloķēt vārdu sarakstus”."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потврдете го идентитетот за да ја исклучите опцијата „Заклучи листи на зборови“."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "«Үгийн жагсаалтыг түгжих» сонголтыг унтраахын тулд баталгаажуулна уу."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sahkan untuk mematikan Kunci senarai perkataan."
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Awtentika biex titfi “Illokkja l-listi tal-kliem”."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Authenticeer om ‘Woordenlijsten vergrendelen’ uit te schakelen."
+          }
+        },
+        "no": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentiser for å slå av «Lås ordlister»."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uwierzytelnij się, aby wyłączyć opcję „Zablokuj listy słów”."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentique-se para desativar “Bloquear listas de palavras”."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentifică-te pentru a dezactiva „Blochează listele de cuvinte”."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подтвердите личность, чтобы выключить «Блокировать списки слов»."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overte totožnosť, aby ste vypli možnosť „Zamknúť zoznamy slov“."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preverite pristnost za izklop možnosti „Zakleni sezname besed“."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentifikohu për të çaktivizuar “Kyç listat e fjalëve”."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потврдите идентитет да бисте искључили „Закључај листе речи“."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentisera för att stänga av ”Lås ordlistor”."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thibitisha utambulisho ili kuzima “Funga orodha za maneno”."
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Барои хомӯш кардани «Қулф кардани рӯйхатҳои калимаҳо» шахсияти худро тасдиқ кунед."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยืนยันตัวตนเพื่อปิด “ล็อกรายการคำ”"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Kelime listelerini kilitle” ayarını kapatmak için kimliğinizi doğrulayın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автентифікуйтеся, щоб вимкнути «Блокувати списки слів»."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“الفاظ کی فہرستیں لاک کریں” بند کرنے کے لیے تصدیق کریں۔"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“Soʻzlar roʻyxatini qulflash” funksiyasini oʻchirish uchun tasdiqlang."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xác thực để tắt “Khóa danh sách từ”."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "验证身份以关闭“锁定词表”。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "驗證身分以關閉「鎖定字詞清單」。"
+          }
+        }
+      }
+    },
+    "Unlock your Cursive word lists.": {
+      "localizations": {
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ontsluit jou Cursive-woordelyste."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "افتح قفل قوائم كلمات Cursive."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive söz siyahılarınızın kilidini açın."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разблакіруйце вашы спісы слоў Cursive."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отключете списъците си с думи в Cursive."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloqueja les llistes de paraules de Cursive."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odemkněte seznamy slov Cursive."
+          }
+        },
+        "cy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datglowch eich rhestrau geiriau Cursive."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lås dine Cursive-ordlister op."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entsperre deine Cursive-Wortlisten."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ξεκλειδώστε τις λίστες λέξεων Cursive."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock your Cursive word lists."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquea tus listas de palabras de Cursive."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avage oma Cursive’i sõnaloendid."
+          }
+        },
+        "eu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desblokeatu zure Cursive hitz-zerrendak."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قفل فهرست‌های واژهٔ Cursive خود را باز کنید."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avaa Cursive-sanaluetteloidesi lukitus."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I-unlock ang iyong mga listahan ng salita sa Cursive."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déverrouillez vos listes de mots Cursive."
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Díghlasáil do liostaí focal Cursive."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquea as túas listas de palabras de Cursive."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ביטול נעילת רשימות המילים שלך ב-Cursive."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपनी Cursive शब्द सूचियाँ अनलॉक करें।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oldja fel a Cursive szólistáit."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ապակողպեք ձեր Cursive բառացանկերը։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka kunci daftar kata Cursive Anda."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aflæstu Cursive-orðalistunum þínum."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sblocca gli elenchi di parole di Cursive."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursiveの単語リストのロックを解除します。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "განბლოკეთ თქვენი Cursive-ის სიტყვების სიები."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive сөздер тізімдерінің құлпын ашыңыз."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive 단어 목록의 잠금을 해제하세요."
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive сөз тизмелеринин кулпусун ачыңыз."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atrakinkite savo „Cursive“ žodžių sąrašus."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atbloķējiet savus Cursive vārdu sarakstus."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отклучете ги вашите листи на зборови во Cursive."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive үгийн жагсаалтынхаа түгжээг тайлна уу."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka kunci senarai perkataan Cursive anda."
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iftaħ il-listi tal-kliem ta’ Cursive tiegħek."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ontgrendel je woordenlijsten in Cursive."
+          }
+        },
+        "no": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lås opp ordlistene dine i Cursive."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odblokuj listy słów Cursive."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloqueie suas listas de palavras do Cursive."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deblochează listele tale de cuvinte Cursive."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разблокируйте списки слов Cursive."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odomknite svoje zoznamy slov Cursive."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odklenite sezname besed Cursive."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shkyç listat e fjalëve të Cursive."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откључајте листе речи апликације Cursive."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lås upp dina ordlistor i Cursive."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fungua orodha zako za maneno za Cursive."
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Рӯйхатҳои калимаҳои Cursive-ро кушоед."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปลดล็อกรายการคำ Cursive ของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive kelime listelerinizin kilidini açın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розблокуйте ваші списки слів Cursive."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اپنی Cursive الفاظ کی فہرستیں ان لاک کریں۔"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive soʻzlar roʻyxatini qulfdan chiqaring."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở khóa danh sách từ Cursive của bạn."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解锁你的 Cursive 词表。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解鎖你的 Cursive 字詞清單。"
+          }
+        }
+      }
+    },
+    "Couldn't verify with Face ID or passcode.": {
+      "localizations": {
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kon nie met Face ID of wagkode verifieer nie."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تعذّر التحقّق باستخدام Face ID أو رمز المرور."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID və ya giriş kodu ilə təsdiqləmək mümkün olmadı."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не ўдалося пацвердзіць праз Face ID або код-пароль."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Неуспешна проверка с Face ID или код за достъп."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No s’ha pogut verificar amb Face ID ni amb el codi."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ověření pomocí Face ID nebo kódu se nezdařilo."
+          }
+        },
+        "cy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Methwyd gwirio gyda Face ID neu gyfrin-god."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunne ikke bekræfte med Face ID eller adgangskode."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Bestätigung mit Face ID oder Code fehlgeschlagen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Δεν ήταν δυνατή η επαλήθευση με Face ID ή κωδικό."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Couldn't verify with Face ID or passcode."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "No se pudo verificar con Face ID ni con el código."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID või pääsukoodiga kinnitamine ebaõnnestus."
+          }
+        },
+        "eu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ezin izan da Face ID edo pasakodearekin egiaztatu."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "تأیید هویت با Face ID یا رمز دستگاه انجام نشد."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Vahvistus Face ID:llä tai pääsykoodilla epäonnistui."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hindi ma-verify gamit ang Face ID o passcode."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossible de vérifier avec Face ID ou le code."
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Níorbh fhéidir fíorú le Face ID nó paschód."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Non se puido verificar con Face ID nin co código."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "לא ניתן היה לאמת באמצעות Face ID או קוד גישה."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID या पासकोड से सत्यापित नहीं हो सका।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nem sikerült az ellenőrzés Face ID-val vagy jelkóddal."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Չհաջողվեց հաստատել Face ID-ով կամ անցակոդով։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak dapat memverifikasi dengan Face ID atau kode sandi."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ekki tókst að staðfesta með Face ID eða aðgangskóða."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Impossibile verificare con Face ID o codice."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face IDまたはパスコードで確認できませんでした。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ვერ მოხერხდა გადამოწმება Face ID-ით ან წვდომის კოდით."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID немесе кіру коды арқылы растау мүмкін болмады."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID 또는 암호로 확인할 수 없습니다."
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID же кирүү коду менен ырастоо мүмкүн болгон жок."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nepavyko patvirtinti naudojant Face ID arba prieigos kodą."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Neizdevās verificēt ar Face ID vai piekļuves kodu."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не можеше да се потврди со Face ID или код за пристап."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID эсвэл нууц кодоор баталгаажуулж чадсангүй."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tidak dapat mengesahkan dengan Face ID atau kod laluan."
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ma stajniex nivverifikaw b’Face ID jew kodiċi ta’ aċċess."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kan niet verifiëren met Face ID of toegangscode."
+          }
+        },
+        "no": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kunne ikke bekrefte med Face ID eller kode."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nie udało się zweryfikować za pomocą Face ID ani kodu."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Não foi possível verificar com Face ID ou código."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nu s-a putut verifica cu Face ID sau codul de acces."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не удалось выполнить проверку с помощью Face ID или код-пароля."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nepodarilo sa overiť pomocou Face ID ani prístupového kódu."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preverjanje s Face ID ali kodo za dostop ni uspelo."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Nuk u verifikua dot me Face ID ose kodin e kalimit."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Није успела провера помоћу Face ID-ја или шифре."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Det gick inte att verifiera med Face ID eller lösenkod."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Imeshindwa kuthibitisha kwa Face ID au nambari ya siri."
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Бо Face ID ё рамз тасдиқ карда нашуд."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ไม่สามารถยืนยันด้วย Face ID หรือรหัสผ่านได้"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID veya parola ile doğrulanamadı."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Не вдалося перевірити за допомогою Face ID чи коду допуску."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID یا پاس کوڈ سے تصدیق نہیں ہو سکی۔"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Face ID yoki kirish kodi orqali tasdiqlab boʻlmadi."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Không thể xác minh bằng Face ID hoặc mật mã."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "无法通过 Face ID 或密码验证。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "無法透過 Face ID 或密碼驗證。"
+          }
+        }
+      }
+    },
+    "Authenticate to reset Cursive settings.": {
+      "localizations": {
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Staaf om Cursive-instellings terug te stel."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قم بالمصادقة لإعادة تعيين إعدادات Cursive."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive ayarlarını sıfırlamaq üçün təsdiqləyin."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прайдзіце аўтэнтыфікацыю, каб скінуць налады Cursive."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потвърдете самоличността си, за да нулирате настройките на Cursive."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentica’t per restablir la configuració de Cursive."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ověřte se pro obnovení nastavení Cursive."
+          }
+        },
+        "cy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dilyswch i ailosod gosodiadau Cursive."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Godkend for at nulstille Cursive-indstillinger."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Authentifiziere dich, um die Cursive-Einstellungen zurückzusetzen."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πραγματοποιήστε έλεγχο ταυτότητας για επαναφορά των ρυθμίσεων Cursive."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Authenticate to reset Cursive settings."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentícate para restablecer los ajustes de Cursive."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentige, et lähtestada Cursive’i seaded."
+          }
+        },
+        "eu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentifikatu Cursive-ren ezarpenak berrezartzeko."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای بازنشانی تنظیمات Cursive احراز هویت کنید."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todenna palauttaaksesi Cursiven asetukset."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mag-authenticate upang i-reset ang mga setting ng Cursive."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Authentifiez-vous pour réinitialiser les réglages de Cursive."
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fíordheimhnigh chun socruithe Cursive a athshocrú."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentícate para restablecer os axustes de Cursive."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לאמת זהות כדי לאפס את הגדרות Cursive."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive सेटिंग्स रीसेट करने के लिए प्रमाणित करें।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A Cursive beállításainak visszaállításához hitelesítse magát."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Նույնականացվեք՝ Cursive-ի կարգավորումները վերակայելու համար։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentikasi untuk mengatur ulang pengaturan Cursive."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auðkenndu þig til að endurstilla stillingar Cursive."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autenticati per ripristinare le impostazioni di Cursive."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursiveの設定をリセットするには認証してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დაადასტურეთ ვინაობა Cursive-ის პარამეტრების ჩამოსაყრელად."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive баптауларын қалпына келтіру үшін аутентификациядан өтіңіз."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive 설정을 재설정하려면 인증하세요."
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive жөндөөлөрүн баштапкы абалга келтирүү үчүн аутентификациядан өтүңүз."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patvirtinkite tapatybę, kad atkurtumėte „Cursive“ nustatymus."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentificējieties, lai atiestatītu Cursive iestatījumus."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потврдете го идентитетот за да ги ресетирате поставките на Cursive."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive-ийн тохиргоог анхны байдалд нь оруулахын тулд баталгаажуулна уу."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sahkan untuk menetapkan semula tetapan Cursive."
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Awtentika biex tirrisettja l-issettjar ta’ Cursive."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Authenticeer om de instellingen van Cursive opnieuw in te stellen."
+          }
+        },
+        "no": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentiser for å tilbakestille innstillingene i Cursive."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uwierzytelnij się, aby zresetować ustawienia Cursive."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentique-se para redefinir os ajustes do Cursive."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentifică-te pentru a reseta configurările Cursive."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подтвердите личность, чтобы сбросить настройки Cursive."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overte totožnosť na obnovenie nastavení Cursive."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preverite pristnost za ponastavitev nastavitev Cursive."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentifikohu për të rivendosur cilësimet e Cursive."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потврдите идентитет да бисте ресетовали подешавања апликације Cursive."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentisera för att återställa inställningarna för Cursive."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thibitisha utambulisho ili kurejesha mipangilio ya Cursive."
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Барои бозсозии танзимоти Cursive шахсияти худро тасдиқ кунед."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยืนยันตัวตนเพื่อรีเซ็ตการตั้งค่า Cursive"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive ayarlarını sıfırlamak için kimliğinizi doğrulayın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автентифікуйтеся, щоб скинути параметри Cursive."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive کی ترتیبات بحال کرنے کے لیے تصدیق کریں۔"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Cursive sozlamalarini tiklash uchun tasdiqlang."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xác thực để đặt lại cài đặt Cursive."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "验证身份以重置 Cursive 设置。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "驗證身分以重置 Cursive 設定。"
+          }
+        }
+      }
+    },
+    "Personal dictionary is locked": {
+      "localizations": {
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Persoonlike woordeboek is gesluit"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "القاموس الشخصي مقفل"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şəxsi lüğət kilidlidir"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Асабісты слоўнік заблакіраваны"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Личният речник е заключен"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El diccionari personal està bloquejat"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Osobní slovník je uzamčen"
+          }
+        },
+        "cy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mae’r geiriadur personol wedi’i gloi"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personlig ordbog er låst"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Persönliches Wörterbuch ist gesperrt"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Το προσωπικό λεξικό είναι κλειδωμένο"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personal dictionary is locked"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "El diccionario personal está bloqueado"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Isiklik sõnastik on lukustatud"
+          }
+        },
+        "eu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Hiztegi pertsonala blokeatuta dago"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "واژه‌نامهٔ شخصی قفل است"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Oma sanakirja on lukittu"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Naka-lock ang personal na diksyunaryo"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Le dictionnaire personnel est verrouillé"
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Tá an foclóir pearsanta faoi ghlas"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O dicionario persoal está bloqueado"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "המילון האישי נעול"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "व्यक्तिगत शब्दकोश लॉक है"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A személyes szótár zárolva van"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Անձնական բառարանը կողպված է"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamus pribadi terkunci"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Persónuleg orðabók er læst"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Il dizionario personale è bloccato"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "個人用辞書はロックされています"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "პირადი ლექსიკონი დაბლოკილია"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жеке сөздік құлыпталған"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개인 사전이 잠겨 있습니다"
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жеке сөздүк кулпуланган"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Asmeninis žodynas užrakintas"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personīgā vārdnīca ir bloķēta"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Личниот речник е заклучен"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хувийн толь бичиг түгжигдсэн байна"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamus peribadi dikunci"
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Id-dizzjunarju personali huwa illokkjat"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Persoonlijk woordenboek is vergrendeld"
+          }
+        },
+        "no": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personlig ordbok er låst"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Słownik osobisty jest zablokowany"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "O dicionário pessoal está bloqueado"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dicționarul personal este blocat"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Личный словарь заблокирован"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Osobný slovník je zamknutý"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Osebni slovar je zaklenjen"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fjalori personal është i kyçur"
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Лични речник је закључан"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Personlig ordlista är låst"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kamusi binafsi imefungwa"
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Луғати шахсӣ қулф аст"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "พจนานุกรมส่วนตัวถูกล็อกอยู่"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kişisel sözlük kilitli"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Власний словник заблоковано"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ذاتی لغت لاک ہے"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shaxsiy lugʻat qulflangan"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Từ điển cá nhân đã bị khóa"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "个人词典已锁定"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "個人辭典已鎖定"
+          }
+        }
+      }
+    },
+    "Authenticate to view, search, edit, or export your personal dictionary.": {
+      "localizations": {
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Staaf om jou persoonlike woordeboek te bekyk, te deursoek, te wysig of uit te voer."
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "قم بالمصادقة لعرض قاموسك الشخصي أو البحث فيه أو تعديله أو تصديره."
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Şəxsi lüğətinizə baxmaq, axtarmaq, redaktə etmək və ya ixrac etmək üçün təsdiqləyin."
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Прайдзіце аўтэнтыфікацыю, каб праглядаць, шукаць, рэдагаваць або экспартаваць асабісты слоўнік."
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потвърдете самоличността си, за да преглеждате, търсите, редактирате или експортирате личния си речник."
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentica’t per veure, cercar, editar o exportar el diccionari personal."
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ověřte se pro zobrazení, vyhledávání, úpravy nebo export osobního slovníku."
+          }
+        },
+        "cy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Dilyswch i weld, chwilio, golygu, neu allforio eich geiriadur personol."
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Godkend for at se, søge i, redigere eller eksportere din personlige ordbog."
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Authentifiziere dich, um dein persönliches Wörterbuch anzusehen, zu durchsuchen, zu bearbeiten oder zu exportieren."
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Πραγματοποιήστε έλεγχο ταυτότητας για προβολή, αναζήτηση, επεξεργασία ή εξαγωγή του προσωπικού λεξικού σας."
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Authenticate to view, search, edit, or export your personal dictionary."
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentícate para ver, buscar, editar o exportar tu diccionario personal."
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentige, et isiklikku sõnastikku vaadata, otsida, muuta või eksportida."
+          }
+        },
+        "eu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentifikatu zure hiztegi pertsonala ikusteko, bilatzeko, editatzeko edo esportatzeko."
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "برای مشاهده، جست‌وجو، ویرایش یا خروجی گرفتن از واژه‌نامهٔ شخصی خود احراز هویت کنید."
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Todenna, jotta voit tarkastella, hakea, muokata tai viedä omaa sanakirjaasi."
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mag-authenticate upang tingnan, hanapin, i-edit, o i-export ang personal na diksyunaryo mo."
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Authentifiez-vous pour consulter, rechercher, modifier ou exporter votre dictionnaire personnel."
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fíordheimhnigh chun d’fhoclóir pearsanta a fheiceáil, a chuardach, a chur in eagar, nó a easpórtáil."
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentícate para ver, buscar, editar ou exportar o teu dicionario persoal."
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "יש לאמת זהות כדי להציג, לחפש, לערוך או לייצא את המילון האישי שלך."
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अपना व्यक्तिगत शब्दकोश देखने, खोजने, संपादित करने या एक्सपोर्ट करने के लिए प्रमाणित करें।"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "A személyes szótár megtekintéséhez, kereséséhez, szerkesztéséhez vagy exportálásához hitelesítse magát."
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Նույնականացվեք՝ ձեր անձնական բառարանը դիտելու, որոնելու, խմբագրելու կամ արտահանելու համար։"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentikasi untuk melihat, mencari, mengedit, atau mengekspor kamus pribadi Anda."
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Auðkenndu þig til að skoða, leita að, breyta eða flytja út persónulegu orðabókina þína."
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autenticati per visualizzare, cercare, modificare o esportare il dizionario personale."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "個人用辞書を表示、検索、編集、または書き出すには認証してください。"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "დაადასტურეთ ვინაობა თქვენი პირადი ლექსიკონის სანახავად, მოსაძებნად, რედაქტირებისთვის ან ექსპორტისთვის."
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жеке сөздігіңізді көру, іздеу, өңдеу немесе экспорттау үшін аутентификациядан өтіңіз."
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "개인 사전을 보거나 검색, 편집 또는 내보내려면 인증하세요."
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Жеке сөздүгүңүздү көрүү, издөө, түзөтүү же экспорттоо үчүн аутентификациядан өтүңүз."
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Patvirtinkite tapatybę, kad peržiūrėtumėte, ieškotumėte, redaguotumėte arba eksportuotumėte asmeninį žodyną."
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentificējieties, lai skatītu, meklētu, rediģētu vai eksportētu savu personīgo vārdnīcu."
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потврдете го идентитетот за да го прегледувате, пребарувате, уредувате или извезувате вашиот личен речник."
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Хувийн толь бичгээ харах, хайх, засах эсвэл экспортлохын тулд баталгаажуулна уу."
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sahkan untuk melihat, mencari, menyunting atau mengeksport kamus peribadi anda."
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Awtentika biex tara, tfittex, teditja, jew tesporta d-dizzjunarju personali tiegħek."
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Authenticeer om je persoonlijk woordenboek te bekijken, te doorzoeken, te bewerken of te exporteren."
+          }
+        },
+        "no": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentiser for å vise, søke i, redigere eller eksportere den personlige ordboken din."
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Uwierzytelnij się, aby wyświetlać, wyszukiwać, edytować lub eksportować słownik osobisty."
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentique-se para visualizar, pesquisar, editar ou exportar seu dicionário pessoal."
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentifică-te pentru a vedea, căuta, edita sau exporta dicționarul personal."
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Подтвердите личность, чтобы просматривать, искать, редактировать или экспортировать личный словарь."
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Overte totožnosť, aby ste mohli zobraziť, vyhľadávať, upravovať alebo exportovať svoj osobný slovník."
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Preverite pristnost za ogled, iskanje, urejanje ali izvoz osebnega slovarja."
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentifikohu për të parë, kërkuar, redaktuar ose eksportuar fjalorin personal."
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Потврдите идентитет да бисте прегледали, претраживали, уређивали или извозили лични речник."
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Autentisera för att visa, söka, redigera eller exportera din personliga ordlista."
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Thibitisha utambulisho ili kutazama, kutafuta, kuhariri au kuhamisha kamusi yako binafsi."
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Барои дидан, ҷустуҷӯ, таҳрир ё содироти луғати шахсӣ шахсияти худро тасдиқ кунед."
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ยืนยันตัวตนเพื่อดู ค้นหา แก้ไข หรือส่งออกพจนานุกรมส่วนตัวของคุณ"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kişisel sözlüğünüzü görüntülemek, aramak, düzenlemek veya dışa aktarmak için kimliğinizi doğrulayın."
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Автентифікуйтеся, щоб переглядати, шукати, редагувати чи експортувати власний словник."
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "اپنی ذاتی لغت دیکھنے، تلاش کرنے، ترمیم کرنے یا برآمد کرنے کے لیے تصدیق کریں۔"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shaxsiy lugʻatingizni koʻrish, qidirish, tahrirlash yoki eksport qilish uchun tasdiqlang."
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Xác thực để xem, tìm kiếm, chỉnh sửa hoặc xuất từ điển cá nhân của bạn."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "验证身份以查看、搜索、编辑或导出个人词典。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "驗證身分以檢視、搜尋、編輯或匯出個人辭典。"
+          }
+        }
+      }
+    },
+    "Unlock": {
+      "localizations": {
+        "af": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ontsluit"
+          }
+        },
+        "ar": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "فتح القفل"
+          }
+        },
+        "az": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilidi aç"
+          }
+        },
+        "be": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разблакіраваць"
+          }
+        },
+        "bg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отключване"
+          }
+        },
+        "ca": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloqueja"
+          }
+        },
+        "cs": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odemknout"
+          }
+        },
+        "cy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Datgloi"
+          }
+        },
+        "da": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lås op"
+          }
+        },
+        "de": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Entsperren"
+          }
+        },
+        "el": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ξεκλείδωμα"
+          }
+        },
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Unlock"
+          }
+        },
+        "es": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear"
+          }
+        },
+        "et": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ava"
+          }
+        },
+        "eu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desblokeatu"
+          }
+        },
+        "fa": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "باز کردن قفل"
+          }
+        },
+        "fi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Avaa lukitus"
+          }
+        },
+        "fil": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "I-unlock"
+          }
+        },
+        "fr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Déverrouiller"
+          }
+        },
+        "ga": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Díghlasáil"
+          }
+        },
+        "gl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear"
+          }
+        },
+        "he": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ביטול נעילה"
+          }
+        },
+        "hi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "अनलॉक करें"
+          }
+        },
+        "hu": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Feloldás"
+          }
+        },
+        "hy": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ապակողպել"
+          }
+        },
+        "id": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka kunci"
+          }
+        },
+        "is": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Aflæsa"
+          }
+        },
+        "it": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Sblocca"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ロック解除"
+          }
+        },
+        "ka": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "განბლოკვა"
+          }
+        },
+        "kk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Құлпын ашу"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "잠금 해제"
+          }
+        },
+        "ky": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кулпусун ачуу"
+          }
+        },
+        "lt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atrakinti"
+          }
+        },
+        "lv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Atbloķēt"
+          }
+        },
+        "mk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Отклучи"
+          }
+        },
+        "mn": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Түгжээ тайлах"
+          }
+        },
+        "ms": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Buka kunci"
+          }
+        },
+        "mt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Iftaħ"
+          }
+        },
+        "nl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ontgrendel"
+          }
+        },
+        "no": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lås opp"
+          }
+        },
+        "pl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odblokuj"
+          }
+        },
+        "pt": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Desbloquear"
+          }
+        },
+        "ro": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Deblochează"
+          }
+        },
+        "ru": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Разблокировать"
+          }
+        },
+        "sk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odomknúť"
+          }
+        },
+        "sl": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Odkleni"
+          }
+        },
+        "sq": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Shkyç"
+          }
+        },
+        "sr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Откључај"
+          }
+        },
+        "sv": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Lås upp"
+          }
+        },
+        "sw": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Fungua"
+          }
+        },
+        "tg": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Кушодан"
+          }
+        },
+        "th": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ปลดล็อก"
+          }
+        },
+        "tr": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Kilidi aç"
+          }
+        },
+        "uk": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Розблокувати"
+          }
+        },
+        "ur": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "ان لاک کریں"
+          }
+        },
+        "uz": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Qulfdan chiqarish"
+          }
+        },
+        "vi": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Mở khóa"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解锁"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "解鎖"
+          }
+        }
+      }
     }
   },
   "version": "1.0"

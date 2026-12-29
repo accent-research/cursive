@@ -9,6 +9,7 @@ extension KeyboardViewController {
         // Drop the bar's and retroactive correction's work still under way (see `isOnScreen`).
         discardPendingBarWork()
         endPanelSearch()
+        resetPanelWordListLock(sessionEnding: true)
         hideEmojiPicker()
         finishSwipeCorrection()
         keyboardView.clearWordTaps()
