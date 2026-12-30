@@ -30,4 +30,18 @@ struct KeyboardBundleTests {
             #expect(bundle.url(forResource: "OffensiveWords-\(scope)", withExtension: "tsv") != nil, "\(scope)")
         }
     }
+
+    @Test func cleanLinkExtensionIsBundledWithValidActivationRuleAndPrivacyManifest() throws {
+        let plugins = try #require(Bundle.main.builtInPlugInsURL)
+        let extURL = plugins.appending(path: "CursiveCleanLink.appex")
+        let ext = try #require(Bundle(url: extURL))
+        let nsExtension = try #require(ext.infoDictionary?["NSExtension"] as? [String: Any])
+        #expect(nsExtension["NSExtensionPointIdentifier"] as? String == "com.apple.ui-services")
+        let attrs = try #require(nsExtension["NSExtensionAttributes"] as? [String: Any])
+        let rule = try #require(attrs["NSExtensionActivationRule"] as? [String: Any])
+        #expect(rule["NSExtensionActivationSupportsText"] as? Bool == true)
+        #expect(rule["NSExtensionActivationSupportsWebURLWithMaxCount"] as? Int == 10)
+        #expect(rule["NSExtensionActivationSupportsWebPageWithMaxCount"] as? Int == 10)
+        #expect(ext.url(forResource: "PrivacyInfo", withExtension: "xcprivacy") != nil)
+    }
 }

@@ -187,4 +187,20 @@ struct URLBarTests {
             #expect(keyboard.controller.suggestionBar.shownTitles == [nil, nil, nil])
         })
     }
+
+    @Test func cleanLinkChipCanonicalizesPathTrackedAmazonURLAndUndoes() throws {
+        let dirty = Self.https + "www.amazon.com/Some-Product/dp/B08N5WRWNW/ref=sr_1_3"
+        let clean = Self.https + "www.amazon.com/dp/B08N5WRWNW"
+        try withHarness(text: dirty, body: { keyboard in
+            let bar = keyboard.controller.suggestionBar
+            #expect(bar.shownTitles == [nil, "Clean link", nil])
+            #expect(bar.tapAction(at: 1))
+            keyboard.controller.flushBarWork()
+            #expect(keyboard.text == clean)
+            #expect(bar.shownTitles != [nil, "Clean link", nil])
+
+            keyboard.tap(.backspace)
+            #expect(keyboard.text == dirty)
+        })
+    }
 }

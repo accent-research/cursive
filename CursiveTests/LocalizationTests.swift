@@ -289,4 +289,52 @@ extension LocalizationTests {
         #expect(KeyboardTheme.nord.displayName == "Nord")
         #expect(KeyboardTheme.dracula.displayName == "Dracula")
     }
+
+    @Test func cleanLinkStringsTranslateAcrossAllNonEnglishLocales() throws {
+        let extURL = try #require(
+            Bundle.main.builtInPlugInsURL?.appending(path: "CursiveCleanLink.appex")
+        )
+        let extBundle = try #require(Bundle(url: extURL))
+        let appKeys = [
+            "Links",
+            "Clean copied link",
+            "Copied clean link",
+            "Copied link (already clean)",
+            "No link on clipboard",
+            "Clean Link",
+            "Removes tracking parameters from web links offline.",
+            "Link or Text",
+            "Clean Clipboard Link",
+            "Removes tracking parameters from any web link currently on the clipboard.",
+            "Offers Clean link in the suggestions bar after you paste or type a web link with "
+                + "tracking parameters (such as YouTube or Amazon links). For apps like Messages that "
+                + "turn pasted links into previews right away, choose Copy Clean Link in the Share sheet "
+                + "or use Clean Clipboard Link in Shortcuts.",
+        ]
+        let kitKeys = [
+            "Copied clean link",
+            "Copied link",
+            "No link found",
+        ]
+        let linksCognates: Set<String> = ["da", "de", "mt", "nl", "pt"]
+        for code in Self.supportedLocales where code != "en" {
+            for key in appKeys {
+                let value = try localized(key, in: .main, code: code)
+                if key == "Links", linksCognates.contains(code) {
+                    #expect(!value.isEmpty, "Cursive empty '\(code)' value for \(key)")
+                } else {
+                    #expect(value != key, "Cursive missing '\(code)' translation for \(key)")
+                }
+            }
+            for key in kitKeys {
+                let value = try localized(key, in: KeyboardKitStrings.baseBundle, code: code)
+                #expect(value != key, "CursiveKeyboardKit missing '\(code)' translation for \(key)")
+            }
+            let lprojURL = try #require(extBundle.url(forResource: code, withExtension: "lproj"))
+            let lprojBundle = try #require(Bundle(url: lprojURL))
+            let displayName = lprojBundle.localizedString(forKey: "CFBundleDisplayName", value: nil, table: "InfoPlist")
+            #expect(displayName != "CFBundleDisplayName", "CursiveCleanLink missing '\(code)' display name")
+            #expect(displayName != "Copy Clean Link", "CursiveCleanLink untranslated '\(code)' display name")
+        }
+    }
 }
