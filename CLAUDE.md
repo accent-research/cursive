@@ -16,6 +16,7 @@ Read these before planning work:
 ## Before acting (user, 2026-11-14: "there are important instructions in the documentation that must be followed")
 The docs hold rules this file doesn't repeat. Read the section for an area before acting in it, not only before planning:
 - **Version, release, tag, TestFlight upload:** `docs/design-notes.md` → Versioning, then `docs/app-store.md`. Follow them step by step.
+- **Processing-chain diagram:** `docs/design-notes.md` → Processing-chain diagram (kept in sync with the website's light and dark SVGs).
 - **Any area:** search `docs/decisions.md` for earlier decisions on it first; they stand until the user changes them.
 - **Never change a documented rule or decision on your own** (versioning, licenses, privacy, UI rules, test conventions). If one looks unclear or wrong, say so and propose the change; change it only when the user agrees.
 - **Outward actions** (TestFlight uploads, inviting testers, App Store Connect changes, GitHub releases, merging pull requests into `main`, force pushes, making the repo public): confirm with the user each time unless they've asked for that exact action.
