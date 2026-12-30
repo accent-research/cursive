@@ -177,8 +177,14 @@ extension KeyboardViewController {
         let contextModel: (any ContextModel)? = ngram
         let encoder = bundle.url(forResource: "CursiveEncoder", withExtension: "mlmodelc")
             .flatMap { CoreMLSwipeEncoder(compiledModelURL: $0) }
+        let reranker = bundle.url(forResource: "CursiveReranker", withExtension: "mlmodelc")
+            .flatMap { CoreMLSwipeReranker(compiledModelURL: $0) }
         let engine = lexicon.flatMap { lexicon in
-            encoder.map { SwipeDecoderEngine(encoder: $0, lexicon: lexicon, contextModel: contextModel) }
+            encoder.map {
+                SwipeDecoderEngine(
+                    encoder: $0, lexicon: lexicon, contextModel: contextModel, reranker: reranker
+                )
+            }
         }
         if let engine, let lexicon, let connURL = resources?.connectionURL {
             engine.japaneseConnectionMatrix = JapaneseConnectionMatrix(
@@ -240,37 +246,6 @@ extension KeyboardViewController {
         return String(format: " · neural +%.0f ms", (ProcessInfo.processInfo.systemUptime - start) * 1000)
     }
 
-    /// The debug readout in the top bar, in place of the suggestions when it's on.
-    /// Development builds only (user, 2026-11-21: "not have it in release builds for
-    /// tidiness"): in Release the label stays hidden and out of the view, and nothing updates it.
-    private func setUpReadout() {
-        #if DEBUG
-            setUpDebugReadout()
-        #else
-            spikeLabel.isHidden = true
-        #endif
-    }
-
-    #if DEBUG
-    private func setUpDebugReadout() {
-        spikeLabel.isHidden = !keyboardDefaults.bool(forKey: Self.readoutKey)
-        suggestionBar.isHidden = !spikeLabel.isHidden
-        spikeLabel.translatesAutoresizingMaskIntoConstraints = false
-        spikeLabel.font = .monospacedDigitSystemFont(ofSize: 11, weight: .regular)
-        spikeLabel.textColor = theme.barText
-        spikeLabel.adjustsFontSizeToFitWidth = true
-        spikeLabel.minimumScaleFactor = 0.6
-        spikeLabel.accessibilityIdentifier = "futoSpikeLabel"
-        spikeLabel.numberOfLines = 2
-        spikeLabel.isUserInteractionEnabled = true
-        addReadoutGestures()
-        topBar.addSubview(spikeLabel)
-        NSLayoutConstraint.activate([
-            spikeLabel.centerYAnchor.constraint(equalTo: topBar.centerYAnchor),
-        ])
-    }
-    #endif
-
     static let decoderReadyNotification = Notification.Name("CursiveDecoderReady")
     static let pendingDecoder = PendingSwipeDecoder()
     static var isLoadingDecoder = false
@@ -300,92 +275,5 @@ extension KeyboardViewController {
         if !spikeLabel.isHidden {
             spikeLabel.text = Self.loadReadout
         }
-    }
-
-    /// Debug readout of what the text field tells the keyboard (field types only, nothing
-    /// typed): checks whether a missing `documentIdentifier` marks Safari private tabs.
-    func showFieldReadout() {
-        guard !spikeLabel.isHidden else { return }
-        let proxy = textDocumentProxy
-        let keyboard = switch proxy.keyboardType ?? .default {
-        case .default: "default"
-        case .URL: "url"
-        case .webSearch: "websearch"
-        case .emailAddress: "email"
-        case .twitter: "twitter"
-        default: "\(proxy.keyboardType?.rawValue ?? -1)"
-        }
-        let autocorrect = switch proxy.autocorrectionType ?? .default {
-        case .no: "no"
-        case .yes: "yes"
-        default: "default"
-        }
-        // What auto-capitalisation goes by (user report, 2026-11-19: no capital after a period in
-        // Slack): the field's setting, and the last characters the keyboard sees before the
-        // cursor (on screen only; spaces as ␣, a line break as ⏎, nothing reported as ∅).
-        let caps = switch proxy.autocapitalizationType ?? .sentences {
-        case .none: "none"
-        case .words: "words"
-        case .sentences: "sentences"
-        case .allCharacters: "all"
-        @unknown default: "?"
-        }
-        let tail = proxy.documentContextBeforeInput.map {
-            String($0.suffix(4)).replacingOccurrences(of: " ", with: "␣").replacingOccurrences(of: "\n", with: "⏎")
-        } ?? "∅"
-        // The last decode and memory lead, since this replaces the swipe's own line as soon as
-        // the word goes in (user, 2026-11-24: "Memory readout doesn't seem to be in the debug
-        // readout anymore").
-        let decode = decoderEngine?.lastTiming.map { String(format: "%.1f ms", $0.total) } ?? "–"
-        spikeLabel.text = [
-            String(format: "%.1f MB · avail %.0f", MemoryFootprint.megabytes(), MemoryFootprint.availableMegabytes()),
-            "decode " + decode,
-            "caps " + caps + " sees \"" + tail + "\"",
-            "id " + (currentDocumentIdentifier == nil ? "NONE" : "yes"),
-            "kb " + keyboard,
-            "type " + ((proxy.textContentType ?? nil)?.rawValue ?? "none"),
-            "autocorrect " + autocorrect,
-            isPrivateModeOn ? "private" : isFieldBlind ? "blind" : "normal",
-            "smart -\(Self.traitName(proxy.smartDashesType?.rawValue))"
-                + " \"\(Self.traitName(proxy.smartQuotesType?.rawValue))",
-            "look \(Self.styleName(traitCollection.userInterfaceStyle))"
-                + "/\(Self.styleName(view.window?.traitCollection.userInterfaceStyle))"
-                + "/\(Self.styleName(view.window?.windowScene?.screen.traitCollection.userInterfaceStyle))"
-                + " field \(proxy.keyboardAppearance.map { "\($0.rawValue)" } ?? "-") → \(theme.name)",
-        ].joined(separator: " · ")
-    }
-
-    /// A smart-punctuation trait: d(efault), n(o), y(es).
-    private static func traitName(_ raw: Int?) -> String {
-        switch raw {
-        case 0: "d"
-        case 1: "n"
-        case 2: "y"
-        default: "-"
-        }
-    }
-
-    /// Long press: back to the suggestions bar (as on the settings button).
-    private func addReadoutGestures() {
-        let longPress = UILongPressGestureRecognizer(target: self, action: #selector(decoderReadoutLongPressed(_:)))
-        spikeLabel.addGestureRecognizer(longPress)
-    }
-
-    private static func styleName(_ style: UIUserInterfaceStyle?) -> String {
-        switch style {
-        case .dark: "dark"
-        case .light: "light"
-        case .unspecified: "unspec"
-        default: "-"
-        }
-    }
-
-    func updateSpikeLabel(word: String?) {
-        guard !spikeLabel.isHidden, let timing = decoderEngine?.lastTiming else { return }
-        spikeLabel.text = String(
-            format: "%@ · %.1f ms (nn %.1f, search %.1f, lm %.1f) · %.1f MB · avail %.0f",
-            word ?? "–", timing.total, timing.inference, timing.search, timing.context,
-            MemoryFootprint.megabytes(), MemoryFootprint.availableMegabytes()
-        )
     }
 }

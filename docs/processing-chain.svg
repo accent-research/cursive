@@ -72,107 +72,115 @@
   <text class="laneSub" x="208" y="52">time runs left to right; typical times</text>
 
   <!-- live preview -->
-  <rect class="box" x="336" y="70" width="200" height="40" rx="9" stroke-dasharray="6.948 4.963"/>
-  <text class="label" x="349" y="95" word-spacing="0" textLength="174" lengthAdjust="spacing">Live preview while swiping</text>
-  <rect class="badge" x="474" y="60.5" width="62" height="16" rx="8"/><text class="badgeText" x="505" y="72.3" text-anchor="middle">SETTING</text>
+  <rect class="box" x="316" y="70" width="200" height="40" rx="9" stroke-dasharray="7.080 5.057"/>
+  <text class="label" x="329" y="95" word-spacing="0" textLength="174" lengthAdjust="spacing">Live preview while swiping</text>
+  <rect class="badge" x="454" y="60.5" width="62" height="16" rx="8"/><text class="badgeText" x="485" y="72.3" text-anchor="middle">SETTING</text>
 
   <g>
-    <rect class="box" x="40" y="140" width="133" height="70" rx="10"/>
+    <rect class="box" x="40" y="140" width="116" height="70" rx="10"/>
     <text class="label" x="53" y="163">Touch path</text>
-    <text class="small" x="53" y="181" word-spacing="0" textLength="107" lengthAdjust="spacing">Finger trail across the</text>
-    <text class="small" x="53" y="195.5" word-spacing="0" textLength="107" lengthAdjust="spacing">keys on the keyboard</text>
+    <text class="small" x="53" y="181" word-spacing="0" textLength="90" lengthAdjust="spacing">Finger trail across</text>
+    <text class="small" x="53" y="195.5" word-spacing="0" textLength="90" lengthAdjust="spacing">the keyboard keys</text>
 
-    <rect class="box" x="212" y="140" width="138" height="70" rx="10"/>
-    <text class="label" x="225" y="163">Path prep</text>
-    <text class="small" x="225" y="181" word-spacing="0" textLength="112" lengthAdjust="spacing">Resampled and scaled</text>
-    <text class="small" x="225" y="195.5" word-spacing="0" textLength="112" lengthAdjust="spacing">to match the keyboard</text>
+    <rect class="box" x="174" y="140" width="120" height="70" rx="10"/>
+    <text class="label" x="187" y="163">Path prep</text>
+    <text class="small" x="187" y="181" word-spacing="0" textLength="94" lengthAdjust="spacing">Resampled &amp; scaled</text>
+    <text class="small" x="187" y="195.5" word-spacing="0" textLength="94" lengthAdjust="spacing">to fit the keyboard</text>
 
-    <rect class="coreml" x="369" y="140" width="140" height="70" rx="10"/>
-    <text class="label" x="382" y="163">Swipe encoder</text>
-    <rect class="mlTag" x="445" y="130.5" width="64" height="16" rx="8"/><text class="mlText" x="477" y="142.3" text-anchor="middle">CORE ML</text>
-    <text class="small" x="382" y="181" word-spacing="0" textLength="114" lengthAdjust="spacing">Neural network turns a</text>
-    <text class="small" x="382" y="195.5" word-spacing="0" textLength="114" lengthAdjust="spacing">swipe into letter scores</text>
+    <rect class="coreml" x="310" y="140" width="138" height="70" rx="10"/>
+    <text class="label" x="323" y="163">Swipe encoder</text>
+    <rect class="mlTag" x="384" y="130.5" width="64" height="16" rx="8"/><text class="mlText" x="416" y="142.3" text-anchor="middle">CORE ML</text>
+    <text class="small" x="323" y="181" word-spacing="0" textLength="112" lengthAdjust="spacing">Neural network turns</text>
+    <text class="small" x="323" y="195.5" word-spacing="0" textLength="112" lengthAdjust="spacing">path into key scores</text>
 
-    <rect class="box" x="535" y="140" width="151" height="70" rx="10"/>
-    <text class="label" x="548" y="163">Dictionary search</text>
-    <text class="small" x="548" y="181" word-spacing="0" textLength="125" lengthAdjust="spacing">Finds best-spelled words</text>
-    <text class="small" x="548" y="195.5" word-spacing="0.99" textLength="125" lengthAdjust="spacing">from those letter scores</text>
+    <rect class="box" x="468" y="140" width="138" height="70" rx="10"/>
+    <text class="label" x="481" y="163">Dictionary search</text>
+    <text class="small" x="481" y="181" word-spacing="0" textLength="112" lengthAdjust="spacing">Finds dictionary and</text>
+    <text class="small" x="481" y="195.5" word-spacing="0" textLength="112" lengthAdjust="spacing">user words that fit</text>
 
-    <rect class="box" x="705" y="140" width="134" height="70" rx="10"/>
-    <text class="label" x="718" y="163">Shape match</text>
-    <text class="small" x="718" y="181" word-spacing="0" textLength="108" lengthAdjust="spacing">Compares finger path</text>
-    <text class="small" x="718" y="195.5" word-spacing="0" textLength="108" lengthAdjust="spacing">to each ideal key path</text>
+    <rect class="box" x="622" y="140" width="124" height="70" rx="10"/>
+    <text class="label" x="635" y="163">Shape match</text>
+    <text class="small" x="635" y="181" word-spacing="0" textLength="98" lengthAdjust="spacing">Compares path to</text>
+    <text class="small" x="635" y="195.5" word-spacing="0" textLength="98" lengthAdjust="spacing">each ideal key path</text>
 
-    <rect class="box" x="865" y="140" width="142" height="70" rx="10"/>
-    <text class="label" x="878" y="163">Context scoring</text>
-    <text class="small" x="878" y="181" word-spacing="0" textLength="116" lengthAdjust="spacing">Weighs how each word</text>
-    <text class="small" x="878" y="195.5" word-spacing="0" textLength="116" lengthAdjust="spacing">fits within the sentence</text>
+    <rect class="box" x="766" y="140" width="130" height="70" rx="10"/>
+    <text class="label" x="779" y="163">Context scoring</text>
+    <text class="small" x="779" y="181" word-spacing="0" textLength="104" lengthAdjust="spacing">Weighs how words</text>
+    <text class="small" x="779" y="195.5" word-spacing="0" textLength="104" lengthAdjust="spacing">fit in the sentence</text>
 
-    <rect class="box" x="1026" y="140" width="139" height="70" rx="10"/>
-    <text class="label" x="1039" y="163">Your words</text>
-    <rect class="badge" x="1103" y="130.5" width="62" height="16" rx="8"/><text class="badgeText" x="1134" y="142.3" text-anchor="middle">SETTING</text>
-    <text class="small" x="1039" y="181" word-spacing="0" textLength="113" lengthAdjust="spacing">Applies learned boosts</text>
-    <text class="small" x="1039" y="195.5" word-spacing="0" textLength="113" lengthAdjust="spacing">and "suggest less" list</text>
+    <rect class="coreml" x="912" y="140" width="138" height="70" rx="10"/>
+    <text class="label" x="925" y="163">Neural reranker</text>
+    <rect class="mlTag" x="986" y="130.5" width="64" height="16" rx="8"/><text class="mlText" x="1018" y="142.3" text-anchor="middle">CORE ML</text>
+    <text class="small" x="925" y="181" word-spacing="0" textLength="112" lengthAdjust="spacing">Refines top choices</text>
+    <text class="small" x="925" y="195.5" word-spacing="0" textLength="112" lengthAdjust="spacing">by key-chord fit</text>
 
-    <rect class="box" x="1203" y="140" width="157" height="70" rx="10"/>
-    <text class="label" x="1216" y="163">Word + suggestions</text>
+    <rect class="box" x="1066" y="140" width="132" height="70" rx="10"/>
+    <text class="label" x="1079" y="163">Your words</text>
+    <rect class="badge" x="1136" y="130.5" width="62" height="16" rx="8"/><text class="badgeText" x="1167" y="142.3" text-anchor="middle">SETTING</text>
+    <text class="small" x="1079" y="181" word-spacing="0" textLength="106" lengthAdjust="spacing">Learned boosts and</text>
+    <text class="small" x="1079" y="195.5" word-spacing="0" textLength="106" lengthAdjust="spacing">&quot;suggest less&quot; list</text>
+
+    <rect class="box" x="1218" y="140" width="142" height="70" rx="10"/>
+    <text class="label" x="1231" y="163">Word + choices</text>
     <rect class="badge" x="1298" y="130.5" width="62" height="16" rx="8"/><text class="badgeText" x="1329" y="142.3" text-anchor="middle">SETTING</text>
-    <text class="small" x="1216" y="181" word-spacing="0" textLength="131" lengthAdjust="spacing">Applies offensive filter and</text>
-    <text class="small" x="1216" y="195.5" word-spacing="0" textLength="131" lengthAdjust="spacing">may revise the prior swipe</text>
+    <text class="small" x="1231" y="181" word-spacing="0" textLength="116" lengthAdjust="spacing">Offensive filter; may</text>
+    <text class="small" x="1231" y="195.5" word-spacing="0" textLength="116" lengthAdjust="spacing">revise prior swipe</text>
 
-    <path class="arrow" d="M173,175 H210"/>
-    <path class="arrow" d="M350,175 H367"/>
-    <path class="arrow" d="M509,175 H533"/>
-    <path class="arrow" d="M686,175 H703"/>
-    <path class="arrow" d="M839,175 H863"/>
-    <path class="arrow" d="M1007,175 H1024"/>
-    <path class="arrow" d="M1165,175 H1201"/>
-    <path class="arrow" d="M281,140 V90 H334"/>
+    <path class="arrow" d="M156,175 H172"/>
+    <path class="arrow" d="M294,175 H308"/>
+    <path class="arrow" d="M448,175 H466"/>
+    <path class="arrow" d="M606,175 H620"/>
+    <path class="arrow" d="M746,175 H764"/>
+    <path class="arrow" d="M896,175 H910"/>
+    <path class="arrow" d="M1050,175 H1064"/>
+    <path class="arrow" d="M1198,175 H1216"/>
+    <path class="arrow" d="M234,140 V90 H314"/>
   </g>
 
   <!-- the finished swipe is decoded off the main thread -->
-  <rect class="offMain" x="191" y="124" width="982" height="94" rx="14" stroke-dasharray="7.013 5.009"/>
-  <rect class="offTag" x="500" y="115.5" width="364" height="17" rx="8.5"/>
-  <text class="offText" x="682" y="127.5" text-anchor="middle">OFF THE MAIN THREAD · KEYS STILL GO IN · WORD AT 1.9 MS</text>
+  <rect class="offMain" x="166" y="124" width="1038" height="94" rx="14" stroke-dasharray="6.987 4.991"/>
+  <rect class="offTag" x="503" y="115.5" width="364" height="17" rx="8.5"/>
+  <text class="offText" x="685" y="127.5" text-anchor="middle">OFF THE MAIN THREAD · KEYS STILL GO IN · WORD AT 2.4 MS</text>
 
   <!-- network stats -->
-  <rect class="nnTag" x="341" y="223" width="168" height="30" rx="9"/><text class="nnText" x="425" y="235.5" text-anchor="middle">0.64 M PARAMETERS</text><text class="nnText" x="425" y="248.5" text-anchor="middle">128 WIDE · 5 BLOCKS · 16-BIT</text>
+  <rect class="nnTag" x="270" y="223" width="176" height="30" rx="9"/><text class="nnText" x="358" y="235.5" text-anchor="middle">0.64 M PARAMETERS</text><text class="nnText" x="358" y="248.5" text-anchor="middle">128 WIDE · 5 BLOCKS · 32-BIT</text>
+  <rect class="nnTag" x="893" y="223" width="176" height="30" rx="9"/><text class="nnText" x="981" y="235.5" text-anchor="middle">0.21 M PARAMETERS</text><text class="nnText" x="981" y="248.5" text-anchor="middle">96 WIDE · 2 LAYERS · 32-BIT</text>
 
   <!-- swipe time markers -->
-  <path class="tick" d="M181,140 V244"/><text class="tickText" x="188" y="240">finger lifts: 0 ms</text>
-  <path class="tick" d="M515,140 V244"/><text class="tickText" x="522" y="240">0.2 ms</text>
-  <path class="tick" d="M845,140 V244"/><text class="tickText" x="852" y="240">1.1 ms</text>
-  <path class="tick" d="M1182,140 V244"/><text class="tickText" x="1189" y="240">1.9 ms: word shown</text>
+  <path class="tick" d="M160,140 V244"/><text class="tickText" x="166" y="240">finger lifts: 0 ms</text>
+  <path class="tick" d="M454,140 V244"/><text class="tickText" x="461" y="240">0.2 ms</text>
+  <path class="tick" d="M751,140 V244"/><text class="tickText" x="758" y="240">1.1 ms</text>
+  <path class="tick" d="M1208,140 V244"/><text class="tickText" x="1215" y="240">~2.4 ms: word shown</text>
 
   <!-- Shared middle -->
   <text class="laneTitle" x="40" y="292">Shared on the device</text>
   <text class="laneSub" x="262" y="292">used by both swiping and typing</text>
 
-  <rect class="box" x="40" y="310" width="172" height="96" rx="12" stroke-dasharray="6.992 4.994"/>
+  <rect class="box" x="40" y="310" width="172" height="96" rx="12" stroke-dasharray="7.040 5.028"/>
   <text class="label" x="55" y="335">Model loading</text>
   <text class="small" x="55" y="355" word-spacing="0.19" textLength="142" lengthAdjust="spacing">Loads in the background at</text>
   <text class="small" x="55" y="372" word-spacing="0" textLength="142" lengthAdjust="spacing">launch: dictionary first, then</text>
-  <text class="small" x="55" y="389" word-spacing="0.49" textLength="142" lengthAdjust="spacing">both neural models (~0.2 s)</text>
+  <text class="small" x="55" y="389" word-spacing="0.49" textLength="142" lengthAdjust="spacing">the neural models (~0.2 s)</text>
 
-  <rect class="shared" x="262" y="310" width="218" height="96" rx="12" stroke-dasharray="6.947 4.962"/>
+  <rect class="shared" x="262" y="310" width="218" height="96" rx="12" stroke-dasharray="6.986 4.990"/>
   <text class="label" x="277" y="335">Dictionaries</text>
-  <text class="small" x="277" y="355" word-spacing="0" textLength="188" lengthAdjust="spacing">Built-in word list, personal dictionary,</text>
-  <text class="small" x="277" y="372" word-spacing="0" textLength="188" lengthAdjust="spacing">Files dictionary packs, taught words,</text>
-  <text class="small" x="277" y="389" word-spacing="0" textLength="188" lengthAdjust="spacing">Contacts &amp; Text Replacements (RAM)</text>
+  <text class="small" x="277" y="355" word-spacing="0" textLength="188" lengthAdjust="spacing">Built-in or language-pack words,</text>
+  <text class="small" x="277" y="372" word-spacing="0" textLength="188" lengthAdjust="spacing">personal &amp; Files packs, taught</text>
+  <text class="small" x="277" y="389" word-spacing="0" textLength="188" lengthAdjust="spacing">words, and Contacts (in RAM)</text>
 
   <rect x="530" y="310" width="276" height="96" rx="12" fill="url(#mix)"/>
-  <rect class="edgeA" x="530" y="310" width="276" height="96" rx="12" stroke-dasharray="12.057 28.132" stroke-dashoffset="-20.094"/>
-  <rect class="edgeB" x="530" y="310" width="276" height="96" rx="12" stroke-dasharray="12.057 28.132"/>
+  <rect class="edgeA" x="530" y="310" width="276" height="96" rx="12" stroke-dasharray="11.713 27.331" stroke-dashoffset="-19.522"/>
+  <rect class="edgeB" x="530" y="310" width="276" height="96" rx="12" stroke-dasharray="11.713 27.331"/>
   <rect class="plate" x="539" y="319" width="112" height="22" rx="5"/>
   <rect class="plate" x="539" y="342" width="258" height="54" rx="6"/>
   <rect class="mlTag" x="742" y="300.5" width="64" height="16" rx="8"/><text class="mlText" x="774" y="312.3" text-anchor="middle">CORE ML</text>
   <text class="label" x="545" y="335">Context model</text>
   <text class="small" x="545" y="355" word-spacing="0" textLength="246" lengthAdjust="spacing">Small neural sentence model reading the last 16</text>
-  <text class="small" x="545" y="372" word-spacing="0" textLength="246" lengthAdjust="spacing">words, blended with a word-pair table; scored in</text>
+  <text class="small" x="545" y="372" word-spacing="0" textLength="246" lengthAdjust="spacing">words, blended with a 4-gram table; scored in</text>
   <text class="small" x="545" y="389" word-spacing="0" textLength="246" lengthAdjust="spacing">the background after each word and then cached</text>
   <rect class="nnTag" x="578" y="412" width="180" height="30" rx="9"/><text class="nnText" x="668" y="424.5" text-anchor="middle">11.6 M PARAMETERS</text><text class="nnText" x="668" y="437.5" text-anchor="middle">256 WIDE · 4 LAYERS · 16-BIT</text>
 
-  <rect class="shared" x="856" y="310" width="228" height="96" rx="12" stroke-dasharray="7.038 5.027"/>
+  <rect class="shared" x="856" y="310" width="228" height="96" rx="12" stroke-dasharray="6.940 4.957"/>
   <rect class="badge" x="1022" y="300.5" width="62" height="16" rx="8"/><text class="badgeText" x="1053" y="312.3" text-anchor="middle">SETTING</text>
   <text class="label" x="871" y="335">Learning</text>
   <text class="small" x="871" y="355" word-spacing="0.59" textLength="198" lengthAdjust="spacing">Counts the words and word pairs that</text>
@@ -180,7 +188,7 @@
   <text class="small" x="871" y="389" word-spacing="0.73" textLength="198" lengthAdjust="spacing">in the background off the main thread</text>
   <rect class="priv" x="894" y="412" width="152" height="16" rx="8"/><text class="privText" x="970" y="423.8" text-anchor="middle">OFF IN PRIVATE FIELDS</text>
 
-  <rect class="box" x="1134" y="310" width="226" height="96" rx="12" stroke-dasharray="6.993 4.995"/>
+  <rect class="box" x="1134" y="310" width="226" height="96" rx="12" stroke-dasharray="7.033 5.023"/>
   <rect class="badge" x="1298" y="300.5" width="62" height="16" rx="8"/><text class="badgeText" x="1329" y="312.3" text-anchor="middle">SETTING</text>
   <text class="label" x="1149" y="335">Next words</text>
   <text class="small" x="1149" y="355" word-spacing="0.14" textLength="196" lengthAdjust="spacing">Predicted after each space or finished</text>
@@ -188,10 +196,10 @@
   <text class="small" x="1149" y="389" word-spacing="0" textLength="196" lengthAdjust="spacing">the main thread for the suggestion bar</text>
 
   <!-- feeds up -->
-  <path class="feed" d="M462,310 V272 H611 V214"/>
-  <path class="feed" d="M668,310 V280 H936 V214"/>
-  <path class="feed" d="M970,310 V268 H1096 V214"/>
-  <path class="feed" d="M1247,310 V272 H1325 V214"/>
+  <path class="feed" d="M462,310 V272 H537 V214"/>
+  <path class="feed" d="M668,310 V280 H831 V214"/>
+  <path class="feed" d="M970,310 V268 H1132 V214"/>
+  <path class="feed" d="M1247,310 V270 H1350 V214"/>
 
   <!-- Typing lane -->
   <rect class="lane" x="20" y="455" width="1360" height="205" rx="14"/>
@@ -200,10 +208,10 @@
 
   <rect class="box" x="40" y="538" width="142" height="70" rx="10"/>
   <text class="label" x="53" y="561">Key taps</text>
-  <text class="small" x="53" y="579" word-spacing="0.18" textLength="116" lengthAdjust="spacing">Typed letters and their</text>
-  <text class="small" x="53" y="593.5" word-spacing="0" textLength="116" lengthAdjust="spacing">2D positions in memory</text>
+  <text class="small" x="53" y="579" word-spacing="0" textLength="116" lengthAdjust="spacing">Typed letters and adapted</text>
+  <text class="small" x="53" y="593.5" word-spacing="0" textLength="116" lengthAdjust="spacing">2D tap positions in RAM</text>
 
-  <rect class="box" x="201" y="538" width="202" height="70" rx="10" stroke-dasharray="6.985 4.989"/>
+  <rect class="box" x="201" y="538" width="202" height="70" rx="10" stroke-dasharray="7.079 5.056"/>
   <text class="label" x="214" y="561">Typing suggestions</text>
   <rect class="badge" x="341" y="528.5" width="62" height="16" rx="8"/><text class="badgeText" x="372" y="540.3" text-anchor="middle">SETTING</text>
   <text class="small" x="214" y="579" word-spacing="0" textLength="176" lengthAdjust="spacing">Completions &amp; typo fixes in the bar,</text>
@@ -216,22 +224,22 @@
 
   <rect class="box" x="610" y="538" width="170" height="70" rx="10"/>
   <text class="label" x="623" y="561">Capitalization</text>
-  <text class="small" x="623" y="579" word-spacing="0" textLength="144" lengthAdjust="spacing">Fixes "i" → "I", proper names,</text>
+  <text class="small" x="623" y="579" word-spacing="0" textLength="144" lengthAdjust="spacing">Fixes &quot;i&quot; → &quot;I&quot;, proper names,</text>
   <text class="small" x="623" y="593.5" word-spacing="0" textLength="144" lengthAdjust="spacing">and new sentence openings</text>
 
   <rect class="box" x="799" y="538" width="182" height="70" rx="10"/>
   <text class="label" x="812" y="561">Autocorrect</text>
   <rect class="badge" x="919" y="528.5" width="62" height="16" rx="8"/><text class="badgeText" x="950" y="540.3" text-anchor="middle">SETTING</text>
-  <text class="small" x="812" y="579" word-spacing="0" textLength="156" lengthAdjust="spacing">Weighs 2D tap positions against</text>
-  <text class="small" x="812" y="593.5" word-spacing="0" textLength="156" lengthAdjust="spacing">context; strength or off in app</text>
+  <text class="small" x="812" y="579" word-spacing="0" textLength="156" lengthAdjust="spacing">2D taps, multi-word splits,</text>
+  <text class="small" x="812" y="593.5" word-spacing="0" textLength="156" lengthAdjust="spacing">and context; tunable in app</text>
   <rect class="priv" x="814" y="614" width="152" height="16" rx="8"/><text class="privText" x="890" y="625.8" text-anchor="middle">OFF IN PRIVATE FIELDS</text>
 
   <rect class="box" x="1009" y="538" width="166" height="70" rx="10"/>
   <text class="label" x="1022" y="561">Text inserted</text>
-  <text class="small" x="1022" y="579" word-spacing="0" textLength="140" lengthAdjust="spacing">One backspace immediately</text>
-  <text class="small" x="1022" y="593.5" word-spacing="0" textLength="140" lengthAdjust="spacing">after undoes any correction</text>
+  <text class="small" x="1022" y="579" word-spacing="0" textLength="140" lengthAdjust="spacing">1 backspace undoes; tap a</text>
+  <text class="small" x="1022" y="593.5" word-spacing="0" textLength="140" lengthAdjust="spacing">word to recall top choices</text>
 
-  <rect class="box" x="1194" y="538" width="166" height="70" rx="10" stroke-dasharray="6.982 4.987"/>
+  <rect class="box" x="1194" y="538" width="166" height="70" rx="10" stroke-dasharray="7.092 5.066"/>
   <text class="label" x="1207" y="561">Look again</text>
   <rect class="badge" x="1298" y="528.5" width="62" height="16" rx="8"/><text class="badgeText" x="1329" y="540.3" text-anchor="middle">SETTING</text>
   <text class="small" x="1207" y="579" word-spacing="0" textLength="140" lengthAdjust="spacing">Revises the prior typed word</text>
@@ -258,10 +266,10 @@
   <text class="legendText" x="86" y="706">Runs on Core ML (neural network)</text>
   <rect class="shared" x="40" y="725" width="34" height="22" rx="5"/>
   <text class="legendText" x="86" y="741">Shared data and models</text>
-  <rect x="40" y="760" width="34" height="22" rx="5" fill="url(#mix)"/><rect class="edgeA" x="40" y="760" width="34" height="22" rx="5" stroke-dasharray="6.205 14.478" stroke-dashoffset="-10.342"/><rect class="edgeB" x="40" y="760" width="34" height="22" rx="5" stroke-dasharray="6.205 14.478"/>
+  <rect x="40" y="760" width="34" height="22" rx="5" fill="url(#mix)"/><rect class="edgeA" x="40" y="760" width="34" height="22" rx="5" stroke-dasharray="5.690 13.276" stroke-dashoffset="-9.483"/><rect class="edgeB" x="40" y="760" width="34" height="22" rx="5" stroke-dasharray="5.690 13.276"/>
   <text class="legendText" x="86" y="776">Shared, partly on Core ML</text>
 
-  <rect class="box" x="448" y="690" width="34" height="22" rx="5" stroke-dasharray="6.703 4.788"/>
+  <rect class="box" x="448" y="690" width="34" height="22" rx="5" stroke-dasharray="6.915 4.939"/>
   <text class="legendText" x="494" y="706">Dashed: runs in the background; the keyboard stays responsive</text>
   <rect class="badge" x="420" y="728" width="62" height="16" rx="8"/><text class="badgeText" x="451" y="739.8" text-anchor="middle">SETTING</text>
   <text class="legendText" x="494" y="741">Can be turned off or tuned in Settings</text>

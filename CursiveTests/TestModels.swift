@@ -8,6 +8,10 @@ nonisolated enum TestModels {
         forResource: "CursiveEncoder",
         withExtension: "mlmodelc"
     ) }
+    static let rerankerURL = appex.flatMap { Bundle(url: $0)?.url(
+        forResource: "CursiveReranker",
+        withExtension: "mlmodelc"
+    ) }
 
     /// Where the real lexicon files live: the appex when installed, else the sources'
     /// `CursiveKeyboard/Lexicon` (fetched by scripts).
@@ -20,6 +24,9 @@ nonisolated enum TestModels {
     static let sharedEncoder: CoreMLSwipeEncoder? = encoderURL.flatMap {
         CoreMLSwipeEncoder(compiledModelURL: $0)
     }
+    static let sharedReranker: CoreMLSwipeReranker? = rerankerURL.flatMap {
+        CoreMLSwipeReranker(compiledModelURL: $0)
+    }
 
     static let sharedLexicon: Lexicon? = Lexicon(contentsOf: lexiconBase.appending(path: "en-US.lexicon"))
     static let sharedNGram: NGramModel? = sharedLexicon.flatMap {
@@ -30,7 +37,11 @@ nonisolated enum TestModels {
         sharedEncoder
     }
 
-    static func engine(lexicon: Lexicon, contextModel: NGramModel? = nil) -> SwipeDecoderEngine? {
-        encoder().map { SwipeDecoderEngine(encoder: $0, lexicon: lexicon, contextModel: contextModel) }
+    static func engine(
+        lexicon: Lexicon, contextModel: NGramModel? = nil, reranker: CoreMLSwipeReranker? = sharedReranker
+    ) -> SwipeDecoderEngine? {
+        encoder().map {
+            SwipeDecoderEngine(encoder: $0, lexicon: lexicon, contextModel: contextModel, reranker: reranker)
+        }
     }
 }
