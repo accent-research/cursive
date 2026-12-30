@@ -40,6 +40,9 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         var features: [Float]
         /// Each letter's key centre a–z in the same frame (nil: no such key).
         var letterCentres: [SwipeTemplate.Point?] = []
+        /// Packed 64 × (x, y) key centres and active-slot mask for the candidate reranker.
+        var keyCentres: [Float] = []
+        var keyMask: [Bool] = []
         /// Dedicated non-ASCII letter keys whose encoder emission peaked during the swipe.
         var peakedAccents: Set<Character> = []
     }
@@ -58,6 +61,7 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     /// iPhone 14 Pro Max, and no Neural Engine compile after a reboot; 2026-11-13). Use it with
     /// `encoderLock` held.
     public let encoder: CoreMLSwipeEncoder
+    public let reranker: CoreMLSwipeReranker?
 
     let encoderLock = NSLock()
     /// Serialises decoding with changes to the state it reads (see the type's comment).
@@ -248,8 +252,14 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     /// Rank with the template term (item 23). Off only to compare in tests.
     var usesTemplate = true
 
-    public init(encoder: CoreMLSwipeEncoder, lexicon: Lexicon, contextModel: (any ContextModel)?) {
+    public init(
+        encoder: CoreMLSwipeEncoder,
+        lexicon: Lexicon,
+        contextModel: (any ContextModel)?,
+        reranker: CoreMLSwipeReranker? = nil
+    ) {
         self.encoder = encoder
+        self.reranker = reranker
         self.lexicon = lexicon
         storedContextModel = contextModel
         search = CTCBeamSearch(lexicon: lexicon, parameters: .encoderOnly)
@@ -308,9 +318,12 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         let contextStart = ProcessInfo.processInfo.systemUptime
         timing.search = (contextStart - searchStart) * 1000
 
-        let base = candidates.map(\.score)
-        if useContext {
-            addContextTerms(to: &candidates, context: context)
+        var base = candidates.map(\.score)
+        let rawContext = useContext ? addContextTerms(to: &candidates, context: context) : nil
+        if recording, !path.isTwoThumbs, let reranker {
+            applyReranker(
+                reranker, to: &candidates, bases: &base, rawContextScores: rawContext, emissions: emissions
+            )
         }
         // Sorted with their scores before the context term (a stable order for ties, as before).
         let order = candidates.indices.sorted { candidates[$0].score > candidates[$1].score }

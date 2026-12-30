@@ -89,9 +89,10 @@ extension SwipeDecoderEngine {
     }
 
     /// Adds the context model's term (blended with the user's unigram and pair tables) to each
-    /// candidate's score.
-    func addContextTerms(to candidates: inout [CTCBeamSearch.Candidate], context: [String]) {
-        guard let contextModel, !candidates.isEmpty else { return }
+    /// candidate's score, returning raw (unclamped) context log-probabilities for reranking.
+    @discardableResult
+    func addContextTerms(to candidates: inout [CTCBeamSearch.Candidate], context: [String]) -> [Float]? {
+        guard let contextModel, !candidates.isEmpty else { return nil }
         let spellings = candidates.map(\.spelling)
         let scores = Self.blendPersonalContext(
             model: contextModel, unigrams: queueUnigramTable, phrases: queuePhraseTable,
@@ -100,6 +101,7 @@ extension SwipeDecoderEngine {
         for index in candidates.indices {
             candidates[index].score += search.parameters.alpha * ContextScore.swipeScore(Double(scores[index]))
         }
+        return scores
     }
 
     /// A finished swipe's timing and its scores without the context term, for pair decoding.

@@ -21,7 +21,9 @@ upload=no
 [ "${1:-}" = "--upload" ] && upload=yes
 
 for file in CursiveKeyboard/Lexicon/en-US.lexicon CursiveKeyboard/Lexicon/en-US.ngram \
-    CursiveKeyboard/SwipeModels/CursiveEncoder.mlpackage; do
+    CursiveKeyboard/SwipeModels/CursiveEncoder.mlpackage \
+    CursiveKeyboard/SwipeModels/CursiveContext.mlpackage \
+    CursiveKeyboard/SwipeModels/CursiveReranker.mlpackage; do
     [ -e "$file" ] || { echo "Missing $file (see CLAUDE.md: fetch/build scripts)"; exit 1; }
 done
 if [ -n "$(git status --porcelain)" ]; then

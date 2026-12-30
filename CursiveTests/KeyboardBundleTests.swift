@@ -7,7 +7,8 @@ import Testing
 /// folders were symlinks copied them into subfolders and shipped that way (2026-11-12).
 struct KeyboardBundleTests {
     @Test(arguments: [
-        ("en-US", "lexicon"), ("en-US", "ngram"), ("CursiveEncoder", "mlmodelc"),
+        ("en-US", "lexicon"), ("en-US", "ngram"),
+        ("CursiveEncoder", "mlmodelc"), ("CursiveContext", "mlmodelc"), ("CursiveReranker", "mlmodelc"),
     ])
     func keyboardHasItsDictionaryAndModels(name: String, type: String) throws {
         let plugins = try #require(Bundle.main.builtInPlugInsURL)
@@ -21,6 +22,7 @@ struct KeyboardBundleTests {
         #expect(TestModels.sharedLexicon != nil)
         #expect(TestModels.sharedNGram != nil)
         #expect(TestModels.sharedEncoder != nil)
+        #expect(TestModels.sharedReranker != nil)
         let appex = try #require(TestModels.appex)
         let bundle = try #require(Bundle(url: appex))
         #expect(bundle.url(forResource: "Emoji", withExtension: "tsv") != nil)

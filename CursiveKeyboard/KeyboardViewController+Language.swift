@@ -103,7 +103,8 @@ extension KeyboardViewController {
         let replacement = SwipeDecoderEngine(
             encoder: existing.encoder,
             lexicon: lexicon,
-            contextModel: contextModel
+            contextModel: contextModel,
+            reranker: existing.reranker
         )
         configurePackAttachments(on: replacement, lexicon: lexicon, resources: resources, language: language)
         decoderEngine = replacement
