@@ -95,6 +95,19 @@
         },
       ],
     },
+    {
+      "kind": "folder",
+      "path": "CursiveCleanLink",
+      "target-membership": [ "CursiveCleanLink" ],
+      "membership-exceptions": [
+        {
+          "target": "CursiveCleanLink",
+          "exclusions": [
+            "Info.plist",
+          ],
+        },
+      ],
+    },
     { "kind": "folder", "path": "Shared", "target-membership": [ "CursiveKeyboardKit", "CursiveUITests" ] },
     {
       "kind": "folder",
@@ -129,6 +142,7 @@
         { "path": "<PRODUCTS>/Cursive.app", "id": "DA42118230A2A40A009839AD", "type": "wrapper.application", "index": false },
         { "path": "<PRODUCTS>/CursiveKeyboard.appex", "id": "DA42119330A2A417009839AD", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "Cursive/copy/Embed Foundation Extensions", "header-preservation": "remove-on-copy" } ] },
         { "path": "<PRODUCTS>/CursiveAssetDownloader.appex", "id": "DA4211A330A2A417009839AD", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "Cursive/copy/Embed ExtensionKit Extensions", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" } ] },
+        { "path": "<PRODUCTS>/CursiveCleanLink.appex", "id": "DA4211B330A2A417009839AD", "type": "wrapper.app-extension", "index": false, "target-membership": [ { "build-phase": "Cursive/copy/Embed Foundation Extensions", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" } ] },
         { "path": "<PRODUCTS>/CursiveTests.xctest", "id": "DA42129230A2CC22009839AD", "type": "wrapper.cfbundle", "index": false },
         { "path": "<PRODUCTS>/CursiveUITests.xctest", "id": "DA42129C30A2CC25009839AD", "type": "wrapper.cfbundle", "index": false },
         {
@@ -140,6 +154,7 @@
             "Cursive/frameworks",
             { "build-phase": "Cursive/copy/Embed Frameworks", "code-sign-on-copy": true, "header-preservation": "remove-on-copy" },
             "CursiveKeyboard/frameworks",
+            "CursiveCleanLink/frameworks",
             "CursiveTests/frameworks",
           ],
         },
@@ -155,6 +170,7 @@
       "dependencies": [
         "CursiveKeyboard",
         "CursiveAssetDownloader",
+        "CursiveCleanLink",
         "CursiveKeyboardKit",
       ],
       "build-phases": [
@@ -304,6 +320,42 @@
         "REGISTER_APP_GROUPS": "YES",
         "SKIP_INSTALL": "YES",
         "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
+        "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
+        "SWIFT_VERSION": "6.0",
+        "TARGETED_DEVICE_FAMILY": "1,2",
+      },
+    }, {
+      "name": "CursiveCleanLink",
+      "id": "DA4211B230A2A417009839AD",
+      "product": "Products/CursiveCleanLink.appex",
+      "product-type": "app-extension",
+      "dependencies": [
+        "CursiveKeyboardKit",
+      ],
+      "build-phases": [
+        "compile-sources",
+        "frameworks",
+        "resources",
+      ],
+      "build-settings": {
+        "APPLICATION_EXTENSION_API_ONLY": "YES",
+        "CODE_SIGN_STYLE": "Automatic",
+        "GENERATE_INFOPLIST_FILE": "YES",
+        "INFOPLIST_FILE": "CursiveCleanLink/Info.plist",
+        "INFOPLIST_KEY_CFBundleDisplayName": "Copy Clean Link",
+        "INFOPLIST_KEY_NSHumanReadableCopyright": "",
+        "IPHONEOS_DEPLOYMENT_TARGET": "26.0",
+        "LD_RUNPATH_SEARCH_PATHS": [
+          "$(inherited)",
+          "@executable_path/Frameworks",
+          "@executable_path/../../Frameworks",
+        ],
+        "PRODUCT_BUNDLE_IDENTIFIER": "net.willis936.Cursive.CursiveCleanLink",
+        "PRODUCT_NAME": "$(TARGET_NAME)",
+        "SKIP_INSTALL": "YES",
+        "STRING_CATALOG_GENERATE_SYMBOLS": "YES",
+        "SWIFT_APPROACHABLE_CONCURRENCY": "YES",
+        "SWIFT_EMIT_LOC_STRINGS": "YES",
         "SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY": "YES",
         "SWIFT_VERSION": "6.0",
         "TARGETED_DEVICE_FAMILY": "1,2",

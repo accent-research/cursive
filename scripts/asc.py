@@ -10,9 +10,10 @@ Commands:
                                  Xcode looks (a new Mac or CI runner; read-only on the account).
                                  Xcode's -allowProvisioningUpdates doesn't download them: it only
                                  fetches profiles it manages (2026-11-28, on the CI machine)
-    create-profile <bundle_id> <name> [--development]
+    create-profile <bundle_id> <name> [--development] [--register-name <name>] [--no-app-group]
                                  create and install a provisioning profile for <bundle_id>,
-                                 verifying the group.net.willis936.cursive App Group entitlement
+                                 optionally registering the bundle ID and verifying the
+                                 group.net.willis936.cursive App Group entitlement by default
     asset-packs <dist_dir> [--force]
                                  upload all *.aar Apple-hosted Managed Background Assets in
                                  <dist_dir>, wait for COMPLETE, and print release states
@@ -143,11 +144,36 @@ def main():
     elif cmd == "profiles":
         install_profiles(args)
     elif cmd == "create-profile":
-        development = "--development" in args
-        positional = [arg for arg in args if arg != "--development"]
+        development = False
+        require_app_group = True
+        register_name = None
+        positional = []
+        idx = 0
+        while idx < len(args):
+            if args[idx] == "--development":
+                development = True
+                idx += 1
+            elif args[idx] == "--no-app-group":
+                require_app_group = False
+                idx += 1
+            elif args[idx] == "--register-name" and idx + 1 < len(args):
+                register_name = args[idx + 1]
+                idx += 2
+            else:
+                positional.append(args[idx])
+                idx += 1
         if len(positional) != 2:
-            sys.exit("usage: create-profile <bundle_id> <name> [--development]")
-        create_profile(positional[0], positional[1], development=development)
+            sys.exit(
+                "usage: create-profile <bundle_id> <name> "
+                "[--development] [--register-name <name>] [--no-app-group]"
+            )
+        create_profile(
+            positional[0],
+            positional[1],
+            development=development,
+            register_name=register_name,
+            require_app_group=require_app_group,
+        )
     elif cmd == "asset-packs":
         force = "--force" in args
         positional = [arg for arg in args if arg != "--force"]
@@ -245,11 +271,29 @@ def install_profiles(names: list[str]) -> None:
             print(f"{name}: installed ({a['profileType']}, expires {a['expirationDate'][:10]})")
 
 
-def create_profile(bundle_identifier: str, profile_name: str, development: bool = False) -> None:
+def create_profile(
+    bundle_identifier: str,
+    profile_name: str,
+    development: bool = False,
+    register_name: str | None = None,
+    require_app_group: bool = True,
+) -> None:
     found = call("GET", f"/bundleIds?filter[identifier]={urllib.parse.quote(bundle_identifier)}")["data"]
     if not found:
-        sys.exit(f"bundle ID not found: {bundle_identifier}")
-    bid = found[0]["id"]
+        if not register_name:
+            sys.exit(f"bundle ID not found: {bundle_identifier}")
+        created = call("POST", "/bundleIds", {"data": {
+            "type": "bundleIds",
+            "attributes": {
+                "identifier": bundle_identifier,
+                "name": register_name,
+                "platform": "UNIVERSAL",
+            },
+        }})["data"]
+        bid = created["id"]
+        print(f"registered bundle ID {bundle_identifier} ({bid})")
+    else:
+        bid = found[0]["id"]
     certs = call("GET", "/certificates?limit=50")["data"]
     wanted_types = ("DEVELOPMENT", "IOS_DEVELOPMENT") if development else ("DISTRIBUTION", "IOS_DISTRIBUTION")
     cert = next((c for c in certs if c["attributes"]["certificateType"] in wanted_types), None)
@@ -277,7 +321,7 @@ def create_profile(bundle_identifier: str, profile_name: str, development: bool 
     raw = base64.b64decode(prof["attributes"]["profileContent"])
     plist = plistlib.loads(raw[raw.find(b"<?xml"):raw.find(b"</plist>") + 8])
     groups = plist.get("Entitlements", {}).get("com.apple.security.application-groups", [])
-    if APP_GROUP_ID not in groups:
+    if require_app_group and APP_GROUP_ID not in groups:
         call("DELETE", f"/profiles/{pid}")
         sys.exit(
             f"{profile_name}: missing {APP_GROUP_ID} in com.apple.security.application-groups "
