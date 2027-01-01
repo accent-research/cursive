@@ -4,7 +4,7 @@ import UIKit
 extension KeyboardViewController {
     override func viewWillLayoutSubviews() {
         keyboardView.showGlobe = needsInputModeSwitchKey
-        let isLandscape = traitCollection.verticalSizeClass == .compact
+        let isCompactHeight = traitCollection.verticalSizeClass == .compact
         // The iPad's full-width keyboard; its floating keyboard is phone-sized (compact width)
         // and lays out like the iPhone's.
         let isPad = traitCollection.userInterfaceIdiom == .pad && traitCollection.horizontalSizeClass == .regular
@@ -12,6 +12,9 @@ extension KeyboardViewController {
         // one is under 450 pt on its short side). It can have the split keyboard in either
         // orientation, each set on its own.
         let screen = view.window?.windowScene?.screen.bounds.size ?? .zero
+        let padLandscape = isPad && (screen != .zero ? screen.width > screen.height : isCompactHeight)
+        let isLandscape = isCompactHeight || padLandscape
+        keyboardView.isPadLandscape = padLandscape
         let isWideScreen = traitCollection.userInterfaceIdiom == .phone
             && min(screen.width, screen.height) >= Self.wideScreenMinimum
         isWideLandscape = isWideScreen && screen.width > screen.height
@@ -42,9 +45,9 @@ extension KeyboardViewController {
         isSplitSlot = isPad || isWideScreen
         keyboardView
             .padKeyWidth = isPad ? padKeyWidth(app: keyboardView.settings.padKeyWidth) : (wideSplit ? .split : nil)
-        emojiSearchView?.showsWords = Self.showsEmojiSearchWords(isLandscape: isLandscape)
+        emojiSearchView?.showsWords = Self.showsEmojiSearchWords(isLandscape: isCompactHeight)
         let emojiSearchHeight = emojiSearchView?.preferredHeight ?? EmojiSearchView.height
-        let extra = isPanelSearching ? Self.searchRoom(isLandscape: isLandscape)
+        let extra = isPanelSearching ? Self.searchRoom(isLandscape: isCompactHeight)
             : isEmojiSearching ? emojiSearchHeight - KeyboardView.topBarHeight : 0
         let height = KeyboardView.preferredHeight(
             isLandscape: isLandscape, layout: keyboardView.letterLayout,
@@ -57,7 +60,7 @@ extension KeyboardViewController {
         }
         // One-handed doesn't apply in landscape, on the iPad, or on the Duo's inner screen; on
         // the iPad and the Duo's inner screen the same button splits the keys instead.
-        panelIfLoaded?.oneHandedButton.isHidden = !isSplitSlot && (isLandscape || isWideScreen)
+        panelIfLoaded?.oneHandedButton.isHidden = !isSplitSlot && (isCompactHeight || isWideScreen)
         updateOneHandedButton()
         super.viewWillLayoutSubviews()
     }

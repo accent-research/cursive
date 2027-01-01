@@ -27,8 +27,8 @@ extension KeyboardView {
         }
     }
 
-    /// Whether the letters layer uses the iPad's full-width staggered rows (`1.5`-unit Tab,
-    /// `1.8`-unit Caps Lock, `2.0`-unit Shift).
+    /// Whether the letters layer uses the iPad's full-width staggered rows (`1.25`-unit Tab,
+    /// `1.55`-unit Caps Lock, `2.0`-unit Left Shift / `1.5`-unit Right Shift).
     public var usesPadFullWidthLayout: Bool {
         padKeyWidth == .fullWidth && !letterLayout.isGrid
     }

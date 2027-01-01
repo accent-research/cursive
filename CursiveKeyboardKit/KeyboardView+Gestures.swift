@@ -121,7 +121,7 @@ extension KeyboardView {
         // finger. Above the top row it may cover the suggestions bar (`popupHeadroom`), but
         // no further.
         let maxCellWidth = max(20, (bounds.width - 12) / CGFloat(max(cells.count, 1)))
-        let cellSize = CGSize(width: min(key.bounds.width, maxCellWidth), height: key.bounds.height)
+        let cellSize = CGSize(width: min(key.bounds.width, maxCellWidth), height: min(key.bounds.height, 56))
         let width = CGFloat(cells.count) * cellSize.width + 8
         let isRightToLeft = key.frame.minX - 4 + width > bounds.maxX - 2
         let popup = VariantPopupView(
@@ -163,7 +163,8 @@ extension KeyboardView {
 
     /// The held key, plus the gaps around it (a finger resting on the edge still counts).
     private func heldKeyArea(contains point: CGPoint) -> Bool {
-        heldKey.map { $0.key.frame.insetBy(dx: -3, dy: -3).contains(point) } ?? false
+        let slopX = activeHGap / 2
+        return heldKey.map { $0.key.frame.insetBy(dx: -slopX, dy: -3).contains(point) } ?? false
     }
 
     func dismissPopup() {

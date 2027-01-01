@@ -4,6 +4,7 @@ import UIKit
 final class KeyCapView: UIView {
     let spec: KeySpec
     let language: KeyboardLanguage
+    let isPadKey: Bool
     let label = UILabel()
     /// What the key shows (tests).
     var labelText: String? {
@@ -96,21 +97,22 @@ final class KeyCapView: UIView {
         }
     }
 
-    init(spec: KeySpec, theme: KeyboardTheme, language: KeyboardLanguage = .enUS) {
+    init(spec: KeySpec, theme: KeyboardTheme, language: KeyboardLanguage = .enUS, isPadKey: Bool = false) {
         self.spec = spec
         self.theme = theme
         self.language = language
+        self.isPadKey = isPadKey
         super.init(frame: .zero)
         isUserInteractionEnabled = false
-        layer.cornerRadius = 6
+        layer.cornerRadius = isPadKey ? 8.5 : 6
         layer.cornerCurve = .continuous
 
         label.textAlignment = .center
         label.adjustsFontSizeToFitWidth = true
         label.minimumScaleFactor = 0.5
         imageView.contentMode = .center
-        hintLabel.font = .systemFont(ofSize: 10)
-        hintLabel.textAlignment = .right
+        hintLabel.font = .systemFont(ofSize: isPadKey ? 11 : 10)
+        hintLabel.textAlignment = isPadKey ? .center : .right
         hintLabel.isHidden = true
         addSubview(label)
         addSubview(imageView)
@@ -183,7 +185,9 @@ final class KeyCapView: UIView {
         accessibilityUserInputLabels = KeyAccessibility.userInputLabels(for: spec.action, shift: shift)
         accessibilityTraits = KeyAccessibility.shiftTraits(for: spec.action, shift: shift)
         accessibilityValue = KeyAccessibility.shiftValue(for: spec.action, shift: shift)
-        let hintSize = KeyAccessibility.scaledFontSize(base: 10, maximum: 13, traitCollection: traitCollection)
+        let hintSize = KeyAccessibility.scaledFontSize(
+            base: isPadKey ? 11 : 10, maximum: isPadKey ? 14 : 13, traitCollection: traitCollection
+        )
         hintLabel.font = .systemFont(ofSize: hintSize, weight: weight)
         label.text = nil
         imageView.image = nil
@@ -224,21 +228,21 @@ final class KeyCapView: UIView {
                 withConfiguration: UIImage.SymbolConfiguration(pointSize: 11, weight: symbolWeight)
             )
             imageView.alpha = isContentDimmed ? 0.12 : 0.6
-        case .returnKey, .switchLayer, .tab:
+        case .returnKey, .switchLayer:
             label.text = switch spec.action {
             case .returnKey: language.returnKeyLabel
             case .switchLayer(.letters): "ABC"
-            case .switchLayer(.numbers), .switchLayer(.digits): "123"
+            case .switchLayer(.numbers): isPadKey ? ".?123" : "123"
+            case .switchLayer(.digits): "123"
             case .switchLayer(.symbols): "#+="
             case .switchLayer(.math): "π∫"
-            case .tab: "tab"
             default: nil
             }
             label.font = .systemFont(
                 ofSize: KeyAccessibility.scaledFontSize(base: 16, maximum: 19, traitCollection: traitCollection),
                 weight: weight
             )
-        case .shift, .backspace, .nextKeyboard, .capsLock, .dismissKeyboard, .emoji:
+        case .shift, .backspace, .nextKeyboard, .capsLock, .dismissKeyboard, .emoji, .tab:
             break
         }
     }
@@ -257,16 +261,29 @@ final class KeyCapView: UIView {
         case .capsLock: shift == .locked ? "capslock.fill" : "capslock"
         case .dismissKeyboard: "keyboard.chevron.compact.down"
         case .emoji: "face.smiling"
-        case .character, .space, .returnKey, .switchLayer, .tab: nil
+        case .tab: "arrow.right.to.line"
+        case .returnKey: isPadKey ? "return" : nil
+        case .character, .space, .switchLayer: nil
         }
     }
 
     override func layoutSubviews() {
         super.layoutSubviews()
         glassView?.frame = bounds
-        label.frame = bounds.insetBy(dx: 2, dy: 0)
         let hintHeight = max(12, ceil(hintLabel.font.lineHeight))
-        hintLabel.frame = CGRect(x: 2, y: 2, width: bounds.width - 5, height: hintHeight)
+        if isPadKey {
+            let hasHint = !hintLabel.isHidden && !(hintLabel.text?.isEmpty ?? true)
+            let labelTop: CGFloat = hasHint ? 6 : 0
+            label.frame = CGRect(
+                x: 2, y: labelTop,
+                width: max(0, bounds.width - 4),
+                height: max(0, bounds.height - labelTop)
+            )
+            hintLabel.frame = CGRect(x: 3, y: 4, width: max(0, bounds.width - 6), height: hintHeight)
+        } else {
+            label.frame = bounds.insetBy(dx: 2, dy: 0)
+            hintLabel.frame = CGRect(x: 2, y: 2, width: bounds.width - 5, height: hintHeight)
+        }
         updatePracticeDashBorder()
         if spec.action == .space {
             // Small icon at the trailing end, clear of the centered "space" label.

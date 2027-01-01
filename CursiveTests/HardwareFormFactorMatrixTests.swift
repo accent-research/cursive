@@ -257,6 +257,7 @@ private extension HardwareFormFactorMatrixTests {
     func configure(_ view: KeyboardView, screen: ScreenSpec, layout: LetterLayout, showDismiss: Bool) {
         view.isWideScreen = screen.isWideScreen
         view.padKeyWidth = screen.padKeyWidth
+        view.isPadLandscape = screen.isPad && screen.landscape
         view.hasDismissKey = showDismiss
         view.testFoldGap = screen.foldGap
         let height = KeyboardView.preferredHeight(

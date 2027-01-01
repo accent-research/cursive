@@ -236,6 +236,7 @@ struct LayoutExtremesTests {
     private static func configure(_ view: KeyboardView, for item: Case) {
         view.oneHandedSide = item.oneHanded ? .right : nil
         view.padKeyWidth = item.wideSplit ? .split : item.padKeyWidth
+        view.isPadLandscape = item.isPad && item.landscape
         view.isWideScreen = item.wideSplit
         let height = KeyboardView.preferredHeight(
             isLandscape: item.landscape, layout: item.layout, scale: item.scale, isPad: item.isPad,
@@ -272,7 +273,8 @@ struct LayoutExtremesTests {
                 "\(desc) a tap in the gap hits a key"
             )
         } else if !(item.layer == .letters && item.layout.usesCompactBlockOnWideScreens) {
-            #expect(right - left >= view.bounds.width - 8, "\(desc) full-width keys don't span the screen")
+            let maxMargin = view.usesPadRows ? 2 * view.activeSideInset + 2 : 8
+            #expect(right - left >= view.bounds.width - maxMargin, "\(desc) full-width keys don't span the screen")
             for row in view.keyViews {
                 let rowLeft = row.map(\.frame.minX).min() ?? 0
                 let rowRight = row.map(\.frame.maxX).max() ?? 0

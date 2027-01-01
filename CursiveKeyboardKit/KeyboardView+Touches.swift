@@ -20,8 +20,11 @@ public extension KeyboardView {
             return all.first { $0.frame.insetBy(dx: -3, dy: -6).contains(point) }
         }
         let area = keyArea
-        guard point.x >= area.minX - 6, point.x <= area.maxX + 6 else { return nil }
-        if let hit = all.first(where: { $0.frame.insetBy(dx: -3, dy: -6).contains(point) }) {
+        let edgeSlop = max(6, activeSideInset)
+        guard point.x >= area.minX - edgeSlop, point.x <= area.maxX + edgeSlop else { return nil }
+        let slopX = activeHGap / 2 + 0.5
+        let slopY = activeVGap / 2 + 0.5
+        if let hit = all.first(where: { $0.frame.insetBy(dx: -slopX, dy: -slopY).contains(point) }) {
             return hit
         }
         return all.min { lhs, rhs in
