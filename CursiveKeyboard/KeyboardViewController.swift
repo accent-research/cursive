@@ -336,7 +336,7 @@ extension KeyboardViewController {
             if !isHoldingBackspace, !isDeletingWords {
                 deletedWordsBuffer = ""
             }
-            pendingWordDeleteUndo = nil
+            clearPendingBackspaceUndo()
             retroactiveUndoBar = nil
             suggestionBar.showRevisionPill(nil)
             clearPinyinComposition()

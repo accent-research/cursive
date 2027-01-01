@@ -67,6 +67,26 @@ extension KeyboardViewController {
         pendingPrevious = nil
         lastCorrection = nil
         updatePersonalization()
+        if !isTesting {
+            DispatchQueue.main.async { [weak self] in
+                MainActor.assumeIsolated {
+                    guard let self, self.isOnScreen else { return }
+                    self.refreshBlindFieldIfProxyUpdated()
+                }
+            }
+        }
+    }
+
+    /// Clears `blindField` if the proxy has asynchronously caught up since `checkFieldShows`
+    /// (UIKit does not invoke `textDidChange` for the keyboard's own `insertText`).
+    func refreshBlindFieldIfProxyUpdated() {
+        guard let blind = blindField else { return }
+        let before = textDocumentProxy.documentContextBeforeInput ?? ""
+        let after = textDocumentProxy.documentContextAfterInput ?? ""
+        if blind.reported.before != before || blind.reported.after != after {
+            forgetBlindField()
+            updatePersonalization()
+        }
     }
 
     /// Keeps track of what a key typed into a blind field (after the key's own edit).

@@ -97,6 +97,7 @@ extension KeyboardViewController {
         isDeletingWords = false
         wordDeleteContext = nil
         restoredBackspaceBefore = nil
+        pendingBackspaceRestoreBase = nil
         deletedWordsBuffer = ""
         pendingWordDeleteUndo = nil
     }
@@ -188,7 +189,8 @@ extension KeyboardViewController {
         let preDeleteBase = wordDeleteContext.map { $0.expected + buffer }
         deletedWordsBuffer = ""
         wordDeleteContext = nil
-        restoredBackspaceBefore = showUndo && !hidesTypedText && !buffer.isEmpty ? preDeleteBase : nil
+        restoredBackspaceBefore = nil
+        pendingBackspaceRestoreBase = showUndo && !hidesTypedText && !buffer.isEmpty ? preDeleteBase : nil
         guard showUndo, !hidesTypedText, !buffer.isEmpty else {
             if showUndo {
                 updatePredictions()
@@ -217,12 +219,19 @@ extension KeyboardViewController {
         suggestionBar.showActions([nil, action, nil])
     }
 
+    func clearPendingBackspaceUndo(includeRestored: Bool = true) {
+        pendingWordDeleteUndo = nil
+        pendingBackspaceRestoreBase = nil
+        if includeRestored {
+            restoredBackspaceBefore = nil
+        }
+    }
+
     func clearUndoChipsForPrivateMode() {
         discardPendingBarWork()
         let hadVisibleChip = hasActiveUndoChip
         deletedWordsBuffer = ""
-        pendingWordDeleteUndo = nil
-        restoredBackspaceBefore = nil
+        clearPendingBackspaceUndo()
         retroactiveUndoBar = nil
         lastPairRevision = nil
         lastCorrection = nil
@@ -242,13 +251,13 @@ extension KeyboardViewController {
 
     func keyboardViewRestoreAbortedBackspaceForSwipe(_: KeyboardView) {
         guard let deleted = pendingWordDeleteUndo else { return }
+        let preDeleteBase = pendingBackspaceRestoreBase
         pendingWordDeleteUndo = nil
+        pendingBackspaceRestoreBase = nil
         deletedSwipe = nil
         finishSwipeCorrection()
         let fallback = (textDocumentProxy.documentContextBeforeInput ?? "") + deleted
-        if typingSession.restoredBackspaceBefore == nil {
-            typingSession.restoredBackspaceBefore = fallback
-        }
+        typingSession.restoredBackspaceBefore = preDeleteBase ?? fallback
         textDocumentProxy.insertText(deleted)
         updateAutoShift()
         updatePredictions()
@@ -258,7 +267,7 @@ extension KeyboardViewController {
     func restoreDeletedWords() {
         discardPendingBarWork()
         guard let deleted = pendingWordDeleteUndo else { return }
-        pendingWordDeleteUndo = nil
+        clearPendingBackspaceUndo()
         textDocumentProxy.insertText(deleted)
         updateAutoShift()
         updatePredictions()

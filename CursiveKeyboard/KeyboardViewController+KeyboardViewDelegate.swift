@@ -5,10 +5,12 @@ import UIKit
 extension KeyboardViewController: KeyboardViewDelegate {
     func keyboardViewWillBeginInteraction(_: KeyboardView) {
         refreshSettingsIfChanged()
+        refreshBlindFieldIfProxyUpdated()
     }
 
     func keyboardView(_ view: KeyboardView, didTrigger action: KeyAction) {
         refreshSettingsIfChanged()
+        refreshBlindFieldIfProxyUpdated()
         if handleSpecialModeAction(action, in: view) { return }
         noteTypingPosition(for: action)
         if case .backspace = action, undoPairRevision() {
@@ -117,7 +119,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
                 deletedWordsBuffer = ""
             }
             lastPairRevision = nil
-            pendingWordDeleteUndo = nil
+            clearPendingBackspaceUndo(includeRestored: false)
             suppressSpaceBeforeSwipeAt = nil
             lastSingleLetterSwipeUpBefore = nil
             switch action {
@@ -317,7 +319,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         isHoldingBackspace = false
         isDeletingWords = false
         deletedWordsBuffer = ""
-        pendingWordDeleteUndo = nil
+        clearPendingBackspaceUndo(includeRestored: false)
         retroactiveUndoBar = nil
         suggestionBar.showRevisionPill(nil)
         selectionSuggestions = nil
@@ -330,13 +332,11 @@ extension KeyboardViewController: KeyboardViewDelegate {
     }
 
     func keyboardView(_ view: KeyboardView, didSwipe path: SwipePath, candidates: [String]) {
+        refreshBlindFieldIfProxyUpdated()
         let suppressedSpaceAt = suppressSpaceBeforeSwipeAt
         let chainedCapAt = lastSingleLetterSwipeUpBefore
         clearStateForSwipe()
         guard !swipeIntoSearch(candidates) else { return }
-        // Settings were checked just before the decode (`keyboardViewSwipeContext`): not again
-        // here (0.9 ms a swipe on the phone, item 19, 2026-11-19).
-        // The swipe before, if this one follows its word (pair decoding).
         var restoredBefore = restoredBackspaceBefore
         restoredBackspaceBefore = nil
         var textBefore = restoredBefore ?? textDocumentProxy.documentContextBeforeInput ?? ""
@@ -388,6 +388,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         // the swipe uses them (checked only after decoding, a switch flipped in the app took
         // effect a swipe late, 2026-11-13).
         refreshSettingsIfChanged()
+        refreshBlindFieldIfProxyUpdated()
         // Not from a field whose report isn't what was typed into it.
         guard !isFieldBlind else { return [] }
         return SwipeContext.words(before: textDocumentProxy.documentContextBeforeInput ?? "")
