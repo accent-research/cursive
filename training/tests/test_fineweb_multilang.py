@@ -126,3 +126,89 @@ def test_smoke_train_and_wiseft_selection(tmp_path):
     assert res["wiseft_tau"] in fwml.WISEFT_TAUS
     assert (out_dir / "en-GB" / "best.pt").is_file()
     assert (out_dir / "en-GB" / "eval.json").is_file()
+
+
+def test_fineweb_100bt_shard_rollover_and_failure_marker_push(tmp_path, monkeypatch):
+    assert fwml.fineweb_100bt_shard_relpath(0) == "sample/100BT/000_00000.parquet"
+    assert fwml.fineweb_100bt_shard_relpath(9) == "sample/100BT/000_00009.parquet"
+    assert fwml.fineweb_100bt_shard_relpath(10) == "sample/100BT/001_00000.parquet"
+    assert fwml.fineweb_100bt_shard_relpath(21) == "sample/100BT/002_00001.parquet"
+
+    lang_dir = tmp_path / "en-CA"
+    lang_dir.mkdir()
+    (lang_dir / "PREPARE_FAILED").write_text("boom\n", encoding="utf-8")
+    calls = []
+
+    def fake_run(cmd, check=False):
+        calls.append(cmd)
+
+    monkeypatch.setattr(fwml.subprocess, "run", fake_run)
+    fwml.push_failure_marker(lang_dir, "host:/remote/root")
+    assert len(calls) == 1
+    assert "--include=PREPARE_FAILED" in calls[0]
+    assert "--exclude=*" in calls[0]
+    assert calls[0][-2] == f"{lang_dir}/"
+    assert calls[0][-1] == "host:/remote/root/en-CA/"
+
+
+def test_sync_cached_to_remote_pushes_only_local_arrays_and_clears_failed(tmp_path, monkeypatch):
+    en_dir = tmp_path / "en-GB"
+    en_dir.mkdir()
+    (en_dir / "READY").write_text("ok\n", encoding="utf-8")
+
+    ko_dir = tmp_path / "ko"
+    ko_dir.mkdir()
+    (ko_dir / "READY").write_text("ok\n", encoding="utf-8")
+    (ko_dir / "train.npy").write_bytes(b"arr")
+    (ko_dir / "PREPARE_FAILED").write_text("timeout\n", encoding="utf-8")
+
+    pushed = []
+
+    def fake_push(lang_work, remote_root, keep_arrays=False):
+        assert not (lang_work / "PREPARE_FAILED").exists()
+        pushed.append((lang_work.name, remote_root, keep_arrays))
+
+    monkeypatch.setattr(fwml, "push_language_to_remote", fake_push)
+    res = fwml.sync_cached_to_remote(tmp_path, "host:/remote/root", langs=["en-GB", "ko", "id"], keep_arrays=False)
+    assert res == ["ko"]
+    assert pushed == [("ko", "host:/remote/root", False)]
+
+
+def test_download_parquet_with_sha_retries_truncated_missing_par1_footer(tmp_path, monkeypatch):
+    dest = tmp_path / "shard.parquet"
+    attempts = []
+
+    def fake_run(cmd, check=False, stdout=None, stderr=None):
+        attempts.append(cmd)
+        out_path = cmd[cmd.index("-o") + 1]
+        assert "--http1.1" in cmd
+        if len(attempts) == 1:
+            # Truncated stream: valid PAR1 header, missing PAR1 footer.
+            open(out_path, "wb").write(b"PAR1" + b"\x00" * 32)
+        else:
+            open(out_path, "wb").write(b"PAR1" + b"\x01" * 32 + b"PAR1")
+
+    monkeypatch.setattr(fwml.subprocess, "run", fake_run)
+    monkeypatch.setattr(fwml.time, "sleep", lambda _s: None)
+    sha = fwml.download_parquet_with_sha("https://example.invalid/000.parquet", dest)
+    assert len(attempts) == 2
+    assert len(sha) == 64
+    assert dest.is_file()
+    assert fwml._has_valid_parquet_magic(dest)
+
+
+def test_export_all_defaults_to_fp16_and_sha256_file(tmp_path):
+    args = fwml.build_parser().parse_args([
+        "export-all",
+        "--work-dir", str(tmp_path / "work"),
+        "--runs-dir", str(tmp_path / "runs"),
+        "--packs-dir", str(tmp_path / "packs"),
+        "--dist-dir", str(tmp_path / "dist"),
+    ])
+    assert args.precision == "fp16"
+
+    sample = tmp_path / "blob.bin"
+    sample.write_bytes(b"cursive-fp16-provenance")
+    import hashlib
+    expected = hashlib.sha256(b"cursive-fp16-provenance").hexdigest()
+    assert fwml.sha256_file(sample) == expected
