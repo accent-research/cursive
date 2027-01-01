@@ -78,14 +78,17 @@ extension KeyboardLayoutTests {
         #expect(KeyboardLayout.popupCharacters(for: "%", layer: .symbols) == ["‰"])
     }
 
-    /// The iPad's bottom row has the emoji key after the globe, like Apple's.
+    /// The iPad's bottom row leads with the globe, `.?123`, and emoji keys, like Apple's.
     @Test func padBottomRowHasTheEmojiKey() {
         for layer in Self.layers {
+            let layerKey: KeyAction = .switchLayer(layer == .letters ? .numbers : .letters)
             let bottom = KeyboardLayout.rows(for: layer, showGlobe: true, pad: true, dismissKey: true).last ?? []
-            #expect(bottom.prefix(3).map(\.action) == [
-                .switchLayer(layer == .letters ? .numbers : .letters), .nextKeyboard, .emoji,
-            ], "\(layer)")
+            #expect(bottom.prefix(3).map(\.action) == [.nextKeyboard, layerKey, .emoji], "\(layer)")
             #expect(abs(bottom.reduce(0) { $0 + $1.width } - KeyboardLayout.padRowUnits) < 0.01)
+
+            let noGlobe = KeyboardLayout.rows(for: layer, showGlobe: false, pad: true, dismissKey: true).last ?? []
+            #expect(noGlobe.prefix(2).map(\.action) == [layerKey, .emoji], "\(layer) no globe")
+            #expect(abs(noGlobe.reduce(0) { $0 + $1.width } - KeyboardLayout.padRowUnits) < 0.01)
         }
     }
 

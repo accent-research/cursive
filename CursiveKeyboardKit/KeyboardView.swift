@@ -267,6 +267,16 @@ public final class KeyboardView: UIView {
         }
     }
 
+    /// Whether the iPad's full-size keyboard is in horizontal (landscape) orientation, controlling
+    /// Apple-matched iPad cap gaps and edge margins (`14 × 12 pt` / `15 pt` vs `10 × 9 pt` / `9 pt`).
+    public var isPadLandscape = false {
+        didSet {
+            if isPadLandscape != oldValue {
+                setNeedsLayout()
+            }
+        }
+    }
+
     var splitShift: SplitShift?
     /// Cached normalised `SwipeKey` frames for the current laid-out geometry, invalidated on
     /// `rebuild()` and `layoutSubviews()`.
@@ -349,7 +359,7 @@ public final class KeyboardView: UIView {
             fieldKeys: fieldKeys, language: language
         ).map { row in
             row.map { spec in
-                let view = KeyCapView(spec: spec, theme: theme, language: language)
+                let view = KeyCapView(spec: spec, theme: theme, language: language, isPadKey: usesPadRows)
                 wireKeyAccessibility(view)
                 addSubview(view)
                 return view
@@ -360,40 +370,5 @@ public final class KeyboardView: UIView {
         refreshLabels()
         applyPracticeHint()
         setNeedsLayout()
-    }
-
-    /// The letter keys and the shift key, the only keys whose look depends on shift.
-    private func refreshShiftLabels() {
-        let effectiveShift = currentLayer == .letters ? shiftState : .off
-        for key in keyViews.joined() {
-            switch key.spec.action {
-            case .character, .shift, .capsLock:
-                key.configure(shift: effectiveShift)
-            default:
-                break
-            }
-        }
-    }
-
-    private func refreshUppercaseLetters() {
-        let upper = settings.uppercaseKeys && currentLayer == .letters
-        for key in keyViews.joined() {
-            key.showsUppercaseLetters = upper
-        }
-    }
-
-    private func refreshLabels() {
-        let effectiveShift = currentLayer == .letters ? shiftState : .off
-        for key in keyViews.flatMap(\.self) {
-            key.configure(shift: effectiveShift)
-            if case let .character(char) = key.spec.action, settings.symbolHintsShown {
-                key.hint = KeyboardLayout.secondary(for: char, layer: currentLayer, letters: letterLayout)
-            } else if key.spec.action == .emoji, settings.symbolHintsShown {
-                // What holding it opens.
-                key.hint = currentLayer == .math ? "123" : "π∫"
-            } else {
-                key.hint = nil
-            }
-        }
     }
 }

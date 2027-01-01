@@ -198,12 +198,12 @@ struct LetterLayoutTests {
         let laidOut = try #require(view.laidOutKeyCentres())
         let analytic = LetterLayout.qwerty.keyCentres(padFullWidth: true)
         func idx(_ char: Character) -> Int { Int((char.asciiValue ?? 97) - 97) }
-        // On full-width iPad (1.5 Tab, 1.8 Caps Lock, 2.0 Shift), z sits ~0.2 right of a (not 1.0 as on phone),
-        // and m sits ~1.8 left of l (not 1.0 as on phone).
-        #expect(abs((analytic[idx("z")].x - analytic[idx("a")].x) - 0.2) < 0.05)
-        #expect(abs((laidOut[idx("z")].x - laidOut[idx("a")].x) - 0.2) < 0.15)
-        #expect(abs((laidOut[idx("a")].x - laidOut[idx("q")].x) - 0.3) < 0.15)
-        #expect(abs((laidOut[idx("l")].x - laidOut[idx("m")].x) - 1.8) < 0.2)
+        // On full-width iPad (1.25 Tab, 1.55 Caps Lock, 2.0 Left Shift / 1.5 Right Shift),
+        // a sits +0.30 right of q, z sits +0.45 right of a, and m sits 1.55 left of l.
+        #expect(abs((analytic[idx("z")].x - analytic[idx("a")].x) - 0.45) < 0.02)
+        #expect(abs((laidOut[idx("z")].x - laidOut[idx("a")].x) - 0.45) < 0.02)
+        #expect(abs((laidOut[idx("a")].x - laidOut[idx("q")].x) - 0.30) < 0.02)
+        #expect(abs((laidOut[idx("l")].x - laidOut[idx("m")].x) - 1.55) < 0.02)
 
         // TapContext derives keyCentres directly from KeyboardView's laid-out keys.
         let keys = view.keyViews.joined()
@@ -226,5 +226,63 @@ struct LetterLayoutTests {
         TypingLayout.set(.qwerty, isPadFullWidth: true, keyCentres: laidOut)
         #expect(TypingLayout.isPadFullWidth)
         #expect(TypingLayout.keyCentres == laidOut)
+    }
+
+    @Test func firstPartyIPadAirHorizontalGeometryAndFamiliarityParity() throws {
+        let totalHeight = KeyboardView.preferredHeight(isLandscape: true, layout: .qwerty, isPad: true)
+        #expect(totalHeight == 378)
+
+        let view = KeyboardView(theme: .light)
+        view.showGlobe = true
+        view.hasDismissKey = true
+        view.letterLayout = .qwerty
+        view.padKeyWidth = .fullWidth
+        view.isPadLandscape = true
+        var settings = view.settings
+        settings.symbolHintsShown = true
+        view.settings = settings
+        view.frame = CGRect(x: 0, y: 0, width: 1180, height: totalHeight - KeyboardView.topBarHeight)
+        view.layoutIfNeeded()
+
+        // Uniform 79.1 x 72.5 pt letter caps across all three rows, 14 x 12 pt gaps, 15 pt side insets.
+        let charKeys = view.keyViews.prefix(3).flatMap { row in
+            row.filter {
+                if case .character = $0.spec.action { true } else { false }
+            }
+        }
+        #expect(charKeys.count == 28)
+        for key in charKeys {
+            #expect(abs(key.frame.width - 79.12) < 0.2)
+            #expect(abs(key.frame.height - 72.5) < 0.2)
+            #expect(abs(key.layer.cornerRadius - 8.5) < 0.01)
+        }
+
+        let tab = try #require(view.keyViews[0].first)
+        let delete = try #require(view.keyViews[0].last)
+        let caps = try #require(view.keyViews[1].first)
+        let ret = try #require(view.keyViews[1].last)
+        let leftShift = try #require(view.keyViews[2].first)
+        let rightShift = try #require(view.keyViews[2].last)
+        let space = try #require(view.keyViews[3].first { $0.spec.action == .space })
+        let numLeft = try #require(view.keyViews[3].first { $0.spec.action == .switchLayer(.numbers) })
+
+        #expect(abs(tab.frame.minX - 15) < 0.1 && abs(delete.frame.maxX - 1165) < 0.1)
+        #expect(abs(tab.frame.width - 102.4) < 0.3 && abs(delete.frame.width - 102.4) < 0.3)
+        #expect(abs(caps.frame.width - 130.3) < 0.3 && abs(ret.frame.width - 167.6) < 0.3)
+        #expect(abs(leftShift.frame.width - 172.2) < 0.3 && abs(rightShift.frame.width - 125.7) < 0.3)
+        #expect(abs(space.frame.width - 600.6) < 0.5)
+
+        // Familiar iPad symbols and labels.
+        #expect(tab.imageView.image != nil && tab.labelText == nil)
+        #expect(ret.imageView.image != nil && ret.labelText == nil)
+        #expect(numLeft.labelText == ".?123")
+        #expect(view.keyViews[0][1].hintLabel.textAlignment == .center)
+
+        // Seamless hit targets across the 14 x 12 pt visual gaps and 15 pt edge margin.
+        let keyQ = view.keyViews[0][1]
+        let keyW = view.keyViews[0][2]
+        let midGap = CGPoint(x: (keyQ.frame.maxX + keyW.frame.minX) / 2, y: keyQ.frame.midY)
+        #expect(view.key(at: midGap) != nil)
+        #expect(view.key(at: CGPoint(x: 4, y: tab.frame.midY)) === tab)
     }
 }

@@ -1,6 +1,10 @@
 import UIKit
 
 extension KeyboardView {
+    var activeHGap: CGFloat { usesPadRows ? (isPadLandscape ? 14 : 10) : 6 }
+    var activeVGap: CGFloat { usesPadRows ? (isPadLandscape ? 12 : 9) : (bounds.height < 200 ? 8 : 11) }
+    var activeSideInset: CGFloat { usesPadRows ? (isPadLandscape ? 15 : 9) : 3 }
+
     override public func layoutSubviews() {
         super.layoutSubviews()
         if lastLaidOutSize != .zero, lastLaidOutSize != bounds.size {
@@ -10,25 +14,64 @@ extension KeyboardView {
         trailView.frame = bounds
         let area = keyArea
         layoutOneHandedButtons(beside: area)
-        let hGap: CGFloat = 6
-        // Tighter rows when short (landscape), so keys stay a usable height.
-        let vGap: CGFloat = bounds.height < 200 ? 8 : 11
-        let sideInset: CGFloat = 3
+        let vGap = activeVGap
         let rowCount = CGFloat(keyViews.count)
         guard rowCount > 0 else { return }
         if bounds.width > 0 { StartupSignposts.mark("keys laid out") }
         let rowHeight = (bounds.height - vGap * rowCount) / rowCount
-        // Unit width is set by the widest row (the 10-key top row).
+        // Unit width is set by the widest row (the 10-key top row, or 12.5 pitches on iPad).
         // Rows with flexible keys fit themselves to the others, so they don't count.
         let fixedRows = keyViews.filter { !$0.contains(where: \.spec.isFlexible) }
         let maxUnits = fixedRows.map { $0.reduce(0) { $0 + $1.spec.width } }.max() ?? 10
+        if usesPadRows {
+            layoutPadRows(area: area, maxUnits: maxUnits, rowHeight: rowHeight)
+        } else {
+            layoutPhoneRows(area: area, fixedRows: fixedRows, maxUnits: maxUnits, rowHeight: rowHeight)
+        }
+        splitKeys(area: area)
+        swipeLayoutCache = nil
+        updateStaticPreviewTrail()
+    }
+
+    /// Pitch-uniform iPad row layout (`UIKeyboardLayoutStar` geometry): every `1.0`-unit character
+    /// key shares the exact same visual width `pitch - hGap` across all letter rows, while end
+    /// modifiers absorb the remaining row pitch.
+    private func layoutPadRows(area: CGRect, maxUnits: CGFloat, rowHeight: CGFloat) {
+        let hGap = activeHGap
+        let vGap = activeVGap
+        let sideInset = activeSideInset
+        let target = area.width - 2 * sideInset
+        let pitch = (target + hGap) / maxUnits
+        for (rowIndex, row) in keyViews.enumerated() {
+            let fixedUnits = row.filter { !$0.spec.isFlexible }.reduce(0) { $0 + $1.spec.width }
+            let flexibleCount = CGFloat(row.count(where: \.spec.isFlexible))
+            let flexiblePitch = flexibleCount > 0 ? max(0.75, (maxUnits - fixedUnits) / flexibleCount) : 0
+            let widths = row.map { key in
+                let keyUnits = key.spec.isFlexible ? flexiblePitch : key.spec.width
+                return max(Self.minimumKeyWidth, keyUnits * pitch - hGap)
+            }
+            let rowWidth = widths.reduce(0, +) + hGap * CGFloat(max(0, row.count - 1))
+            var x = area.minX + (area.width - rowWidth) / 2
+            let y = vGap / 2 + CGFloat(rowIndex) * (rowHeight + vGap)
+            for (key, width) in zip(row, widths) {
+                key.frame = CGRect(x: x, y: y, width: width, height: rowHeight)
+                x += width + hGap
+            }
+        }
+    }
+
+    private func layoutPhoneRows(
+        area: CGRect, fixedRows: [[KeyCapView]], maxUnits: CGFloat, rowHeight: CGFloat
+    ) {
+        let hGap = activeHGap
+        let vGap = activeVGap
+        let sideInset = activeSideInset
         let maxCount = CGFloat(fixedRows.map(\.count).max() ?? 10)
         let unit = (area.width - 2 * sideInset - hGap * (maxCount - 1)) / maxUnits
-
         // Rows with flexible keys span the same width as the letters layer's shift row (keys
         // may be narrower than letters, down to three quarters: the math row has eight), so
         // their end keys line up with shift and backspace.
-        let shiftRow = KeyboardLayout.rows(for: .letters, showGlobe: false, pad: usesPadRows)[2]
+        let shiftRow = KeyboardLayout.rows(for: .letters, showGlobe: false, pad: false)[2]
         let shiftRowWidth = shiftRow.reduce(0) { $0 + $1.width } * unit
             + hGap * CGFloat(shiftRow.count - 1)
 
@@ -40,13 +83,9 @@ extension KeyboardView {
             var rowWidth = fixedUnits * unit + gaps
             var stretch: CGFloat = 1
             if flexibleCount > 0 {
-                // The iPad's rows all span the full width (`KeyboardLayout.padRows`).
-                let span = usesPadRows ? area.width - 2 * sideInset : shiftRowWidth
-                flexibleWidth = max(unit * 0.75, (span - fixedUnits * unit - gaps) / flexibleCount)
+                flexibleWidth = max(unit * 0.75, (shiftRowWidth - fixedUnits * unit - gaps) / flexibleCount)
                 rowWidth += flexibleWidth * flexibleCount
-            } else if rowIndex == keyViews.count - 1 || usesPadRows {
-                // The bottom row always spans the full width, and on the iPad every row does
-                // (rows with fewer keys have fewer gaps, so their keys widen a little).
+            } else if rowIndex == keyViews.count - 1 {
                 let target = area.width - 2 * sideInset
                 stretch = (target - gaps) / (fixedUnits * unit)
                 rowWidth = target
@@ -59,9 +98,6 @@ extension KeyboardView {
                 x += width + hGap
             }
         }
-        splitKeys(area: area)
-        swipeLayoutCache = nil
-        updateStaticPreviewTrail()
     }
 
     /// Pulls the split keyboard's halves to the screen's edges: each key by its centre, the
@@ -139,7 +175,15 @@ public extension KeyboardView {
         // The grid layouts have five letter rows: taller, so keys stay a usable size (user,
         // 2026-11-13: not too tall, the grid is meant for one hand).
         let base: CGFloat = if isPad, !isSplit {
-            layout.isGrid ? 380 : (layout.hasFourLetterRows ? 345 : 310)
+            if layout.isGrid {
+                380
+            } else if isLandscape {
+                layout.hasFourLetterRows ? 415 : 378
+            } else {
+                layout.hasFourLetterRows ? 335 : 296
+            }
+        } else if isPad, isSplit {
+            layout.isGrid ? 320 : (layout.hasFourLetterRows ? 295 : 270)
         } else if layout.isGrid {
             isLandscape ? 230 : 320
         } else if layout.hasFourLetterRows {
@@ -150,7 +194,8 @@ public extension KeyboardView {
         // Never so short that a row of keys gets thinner than `minimumKeyHeight` (the grid's six
         // rows in landscape at the smallest height did, 2026-11-13).
         let rows: CGFloat = layout.isGrid ? 6 : (layout.hasFourLetterRows ? 5 : 4)
-        let keys = max(((base - topBarHeight) * CGFloat(scale)).rounded(), rows * (minimumKeyHeight + 8))
+        let minVGap: CGFloat = (isPad && !isSplit && !layout.isGrid) ? (isLandscape ? 12 : 9) : 8
+        let keys = max(((base - topBarHeight) * CGFloat(scale)).rounded(), rows * (minimumKeyHeight + minVGap))
         return topBarHeight + keys
     }
 

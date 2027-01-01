@@ -12,12 +12,14 @@ public extension LetterLayout {
 /// The iPad's full-width rows. Moved out of `KeyboardLayout.swift` for SwiftLint's size limits
 /// (2026-11-28).
 extension KeyboardLayout {
-    /// Every iPad row is this many letter widths wide, so the rows' ends line up.
-    nonisolated static let padRowUnits: CGFloat = 13
+    /// Every default iPad row is `12.5` letter pitches wide (`1.25` Tab + `10` letters + `1.25`
+    /// Delete), matching Apple's first-party 10.9"/11" iPad keyboard.
+    nonisolated static let padRowUnits: CGFloat = 12.5
 
-    /// Left-key share of the spare width on the iPad's three or four letter rows.
-    nonisolated static let padLetterLeftShares: [CGFloat] = [0.5, 0.45, 0.5]
-    nonisolated static let padFourRowLeftShares: [CGFloat] = [0.5, 0.5, 0.45, 0.5]
+    /// Left-key share of the spare width on the iPad's three or four letter rows (`1.25` Tab,
+    /// `1.55` Caps Lock, `2.0` Left Shift / `1.5` Right Shift on QWERTY).
+    nonisolated static let padLetterLeftShares: [CGFloat] = [0.5, 31.0 / 70.0, 4.0 / 7.0]
+    nonisolated static let padFourRowLeftShares: [CGFloat] = [0.5, 0.5, 31.0 / 70.0, 4.0 / 7.0]
 
     /// Comma and period added after the bottom letters on the iPad, unless the layout already has them
     /// (Dvorak's top row).
@@ -27,11 +29,11 @@ extension KeyboardLayout {
     }
 
     /// Pitch-normalized 2D centres for the layout's script on the iPad's full-width keyboard
-    /// (`1.5`-unit Tab, `1.8`-unit Caps Lock, `2.0`-unit Shift on QWERTY), using the same row
-    /// framing as `padUpperRows`.
+    /// (`1.25`-unit Tab, `1.55`-unit Caps Lock, `2.0`-unit Left Shift / `1.5`-unit Right Shift
+    /// on QWERTY), using the same row framing as `padUpperRows`.
     nonisolated static func padKeyCentres(for letters: LetterLayout) -> [TapPoint] {
         guard !letters.usesCompactBlockOnWideScreens else { return letters.keyCentres }
-        let rows = letters.rowStrings.map(Array.init)
+        let rows = letters.rowStrings.map { $0.unicodeScalars.map(String.init) }
         let extraCount = padExtraPunctuation(for: letters).count
         let shares = rows.count == 4 ? padFourRowLeftShares : padLetterLeftShares
         let units = padUnits(for: letters)
@@ -43,7 +45,7 @@ extension KeyboardLayout {
             let leftWidth = (units - keyCount) * shares[rowIndex]
             let startX = Float(leftWidth + 0.5)
             for (i, char) in row.enumerated() {
-                if let idx = alpha.primaryKeyIndex(for: String(char)) {
+                if let idx = alpha.primaryKeyIndex(for: char) {
                     centres[Int(idx)] = TapPoint(x: startX + Float(i), y: Float(rowIndex))
                 }
             }
@@ -71,24 +73,25 @@ extension KeyboardLayout {
 
     nonisolated static func padUnits(for letters: LetterLayout) -> CGFloat {
         guard !letters.usesCompactBlockOnWideScreens else { return padRowUnits }
-        let rows = letters.rowStrings
+        let rows = letters.rowStrings.map(\.unicodeScalars.count)
         let extra = padExtraPunctuation(for: letters).count
-        let maxUpper = rows.dropLast().map(\.count).max() ?? 10
-        let lastRowKeys = (rows.last?.count ?? 0) + extra
-        return max(padRowUnits, CGFloat(max(maxUpper, lastRowKeys) + 2))
+        let maxUpper = rows.dropLast().max() ?? 10
+        let lastRowKeys = (rows.last ?? 0) + extra
+        return max(padRowUnits, CGFloat(max(maxUpper, lastRowKeys)) + 2.5)
     }
 
     private static func padBottomRow(
         for layer: KeyboardLayer, showGlobe: Bool, mirrored: Bool, units: CGFloat
     ) -> [KeySpec] {
-        let layerKey = KeySpec(.switchLayer(layer == .letters ? .numbers : .letters), width: 1.5)
-        var bottom = [layerKey]
+        let layerAction: KeyAction = .switchLayer(layer == .letters ? .numbers : .letters)
+        var left: [KeySpec] = []
         if showGlobe {
-            bottom.append(KeySpec(.nextKeyboard, width: 1.5))
+            left.append(KeySpec(.nextKeyboard, width: 1))
         }
-        bottom.append(KeySpec(.emoji, width: 1.5))
-        bottom.append(KeySpec(.space, width: units - 3 - bottom.reduce(0) { $0 + $1.width }))
-        bottom += [layerKey, KeySpec(.dismissKeyboard, width: 1.5)]
+        left += [KeySpec(layerAction, width: 1), KeySpec(.emoji, width: 1)]
+        let right = [KeySpec(layerAction, width: 1.45), KeySpec(.dismissKeyboard, width: 1.45)]
+        let used = (left + right).reduce(0) { $0 + $1.width }
+        var bottom = left + [KeySpec(.space, width: units - used)] + right
         if mirrored {
             bottom.reverse()
         }
@@ -116,7 +119,7 @@ extension KeyboardLayout {
                 KeySpec.chars(numbersMiddleRow(for: language)) + [KeySpec(.returnKey, width: units - 10)],
                 [KeySpec(.switchLayer(.symbols), width: 2)]
                     + KeySpec.chars(language.numbersPunctuationRow, flexible: true)
-                    + [KeySpec(.switchLayer(.symbols), width: 2)],
+                    + [KeySpec(.switchLayer(.symbols), width: 1.5)],
             ]
         case .symbols:
             return [
@@ -124,14 +127,14 @@ extension KeyboardLayout {
                 KeySpec.chars("_\\|~<>€£¥•") + [KeySpec(.returnKey, width: units - 10)],
                 [KeySpec(.switchLayer(.numbers), width: 2)]
                     + KeySpec.chars(language.numbersPunctuationRow, flexible: true)
-                    + [KeySpec(.switchLayer(.numbers), width: 2)],
+                    + [KeySpec(.switchLayer(.numbers), width: 1.5)],
             ]
         case .math:
             return [
                 framed(.tab, KeySpec.chars("αβγδεθλμπσ"), .backspace, units: units),
                 KeySpec.chars("τφχψωηρκνξ") + [KeySpec(.returnKey, width: units - 10)],
                 [KeySpec(.switchLayer(.symbols), width: 2)] + KeySpec.chars("∫∂√∑∞±≈→", flexible: true)
-                    + [KeySpec(.switchLayer(.symbols), width: 2)],
+                    + [KeySpec(.switchLayer(.symbols), width: 1.5)],
             ]
         case .digits:
             return Array(digitRows(showGlobe: false, mirrored: false, decimal: nil).dropLast())
