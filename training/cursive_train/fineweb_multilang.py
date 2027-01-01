@@ -4,7 +4,7 @@ Covers all 63 optional language packs (including TLD-filtered regional corpora f
 en-AU, and fr-CA), counting CNG3 v5 MKN 4-grams, building 32K vocabularies (9 specials with
 morphological/casing <unk-*> buckets for English variants; 3 specials otherwise), extracting
 conversational training subsets for WiSE-FT, training 256x4 ContextLM checkpoints with end_token,
-evaluating on disjoint held-out test splits, and exporting int8 Core ML CMLC v1 archives.
+evaluating on disjoint held-out test splits, and exporting fp16 Core ML CMLC v1 archives.
 
 Streams raw token IDs to disk (`_raw_*.u32`) and encodes morphological `<unk-*>` buckets on the
 fly so peak RSS stays under ~500 MB even when building three regional English packs at once.
@@ -14,7 +14,7 @@ fly so peak RSS stays under ~500 MB even when building three regional English pa
 Subcommands:
     prepare-all --packs-dir <dir> --work-dir <dir> [--push-remote <ssh:path>] [--workers 2]
     train-all   --work-dir <dir> --out-dir <dir> [--langs ...] [--device cuda]
-    export-all  --work-dir <dir> --runs-dir <dir> --packs-dir <dir> --dist-dir <dir> [--precision int8]
+    export-all  --work-dir <dir> --runs-dir <dir> --packs-dir <dir> --dist-dir <dir> [--precision fp16]
 """
 
 from __future__ import annotations
@@ -266,28 +266,47 @@ def list_fineweb2_shards(subset: str) -> list[str]:
     return sorted(x["path"] for x in items if x.get("type") == "file" and x["path"].endswith(".parquet"))
 
 
+def _has_valid_parquet_magic(path: Path) -> bool:
+    if not path.is_file() or path.stat().st_size < 12:
+        return False
+    with path.open("rb") as fh:
+        head = fh.read(4)
+        fh.seek(-4, 2)
+        tail = fh.read(4)
+    return head == b"PAR1" and tail == b"PAR1"
+
+
+def sha256_file(path: Path) -> str:
+    digest = hashlib.sha256()
+    with path.open("rb") as fh:
+        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
 def download_parquet_with_sha(url: str, dest: Path) -> str:
     dest.parent.mkdir(parents=True, exist_ok=True)
     if dest.is_file() and dest.stat().st_size > 0:
         dest.unlink()
     tmp = dest.with_suffix(".part")
-    for attempt in range(1, 4):
+    for attempt in range(1, 6):
+        tmp.unlink(missing_ok=True)
         try:
             subprocess.run(
-                ["curl", "-fSL", "--retry", "3", "--retry-delay", "5", "-o", str(tmp), url],
+                ["curl", "--http1.1", "-fSL", "--retry", "3", "--retry-delay", "5", "-o", str(tmp), url],
                 check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
             )
+            if not _has_valid_parquet_magic(tmp):
+                raise ValueError(f"truncated or invalid parquet stream (missing PAR1 header/footer): {url}")
             break
-        except subprocess.CalledProcessError:
-            if attempt == 3:
+        except (subprocess.CalledProcessError, ValueError, OSError):
+            tmp.unlink(missing_ok=True)
+            if attempt == 5:
                 raise
             time.sleep(10 * attempt)
-    digest = hashlib.sha256()
-    with tmp.open("rb") as fh:
-        for chunk in iter(lambda: fh.read(1024 * 1024), b""):
-            digest.update(chunk)
+    digest_sha = sha256_file(tmp)
     tmp.replace(dest)
-    return digest.hexdigest()
+    return digest_sha
 
 
 def push_language_to_remote(lang_work: Path, remote_root: str, keep_arrays: bool) -> None:
@@ -312,7 +331,26 @@ def push_failure_marker(lang_work: Path, remote_root: str | None) -> None:
     if not remote_root or not marker.is_file():
         return
     remote_dir = f"{remote_root.rstrip('/')}/{lang_work.name}"
-    subprocess.run(["rsync", "-rlptz", str(marker), f"{remote_dir}/PREPARE_FAILED"], check=False)
+    subprocess.run(
+        ["rsync", "-rlptz", "--include=PREPARE_FAILED", "--exclude=*", f"{lang_work}/", f"{remote_dir}/"],
+        check=False,
+    )
+
+
+def sync_cached_to_remote(
+    work_dir: Path, remote_root: str, langs: list[str] | None = None, keep_arrays: bool = False,
+) -> list[str]:
+    targets = langs or PRIORITY_PACKS
+    pushed: list[str] = []
+    for lang in targets:
+        lang_work = work_dir / lang
+        if not (lang_work / "READY").is_file() or not (lang_work / "train.npy").is_file():
+            continue
+        (lang_work / "PREPARE_FAILED").unlink(missing_ok=True)
+        push_language_to_remote(lang_work, remote_root, keep_arrays=keep_arrays)
+        pushed.append(lang)
+    log(f"sync-remote completed: pushed {len(pushed)} locally cached packs")
+    return pushed
 
 
 class PackAccumulator:
@@ -614,9 +652,13 @@ def _seg_worker(text: str) -> tuple[list[list[str]], int]:
     return mlm.iter_doc_sentences(text, _WORKER_STATE["lang"], _WORKER_STATE["ctx"])
 
 
+def fineweb_100bt_shard_relpath(shard_idx: int) -> str:
+    return f"sample/100BT/{shard_idx // 10:03d}_{shard_idx % 10:05d}.parquet"
+
+
 def prepare_english_regional(
     packs_dir: Path, work_dir: Path, tmp_dir: Path, targets: list[str],
-    push_remote: str | None = None, keep_arrays: bool = False, max_shards: int = 16,
+    push_remote: str | None = None, keep_arrays: bool = False, max_shards: int = 22,
 ) -> None:
     import pyarrow.parquet as pq
 
@@ -627,9 +669,9 @@ def prepare_english_regional(
             if all(acc.is_full() for acc in accs.values()):
                 break
             wait_if_ci_or_nightly(work_dir)
-            rel = f"sample/100BT/000_{shard_idx:05d}.parquet"
+            rel = fineweb_100bt_shard_relpath(shard_idx)
             url = f"{FINEWEB_BASE}/{rel}"
-            local = tmp_dir / f"fw_en_{shard_idx:05d}.parquet"
+            local = (tmp_dir / "en_regional") / f"fw_en_{shard_idx:05d}.parquet"
             try:
                 log(f"[en-regional] downloading {rel}")
                 sha = download_parquet_with_sha(url, local)
@@ -825,9 +867,9 @@ def prepare_single_fineweb2(
 
 def run_prepare_all(
     packs_dir: Path, work_dir: Path, langs: list[str], workers: int = 2,
-    push_remote: str | None = None, keep_arrays: bool = False,
+    push_remote: str | None = None, keep_arrays: bool = False, tmp_dir: Path | None = None,
 ) -> None:
-    tmp_dir = work_dir / "_tmp_dl"
+    tmp_dir = tmp_dir or (work_dir / "_tmp_dl")
     work_dir.mkdir(parents=True, exist_ok=True)
     en_targets = [lang for lang in langs if lang in ENGLISH_REGIONAL_TLDS and not (work_dir / lang / "READY").is_file()]
     if en_targets:
@@ -861,10 +903,13 @@ def run_prepare_all(
         try:
             prepare_single_fineweb2(lang, packs_dir, work_dir, tmp_dir, workers, push_remote=push_remote, keep_arrays=keep_arrays)
         except Exception as exc:
-            log(f"[{lang}] PREPARE FAILED: {exc}")
-            (work_dir / lang).mkdir(parents=True, exist_ok=True)
-            (work_dir / lang / "PREPARE_FAILED").write_text(f"{exc}\n", encoding="utf-8")
-            push_failure_marker(work_dir / lang, push_remote)
+            if not (work_dir / lang / "READY").is_file():
+                log(f"[{lang}] PREPARE FAILED: {exc}")
+                (work_dir / lang).mkdir(parents=True, exist_ok=True)
+                (work_dir / lang / "PREPARE_FAILED").write_text(f"{exc}\n", encoding="utf-8")
+                push_failure_marker(work_dir / lang, push_remote)
+            else:
+                log(f"[{lang}] READY locally; remote push deferred: {exc}")
     shutil.rmtree(tmp_dir, ignore_errors=True)
     log("prepare-all completed")
 
@@ -1185,7 +1230,9 @@ def export_one_256x4(lang: str, work_dir: Path, runs_dir: Path, packs_dir: Path,
         bml.pack_cmlc_archive(tmp_dir / f"{lang}.mlmodelc", out_archive)
         shutil.copyfile(cvoc_src, pack_dir / f"{lang}.cvoc")
         note["mlmodelc_pack_kb"] = out_archive.stat().st_size // 1024
+        note["mlmodelc_pack_sha256"] = sha256_file(out_archive)
         note["cvoc_kb"] = (pack_dir / f"{lang}.cvoc").stat().st_size // 1024
+        note["cvoc_sha256"] = sha256_file(pack_dir / f"{lang}.cvoc")
         note["mlpackage_mb"] = round(package_size(pkg_path) / 1e6, 2)
         shutil.rmtree(tmp_dir, ignore_errors=True)
         has_neural = True
@@ -1201,12 +1248,26 @@ def export_one_256x4(lang: str, work_dir: Path, runs_dir: Path, packs_dir: Path,
         ["xcrun", "ba-package", "package", f"{lang}-manifest.json", "--output-path", str(aar_path.resolve())],
         cwd=str(pack_dir.resolve()), check=True,
     )
-    info = {"lang": lang, "neural": has_neural, "aar_kb": aar_path.stat().st_size // 1024} | note
+    info = {
+        "lang": lang,
+        "precision": precision,
+        "neural": has_neural,
+        "aar_kb": aar_path.stat().st_size // 1024,
+        "aar_sha256": sha256_file(aar_path),
+        "checkpoint_sha256": sha256_file(ckpt_file),
+    }
+    lex_path = pack_dir / f"{lang}.lexicon"
+    if lex_path.is_file():
+        info["lexicon_sha256"] = sha256_file(lex_path)
+    ngram_path = pack_dir / f"{lang}.ngram"
+    if ngram_path.is_file():
+        info["ngram_sha256"] = sha256_file(ngram_path)
+    info |= note
     log(f"[{lang}] packaged {aar_path.name}: {json.dumps(info)}")
     return info
 
 
-def main() -> None:
+def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     sub = parser.add_subparsers(dest="cmd", required=True)
     p = sub.add_parser("prepare-all")
@@ -1216,6 +1277,7 @@ def main() -> None:
     p.add_argument("--workers", type=int, default=2)
     p.add_argument("--push-remote")
     p.add_argument("--keep-local-arrays", action="store_true")
+    p.add_argument("--tmp-dir", type=Path)
 
     t = sub.add_parser("train-all")
     t.add_argument("--work-dir", required=True, type=Path)
@@ -1229,16 +1291,28 @@ def main() -> None:
     e.add_argument("--packs-dir", required=True, type=Path)
     e.add_argument("--dist-dir", required=True, type=Path)
     e.add_argument("--langs", nargs="*", default=PRIORITY_PACKS)
-    e.add_argument("--precision", choices=("int8", "fp16"), default="int8")
+    e.add_argument("--precision", choices=("fp16", "int8"), default="fp16")
 
-    args = parser.parse_args()
+    s = sub.add_parser("sync-remote")
+    s.add_argument("--work-dir", required=True, type=Path)
+    s.add_argument("--remote", required=True, type=str)
+    s.add_argument("--langs", nargs="*", default=None)
+    s.add_argument("--keep-local-arrays", action="store_true")
+    return parser
+
+
+def main() -> None:
+    args = build_parser().parse_args()
     if args.cmd == "prepare-all":
         run_prepare_all(
             args.packs_dir, args.work_dir, args.langs, args.workers,
             push_remote=args.push_remote, keep_arrays=args.keep_local_arrays,
+            tmp_dir=args.tmp_dir,
         )
     elif args.cmd == "train-all":
         run_train_all(args.work_dir, args.out_dir, args.langs, args.device)
+    elif args.cmd == "sync-remote":
+        sync_cached_to_remote(args.work_dir, args.remote, args.langs, keep_arrays=args.keep_local_arrays)
     else:
         packaged = [
             export_one_256x4(lang, args.work_dir, args.runs_dir, args.packs_dir, args.dist_dir, args.precision)

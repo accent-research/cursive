@@ -1,0 +1,6430 @@
+{
+  "schema_version": 1,
+  "generated_at": "2027-01-01",
+  "base_commit": "5371d3a046526fd845eb00cfef3aabddc80ada26",
+  "precision": "fp16",
+  "datasets": {
+    "fineweb": {
+      "repo": "HuggingFaceFW/fineweb",
+      "revision": "9bb295ddab0e05d785b879661af7260fed5140fc",
+      "license": "ODC-By-1.0"
+    },
+    "fineweb2": {
+      "repo": "HuggingFaceFW/fineweb-2",
+      "revision": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+      "license": "ODC-By-1.0"
+    }
+  },
+  "toolchain": {
+    "python": "3.12.16",
+    "torch": "2.14.1",
+    "coremltools": "9.0",
+    "xcode": "27.3 (27C47)",
+    "ba_package": "2.1"
+  },
+  "bundled_models": {
+    "release": "models-1.3-beta1",
+    "files": [
+      {
+        "name": "CursiveEncoder.mlpackage.zip",
+        "sha256": "eb18c2fb0a04b6607549693d3628ff9fd3f17bba26fee790f5dd96c26cdca28c"
+      },
+      {
+        "name": "CursiveContext.mlpackage.zip",
+        "sha256": "a08a0d58462c33fc2144aba3d56639aa90225340d7ac442d4c33b11114eac2dd"
+      },
+      {
+        "name": "CursiveContext-vocab.txt",
+        "sha256": "c084246ff8d93e12166e26f7d8f94dedfbe8d2c4a0e6247bc5479a50f48c9c8e"
+      },
+      {
+        "name": "CursiveContext-vocab.cvoc",
+        "sha256": "d96eedeb2b05f85084e8af140d8feb46ba8cfb74fdf5dbba2d797d39f656bcf6"
+      },
+      {
+        "name": "CursiveReranker.mlpackage.zip",
+        "sha256": "7a99aa6eb4183306a9a5e88d300a0a7b43d395666c0d01eef56fcad8eaac1b01"
+      },
+      {
+        "name": "FUTO-Swipe-Dataset-LICENSE.txt",
+        "sha256": "60968505ce2909b45997d104b678eb42474d47174924338cd0fa652abe0fff60"
+      },
+      {
+        "name": "cursive-encoder-multilayout-kinematics-pause.pt",
+        "sha256": "84b7ed28eaef5fb1905e46f1395a019f92fe9ff990c2c1f86bb2a8c8955aaf1a"
+      },
+      {
+        "name": "cursive-context-256x4-morph-end-chat-tau035.pt",
+        "sha256": "0d9a0b0b8403fa63a4d6c64dd66664be7e3fdb548c27b9e1b1c8932536a481a4"
+      },
+      {
+        "name": "cursive-reranker-rel.pt",
+        "sha256": "023d36d790970e94675b2160bc8bef36b6bd61ff9701be7fc5f3f5baa1ede87e"
+      }
+    ]
+  },
+  "packs": [
+    {
+      "lang": "en-GB",
+      "asset_pack_id": "lang-en-gb",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00000.parquet",
+          "sha256": "fc1d6b589a7a5d9941ae0508e0f101d9ec015ba67a04b3969fde373adc8a54b4"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00001.parquet",
+          "sha256": "259e0e731ec3e17d22d6fc0e1c28be480a721d8cac36ffd622dca72aebe73aad"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00002.parquet",
+          "sha256": "6f5e7c8d376ef040b07ed7a544aac05a4938150d4b0c85e0b0d0a0a456ba9146"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00003.parquet",
+          "sha256": "c867189373703821e5f5ed4ac2cbfc3e1bc4488017ae27362b59661a15820c7d"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00004.parquet",
+          "sha256": "7efd5dde5ecdb1e884621b456b0de928b04f523570619ea36208c3798e524575"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00005.parquet",
+          "sha256": "e0c6f218781a1dc9a67869fe088f27885ea6e7f8b861dc869b560bca67020526"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00006.parquet",
+          "sha256": "7bd0b743adc4022ee1d4405aaec9d0ddf0d5b1bbc1f82697e60f445c406d8295"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00007.parquet",
+          "sha256": "336bc4d4bdc6fc0ea05d7f7a608929689324487c8958a227e9b7566cd4ae7324"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00008.parquet",
+          "sha256": "d03c5c59cc678802ce3b11b14a888b06fb97db84032435594edf5894ca6f7704"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00009.parquet",
+          "sha256": "1eda1eeb736d10704aa40d71134f72cd88d94b4886b9ab8df6df505aa6dd0de1"
+        }
+      ],
+      "corpus": {
+        "train_docs": 448867,
+        "test_docs": 6296,
+        "train_tokens": 220000006,
+        "chat_tokens": 25000006,
+        "test_tokens": 3000393,
+        "vocab": 32768,
+        "n_specials": 9,
+        "oov_rate": 0.0346,
+        "ngram_bytes": 5916568
+      },
+      "config": {
+        "lang": "en-GB",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.06,
+        "weight_decay": 0.012,
+        "window": 32,
+        "batch": 256,
+        "steps": 65000,
+        "chat_steps": 5000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": true,
+        "n_specials": 9,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "en-GB",
+        "words": 8000,
+        "shared_vocab": 32759,
+        "cng3_ppl": 352.8,
+        "cng3_top1": 18.52,
+        "cng3_top3": 28.84,
+        "neural_ppl": 128.9,
+        "neural_top1": 23.04,
+        "neural_top3": 35.69,
+        "blend_ppl": 138.4,
+        "blend_top1": 22.81,
+        "blend_top3": 35.15,
+        "pass": true,
+        "best_base_val_ppl": 110.7,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 65000,
+        "chat_steps": 5000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46318345,
+          "sha256": "c8cc4cef383241b0259eee94b6ab5cd1f19cedd7ce72eb47d8373523fd90421e"
+        },
+        "vocab.txt": {
+          "bytes": 275141,
+          "sha256": "f42124c2b3c39f579e57134b4a25936b468090b4d40788bb6136f7ddd9efd296"
+        },
+        "en-GB.lexicon": {
+          "bytes": 7398888,
+          "sha256": "8ff945b2f6973bf376a6c653a6823653912a4bf81b66d470ee553778309c339e"
+        },
+        "en-GB.ngram": {
+          "bytes": 5916568,
+          "sha256": "51ac4a46cd2735b34ad3c1e6706a352cd4cbdd7e8b4cf201f747bb0277bbb38e"
+        },
+        "en-GB.cvoc": {
+          "bytes": 504509,
+          "sha256": "491124cf05a70baa1bf7d5e950da8876ace3ce9242d52ea4aaca572e3de34d98"
+        },
+        "en-GB.mlmodelc.pack": {
+          "bytes": 23367967,
+          "sha256": "33b8c29a2fa758de9f843d1c540036eee464a8ccca5c3f43ddba85b2805dda2e"
+        },
+        "lang-en-gb.aar": {
+          "bytes": 28630057,
+          "sha256": "5ddc31f0c9afb2ed3dbfc9e383de4fffb80ca5e3cb92592a0d039609bc4f87d1"
+        }
+      }
+    },
+    {
+      "lang": "en-CA",
+      "asset_pack_id": "lang-en-ca",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00000.parquet",
+          "sha256": "fc1d6b589a7a5d9941ae0508e0f101d9ec015ba67a04b3969fde373adc8a54b4"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00001.parquet",
+          "sha256": "259e0e731ec3e17d22d6fc0e1c28be480a721d8cac36ffd622dca72aebe73aad"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00002.parquet",
+          "sha256": "6f5e7c8d376ef040b07ed7a544aac05a4938150d4b0c85e0b0d0a0a456ba9146"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00003.parquet",
+          "sha256": "c867189373703821e5f5ed4ac2cbfc3e1bc4488017ae27362b59661a15820c7d"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00004.parquet",
+          "sha256": "7efd5dde5ecdb1e884621b456b0de928b04f523570619ea36208c3798e524575"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00005.parquet",
+          "sha256": "e0c6f218781a1dc9a67869fe088f27885ea6e7f8b861dc869b560bca67020526"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00006.parquet",
+          "sha256": "7bd0b743adc4022ee1d4405aaec9d0ddf0d5b1bbc1f82697e60f445c406d8295"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00007.parquet",
+          "sha256": "336bc4d4bdc6fc0ea05d7f7a608929689324487c8958a227e9b7566cd4ae7324"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00008.parquet",
+          "sha256": "d03c5c59cc678802ce3b11b14a888b06fb97db84032435594edf5894ca6f7704"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00009.parquet",
+          "sha256": "1eda1eeb736d10704aa40d71134f72cd88d94b4886b9ab8df6df505aa6dd0de1"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/001_00000.parquet",
+          "sha256": "bdba79ca4937e12022e1488ed69b5ebc46e12dd768db96c90af7b6814b3a56bb"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/001_00001.parquet",
+          "sha256": "01c011fe4ea4359bf536c0eb1394bb2a7d260fec59d96bd47fb98499d8cedfa4"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/001_00002.parquet",
+          "sha256": "0a5d67def69cf9e04485ac7502547dfa19da5a62e788c0313e773fcde9d1a3a5"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/001_00003.parquet",
+          "sha256": "1ba74692db093528f6f5872af03abc97761d07582c91877f52ef764586de5785"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/001_00004.parquet",
+          "sha256": "931c7a70cca10eaa9c93e47a144dd102a01c21247525090833ced5c8ab09b770"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/001_00005.parquet",
+          "sha256": "a99b7d469e3d126542a4a853f386310dda8dc592adb8d35f5daba03e379a1c5f"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/001_00006.parquet",
+          "sha256": "4c61fe1e867e4706ad35b1d423c873c72d85349a152d1abd2017c133cf0d23f7"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/001_00007.parquet",
+          "sha256": "5307d5c2ed024ac271a72f6ea5a2fe01435f0980ab7aa511507562f6ba02119b"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/001_00008.parquet",
+          "sha256": "070a1666d1aa473daee44dc4f2918521d607e1053bef7a670a882115d918d422"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/001_00009.parquet",
+          "sha256": "da6ea31027eb46dba7ea26286d9cbfd88a463e3eea82411630d1150c70a86c84"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/002_00000.parquet",
+          "sha256": "e402ff279c5906266e1f425467e03837538e537b5991f269c2bc6cd82ed6182f"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/002_00001.parquet",
+          "sha256": "732d87106ed7cf764db8c8e8dacb803479ca454c77667b2bc56b9b0db6e6b62a"
+        }
+      ],
+      "corpus": {
+        "train_docs": 233647,
+        "test_docs": 5606,
+        "train_tokens": 129128719,
+        "chat_tokens": 25000016,
+        "test_tokens": 3000158,
+        "vocab": 32768,
+        "n_specials": 9,
+        "oov_rate": 0.0365,
+        "ngram_bytes": 4183536
+      },
+      "config": {
+        "lang": "en-CA",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.08,
+        "weight_decay": 0.015,
+        "window": 32,
+        "batch": 256,
+        "steps": 47288,
+        "chat_steps": 4000,
+        "lr": 0.0018,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": true,
+        "n_specials": 9,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "en-CA",
+        "words": 8000,
+        "shared_vocab": 32759,
+        "cng3_ppl": 392.7,
+        "cng3_top1": 19.31,
+        "cng3_top3": 29.79,
+        "neural_ppl": 130.7,
+        "neural_top1": 24.12,
+        "neural_top3": 37.23,
+        "blend_ppl": 142.5,
+        "blend_top1": 23.76,
+        "blend_top3": 36.21,
+        "pass": true,
+        "best_base_val_ppl": 116.2,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 47288,
+        "chat_steps": 4000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46318345,
+          "sha256": "1d3d8e611c0312684b4f08cb2d62336f064ccbed19ce2c515d75cb9da27c1183"
+        },
+        "vocab.txt": {
+          "bytes": 278872,
+          "sha256": "93c2bc4408ad1fbdeb36835b1558fc2dda54a9569036729a1963d70a5c4f0fa7"
+        },
+        "en-CA.lexicon": {
+          "bytes": 7409919,
+          "sha256": "42402d2f9e87648a7e552044f298c80b7ad5f2766ad88d7f799650acdbc18517"
+        },
+        "en-CA.ngram": {
+          "bytes": 4183536,
+          "sha256": "e53bf98029c6a55e3ee1141f6c7f59dd283dfe4729e1c20c34214890a32e6b62"
+        },
+        "en-CA.cvoc": {
+          "bytes": 508240,
+          "sha256": "c570e8f74161908ae87146b17100bc36fec0e3c45498a153bffa029e40ccd914"
+        },
+        "en-CA.mlmodelc.pack": {
+          "bytes": 23367967,
+          "sha256": "b7d0c00a8f6e81f1cd31341c7759cbfddc2c34d6e9915b2174ca0b399188d5c9"
+        },
+        "lang-en-ca.aar": {
+          "bytes": 27251023,
+          "sha256": "04c3fe0142209791c3b0a66efc913b4a91ea2c79c6a529e44ba8b608fb40a828"
+        }
+      }
+    },
+    {
+      "lang": "en-AU",
+      "asset_pack_id": "lang-en-au",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00000.parquet",
+          "sha256": "fc1d6b589a7a5d9941ae0508e0f101d9ec015ba67a04b3969fde373adc8a54b4"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00001.parquet",
+          "sha256": "259e0e731ec3e17d22d6fc0e1c28be480a721d8cac36ffd622dca72aebe73aad"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00002.parquet",
+          "sha256": "6f5e7c8d376ef040b07ed7a544aac05a4938150d4b0c85e0b0d0a0a456ba9146"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00003.parquet",
+          "sha256": "c867189373703821e5f5ed4ac2cbfc3e1bc4488017ae27362b59661a15820c7d"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00004.parquet",
+          "sha256": "7efd5dde5ecdb1e884621b456b0de928b04f523570619ea36208c3798e524575"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00005.parquet",
+          "sha256": "e0c6f218781a1dc9a67869fe088f27885ea6e7f8b861dc869b560bca67020526"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00006.parquet",
+          "sha256": "7bd0b743adc4022ee1d4405aaec9d0ddf0d5b1bbc1f82697e60f445c406d8295"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00007.parquet",
+          "sha256": "336bc4d4bdc6fc0ea05d7f7a608929689324487c8958a227e9b7566cd4ae7324"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00008.parquet",
+          "sha256": "d03c5c59cc678802ce3b11b14a888b06fb97db84032435594edf5894ca6f7704"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/000_00009.parquet",
+          "sha256": "1eda1eeb736d10704aa40d71134f72cd88d94b4886b9ab8df6df505aa6dd0de1"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/001_00000.parquet",
+          "sha256": "bdba79ca4937e12022e1488ed69b5ebc46e12dd768db96c90af7b6814b3a56bb"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/001_00001.parquet",
+          "sha256": "01c011fe4ea4359bf536c0eb1394bb2a7d260fec59d96bd47fb98499d8cedfa4"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/001_00002.parquet",
+          "sha256": "0a5d67def69cf9e04485ac7502547dfa19da5a62e788c0313e773fcde9d1a3a5"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/001_00003.parquet",
+          "sha256": "1ba74692db093528f6f5872af03abc97761d07582c91877f52ef764586de5785"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/001_00004.parquet",
+          "sha256": "931c7a70cca10eaa9c93e47a144dd102a01c21247525090833ced5c8ab09b770"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/001_00005.parquet",
+          "sha256": "a99b7d469e3d126542a4a853f386310dda8dc592adb8d35f5daba03e379a1c5f"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/001_00006.parquet",
+          "sha256": "4c61fe1e867e4706ad35b1d423c873c72d85349a152d1abd2017c133cf0d23f7"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/001_00007.parquet",
+          "sha256": "5307d5c2ed024ac271a72f6ea5a2fe01435f0980ab7aa511507562f6ba02119b"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb",
+          "rev": "9bb295ddab0e05d785b879661af7260fed5140fc",
+          "path": "sample/100BT/001_00008.parquet",
+          "sha256": "070a1666d1aa473daee44dc4f2918521d607e1053bef7a670a882115d918d422"
+        }
+      ],
+      "corpus": {
+        "train_docs": 321916,
+        "test_docs": 5953,
+        "train_tokens": 160000042,
+        "chat_tokens": 25000005,
+        "test_tokens": 3000089,
+        "vocab": 32768,
+        "n_specials": 9,
+        "oov_rate": 0.0352,
+        "ngram_bytes": 4879220
+      },
+      "config": {
+        "lang": "en-AU",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.06,
+        "weight_decay": 0.012,
+        "window": 32,
+        "batch": 256,
+        "steps": 65000,
+        "chat_steps": 5000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": true,
+        "n_specials": 9,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "en-AU",
+        "words": 8000,
+        "shared_vocab": 32759,
+        "cng3_ppl": 478.1,
+        "cng3_top1": 16.43,
+        "cng3_top3": 26.2,
+        "neural_ppl": 164.9,
+        "neural_top1": 20.48,
+        "neural_top3": 33.12,
+        "blend_ppl": 179.1,
+        "blend_top1": 19.76,
+        "blend_top3": 32.4,
+        "pass": true,
+        "best_base_val_ppl": 113.7,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 65000,
+        "chat_steps": 5000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46318345,
+          "sha256": "9b655a2aa9957195ff8589c6d1eb84a2c2fecbdf090bf4431b23b7f18dc46fc5"
+        },
+        "vocab.txt": {
+          "bytes": 277046,
+          "sha256": "12a0a1bc68e6f384a4a5bed248cddff569e9f86b409adb17fba164ec7991df36"
+        },
+        "en-AU.lexicon": {
+          "bytes": 7408845,
+          "sha256": "7fb8788059c2ec0558b7b75fcc107cedb8fde5eec0402149ef92451bb2608440"
+        },
+        "en-AU.ngram": {
+          "bytes": 4879220,
+          "sha256": "bb571c302f46693736c09dc2b1f046bd7e7dcfaab1b835a83d02d04e6b30e08e"
+        },
+        "en-AU.cvoc": {
+          "bytes": 506414,
+          "sha256": "e4a459c066e20b91f540756dab991d12999aded9fbe68ae2232e0474400f7317"
+        },
+        "en-AU.mlmodelc.pack": {
+          "bytes": 23367967,
+          "sha256": "ffc6363d00ef1143aa9ed41a02f329909b5bc2366329591c012fe1f303775fd6"
+        },
+        "lang-en-au.aar": {
+          "bytes": 27739061,
+          "sha256": "dbef5f18ece291f9a60f9608d7f14ef27c92808e191fdfed0bf5b3d53fe8e60c"
+        }
+      }
+    },
+    {
+      "lang": "fr-CA",
+      "asset_pack_id": "lang-fr-ca",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/fra_Latn/train/000_00000.parquet",
+          "sha256": "2f3d6e51bc3c7ef70438f506ae32d90eb7051ba8513eba4ace437cbe5a502eff"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/fra_Latn/train/000_00001.parquet",
+          "sha256": "237c97da10dc94140ee8c70daf97ba15c81d1932e770a6b2302eeb1e6425e2cf"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/fra_Latn/train/000_00002.parquet",
+          "sha256": "59dfbf60cae93309bae4a346dce8b76bead8939cffc158cc3877721ddb5f0080"
+        },
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/fra_Latn/train/000_00003.parquet",
+          "sha256": "072759b641830f1c5c51d9efc413b03f687abf1fa11a887dc987df2f4488b964"
+        }
+      ],
+      "corpus": {
+        "train_docs": 353274,
+        "test_docs": 5778,
+        "train_tokens": 180000726,
+        "chat_tokens": 25000006,
+        "test_tokens": 3000440,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0409,
+        "ngram_bytes": 4318208
+      },
+      "config": {
+        "lang": "fr-CA",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.06,
+        "weight_decay": 0.012,
+        "window": 32,
+        "batch": 256,
+        "steps": 65000,
+        "chat_steps": 5000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "fr-CA",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 136.1,
+        "cng3_top1": 21.69,
+        "cng3_top3": 35.86,
+        "neural_ppl": 52.5,
+        "neural_top1": 26.36,
+        "neural_top3": 43.58,
+        "blend_ppl": 56.5,
+        "blend_top1": 26.02,
+        "blend_top3": 43.55,
+        "pass": true,
+        "best_base_val_ppl": 68.4,
+        "wiseft_tau": 0.35,
+        "dim": 256,
+        "layers": 4,
+        "steps": 65000,
+        "chat_steps": 5000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46318345,
+          "sha256": "458b0f1718f4b219336f96dbcaf3b5cfb09d95f045cd67c9ef99453f4bdc6985"
+        },
+        "vocab.txt": {
+          "bytes": 299564,
+          "sha256": "349a9f386c58dd01fe9c3242e7778758162258e910a38ece0d173b3346d9cff9"
+        },
+        "fr-CA.lexicon": {
+          "bytes": 3039795,
+          "sha256": "c4f3a905fa4fa43578703eac1d231256501461b35bc0d42cdc00466929365db1"
+        },
+        "fr-CA.ngram": {
+          "bytes": 4318208,
+          "sha256": "5773430442e82c3a48213d2d87873ee2b7a6d56a21e0c5ea3bbee03406564cbf"
+        },
+        "fr-CA.cvoc": {
+          "bytes": 528956,
+          "sha256": "7066a48a8869af896cc42fddb4f481fde65aff2ffed106e51fbd2ce7fd7bb836"
+        },
+        "fr-CA.mlmodelc.pack": {
+          "bytes": 23367967,
+          "sha256": "597980a45604055d89731866aee0d5110a6cbb547b2f63d1ca4b55a20ba7b320"
+        },
+        "lang-fr-ca.aar": {
+          "bytes": 26181878,
+          "sha256": "2a2c83d16c8db3b1a82c074096d082259f6edeb40c20ee30b84d10c0666685b5"
+        }
+      }
+    },
+    {
+      "lang": "es",
+      "asset_pack_id": "lang-es",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/spa_Latn/train/000_00000.parquet",
+          "sha256": "853db37f15839b6c828c5b62eb108521a8f8a88ff1a37a3da5f2518ef9305426"
+        }
+      ],
+      "corpus": {
+        "train_docs": 391146,
+        "test_docs": 3956,
+        "train_tokens": 250000079,
+        "chat_tokens": 25000011,
+        "test_tokens": 3000932,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0571,
+        "ngram_bytes": 4843284
+      },
+      "config": {
+        "lang": "es",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "es",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 231.7,
+        "cng3_top1": 19.61,
+        "cng3_top3": 32.39,
+        "neural_ppl": 83.9,
+        "neural_top1": 22.94,
+        "neural_top3": 39.44,
+        "blend_ppl": 92.3,
+        "blend_top1": 22.81,
+        "blend_top3": 38.59,
+        "pass": true,
+        "best_base_val_ppl": 93.5,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "79f65b1810f961e689d1dd488497ff88b2be0781c7ed45436646fa847946e8ec"
+        },
+        "vocab.txt": {
+          "bytes": 294913,
+          "sha256": "7d505faacb5061bafe71f130ea5569f8a5e51722f2fea7e3145d847d56380b2c"
+        },
+        "es.lexicon": {
+          "bytes": 2917029,
+          "sha256": "b922c4547b02aab041df08deaa35c6029d957105a97fbad477d4ea56738aa315"
+        },
+        "es.ngram": {
+          "bytes": 4843284,
+          "sha256": "c9b7cbfdb57ff211208697d7fc06213b3b123a85fa6958e5f723990048a856a1"
+        },
+        "es.cvoc": {
+          "bytes": 524305,
+          "sha256": "40bb5ad4b6977f82b4ddedf78c8c1eba1b69eb064e0cbe38fd99ff8cf59bca1f"
+        },
+        "es.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "43686450a64b4e67daa4e27198df238fb85930b7906a92096d43bb5f078f1a55"
+        },
+        "lang-es.aar": {
+          "bytes": 26527022,
+          "sha256": "6e643f83644f3b18609dffb558a4870cd2983d714ac5c955de79758b63786e00"
+        }
+      }
+    },
+    {
+      "lang": "fr-FR",
+      "asset_pack_id": "lang-fr-fr",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/fra_Latn/train/000_00000.parquet",
+          "sha256": "2f3d6e51bc3c7ef70438f506ae32d90eb7051ba8513eba4ace437cbe5a502eff"
+        }
+      ],
+      "corpus": {
+        "train_docs": 483491,
+        "test_docs": 4315,
+        "train_tokens": 250000064,
+        "chat_tokens": 25000001,
+        "test_tokens": 3010736,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0534,
+        "ngram_bytes": 5249444
+      },
+      "config": {
+        "lang": "fr-FR",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "fr-FR",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 258.5,
+        "cng3_top1": 16.7,
+        "cng3_top3": 28.35,
+        "neural_ppl": 97.9,
+        "neural_top1": 20.39,
+        "neural_top3": 35.56,
+        "blend_ppl": 107.1,
+        "blend_top1": 19.98,
+        "blend_top3": 34.74,
+        "pass": true,
+        "best_base_val_ppl": 92.5,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "3d6d282131f30cc72d5a6bb8559a1d9458fd87076d5ec92cef027e3ce9e952ee"
+        },
+        "vocab.txt": {
+          "bytes": 295515,
+          "sha256": "bb412c7164acade1535b633560dd435c20e6a9cdead09a81d128b01d62f8dabc"
+        },
+        "fr-FR.lexicon": {
+          "bytes": 3039795,
+          "sha256": "c4f3a905fa4fa43578703eac1d231256501461b35bc0d42cdc00466929365db1"
+        },
+        "fr-FR.ngram": {
+          "bytes": 5249444,
+          "sha256": "bfacbb6da7a608e4cad8b33f306431f74252d5a15ba2fd7439e5451942754315"
+        },
+        "fr-FR.cvoc": {
+          "bytes": 524907,
+          "sha256": "16510f8d74ab481f405caac7c017a9a755d045e295c3003935330b17322aff89"
+        },
+        "fr-FR.mlmodelc.pack": {
+          "bytes": 23367967,
+          "sha256": "5af1b9c1a83a5f13852d24c1a3d0aeb9344e3abdfbcabe9de77a16ce9e0ef816"
+        },
+        "lang-fr-fr.aar": {
+          "bytes": 26944746,
+          "sha256": "feba05cc9af87db1bcf5fad064d890c4b1667f28a73fa5216d5e6ee4da94d6f2"
+        }
+      }
+    },
+    {
+      "lang": "de",
+      "asset_pack_id": "lang-de",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/deu_Latn/train/000_00000.parquet",
+          "sha256": "3044853802c8e8eefdd799abb4f4480d62af8aa90989611e0ed7bb205822af42"
+        }
+      ],
+      "corpus": {
+        "train_docs": 578415,
+        "test_docs": 6107,
+        "train_tokens": 250000505,
+        "chat_tokens": 25000019,
+        "test_tokens": 3000192,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.1152,
+        "ngram_bytes": 4659468
+      },
+      "config": {
+        "lang": "de",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "de",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 489.1,
+        "cng3_top1": 13.81,
+        "cng3_top3": 23.11,
+        "neural_ppl": 146.3,
+        "neural_top1": 19.04,
+        "neural_top3": 31.36,
+        "blend_ppl": 163.1,
+        "blend_top1": 18.8,
+        "blend_top3": 30.79,
+        "pass": true,
+        "best_base_val_ppl": 125.3,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "6005dc6de59e6ae0e0f8b4a03d774013820dea0c74d8fc59c1841ba9b843000c"
+        },
+        "vocab.txt": {
+          "bytes": 316713,
+          "sha256": "b3cf0f0159db05df6fa374d20d156e7e4990ae4bbf7f2d3d1a2d753daa04a758"
+        },
+        "de.lexicon": {
+          "bytes": 3739963,
+          "sha256": "8d79e2e00799c636adf57ee33e2bcd99e5b333e697379277809f2785349e3bed"
+        },
+        "de.ngram": {
+          "bytes": 4659468,
+          "sha256": "e37a989fdd39efa64efb77b704536ca885fd79d998b7e95420a43cdd69ed9529"
+        },
+        "de.cvoc": {
+          "bytes": 546105,
+          "sha256": "24ebcc190f9d854606565068b85b2c4cb52f04ac51253cb071066df5cdc6036c"
+        },
+        "de.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "d13e319fc0a321900ea34ddafe48f7634847b547fe803577a009d1db69f46820"
+        },
+        "lang-de.aar": {
+          "bytes": 26713315,
+          "sha256": "9d86d7c23bbf6dabaaaf332791c958c059d2fec98345d92afbc260ef0fddf625"
+        }
+      }
+    },
+    {
+      "lang": "pt",
+      "asset_pack_id": "lang-pt",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/por_Latn/train/000_00000.parquet",
+          "sha256": "097a7bab22fa875256e530656ea1d83f70dee41566b543ef88f220c35ad14dc3"
+        }
+      ],
+      "corpus": {
+        "train_docs": 473831,
+        "test_docs": 5254,
+        "train_tokens": 250000225,
+        "chat_tokens": 25000006,
+        "test_tokens": 3000059,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0561,
+        "ngram_bytes": 4911908
+      },
+      "config": {
+        "lang": "pt",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "pt",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 324.3,
+        "cng3_top1": 16.91,
+        "cng3_top3": 28.0,
+        "neural_ppl": 116.4,
+        "neural_top1": 19.86,
+        "neural_top3": 34.24,
+        "blend_ppl": 127.4,
+        "blend_top1": 19.7,
+        "blend_top3": 33.8,
+        "pass": true,
+        "best_base_val_ppl": 103.1,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "d7465dc28f508815b4ec0e2e1be03083bb0d79147aacd2e579d5c50926bc3397"
+        },
+        "vocab.txt": {
+          "bytes": 294095,
+          "sha256": "163df901f4563413720056c212c926cf27c51f3a0c6d2e0ad0aa52ce4b5b26d2"
+        },
+        "pt.lexicon": {
+          "bytes": 3022659,
+          "sha256": "700a07493b872b3709f8eaf0d4aee142d7f2e192d9416fad4baee08d39044c5e"
+        },
+        "pt.ngram": {
+          "bytes": 4911908,
+          "sha256": "cff94624bac376bf8cd60d78faddf12adaf6b8219345904c73a83fc4bbc9eea1"
+        },
+        "pt.cvoc": {
+          "bytes": 523487,
+          "sha256": "a884100e490a666b36b40e9f441218c4c21162bf717f8954c33a41a42b43c7b4"
+        },
+        "pt.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "ce97e64009451a370b37e6568af0505e22a57050a1198c448d382f894022fe7a"
+        },
+        "lang-pt.aar": {
+          "bytes": 26650945,
+          "sha256": "4d1a8adb344bb6a8db25d74b4f9c0ffda7721062ecef657ed0d49d844d4fe718"
+        }
+      }
+    },
+    {
+      "lang": "it",
+      "asset_pack_id": "lang-it",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/ita_Latn/train/000_00000.parquet",
+          "sha256": "e7b3a64698dfaf1759f75513e62b8ed4b02286f4eb9083f81e894ed425006736"
+        }
+      ],
+      "corpus": {
+        "train_docs": 498500,
+        "test_docs": 5733,
+        "train_tokens": 250000740,
+        "chat_tokens": 25000018,
+        "test_tokens": 3008441,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0683,
+        "ngram_bytes": 5059092
+      },
+      "config": {
+        "lang": "it",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "it",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 395.4,
+        "cng3_top1": 15.36,
+        "cng3_top3": 25.82,
+        "neural_ppl": 137.6,
+        "neural_top1": 18.79,
+        "neural_top3": 32.11,
+        "blend_ppl": 150.9,
+        "blend_top1": 18.73,
+        "blend_top3": 31.79,
+        "pass": true,
+        "best_base_val_ppl": 124.5,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "6cba02bd2539a423eae3868be45a146474ef6ec61a9f31ecf7ba425c6b21585b"
+        },
+        "vocab.txt": {
+          "bytes": 292484,
+          "sha256": "598f7f4cab2af9898313c30bf1334fc82130a68bee367b25c95b0914c33583bd"
+        },
+        "it.lexicon": {
+          "bytes": 3164771,
+          "sha256": "83eb77478af295cecffefc8dfe1ebe1358ebc7ad535cc14cc195170d5c649777"
+        },
+        "it.ngram": {
+          "bytes": 5059092,
+          "sha256": "e2e9d8bea08e3e30ef6005b3b2beb503d0a486c3cfbf73117f9eee2aca20d3d5"
+        },
+        "it.cvoc": {
+          "bytes": 521876,
+          "sha256": "e843221da803fee750c7e7ba1f6364e5664b1ad81ab039e5b52aacba8e8a2056"
+        },
+        "it.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "848898c0713bb5a043ee2293a5f2d4268feee9b30e821ee725e736736d3a9c36"
+        },
+        "lang-it.aar": {
+          "bytes": 26769951,
+          "sha256": "0e5a3669beb08e93b5061ff17f9c253367d220974660266d5b69dca599929500"
+        }
+      }
+    },
+    {
+      "lang": "nl",
+      "asset_pack_id": "lang-nl",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/nld_Latn/train/000_00000.parquet",
+          "sha256": "b734d20ebe7ab295311ae04e35c22f52653489a06d8e3366cbd15bffebe8c090"
+        }
+      ],
+      "corpus": {
+        "train_docs": 562328,
+        "test_docs": 7126,
+        "train_tokens": 250000172,
+        "chat_tokens": 25000005,
+        "test_tokens": 3000318,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0711,
+        "ngram_bytes": 4917936
+      },
+      "config": {
+        "lang": "nl",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "nl",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 288.1,
+        "cng3_top1": 18.38,
+        "cng3_top3": 29.21,
+        "neural_ppl": 111.4,
+        "neural_top1": 23.02,
+        "neural_top3": 36.56,
+        "blend_ppl": 116.6,
+        "blend_top1": 23.18,
+        "blend_top3": 36.51,
+        "pass": true,
+        "best_base_val_ppl": 86.6,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "36e071f6ecf4501bde2b00c63f41c0e8d7ef61c64006d782070e067c8a148fc0"
+        },
+        "vocab.txt": {
+          "bytes": 300417,
+          "sha256": "8193979e4eaf6a5506368cea3dbd56358fee3df660108ef5b57bb2a998f218fd"
+        },
+        "nl.lexicon": {
+          "bytes": 3817195,
+          "sha256": "990007521e1e9efa5b2ec495e01c3888b56b52c3610bf267ac8732c8f754305b"
+        },
+        "nl.ngram": {
+          "bytes": 4917936,
+          "sha256": "c72afc47d1ab130cd6bab88ab3afb5b661022a55acd0a4f68b11cf407e756884"
+        },
+        "nl.cvoc": {
+          "bytes": 529809,
+          "sha256": "384f79b1d30456435cbe78f8cb05b2d351d8afa0b094740f3898992af666ea81"
+        },
+        "nl.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "71dccfa4276ef48886dccad65dd9ea4361966b82bc7517db8556a75016180387"
+        },
+        "lang-nl.aar": {
+          "bytes": 26915487,
+          "sha256": "3c3b01c166a803683c104b17c0635f5b9e851fdeafbcf8e64cbb5a41843a23cc"
+        }
+      }
+    },
+    {
+      "lang": "ru",
+      "asset_pack_id": "lang-ru",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/rus_Cyrl/train/000_00000.parquet",
+          "sha256": "e494fc2cb77cba7e0949c4dc18d5d1b69801bc40b45e9174b2ee499083c0e984"
+        }
+      ],
+      "corpus": {
+        "train_docs": 428507,
+        "test_docs": 5429,
+        "train_tokens": 250004836,
+        "chat_tokens": 25000006,
+        "test_tokens": 3000266,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.1533,
+        "ngram_bytes": 4468060
+      },
+      "config": {
+        "lang": "ru",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "ru",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 746.3,
+        "cng3_top1": 15.0,
+        "cng3_top3": 23.6,
+        "neural_ppl": 223.8,
+        "neural_top1": 18.74,
+        "neural_top3": 29.55,
+        "blend_ppl": 248.3,
+        "blend_top1": 18.79,
+        "blend_top3": 28.8,
+        "pass": true,
+        "best_base_val_ppl": 155.5,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "2b12cb4622cd6bac19121d47a14b36a84a98ddfff2408dd8d96d7a67090e0a03"
+        },
+        "vocab.txt": {
+          "bytes": 567803,
+          "sha256": "0ff91156fd3f8712be4381d475e9440cd130f3b6e11854bc57baf241b9bdfb5e"
+        },
+        "ru.lexicon": {
+          "bytes": 3477011,
+          "sha256": "76d114ac2ed7b4888a41dae68c0363960369b1fcf7bd373a1bb0ee5db8bebff6"
+        },
+        "ru.ngram": {
+          "bytes": 4468060,
+          "sha256": "2b6b44e7a4ebcfcf893fecabe451b8eb799b6c9cce931f651ae338c1910e7cdb"
+        },
+        "ru.cvoc": {
+          "bytes": 797195,
+          "sha256": "7edea14570b056b3a497c03028e351de55d814d3c1adf4f7437d7d6a3ba18e95"
+        },
+        "ru.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "0990081cc55af5acf028962784690b707ebe55dc7b4a5869f36c6a0f58e9f839"
+        },
+        "lang-ru.aar": {
+          "bytes": 26410427,
+          "sha256": "9ae47b100b1702e370bc6212c2527cb3814ca09ee51d66bf241d05e8975ba9f9"
+        }
+      }
+    },
+    {
+      "lang": "zh-Hans",
+      "asset_pack_id": "lang-zh-hans",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/cmn_Hani/train/000_00000.parquet",
+          "sha256": "3e43fefabc3ee500f9874655ece1776f96b81568cf33e0a6376835425ce42598"
+        }
+      ],
+      "corpus": {
+        "train_docs": 221825,
+        "test_docs": 4196,
+        "train_tokens": 160000250,
+        "chat_tokens": 25000011,
+        "test_tokens": 3000232,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0058,
+        "ngram_bytes": 9048288
+      },
+      "config": {
+        "lang": "zh-Hans",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.06,
+        "weight_decay": 0.012,
+        "window": 32,
+        "batch": 256,
+        "steps": 65000,
+        "chat_steps": 5000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "zh-Hans",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 1682.2,
+        "cng3_top1": 11.15,
+        "cng3_top3": 16.96,
+        "neural_ppl": 573.4,
+        "neural_top1": 13.55,
+        "neural_top3": 21.31,
+        "blend_ppl": 573.4,
+        "blend_top1": 13.59,
+        "blend_top3": 21.15,
+        "pass": true,
+        "best_base_val_ppl": 417.5,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 65000,
+        "chat_steps": 5000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "6ead68b6bb6f998015c6ab63e5a17ae721bd06627e67741c8e2361092bba059d"
+        },
+        "vocab.txt": {
+          "bytes": 258024,
+          "sha256": "5e051796dc33beb26398107dfc7f76688888c9cb71ad86655f0ead45663d643e"
+        },
+        "zh-Hans.lexicon": {
+          "bytes": 3017997,
+          "sha256": "7fd1a96461635c2505cf598edb5580c5081b795cd7519ba6807a6c43b13311c9"
+        },
+        "zh-Hans.ngram": {
+          "bytes": 9048288,
+          "sha256": "65e64361e3309eccd3d7912836cfad343df13a0106920288b94abaeabdce5a19"
+        },
+        "zh-Hans.cvoc": {
+          "bytes": 487416,
+          "sha256": "c70f3f9af55f08e2f37d30029a96404c59d5bd6acc2034c3eebeb9a5f91c7f07"
+        },
+        "zh-Hans.mlmodelc.pack": {
+          "bytes": 23367969,
+          "sha256": "50807c8353315464845fa882c2f5878205a90288a1c249b6fade5579ef5a536d"
+        },
+        "lang-zh-hans.aar": {
+          "bytes": 29661000,
+          "sha256": "29bff73a318bbb3f3c450c05b4e873030b5f02f730e1b6a17d31b7f0210b3ccd"
+        }
+      }
+    },
+    {
+      "lang": "zh-Hant",
+      "asset_pack_id": "lang-zh-hant",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/cmn_Hani/train/000_00000.parquet",
+          "sha256": "3e43fefabc3ee500f9874655ece1776f96b81568cf33e0a6376835425ce42598"
+        }
+      ],
+      "corpus": {
+        "train_docs": 221243,
+        "test_docs": 4187,
+        "train_tokens": 160001119,
+        "chat_tokens": 25000001,
+        "test_tokens": 3001029,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0047,
+        "ngram_bytes": 8790028
+      },
+      "config": {
+        "lang": "zh-Hant",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.06,
+        "weight_decay": 0.012,
+        "window": 32,
+        "batch": 256,
+        "steps": 65000,
+        "chat_steps": 5000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "zh-Hant",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 1526.1,
+        "cng3_top1": 11.56,
+        "cng3_top3": 17.99,
+        "neural_ppl": 598.5,
+        "neural_top1": 13.04,
+        "neural_top3": 21.4,
+        "blend_ppl": 583.3,
+        "blend_top1": 13.32,
+        "blend_top3": 21.5,
+        "pass": true,
+        "best_base_val_ppl": 433.8,
+        "wiseft_tau": 0.35,
+        "dim": 256,
+        "layers": 4,
+        "steps": 65000,
+        "chat_steps": 5000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "cb9961c6d50f8764f967d9f4357c088f963cd722a276ba651b61b90418be577b"
+        },
+        "vocab.txt": {
+          "bytes": 257850,
+          "sha256": "ec48e5dfca617d192a9cd483aa72e446e02114f5ff17b7366a8d0f41ec501dc3"
+        },
+        "zh-Hant.lexicon": {
+          "bytes": 2759851,
+          "sha256": "6bb2dd2678cbc3bffe57bbf79e6c78a04cb70b86b1a6e723a7a6a109bec5be69"
+        },
+        "zh-Hant.ngram": {
+          "bytes": 8790028,
+          "sha256": "87e3ff9e92d497a564e8596818265334b13a1abc20a885e1f47b1b682da194d1"
+        },
+        "zh-Hant.cvoc": {
+          "bytes": 487242,
+          "sha256": "8198a5146c146cf4082a813c3ef8a41f55233584853682bf42d05d00e61673bf"
+        },
+        "zh-Hant.mlmodelc.pack": {
+          "bytes": 23367969,
+          "sha256": "f2614dd2a24d2da66aca35eb09638ce6a80bf401ca5070fa81b34556cb2e5182"
+        },
+        "lang-zh-hant.aar": {
+          "bytes": 29422091,
+          "sha256": "f31709015583f0b7a4621187b122b8d732c9942a24f6a0c48af05d0bcbf3d3d4"
+        }
+      }
+    },
+    {
+      "lang": "ja",
+      "asset_pack_id": "lang-ja",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/jpn_Jpan/train/000_00000.parquet",
+          "sha256": "7b049453830d0e91806744d1860d094be533ad43864cd1e6e076c21b95e25e74"
+        }
+      ],
+      "corpus": {
+        "train_docs": 270895,
+        "test_docs": 4977,
+        "train_tokens": 160000184,
+        "chat_tokens": 25000017,
+        "test_tokens": 3000120,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0661,
+        "ngram_bytes": 3550872
+      },
+      "config": {
+        "lang": "ja",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.06,
+        "weight_decay": 0.012,
+        "window": 32,
+        "batch": 256,
+        "steps": 65000,
+        "chat_steps": 5000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "ja",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 242.1,
+        "cng3_top1": 23.38,
+        "cng3_top3": 37.65,
+        "neural_ppl": 90.8,
+        "neural_top1": 27.2,
+        "neural_top3": 42.49,
+        "blend_ppl": 99.8,
+        "blend_top1": 26.96,
+        "blend_top3": 42.06,
+        "pass": true,
+        "best_base_val_ppl": 86.7,
+        "wiseft_tau": 0.0,
+        "dim": 256,
+        "layers": 4,
+        "steps": 65000,
+        "chat_steps": 5000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "59aac62ca079d16e7137e768b91e7c81066b7a06480dac3c02bb973b62e1401f"
+        },
+        "vocab.txt": {
+          "bytes": 323763,
+          "sha256": "8e49b046f2c6abd64d8f12d20545e6ea8a6fbcf3467b6f9d800a29854809ee6d"
+        },
+        "ja.lexicon": {
+          "bytes": 2859678,
+          "sha256": "d2f7e4517d3eaa6d9c4c91c32872b6ef60bffb78c121f8dd203f5e601603b522"
+        },
+        "ja.ngram": {
+          "bytes": 3550872,
+          "sha256": "f864bde075f1817345a2b6be747b4e1847b6997eb1449f5bfd88bfd15b7307c3"
+        },
+        "ja.cvoc": {
+          "bytes": 553155,
+          "sha256": "d0cc5a182dd03970d45a4ae280092d1e246e2e8cae1eeda8047112d1f1b7052d"
+        },
+        "ja.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "a5a1fc378d38cb1effa0d598d6709655c33ab8e07727c54b66dc16efb0aae8db"
+        },
+        "lang-ja.aar": {
+          "bytes": 25579773,
+          "sha256": "090c23cb36dd87b35399675ed81cfa3fa491a0eb44a77e025db0ac157b8320ac"
+        },
+        "ja.conn": {
+          "bytes": 325568,
+          "sha256": "89526365885e04202ee215b14d26f663716ef9bab2cad90ed124eb25ac35d6e8"
+        }
+      }
+    },
+    {
+      "lang": "ko",
+      "asset_pack_id": "lang-ko",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/kor_Hang/train/000_00000.parquet",
+          "sha256": "0bb6e638ec00d09a7e62ea2ef60eb31a663edfc1da0a29441d3a6d6a6f79c7ec"
+        }
+      ],
+      "corpus": {
+        "train_docs": 650775,
+        "test_docs": 7887,
+        "train_tokens": 250001196,
+        "chat_tokens": 14812416,
+        "test_tokens": 3000101,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.2722,
+        "ngram_bytes": 3254968
+      },
+      "config": {
+        "lang": "ko",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "ko",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 1737.5,
+        "cng3_top1": 12.4,
+        "cng3_top3": 18.15,
+        "neural_ppl": 521.5,
+        "neural_top1": 15.22,
+        "neural_top3": 22.74,
+        "blend_ppl": 582.1,
+        "blend_top1": 15.09,
+        "blend_top3": 22.38,
+        "pass": true,
+        "best_base_val_ppl": 325.7,
+        "wiseft_tau": 0.35,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "f5f2d22e377c0ba359b9c6dbfce4c8919650545ad3698837d72503e2747df76c"
+        },
+        "vocab.txt": {
+          "bytes": 338685,
+          "sha256": "4b83070e6cbb273cf69697dcd121cc3f0cbda133d02d6b7bc8adbad24ab7e99d"
+        },
+        "ko.lexicon": {
+          "bytes": 3926912,
+          "sha256": "b3b145219045d89b2362826e61b1e1971402c5fbe31fae6b5babfadfd97c1057"
+        },
+        "ko.ngram": {
+          "bytes": 3254968,
+          "sha256": "f0fed1e7f18a4f36e104cb91c046a08c8f7d2094833c2fbea1081ab188806bf6"
+        },
+        "ko.cvoc": {
+          "bytes": 568077,
+          "sha256": "36869d4e444b28a64cad0cea2b8fd3aff95ef5f0679426e27279f53847fe4144"
+        },
+        "ko.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "b304aae614718d39336707eedd001499c8129312440bb1b1e4106adc7d328010"
+        },
+        "lang-ko.aar": {
+          "bytes": 25918793,
+          "sha256": "97f57ba4b52674f069962f2323b1f2dac0ffe95398735f1c501a426fe8333aec"
+        }
+      }
+    },
+    {
+      "lang": "hi",
+      "asset_pack_id": "lang-hi",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/hin_Deva/train/000_00000.parquet",
+          "sha256": "071a6d4cc4b5a21fed9531b2de1bdc8b4be16d38fc35dde41f73b0bd7263adad"
+        }
+      ],
+      "corpus": {
+        "train_docs": 310638,
+        "test_docs": 5783,
+        "train_tokens": 160003365,
+        "chat_tokens": 25000015,
+        "test_tokens": 3000169,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0307,
+        "ngram_bytes": 3826972
+      },
+      "config": {
+        "lang": "hi",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.06,
+        "weight_decay": 0.012,
+        "window": 32,
+        "batch": 256,
+        "steps": 65000,
+        "chat_steps": 5000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "hi",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 216.8,
+        "cng3_top1": 23.06,
+        "cng3_top3": 34.26,
+        "neural_ppl": 79.8,
+        "neural_top1": 27.91,
+        "neural_top3": 42.0,
+        "blend_ppl": 84.9,
+        "blend_top1": 27.99,
+        "blend_top3": 42.01,
+        "pass": true,
+        "best_base_val_ppl": 75.6,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 65000,
+        "chat_steps": 5000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "7179cd3ec2d487f3352d0c9a70040fdd5384b8f42cbf74f52b370c6b2ed45120"
+        },
+        "vocab.txt": {
+          "bytes": 614559,
+          "sha256": "61497b52bb74fc05e89dbe9a1e1b309fe65c54133d0b1e490d233919ec9b72b0"
+        },
+        "hi.lexicon": {
+          "bytes": 3380184,
+          "sha256": "83afcad5f306af16805eef096d1f1f2a7dcc3d7546b3ac60f5471b429bafe80d"
+        },
+        "hi.ngram": {
+          "bytes": 3826972,
+          "sha256": "a7b2921b984c6e49269743ab246b8703f588c701c79aef0f57f1ce807fe50829"
+        },
+        "hi.cvoc": {
+          "bytes": 843951,
+          "sha256": "7b301fd9af4f08559175680a33ec16820d7b1f95cfe21f4ab814ce3a0ad12034"
+        },
+        "hi.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "0ebfb40e8b5fe4da9ee4e979d70dd9fb469b062e64382c9e915d2edf056b7ee7"
+        },
+        "lang-hi.aar": {
+          "bytes": 25911379,
+          "sha256": "2b10be4fe7099dde597e71c9f4293622f457a8cd2b24217cc91bbe1b727d903b"
+        },
+        "hi.pair": {
+          "bytes": 329240,
+          "sha256": "e3564030f524502ceebf8738205b4298fecc7f8ce1bcd09b09d7af6f579fbfa8"
+        }
+      }
+    },
+    {
+      "lang": "th",
+      "asset_pack_id": "lang-th",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/tha_Thai/train/000_00000.parquet",
+          "sha256": "1a94196039e02f24fb666cc1c7c9172e758dac5696970d79222f108398683278"
+        }
+      ],
+      "corpus": {
+        "train_docs": 241495,
+        "test_docs": 4732,
+        "train_tokens": 160000249,
+        "chat_tokens": 25000011,
+        "test_tokens": 3000196,
+        "vocab": 23744,
+        "n_specials": 3,
+        "oov_rate": 0.0,
+        "ngram_bytes": 3977068
+      },
+      "config": {
+        "lang": "th",
+        "vocab": 23744,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.06,
+        "weight_decay": 0.012,
+        "window": 32,
+        "batch": 256,
+        "steps": 65000,
+        "chat_steps": 5000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "th",
+        "words": 8000,
+        "shared_vocab": 23690,
+        "cng3_ppl": 286.5,
+        "cng3_top1": 14.54,
+        "cng3_top3": 24.09,
+        "neural_ppl": 120.2,
+        "neural_top1": 19.15,
+        "neural_top3": 31.65,
+        "blend_ppl": 126.9,
+        "blend_top1": 18.38,
+        "blend_top3": 30.59,
+        "pass": true,
+        "best_base_val_ppl": 52.1,
+        "wiseft_tau": 0.35,
+        "dim": 256,
+        "layers": 4,
+        "steps": 65000,
+        "chat_steps": 5000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 37044063,
+          "sha256": "f2d8964d9aa177aabfbd1683bed18b0201d228261323d1eae2e026bcf6da77db"
+        },
+        "vocab.txt": {
+          "bytes": 442128,
+          "sha256": "ddfce4576656c971fd5169d8c9a3a9375f94491d1de152e8a887d1300cd84725"
+        },
+        "th.lexicon": {
+          "bytes": 1548277,
+          "sha256": "2c67fc68e54bfaf4304968bdacb7e7565519f89d49b3d4aef003170a75c06a35"
+        },
+        "th.ngram": {
+          "bytes": 3977068,
+          "sha256": "8c6afc53c86b69b4ef68034aa952f2fbb432cc09fa63034926bbf890ed0a6a5a"
+        },
+        "th.cvoc": {
+          "bytes": 608148,
+          "sha256": "e126526c0045794f1748dec3b787e908b15e29f4359aa5fbff62bd5243c06772"
+        },
+        "th.mlmodelc.pack": {
+          "bytes": 18694417,
+          "sha256": "22f1341d03e6fd4daf97cd15dbdb8b649f747600eb6eaf4c4398b5cb322bf07e"
+        },
+        "lang-th.aar": {
+          "bytes": 20836258,
+          "sha256": "f6bd3fa412ecca3acff7e576c58c94be0a0715493523fd8db9beed0bec3c279f"
+        }
+      }
+    },
+    {
+      "lang": "ar",
+      "asset_pack_id": "lang-ar",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/arb_Arab/train/000_00000.parquet",
+          "sha256": "814460aa1fab3ed2c98f0a64674aab5023b4bf9df25480dfbcc04e51513a0583"
+        }
+      ],
+      "corpus": {
+        "train_docs": 453795,
+        "test_docs": 5403,
+        "train_tokens": 250000143,
+        "chat_tokens": 25000016,
+        "test_tokens": 3002849,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.1304,
+        "ngram_bytes": 4741040
+      },
+      "config": {
+        "lang": "ar",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "ar",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 1058.6,
+        "cng3_top1": 15.01,
+        "cng3_top3": 22.26,
+        "neural_ppl": 276.7,
+        "neural_top1": 18.34,
+        "neural_top3": 28.21,
+        "blend_ppl": 311.2,
+        "blend_top1": 18.27,
+        "blend_top3": 27.69,
+        "pass": true,
+        "best_base_val_ppl": 236.1,
+        "wiseft_tau": 0.35,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "951f4a24766c556ec0867183d57b9f56810bccb94bcbdeea53587458af50b0e0"
+        },
+        "vocab.txt": {
+          "bytes": 404995,
+          "sha256": "9d04ac47a429f997004b4ee8d432d17378e105661491810a4944aa0097186fcb"
+        },
+        "ar.lexicon": {
+          "bytes": 2722457,
+          "sha256": "3add4bed93552c88b13a851fe0d3fef73d1ba595222538c46eed76d7adb8bfa9"
+        },
+        "ar.ngram": {
+          "bytes": 4741040,
+          "sha256": "fedf69af14dbab48d64ea5623d68fa7faf4702100a90a41e21b63274a8ef1f68"
+        },
+        "ar.cvoc": {
+          "bytes": 634387,
+          "sha256": "e1c9d03ca2bec60da3fa9afc64a8503b34e821179e66db03536e38373233bbea"
+        },
+        "ar.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "7ecdf619ae25ef125de9188db36e33997f08c0145991702da495c5a88708f33b"
+        },
+        "lang-ar.aar": {
+          "bytes": 26047740,
+          "sha256": "2818017275a09a764665805302ed0ae3a3183a90ef03daae7dcfe13e0f761499"
+        }
+      }
+    },
+    {
+      "lang": "tr",
+      "asset_pack_id": "lang-tr",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/tur_Latn/train/000_00000.parquet",
+          "sha256": "e461b3b91d64f3966ec6b5bdf63fe60ba708c65894246e27e649a64edd90834d"
+        }
+      ],
+      "corpus": {
+        "train_docs": 597029,
+        "test_docs": 7363,
+        "train_tokens": 250001019,
+        "chat_tokens": 25000006,
+        "test_tokens": 3000123,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.1628,
+        "ngram_bytes": 4208352
+      },
+      "config": {
+        "lang": "tr",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "tr",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 1218.7,
+        "cng3_top1": 14.2,
+        "cng3_top3": 21.74,
+        "neural_ppl": 409.9,
+        "neural_top1": 16.79,
+        "neural_top3": 25.9,
+        "blend_ppl": 449.4,
+        "blend_top1": 16.4,
+        "blend_top3": 25.34,
+        "pass": true,
+        "best_base_val_ppl": 255.7,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "9216b3a056614e6c1fada96e26bf18dde5a5c930305018048f40f6a2afbef1f6"
+        },
+        "vocab.txt": {
+          "bytes": 323495,
+          "sha256": "076c48274ad4b38e4e8efe09ea0139d30535d32841d55dc7a420b2490ab8d6ea"
+        },
+        "tr.lexicon": {
+          "bytes": 2941473,
+          "sha256": "0d857b1f724342c378a63267103c263ee1ea0ba615bc440d424f45aaa7a3e173"
+        },
+        "tr.ngram": {
+          "bytes": 4208352,
+          "sha256": "3737713b014d1a4265f81d71693bd3fb64d869939be2d228ce0921c88e6a4f9b"
+        },
+        "tr.cvoc": {
+          "bytes": 552887,
+          "sha256": "725f9525434d044ae57459de0e731e0f2effe1c75c7de9c5beff27551d207708"
+        },
+        "tr.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "23d0117fcded60d915a8c384af2277880780ac30635a3a94d463229ea3e2f72b"
+        },
+        "lang-tr.aar": {
+          "bytes": 25937055,
+          "sha256": "4d46310b3b8fefbbf9586e2749f7d6c40ae8f6b156b5e8485f1af4428fc2b85d"
+        }
+      }
+    },
+    {
+      "lang": "pl",
+      "asset_pack_id": "lang-pl",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/pol_Latn/train/000_00000.parquet",
+          "sha256": "a39f0c8fcca883022fcf025944a81a6319c032c857a3410c261cf5386307df63"
+        }
+      ],
+      "corpus": {
+        "train_docs": 557796,
+        "test_docs": 5738,
+        "train_tokens": 250001981,
+        "chat_tokens": 25000016,
+        "test_tokens": 3000375,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.1496,
+        "ngram_bytes": 4669468
+      },
+      "config": {
+        "lang": "pl",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "pl",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 955.1,
+        "cng3_top1": 13.59,
+        "cng3_top3": 21.16,
+        "neural_ppl": 316.2,
+        "neural_top1": 16.96,
+        "neural_top3": 26.74,
+        "blend_ppl": 345.9,
+        "blend_top1": 16.5,
+        "blend_top3": 26.02,
+        "pass": true,
+        "best_base_val_ppl": 147.5,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "cf5a08b9fb75b55a89448cd9b9701a22eaf7b4fade3a5292b66d5b02c4d802b1"
+        },
+        "vocab.txt": {
+          "bytes": 310439,
+          "sha256": "6626a907f541b07183a6ccfd29f5914ebaa1e34935f059a3827cd17db1048bf4"
+        },
+        "pl.lexicon": {
+          "bytes": 2850099,
+          "sha256": "da8d1dcc8c71953b20f822cf753ab460fc22280554dd54104ac9a1919a4d0294"
+        },
+        "pl.ngram": {
+          "bytes": 4669468,
+          "sha256": "feec9d9a06ac2d980224c753da5676dc1a867d3548d3315660ba51d944b0ceba"
+        },
+        "pl.cvoc": {
+          "bytes": 539831,
+          "sha256": "0c0bcbdf4338ab5b1de309c8bba544de6902e7f2b6fbe711e3165079ca6d19c7"
+        },
+        "pl.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "8224458957044fbf4772735900e77fc07c0e7f76ccceb3ae64f9a2d8cfb6b89c"
+        },
+        "lang-pl.aar": {
+          "bytes": 26034160,
+          "sha256": "cd3762bc8dc4c71b284def33aa3cca1f4a47c9846711f523e5b5c998d5cd497b"
+        }
+      }
+    },
+    {
+      "lang": "uk",
+      "asset_pack_id": "lang-uk",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/ukr_Cyrl/train/000_00000.parquet",
+          "sha256": "b34c53043708e5dd9cb1f4661e54784290d17edc6e4af110f5323d5d796f8e1f"
+        }
+      ],
+      "corpus": {
+        "train_docs": 527967,
+        "test_docs": 5850,
+        "train_tokens": 250073449,
+        "chat_tokens": 25000010,
+        "test_tokens": 3000085,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.1403,
+        "ngram_bytes": 4763556
+      },
+      "config": {
+        "lang": "uk",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "uk",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 1433.1,
+        "cng3_top1": 8.03,
+        "cng3_top3": 13.03,
+        "neural_ppl": 506.2,
+        "neural_top1": 9.95,
+        "neural_top3": 17.19,
+        "blend_ppl": 559.7,
+        "blend_top1": 9.91,
+        "blend_top3": 16.88,
+        "pass": true,
+        "best_base_val_ppl": 156.7,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "6845b0e47e7440d0fc2e0c4e5f47d76eed2c8ea8f43682e41e11b069e1121bbe"
+        },
+        "vocab.txt": {
+          "bytes": 559522,
+          "sha256": "1d66315734a3c26340558646b2a3fc1b156d44e937e94f263504d374202b7585"
+        },
+        "uk.lexicon": {
+          "bytes": 3533062,
+          "sha256": "c40a814f72af216dd6aa9b0dd9f3b209817c5a1035f1bafe4570ec223a65eccd"
+        },
+        "uk.ngram": {
+          "bytes": 4763556,
+          "sha256": "2699e829046914927f5ec2bb0abb45e74915336a03061c761886174200dad0f8"
+        },
+        "uk.cvoc": {
+          "bytes": 788914,
+          "sha256": "4db40126c4d449f40684139b77150321a3f3b4544ef18e69317d8c496aa7e90d"
+        },
+        "uk.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "d5a5fd077b44d5741183e90d4279b2ef00417a617f48fc09d46ca8a1f5711baa"
+        },
+        "lang-uk.aar": {
+          "bytes": 26879686,
+          "sha256": "4235a039e2d8164d7e1407f851ebc7d56c61ebb24b971d7741cf9b1274c5b341"
+        }
+      }
+    },
+    {
+      "lang": "vi",
+      "asset_pack_id": "lang-vi",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/vie_Latn/train/000_00000.parquet",
+          "sha256": "337df3c387a7d5bc854059605acb9382e3887dc7ab0da958ecfe3f73d6219acf"
+        }
+      ],
+      "corpus": {
+        "train_docs": 259228,
+        "test_docs": 3095,
+        "train_tokens": 250001199,
+        "chat_tokens": 25000013,
+        "test_tokens": 3002969,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.006,
+        "ngram_bytes": 7269332
+      },
+      "config": {
+        "lang": "vi",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "vi",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 218.8,
+        "cng3_top1": 17.77,
+        "cng3_top3": 27.01,
+        "neural_ppl": 105.1,
+        "neural_top1": 20.68,
+        "neural_top3": 32.6,
+        "blend_ppl": 105.9,
+        "blend_top1": 20.75,
+        "blend_top3": 32.94,
+        "pass": true,
+        "best_base_val_ppl": 72.3,
+        "wiseft_tau": 0.35,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "a1056d4147748a663e69ab9ff57fd765a4e56f868c9a3157cf80fbab49f0588b"
+        },
+        "vocab.txt": {
+          "bytes": 221204,
+          "sha256": "a91512d43bae04783428ef056fee419e2921749c8614b8ba4df27d3157a4fd7b"
+        },
+        "vi.lexicon": {
+          "bytes": 2652077,
+          "sha256": "adcb2040f0daa4d004cb11304176e1472e42d6892a2b7f222d6b31e7b525eb0d"
+        },
+        "vi.ngram": {
+          "bytes": 7269332,
+          "sha256": "f166c3bc7d499d02df5019340b9e9f48807f50bb28685524a9288ded0729296f"
+        },
+        "vi.cvoc": {
+          "bytes": 450596,
+          "sha256": "6ddf18c024db9a06be23c91653ff2fc6ffb71298c8ea8122bb0adf8c6343ea11"
+        },
+        "vi.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "2f1889159c66ea8976e0218dc4299fffeee08bf6d7df1d5a448ca1b111114fcb"
+        },
+        "lang-vi.aar": {
+          "bytes": 28194298,
+          "sha256": "78b69b846bb736d48f0d623be8c9af7d12c3509cfca2420e7a94bb6a42c7ebe9"
+        }
+      }
+    },
+    {
+      "lang": "id",
+      "asset_pack_id": "lang-id",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/ind_Latn/train/000_00000.parquet",
+          "sha256": "6ec9d95b1e8400cc7d78b72786223f3faabd09c5e57785a9ad6c9a8381175774"
+        }
+      ],
+      "corpus": {
+        "train_docs": 416182,
+        "test_docs": 4003,
+        "train_tokens": 250000265,
+        "chat_tokens": 25000001,
+        "test_tokens": 3000278,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0523,
+        "ngram_bytes": 5029048
+      },
+      "config": {
+        "lang": "id",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "id",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 713.7,
+        "cng3_top1": 13.89,
+        "cng3_top3": 21.57,
+        "neural_ppl": 215.8,
+        "neural_top1": 17.66,
+        "neural_top3": 28.65,
+        "blend_ppl": 239.7,
+        "blend_top1": 17.43,
+        "blend_top3": 28.12,
+        "pass": true,
+        "best_base_val_ppl": 180.0,
+        "wiseft_tau": 0.35,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "29c826206c99fa6b6c0773bfded9b2fc43f6e1c72b9adb79607da818eb301192"
+        },
+        "vocab.txt": {
+          "bytes": 272208,
+          "sha256": "ee863d61afaa6ed2feddbea97f0a5e2fb4c6383d30a0576c435874022054bf89"
+        },
+        "id.lexicon": {
+          "bytes": 3374521,
+          "sha256": "db0efa553fc368229a60d2dc228476513b3e14c5d53f2d4b7ba6d85f7abd7699"
+        },
+        "id.ngram": {
+          "bytes": 5029048,
+          "sha256": "4a62dee6c0edfa0705a29e6a4d223474efdcc598d6c9f39684c157c8983b12bc"
+        },
+        "id.cvoc": {
+          "bytes": 501600,
+          "sha256": "c19a87092fc52168ffecce2713de4b21d88e5782e19db8edbd5fcec5ff2b187a"
+        },
+        "id.mlmodelc.pack": {
+          "bytes": 23367965,
+          "sha256": "d808e43e3db848c45e69c03e9d3d7ed197158d0b2010edd362fc276ff96f60ab"
+        },
+        "lang-id.aar": {
+          "bytes": 26970453,
+          "sha256": "688f13b383ca9116040f2e766d955b38673dbc711f1b462560c2ed4309203c9c"
+        }
+      }
+    },
+    {
+      "lang": "fa",
+      "asset_pack_id": "lang-fa",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/fas_Arab/train/000_00000.parquet",
+          "sha256": "229573bead0cb74b7f4837b31eb236d11f79f7379e536bfe2e4b18be680f4a39"
+        }
+      ],
+      "corpus": {
+        "train_docs": 366413,
+        "test_docs": 4472,
+        "train_tokens": 250004441,
+        "chat_tokens": 25000013,
+        "test_tokens": 3000224,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0422,
+        "ngram_bytes": 4972792
+      },
+      "config": {
+        "lang": "fa",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "fa",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 473.1,
+        "cng3_top1": 16.49,
+        "cng3_top3": 27.23,
+        "neural_ppl": 113.4,
+        "neural_top1": 23.18,
+        "neural_top3": 36.51,
+        "blend_ppl": 129.7,
+        "blend_top1": 22.49,
+        "blend_top3": 35.96,
+        "pass": true,
+        "best_base_val_ppl": 103.4,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "4cfda53e2b4228f205d2d0af81871a4eafc849af3128d9eb1b61e02e8b4cfbe3"
+        },
+        "vocab.txt": {
+          "bytes": 393131,
+          "sha256": "b93f640943bde41e7e411a4cb9fad457a02851a08f9a861500cd2f0169c3a630"
+        },
+        "fa.lexicon": {
+          "bytes": 2721407,
+          "sha256": "a3dcc9006de13c9f65d3528639da95377d4658c54edece0f16ec0d40d1c6186d"
+        },
+        "fa.ngram": {
+          "bytes": 4972792,
+          "sha256": "7cc1a238d1c38fc8a5d80d1493c39be38601862540a6b24d6f85615ce1aedaaa"
+        },
+        "fa.cvoc": {
+          "bytes": 622523,
+          "sha256": "5838b5b37db3870bb179117bf3efbffb674d884a1e4f69976f6102d7748e26f8"
+        },
+        "fa.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "d9ae7a7584949562aec8a01fbb5090ef9eed0d359f58be9da86f06cc6c7d89c1"
+        },
+        "lang-fa.aar": {
+          "bytes": 26404159,
+          "sha256": "5f3cb3ed465fbd6daf5bd2090dc07c33d8b0cfcd84341fa3f959208bcfab4786"
+        }
+      }
+    },
+    {
+      "lang": "cs",
+      "asset_pack_id": "lang-cs",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/ces_Latn/train/000_00000.parquet",
+          "sha256": "7ec0ea1cda0ef1af8a7b67a53235083d5c75a1461171a3cf7a56e54ce14828c6"
+        }
+      ],
+      "corpus": {
+        "train_docs": 534250,
+        "test_docs": 6546,
+        "train_tokens": 250000500,
+        "chat_tokens": 25000002,
+        "test_tokens": 3000082,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.1399,
+        "ngram_bytes": 4833924
+      },
+      "config": {
+        "lang": "cs",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "cs",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 1005.7,
+        "cng3_top1": 13.39,
+        "cng3_top3": 22.0,
+        "neural_ppl": 268.7,
+        "neural_top1": 17.3,
+        "neural_top3": 28.21,
+        "blend_ppl": 301.5,
+        "blend_top1": 17.19,
+        "blend_top3": 27.86,
+        "pass": true,
+        "best_base_val_ppl": 181.0,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "f9457c95d92f3dba3622850cf640173cf332409e3f0d61368652a7f46b34d530"
+        },
+        "vocab.txt": {
+          "bytes": 299313,
+          "sha256": "c5fb7ce38f51bbba91a807044b2e42c19502ea2163c6bcc9d972a19b195b2bae"
+        },
+        "cs.lexicon": {
+          "bytes": 2677213,
+          "sha256": "b2c6fdfe35a1acf113fb181ea49278af42ec009000622070745dd1b0106df130"
+        },
+        "cs.ngram": {
+          "bytes": 4833924,
+          "sha256": "6981619ba8e6137c6eaea77e6940e51177d10871618731f8ba64d119748d3323"
+        },
+        "cs.cvoc": {
+          "bytes": 528705,
+          "sha256": "41158032da9df150487bd10ae85d231cb2f62f3b957f9aa8c86fe81175fa3bed"
+        },
+        "cs.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "f01cc5fd224a595957847cb841b490195004bc571d7bb0d236ee5eb73845747f"
+        },
+        "lang-cs.aar": {
+          "bytes": 26709249,
+          "sha256": "f83e6a8d4ef2c4ad992107036534c532bcb3429d50e8718970d314ffb3fe96e2"
+        }
+      }
+    },
+    {
+      "lang": "ro",
+      "asset_pack_id": "lang-ro",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/ron_Latn/train/000_00000.parquet",
+          "sha256": "fc26165cfa257590291823dd21edec873e77a189d14bee5348732553f98703b8"
+        }
+      ],
+      "corpus": {
+        "train_docs": 458550,
+        "test_docs": 5661,
+        "train_tokens": 250001083,
+        "chat_tokens": 25000017,
+        "test_tokens": 3000532,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0917,
+        "ngram_bytes": 5270536
+      },
+      "config": {
+        "lang": "ro",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "ro",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 460.1,
+        "cng3_top1": 16.86,
+        "cng3_top3": 27.38,
+        "neural_ppl": 130.6,
+        "neural_top1": 22.15,
+        "neural_top3": 34.69,
+        "blend_ppl": 146.6,
+        "blend_top1": 21.68,
+        "blend_top3": 34.21,
+        "pass": true,
+        "best_base_val_ppl": 96.4,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "5c068a41b14b21157077ced439306afa62a58357dbf07a15d4275e7d2363b58c"
+        },
+        "vocab.txt": {
+          "bytes": 293274,
+          "sha256": "8e3aa9de90ec493df751395fe7c7e8db8218d4e96a8f270f790340c6e8b326d0"
+        },
+        "ro.lexicon": {
+          "bytes": 2555524,
+          "sha256": "0f6221a4df9b235306fdfed279898e8f2df2246490f12945957d50c4660df2e1"
+        },
+        "ro.ngram": {
+          "bytes": 5270536,
+          "sha256": "97f03807bbd393670ce5bf4d82bfd27cb76d64b95453e2fd75418ddb8c032551"
+        },
+        "ro.cvoc": {
+          "bytes": 522666,
+          "sha256": "306c9a663c8b4552b25b831b46c743d0420fe67d64171f3ca31be80137b8bc25"
+        },
+        "ro.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "d87a7cbae11de2ce0b61b065d7698ae3dbdd440dbf610431ddd2caad80883b24"
+        },
+        "lang-ro.aar": {
+          "bytes": 26839332,
+          "sha256": "cca33eb6380cf8312614a635cdd7b8bfc26776d636d862b9cd3855e62151b6a7"
+        }
+      }
+    },
+    {
+      "lang": "sv",
+      "asset_pack_id": "lang-sv",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/swe_Latn/train/000_00000.parquet",
+          "sha256": "dd51869080e4ea2da90a92ff0cf1dc13de84449b4db097b0ccfa5ef2583d752a"
+        }
+      ],
+      "corpus": {
+        "train_docs": 537287,
+        "test_docs": 7483,
+        "train_tokens": 250000498,
+        "chat_tokens": 25000004,
+        "test_tokens": 3000027,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0791,
+        "ngram_bytes": 4586288
+      },
+      "config": {
+        "lang": "sv",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "sv",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 347.5,
+        "cng3_top1": 17.45,
+        "cng3_top3": 28.18,
+        "neural_ppl": 126.6,
+        "neural_top1": 21.79,
+        "neural_top3": 34.76,
+        "blend_ppl": 136.4,
+        "blend_top1": 21.74,
+        "blend_top3": 34.61,
+        "pass": true,
+        "best_base_val_ppl": 94.2,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "7c58afc2f53f135cc6fd7009bd470ace9bfb08a726f6fc8f56f7da31a35da197"
+        },
+        "vocab.txt": {
+          "bytes": 297056,
+          "sha256": "1bcc775d03fc80d8809a68ffb7aeec3b4d71a6ba03ea05bfa7e47619ee9715ca"
+        },
+        "sv.lexicon": {
+          "bytes": 3428014,
+          "sha256": "3918296ec4ca948053365fc8530529c815e76bec855e9d129762412a72d5046a"
+        },
+        "sv.ngram": {
+          "bytes": 4586288,
+          "sha256": "e8db8f185a639309ec3d001532612a746a19a60e73417e514cbc40f3090d7be6"
+        },
+        "sv.cvoc": {
+          "bytes": 526448,
+          "sha256": "7e0c358b587a8bd2cc433e2ed1672a08292af6425e6ad7c1d94ffbd7e51580dd"
+        },
+        "sv.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "d906e4d31c2733875ff368d8115e06beeded172ef3053fd02470245b5cd5723e"
+        },
+        "lang-sv.aar": {
+          "bytes": 26646651,
+          "sha256": "5c12d233badc8d0590ee98d500e6fd05c61cb1e5d1972d7cbbd9eff14592191f"
+        }
+      }
+    },
+    {
+      "lang": "no",
+      "asset_pack_id": "lang-no",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/nob_Latn/train/000_00000.parquet",
+          "sha256": "9b3b894d53d22c034fd70de80066b4a95639bd221ceff2de4241be10dafe7857"
+        }
+      ],
+      "corpus": {
+        "train_docs": 449920,
+        "test_docs": 5895,
+        "train_tokens": 250001334,
+        "chat_tokens": 25000009,
+        "test_tokens": 3007340,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.083,
+        "ngram_bytes": 4888692
+      },
+      "config": {
+        "lang": "no",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "no",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 463.9,
+        "cng3_top1": 16.99,
+        "cng3_top3": 27.51,
+        "neural_ppl": 146.9,
+        "neural_top1": 21.3,
+        "neural_top3": 34.65,
+        "blend_ppl": 161.0,
+        "blend_top1": 20.75,
+        "blend_top3": 34.51,
+        "pass": true,
+        "best_base_val_ppl": 101.3,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "eebbd2b9ba88abb24aaa76a133f52f5671f674efcc75ab6500540f3640bcdc72"
+        },
+        "vocab.txt": {
+          "bytes": 289774,
+          "sha256": "5700270f173ead53e2a2b2ccaa24d47c9bf228294d18d63c8cbbb97b4c2d2f08"
+        },
+        "no.lexicon": {
+          "bytes": 3541210,
+          "sha256": "dce502c206b1643eeae58a61773ba8baae0961ec3924ec62b1841d58f80c65b3"
+        },
+        "no.ngram": {
+          "bytes": 4888692,
+          "sha256": "11c94cd6b1d6ffaafe0fba6a2344b44811baf22c644a708584c2f09ab8db63f6"
+        },
+        "no.cvoc": {
+          "bytes": 519166,
+          "sha256": "ee0bd1e45f9c84b78effee0afa7bd4760576a64370d518a8711e9ca5495a18db"
+        },
+        "no.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "144c002aaeec61693e86e17ce1067d35b3193788de01efe42918e7b0d3fcd5cd"
+        },
+        "lang-no.aar": {
+          "bytes": 26760404,
+          "sha256": "3572afe1a4a8cf47ce3f5a81bc624bfb4d17e2c536aa2f26562be127611f2d5c"
+        }
+      }
+    },
+    {
+      "lang": "da",
+      "asset_pack_id": "lang-da",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/dan_Latn/train/000_00000.parquet",
+          "sha256": "ccfef1100383033c0c679c73cfda17fa35bb7bfbcc4ecc96bf27395889970025"
+        }
+      ],
+      "corpus": {
+        "train_docs": 506108,
+        "test_docs": 6240,
+        "train_tokens": 250000188,
+        "chat_tokens": 25000004,
+        "test_tokens": 3000176,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0845,
+        "ngram_bytes": 5038336
+      },
+      "config": {
+        "lang": "da",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "da",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 353.8,
+        "cng3_top1": 17.1,
+        "cng3_top3": 27.2,
+        "neural_ppl": 113.7,
+        "neural_top1": 22.4,
+        "neural_top3": 35.33,
+        "blend_ppl": 127.3,
+        "blend_top1": 21.85,
+        "blend_top3": 34.51,
+        "pass": true,
+        "best_base_val_ppl": 67.8,
+        "wiseft_tau": 0.35,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "62959c59abe4a4b44ae08f9bbd722e62eb66f8939c87ce4716d4e8fe9299b6e3"
+        },
+        "vocab.txt": {
+          "bytes": 296572,
+          "sha256": "3dbef0d92ff5d4a6293b32a9c35372fdc80b4bd296abd7a591825941445ca98c"
+        },
+        "da.lexicon": {
+          "bytes": 3616692,
+          "sha256": "f3a0a56c2744f3d7b31f62f83746123c9d7b8738efc0ef7c6c93ec21e3b6d281"
+        },
+        "da.ngram": {
+          "bytes": 5038336,
+          "sha256": "9398e6c2dbc48cbc07b72da0938927fe54021de599499a8b60de4e84611ecf96"
+        },
+        "da.cvoc": {
+          "bytes": 525964,
+          "sha256": "0bef660788e468179e9b036f3795dce6e925e4a0f13cf7b6def34d4a44f45bc2"
+        },
+        "da.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "09c1b410c970efc3a31f14de8f8eee058cc11e83f0ab6062b78ee143bd77b347"
+        },
+        "lang-da.aar": {
+          "bytes": 26986343,
+          "sha256": "9a01bf126a2b99bb7fadde19dc23e199415056fc7bd990219f69249f3c426a19"
+        }
+      }
+    },
+    {
+      "lang": "fi",
+      "asset_pack_id": "lang-fi",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/fin_Latn/train/000_00000.parquet",
+          "sha256": "9288ca2289251057a4592fffdce029d42f28be14646ce570f24582d3a42d4e03"
+        }
+      ],
+      "corpus": {
+        "train_docs": 577974,
+        "test_docs": 7119,
+        "train_tokens": 250000109,
+        "chat_tokens": 25000001,
+        "test_tokens": 3000556,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.2248,
+        "ngram_bytes": 3464448
+      },
+      "config": {
+        "lang": "fi",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "fi",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 1744.9,
+        "cng3_top1": 11.51,
+        "cng3_top3": 17.79,
+        "neural_ppl": 454.3,
+        "neural_top1": 15.47,
+        "neural_top3": 24.57,
+        "blend_ppl": 519.9,
+        "blend_top1": 14.96,
+        "blend_top3": 23.95,
+        "pass": true,
+        "best_base_val_ppl": 134.9,
+        "wiseft_tau": 0.35,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "6f336811b8ec35d209a37d77fa3287ba0a0bb5b80be379c530fcdfdd8ec0bfac"
+        },
+        "vocab.txt": {
+          "bytes": 320206,
+          "sha256": "fd9cad707465778a6b16a45d1d94f28095a6218925f3b1565a03749e51be575a"
+        },
+        "fi.lexicon": {
+          "bytes": 3528525,
+          "sha256": "82f3386d8433fb7d2bbc26b47bb10a9da17e3ba68e46e9db7e940326dcb3aeeb"
+        },
+        "fi.ngram": {
+          "bytes": 3464448,
+          "sha256": "fa16a6841cfe90faad9c35e155bcf9c8a550d30ee453efd471c4fdf5ab36d2eb"
+        },
+        "fi.cvoc": {
+          "bytes": 549598,
+          "sha256": "d178204b0e873300c31906ff46a965d346f9525edab9fbfd5a5123a8c63d32a8"
+        },
+        "fi.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "424c33de5b00bacb2c71fe104d926f57434ccc6f6967932c4af2a84b2c532a55"
+        },
+        "lang-fi.aar": {
+          "bytes": 25994108,
+          "sha256": "b4100b3371dc0fbc2d719e5fffeb8c553875eba77f56eaa164aaf34a97ee53d1"
+        }
+      }
+    },
+    {
+      "lang": "el",
+      "asset_pack_id": "lang-el",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/ell_Grek/train/000_00000.parquet",
+          "sha256": "fd06fee8d51cd6f8b80dacec2ea83554910e4915e2050ea6f52408896fda9b29"
+        }
+      ],
+      "corpus": {
+        "train_docs": 523991,
+        "test_docs": 6262,
+        "train_tokens": 250000551,
+        "chat_tokens": 25000001,
+        "test_tokens": 3000084,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0819,
+        "ngram_bytes": 5251312
+      },
+      "config": {
+        "lang": "el",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "el",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 215.5,
+        "cng3_top1": 21.3,
+        "cng3_top3": 31.98,
+        "neural_ppl": 87.8,
+        "neural_top1": 24.7,
+        "neural_top3": 38.2,
+        "blend_ppl": 91.3,
+        "blend_top1": 25.54,
+        "blend_top3": 38.25,
+        "pass": true,
+        "best_base_val_ppl": 84.4,
+        "wiseft_tau": 0.35,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "d5360aa13e556f3bd86c740ea816557a8cf0754c8491fed216999043dd433b74"
+        },
+        "vocab.txt": {
+          "bytes": 580099,
+          "sha256": "ba95f3faa76b6472f17afcc0990f78f328206a3dcc2182b8ac836e64076840dd"
+        },
+        "el.lexicon": {
+          "bytes": 3434928,
+          "sha256": "e350bdd18a4fdb2fcc33c8513807ef5dc914ebc56a94a3fde78d879c3776b65d"
+        },
+        "el.ngram": {
+          "bytes": 5251312,
+          "sha256": "92cdad7bce3b75c0e8175307a204d60951c7fbfd621ea2cda2e58da654af8884"
+        },
+        "el.cvoc": {
+          "bytes": 809491,
+          "sha256": "4702d7606f9a9e8a71d20e4c7897e047046395bb875f8771b1e88ab408f190c6"
+        },
+        "el.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "e1e268d1c102955e1c0dabc19ce584fd06d070aaddd14a037b2dc79ddf3160ac"
+        },
+        "lang-el.aar": {
+          "bytes": 26740653,
+          "sha256": "2401b7acfc38d5debb73132fcf94709f90e0a1a30050a826f8a5c1fef1c25778"
+        }
+      }
+    },
+    {
+      "lang": "hu",
+      "asset_pack_id": "lang-hu",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/hun_Latn/train/000_00000.parquet",
+          "sha256": "f124e7b39990d97455c3a6d25a9a93748ab599f2895003b20add1b65d1f08e8c"
+        }
+      ],
+      "corpus": {
+        "train_docs": 457622,
+        "test_docs": 5224,
+        "train_tokens": 250003299,
+        "chat_tokens": 25000006,
+        "test_tokens": 3000435,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.1828,
+        "ngram_bytes": 4016564
+      },
+      "config": {
+        "lang": "hu",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "hu",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 831.9,
+        "cng3_top1": 16.56,
+        "cng3_top3": 25.7,
+        "neural_ppl": 266.3,
+        "neural_top1": 19.61,
+        "neural_top3": 30.61,
+        "blend_ppl": 294.0,
+        "blend_top1": 19.36,
+        "blend_top3": 30.31,
+        "pass": true,
+        "best_base_val_ppl": 176.6,
+        "wiseft_tau": 0.35,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "ca72cf1771517647855be054fbe668764edf9e5547f909346d0458157ee063be"
+        },
+        "vocab.txt": {
+          "bytes": 332696,
+          "sha256": "436e730a2ed6b6e2d718a48be6e03419fb0c08ecfd67deaa9add965483309341"
+        },
+        "hu.lexicon": {
+          "bytes": 3204246,
+          "sha256": "2880cb77776ee9e30f3d45a9b3ff58264c639d9044134802f43c0d0f553892f8"
+        },
+        "hu.ngram": {
+          "bytes": 4016564,
+          "sha256": "add51a13fc3ae94a5701892e46f88b2720cf0bbba7cca564800fe695e4277c33"
+        },
+        "hu.cvoc": {
+          "bytes": 562088,
+          "sha256": "27a3374f0a0419aacf76dab6591dada48848752d873a573f7b187a1248e4717d"
+        },
+        "hu.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "0b7aae9eec5a282134a71e0c0400d5fc30b82995468197bea97003fd4c92efd3"
+        },
+        "lang-hu.aar": {
+          "bytes": 26177304,
+          "sha256": "ebf40ed71eb4deda352412f12f91e155d952d65b758f94b99577e45af848414d"
+        }
+      }
+    },
+    {
+      "lang": "he",
+      "asset_pack_id": "lang-he",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/heb_Hebr/train/000_00000.parquet",
+          "sha256": "95ad3142e237a2766e9b0d34121d4c0f40b95f5dd8656a44493adba5bd055e6b"
+        }
+      ],
+      "corpus": {
+        "train_docs": 446225,
+        "test_docs": 5443,
+        "train_tokens": 250000263,
+        "chat_tokens": 25000018,
+        "test_tokens": 3000154,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.128,
+        "ngram_bytes": 4254716
+      },
+      "config": {
+        "lang": "he",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "he",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 1386.1,
+        "cng3_top1": 12.65,
+        "cng3_top3": 18.9,
+        "neural_ppl": 380.8,
+        "neural_top1": 15.32,
+        "neural_top3": 24.81,
+        "blend_ppl": 427.8,
+        "blend_top1": 15.14,
+        "blend_top3": 24.15,
+        "pass": true,
+        "best_base_val_ppl": 311.7,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "4fd68d5f4234ad93979c5dc9dd2f67cabd240c74eb58a2a6eca628d44a90937a"
+        },
+        "vocab.txt": {
+          "bytes": 387271,
+          "sha256": "2cb94d99de6c3e9aebae4379c75d15fe0396476089ac28d77acf2a2ea1279879"
+        },
+        "he.lexicon": {
+          "bytes": 2844377,
+          "sha256": "e9e44af2e1c313d7f52b0417ad868620de35a31a95e7c1692c8c29656ac39012"
+        },
+        "he.ngram": {
+          "bytes": 4254716,
+          "sha256": "2ee0d51fadbced1e41a3200f9b14fb1456219b3a09f04c617ea9f5a3c843c12f"
+        },
+        "he.cvoc": {
+          "bytes": 616663,
+          "sha256": "7c84207574ea2f7319f02d1986728fd57b3c6597c6138cb4f815dee803129d46"
+        },
+        "he.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "71d13368806f49939141b35c95fc735cba852d043d6fdbf602f776ebb737b064"
+        },
+        "lang-he.aar": {
+          "bytes": 26059353,
+          "sha256": "1d346672cb4405259f5ece19c1de89ca2e2b18a43a47862b1e61906ff18797e7"
+        }
+      }
+    },
+    {
+      "lang": "sk",
+      "asset_pack_id": "lang-sk",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/slk_Latn/train/000_00000.parquet",
+          "sha256": "8a48317e2791d9f690f87e0c9bb6782e1a6602dbffb0e92c1d447562fd2fe9dc"
+        }
+      ],
+      "corpus": {
+        "train_docs": 585435,
+        "test_docs": 7104,
+        "train_tokens": 250000609,
+        "chat_tokens": 25000021,
+        "test_tokens": 3001746,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.1457,
+        "ngram_bytes": 4754784
+      },
+      "config": {
+        "lang": "sk",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "sk",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 930.8,
+        "cng3_top1": 14.97,
+        "cng3_top3": 23.24,
+        "neural_ppl": 230.6,
+        "neural_top1": 18.51,
+        "neural_top3": 29.43,
+        "blend_ppl": 265.6,
+        "blend_top1": 18.09,
+        "blend_top3": 28.74,
+        "pass": true,
+        "best_base_val_ppl": 152.0,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "ebc0541a6d7c2977576147e46de6ff90d83f62ff8434dea79f3d89578f895eae"
+        },
+        "vocab.txt": {
+          "bytes": 299764,
+          "sha256": "c47b6f4b1b68793685aee18836df23dd55c60c1dd2fea66761585589e6c9e0d4"
+        },
+        "sk.lexicon": {
+          "bytes": 2661479,
+          "sha256": "ddb10587b4241f69def5279568cfe73221c4de41ba3bc6b16d9199b8dc60ebca"
+        },
+        "sk.ngram": {
+          "bytes": 4754784,
+          "sha256": "b1896b4c73cbc52184b851ad338bc52e73d4d20972a8179edc3a68c9bef26eab"
+        },
+        "sk.cvoc": {
+          "bytes": 529156,
+          "sha256": "7d36172b083790efcf29be21d52731e1cdd376cf12ede1c463a50344e1386bfa"
+        },
+        "sk.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "285d0773efe111c106e3bfc291a0e09e12964c5731e60a0849831f2b3240d11b"
+        },
+        "lang-sk.aar": {
+          "bytes": 26527132,
+          "sha256": "758ca16f80182c975c7257ae890d0999e3cf0a1b04a9b4529b0780704d71bbde"
+        }
+      }
+    },
+    {
+      "lang": "bg",
+      "asset_pack_id": "lang-bg",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/bul_Cyrl/train/000_00000.parquet",
+          "sha256": "fb619fceb60b938682fc22d50ca3b70b0b7544cd91556effd79031a90506fb27"
+        }
+      ],
+      "corpus": {
+        "train_docs": 479589,
+        "test_docs": 5707,
+        "train_tokens": 250001130,
+        "chat_tokens": 25000004,
+        "test_tokens": 3000167,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0776,
+        "ngram_bytes": 5222120
+      },
+      "config": {
+        "lang": "bg",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "bg",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 336.2,
+        "cng3_top1": 23.46,
+        "cng3_top3": 33.88,
+        "neural_ppl": 103.9,
+        "neural_top1": 27.77,
+        "neural_top3": 39.85,
+        "blend_ppl": 115.5,
+        "blend_top1": 27.99,
+        "blend_top3": 39.29,
+        "pass": true,
+        "best_base_val_ppl": 93.5,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "7cbb58464e5df59ac3052adad75c8e6043b53551ca2734ef34c22035c8eb6f5a"
+        },
+        "vocab.txt": {
+          "bytes": 557412,
+          "sha256": "2d97f5ad5046e469ea79890235fe3347192d1cc5abfd8041756263e40140468c"
+        },
+        "bg.lexicon": {
+          "bytes": 3529452,
+          "sha256": "24ad5b2bc2700be1908393807aa27dd14b35e6aef847927aa6bf147ccc1be398"
+        },
+        "bg.ngram": {
+          "bytes": 5222120,
+          "sha256": "5b14d7955b5325a05e94c24716de24897ffcee5d5bd833d631b9650377d99c14"
+        },
+        "bg.cvoc": {
+          "bytes": 786804,
+          "sha256": "39fa655d17d7f524e66154e9747360bd24c65f033d9971c082d826a6fcb123bb"
+        },
+        "bg.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "3ed5b68159ceb1afb39c6d9192513f0c3222b31816e72fba7380bba4740a030b"
+        },
+        "lang-bg.aar": {
+          "bytes": 27013358,
+          "sha256": "f222ff3d2f6e7fca14d173042d7c924100c385ff33dc80b3e0a0f7398164677f"
+        }
+      }
+    },
+    {
+      "lang": "ca",
+      "asset_pack_id": "lang-ca",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/cat_Latn/train/000_00000.parquet",
+          "sha256": "1dc23817e84adf4db994a58803105885dd9110410005f106c681ed7928330790"
+        }
+      ],
+      "corpus": {
+        "train_docs": 566339,
+        "test_docs": 6737,
+        "train_tokens": 250001598,
+        "chat_tokens": 25000012,
+        "test_tokens": 3000410,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0474,
+        "ngram_bytes": 5265648
+      },
+      "config": {
+        "lang": "ca",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "ca",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 257.7,
+        "cng3_top1": 19.73,
+        "cng3_top3": 31.79,
+        "neural_ppl": 95.4,
+        "neural_top1": 23.8,
+        "neural_top3": 38.02,
+        "blend_ppl": 104.5,
+        "blend_top1": 23.43,
+        "blend_top3": 37.52,
+        "pass": true,
+        "best_base_val_ppl": 75.2,
+        "wiseft_tau": 0.35,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "6b108332206ed498a8a2892f09ed5c4bd83fe7d1a48acf5425c35e6569133913"
+        },
+        "vocab.txt": {
+          "bytes": 288823,
+          "sha256": "1464c501fddc8714159ba8daa3e16c232c7a4eeec29a12495f8390cc341f5961"
+        },
+        "ca.lexicon": {
+          "bytes": 2901143,
+          "sha256": "b5e223f1e93f241ab7ea0745a974111a725e9314abee5ee74301250847006d5c"
+        },
+        "ca.ngram": {
+          "bytes": 5265648,
+          "sha256": "7beca38ed22effd44d5f1d032d53039dbde4922e7ed1eca326ad693d8145730d"
+        },
+        "ca.cvoc": {
+          "bytes": 518215,
+          "sha256": "384a6596d9006f9cc6998611bedb64336974c0544f723e339816ac56fce88276"
+        },
+        "ca.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "d7e173f13733addcee684899bf16830bc6ffd778885dade11382a0a3c536b765"
+        },
+        "lang-ca.aar": {
+          "bytes": 26868825,
+          "sha256": "e6102c107aec232557e54766d83e550db25f1f83622404dac542481ccd7f455e"
+        }
+      }
+    },
+    {
+      "lang": "ms",
+      "asset_pack_id": "lang-ms",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/zsm_Latn/train/000_00000.parquet",
+          "sha256": "300c56cbd5092958886b6f7ab0d08bbf1c3267243a6d8cabe2e0448ce1eda71e"
+        }
+      ],
+      "corpus": {
+        "train_docs": 461091,
+        "test_docs": 5049,
+        "train_tokens": 250004928,
+        "chat_tokens": 25000009,
+        "test_tokens": 3004877,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0346,
+        "ngram_bytes": 5033764
+      },
+      "config": {
+        "lang": "ms",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "ms",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 439.6,
+        "cng3_top1": 15.03,
+        "cng3_top3": 24.68,
+        "neural_ppl": 154.7,
+        "neural_top1": 18.44,
+        "neural_top3": 30.94,
+        "blend_ppl": 167.0,
+        "blend_top1": 18.35,
+        "blend_top3": 30.45,
+        "pass": true,
+        "best_base_val_ppl": 138.8,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "b6b4580ffe7160fdc67d4bda3b86a833892ab10d37db86b9d25a283bd90a784b"
+        },
+        "vocab.txt": {
+          "bytes": 269603,
+          "sha256": "11d6df25e3f3b6b9e5288314dcc7be77d15400712298567434516487f7754109"
+        },
+        "ms.lexicon": {
+          "bytes": 3293909,
+          "sha256": "709fa4e1d38e2785ce10cfd83c9a280e1fc4055ed5bc77244033d3c02da344bd"
+        },
+        "ms.ngram": {
+          "bytes": 5033764,
+          "sha256": "7e1fbc4e4dfd19897935065a5fe9d747e11bbbd60c0c8ce75d50b2bf79a5dcac"
+        },
+        "ms.cvoc": {
+          "bytes": 498995,
+          "sha256": "1cecbc99690b89e4c1f1e414aa0e699166bba45c7aea53a6a4f4e05a0d147a16"
+        },
+        "ms.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "87ff9cb862a28aec3a76f393e96fb30a0de145a0b84bd3c9ece832308c8ea7fc"
+        },
+        "lang-ms.aar": {
+          "bytes": 27004832,
+          "sha256": "76a3be97c0e2881c415339c2cef8741cd23bd5fb3c135c047498f3146ef05738"
+        }
+      }
+    },
+    {
+      "lang": "sr",
+      "asset_pack_id": "lang-sr",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/srp_Cyrl/train/000_00000.parquet",
+          "sha256": "0b5cd9a5244a9f535638c3374c61706aa5608ebd9af8c2dc167fbe0393c08fef"
+        }
+      ],
+      "corpus": {
+        "train_docs": 422574,
+        "test_docs": 5070,
+        "train_tokens": 250000511,
+        "chat_tokens": 25000008,
+        "test_tokens": 3001557,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.1106,
+        "ngram_bytes": 4791720
+      },
+      "config": {
+        "lang": "sr",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "sr",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 645.2,
+        "cng3_top1": 16.75,
+        "cng3_top3": 26.61,
+        "neural_ppl": 192.2,
+        "neural_top1": 21.1,
+        "neural_top3": 33.02,
+        "blend_ppl": 215.8,
+        "blend_top1": 20.57,
+        "blend_top3": 32.25,
+        "pass": true,
+        "best_base_val_ppl": 132.9,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "b32dd184b385e4b9204eccef31ec6ddec87ba0341c4c92b7516ae1e90c939965"
+        },
+        "vocab.txt": {
+          "bytes": 522642,
+          "sha256": "6fcba6dcf016d749f0de182b03f55b7558ce705e0496869b947d715172429399"
+        },
+        "sr.lexicon": {
+          "bytes": 3236601,
+          "sha256": "1708b2a3f384478eba52413c785f94bce70314f6ca1f9e0aea816502ff1fe8ae"
+        },
+        "sr.ngram": {
+          "bytes": 4791720,
+          "sha256": "72cc265eba81bea7db56fac8413ff42595251e3a2a9d3ef63722896417bc0a94"
+        },
+        "sr.cvoc": {
+          "bytes": 752034,
+          "sha256": "5edaebd3bc5e173565a6a635baec203f50b176c0502dc9a176401ffb83b07c25"
+        },
+        "sr.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "de2a676c068ebde26992aecf2b880c50919d8f189b2c1947d09167b0a45f3538"
+        },
+        "lang-sr.aar": {
+          "bytes": 26637125,
+          "sha256": "671d4a9c01d87474d5ee17336edbef1671cf2d6a7ff20e4d460bd2da3c56a519"
+        }
+      }
+    },
+    {
+      "lang": "sl",
+      "asset_pack_id": "lang-sl",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/slv_Latn/train/000_00000.parquet",
+          "sha256": "e9ef19f8901096acba2b871c9f1d1c66f837375195c773434c8f76089d51e8dd"
+        }
+      ],
+      "corpus": {
+        "train_docs": 503024,
+        "test_docs": 5538,
+        "train_tokens": 250000788,
+        "chat_tokens": 25000001,
+        "test_tokens": 3000799,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.1159,
+        "ngram_bytes": 4950268
+      },
+      "config": {
+        "lang": "sl",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "sl",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 584.8,
+        "cng3_top1": 17.39,
+        "cng3_top3": 26.25,
+        "neural_ppl": 186.8,
+        "neural_top1": 21.3,
+        "neural_top3": 32.88,
+        "blend_ppl": 199.5,
+        "blend_top1": 21.34,
+        "blend_top3": 32.42,
+        "pass": true,
+        "best_base_val_ppl": 132.7,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "c9227cbe4a259b60c159f6238c9194c904b0d4ac87631286912674682737370d"
+        },
+        "vocab.txt": {
+          "bytes": 286211,
+          "sha256": "cfc6f8d6bcdaeeb45620f3b02470a0e706f7b7cd611816f07a454949f00825b2"
+        },
+        "sl.lexicon": {
+          "bytes": 2643268,
+          "sha256": "bca4727cffe478b736bbb9f138d51654192d5e3f54bfa3401e6bd569b7e44e89"
+        },
+        "sl.ngram": {
+          "bytes": 4950268,
+          "sha256": "e6549ba54802f87125e86164909833d34d8be47ecc2344692f92bc64e66d0e7a"
+        },
+        "sl.cvoc": {
+          "bytes": 515603,
+          "sha256": "db462ddb4fb027637d6eb7e78435fda9fcd50170a406955f523233d8866d1e25"
+        },
+        "sl.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "50a669228a0ce9633051ce44677403368f83e4753a18629f898ab017e44cfd41"
+        },
+        "lang-sl.aar": {
+          "bytes": 26302592,
+          "sha256": "5cbb5e47ed81e2f12005361fcf937ded4aa1ce927909e93919ef84be9800871d"
+        }
+      }
+    },
+    {
+      "lang": "lt",
+      "asset_pack_id": "lang-lt",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/lit_Latn/train/000_00000.parquet",
+          "sha256": "36c7cb69f807b431f7c445fa7e7bd3ddfd74181662936672230b098cf1f6c2b3"
+        }
+      ],
+      "corpus": {
+        "train_docs": 478656,
+        "test_docs": 5824,
+        "train_tokens": 250000081,
+        "chat_tokens": 25000005,
+        "test_tokens": 3000067,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.15,
+        "ngram_bytes": 4731528
+      },
+      "config": {
+        "lang": "lt",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "lt",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 1458.4,
+        "cng3_top1": 12.8,
+        "cng3_top3": 19.48,
+        "neural_ppl": 443.2,
+        "neural_top1": 15.56,
+        "neural_top3": 24.48,
+        "blend_ppl": 478.7,
+        "blend_top1": 15.55,
+        "blend_top3": 24.18,
+        "pass": true,
+        "best_base_val_ppl": 198.1,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "80ecd93df5fa6cd3f7cded2287f62f81c2171257aab933517aa2d6713ac4aa97"
+        },
+        "vocab.txt": {
+          "bytes": 313573,
+          "sha256": "44865b32b068175ce2eedbdeee7e1d49707b8a142865b857f6267bacf6374c27"
+        },
+        "lt.lexicon": {
+          "bytes": 2867826,
+          "sha256": "9d314d2b5911e618b30a245854e3255b0ded987e617e51ea159b01072e4b0894"
+        },
+        "lt.ngram": {
+          "bytes": 4731528,
+          "sha256": "67a7e57aa58de81f7046d2fff6a594cd49de2fa7760e9ac46a6641a16466f25d"
+        },
+        "lt.cvoc": {
+          "bytes": 542965,
+          "sha256": "357503b22e486939ebcd6f785cd2376093377054d0f081879a1d6243ca8f83db"
+        },
+        "lt.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "6b427d1e886f185406fe0728e41d8da88f9d7fa56ac7fff9c0fbc8ff2c37ad18"
+        },
+        "lang-lt.aar": {
+          "bytes": 26776643,
+          "sha256": "516704921b0cf62f88dd517ee6d0fffab29e1f31f9ebe0dd466087f49c15f24c"
+        }
+      }
+    },
+    {
+      "lang": "lv",
+      "asset_pack_id": "lang-lv",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/lvs_Latn/train/000_00000.parquet",
+          "sha256": "add5c82451ba760ae1879a3dc353686cb8b32020778f2bc76a939af037feb52e"
+        }
+      ],
+      "corpus": {
+        "train_docs": 497590,
+        "test_docs": 6268,
+        "train_tokens": 250000111,
+        "chat_tokens": 25000007,
+        "test_tokens": 3002591,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.1283,
+        "ngram_bytes": 4831536
+      },
+      "config": {
+        "lang": "lv",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "lv",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 858.4,
+        "cng3_top1": 14.31,
+        "cng3_top3": 22.45,
+        "neural_ppl": 320.0,
+        "neural_top1": 17.75,
+        "neural_top3": 27.62,
+        "blend_ppl": 329.3,
+        "blend_top1": 17.56,
+        "blend_top3": 27.54,
+        "pass": true,
+        "best_base_val_ppl": 203.8,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "e2c60d29561fde60ce487e36b45ce6b94a141df40a09a5b5e3aa317b81675544"
+        },
+        "vocab.txt": {
+          "bytes": 317561,
+          "sha256": "f0fd3dcd8f58a631f016de3e132942c77d0128079927bd7b77030f78cb16ab46"
+        },
+        "lv.lexicon": {
+          "bytes": 2844826,
+          "sha256": "b10f7f10ee735641e3e35877ac53b9e8206657603746b11429bb8fccfbae3006"
+        },
+        "lv.ngram": {
+          "bytes": 4831536,
+          "sha256": "7796fc94db2d7b5eb60b361e1f0b95854b2d834e9c559229c9e5a171601c051b"
+        },
+        "lv.cvoc": {
+          "bytes": 546953,
+          "sha256": "e470577253452aa3fbc4bf0b01138f07502eaa0d419772c3e690385ca9d7ef39"
+        },
+        "lv.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "91d3f17ba20e94dc0454ace5ec2705bcd7f3c3b61b755df0c233ff3cf417f175"
+        },
+        "lang-lv.aar": {
+          "bytes": 26788957,
+          "sha256": "005ce98e16855c2b0f0dc57beaf1562197314477f0d940679018ad99951b9c87"
+        }
+      }
+    },
+    {
+      "lang": "et",
+      "asset_pack_id": "lang-et",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/ekk_Latn/train/000_00000.parquet",
+          "sha256": "80c3794ffbee844e1710c777c81e5e412c86f37a39ace16224145f6ca74e55f0"
+        }
+      ],
+      "corpus": {
+        "train_docs": 534074,
+        "test_docs": 6758,
+        "train_tokens": 250000742,
+        "chat_tokens": 25000012,
+        "test_tokens": 3000550,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.1746,
+        "ngram_bytes": 3985816
+      },
+      "config": {
+        "lang": "et",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "et",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 976.7,
+        "cng3_top1": 15.81,
+        "cng3_top3": 23.02,
+        "neural_ppl": 283.5,
+        "neural_top1": 20.66,
+        "neural_top3": 29.64,
+        "blend_ppl": 313.0,
+        "blend_top1": 20.35,
+        "blend_top3": 29.04,
+        "pass": true,
+        "best_base_val_ppl": 230.4,
+        "wiseft_tau": 0.35,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "d4d1d7b5cee64966645fe635d1ed86b0ca4684370124ec877979a65cc9ec247e"
+        },
+        "vocab.txt": {
+          "bytes": 303367,
+          "sha256": "73a52dd10ea3caa3dbc0e83c0da43c7f869d06d94bc9411f146a45d19cf3715f"
+        },
+        "et.lexicon": {
+          "bytes": 3103080,
+          "sha256": "2fff88e9324c97393d0fb2ad8821a36d60d17c045fd454bf1d4e379b50533261"
+        },
+        "et.ngram": {
+          "bytes": 3985816,
+          "sha256": "c24385acbbb08ae4bd08f5fdba618e60df68567165935a3ad8052863ad7b3cca"
+        },
+        "et.cvoc": {
+          "bytes": 532759,
+          "sha256": "eb1055460b8f68f28a5f65a71c00a3cf6ae82f06089aee2864e0b5a52058b7af"
+        },
+        "et.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "363d9eeeebac69ca2f1505a4ffa1dfd3fa76b729742bce5732b549f95ed1a637"
+        },
+        "lang-et.aar": {
+          "bytes": 26058769,
+          "sha256": "68e6efba824ac9038dcef8502cc531c7523078daa84f9593e36fb193c852c376"
+        }
+      }
+    },
+    {
+      "lang": "sq",
+      "asset_pack_id": "lang-sq",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/als_Latn/train/000_00000.parquet",
+          "sha256": "63cdd078064346807de7db8051d2cf88059ed1f241aa2d31fe24b3de39341e7e"
+        }
+      ],
+      "corpus": {
+        "train_docs": 569462,
+        "test_docs": 6664,
+        "train_tokens": 250000348,
+        "chat_tokens": 25000006,
+        "test_tokens": 3000000,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0779,
+        "ngram_bytes": 5146636
+      },
+      "config": {
+        "lang": "sq",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "sq",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 244.5,
+        "cng3_top1": 20.57,
+        "cng3_top3": 32.83,
+        "neural_ppl": 74.3,
+        "neural_top1": 27.68,
+        "neural_top3": 42.16,
+        "blend_ppl": 83.2,
+        "blend_top1": 27.36,
+        "blend_top3": 41.52,
+        "pass": true,
+        "best_base_val_ppl": 74.4,
+        "wiseft_tau": 0.35,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "6928a21c3d2d337450eefdf5985a4481d9b5ad48d831cf55cb97cd2cf27bfddf"
+        },
+        "vocab.txt": {
+          "bytes": 288754,
+          "sha256": "4928fd40906f12e95b50d1298abf80491b6be14a22a801735a6d8c4315630990"
+        },
+        "sq.lexicon": {
+          "bytes": 2622826,
+          "sha256": "ebc95da4b603fda4e50b4c1c7209e47f743007ecd3a7fa896f4c641f12387809"
+        },
+        "sq.ngram": {
+          "bytes": 5146636,
+          "sha256": "772859e63c30f8c35f8d8a6399d785db9dcb941d513f570e91badb0acacc0b55"
+        },
+        "sq.cvoc": {
+          "bytes": 518146,
+          "sha256": "f177fa9a3cea6f09a2c49d480b9369c45cbf20c2fe88e94f462fb3eb6b337e40"
+        },
+        "sq.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "ad52d91fe65733be48347a700864c5b2bdb9dabc003fddc03fee9fee78f9a194"
+        },
+        "lang-sq.aar": {
+          "bytes": 26465010,
+          "sha256": "4ffac46ccb855e2b8fd509dea8307db38e7d691431983b1e524f092c3c594721"
+        }
+      }
+    },
+    {
+      "lang": "az",
+      "asset_pack_id": "lang-az",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/azj_Latn/train/000_00000.parquet",
+          "sha256": "230e0b34271f89498f04e82c5b2ff90eca88fc089d3cf47e1208d1657268a4fd"
+        }
+      ],
+      "corpus": {
+        "train_docs": 994503,
+        "test_docs": 11518,
+        "train_tokens": 250000026,
+        "chat_tokens": 25000007,
+        "test_tokens": 3000070,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0938,
+        "ngram_bytes": 5142208
+      },
+      "config": {
+        "lang": "az",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "az",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 3654.9,
+        "cng3_top1": 7.71,
+        "cng3_top3": 12.16,
+        "neural_ppl": 1880.1,
+        "neural_top1": 8.54,
+        "neural_top3": 14.14,
+        "blend_ppl": 1966.3,
+        "blend_top1": 8.54,
+        "blend_top3": 13.93,
+        "pass": true,
+        "best_base_val_ppl": 74.5,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "1e38155dce45af14abfc9bcdb838da685cf0e7d3fcbbdff3c299eb515c8d03ed"
+        },
+        "vocab.txt": {
+          "bytes": 328013,
+          "sha256": "e57d0819840e2deb41c409c955dfa2fa118bc8ae0ed37974446d9347bf959f0a"
+        },
+        "az.lexicon": {
+          "bytes": 2987746,
+          "sha256": "3c05a724d20afc35363ffa629c78fb8981910c1cea2eff4c0c7b4899e44311f1"
+        },
+        "az.ngram": {
+          "bytes": 5142208,
+          "sha256": "b3c898793a4adaa3ec2583f5f5ce6a2add029edfe7c61963376ceaa371e089f0"
+        },
+        "az.cvoc": {
+          "bytes": 557405,
+          "sha256": "725113d752c868472e785822a1652a4447c194978e0cf0c7c09795c3194dc03c"
+        },
+        "az.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "d824e14dc1f24105a08444dbada22ffad1405a33bac55634a63ecd54bf25333f"
+        },
+        "lang-az.aar": {
+          "bytes": 26541492,
+          "sha256": "b5aa66e50f78a31dbb4dc4ddfd9e3fec700ff2817a325b69a0e31700ba6ea2a5"
+        }
+      }
+    },
+    {
+      "lang": "ur",
+      "asset_pack_id": "lang-ur",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/urd_Arab/train/000_00000.parquet",
+          "sha256": "a3e64b92cb606bca9ef522bb82d15828beef4825e8998bb43f6e142cc947338d"
+        }
+      ],
+      "corpus": {
+        "train_docs": 390338,
+        "test_docs": 4600,
+        "train_tokens": 250000025,
+        "chat_tokens": 25000000,
+        "test_tokens": 3001661,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.024,
+        "ngram_bytes": 5866260
+      },
+      "config": {
+        "lang": "ur",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "ur",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 291.2,
+        "cng3_top1": 17.32,
+        "cng3_top3": 29.23,
+        "neural_ppl": 91.2,
+        "neural_top1": 24.71,
+        "neural_top3": 39.02,
+        "blend_ppl": 100.6,
+        "blend_top1": 23.69,
+        "blend_top3": 38.23,
+        "pass": true,
+        "best_base_val_ppl": 61.2,
+        "wiseft_tau": 0.35,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "f663243945b7792071690bea5eb80d7adca6d6f26203350fe26b125e25a83e6f"
+        },
+        "vocab.txt": {
+          "bytes": 368486,
+          "sha256": "fea970d9a1b9ddabf4a233ccd62f0ec86a2166a3b0550313964a43052720be13"
+        },
+        "ur.lexicon": {
+          "bytes": 2245267,
+          "sha256": "6a0af4f5ad678de511168c0da8aa562e633e2fbe6fd62ceb718a8f7d9a57bd64"
+        },
+        "ur.ngram": {
+          "bytes": 5866260,
+          "sha256": "73247d0eade46433bf2085dc302fdfc2678bea47a7923ef948207fc10732864a"
+        },
+        "ur.cvoc": {
+          "bytes": 597878,
+          "sha256": "e657af183c1ba7df0e54e12ffa2a8883f535ff2c11b0c849ea0db579656483f2"
+        },
+        "ur.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "8beda05ace4a246d1439e268cec2dc43b39bc1eb9cd3b4f2d217c385e3227bb2"
+        },
+        "lang-ur.aar": {
+          "bytes": 26909594,
+          "sha256": "063fad7b3223bbaf68177174b632d2a4a9557a7dd3fcea0b4783d7cb61ce0f13"
+        }
+      }
+    },
+    {
+      "lang": "kk",
+      "asset_pack_id": "lang-kk",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/kaz_Cyrl/train/000_00000.parquet",
+          "sha256": "73c49c5c7d221481b8ae456252338428cd5f93d7f4c9233024bf404ba555caed"
+        }
+      ],
+      "corpus": {
+        "train_docs": 489374,
+        "test_docs": 5691,
+        "train_tokens": 250000232,
+        "chat_tokens": 25000003,
+        "test_tokens": 3000019,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.1382,
+        "ngram_bytes": 4284732
+      },
+      "config": {
+        "lang": "kk",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "kk",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 1213.0,
+        "cng3_top1": 12.66,
+        "cng3_top3": 19.11,
+        "neural_ppl": 342.0,
+        "neural_top1": 16.24,
+        "neural_top3": 25.12,
+        "blend_ppl": 386.9,
+        "blend_top1": 15.93,
+        "blend_top3": 24.49,
+        "pass": true,
+        "best_base_val_ppl": 222.0,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "15491e5f2b9989505de9c2a3e68e62c090c625a19345b3cb77bd0769f92a75f8"
+        },
+        "vocab.txt": {
+          "bytes": 557784,
+          "sha256": "3ce36446e5ac0cb34c4e4b52c5090206694354580d2242d37048f26b7c0810fd"
+        },
+        "kk.lexicon": {
+          "bytes": 3553996,
+          "sha256": "f620db4bc12ea012d3fa4324ba2d2335799aaf6ecaea1bd81461e342d952b998"
+        },
+        "kk.ngram": {
+          "bytes": 4284732,
+          "sha256": "9a617fa67ad8bb7c6f8ebae8618a1e91eef11a592e0d9656e5e68ce920d436e9"
+        },
+        "kk.cvoc": {
+          "bytes": 787176,
+          "sha256": "3ec330ad7b413811827fc2b81741406c416a5de94053ce21f56d6f8fd6da938e"
+        },
+        "kk.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "704e80a29de53f66305c23156e3c1eb46ff14081bafa8d9bd756b401a711ecf6"
+        },
+        "lang-kk.aar": {
+          "bytes": 26614250,
+          "sha256": "a3ad5da430115d92e4101899cb33c929967597f48be5a2b8f8e083fbc3d7f7ca"
+        }
+      }
+    },
+    {
+      "lang": "ka",
+      "asset_pack_id": "lang-ka",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/kat_Geor/train/000_00000.parquet",
+          "sha256": "5fbc1c149d885291ba45bdd51f005c8674a86c0008089c9b68ab4986b8a8d2ad"
+        }
+      ],
+      "corpus": {
+        "train_docs": 689431,
+        "test_docs": 7836,
+        "train_tokens": 250000045,
+        "chat_tokens": 25000000,
+        "test_tokens": 3000016,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.1563,
+        "ngram_bytes": 4172644
+      },
+      "config": {
+        "lang": "ka",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "ka",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 1836.7,
+        "cng3_top1": 11.14,
+        "cng3_top3": 17.36,
+        "neural_ppl": 374.1,
+        "neural_top1": 15.06,
+        "neural_top3": 24.23,
+        "blend_ppl": 448.7,
+        "blend_top1": 14.43,
+        "blend_top3": 23.36,
+        "pass": true,
+        "best_base_val_ppl": 227.1,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "c90b7dc74ec7cff0a35a36516a655d1e24217ef8f62d8efa52d94fb9b2939cd0"
+        },
+        "vocab.txt": {
+          "bytes": 868886,
+          "sha256": "cd961d194657530d08ed68b1b7e1a9795983388e952c80bd9c00bf46d1d0fad4"
+        },
+        "ka.lexicon": {
+          "bytes": 4543790,
+          "sha256": "ba33e3af4ab63ab33c2ae928dc032afe19c8e305babcb91aa1bf0a7661ff79f0"
+        },
+        "ka.ngram": {
+          "bytes": 4172644,
+          "sha256": "19cfe3cc3ab2aeaf38c9f5eb8f446cf9889e1d491f2226385ef86df50d5ea6f7"
+        },
+        "ka.cvoc": {
+          "bytes": 1098278,
+          "sha256": "9555d5e2734c34f3fc121951d7ecfe75402bac593e277d0d642d452b1e544f5e"
+        },
+        "ka.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "d3e136f7faeb3a114d816ff6fc9cceca85064a12d255026a24450487e78df166"
+        },
+        "lang-ka.aar": {
+          "bytes": 26184587,
+          "sha256": "27490b9128c0a9557d1bcbf434b017729bccb7832ef67a8e4074c65002324882"
+        }
+      }
+    },
+    {
+      "lang": "uz",
+      "asset_pack_id": "lang-uz",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/uzn_Latn/train/000_00000.parquet",
+          "sha256": "1bf6de7b3180172ca2295cc60fa644eb2f83017d22ef194deb8b7f876b02b7e3"
+        }
+      ],
+      "corpus": {
+        "train_docs": 530544,
+        "test_docs": 6263,
+        "train_tokens": 250002143,
+        "chat_tokens": 25000002,
+        "test_tokens": 3000556,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.1383,
+        "ngram_bytes": 4609192
+      },
+      "config": {
+        "lang": "uz",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "uz",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 922.5,
+        "cng3_top1": 14.68,
+        "cng3_top3": 22.46,
+        "neural_ppl": 242.3,
+        "neural_top1": 19.05,
+        "neural_top3": 29.93,
+        "blend_ppl": 278.2,
+        "blend_top1": 18.46,
+        "blend_top3": 29.26,
+        "pass": true,
+        "best_base_val_ppl": 166.6,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "ebf174ea3ce4665386f5ffe6956e654467397a59b032fa9206551ed36e3ce12d"
+        },
+        "vocab.txt": {
+          "bytes": 311323,
+          "sha256": "d10096977876d7c596fecdb83059222a56da6b8732917353d9d614b19bd76ee5"
+        },
+        "uz.lexicon": {
+          "bytes": 3141889,
+          "sha256": "d339c21874299d46e8ff924678f69e8bcc6c1db870ef856ab186ff6ce2622cdc"
+        },
+        "uz.ngram": {
+          "bytes": 4609192,
+          "sha256": "6b6d6cf93911d0e3943a7e5c346f82969820c030888aab6230f386cbbaa85938"
+        },
+        "uz.cvoc": {
+          "bytes": 540715,
+          "sha256": "e1e2b04cd235cfabb5e1c5ed0db0c7aa6d195def2885abb26ce0904321f486db"
+        },
+        "uz.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "4efc54b545612a181c84c8e1d761859a50de68ba50724b2c64bcb8b10350b4c4"
+        },
+        "lang-uz.aar": {
+          "bytes": 26719017,
+          "sha256": "35f07ac70e1688d4a9d36ca14c48dc9c51fbade5474b31639983feeb2c5b21f4"
+        }
+      }
+    },
+    {
+      "lang": "hy",
+      "asset_pack_id": "lang-hy",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/hye_Armn/train/000_00000.parquet",
+          "sha256": "283f327cece8996ea9b5f80a62c4d8d5e3ef8f09220c8409072a9083d4e975e5"
+        }
+      ],
+      "corpus": {
+        "train_docs": 741900,
+        "test_docs": 8259,
+        "train_tokens": 250000323,
+        "chat_tokens": 25000019,
+        "test_tokens": 3000076,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0994,
+        "ngram_bytes": 5407996
+      },
+      "config": {
+        "lang": "hy",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "hy",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 457.8,
+        "cng3_top1": 21.76,
+        "cng3_top3": 30.16,
+        "neural_ppl": 122.8,
+        "neural_top1": 28.51,
+        "neural_top3": 38.96,
+        "blend_ppl": 136.8,
+        "blend_top1": 28.09,
+        "blend_top3": 38.15,
+        "pass": true,
+        "best_base_val_ppl": 135.3,
+        "wiseft_tau": 0.35,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "be131df663707d6b28b176de6119aa7186acb0cc1ac54b65c6955419fbc6b8d0"
+        },
+        "vocab.txt": {
+          "bytes": 601167,
+          "sha256": "2d5a444323d5dbcfdabfe2deee61eb00c4d582e3a5a23db1226e259776281aba"
+        },
+        "hy.lexicon": {
+          "bytes": 3745498,
+          "sha256": "511d47f6e98cfd62c6c352bfaee56e1b56bfbcda3663a50923320007ea20a624"
+        },
+        "hy.ngram": {
+          "bytes": 5407996,
+          "sha256": "4decc2680a7b038a58425afbec2cba987e6b178fbc2c70f4856556fab88b5d16"
+        },
+        "hy.cvoc": {
+          "bytes": 830559,
+          "sha256": "ef3fa71bde476c83ba722b119507f71888523b64bcb19ddfae479fd8343e42ad"
+        },
+        "hy.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "862a3e298329defd9c410fcb4e8d3a20bcf5fd23057ca138a9a8ac1c4633770b"
+        },
+        "lang-hy.aar": {
+          "bytes": 27291247,
+          "sha256": "ed92a92e028e21e2857ebd6b56db2ffaba2fce7dd7bfa1d84766fb66145f7ae2"
+        }
+      }
+    },
+    {
+      "lang": "mk",
+      "asset_pack_id": "lang-mk",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/mkd_Cyrl/train/000_00000.parquet",
+          "sha256": "c976da53482034e6991c120bd8bf81bc0e64e82d00c45e5cd3637a0de2da9d16"
+        }
+      ],
+      "corpus": {
+        "train_docs": 702765,
+        "test_docs": 8109,
+        "train_tokens": 250000095,
+        "chat_tokens": 25000016,
+        "test_tokens": 3001143,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0691,
+        "ngram_bytes": 5680400
+      },
+      "config": {
+        "lang": "mk",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "mk",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 469.5,
+        "cng3_top1": 19.35,
+        "cng3_top3": 29.74,
+        "neural_ppl": 144.3,
+        "neural_top1": 23.51,
+        "neural_top3": 35.92,
+        "blend_ppl": 161.2,
+        "blend_top1": 22.75,
+        "blend_top3": 35.15,
+        "pass": true,
+        "best_base_val_ppl": 85.9,
+        "wiseft_tau": 0.35,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "4e777c572823a9849e51015d5fc92178060a7162659c202f0940c21007431d56"
+        },
+        "vocab.txt": {
+          "bytes": 558423,
+          "sha256": "1cd6b106764544a73a879ae7a12abb4c6d2d3bd36b0048fbca44c7f95ee80e8b"
+        },
+        "mk.lexicon": {
+          "bytes": 3630122,
+          "sha256": "af544464a073c2496cc994d63a12d7f339ad3ec35f905ab050d98e53446e3a57"
+        },
+        "mk.ngram": {
+          "bytes": 5680400,
+          "sha256": "676841ce27a56a20fdcc1378216fec9254a5b974594c0d6fe155672627cabb47"
+        },
+        "mk.cvoc": {
+          "bytes": 787815,
+          "sha256": "110b247fa5eac70e1f35166d86e986560902dec5a97f455d683b7d24609d6b1b"
+        },
+        "mk.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "6004009b815d171e648ca14a6cf201c093bf0e8c9fb196b5452a518f8479a4ce"
+        },
+        "lang-mk.aar": {
+          "bytes": 27279560,
+          "sha256": "ae998c02a940726c0fb1c48b17c04a62b65b8e6000403d360f22b2a5a92485c2"
+        }
+      }
+    },
+    {
+      "lang": "is",
+      "asset_pack_id": "lang-is",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/isl_Latn/train/000_00000.parquet",
+          "sha256": "330fbe2ab2b107b15bf47736c2f450cf684ac43f7422cab6c7d94b351d59ac5d"
+        }
+      ],
+      "corpus": {
+        "train_docs": 532196,
+        "test_docs": 6029,
+        "train_tokens": 250000103,
+        "chat_tokens": 25000011,
+        "test_tokens": 3000044,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.1186,
+        "ngram_bytes": 5061736
+      },
+      "config": {
+        "lang": "is",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "is",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 343.8,
+        "cng3_top1": 19.52,
+        "cng3_top3": 30.57,
+        "neural_ppl": 108.2,
+        "neural_top1": 24.4,
+        "neural_top3": 37.61,
+        "blend_ppl": 119.4,
+        "blend_top1": 24.14,
+        "blend_top3": 37.11,
+        "pass": true,
+        "best_base_val_ppl": 93.7,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "f7a1b08d1b08550d060c4f34a1d3b71ca108e7d6b4e9ad6bd0f22a3a6b7d2c75"
+        },
+        "vocab.txt": {
+          "bytes": 307646,
+          "sha256": "6450f8664025d05ffad249e5587cfbe772a54c29193a5f912ae4511d637ec7bd"
+        },
+        "is.lexicon": {
+          "bytes": 3222441,
+          "sha256": "0d39bb09ffe9ecdffd14601e088941dd7769338c028ab675692521632db572a9"
+        },
+        "is.ngram": {
+          "bytes": 5061736,
+          "sha256": "d6d2a875f062df4c61ed115d4706344b70253e675f77ee7a3ccc0fed29bbbbd6"
+        },
+        "is.cvoc": {
+          "bytes": 537038,
+          "sha256": "afd40c16d42ea0acb0571ae68c29c11ad41ae0187540941f104a1c6ee7f97d56"
+        },
+        "is.mlmodelc.pack": {
+          "bytes": 23367965,
+          "sha256": "82b17113fc2ddd71af32b417efbccf72ed24d1d3ea626c91cb91445971b0ea45"
+        },
+        "lang-is.aar": {
+          "bytes": 26923812,
+          "sha256": "f55810597c34c70a7c5f8d8ff2b6aee6c6839280b6039f0c6bd94ae191c11117"
+        }
+      }
+    },
+    {
+      "lang": "be",
+      "asset_pack_id": "lang-be",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/bel_Cyrl/train/000_00000.parquet",
+          "sha256": "bc39f6683ce83b3784aa1ed50389ae370f0713ee80675bc67dbcab31fd6c3a34"
+        }
+      ],
+      "corpus": {
+        "train_docs": 511953,
+        "test_docs": 6203,
+        "train_tokens": 250000578,
+        "chat_tokens": 25000002,
+        "test_tokens": 3000226,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.1384,
+        "ngram_bytes": 4424304
+      },
+      "config": {
+        "lang": "be",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "be",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 855.2,
+        "cng3_top1": 14.3,
+        "cng3_top3": 22.07,
+        "neural_ppl": 271.5,
+        "neural_top1": 17.0,
+        "neural_top3": 27.51,
+        "blend_ppl": 301.0,
+        "blend_top1": 16.98,
+        "blend_top3": 26.84,
+        "pass": true,
+        "best_base_val_ppl": 172.8,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "b2f34ffcf7844c9516a6e67aa07a85cd9e503371ab55055b142cc6e0762899c1"
+        },
+        "vocab.txt": {
+          "bytes": 555293,
+          "sha256": "383dd00b2539d0e7e4b9e1d7b59dc1bf99f85b47e27cc6e91da3a68576c80de4"
+        },
+        "be.lexicon": {
+          "bytes": 3516646,
+          "sha256": "ecd6ca95ae87ba3cf750481ac1b5df1950c93d9fa4f4161aa0bacedfe908728d"
+        },
+        "be.ngram": {
+          "bytes": 4424304,
+          "sha256": "cee5115cf79d10a438aecd5aa02f6a1c5db80c9bc784dea2fd5fd4b56a647f91"
+        },
+        "be.cvoc": {
+          "bytes": 784685,
+          "sha256": "7d57a450197815f1575d4dbbd32a3c9c5c99fbc504af12a6e06c93622aeb9db2"
+        },
+        "be.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "0d25c299761fa768339aa33a7ec1d2797abf9bed0e9c7d56e91edcc985755c54"
+        },
+        "lang-be.aar": {
+          "bytes": 26287242,
+          "sha256": "581a83f98037ed316dd32c05835a59a4b8a80c4a145f77bebbf70e76866dca63"
+        }
+      }
+    },
+    {
+      "lang": "af",
+      "asset_pack_id": "lang-af",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/afr_Latn/train/000_00000.parquet",
+          "sha256": "3a5b2c02fca9ed9f95232d6b56713dcb27f419c8bd837c6d3a8a7384a400a7de"
+        }
+      ],
+      "corpus": {
+        "train_docs": 364187,
+        "test_docs": 4063,
+        "train_tokens": 250000482,
+        "chat_tokens": 25000009,
+        "test_tokens": 3000456,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0623,
+        "ngram_bytes": 5382196
+      },
+      "config": {
+        "lang": "af",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "af",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 214.9,
+        "cng3_top1": 20.85,
+        "cng3_top3": 32.54,
+        "neural_ppl": 68.4,
+        "neural_top1": 27.86,
+        "neural_top3": 42.1,
+        "blend_ppl": 75.1,
+        "blend_top1": 28.04,
+        "blend_top3": 42.04,
+        "pass": true,
+        "best_base_val_ppl": 82.3,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "bcda2d4873abcbdafea8f47c47980f82143ca8ec3cc01b2c2c18e4b421556196"
+        },
+        "vocab.txt": {
+          "bytes": 286828,
+          "sha256": "4d4baed0e9b15e65e8e2f5520ac8414dea0db450c20cf06ee12e0894582a34ab"
+        },
+        "af.lexicon": {
+          "bytes": 3529325,
+          "sha256": "45819add037186b807298961ca938cd39f2fa3984485ab16ecea0f1e62701600"
+        },
+        "af.ngram": {
+          "bytes": 5382196,
+          "sha256": "03e4ece855aaa2dc2863adf74f77f6ba6c9f8075936173b418da943ef0a41609"
+        },
+        "af.cvoc": {
+          "bytes": 516220,
+          "sha256": "508e8938e9537cab857cc96d168587efd3256ecf883c07596e655419016610d9"
+        },
+        "af.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "de9b79346cacd129413e90c5209ce7e6a173619ea4d19560253237c0d7059257"
+        },
+        "lang-af.aar": {
+          "bytes": 27108166,
+          "sha256": "9c2e4f894e6b01204d2381a7221f2afc96fe90e75291bbbe33f86f6b262455bb"
+        }
+      }
+    },
+    {
+      "lang": "fil",
+      "asset_pack_id": "lang-fil",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/fil_Latn/train/000_00000.parquet",
+          "sha256": "14948c3ed6931de8c66c1f5752009cbb015acc163c18afd30e0634abe08195da"
+        }
+      ],
+      "corpus": {
+        "train_docs": 404472,
+        "test_docs": 4730,
+        "train_tokens": 250000437,
+        "chat_tokens": 25000022,
+        "test_tokens": 3026899,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0513,
+        "ngram_bytes": 6770220
+      },
+      "config": {
+        "lang": "fil",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "fil",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 386.1,
+        "cng3_top1": 20.73,
+        "cng3_top3": 31.56,
+        "neural_ppl": 139.1,
+        "neural_top1": 24.14,
+        "neural_top3": 37.88,
+        "blend_ppl": 149.3,
+        "blend_top1": 23.86,
+        "blend_top3": 37.35,
+        "pass": true,
+        "best_base_val_ppl": 53.3,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "e44239eedff47b0054be9ba5df4d39ae4b4ecddfbf72f3d20d3355d7b9ace16f"
+        },
+        "vocab.txt": {
+          "bytes": 279264,
+          "sha256": "06f196faabdcd7e3dfc2f5ada7e95c7b04d61388dbd58868d39849d3950d6b42"
+        },
+        "fil.lexicon": {
+          "bytes": 3340760,
+          "sha256": "15b222dca196453f7caa32a9ef15f0d74f30282e841b1a84a24b5b5d763834ac"
+        },
+        "fil.ngram": {
+          "bytes": 6770220,
+          "sha256": "7f1ae05e735c4a1f485a5dff35a03f4810a5f4c50fd780f40579f3c34a351df6"
+        },
+        "fil.cvoc": {
+          "bytes": 508656,
+          "sha256": "ad4e0a4da382d393324b57468f6bbc9c8d19ddb744081cbf76a9a586836fc114"
+        },
+        "fil.mlmodelc.pack": {
+          "bytes": 23367965,
+          "sha256": "86a857993e0cd6c4564dc51bce23252b1d8053be53881db85fc31d9e63fc5647"
+        },
+        "lang-fil.aar": {
+          "bytes": 28102060,
+          "sha256": "f90613302d49007ae8a8f4f5e208a6d89c788d5b640401246879eba794b5a219"
+        }
+      }
+    },
+    {
+      "lang": "gl",
+      "asset_pack_id": "lang-gl",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/glg_Latn/train/000_00000.parquet",
+          "sha256": "050b680079fe57d637803cce29012305a7a0600c4d29fa8f9e8f51995a319353"
+        }
+      ],
+      "corpus": {
+        "train_docs": 566693,
+        "test_docs": 6577,
+        "train_tokens": 250000960,
+        "chat_tokens": 25000008,
+        "test_tokens": 3000023,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0542,
+        "ngram_bytes": 5521392
+      },
+      "config": {
+        "lang": "gl",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "gl",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 325.8,
+        "cng3_top1": 17.76,
+        "cng3_top3": 29.34,
+        "neural_ppl": 108.1,
+        "neural_top1": 21.11,
+        "neural_top3": 35.55,
+        "blend_ppl": 121.1,
+        "blend_top1": 20.75,
+        "blend_top3": 34.79,
+        "pass": true,
+        "best_base_val_ppl": 85.7,
+        "wiseft_tau": 0.35,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "7f26f09a0352ef83252db0b709bcab99b153bb792eec0940e44cf2831f73de3a"
+        },
+        "vocab.txt": {
+          "bytes": 295325,
+          "sha256": "f6736c0ab9532dd4fe6f842897926489ab94095417888ffe59e266a74c6d7ef9"
+        },
+        "gl.lexicon": {
+          "bytes": 3004668,
+          "sha256": "f039d9e5321daca166c2d41208dd4e6b8a21f70ce9c1b9a1af8241d258e747e8"
+        },
+        "gl.ngram": {
+          "bytes": 5521392,
+          "sha256": "61f273c5b910050d50b2229b8f68d35ab5a93e9725a97381848b25e9cf0804eb"
+        },
+        "gl.cvoc": {
+          "bytes": 524717,
+          "sha256": "5798247100d3447fda156f9920c35042247cdada0a171745ec8cc25d3389040c"
+        },
+        "gl.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "9a14d13df855d9885eeac32aa6c3121162b42fb8b2602eb2fcbdac0f57ef6baf"
+        },
+        "lang-gl.aar": {
+          "bytes": 27110977,
+          "sha256": "eee21e3f0cb337370b3641737aa41d96f353db277b4f353e0642a9413be412fd"
+        }
+      }
+    },
+    {
+      "lang": "mn",
+      "asset_pack_id": "lang-mn",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/khk_Cyrl/train/000_00000.parquet",
+          "sha256": "297c78166c41d0f7356f429a7c7a0e81b79eb81870a33eae6b322151c414b036"
+        }
+      ],
+      "corpus": {
+        "train_docs": 538029,
+        "test_docs": 5827,
+        "train_tokens": 250000058,
+        "chat_tokens": 25000006,
+        "test_tokens": 3000461,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0575,
+        "ngram_bytes": 5801224
+      },
+      "config": {
+        "lang": "mn",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "mn",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 3617.5,
+        "cng3_top1": 7.95,
+        "cng3_top3": 12.78,
+        "neural_ppl": 953.8,
+        "neural_top1": 10.81,
+        "neural_top3": 17.79,
+        "blend_ppl": 1100.8,
+        "blend_top1": 10.5,
+        "blend_top3": 17.41,
+        "pass": true,
+        "best_base_val_ppl": 132.2,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "230585522deece8d5f5ebf679196e884a8d5a2dec24f752a9662268dc8dcba9f"
+        },
+        "vocab.txt": {
+          "bytes": 531397,
+          "sha256": "729093320b68725376062aa9518db0da4f0a06367106fac2f484fe11df3d5477"
+        },
+        "mn.lexicon": {
+          "bytes": 3492268,
+          "sha256": "1c6ed58e3dd3d674ef602165b501fdfe0625f0072e689cecc381ccb5f7e15ac2"
+        },
+        "mn.ngram": {
+          "bytes": 5801224,
+          "sha256": "8ab4aa3c711abbab224bd0a2d8fa6a5dce52f346d7dcaf491cd4ba9c10981053"
+        },
+        "mn.cvoc": {
+          "bytes": 760789,
+          "sha256": "83bfd45f536f490031ceb6952c1cd5a63c9ba83cbf5cb470bbf23b04021ad675"
+        },
+        "mn.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "491152b4bcfcf5a19698a5e91d8b9c7b01c4beec0d147fa48ec5256d6d1672cc"
+        },
+        "lang-mn.aar": {
+          "bytes": 27392412,
+          "sha256": "f9efdc4fb907ef745d3f476e70d7ce63bf0027beae46365f76f3a8fcbba1d6db"
+        }
+      }
+    },
+    {
+      "lang": "eu",
+      "asset_pack_id": "lang-eu",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/eus_Latn/train/000_00000.parquet",
+          "sha256": "16286c763690f029a86c22cfec3d61c4d058ae3bda340e1b87299e97ad472351"
+        }
+      ],
+      "corpus": {
+        "train_docs": 644430,
+        "test_docs": 7754,
+        "train_tokens": 250000222,
+        "chat_tokens": 25000006,
+        "test_tokens": 3000186,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.1204,
+        "ngram_bytes": 4441428
+      },
+      "config": {
+        "lang": "eu",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "eu",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 953.6,
+        "cng3_top1": 14.4,
+        "cng3_top3": 22.51,
+        "neural_ppl": 267.0,
+        "neural_top1": 18.96,
+        "neural_top3": 30.1,
+        "blend_ppl": 303.5,
+        "blend_top1": 18.51,
+        "blend_top3": 28.95,
+        "pass": true,
+        "best_base_val_ppl": 187.4,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "6a1642ea9df0b8df581ceef8070f9e4b5121551fdc056017d4c05c2e1ed10121"
+        },
+        "vocab.txt": {
+          "bytes": 308980,
+          "sha256": "71fa127a4155ad9bd6208f3e5a90293681a66de9bc89e728dc80b5632d228622"
+        },
+        "eu.lexicon": {
+          "bytes": 3194651,
+          "sha256": "41c87c4aec66b48b4b1ab2f0d4cc4f2abc9710ccd1eae0d55296c83ce73695f8"
+        },
+        "eu.ngram": {
+          "bytes": 4441428,
+          "sha256": "585880f9dd2c59f7cdc14ae43857869c84d9a48763a4e975ddbe6be4d5c7807f"
+        },
+        "eu.cvoc": {
+          "bytes": 538372,
+          "sha256": "4ee155e4d7dd9b8d68b48a59960c98b152d00d41f5f3fdacf4ce9abebdf23d84"
+        },
+        "eu.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "e0564fba249f8e45761fde0dd715b2e6dd1b617d4ddbbc0e7b31dc1179047293"
+        },
+        "lang-eu.aar": {
+          "bytes": 26458806,
+          "sha256": "fba81ef0cd61f9ac2c6c4b12217a0b25072013f14176ebe65a3bcfac711e9b26"
+        }
+      }
+    },
+    {
+      "lang": "ky",
+      "asset_pack_id": "lang-ky",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/kir_Cyrl/train/000_00000.parquet",
+          "sha256": "8ae30162ca29117c22d470a2a3837fb5748f7d3882db8ad54df4fde5e301bb41"
+        }
+      ],
+      "corpus": {
+        "train_docs": 782770,
+        "test_docs": 8922,
+        "train_tokens": 250000005,
+        "chat_tokens": 25000004,
+        "test_tokens": 3000011,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.1175,
+        "ngram_bytes": 4492672
+      },
+      "config": {
+        "lang": "ky",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "ky",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 882.8,
+        "cng3_top1": 14.14,
+        "cng3_top3": 21.66,
+        "neural_ppl": 255.5,
+        "neural_top1": 18.44,
+        "neural_top3": 28.55,
+        "blend_ppl": 291.1,
+        "blend_top1": 17.91,
+        "blend_top3": 27.88,
+        "pass": true,
+        "best_base_val_ppl": 163.8,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "a375adf7e370528480caa733cdf68e998e3a7f8df3803848b5674fb5d810b49b"
+        },
+        "vocab.txt": {
+          "bytes": 553405,
+          "sha256": "166b6a4532fa71a6e7f20db08176ce6696ae6248ca6873123cd39086a96d9b13"
+        },
+        "ky.lexicon": {
+          "bytes": 3393083,
+          "sha256": "f662bbc0b12f9964ab3008a60ddd696505de6d74cac854389938439056e23762"
+        },
+        "ky.ngram": {
+          "bytes": 4492672,
+          "sha256": "aa13cce8b29e28df2e11d73389adb7b86c5eacc647d5e3f9da265eadc757ba45"
+        },
+        "ky.cvoc": {
+          "bytes": 782797,
+          "sha256": "8fec46f93f6816460083572aedbfd0f27d0c9277e20ce917447796d0050a0ff7"
+        },
+        "ky.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "2d516f14a4d259b79695375ac7c56d6f8e7fb7dc6c7df278b4dd7e3f44ad2233"
+        },
+        "lang-ky.aar": {
+          "bytes": 26402915,
+          "sha256": "9f92fbd488e6d0b39a9ab6a65979d46be5f0be301113bb76fb98cd956ca58e04"
+        }
+      }
+    },
+    {
+      "lang": "sw",
+      "asset_pack_id": "lang-sw",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/swh_Latn/train/000_00000.parquet",
+          "sha256": "947eb094e73b5d934a21e996b21405092a0537dd0b2a44810e621c8664b1c60b"
+        }
+      ],
+      "corpus": {
+        "train_docs": 576953,
+        "test_docs": 6523,
+        "train_tokens": 250000493,
+        "chat_tokens": 25000005,
+        "test_tokens": 3000461,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0701,
+        "ngram_bytes": 5206860
+      },
+      "config": {
+        "lang": "sw",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "sw",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 335.2,
+        "cng3_top1": 21.69,
+        "cng3_top3": 32.34,
+        "neural_ppl": 121.8,
+        "neural_top1": 25.32,
+        "neural_top3": 37.64,
+        "blend_ppl": 132.8,
+        "blend_top1": 24.96,
+        "blend_top3": 37.46,
+        "pass": true,
+        "best_base_val_ppl": 81.4,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "db42b722aad2f9fc056ff065c4d964ec02c1865dbea3533c24928c5c37aa75ff"
+        },
+        "vocab.txt": {
+          "bytes": 283650,
+          "sha256": "a133f686f4d37ead21eac6bba7507ff764a649f38fd9ace875554333db691b93"
+        },
+        "sw.lexicon": {
+          "bytes": 3572438,
+          "sha256": "89b433525ac911f1dbbf691f6b9b0657756f647d393012334086a1e7a354ad1e"
+        },
+        "sw.ngram": {
+          "bytes": 5206860,
+          "sha256": "0cba1909ea882a4190225b23c374dd966ef6ba64b3453878a30d1ab92ab16b75"
+        },
+        "sw.cvoc": {
+          "bytes": 513042,
+          "sha256": "25e44dc1633e08218b69211eb145ed865113f2d027889abcd1e679da7ad1ad2d"
+        },
+        "sw.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "113fac8653491bb870e3200476a5fdcc514eefef2a7ef6939ea118a4ca28527d"
+        },
+        "lang-sw.aar": {
+          "bytes": 27131241,
+          "sha256": "65483d39deb06d827d2366f2999b5ceb17e419b7ce6bbca98fa654b2e39aea73"
+        }
+      }
+    },
+    {
+      "lang": "tg",
+      "asset_pack_id": "lang-tg",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/tgk_Cyrl/train/000_00000.parquet",
+          "sha256": "2546bb779a97d49d469d8fb647999e7ddbd9242df2807ec52b9c22ec900a9f77"
+        }
+      ],
+      "corpus": {
+        "train_docs": 516109,
+        "test_docs": 6485,
+        "train_tokens": 250000185,
+        "chat_tokens": 25000005,
+        "test_tokens": 3000011,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0914,
+        "ngram_bytes": 4957220
+      },
+      "config": {
+        "lang": "tg",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "tg",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 422.1,
+        "cng3_top1": 16.21,
+        "cng3_top3": 27.8,
+        "neural_ppl": 112.5,
+        "neural_top1": 22.34,
+        "neural_top3": 36.39,
+        "blend_ppl": 126.5,
+        "blend_top1": 21.79,
+        "blend_top3": 35.54,
+        "pass": true,
+        "best_base_val_ppl": 97.0,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "d1bb1e16c22dda1125bc4414abbcd6990ccb949a8bc3685aadb5b2aa00efd769"
+        },
+        "vocab.txt": {
+          "bytes": 485369,
+          "sha256": "4272aa5fc9e84372768dd062604942a0c747ac16c878513102bb6847c73befb2"
+        },
+        "tg.lexicon": {
+          "bytes": 3549946,
+          "sha256": "53526e35188d5a35e2017960e9083dc72cb2603958922a4633858d09c913b3c3"
+        },
+        "tg.ngram": {
+          "bytes": 4957220,
+          "sha256": "61c6fb8d2273a279b88e16207b3c3a274a35a0d7f21732483e04a64d69135ac7"
+        },
+        "tg.cvoc": {
+          "bytes": 714761,
+          "sha256": "95d64d05e238d03c62cfcf604b8455bcac277710631d1479e4f13335e03b8add"
+        },
+        "tg.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "26733e7422c3745903ce3b387acc93615bfe9aeb5cb395e1f145eae4d3c02500"
+        },
+        "lang-tg.aar": {
+          "bytes": 26708107,
+          "sha256": "b204dcd76e85128649a6cbaae3ddf8f9569004bd05c2044befb8e3d9d7ee2f16"
+        }
+      }
+    },
+    {
+      "lang": "cy",
+      "asset_pack_id": "lang-cy",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/cym_Latn/train/000_00000.parquet",
+          "sha256": "2e82ec4f4a2aa1bbe6051660b62886291b15e4db77d6d128c7d8c2c04496f44e"
+        }
+      ],
+      "corpus": {
+        "train_docs": 461348,
+        "test_docs": 5770,
+        "train_tokens": 250000016,
+        "chat_tokens": 25000011,
+        "test_tokens": 3000320,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.0516,
+        "ngram_bytes": 5855536
+      },
+      "config": {
+        "lang": "cy",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "cy",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 170.0,
+        "cng3_top1": 20.31,
+        "cng3_top3": 33.3,
+        "neural_ppl": 59.5,
+        "neural_top1": 26.64,
+        "neural_top3": 41.54,
+        "blend_ppl": 64.2,
+        "blend_top1": 26.04,
+        "blend_top3": 41.1,
+        "pass": true,
+        "best_base_val_ppl": 69.7,
+        "wiseft_tau": 0.35,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "b772b4e2b91b5f1b8bd4c4d482f87bffaf428b57ec3b06ffa7e17a1430120c35"
+        },
+        "vocab.txt": {
+          "bytes": 252929,
+          "sha256": "1dd21a96e31628cb4369f6c97a20080f5eb46dc58e82d91355c260e119cda837"
+        },
+        "cy.lexicon": {
+          "bytes": 2965665,
+          "sha256": "518e742bcb682fafb456f1d25f1f9a7e94daa4b8a82b712bcbfe44fd2173f63d"
+        },
+        "cy.ngram": {
+          "bytes": 5855536,
+          "sha256": "1098583fcfe2b03c3e6ea518c5aba8e60c6edd15c1102dad08fbae9b94334ca4"
+        },
+        "cy.cvoc": {
+          "bytes": 482321,
+          "sha256": "80e05a7adac7c5c8c42a14fdb66ad66ee56fb19727c15fa6df47abc09a422669"
+        },
+        "cy.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "26839dc94c84696779a3456e0f76294c4e10548a86da74156b03d6d6aaebc9b7"
+        },
+        "lang-cy.aar": {
+          "bytes": 27275327,
+          "sha256": "2adb76019501a4fd1393c22beea32973fb6934b41be218baac4956c1808ad8fc"
+        }
+      }
+    },
+    {
+      "lang": "ga",
+      "asset_pack_id": "lang-ga",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/gle_Latn/train/000_00000.parquet",
+          "sha256": "03f2a5d94b506257cecd578a939eb297a26af84101444bd262a193721efa1ec6"
+        }
+      ],
+      "corpus": {
+        "train_docs": 426597,
+        "test_docs": 5498,
+        "train_tokens": 250000395,
+        "chat_tokens": 25000001,
+        "test_tokens": 3003732,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.053,
+        "ngram_bytes": 5388320
+      },
+      "config": {
+        "lang": "ga",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.05,
+        "weight_decay": 0.01,
+        "window": 32,
+        "batch": 256,
+        "steps": 90000,
+        "chat_steps": 6000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "ga",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 123.8,
+        "cng3_top1": 27.36,
+        "cng3_top3": 38.62,
+        "neural_ppl": 45.7,
+        "neural_top1": 33.45,
+        "neural_top3": 47.51,
+        "blend_ppl": 50.1,
+        "blend_top1": 33.08,
+        "blend_top3": 46.67,
+        "pass": true,
+        "best_base_val_ppl": 66.7,
+        "wiseft_tau": 0.25,
+        "dim": 256,
+        "layers": 4,
+        "steps": 90000,
+        "chat_steps": 6000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "a74f6f58e2ddae6a38f3c2788b829d030003ad4356cf8e8da30575c86b2fa14b"
+        },
+        "vocab.txt": {
+          "bytes": 297874,
+          "sha256": "3f6a5e714611c3e072cdce57c8a3a7b03a3ab2cf4aed551eb98b95d3d2dfc6e1"
+        },
+        "ga.lexicon": {
+          "bytes": 3181186,
+          "sha256": "25a015d03a98e141fa8a9890cf3f9ab7be66c432ff736f2e3585b6b497c8a00a"
+        },
+        "ga.ngram": {
+          "bytes": 5388320,
+          "sha256": "90a08f7191c8d52d0821a6228dc439f73fc140e24dae6a41e27e82dedc883deb"
+        },
+        "ga.cvoc": {
+          "bytes": 527266,
+          "sha256": "eb60c4b39575320abe9144b39fc3f12afc342c91015d4a616c79b497cb4f2d99"
+        },
+        "ga.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "998256e0c2d97d3ac464591a9a391391b8d7130d9d4c9963bc4d436b60a37bf7"
+        },
+        "lang-ga.aar": {
+          "bytes": 27090603,
+          "sha256": "91533e17a74684094aeb66c8e1e1e725102b8601fd360ba1189eea5023f86194"
+        }
+      }
+    },
+    {
+      "lang": "mt",
+      "asset_pack_id": "lang-mt",
+      "sources": [
+        {
+          "dataset": "HuggingFaceFW/fineweb-2",
+          "rev": "af9c13333eb981300149d5ca60a8e9d659b276b9",
+          "path": "data/mlt_Latn/train/000_00000.parquet",
+          "sha256": "4aff356520a50842f574f257c582543385c39bd387a68792cc7d42b341541c78"
+        }
+      ],
+      "corpus": {
+        "train_docs": 460196,
+        "test_docs": 6724,
+        "train_tokens": 198601962,
+        "chat_tokens": 25000013,
+        "test_tokens": 3004457,
+        "vocab": 32768,
+        "n_specials": 3,
+        "oov_rate": 0.1721,
+        "ngram_bytes": 3401452
+      },
+      "config": {
+        "lang": "mt",
+        "vocab": 32768,
+        "dim": 256,
+        "layers": 4,
+        "heads": 8,
+        "mlp": 1024,
+        "context": 16,
+        "dropout": 0.06,
+        "weight_decay": 0.012,
+        "window": 32,
+        "batch": 256,
+        "steps": 65000,
+        "chat_steps": 5000,
+        "lr": 0.002,
+        "chat_lr": 0.0004,
+        "warmup": 1000,
+        "end_token": true,
+        "morph_unk": false,
+        "n_specials": 3,
+        "seed": 1
+      },
+      "eval": {
+        "lang": "mt",
+        "words": 8000,
+        "shared_vocab": 32765,
+        "cng3_ppl": 410.0,
+        "cng3_top1": 17.56,
+        "cng3_top3": 28.09,
+        "neural_ppl": 122.7,
+        "neural_top1": 22.34,
+        "neural_top3": 34.59,
+        "blend_ppl": 136.2,
+        "blend_top1": 22.05,
+        "blend_top3": 34.25,
+        "pass": true,
+        "best_base_val_ppl": 92.3,
+        "wiseft_tau": 0.35,
+        "dim": 256,
+        "layers": 4,
+        "steps": 65000,
+        "chat_steps": 5000
+      },
+      "artifacts": {
+        "best.pt": {
+          "bytes": 46320735,
+          "sha256": "adbbd1b5c70c8e701607d94cd99e2efce3506922b537d5f7b03103e085241773"
+        },
+        "vocab.txt": {
+          "bytes": 240030,
+          "sha256": "e1630a77433dd98804f9c22cb737b2d97f9834de84ec58c1cbf86c8dceef4d76"
+        },
+        "mt.lexicon": {
+          "bytes": 2826785,
+          "sha256": "9d717809bccc2ba01c9b345d077b22aedad0a52d381724b127d14765d3996592"
+        },
+        "mt.ngram": {
+          "bytes": 3401452,
+          "sha256": "67bc393137ed628d0008974fc9fca91c368257c458cca7605afdf34174deb129"
+        },
+        "mt.cvoc": {
+          "bytes": 469422,
+          "sha256": "beebefd9c2f0725ffeab42556fa0647b48b4d6cf73af212f4a660f3c9eec4591"
+        },
+        "mt.mlmodelc.pack": {
+          "bytes": 23367964,
+          "sha256": "937031c4a61f66c32c760ce0cbafbbe3c5e1644fdf3d94079e50da1dc74a72bf"
+        },
+        "lang-mt.aar": {
+          "bytes": 25402550,
+          "sha256": "0f100239e56c30570d439f6b0a0298aeeace785e6d45d45ab0b7e8beb6f7abf0"
+        }
+      }
+    }
+  ]
+}
