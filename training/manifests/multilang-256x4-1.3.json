@@ -61,7 +61,28 @@
         "name": "cursive-reranker-rel.pt",
         "sha256": "023d36d790970e94675b2160bc8bef36b6bd61ff9701be7fc5f3f5baa1ede87e"
       }
-    ]
+    ],
+    "bundled_enus_ngram": {
+      "format": "CNG3-v5",
+      "dataset": "allenai/c4",
+      "config": "en",
+      "revision": "1588ec454efa1a09f29cd18ddd04fe05fc8653a2",
+      "shards": 16,
+      "lex_entries": 178682,
+      "lex_pool": 1541761,
+      "min_bigram": 3,
+      "min_trigram": 4,
+      "min_fourgram": 6,
+      "prune_bi": 215.0,
+      "prune_tri": 265.0,
+      "prune_quad": 365.0,
+      "kn_eta": 0.75,
+      "max_log_backoff": 0.0,
+      "bits": 6,
+      "backoff_bits": 6,
+      "bytes": 21580932,
+      "sha256": "d591a7668c760873e098fedff76115bdf9af2f0eb7bb7e7491c7965b0fe70070"
+    }
   },
   "packs": [
     {
