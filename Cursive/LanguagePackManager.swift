@@ -8,6 +8,10 @@ import System
 nonisolated struct DownloadedLanguagePack: Sendable {
     var lexicon: Data
     var ngram: Data?
+    var connection: Data?
+    var transliterator: Data?
+    var neuralModelArchive: Data?
+    var neuralVocab: Data?
     var version: Int?
 }
 
@@ -56,13 +60,29 @@ nonisolated struct AppleAssetPackClient: LanguageAssetPackClient {
             inPack: packID,
             from: manager
         )
-        let ngram = try? readFile(
-            named: "\(language.rawValue).ngram",
-            folder: language.rawValue,
-            inPack: packID,
-            from: manager
+        return readOptionalPackFiles(
+            for: language, lexicon: lexicon, packID: packID, version: pack.version, from: manager
         )
-        return DownloadedLanguagePack(lexicon: lexicon, ngram: ngram, version: pack.version)
+    }
+
+    private func readOptionalPackFiles(
+        for language: KeyboardLanguage,
+        lexicon: Data,
+        packID: String,
+        version: Int,
+        from manager: AssetPackManager
+    ) -> DownloadedLanguagePack {
+        let name = language.rawValue
+        let ngram = try? readFile(named: "\(name).ngram", folder: name, inPack: packID, from: manager)
+        let connection = try? readFile(named: "\(name).conn", folder: name, inPack: packID, from: manager)
+        let transliterator = try? readFile(named: "\(name).pair", folder: name, inPack: packID, from: manager)
+        let neuralModel = try? readFile(named: "\(name).mlmodelc.pack", folder: name, inPack: packID, from: manager)
+        let neuralVocab = try? readFile(named: "\(name).cvoc", folder: name, inPack: packID, from: manager)
+        return DownloadedLanguagePack(
+            lexicon: lexicon, ngram: ngram, connection: connection,
+            transliterator: transliterator, neuralModelArchive: neuralModel,
+            neuralVocab: neuralVocab, version: version
+        )
     }
 
     func availableUpdateVersion(for language: KeyboardLanguage, installedVersion: Int?) async -> Int? {
@@ -214,6 +234,10 @@ final class LanguagePackManager {
                 for: language,
                 lexiconData: pack.lexicon,
                 ngramData: pack.ngram,
+                connectionData: pack.connection,
+                transliteratorData: pack.transliterator,
+                neuralModelArchiveData: pack.neuralModelArchive,
+                neuralVocabData: pack.neuralVocab,
                 version: pack.version,
                 container: containerURL
             )
@@ -294,6 +318,10 @@ final class LanguagePackManager {
                 for: language,
                 lexiconData: pack.lexicon,
                 ngramData: pack.ngram,
+                connectionData: pack.connection,
+                transliteratorData: pack.transliterator,
+                neuralModelArchiveData: pack.neuralModelArchive,
+                neuralVocabData: pack.neuralVocab,
                 version: pack.version,
                 container: containerURL
             )

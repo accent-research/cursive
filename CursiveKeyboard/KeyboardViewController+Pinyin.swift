@@ -103,6 +103,13 @@ extension KeyboardViewController {
     func clearPinyinComposition() {
         pinyinBuffer = ""
         pinyinCandidates = []
+        keyboardView.clearWordTaps()
+    }
+
+    private static func cleanPinyinLetterCount(in slice: Substring) -> Int {
+        slice.lowercased().reduce(0) { count, char in
+            (char == "ü" || (char >= "a" && char <= "z")) ? count + 1 : count
+        }
     }
 
     private func handlePinyinCharacter(_ char: String, in view: KeyboardView) -> Bool {
@@ -165,11 +172,18 @@ extension KeyboardViewController {
                 deprioritized: offensiveWordsToSuggestLess
             )
         } else {
+            let cleanLetters = pinyinBuffer.lowercased().compactMap { char -> Character? in
+                if char == "ü" { return "v" }
+                return (char >= "a" && char <= "z") ? char : nil
+            }
+            let calibratedTaps = keyboardView.currentPinyinTapContext(for: String(cleanLetters))
+                .map { touchCalibration.calibrated($0) }
             candidates = PinyinComposer.candidates(
                 for: pinyinBuffer,
                 lexicons: lexicons,
                 contextModel: decoderEngine?.contextModel,
                 before: context,
+                tapContext: calibratedTaps,
                 deprioritized: offensiveWordsToSuggestLess
             )
         }
@@ -190,6 +204,7 @@ extension KeyboardViewController {
     private func commitPinyinCandidate(_ candidate: PinyinComposer.Candidate) {
         let buffer = pinyinBuffer
         let consumed = min(max(candidate.consumedLength, 0), buffer.count)
+        let cleanConsumed = Self.cleanPinyinLetterCount(in: buffer.prefix(consumed))
         let remainder = String(buffer.dropFirst(consumed))
         let proxy = textDocumentProxy
         for _ in 0 ..< buffer.count {
@@ -206,6 +221,7 @@ extension KeyboardViewController {
             updatePredictions()
         } else {
             pinyinBuffer = remainder
+            keyboardView.dropLeadingWordTaps(cleanConsumed)
             refreshPinyinCandidates()
         }
         noteOwnEdit()

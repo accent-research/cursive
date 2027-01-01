@@ -84,6 +84,7 @@ extension KeyboardViewController {
         }
         suggestions = record.firstOriginal
         showSuggestions(record.secondOriginal)
+        suggestionBar.showRevisionPill(nil)
         updatePredictions()
         return true
     }

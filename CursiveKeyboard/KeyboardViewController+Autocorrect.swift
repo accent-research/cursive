@@ -66,14 +66,16 @@ extension KeyboardViewController {
     }
 
     /// The finished word's own correction, then (in the background) another look at the word
-    /// before it, if that one was left as typed.
+    /// before it (uncorrected tap, close-call commit, or preceding swipe).
     private func correctFinishedWord(before separator: String) -> LastCorrection? {
         let previous = takeUncorrectedWord()
         let result = autocorrectWordResult(before: separator)
         scheduleRetroactiveCorrection(
             of: previous,
             nextTapContext: result.nextTapContext,
-            nextAtSentenceStart: result.nextAtSentenceStart
+            nextAtSentenceStart: result.nextAtSentenceStart,
+            nextTypedWord: result.nextTypedWord,
+            nextChannelPenalty: result.nextChannelPenalty
         )
         return result.correction
     }
@@ -82,6 +84,8 @@ extension KeyboardViewController {
         var correction: LastCorrection?
         var nextTapContext: TapContext?
         var nextAtSentenceStart: Bool = false
+        var nextTypedWord: String?
+        var nextChannelPenalty: Float = 0
     }
 
     /// Called as `separator` is typed, before it's inserted: replaces the tapped word before
@@ -91,58 +95,132 @@ extension KeyboardViewController {
         autocorrectWordResult(before: separator).correction
     }
 
+    private func recordEarlyTappedFix(_ early: LastCorrection, preBefore: String) {
+        if !early.original.isEmpty, preBefore.hasSuffix(early.original) {
+            recordTappedTurn(
+                typed: early.original, committed: early.replacement,
+                atSentenceStart: FinishedWord(textBeforeCursor: preBefore)?.atSentenceStart ?? false,
+                stem: String(preBefore.dropLast(early.original.count)),
+                spatialAlternatives: [], lexicons: decoderEngine?.lexiconsForTyping ?? []
+            )
+        }
+    }
+
     private func autocorrectWordResult(before separator: String) -> AutocorrectTurn {
+        let preBefore = textDocumentProxy.documentContextBeforeInput ?? ""
         if let early = preAutocorrectFix(before: separator) {
+            recordEarlyTappedFix(early, preBefore: preBefore)
             keyboardView.clearWordTaps()
             return AutocorrectTurn(correction: early)
         }
         guard isAutocorrectActive, let decoder = decoderEngine else {
+            recordPlainTappedTurnIfNeeded()
             keyboardView.clearWordTaps()
             return AutocorrectTurn()
         }
-        let proxy = textDocumentProxy
-        let before = proxy.documentContextBeforeInput ?? ""
-        // Only at the end of a word, not with the cursor inside one.
-        guard before.last?.isLetter == true,
-              !wordContinuesPastCursor,
-              let finished = FinishedWord(textBeforeCursor: before), before.hasSuffix(finished.word),
+        guard preBefore.last?.isLetter == true, !wordContinuesPastCursor,
+              let finished = FinishedWord(textBeforeCursor: preBefore), preBefore.hasSuffix(finished.word),
               !keptOriginals.contains(finished.word.lowercased())
         else {
+            recordPlainTappedTurnIfNeeded()
             keyboardView.clearWordTaps()
             return AutocorrectTurn()
         }
-        let typed = finished.word, stem = String(before.dropLast(typed.count))
+        let typed = finished.word, stem = String(preBefore.dropLast(typed.count))
         let spaceTap = separator == " " ? keyboardView.takeLastSpaceTap() : nil
         let taps = takeCalibratedTapContext(for: typed, stem: stem), context = SwipeContext.words(before: stem)
         let learned = learnedWords, active = isLearningActive, suggestedLess = manualSuggestedLessWords
         let supplementary = supplementaryLexicon, penalties = active ? learnedWords.rejectionPenalties() : [:]
-        let scorers = Self.contextScores(decoder, after: context)
-        guard let replacement = Autocorrection.correction(
+        let endsSentence = !isSensitiveField && !context.isEmpty
+            && PunctuationSpacing.endsSentence(preBefore + separator)
+        let scorers = Self.contextScores(decoder, after: context, endsSentence: endsSentence)
+        let evaluation = Autocorrection.evaluateTapTurn(
             for: typed, lexicons: decoder.lexiconsForTyping, strength: keyboardView.settings.correctionStrength,
             isUserWord: { learned.count(of: $0) >= LearnedWords.newWordThreshold || supplementary.containsWord($0) },
             isDemoted: { suggestedLess.contains($0) }, demotionPenalty: { Float(penalties[$0] ?? 0) },
             learnedUses: { active ? learned.count(of: $0) : 0 },
             atSentenceStart: finished.atSentenceStart, contextLogProbabilities: scorers.words,
-            pairLogProbability: scorers.pair, pairUpperBound: scorers.pairBound, tapContext: taps.calibrated,
-            language: activeLanguage
-        ) else {
-            stagePendingTouchTurn(word: typed, raw: taps.raw, lexicons: decoder.lexiconsForTyping, corrected: false)
-            uncorrectedWord = .init(
-                word: typed, before: stem, atSentenceStart: finished.atSentenceStart, context: context,
-                tapContext: taps.calibrated, spaceTapPoint: spaceTap?.point, spaceKeyCentres: spaceTap?.keyCentres
+            pairLogProbability: scorers.pair, pairUpperBound: scorers.pairBound,
+            chainLogProbability: scorers.chain, chainUpperBound: scorers.chainBound,
+            endLogProbability: scorers.end, tapContext: taps.calibrated, language: activeLanguage
+        )
+        guard let outcome = evaluation.outcome else {
+            return recordUncorrectedTurn(
+                typed: typed, stem: stem, finished: finished, context: context,
+                taps: taps, spaceTap: spaceTap, spatialAlternatives: evaluation.alternatives,
+                lexicons: decoder.lexiconsForTyping
             )
-            return AutocorrectTurn(nextTapContext: taps.calibrated, nextAtSentenceStart: finished.atSentenceStart)
         }
-        stagePendingTouchTurn(word: replacement, raw: taps.raw, lexicons: decoder.lexiconsForTyping, corrected: true)
+        return commitAutocorrection(
+            typed: typed, outcome: outcome, stem: stem, separator: separator,
+            finished: finished, context: context, taps: taps, spaceTap: spaceTap,
+            spatialAlternatives: evaluation.alternatives, lexicons: decoder.lexiconsForTyping
+        )
+    }
+
+    private func commitAutocorrection( // swiftlint:disable:this function_parameter_count
+        typed: String,
+        outcome: Autocorrection.CorrectionOutcome,
+        stem: String,
+        separator: String,
+        finished: FinishedWord,
+        context: [String],
+        taps: (raw: TapContext?, calibrated: TapContext?),
+        spaceTap: (point: TapPoint, keyCentres: [TapPoint])?,
+        spatialAlternatives: [String],
+        lexicons: [Lexicon]
+    ) -> AutocorrectTurn {
+        let replacement = outcome.replacement
+        stagePendingTouchTurn(word: replacement, raw: taps.raw, lexicons: lexicons, corrected: true)
         for _ in 0 ..< typed.count {
-            proxy.deleteBackward()
+            textDocumentProxy.deleteBackward()
         }
-        proxy.insertText(replacement)
-        let nextStart = finished.atSentenceStart
+        textDocumentProxy.insertText(replacement)
         let turn = capitalizePrecedingProperNounPhrase(
             stem: stem, typed: typed, replacement: replacement, separator: separator
         )
-        return AutocorrectTurn(correction: turn, nextTapContext: taps.calibrated, nextAtSentenceStart: nextStart)
+        if !replacement.contains(" ") {
+            recordTappedTurn(
+                typed: typed, committed: replacement, atSentenceStart: finished.atSentenceStart,
+                stem: stem, spatialAlternatives: spatialAlternatives, lexicons: lexicons
+            )
+        }
+        if !replacement.contains(" "), outcome.logOdds < 3.5 {
+            uncorrectedWord = .init(
+                word: typed, before: stem, atSentenceStart: finished.atSentenceStart, context: context,
+                tapContext: taps.calibrated, spaceTapPoint: spaceTap?.point, spaceKeyCentres: spaceTap?.keyCentres,
+                committedWord: replacement, wasCorrected: true,
+                firstPassLogOdds: outcome.logOdds, channelPenalty: outcome.channelPenalty
+            )
+        }
+        return AutocorrectTurn(
+            correction: turn, nextTapContext: taps.calibrated, nextAtSentenceStart: finished.atSentenceStart,
+            nextTypedWord: typed, nextChannelPenalty: outcome.channelPenalty
+        )
+    }
+
+    private func recordUncorrectedTurn( // swiftlint:disable:this function_parameter_count
+        typed: String,
+        stem: String,
+        finished: FinishedWord,
+        context: [String],
+        taps: (raw: TapContext?, calibrated: TapContext?),
+        spaceTap: (point: TapPoint, keyCentres: [TapPoint])?,
+        spatialAlternatives: [String],
+        lexicons: [Lexicon]
+    ) -> AutocorrectTurn {
+        stagePendingTouchTurn(word: typed, raw: taps.raw, lexicons: lexicons, corrected: false)
+        recordTappedTurn(
+            typed: typed, committed: typed, atSentenceStart: finished.atSentenceStart,
+            stem: stem, spatialAlternatives: spatialAlternatives, lexicons: lexicons
+        )
+        uncorrectedWord = .init(
+            word: typed, before: stem, atSentenceStart: finished.atSentenceStart, context: context,
+            tapContext: taps.calibrated, spaceTapPoint: spaceTap?.point, spaceKeyCentres: spaceTap?.keyCentres
+        )
+        return AutocorrectTurn(
+            nextTapContext: taps.calibrated, nextAtSentenceStart: finished.atSentenceStart, nextTypedWord: typed
+        )
     }
 
     private func takeCalibratedTapContext(
@@ -180,44 +258,6 @@ extension KeyboardViewController {
         }
         guard isAutocorrectActive, allowsPronounFix, let decoder = decoderEngine else { return nil }
         return fixProperNounCapitals(before: separator, lexicons: decoder.lexiconsForTyping)
-    }
-
-    private struct ContextScorers {
-        var words: (([String]) -> [Float]?)?
-        var pair: ((String, String) -> Float?)?
-        var pairBound: ((String, String) -> (upper: Float, fallback: Float)?)?
-    }
-
-    /// The context model's scores for candidate words after `context` (blended with the phrase
-    /// table), and for a split's second word after its first. Nil without a context model.
-    private static func contextScores(
-        _ decoder: SwipeDecoderEngine, after context: [String]
-    ) -> ContextScorers {
-        guard let model = decoder.contextModel else { return ContextScorers() }
-        let phrases = decoder.phraseTable
-        let session = decoder.sessionCache
-        let unigrams = decoder.unigramTable
-        let words: ([String]) -> [Float]? = { words in
-            guard let base = model.contextualLogProbabilities(of: words, after: context) else { return nil }
-            guard !phrases.isEmpty || !session.isEmpty else { return base }
-            let priors = model.unigramLogProbabilities(of: words)
-            let withPhrases = phrases.blend(base, of: words, after: context) { index in
-                priors[index] == nil && !unigrams.contains(words[index]) && !session.contains(words[index])
-            }
-            return session.blend(
-                withPhrases, of: words, after: context, unigramLogProbabilities: priors,
-                knownInUnigrams: { unigrams.contains($0) }
-            )
-        }
-        // Learned pairs aren't blended into two-word splits (2026-11-25, `docs/decisions.md`):
-        // a wrong split learned earlier ("not mal") must not lift the split past the one word.
-        let pair: (String, String) -> Float? = { first, second in
-            model.contextualLogProbabilities(of: [second], after: context + [first])?.first
-        }
-        let pairBound: (String, String) -> (upper: Float, fallback: Float)? = { first, second in
-            model.fastUpperBoundLogProbability(of: second, after: context + [first])
-        }
-        return ContextScorers(words: words, pair: pair, pairBound: pairBound)
     }
 
     /// "i" → "I" (and "i'm" → "I'm", …) as the word is finished, as part of automatic

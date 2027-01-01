@@ -59,6 +59,7 @@ extension KeyboardViewController {
         if spaced {
             // "i" then a swiped word: capitalise it as the space does.
             _ = capitalizePronoun(before: " ")
+            recordPlainTappedTurnIfNeeded()
             learnFinishedWord()
             proxy.insertText(" ")
         }

@@ -106,6 +106,7 @@ extension KeyboardViewController {
             lexicons: lexicons,
             contextModel: decoderEngine?.contextModel,
             before: context,
+            transliterator: decoderEngine?.devanagariTransliterator,
             deprioritized: offensiveWordsToSuggestLess
         )
         hindiCandidates = candidates

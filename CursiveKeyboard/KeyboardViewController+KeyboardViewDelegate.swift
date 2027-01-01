@@ -132,6 +132,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
             default:
                 retroactiveUndoBar = nil
             }
+            syncRevisionPillForAction(action)
         }
         selectionSuggestions = nil
         noteActionForSwipeCorrection(action)
@@ -213,7 +214,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         let spaced = insertTappedCharacter(
             char, in: view, followsSwipe: typed.followsSwipe, space: typed.space
         )
-        if char.count == 1, let first = char.first, first.isLetter || first.isNumber, !spaced {
+        if char.count == 1, let first = char.first, first.isLetter || first.isNumber, !spaced, !isComposingHangul {
             checkFieldShows(inserted: char)
         }
         if spaced { correction?.separator += " " }
@@ -318,6 +319,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         deletedWordsBuffer = ""
         pendingWordDeleteUndo = nil
         retroactiveUndoBar = nil
+        suggestionBar.showRevisionPill(nil)
         selectionSuggestions = nil
         automaticSpace = nil
         pendingPunctuationSpace = nil
@@ -345,26 +347,23 @@ extension KeyboardViewController: KeyboardViewDelegate {
         isConfirmingForget = false
         lastCorrection = nil
         updateSpikeLabel(word: candidates.first)
-        // Words turned off in the app's Built-in dictionary page never come up.
         let changes = dictionaryChanges
-        let candidates = changes.isEmpty ? candidates : candidates.filter { !changes.isTurnedOff($0) }
+        let filtered = changes.isEmpty ? candidates : candidates.filter { !changes.isTurnedOff($0) }
         let casing = swipeCasing(view, for: path)
         guard let swiped = SwipeSuggestions(
-            candidates: candidates, casing: casing.casing, includeUncasedCurrent: casing.includeUncased
+            candidates: filtered, casing: casing.casing, includeUncasedCurrent: casing.includeUncased
         ), !swiped.current.isEmpty
-        else {
-            clearSuggestions()
-            return
-        }
+        else { clearSuggestions(); return }
         var new = noteReswipe(swiped, textBefore: textBefore)
         new.swipeScores = decoderEngine?.lastSwipeScores ?? [:]
+        confirmPendingTouchTurn(stemBeforeCurrentWord: textBefore)
         let previousUncorrected = takeUncorrectedWord()
         revisePreviousSwipe(previousSwipe, new: &new, textBefore: textBefore)
         applySwipeProperNounCasing(
             to: &new, textBefore: &textBefore, restoredBefore: &restoredBefore, casing: casing.casing
         )
         insertSwipedToken(
-            path: path, word: new.current, candidates: candidates,
+            path: path, word: new.current, candidates: filtered,
             restoredBefore: restoredBefore,
             spacing: .init(suppressedAt: suppressedSpaceAt, chainedCapAt: chainedCapAt),
             in: view
@@ -374,7 +373,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
         scheduleRetroactiveCorrection(of: previousUncorrected)
         showSuggestions(new)
         updatePredictions()
-        if let pairRevision = lastPairRevision, new.alternatives.isEmpty {
+        if let pairRevision = lastPairRevision {
             showPairRevisionUndoChip(originalFirst: pairRevision.firstOriginal.current)
         }
         if view.shiftState == .once {

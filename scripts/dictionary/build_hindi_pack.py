@@ -29,11 +29,15 @@ if str(SCRIPT_DIR) not in sys.path:
 from build_multilang_pack import (  # noqa: E402
     ID_BITS,
     ID_BITS_2,
+    ID_BITS_3,
+    MAX_FOURGRAM_ENTRIES,
     MAX_TRIGRAM_ENTRIES,
     PRUNE_EVERY_DOCS,
     write_ba_manifest,
     write_cng3_v4,
+    write_cng3_v5,
 )
+from hindi_pair_model import build_hindi_pair_model, extract_mined_pairs  # noqa: E402
 
 SENTENCE_SPLIT_RE = re.compile(r"[।॥.!?\n\r;:]+")
 DEVANAGARI_TOKEN_RE = re.compile(r"[\u0900-\u097F]+")
@@ -187,15 +191,17 @@ def extract_tokens(sentence: str) -> list[str]:
     return out
 
 
-def count_corpus_unigrams(corpus_path: Path, max_docs: int | None) -> tuple[Counter[str], int]:
+def count_corpus_unigrams(corpus_path: Path, max_docs: int | None) -> tuple[Counter[str], Counter[tuple[str, str]], int]:
     counts: Counter[str] = Counter()
+    mined: Counter[tuple[str, str]] = Counter()
     docs = 0
     for text in iter_c4_texts(corpus_path, max_docs):
         docs += 1
+        mined.update(extract_mined_pairs([text]))
         for sentence in SENTENCE_SPLIT_RE.split(text):
             for tok in extract_tokens(sentence):
                 counts[tok] += 1
-    return counts, docs
+    return counts, Counter(dict(mined.most_common(800))), docs
 
 
 def build_tsv_rows(
@@ -243,15 +249,18 @@ def count_hi_ngrams(
     start_id: int,
     unk_id: int,
     max_docs: int | None,
-) -> tuple[list[int], Counter[int], Counter[int]]:
+) -> tuple[list[int], Counter[int], Counter[int], Counter[int], tuple[int, int, int, int]]:
     uni = [0] * vocab_size
     id_bi: Counter[int] = Counter()
     id_tri: Counter[int] = Counter()
+    id_quad: Counter[int] = Counter()
+    pruned_q1 = 0
     docs = 0
 
     for text in iter_c4_texts(corpus_path, max_docs):
         docs += 1
         for sentence in SENTENCE_SPLIT_RE.split(text):
+            prev3 = -1
             prev2 = -1
             prev = start_id
             for tok in extract_tokens(sentence):
@@ -261,11 +270,35 @@ def count_hi_ngrams(
                     id_bi[(prev << ID_BITS) | wid] += 1
                     if prev2 != -1 and prev2 != unk_id:
                         id_tri[(prev2 << ID_BITS_2) | (prev << ID_BITS) | wid] += 1
+                        if prev3 != -1 and prev3 != unk_id:
+                            qkey = (prev3 << ID_BITS_3) | (prev2 << ID_BITS_2) | (prev << ID_BITS) | wid
+                            id_quad[qkey] += 1
+                prev3 = prev2
                 prev2 = prev
                 prev = wid
-        if docs % PRUNE_EVERY_DOCS == 0 and len(id_tri) > MAX_TRIGRAM_ENTRIES:
-            id_tri = Counter({key: count for key, count in id_tri.items() if count > 1})
-    return uni, id_bi, id_tri
+        if docs % PRUNE_EVERY_DOCS == 0:
+            if len(id_tri) > MAX_TRIGRAM_ENTRIES:
+                id_tri = Counter({key: count for key, count in id_tri.items() if count > 1})
+            if len(id_quad) > MAX_FOURGRAM_ENTRIES:
+                kept: dict[int, int] = {}
+                for key, count in id_quad.items():
+                    if count > 1:
+                        kept[key] = count
+                    else:
+                        pruned_q1 += 1
+                id_quad = Counter(kept)
+    n1 = pruned_q1
+    n2 = n3 = n4 = 0
+    for count in id_quad.values():
+        if count == 1:
+            n1 += 1
+        elif count == 2:
+            n2 += 1
+        elif count == 3:
+            n3 += 1
+        elif count == 4:
+            n4 += 1
+    return uni, id_bi, id_tri, id_quad, (n1, n2, n3, n4)
 
 
 def main() -> None:
@@ -276,22 +309,27 @@ def main() -> None:
     parser.add_argument("--lexicon-compiler", required=True, type=Path)
     parser.add_argument("--max-words", type=int, default=65000)
     parser.add_argument("--min-count", type=int, default=2)
+    parser.add_argument("--cng-version", type=int, choices=(4, 5), default=5)
     parser.add_argument("--min-bigram", type=int, default=3)
     parser.add_argument("--min-trigram", type=int, default=4)
+    parser.add_argument("--min-fourgram", type=int, default=4)
     parser.add_argument("--prune", type=float, default=120.0)
-    parser.add_argument("--bits", type=int, default=4)
+    parser.add_argument("--fourgram-prune", type=float)
+    parser.add_argument("--bits", type=int)
     parser.add_argument("--max-docs", type=int, default=80000)
     parser.add_argument("--package-aar", type=Path)
     args = parser.parse_args()
+    bits = args.bits if args.bits is not None else (6 if args.cng_version == 5 else 4)
 
     args.out_dir.mkdir(parents=True, exist_ok=True)
-    unigrams, docs = count_corpus_unigrams(args.corpus, args.max_docs)
-    print(f"[hi] pass1 docs={docs} unique_tokens={len(unigrams)}", flush=True)
+    unigrams, mined_pairs, docs = count_corpus_unigrams(args.corpus, args.max_docs)
+    print(f"[hi] pass1 docs={docs} unique_tokens={len(unigrams)} mined_pairs={len(mined_pairs)}", flush=True)
 
     rows = build_tsv_rows(unigrams, args.min_count, args.max_words)
     out_tsv = args.out_dir / "hi.tsv"
     out_lex = args.out_dir / "hi.lexicon"
     out_ngram = args.out_dir / "hi.ngram"
+    out_pair = args.out_dir / "hi.pair"
     out_manifest = args.out_dir / "hi-manifest.json"
     out_tsv.write_text(
         "".join(f"{key}\t{word}\t{count}\n" for key, word, count in rows),
@@ -310,17 +348,28 @@ def main() -> None:
     if vocab_size > (1 << ID_BITS):
         raise SystemExit(f"vocab_size {vocab_size} exceeds {ID_BITS}-bit ID limit ({1 << ID_BITS})")
 
-    uni, id_bi, id_tri = count_hi_ngrams(
+    uni, id_bi, id_tri, id_quad, quad_coc = count_hi_ngrams(
         args.corpus, ids, vocab_size, start_id, unk_id, args.max_docs
     )
-    nb, nc, nt = write_cng3_v4(
-        out_ngram, lex_entries, lex_pool, uni, id_bi, id_tri,
-        args.min_bigram, args.min_trigram, args.prune, args.bits,
-    )
+    if args.cng_version == 5:
+        nb, nc2, nt, nc3, nq = write_cng3_v5(
+            out_ngram, lex_entries, lex_pool, uni, id_bi, id_tri, id_quad,
+            args.min_bigram, args.min_trigram, args.min_fourgram,
+            args.prune, args.fourgram_prune, bits, quad_coc=quad_coc,
+        )
+        counts_msg = f"bigrams={nb} ctx2={nc2} trigrams={nt} ctx3={nc3} fourgrams={nq}"
+    else:
+        nb, nc, nt = write_cng3_v4(
+            out_ngram, lex_entries, lex_pool, uni, id_bi, id_tri,
+            args.min_bigram, args.min_trigram, args.prune, bits,
+        )
+        counts_msg = f"bigrams={nb} contexts={nc} trigrams={nt}"
+    pair_stats = build_hindi_pair_model(out_pair, unigrams, mined_pairs=mined_pairs)
     write_ba_manifest(out_manifest, "hi", args.out_dir)
     print(
-        f"[hi] docs={docs} entries={lex_entries} bigrams={nb} contexts={nc} trigrams={nt} "
-        f"lex={out_lex.stat().st_size // 1024}KB ngram={out_ngram.stat().st_size // 1024}KB",
+        f"[hi] docs={docs} entries={lex_entries} {counts_msg} "
+        f"lex={out_lex.stat().st_size // 1024}KB ngram={out_ngram.stat().st_size // 1024}KB "
+        f"pair={pair_stats['bytes'] // 1024}KB (g={pair_stats['graphones']} q={pair_stats['fourgrams']})",
         flush=True,
     )
 

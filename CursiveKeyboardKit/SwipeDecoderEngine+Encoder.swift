@@ -49,7 +49,8 @@ extension SwipeDecoderEngine {
         return Emissions(
             logProbs: folded.logProbs, steps: output.steps, classes: output.classes,
             letterClass: built.inputs.letterClass, blankClass: output.classes - 1, features: features,
-            letterCentres: built.letterCentres, peakedAccents: folded.peaked
+            letterCentres: built.letterCentres, keyCentres: built.inputs.centres, keyMask: built.inputs.mask,
+            peakedAccents: folded.peaked
         )
     }
 

@@ -73,18 +73,24 @@ struct SpatialSplitTests {
             "wuthbthr", lexicons: [lexicon], isUserWord: { _ in false }, isDemoted: { _ in false },
             allowSloppySplit: true, tapContext: highRowContext
         )
+        let freq: (String) -> Float? = { lexicon.lookup($0).map { Float($0.frequency) }.max() }
+        let lowDiscrete = Autocorrection.sloppySpaceSplits(
+            of: Array("wuthbthr"), tapContext: lowSeamContext, frequency: freq)
+        let highDiscrete = Autocorrection.sloppySpaceSplits(
+            of: Array("wuthbthr"), tapContext: highRowContext, frequency: freq)
+        #expect(lowDiscrete.contains { $0.left == "with" && $0.right == "the" })
+        #expect(!highDiscrete.contains { $0.left == "with" && $0.right == "the" })
+
         let lowSplit = try #require(lowReadings.first { $0.text == "with the" })
-        #expect(!highReadings.contains { $0.text == "with the" })
+        if let highSplit = highReadings.first(where: { $0.text == "with the" }) {
+            #expect(lowSplit.channel > highSplit.channel)
+        }
         #expect(lowSplit.channel > Autocorrection.ChannelModel.standard.sloppySpaceSlipCost)
 
         // End-to-end noisyChannelCorrection rescues "wuthbthr" -> "with the" in context.
         let rescued = Autocorrection.noisyChannelCorrection(
-            for: "wuthbthr",
-            lexicons: [lexicon],
-            strength: .balanced,
-            isUserWord: { _ in false },
-            isDemoted: { _ in false },
-            learnedUses: { _ in 0 },
+            for: "wuthbthr", lexicons: [lexicon], strength: .balanced,
+            isUserWord: { _ in false }, isDemoted: { _ in false }, learnedUses: { _ in 0 },
             atSentenceStart: false,
             contextLogProbabilities: { words in words.map { $0 == "with" ? -2.2 : -8.0 } },
             pairLogProbability: { first, second in (first == "with" && second == "the") ? -1.1 : -8.0 },

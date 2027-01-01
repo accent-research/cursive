@@ -1,5 +1,6 @@
 import CursiveKeyboardKit
 import SwiftUI
+import UniformTypeIdentifiers
 
 // One page per settings area, opened from the main screen (`docs/design-notes.md` → item 15).
 // Each page keeps a setting's fine details next to it. They edit the main screen's state, which
@@ -8,6 +9,7 @@ import SwiftUI
 /// The keyboard's theme for Light and Dark Mode.
 struct ThemeSettingsView: View {
     @Binding var themes: ThemeLibrary
+    var settings: KeyboardSettings = .load()
 
     var body: some View {
         Form {
@@ -28,13 +30,13 @@ struct ThemeSettingsView: View {
 
     private func themeLink(isDark: Bool) -> some View {
         NavigationLink {
-            ThemePickerView(library: $themes, isDark: isDark)
+            ThemePickerView(library: $themes, isDark: isDark, settings: settings)
         } label: {
             HStack(spacing: 12) {
                 ThemeSwatch(theme: themes.theme(isDark: isDark))
                 LabeledContent(
                     isDark ? LocalizedStringKey("Dark Mode") : LocalizedStringKey("Light Mode"),
-                    value: themes.theme(isDark: isDark).name
+                    value: themes.theme(isDark: isDark).displayName
                 )
             }
         }
@@ -45,6 +47,7 @@ struct ThemeSettingsView: View {
 /// Suggestions, corrections and punctuation.
 struct TypingSettingsView: View {
     @Binding var settings: KeyboardSettings
+    @State private var cleanLinkStatus: String?
 
     var body: some View {
         Form {
@@ -97,8 +100,54 @@ struct TypingSettingsView: View {
                     its field.
                     """)
             }
+
+            Section {
+                Button {
+                    cleanClipboard()
+                } label: {
+                    Label("Clean copied link", systemImage: "link")
+                }
+                .accessibilityIdentifier("cleanCopiedLinkButton")
+                if let cleanLinkStatus {
+                    Text(cleanLinkStatus)
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            } header: {
+                Text("Links")
+            } footer: {
+                Text("""
+                    Offers Clean link in the suggestions bar after you paste or type a web link with \
+                    tracking parameters (such as YouTube or Amazon links). For apps like Messages that \
+                    turn pasted links into previews right away, choose Copy Clean Link in the Share sheet \
+                    or use Clean Clipboard Link in Shortcuts.
+                    """)
+            }
         }
         .navigationTitle("Typing")
         .navigationBarTitleDisplayMode(.inline)
+    }
+
+    private func cleanClipboard() {
+        let pasteboard = UIPasteboard.general
+        let urls = pasteboard.urls ?? (pasteboard.url.map { [$0] } ?? [])
+        let texts = pasteboard.strings ?? (pasteboard.string.map { [$0] } ?? [])
+        guard let result = URLCleaner.cleanSharePayload(urls: urls, texts: texts) else {
+            cleanLinkStatus = String(localized: "No link on clipboard", bundle: AppStrings.bundle)
+            return
+        }
+        if let singleURL = result.singleURL {
+            pasteboard.items = [
+                [
+                    UTType.url.identifier: singleURL,
+                    UTType.utf8PlainText.identifier: result.text,
+                ],
+            ]
+        } else {
+            pasteboard.string = result.text
+        }
+        cleanLinkStatus = result.removedCount > 0
+            ? String(localized: "Copied clean link", bundle: AppStrings.bundle)
+            : String(localized: "Copied link (already clean)", bundle: AppStrings.bundle)
     }
 }

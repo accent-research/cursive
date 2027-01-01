@@ -15,6 +15,10 @@ public extension Autocorrection {
         public var rightTapContext: TapContext?
         public var spaceTapPoint: TapPoint?
         public var keyCentres: [TapPoint]?
+        public var typedLeftWord: String?
+        public var typedRightWord: String?
+        public var leftChannelPenalty: Float = 0
+        public var rightChannelPenalty: Float = 0
 
         public init(
             leftWord: String,
@@ -22,7 +26,11 @@ public extension Autocorrection {
             leftTapContext: TapContext? = nil,
             rightTapContext: TapContext? = nil,
             spaceTapPoint: TapPoint? = nil,
-            keyCentres: [TapPoint]? = nil
+            keyCentres: [TapPoint]? = nil,
+            typedLeftWord: String? = nil,
+            typedRightWord: String? = nil,
+            leftChannelPenalty: Float = 0,
+            rightChannelPenalty: Float = 0
         ) {
             self.leftWord = leftWord
             self.rightWord = rightWord
@@ -30,6 +38,10 @@ public extension Autocorrection {
             self.rightTapContext = rightTapContext
             self.spaceTapPoint = spaceTapPoint
             self.keyCentres = keyCentres
+            self.typedLeftWord = typedLeftWord
+            self.typedRightWord = typedRightWord
+            self.leftChannelPenalty = leftChannelPenalty
+            self.rightChannelPenalty = rightChannelPenalty
         }
     }
 
@@ -49,13 +61,13 @@ public extension Autocorrection {
         }
     }
 
-    private struct BoundaryCandidate {
+    struct BoundaryCandidate {
         var replacement: String
         var kind: ElasticBoundaryKind
         var score: Float
     }
 
-    private static let boundaryFloor: Float = -14
+    static let boundaryFloor: Float = -14
     private static let boundaryNonWordSinglePenalty: Float = -15.5
     private static let boundaryMergeCost: Float = -3.5
     private static let boundarySingleSideMergeCost: Float = -3.0
@@ -80,22 +92,37 @@ public extension Autocorrection {
         ) else { return nil }
         // Pure-lexicon candidate discovery first: zero ContextModel calls on ordinary word pairs.
         let discovered = discoverBoundaryCandidates(pair: pair, lexicons: lexicons, isDemoted: isDemoted)
-        guard !discovered.isEmpty else { return nil }
+        let rawLeft = (boundary.typedLeftWord ?? boundary.leftWord).lowercased()
+        let rawRight = (boundary.typedRightWord ?? boundary.rightWord).lowercased()
+        let rawBothKnown = isValidBoundaryWord(rawLeft, in: lexicons) && isValidBoundaryWord(rawRight, in: lexicons)
+        let spatialDiscovered: [SpatialBoundaryCandidate] = (!rawBothKnown && strength != .cautious)
+            ? discoverSpatialBoundaryCandidates(
+                rawLeft: rawLeft, rawRight: rawRight, boundary: boundary,
+                lexicons: lexicons, isDemoted: isDemoted, channel: channel
+            )
+            : []
+        guard !discovered.isEmpty || !spatialDiscovered.isEmpty else { return nil }
         let contextScores = batchContextScores(
-            for: pair, discovered: discovered, lexicons: lexicons, context: context, model: model
+            for: pair, discovered: discovered, spatial: spatialDiscovered,
+            lexicons: lexicons, context: context, model: model
         )
         let leftScore = preScoredToken(
             pair.left, scores: contextScores, lexicons: lexicons, channel: channel
         )
         let baseline = leftScore + boundaryTokenScore(
             pair.right, after: context + [pair.left], lexicons: lexicons, model: model, channel: channel
-        )
+        ) + boundary.leftChannelPenalty + boundary.rightChannelPenalty
         let candidates = scoreBoundaryCandidates(
             pair: pair, discovered: discovered, boundary: boundary, scores: contextScores,
             lexicons: lexicons, context: context, model: model, channel: channel
+        ) + scoreSpatialBoundaryCandidates(
+            spatialDiscovered, scores: contextScores, baseline: baseline,
+            lexicons: lexicons, context: context, model: model
         )
+        let extraShiftMargin = oneLetterShiftGuard(pair: pair, lexicons: lexicons)
         guard let winner = pickBoundaryCandidate(
-            candidates, baseline: baseline, bothKnown: pair.bothKnown, strength: strength, channel: channel
+            candidates, baseline: baseline, bothKnown: pair.bothKnown && rawBothKnown,
+            strength: strength, channel: channel, extraShiftMargin: extraShiftMargin
         ) else { return nil }
         let cased = (atSentenceStart && boundary.leftWord.first?.isUppercase == true)
             ? winner.replacement.prefix(1).uppercased() + winner.replacement.dropFirst()
@@ -149,9 +176,10 @@ public extension Autocorrection {
         return discovered
     }
 
-    private static func batchContextScores(
+    private static func batchContextScores( // swiftlint:disable:this function_parameter_count
         for pair: ValidatedPair,
         discovered: DiscoveredCandidates,
+        spatial: [SpatialBoundaryCandidate],
         lexicons: [Lexicon],
         context: [String],
         model: any ContextModel
@@ -172,6 +200,9 @@ public extension Autocorrection {
         }
         for shift in discovered.shiftPairs {
             appendWord(shift.first)
+        }
+        for item in spatial {
+            appendWord(item.firstWord)
         }
         guard !words.isEmpty, let probs = model.contextualLogProbabilities(of: words, after: context) else {
             return [:]
@@ -219,7 +250,7 @@ public extension Autocorrection {
         let centres = boundary.keyCentres ?? boundary.leftTapContext?.keyCentres ?? boundary.rightTapContext?.keyCentres
         for item in discovered.spaceLetterWords {
             let logProb = scores[item.word] ?? boundaryFloor
-            let adj = spaceProximityAdjustment(
+            let adj = elasticSpaceProximity(
                 for: item.letter, spaceTap: boundary.spaceTapPoint, centres: centres, model: channel
             )
             candidates.append(BoundaryCandidate(
@@ -242,7 +273,7 @@ public extension Autocorrection {
         return candidates
     }
 
-    private struct ValidatedPair {
+    struct ValidatedPair {
         var left: String
         var right: String
         var bothKnown: Bool
@@ -298,7 +329,7 @@ public extension Autocorrection {
         return best
     }
 
-    private static func boundaryTokenScore(
+    static func boundaryTokenScore(
         _ word: String,
         after context: [String],
         lexicons: [Lexicon],
@@ -319,7 +350,8 @@ public extension Autocorrection {
         baseline: Float,
         bothKnown: Bool,
         strength: CorrectionStrength,
-        channel: ChannelModel
+        channel: ChannelModel,
+        extraShiftMargin: Float = 0
     ) -> BoundaryCandidate? {
         guard !candidates.isEmpty else { return nil }
         var bestByText: [String: BoundaryCandidate] = [:]
@@ -331,37 +363,12 @@ public extension Autocorrection {
         }
         let sorted = bestByText.values.sorted { $0.score > $1.score }
         guard let best = sorted.first else { return nil }
-        let margin: Float = (bothKnown ? 4.5 : 2.0) + (strength == .cautious ? 1.5 : 0)
+        let shiftExtra: Float = best.kind == .boundaryShift ? extraShiftMargin : 0
+        let margin: Float = (bothKnown ? 4.5 : 2.0) + (strength == .cautious ? 1.5 : 0) + shiftExtra
         guard best.score - baseline >= margin else { return nil }
         if sorted.count >= 2, best.score - sorted[1].score < channel.lead(strength) {
             return nil
         }
         return best
-    }
-
-    private static func spaceProximityAdjustment(
-        for letter: Character,
-        spaceTap: TapPoint?,
-        centres: [TapPoint]?,
-        model: ChannelModel
-    ) -> Float {
-        guard let spaceTap, let centres, !centres.isEmpty,
-              let ascii = letter.asciiValue, ascii >= 97, ascii <= 122,
-              Int(ascii - 97) < centres.count
-        else { return 0 }
-        let letterCentre = centres[Int(ascii - 97)]
-        guard !letterCentre.x.isNaN, !letterCentre.y.isNaN else { return 0 }
-        let seamCentre = TapPoint(x: spaceTap.x, y: letterCentre.y + spaceSeamOffsetY)
-        let inv2SX2 = 0.5 / (model.motorSigmaX * model.motorSigmaX)
-        let inv2SY2 = 0.5 / (model.motorSigmaY * model.motorSigmaY)
-        let keyLL = tapLogLikelihood(
-            spaceTap, centre: letterCentre,
-            inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: model.motorMuY, tailDF: model.motorTailDF
-        )
-        let seamLL = tapLogLikelihood(
-            spaceTap, centre: seamCentre,
-            inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: model.motorMuY, tailDF: model.motorTailDF
-        )
-        return min(max(keyLL - seamLL + 0.65, -1.5), 1.2)
     }
 }

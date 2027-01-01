@@ -186,6 +186,41 @@ struct ElasticBoundaryTests {
             #expect(priv.text == "th e ")
         }
     }
+
+    @Test func spatialAndSloppyElasticBoundariesRecoverNoisyPairs() {
+        guard let (lexicon, ngram) = Self.realAssets else { return }
+        let cases: [BoundaryCase] = [
+            .init("bec", "suse", ["leave"], "because"),
+            .init("t", "hecat", ["saw"], "the cat"),
+            .init("an", "dthr", ["you"], "and the"),
+        ]
+        for item in cases {
+            let revision = Autocorrection.elasticBoundaryCorrection(
+                for: .init(leftWord: item.left, rightWord: item.right),
+                lexicons: [lexicon], strength: .balanced,
+                isUserWord: { _ in false }, isDemoted: { _ in false },
+                atSentenceStart: item.context.isEmpty, before: item.context, model: ngram
+            )
+            let got = revision?.replacement ?? "nil"
+            #expect(revision?.replacement == item.expected, "\(item.left) \(item.right) → \(got)")
+        }
+        let oneLetter = Autocorrection.elasticBoundaryCorrection(
+            for: .init(leftWord: "o", rightWord: "want", typedLeftWord: "o", typedRightWord: "esnt"),
+            lexicons: [lexicon], strength: .balanced,
+            isUserWord: { _ in false }, isDemoted: { _ in false },
+            atSentenceStart: true, before: [], model: ngram
+        )
+        #expect(oneLetter?.replacement != "want", "must never delete stray 1-letter word via merge")
+    }
+
+    @Test func endToEndNoisyMergeAfterFirstPassCorrectionUndoesToRawTyped() throws {
+        guard let harness = try keyboard() else { return }
+        harness.type("leave bec suse ")
+        #expect(harness.text == "leave because ")
+        #expect(harness.controller.retroactiveUndoBar?.original == "bec suse")
+        harness.tap(.backspace)
+        #expect(harness.text == "leave bec suse ")
+    }
 }
 
 private final class ConstantContextModel: ContextModel {

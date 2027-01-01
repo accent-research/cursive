@@ -36,10 +36,13 @@ if str(SCRIPT_DIR) not in sys.path:
 from build_multilang_pack import (  # noqa: E402
     ID_BITS,
     ID_BITS_2,
+    ID_BITS_3,
+    MAX_FOURGRAM_ENTRIES,
     MAX_TRIGRAM_ENTRIES,
     PRUNE_EVERY_DOCS,
     write_ba_manifest,
     write_cng3_v4,
+    write_cng3_v5,
 )
 
 SENTENCE_SPLIT_RE = re.compile(r"[。！？；…!?;.\n\r]+")
@@ -604,10 +607,13 @@ def count_zh_ngrams(
     unk_id: int,
     max_docs: int | None,
     st_chars_only: OpenCCConverter | None = None,
-) -> tuple[list[int], Counter[int], Counter[int]]:
+    collect_fourgrams: bool = False,
+) -> tuple[list[int], Counter[int], Counter[int], Counter[int], tuple[int, int, int, int] | None]:
     uni = [0] * vocab_size
     id_bi: Counter[int] = Counter()
     id_tri: Counter[int] = Counter()
+    id_quad: Counter[int] = Counter()
+    pruned_q1 = 0
     docs = 0
 
     for raw_text in iter_c4_texts(corpus_path, max_docs):
@@ -616,22 +622,48 @@ def count_zh_ngrams(
             raw_text, variant, converter, trad_only, simp_only, st_chars_only
         )
         for sentence in SENTENCE_SPLIT_RE.split(text):
+            prev3 = -1
             prev2 = -1
             prev = start_id
             for run in CJK_RUN_RE.findall(sentence):
                 for tok in segment_run(run, word_logp, default_char_logp):
                     wid = ids.get(tok, unk_id)
                     uni[wid] += weight
-                    if wid != unk_id:
-                        if prev != unk_id:
-                            id_bi[(prev << ID_BITS) | wid] += weight
-                            if prev2 != -1 and prev2 != unk_id:
-                                id_tri[(prev2 << ID_BITS_2) | (prev << ID_BITS) | wid] += weight
+                    if wid != unk_id and prev != unk_id:
+                        id_bi[(prev << ID_BITS) | wid] += weight
+                        if prev2 != -1 and prev2 != unk_id:
+                            id_tri[(prev2 << ID_BITS_2) | (prev << ID_BITS) | wid] += weight
+                            if collect_fourgrams and prev3 != -1 and prev3 != unk_id:
+                                id_quad[(prev3 << ID_BITS_3) | (prev2 << ID_BITS_2) | (prev << ID_BITS) | wid] += weight
+                    prev3 = prev2
                     prev2 = prev
                     prev = wid
-        if docs % PRUNE_EVERY_DOCS == 0 and len(id_tri) > MAX_TRIGRAM_ENTRIES:
-            id_tri = Counter({key: count for key, count in id_tri.items() if count > 1})
-    return uni, id_bi, id_tri
+        if docs % PRUNE_EVERY_DOCS == 0:
+            if len(id_tri) > MAX_TRIGRAM_ENTRIES:
+                id_tri = Counter({key: count for key, count in id_tri.items() if count > 1})
+            if collect_fourgrams and len(id_quad) > MAX_FOURGRAM_ENTRIES:
+                kept_quad: dict[int, int] = {}
+                for key, count in id_quad.items():
+                    if count > 1:
+                        kept_quad[key] = count
+                    else:
+                        pruned_q1 += 1
+                id_quad = Counter(kept_quad)
+    quad_coc = None
+    if collect_fourgrams:
+        n1 = pruned_q1
+        n2 = n3 = n4 = 0
+        for count in id_quad.values():
+            if count == 1:
+                n1 += 1
+            elif count == 2:
+                n2 += 1
+            elif count == 3:
+                n3 += 1
+            else:
+                n4 += 1
+        quad_coc = (n1, n2, n3, n4)
+    return uni, id_bi, id_tri, id_quad, quad_coc
 
 
 def main() -> None:
@@ -645,13 +677,17 @@ def main() -> None:
     parser.add_argument("--max-words", type=int, default=65000)
     parser.add_argument("--min-count", type=int, default=3)
     parser.add_argument("--min-new-phrase", type=int, default=25)
+    parser.add_argument("--cng-version", type=int, choices=(4, 5), default=5)
     parser.add_argument("--min-bigram", type=int, default=3)
     parser.add_argument("--min-trigram", type=int, default=4)
+    parser.add_argument("--min-fourgram", type=int, default=4)
     parser.add_argument("--prune", type=float, default=120.0)
-    parser.add_argument("--bits", type=int, default=4)
+    parser.add_argument("--fourgram-prune", type=float)
+    parser.add_argument("--bits", type=int)
     parser.add_argument("--max-docs", type=int, default=80000)
     parser.add_argument("--package-aar", type=Path)
     args = parser.parse_args()
+    bits = args.bits if args.bits is not None else (6 if args.cng_version == 5 else 4)
 
     variant = args.variant
     args.out_dir.mkdir(parents=True, exist_ok=True)
@@ -752,18 +788,28 @@ def main() -> None:
     if vocab_size > (1 << ID_BITS):
         raise SystemExit(f"vocab_size {vocab_size} exceeds {ID_BITS}-bit ID limit ({1 << ID_BITS})")
 
-    uni, id_bi, id_tri = count_zh_ngrams(
+    uni, id_bi, id_tri, id_quad, quad_coc = count_zh_ngrams(
         args.corpus, variant, converter, trad_only, simp_only, word_logp, default_char_logp,
         ids, vocab_size, start_id, unk_id, args.max_docs, st_chars_only,
+        collect_fourgrams=(args.cng_version == 5),
     )
-    nb, nc, nt = write_cng3_v4(
-        out_ngram, lex_entries, lex_pool, uni, id_bi, id_tri,
-        args.min_bigram, args.min_trigram, args.prune, args.bits,
-    )
+    if args.cng_version == 5:
+        nb, nc2, nt, nc3, nq = write_cng3_v5(
+            out_ngram, lex_entries, lex_pool, uni, id_bi, id_tri, id_quad,
+            args.min_bigram, args.min_trigram, args.min_fourgram,
+            args.prune, args.fourgram_prune, bits, quad_coc=quad_coc,
+        )
+        counts_summary = f"bigrams={nb} ctx2={nc2} trigrams={nt} ctx3={nc3} fourgrams={nq}"
+    else:
+        nb, nc, nt = write_cng3_v4(
+            out_ngram, lex_entries, lex_pool, uni, id_bi, id_tri,
+            args.min_bigram, args.min_trigram, args.prune, bits,
+        )
+        counts_summary = f"bigrams={nb} contexts={nc} trigrams={nt}"
     write_ba_manifest(out_manifest, variant, args.out_dir)
     print(
         f"[{variant}] docs={docs} {label}={special_docs} entries={lex_entries} "
-        f"bigrams={nb} contexts={nc} trigrams={nt} "
+        f"{counts_summary} "
         f"lex={out_lex.stat().st_size // 1024}KB ngram={out_ngram.stat().st_size // 1024}KB",
         flush=True,
     )

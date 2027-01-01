@@ -8,11 +8,11 @@ extension KeyboardViewController {
     var hasActiveUndoChip: Bool {
         retroactiveUndoBar != nil
             || pendingWordDeleteUndo != nil
-            || (lastPairRevision != nil && suggestions?.alternatives.isEmpty == true)
+            || suggestionBar.revisionPillTitle != nil
     }
 
     var canApplyBarWork: Bool {
-        isOnScreen && !hasActiveUndoChip && !isComposingPreedit && !isConfirmingForget
+        isOnScreen && pendingWordDeleteUndo == nil && !isComposingPreedit && !isConfirmingForget
             && selectionSuggestions == nil && !isDeletingWords
     }
 
@@ -20,26 +20,29 @@ extension KeyboardViewController {
 
     @discardableResult
     func showRetroactiveUndoChip(_ correction: RetroactiveCorrection) -> Bool {
-        guard !isConfirmingForget, suggestions == nil, pendingWordDeleteUndo == nil else { return false }
-        discardPendingBarWork()
-        typingSession.bar.clearOverlay()
+        guard !isConfirmingForget, pendingWordDeleteUndo == nil, !hidesTypedText else { return false }
         let undoTitle = String(localized: "Undo “\(correction.original)”", bundle: KeyboardStrings.bundle)
         let action = SuggestionBarView.Action(title: undoTitle) { [weak self] in
             self?.revertRetroactiveFromBar()
         }
-        suggestionBar.showActions([nil, action, nil])
+        suggestionBar.showRevisionPill(action)
         return true
     }
 
     func showPairRevisionUndoChip(originalFirst: String) {
-        guard !isConfirmingForget else { return }
-        discardPendingBarWork()
-        typingSession.bar.clearOverlay()
+        guard !isConfirmingForget, pendingWordDeleteUndo == nil, !hidesTypedText else { return }
         let undoTitle = String(localized: "Undo “\(originalFirst)”", bundle: KeyboardStrings.bundle)
         let action = SuggestionBarView.Action(title: undoTitle) { [weak self] in
             self?.revertPairFromBar()
         }
-        suggestionBar.showActions([nil, action, nil])
+        suggestionBar.showRevisionPill(action)
+    }
+
+    func syncRevisionPillForAction(_ action: KeyAction) {
+        guard !action.keepsTextUnchanged else { return }
+        if retroactiveUndoBar == nil {
+            suggestionBar.showRevisionPill(nil)
+        }
     }
 
     private func revertPairFromBar() {
@@ -57,6 +60,7 @@ extension KeyboardViewController {
         guard let correction = retroactiveUndoBar ?? lastRetroactiveCorrection else { return }
         retroactiveUndoBar = nil
         lastRetroactiveCorrection = nil
+        suggestionBar.showRevisionPill(nil)
         let proxy = textDocumentProxy
         let before = proxy.documentContextBeforeInput ?? ""
         let prefix = correction.replacement + correction.tail
@@ -76,7 +80,7 @@ extension KeyboardViewController {
             proxy.deleteBackward()
         }
         proxy.insertText(correction.original + fullTail)
-        keptOriginals.insert(correction.original.lowercased())
+        recordRetroactiveUndoKept(correction)
         let replacedPrev = SwipeContext.words(before: correction.replacement).last ?? correction.replacement
         if let pending = pendingPrevious, pending.previous.lowercased() == replacedPrev.lowercased() {
             pendingPrevious = (pending.word, correction.original)
@@ -194,6 +198,7 @@ extension KeyboardViewController {
         discardPendingBarWork()
         retroactiveUndoBar = nil
         lastPairRevision = nil
+        suggestionBar.showRevisionPill(nil)
         pendingWordDeleteUndo = buffer
         let trimmed = buffer.trimmingCharacters(in: .whitespacesAndNewlines)
         let title: String
@@ -221,6 +226,8 @@ extension KeyboardViewController {
         retroactiveUndoBar = nil
         lastPairRevision = nil
         lastCorrection = nil
+        tappedWords.removeAll()
+        suggestionBar.showRevisionPill(nil)
         guard hadVisibleChip else { return }
         if let suggestions, !suggestions.alternatives.isEmpty {
             suggestionBar.show(suggestions)

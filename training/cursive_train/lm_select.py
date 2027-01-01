@@ -29,6 +29,7 @@ from pathlib import Path
 
 import numpy as np
 import torch
+import torch.nn.functional as F
 
 from . import lm_eval as le
 from .conversation_eval import Arpa
@@ -39,7 +40,7 @@ ARPA = DATA_DIR / "conversational" / "lm_mobile_word_3gram_small.arpa.gz"
 OUT = TRAINING_DIR / "runs" / "select"
 SELECTED = TOKENS_DIR / "selected" / "conversational.npy"
 MIN_WORDS = 4
-BATCH = 1024
+BATCH = 256
 
 
 def sentences(arr: np.ndarray):
@@ -88,11 +89,18 @@ def score_shard(path: Path, scorer, mobile: Mobile, device: str):
             lens.append(k)
             rows[r, : min(n, len(seq))] = seq[:n]
         tokens = torch.from_numpy(rows).to(device)
-        logits = model(tokens).float()
-        logits[..., [PAD, BOS, UNKNOWN]] = -1e9
-        lp = torch.log_softmax(logits, -1)
+        logits = model(tokens)[:, :-1].float()
+        logits[..., :scorer.n_specials] = -1e9
         nxt = torch.from_numpy(rows[:, 1:]).to(device)
-        ours_all = lp[:, :-1].gather(-1, nxt[..., None])[..., 0].cpu().numpy()  # position p predicts word p+1
+        ours_all = (
+            -F.cross_entropy(logits.reshape(-1, logits.size(-1)), nxt.reshape(-1), reduction="none")
+            .reshape(len(idx), n - 1)
+            .cpu()
+            .numpy()
+        )
+        del logits, tokens, nxt
+        if device == "mps" and (b0 // BATCH) % 32 == 0:
+            torch.mps.empty_cache()
         for r, i in enumerate(idx):
             k = lens[r]
             if k < MIN_WORDS:
@@ -106,7 +114,7 @@ def score_shard(path: Path, scorer, mobile: Mobile, device: str):
             h1, h2 = None, start_id
             for p in range(m):
                 w = int(words[p])
-                aw = int(mobile.map[w]) if w != UNKNOWN else -1
+                aw = int(mobile.map[w]) if w >= scorer.n_specials else -1
                 if aw >= 0:
                     total += mobile.logp(h1, h2, aw) - float(ours[p])
                     count += 1
@@ -142,9 +150,19 @@ def score(args):
               flush=True)
 
 
+def default_device() -> str:
+    if torch.cuda.is_available():
+        return "cuda"
+    if torch.backends.mps.is_available():
+        return "mps"
+    return "cpu"
+
+
 def sample(args):
     from .lm_data import load_vocab
-    words = {i: w for w, i in load_vocab().items()}
+    vocab = load_vocab()
+    words = {i: w for w, i in vocab.items()}
+    n_specials = 9 if words.get(3) == "<unk-cap>" else 3
     for out in sorted(OUT.glob("*.npz"))[:1]:
         z = np.load(out)
         arr = np.load(TOKENS_DIR / f"{out.stem}.npy", mmap_mode="r")
@@ -158,7 +176,7 @@ def sample(args):
             print(f"\n== top {100 * lo:g}–{100 * hi:g} % (score {s[band[-1]]:.2f} to {s[band[0]]:.2f})")
             for i in rng.choice(band, min(args.per, len(band)), replace=False):
                 seq = arr[starts[i] + 1:ends[i]]
-                print("  ", " ".join(words.get(int(t), "?") if t != UNKNOWN else "<unk>" for t in seq[:30]))
+                print("  ", " ".join(words.get(int(t), "?") if int(t) >= n_specials else words.get(int(t), "<unk>") for t in seq[:30]))
 
 
 def build(args):
@@ -193,7 +211,7 @@ def main():
     p.add_argument("--arpa", type=Path, default=ARPA)
     p.add_argument("--shards", type=int, default=1)
     p.add_argument("--threads", type=int, default=8)
-    p.add_argument("--device", default="cuda" if torch.cuda.is_available() else "cpu")
+    p.add_argument("--device", default=default_device())
     p = sub.add_parser("sample")
     p.add_argument("--per", type=int, default=12)
     p = sub.add_parser("build")

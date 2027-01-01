@@ -32,6 +32,8 @@ public final nonisolated class NGramModel: @unchecked Sendable {
     let contextWord: Int
     /// Format 3: word ids are this lexicon's entry indices (no word list in the file).
     let lexicon: Lexicon?
+    /// Format 3 version 5: Modified Kneser-Ney 4-gram codebooks and offsets (nil for v1–v4).
+    let v5Layout: V5Layout?
     /// Ids of `<s>` and `<unk>`, ordinary entries of the sorted vocabulary.
     private(set) var startID = 0
     private(set) var unknownID = 0
@@ -42,7 +44,9 @@ public final nonisolated class NGramModel: @unchecked Sendable {
     /// was built against: checked by entry count). Ignored for formats 1 and 2.
     public init?(contentsOf url: URL, lexicon: Lexicon? = nil) {
         guard let data = try? Data(contentsOf: url, options: .alwaysMapped), data.count >= 36,
-              let layout = Self.compactLayout(of: data, lexicon: lexicon) ?? Self.plainLayout(of: data)
+              let layout = Self.v5Layout(of: data, lexicon: lexicon)
+              ?? Self.compactLayout(of: data, lexicon: lexicon)
+              ?? Self.plainLayout(of: data)
         else { return nil }
         self.data = data
         vocabularySize = layout.words
@@ -64,6 +68,7 @@ public final nonisolated class NGramModel: @unchecked Sendable {
         contextStart = layout.contextStart
         contextWord = layout.contextWord
         self.lexicon = layout.lexicon
+        v5Layout = layout.v5Layout
         if layout.lexicon != nil {
             // Format 3: `<s>` and `<unk>` come after the dictionary's entries.
             startID = layout.words - 2
@@ -225,7 +230,7 @@ public final nonisolated class NGramModel: @unchecked Sendable {
 }
 
 /// Reading the file's layout, by format.
-private extension NGramModel {
+extension NGramModel {
     /// Where each part of the file starts (byte offsets), and the counts the lookups need.
     struct Layout {
         var words = 0, contexts = 0
@@ -237,19 +242,24 @@ private extension NGramModel {
         var bigramBook: [Float] = [], trigramBook: [Float] = []
         var contextStart = 0, contextWord = 0
         var lexicon: Lexicon?
-        /// Format 3 version 4: the unigram normalizer packed in the header (nil for version 3).
+        /// Format 3 versions 4 and 5: the unigram normalizer packed in the header (nil for version 3).
         var unigramNormalizer: Float?
+        var v5Layout: V5Layout?
     }
 
     static func u32(_ data: Data, _ offset: Int) -> Int {
         Int(data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset, as: UInt32.self) })
     }
 
+    static func loadFloat(_ data: Data, _ offset: Int) -> Float {
+        data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset, as: Float.self) }
+    }
+
     static func padded(_ count: Int) -> Int {
         (count + 3) / 4 * 4
     }
 
-    private static func loadFloats(_ data: Data, _ offset: Int, _ count: Int) -> [Float] {
+    static func loadFloats(_ data: Data, _ offset: Int, _ count: Int) -> [Float] {
         (0 ..< count).map { index in
             data.withUnsafeBytes { $0.loadUnaligned(fromByteOffset: offset + 4 * index, as: Float.self) }
         }

@@ -227,4 +227,26 @@ struct SloppyAutocorrectTests {
             #expect(untouched == nil, "\(slang) became \(untouched ?? "nil")")
         }
     }
+
+    @Test func multiWordContractionAndJoinedSlipSplits() {
+        guard let (lexicon, ngram) = Self.realAssets else { return }
+        let cases: [CorrectionCase] = [
+            CorrectionCase("goingtothe", ["i", "am"], "going to the"),
+            CorrectionCase("willctrycto", ["i"], "will try to"),
+            CorrectionCase("idontknow", [], "I don't know"),
+            CorrectionCase("talecare", [], "take care"),
+        ]
+        for item in cases {
+            let out = Autocorrection.correction(
+                for: item.typed, lexicons: [lexicon], strength: .balanced,
+                atSentenceStart: item.context.isEmpty,
+                contextLogProbabilities: { ngram.contextualLogProbabilities(of: $0, after: item.context) },
+                pairLogProbability: { ngram.contextualLogProbabilities(of: [$1], after: item.context + [$0])?.first },
+                chainLogProbability: { prefix, next in
+                    ngram.contextualLogProbabilities(of: [next], after: item.context + prefix)?.first
+                }
+            )
+            #expect(out == item.expected, "\(item.typed) after \(item.context): \(out ?? "nil")")
+        }
+    }
 }

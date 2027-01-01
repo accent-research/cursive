@@ -250,6 +250,15 @@ the Open Data Commons Attribution License (ODC-By) v1.0
 (opendatacommons.org/licenses/by/1-0/). The underlying text is from Common Crawl
 (commoncrawl.org) and subject to the Common Crawl terms of use.
 NOTICE
+cat >"$OUT_DIR/FineWeb-NOTICE.txt" <<NOTICE
+Regional English (en-GB, en-CA, en-AU) and multilingual optional language pack
+context models (n-gram tables and per-language neural context models) are derived
+from FineWeb (HuggingFaceFW/fineweb, revision 9bb295ddab0e05d785b879661af7260fed5140fc)
+and FineWeb-2 (HuggingFaceFW/fineweb-2, revision af9c13333eb981300149d5ca60a8e9d659b276b9),
+made available by Hugging Face under the Open Data Commons Attribution License (ODC-By)
+v1.0 (opendatacommons.org/licenses/by/1-0/). The underlying text is from Common Crawl
+(commoncrawl.org) and subject to the Common Crawl terms of use.
+NOTICE
 # --- Lexicon: compiled with the app's own format code ------------------------------------
 echo "Compiling the lexicon…"
 # Module caches inside the work dir, so this also runs in sandboxed shells.

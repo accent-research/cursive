@@ -135,4 +135,75 @@ public extension SwipeDecoderEngine {
         guard let best, best.gain > margin else { return nil }
         return best
     }
+
+    /// Cross-modality `swipe → tap` look-ahead revision (`T1.3`): rescores a preceding swiped
+    /// word's `swipeScores` against the following tapped word's noisy-channel `nextWordOptions`,
+    /// using the same personal context blending and exact upper-bound pruning as `revisePair`.
+    func reviseSwipeBeforeTap(
+        first: [String: Double],
+        firstWord: String,
+        nextOptions: [(word: String, channel: Float)],
+        before: [String],
+        margin: Double
+    ) -> SentenceEndRevision? {
+        guard let contextModel else { return nil }
+        return Self.reviseSwipeBeforeTap(
+            first: first, firstWord: firstWord, nextOptions: nextOptions, before: before, margin: margin,
+            contextModel: contextModel, unigrams: unigramTable, phrases: phraseTable, session: sessionCache
+        )
+    }
+
+    nonisolated static func reviseSwipeBeforeTap( // swiftlint:disable:this function_parameter_count
+        first: [String: Double],
+        firstWord: String,
+        nextOptions: [(word: String, channel: Float)],
+        before: [String],
+        margin: Double,
+        contextModel: any ContextModel,
+        unigrams: UserUnigramTable = .empty,
+        phrases: PhraseTable = .empty,
+        session: SessionCache = .empty
+    ) -> SentenceEndRevision? {
+        guard !first.isEmpty, !nextOptions.isEmpty,
+              let kept = first.keys.first(where: { $0 == firstWord })
+                ?? first.keys.first(where: { $0.lowercased() == firstWord.lowercased() })
+        else { return nil }
+        let alpha = CTCBeamSearch.Parameters.withContextModel.alpha
+        let firstWords = Array(first.keys)
+        let firstTerms = blendPersonalContext(
+            model: contextModel, unigrams: unigrams, phrases: phrases, session: session,
+            candidates: firstWords, after: before
+        ).map { alpha * ContextScore.swipeScore(Double($0)) }
+        let nextWords = nextOptions.map(\.word)
+        let bestNextChannel = Double(nextOptions.map(\.channel).max() ?? 0)
+        func nextTerm(after word: String) -> Double {
+            let probs = blendPersonalContext(
+                model: contextModel, unigrams: unigrams, phrases: phrases, session: session,
+                candidates: nextWords, after: before + [word]
+            )
+            var best = -Double.infinity
+            for idx in nextOptions.indices {
+                let total = Double(nextOptions[idx].channel) + alpha * ContextScore.swipeScore(Double(probs[idx]))
+                if total > best { best = total }
+            }
+            return best
+        }
+        guard let keptIndex = firstWords.firstIndex(of: kept) else { return nil }
+        let keep = (first[kept] ?? -.infinity) + firstTerms[keptIndex] + nextTerm(after: kept)
+        var best: SentenceEndRevision?
+        var bestTotal = keep
+        for (index, word) in firstWords.enumerated() where word.lowercased() != kept.lowercased() {
+            let head = (first[word] ?? -.infinity) + firstTerms[index]
+            if head + bestNextChannel <= max(bestTotal, keep + margin) {
+                continue
+            }
+            let total = head + nextTerm(after: word)
+            if total > bestTotal || (total == bestTotal && best.map { word < $0.word } ?? false) {
+                bestTotal = total
+                best = SentenceEndRevision(word: word, gain: total - keep)
+            }
+        }
+        guard let best, best.gain > margin else { return nil }
+        return best
+    }
 }

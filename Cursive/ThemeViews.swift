@@ -7,18 +7,31 @@ import UIKit
 struct ThemePickerView: View {
     @Binding var library: ThemeLibrary
     let isDark: Bool
+    var settings: KeyboardSettings = .load()
     /// The theme open in the editor.
     @State private var editingID: String?
 
     var body: some View {
         List {
+            // Live preview card at top, above Liquid Glass and the theme list.
+            Section {
+                KeyboardPreview(
+                    theme: library.theme(isDark: isDark),
+                    language: settings.primaryLanguage,
+                    layout: settings.layout(for: settings.primaryLanguage)
+                )
+                .frame(height: 210)
+                .listRowInsets(EdgeInsets())
+                .accessibilityIdentifier("themeKeyboardPreview")
+                .accessibilityHidden(true)
+            }
             // Above the lists (UI rule: long lists at the bottom of the page).
             Section {
                 Toggle("Liquid Glass", isOn: liquidGlass)
                     .accessibilityIdentifier("liquidGlass")
             } footer: {
                 Text("""
-                    \(library.theme(isDark: isDark).name): glass keys over Apple's keyboard background, \
+                    \(library.theme(isDark: isDark).displayName): glass keys over Apple's keyboard background, \
                     light or dark with the iPhone, like Apple's keyboard; off, the theme's own \
                     background and solid keys. On by default for most built-in themes.
                     """)
@@ -56,8 +69,9 @@ struct ThemePickerView: View {
             }
         }
         .navigationTitle(isDark ? "Dark Mode" : "Light Mode")
+        .navigationBarTitleDisplayMode(.inline)
         .navigationDestination(item: $editingID) { id in
-            ThemeEditorView(library: $library, themeID: id)
+            ThemeEditorView(library: $library, themeID: id, settings: settings)
         }
     }
 
@@ -77,7 +91,7 @@ struct ThemePickerView: View {
             } label: {
                 HStack(spacing: 12) {
                     ThemeSwatch(theme: theme)
-                    Text(theme.name)
+                    Text(theme.displayName)
                         .foregroundStyle(.primary)
                     Spacer()
                     if library.themeID(isDark: isDark) == theme.id {
@@ -106,6 +120,7 @@ struct ThemePickerView: View {
 struct ThemeEditorView: View {
     @Binding var library: ThemeLibrary
     let themeID: String
+    var settings: KeyboardSettings = .load()
     @Environment(\.dismiss) private var dismiss
     @State private var isConfirmingDelete = false
 
@@ -120,10 +135,13 @@ struct ThemeEditorView: View {
     private func editor(_ theme: Binding<KeyboardTheme>) -> some View {
         Form {
             Section {
-                KeyboardPreview(theme: theme.wrappedValue)
-                    .frame(height: KeyboardView.preferredHeight(isLandscape: false))
-                    .listRowInsets(EdgeInsets())
-                    .accessibilityHidden(true)
+                KeyboardPreview(
+                    theme: theme.wrappedValue, language: settings.primaryLanguage,
+                    layout: settings.layout(for: settings.primaryLanguage)
+                )
+                .frame(height: KeyboardView.preferredHeight(isLandscape: false))
+                .listRowInsets(EdgeInsets())
+                .accessibilityHidden(true)
             }
             Section("Name") {
                 TextField("Name", text: theme.name)
@@ -283,59 +301,5 @@ struct ThemeSwatch: View {
 
     private func color(_ role: KeyboardTheme.Role) -> Color {
         Color(uiColor: theme[role].uiColor)
-    }
-}
-
-/// The keyboard's own views (bar and keys) drawn in a theme. Not interactive.
-struct KeyboardPreview: UIViewRepresentable {
-    let theme: KeyboardTheme
-
-    func makeUIView(context _: Context) -> KeyboardPreviewView {
-        KeyboardPreviewView(theme: theme)
-    }
-
-    func updateUIView(_ view: KeyboardPreviewView, context _: Context) {
-        view.theme = theme
-    }
-}
-
-final class KeyboardPreviewView: UIView {
-    private let bar: SuggestionBarView
-    private let keys: KeyboardView
-
-    var theme: KeyboardTheme {
-        didSet { applyTheme() }
-    }
-
-    init(theme: KeyboardTheme) {
-        self.theme = theme
-        bar = SuggestionBarView(theme: theme)
-        keys = KeyboardView(theme: theme)
-        super.init(frame: .zero)
-        isUserInteractionEnabled = false
-        keys.shiftState = .off
-        bar.showTyping("Cursive", suggestions: ["Curious", "Cursor"])
-        addSubview(bar)
-        addSubview(keys)
-        applyTheme()
-    }
-
-    @available(*, unavailable)
-    required init?(coder _: NSCoder) {
-        fatalError("init(coder:) is not supported")
-    }
-
-    private func applyTheme() {
-        backgroundColor = theme.background
-        bar.theme = theme
-        keys.theme = theme
-        overrideUserInterfaceStyle = theme.isDark ? .dark : .light
-    }
-
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        let barHeight = KeyboardView.topBarHeight
-        bar.frame = CGRect(x: 0, y: 0, width: bounds.width, height: barHeight)
-        keys.frame = CGRect(x: 0, y: barHeight, width: bounds.width, height: max(0, bounds.height - barHeight))
     }
 }

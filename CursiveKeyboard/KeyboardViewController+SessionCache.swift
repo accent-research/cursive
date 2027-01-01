@@ -20,7 +20,9 @@ extension KeyboardViewController {
             return
         }
         if FinishedWord.lastWords(in: stem, count: 1) == [pending.word] {
-            touchCalibration.recordConfirmedWord(pending.word, tapContext: pending.tapContext)
+            touchCalibration.recordConfirmedWord(
+                pending.word, tapContext: pending.tapContext, script: keyboardView.letterLayout.script
+            )
         }
         pendingTouchTurn = nil
     }
@@ -38,6 +40,7 @@ extension KeyboardViewController {
             pendingWord = nil
             pendingPrevious = nil
             uncorrectedWord = nil
+            tappedWords.removeAll()
             keyboardView.clearWordTaps()
             resetTouchCalibration()
             clearSessionCache()
@@ -46,6 +49,7 @@ extension KeyboardViewController {
 
     func clearSessionCache() {
         resetTouchCalibration()
+        tappedWords.removeAll()
         guard !sessionCache.isEmpty || decoderEngine?.sessionCache.isEmpty == false else { return }
         sessionCache = .empty
         decoderEngine?.sessionCache = .empty
@@ -54,6 +58,7 @@ extension KeyboardViewController {
     func applySessionPersonalization() {
         if isPrivateModeOn || isFieldBlind {
             uncorrectedWord = nil
+            tappedWords.removeAll()
             keyboardView.clearWordTaps()
         }
         if !isLearningActive || isFieldBlind {

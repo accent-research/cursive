@@ -37,6 +37,8 @@ nonisolated struct CTCBeamSearch {
         /// Admissible subtree frequency look-ahead weight for beam pruning (1.5×λ, tuned on
         /// swipe-1 dev, 2026-12-13).
         var lookaheadLambda = 0.0264
+        /// Ceiling on per-node / per-candidate personal shallow-fusion prune bias (nats).
+        var maxSubtreePruneBias = 2.4
 
         /// FUTO's tuned values for its encoder alone (`scoring.json`), which also suit Cursive's
         /// (checked on swipe-1 dev, 2026-11-12).
@@ -65,6 +67,8 @@ nonisolated struct CTCBeamSearch {
 
     let lexicon: Lexicon
     var parameters: Parameters
+    /// Optional sparse ancestor-path table for user-boost shallow fusion (zero overhead when nil).
+    var biasTable: SubtreeBiasTable?
 
     private struct TraceNode {
         var parent: Int32
@@ -255,6 +259,17 @@ nonisolated struct CTCBeamSearch {
                 ))
             }
         }
+        if let biasTable {
+            let cap = parameters.maxSubtreePruneBias
+            candidates.sort { lhs, rhs in
+                let lhsRank = lhs.score + min(Double(biasTable.terminalBoost(for: lhs.spelling)), cap)
+                let rhsRank = rhs.score + min(Double(biasTable.terminalBoost(for: rhs.spelling)), cap)
+                return lhsRank != rhsRank ? lhsRank > rhsRank : lhs.score > rhs.score
+            }
+            var survivors = Array(candidates.prefix(limit))
+            survivors.sort { $0.score > $1.score }
+            return survivors
+        }
         candidates.sort { $0.score > $1.score }
         return Array(candidates.prefix(limit))
     }
@@ -276,9 +291,14 @@ nonisolated struct CTCBeamSearch {
         let inv = depthIdx >= 0 && depthIdx < invPrunePow.count
             ? invPrunePow[depthIdx]
             : 1.0 / pow(max(Double(depthIdx), 1), parameters.gammaPrune)
-        let base = Double(beam.total) * inv + parameters.betaPrune * Double(depthIdx)
-        guard parameters.usesFrequencyLookahead else { return base }
-        return base + parameters.lookaheadLambda * Double(lexicon.bestFrequency(below: beam.node))
+        var score = Double(beam.total) * inv + parameters.betaPrune * Double(depthIdx)
+        if parameters.usesFrequencyLookahead {
+            score += parameters.lookaheadLambda * Double(lexicon.bestFrequency(below: beam.node))
+        }
+        if let biasTable {
+            score += min(Double(biasTable.subtreeBoost(at: beam.node)), parameters.maxSubtreePruneBias)
+        }
+        return score
     }
 }
 

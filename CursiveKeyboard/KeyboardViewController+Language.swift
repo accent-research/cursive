@@ -92,9 +92,9 @@ extension KeyboardViewController {
             let lexicon = Lexicon(contentsOf: resources.lexiconURL)
         else { return }
         let ngram = resources.ngramURL.flatMap { NGramModel(contentsOf: $0, lexicon: lexicon) }
-        let contextModel: (any ContextModel)? = if resources.usesEnglishNeuralLM,
-            let ngram,
-            let neural = Self.sharedEnglishNeuralModel
+        // Evict prior language's neural model before loading the new one (single-resident invariant).
+        let contextModel: (any ContextModel)? = if let ngram,
+            let neural = Self.resolveNeuralModel(for: resources, bundle: resourceBundle)
         {
             BlendedContextModel(ngram: ngram, neural: neural, weight: Self.neuralContextWeight)
         } else {
@@ -103,8 +103,33 @@ extension KeyboardViewController {
         let replacement = SwipeDecoderEngine(
             encoder: existing.encoder,
             lexicon: lexicon,
-            contextModel: contextModel
+            contextModel: contextModel,
+            reranker: existing.reranker
         )
+        configurePackAttachments(on: replacement, lexicon: lexicon, resources: resources, language: language)
+        decoderEngine = replacement
+        decoderLanguage = language
+        keyboardView.swipeDecoder = replacement
+        if !isTesting {
+            Self.sharedDecoder = SharedDecoder(decoder: replacement, readout: Self.loadReadout, language: language)
+        }
+        updatePersonalization()
+    }
+
+    private func configurePackAttachments(
+        on replacement: SwipeDecoderEngine,
+        lexicon: Lexicon,
+        resources: LanguagePackStore.Resources,
+        language: KeyboardLanguage
+    ) {
+        if let connURL = resources.connectionURL {
+            replacement.japaneseConnectionMatrix = JapaneseConnectionMatrix(
+                contentsOf: connURL, expectedEntries: lexicon.entryCount
+            )
+        }
+        if let pairURL = resources.transliteratorURL {
+            replacement.devanagariTransliterator = DevanagariPairTransliterator(contentsOf: pairURL)
+        }
         let personal = Array(backgroundIO.learnedWords.personalWords)
         if !personal.isEmpty {
             replacement.setPersonalWords(personal)
@@ -122,13 +147,6 @@ extension KeyboardViewController {
         if !supplementary.isEmpty {
             replacement.setSupplementaryWords(supplementary)
         }
-        decoderEngine = replacement
-        decoderLanguage = language
-        keyboardView.swipeDecoder = replacement
-        if !isTesting {
-            Self.sharedDecoder = SharedDecoder(decoder: replacement, readout: Self.loadReadout, language: language)
-        }
-        updatePersonalization()
     }
 
     func removeAllLanguageLearningDirectories() {

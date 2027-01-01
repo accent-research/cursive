@@ -30,7 +30,7 @@ extension KeyboardViewController {
 
     /// A word the keyboard swiped in, and where (see `swipedWords`); after a pick or a
     /// correction, the word that replaced it.
-    struct SwipedWord {
+    struct SwipedWord: Sendable {
         var swipe: SwipeSuggestions
         var position: String
         /// The current word's learned uses when it went in (after any promotion), to tell
@@ -43,6 +43,29 @@ extension KeyboardViewController {
     }
 
     static let swipedWordLimit = 12
+    static let recentSwipeLimit = 30
+
+    func rememberSwipe(_ swipe: SwipeSuggestions) {
+        guard !hidesTypedText, !swipe.alternatives.isEmpty else { return }
+        recentSwipes.removeAll { $0.current == swipe.current }
+        recentSwipes.append(swipe)
+        if recentSwipes.count > Self.recentSwipeLimit {
+            recentSwipes.removeFirst(recentSwipes.count - Self.recentSwipeLimit)
+        }
+    }
+
+    /// If the cursor is in or right after a recently swiped word, shows its alternatives again.
+    func recallSwipe(before: String, after: String) {
+        guard !hidesTypedText, !recentSwipes.isEmpty else { return }
+        let head = String(before.reversed().prefix { FinishedWord.isWordCharacter($0) }.reversed())
+        let tail = String(after.prefix { FinishedWord.isWordCharacter($0) })
+        let word = head + tail
+        guard !word.isEmpty, let index = recentSwipes.lastIndex(where: { $0.current == word }) else { return }
+        let recalled = recentSwipes.remove(at: index)
+        showSuggestions(recalled)
+        isRecalled = true
+        recalledAfterCount = tail.count
+    }
 
     /// Records a word just swiped in (the cursor is right after it).
     func noteSwipedWord(_ swipe: SwipeSuggestions) {

@@ -62,7 +62,7 @@ extension Autocorrection {
         return splits
     }
 
-    private struct SeamGeometry {
+    struct SeamGeometry {
         var bottomY: Float
         var minX: Float
         var maxX: Float
@@ -146,8 +146,9 @@ extension Autocorrection {
         return Array(bestByPair.values)
     }
 
-    /// Two-word readings: joined up, a letter by the space bar for the space, or (in context when
-    /// no strong single-slip word exists) a space-bar slip plus neighbouring-key slip(s).
+    /// Two-word (and 3–4-word) readings: joined up, a letter by the space bar for the space,
+    /// contraction-aware splits, or (in context when no strong single-slip word exists)
+    /// space-bar/joined slips and bounded spatial span-lattice splits.
     static func splitReadings(
         _ lower: String,
         lexicons: [Lexicon],
@@ -157,21 +158,52 @@ extension Autocorrection {
         tapContext: TapContext? = nil,
         model: ChannelModel = .standard
     ) -> [Reading] {
-        guard lower.count >= 4, lower.allSatisfy(\.isLetter) else { return [] }
-        func frequency(_ word: String) -> Float? {
-            if word.count == 1 {
-                guard word == "a" || word == "i" else { return nil }
-            }
-            guard !isDemoted(word) else { return nil }
-            if isUserWord(word) {
-                return 255
-            }
-            let found = lexicons.flatMap { $0.lookup(word) }
-                .filter { $0.spelling.lowercased() == word && !isAcronym($0.spelling, typed: word) }
-            guard let best = found.map({ Float($0.frequency) }).max() else { return nil }
-            return word.count == 2 && best < shortMinimumScore ? nil : best
+        guard lower.count >= 4, lower.count <= maxSplitTokenLength, lower.allSatisfy(\.isLetter) else { return [] }
+        let tokenInfo: (String) -> SplitTokenInfo? = {
+            splitTokenLookup($0, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted)
         }
         let chars = Array(lower)
+        var byText: [String: Reading] = [:]
+        func offer(_ reading: Reading) {
+            if let old = byText[reading.text], old.channel >= reading.channel { return }
+            byText[reading.text] = reading
+        }
+        for reading in twoWordSplitReadings(
+            chars, tokenInfo: tokenInfo, isUserWord: isUserWord,
+            allowSloppySplit: allowSloppySplit, tapContext: tapContext, model: model
+        ) {
+            offer(reading)
+        }
+        for reading in exactMultiWordSplits(chars, tokenInfo: tokenInfo, tapContext: tapContext, model: model) {
+            offer(reading)
+        }
+        if allowSloppySplit {
+            for reading in sloppyJoinedSplits(chars, tokenInfo: tokenInfo, tapContext: tapContext, model: model) {
+                offer(reading)
+            }
+            if let tapContext, let typedKey = LexiconFormat.key(for: lower) {
+                for reading in spatialSplitReadings(
+                    chars, typedKey: typedKey, lexicons: lexicons, isDemoted: isDemoted,
+                    tapContext: tapContext, model: model
+                ) {
+                    offer(reading)
+                }
+            }
+        }
+        return Array(byText.values)
+    }
+
+    private static func twoWordSplitReadings( // swiftlint:disable:this function_parameter_count
+        _ chars: [Character],
+        tokenInfo: (String) -> SplitTokenInfo?,
+        isUserWord: (String) -> Bool,
+        allowSloppySplit: Bool,
+        tapContext: TapContext?,
+        model: ChannelModel
+    ) -> [Reading] {
+        func frequency(_ word: String) -> Float? {
+            tokenInfo(word)?.frequency
+        }
         var exact = splits(of: chars, frequency: frequency).filter { split in
             min(frequency(split.left) ?? 0, frequency(split.right) ?? 0) >= splitMinimumFrequency
                 || isUserWord(split.left) || isUserWord(split.right)
@@ -184,22 +216,24 @@ extension Autocorrection {
                 exact.append(slip)
             }
         }
-        return exact.map { split in
-            let discrete = discreteSplitChannel(for: split, model: model)
+        return exact.compactMap { split in
+            guard let lInfo = tokenInfo(split.left), let rInfo = tokenInfo(split.right) else { return nil }
+            let contrCost: Float = (lInfo.isContraction ? model.apostropheCost : 0)
+                + (rInfo.isContraction ? model.apostropheCost : 0)
+            let discrete = discreteSplitChannel(for: split, model: model) + contrCost
             let channel = tapContext.map {
                 spatialSplitChannel(
                     for: split, typedChars: chars, tapContext: $0, discrete: discrete, model: model
                 )
             } ?? discrete
             return Reading(
-                text: split.left + " " + split.right, words: [split.left, split.right],
-                channel: channel,
-                frequencies: [frequency(split.left) ?? 0, frequency(split.right) ?? 0]
+                text: lInfo.text + " " + rInfo.text, words: [lInfo.text, rInfo.text],
+                channel: channel, frequencies: [lInfo.frequency, rInfo.frequency]
             )
         }
     }
 
-    private static func discreteSplitChannel(for split: SlipSplit, model: ChannelModel) -> Float {
+    static func discreteSplitChannel(for split: SlipSplit, model: ChannelModel) -> Float {
         switch split.letterSlipCount {
         case 2...:
             model.sloppySpaceSlipCost - dualSlipSplitPenalty
@@ -210,15 +244,24 @@ extension Autocorrection {
         }
     }
 
-    private static func spaceSeamGeometry(for tapContext: TapContext, tapCount: Int) -> SeamGeometry? {
+    static func spaceSeamGeometry(for tapContext: TapContext, tapCount: Int) -> SeamGeometry? {
         guard tapContext.points.count == tapCount,
               !tapContext.keyCentres.isEmpty,
               tapContext.keyCentres.count <= LexiconFormat.maxAlphabetSize
         else { return nil }
-        let coords = spaceBarNeighbours.compactMap(\.asciiValue)
-            .filter { $0 >= 97 && $0 <= 122 }
-            .map { tapContext.keyCentres[Int($0 - 97)] }
-            .filter { !$0.x.isNaN && !$0.y.isNaN }
+        var coords = spaceBarNeighbours.compactMap { char -> TapPoint? in
+            guard let key = LexiconFormat.key(for: String(char)), key.count == 1,
+                  Int(key[0]) < tapContext.keyCentres.count
+            else { return nil }
+            let point = tapContext.keyCentres[Int(key[0])]
+            return (!point.x.isNaN && !point.y.isNaN) ? point : nil
+        }
+        if coords.isEmpty {
+            let valid = tapContext.keyCentres.filter { !$0.x.isNaN && !$0.y.isNaN }
+            if let maxY = valid.map(\.y).max() {
+                coords = valid.filter { $0.y >= maxY - 0.5 }
+            }
+        }
         guard let bottomY = coords.map(\.y).max(),
               let minX = coords.map(\.x).min(),
               let maxX = coords.map(\.x).max()
@@ -236,8 +279,10 @@ extension Autocorrection {
         let idx = split.splitIndex
         guard split.isSlip, idx > 0, idx < typedChars.count - 1,
               let geom = spaceSeamGeometry(for: tapContext, tapCount: typedChars.count),
-              let typedAscii = typedChars[idx].asciiValue, typedAscii >= 97, typedAscii <= 122
+              let typedKey = LexiconFormat.key(for: String(typedChars[idx])), typedKey.count == 1,
+              Int(typedKey[0]) < tapContext.effectiveCentres.count
         else { return discrete }
+        let typedIndex = Int(typedKey[0])
         let point = tapContext.points[idx]
         // Exact-centre invariance: only activate continuous space-bar seam lift when the middle tap
         // landed distinctly below the bottom-row key centre toward the space bar.
@@ -254,7 +299,7 @@ extension Autocorrection {
         )
         let effective = tapContext.effectiveCentres
         let keyLL = tapLogLikelihood(
-            point, centre: effective[Int(typedAscii - 97)],
+            point, centre: effective[typedIndex],
             inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2,
             muY: model.motorMuY, tailDF: model.motorTailDF
         )
@@ -271,7 +316,7 @@ extension Autocorrection {
         return max(discrete, spatial)
     }
 
-    private static func sliceMotorDelta(
+    static func sliceMotorDelta(
         candidate: String,
         typedSlice: [Character],
         points: [TapPoint],

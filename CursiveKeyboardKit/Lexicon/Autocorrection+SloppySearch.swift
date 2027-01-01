@@ -93,7 +93,7 @@ extension Autocorrection {
             } else {
                 edits == 1 ? 25 : 30
             }
-            if penalty + slipCost <= maxPenalty {
+            if penalty + slipCost <= maxPenalty, Int(current) < standardNeighbours.count {
                 for near in standardNeighbours[Int(current)] {
                     if let child = lexicon.child(of: node, letter: near) {
                         visit(
@@ -104,7 +104,7 @@ extension Autocorrection {
                 }
             }
             let diagCost = slipCost + 10
-            if edits == 0, penalty + diagCost <= maxPenalty {
+            if edits == 0, penalty + diagCost <= maxPenalty, Int(current) < diagonalNeighbours.count {
                 for diag in diagonalNeighbours[Int(current)] {
                     if let child = lexicon.child(of: node, letter: diag) {
                         visit(node: child, index: index + 1, penalty: penalty + diagCost, slips: slips + 1, edits: 0)
@@ -123,7 +123,7 @@ extension Autocorrection {
                 if exactSwap <= maxPenalty, let end = lexicon.child(of: mid, letter: first) {
                     visit(node: end, index: index + 2, penalty: exactSwap, slips: slips + 1, edits: 0)
                 }
-                if slips <= 1, penalty + 70 <= maxPenalty {
+                if slips <= 1, penalty + 70 <= maxPenalty, Int(first) < standardNeighbours.count {
                     for near in standardNeighbours[Int(first)] {
                         if let end = lexicon.child(of: mid, letter: near) {
                             visit(node: end, index: index + 2, penalty: penalty + 70, slips: slips + 2, edits: 0)
@@ -131,7 +131,7 @@ extension Autocorrection {
                     }
                 }
             }
-            if slips <= 1, penalty + 70 <= maxPenalty {
+            if slips <= 1, penalty + 70 <= maxPenalty, Int(second) < standardNeighbours.count {
                 for near in standardNeighbours[Int(second)] {
                     if let mid = lexicon.child(of: node, letter: near),
                        let end = lexicon.child(of: mid, letter: first)
@@ -279,10 +279,11 @@ extension Autocorrection {
         return found
     }
 
-    private static func plausibleLettersPerTap(
+    static func plausibleLettersPerTap(
         typedKey: [UInt8],
         tapContext: TapContext,
-        model: ChannelModel
+        model: ChannelModel,
+        includeAllWhenCentred: Bool = false
     ) -> [[(cost: Float, letter: UInt8)]]? {
         let inv2SX2 = 0.5 / (model.motorSigmaX * model.motorSigmaX)
         let inv2SY2 = 0.5 / (model.motorSigmaY * model.motorSigmaY)
@@ -290,11 +291,16 @@ extension Autocorrection {
         let tailDF = model.motorTailDF
         let offCentreLimit = -(muY * muY * inv2SY2) - 0.20
         let centres = tapContext.effectiveCentres
+        let candidateLimit = UInt8(min(centres.count, LexiconFormat.maxAlphabetSize))
         var anyOffCentre = false
         var perTap: [[(cost: Float, letter: UInt8)]] = []
         perTap.reserveCapacity(typedKey.count)
         for (idx, point) in tapContext.points.enumerated() {
             let typedLetter = typedKey[idx]
+            guard Int(typedLetter) < centres.count,
+                  !centres[Int(typedLetter)].x.isNaN,
+                  !centres[Int(typedLetter)].y.isNaN
+            else { return nil }
             let typedLL = tapLogLikelihood(
                 point, centre: centres[Int(typedLetter)],
                 inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: muY, tailDF: tailDF
@@ -303,9 +309,11 @@ extension Autocorrection {
                 anyOffCentre = true
             }
             var options: [(cost: Float, letter: UInt8)] = [(0, typedLetter)]
-            for candidate in UInt8(0) ..< 26 where candidate != typedLetter {
+            for candidate in UInt8(0) ..< candidateLimit where candidate != typedLetter {
+                let candCentre = centres[Int(candidate)]
+                guard !candCentre.x.isNaN, !candCentre.y.isNaN else { continue }
                 let candLL = tapLogLikelihood(
-                    point, centre: centres[Int(candidate)],
+                    point, centre: candCentre,
                     inv2SigmaX2: inv2SX2, inv2SigmaY2: inv2SY2, muY: muY, tailDF: tailDF
                 )
                 let relative = max(0, typedLL - candLL)
@@ -316,7 +324,7 @@ extension Autocorrection {
             options.sort { $0.cost < $1.cost }
             perTap.append(Array(options.prefix(5)))
         }
-        return anyOffCentre ? perTap : nil
+        return (anyOffCentre || includeAllWhenCentred) ? perTap : nil
     }
 
     private static func twoLetterSpatialCandidates(

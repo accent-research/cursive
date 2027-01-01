@@ -3,7 +3,8 @@
 #   scripts/testflight.sh            archive and export (an .ipa in build/testflight/), no upload
 #   scripts/testflight.sh --upload   archive and upload to App Store Connect
 # Exports with the Apple Distribution certificate in the keychain and the App Store
-# profiles "Cursive App Store", "Cursive Keyboard App Store", and "Cursive Asset Downloader App Store"
+# profiles "Cursive App Store", "Cursive Keyboard App Store", "Cursive Asset Downloader App Store",
+# and "Cursive Clean Link App Store"
 # (made with the API key; remake them when the certificate is renewed; on another Mac or the CI runner,
 # install them with `scripts/asc.py profiles`), and uploads with the App Store Connect API
 # key in scripts/appstoreconnect.env. The build number is
@@ -21,7 +22,9 @@ upload=no
 [ "${1:-}" = "--upload" ] && upload=yes
 
 for file in CursiveKeyboard/Lexicon/en-US.lexicon CursiveKeyboard/Lexicon/en-US.ngram \
-    CursiveKeyboard/SwipeModels/CursiveEncoder.mlpackage; do
+    CursiveKeyboard/SwipeModels/CursiveEncoder.mlpackage \
+    CursiveKeyboard/SwipeModels/CursiveContext.mlpackage \
+    CursiveKeyboard/SwipeModels/CursiveReranker.mlpackage; do
     [ -e "$file" ] || { echo "Missing $file (see CLAUDE.md: fetch/build scripts)"; exit 1; }
 done
 if [ -n "$(git status --porcelain)" ]; then
@@ -64,6 +67,7 @@ cat > "$options" <<PLIST
         <key>net.willis936.Cursive</key><string>Cursive App Store</string>
         <key>net.willis936.Cursive.CursiveKeyboard</key><string>Cursive Keyboard App Store</string>
         <key>net.willis936.Cursive.CursiveAssetDownloader</key><string>Cursive Asset Downloader App Store</string>
+        <key>net.willis936.Cursive.CursiveCleanLink</key><string>Cursive Clean Link App Store</string>
     </dict>
     <key>teamID</key><string>NA7YBHWA2V</string>
     <key>manageAppVersionAndBuildNumber</key><false/>

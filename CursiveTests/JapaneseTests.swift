@@ -188,6 +188,15 @@ struct JapaneseTests {
         harness.tap(.character("゛"))
         #expect(harness.text == "いうが")
         #expect(harness.controller.japaneseDisplayBuffer == "が")
+
+        harness.tap(.space)
+        harness.tap(.character("。"))
+        #expect(harness.controller.japaneseDisplayBuffer.isEmpty)
+        harness.tap(.character("に"))
+        harness.tap(.character("ほ"))
+        harness.tap(.character("ん"))
+        harness.tap(.space)
+        #expect(harness.text == "いうが。日本")
     }
 
     @Test(.enabled(if: TestModels.encoderURL != nil))
@@ -212,7 +221,9 @@ struct JapaneseTests {
             #expect(top == expected, "Expected \(expected) for swipe '\(romaji)', got \(top ?? "nil")")
         }
     }
+}
 
+extension JapaneseTests {
     @Test func japanesePackRoundTripsWithCompactNGramModelAndContext() throws {
         let container = FileManager.default.temporaryDirectory
             .appending(path: "pack-ja-\(UUID().uuidString)")
@@ -273,5 +284,82 @@ struct JapaneseTests {
             points.append(SwipePoint(x: last.x, y: last.y, time: time))
         }
         return points
+    }
+}
+
+extension JapaneseTests {
+    private static func encodeConnectionBlob(
+        entries: Int, classes: Int, step: Float, pairs: [UInt8], matrix: [Int8]
+    ) -> Data {
+        var padded = pairs
+        while padded.count % 4 != 0 { padded.append(0) }
+        var blob = Data()
+        for value in [
+            JapaneseConnectionMatrix.magic,
+            JapaneseConnectionMatrix.version,
+            UInt32(entries),
+            UInt32(classes),
+            UInt32(0),
+            step.bitPattern,
+        ] {
+            var little = value.littleEndian
+            blob.append(Data(bytes: &little, count: 4))
+        }
+        blob.append(Data(repeating: 0, count: 8))
+        blob.append(contentsOf: padded)
+        blob.append(contentsOf: matrix.map { UInt8(bitPattern: $0) })
+        return blob
+    }
+}
+
+extension JapaneseTests {
+    @Test func connectionMatrixRoundTripsAndContextualBeamViterbiSelectsHomophones() throws {
+        let lexData = try LexiconBuilder.build([
+            .init(spelling: "私", count: 800_000, explicitKey: "watashi"),
+            .init(spelling: "橋", count: 400_000, explicitKey: "hashi"),
+            .init(spelling: "箸", count: 400_000, explicitKey: "hashi"),
+            .init(spelling: "を", count: 900_000, explicitKey: "wo"),
+            .init(spelling: "渡る", count: 600_000, explicitKey: "wataru"),
+            .init(spelling: "日本", count: 850_000, explicitKey: "nihon"),
+            .init(spelling: "日本語", count: 700_000, explicitKey: "nihongo"),
+            .init(spelling: "語", count: 300_000, explicitKey: "go"),
+        ])
+        let lexicon = try #require(Lexicon(data: lexData))
+        let entries = lexicon.entryCount, classes = 4
+        var pairs = [UInt8](repeating: 0, count: entries * 4)
+        for (key, spelling, cls0, cls1) in [
+            ("hashi", "橋", UInt8(1), UInt8(1)), ("hashi", "箸", UInt8(3), UInt8(3)),
+            ("wo", "を", UInt8(3), UInt8(2)), ("wataru", "渡る", UInt8(1), UInt8(1)),
+        ] {
+            let idx = try #require(lexicon.entryIndex(forKey: key, spelling: spelling))
+            let base = idx * 4
+            pairs[base] = cls0; pairs[base + 1] = cls0
+            pairs[base + 2] = cls1; pairs[base + 3] = cls1
+        }
+        var matrix = [Int8](repeating: 0, count: classes * classes)
+        matrix[1 * classes + 2] = 24; matrix[2 * classes + 1] = 28; matrix[3 * classes + 2] = -24
+        matrix[1 * classes + 3] = -20; matrix[3 * classes + 1] = -20
+        let blob = Self.encodeConnectionBlob(
+            entries: entries, classes: classes, step: 0.5, pairs: pairs, matrix: matrix
+        )
+
+        let container = FileManager.default.temporaryDirectory.appending(path: "pack-ja-conn-\(UUID().uuidString)")
+        defer { try? FileManager.default.removeItem(at: container) }
+        try LanguagePackStore.installPack(
+            for: .ja, lexiconData: lexData, ngramData: nil, connectionData: blob, container: container
+        )
+        let resources = try #require(LanguagePackStore.resolveResources(for: .ja, container: container))
+        let connURL = try #require(resources.connectionURL)
+        let conn = try #require(JapaneseConnectionMatrix(contentsOf: connURL, expectedEntries: entries))
+        let bridge = try #require(lexicon.entryIndex(forKey: "hashi", spelling: "橋"))
+        let particle = try #require(lexicon.entryIndex(forKey: "wo", spelling: "を"))
+        #expect(conn.transitionScore(fromPrevEntry: bridge, toEntry: particle) == 12.0)
+        #expect(LanguagePackStore.installedPackInfo(for: .ja, container: container)?.extraBytes == Int64(blob.count))
+        #expect(JapaneseComposer.candidates(forHiragana: "はしをわたる", lexicons: [lexicon], connectionMatrix: conn)
+            .contains { $0.text == "橋を渡る" })
+        #expect(JapaneseComposer.candidates(forHiragana: "にほんご", lexicons: [lexicon], connectionMatrix: conn)
+            .first?.text == "日本語")
+        #expect(JapaneseComposer.candidates(forHiragana: "にほんご", lexicons: [lexicon], connectionMatrix: nil)
+            .first?.text == "日本語")
     }
 }

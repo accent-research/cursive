@@ -16,7 +16,7 @@ public nonisolated enum PinyinComposer {
         }
     }
 
-    private struct CandidateCollector {
+    struct CandidateCollector {
         let limit: Int
         var items: [Candidate] = []
         var indexByText: [String: Int] = [:]
@@ -41,16 +41,18 @@ public nonisolated enum PinyinComposer {
         var spanLength: Int
     }
 
-    private struct CleanMapping {
+    struct CleanMapping {
         var clean: String
         /// `rawEnd[i]` is the 1-based consumed character count in `raw` after matching `clean[..<i]`.
         var rawEnd: [Int]
+        /// Character offsets in `clean` where an explicit `'` syllable separator appeared.
+        var explicitBreaks: Set<Int>
     }
 
     private static let maxRerankEntries = 12
     private static let maxSentenceRerankEntries = 8
 
-    private struct QueryContext {
+    struct QueryContext {
         let lexicons: [Lexicon]
         let contextModel: (any ContextModel)?
         let before: [String]
@@ -102,6 +104,7 @@ public nonisolated enum PinyinComposer {
         lexicons: [Lexicon],
         contextModel: (any ContextModel)? = nil,
         before context: [String] = [],
+        tapContext: TapContext? = nil,
         deprioritized: Set<String> = [],
         limit: Int = 12
     ) -> [Candidate] {
@@ -111,21 +114,27 @@ public nonisolated enum PinyinComposer {
             return [Candidate(text: raw, consumedLength: raw.count)]
         }
         let segments = segment(raw)
+        let allExactSyllables = segments.allSatisfy { validSyllables.contains($0) }
         var collector = CandidateCollector(limit: limit)
         var query = QueryContext(lexicons: lexicons, contextModel: contextModel, before: context)
 
-        // 1. Exact full-span lexicon matches.
-        for item in query.lookupRanked(mapping.clean) {
-            collector.add(item.spelling, consumed: raw.count)
-        }
-        // 2. Viterbi multi-word sentence composition across segmented syllables.
-        if segments.count >= 2,
-           let sentence = composeSentence(
-               segments: segments, rawLength: raw.count, mapping: mapping, query: &query
-           )
+        let exactFull = query.lookupRanked(mapping.clean)
+        let fuzzy = fuzzyCandidates(for: FuzzyQuery(
+            cleanBytes: mapping.clean.utf8.map { $0 - 97 }, rawEnd: mapping.rawEnd,
+            explicitBreaks: mapping.explicitBreaks, lexicons: lexicons,
+            tapContext: tapContext, limit: limit
+        ))
+        // Spatial override only when tap landed past a key boundary into a lexical phrase.
+        if let topSpatial = fuzzy.spatialPromotions.first,
+           shouldPromoteSpatial(topSpatial, hasExactFull: !exactFull.isEmpty)
         {
-            collector.add(sentence.text, consumed: sentence.consumedLength)
+            collector.add(topSpatial.spelling, consumed: raw.count)
         }
+        for item in exactFull { collector.add(item.spelling, consumed: raw.count) }
+        addSentenceAndFuzzyMatches(
+            raw: raw, segments: segments, allExactSyllables: allExactSyllables,
+            mapping: mapping, fuzzy: fuzzy, query: &query, into: &collector
+        )
         // 3. Abbreviated-initial (`简拼`) matches for short initial-only sequences (e.g. `zg`, `nh`).
         if segments.count >= 2, segments.count <= 4, segments.allSatisfy({ $0.count == 1 }) {
             for item in initialMatches(for: segments, in: lexicons, limit: limit) {
@@ -166,6 +175,7 @@ public nonisolated enum PinyinComposer {
     private static func cleanKeyAndMap(for raw: String) -> CleanMapping {
         var clean = ""
         var rawEnd: [Int] = [0]
+        var explicitBreaks = Set<Int>()
         var count = 0
         for char in raw.lowercased() {
             count += 1
@@ -175,12 +185,14 @@ public nonisolated enum PinyinComposer {
             } else if char >= "a", char <= "z" {
                 clean.append(char)
                 rawEnd.append(count)
+            } else if char == "'", !clean.isEmpty {
+                explicitBreaks.insert(clean.count)
             }
         }
-        return CleanMapping(clean: clean, rawEnd: rawEnd)
+        return CleanMapping(clean: clean, rawEnd: rawEnd, explicitBreaks: explicitBreaks)
     }
 
-    private static func composeSentence(
+    static func composeSentence(
         segments: [String],
         rawLength: Int,
         mapping: CleanMapping,

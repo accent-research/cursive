@@ -20,6 +20,18 @@ struct BuiltInWordListTests {
         #expect(list.matches("zzz").isEmpty)
     }
 
+    @Test func searchAcrossNonLatinAndAccentedScripts() {
+        let list = BuiltInWordList(spellings: [
+            "español", "canción", "привет", "клавиатура", "键盘", "离线", "こんにちは", "สวัสดี", "ประเทศไทย",
+        ])
+        #expect(list.matches("espanol") == ["español"])
+        #expect(list.matches("cancion") == ["canción"])
+        #expect(list.matches("прив") == ["привет"])
+        #expect(list.matches("键盘") == ["键盘"])
+        #expect(list.matches("こんに") == ["こんにちは"])
+        #expect(list.matches("สวัส") == ["สวัสดี"])
+    }
+
     @Test func theShippedDictionary() {
         let url = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
             .appending(path: "CursiveKeyboard/Lexicon/en-US.lexicon")

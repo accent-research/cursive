@@ -136,9 +136,40 @@ extension Autocorrection {
         contextLogProbabilities: (([String]) -> [Float]?)?,
         pairLogProbability: ((String, String) -> Float?)?,
         pairUpperBound: ((String, String) -> (upper: Float, fallback: Float)?)? = nil,
+        chainLogProbability: (([String], String) -> Float?)? = nil,
+        chainUpperBound: (([String], String) -> (upper: Float, fallback: Float)?)? = nil,
+        endLogProbability: (([String]) -> Float?)? = nil,
         tapContext: TapContext? = nil,
         model: ChannelModel = .standard
     ) -> String? {
+        noisyChannelOutcome(
+            for: typed, lexicons: lexicons, strength: strength, isUserWord: isUserWord,
+            isDemoted: isDemoted, demotionPenalty: demotionPenalty, learnedUses: learnedUses,
+            atSentenceStart: atSentenceStart, contextLogProbabilities: contextLogProbabilities,
+            pairLogProbability: pairLogProbability, pairUpperBound: pairUpperBound,
+            chainLogProbability: chainLogProbability, chainUpperBound: chainUpperBound,
+            endLogProbability: endLogProbability, tapContext: tapContext, model: model
+        )?.replacement
+    }
+
+    static func noisyChannelOutcome( // swiftlint:disable:this function_parameter_count
+        for typed: String,
+        lexicons: [Lexicon],
+        strength: CorrectionStrength,
+        isUserWord: (String) -> Bool,
+        isDemoted: (String) -> Bool,
+        demotionPenalty: (String) -> Float = { _ in 0 },
+        learnedUses: (String) -> Int,
+        atSentenceStart: Bool,
+        contextLogProbabilities: (([String]) -> [Float]?)?,
+        pairLogProbability: ((String, String) -> Float?)?,
+        pairUpperBound: ((String, String) -> (upper: Float, fallback: Float)?)? = nil,
+        chainLogProbability: (([String], String) -> Float?)? = nil,
+        chainUpperBound: (([String], String) -> (upper: Float, fallback: Float)?)? = nil,
+        endLogProbability: (([String]) -> Float?)? = nil,
+        tapContext: TapContext? = nil,
+        model: ChannelModel = .standard
+    ) -> CorrectionOutcome? {
         let strength = strength == .eager && isAcronymOnly(typed.lowercased(), in: lexicons) ? .balanced : strength
         if strength == .cautious, isKnown(typed.lowercased().replacingOccurrences(of: "’", with: "'"), in: lexicons) {
             return nil
@@ -148,17 +179,23 @@ extension Autocorrection {
             demotionPenalty: demotionPenalty, learnedUses: learnedUses,
             atSentenceStart: atSentenceStart, contextLogProbabilities: contextLogProbabilities,
             pairLogProbability: pairLogProbability, pairUpperBound: pairUpperBound,
-            tapContext: tapContext, model: model
+            chainLogProbability: chainLogProbability, chainUpperBound: chainUpperBound,
+            endLogProbability: endLogProbability, tapContext: tapContext, model: model
         ), decision.logOdds >= model.threshold(
             strength, typedIsWord: decision.typedIsWord,
             isContraction: decision.isContraction, commonRealOverride: decision.commonRealOverride
         ), decision.lead >= model.lead(strength), !decision.isUnweighedSplit || decision.logOdds >= 0
         else { return nil }
-        return decision.text
+        return CorrectionOutcome(
+            replacement: decision.text,
+            logOdds: decision.logOdds,
+            channelPenalty: decision.channelPenalty
+        )
     }
 
     struct Decision {
         var text: String
+        var words: [String] = []
         var logOdds: Float
         var typedIsWord: Bool
         var isContraction = false
@@ -166,6 +203,9 @@ extension Autocorrection {
         var commonRealOverride = false
         var isUnweighedSplit = false
         var lead: Float = .infinity
+        var channelPenalty: Float = 0
+        var bestScore: Float = -.infinity
+        var typedScore: Float = -.infinity
     }
 
     static func noisyChannelDecision( // swiftlint:disable:this function_parameter_count
@@ -179,18 +219,50 @@ extension Autocorrection {
         contextLogProbabilities: (([String]) -> [Float]?)?,
         pairLogProbability: ((String, String) -> Float?)?,
         pairUpperBound: ((String, String) -> (upper: Float, fallback: Float)?)? = nil,
+        chainLogProbability: (([String], String) -> Float?)? = nil,
+        chainUpperBound: (([String], String) -> (upper: Float, fallback: Float)?)? = nil,
+        endLogProbability: (([String]) -> Float?)? = nil,
         retroactive: RetroactiveScoring? = nil,
         tapContext: TapContext? = nil,
         model: ChannelModel = .standard
     ) -> Decision? {
+        noisyChannelEvaluated(
+            for: typed, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
+            demotionPenalty: demotionPenalty, learnedUses: learnedUses, atSentenceStart: atSentenceStart,
+            contextLogProbabilities: contextLogProbabilities, pairLogProbability: pairLogProbability,
+            pairUpperBound: pairUpperBound, chainLogProbability: chainLogProbability,
+            chainUpperBound: chainUpperBound, endLogProbability: endLogProbability,
+            retroactive: retroactive, tapContext: tapContext, model: model
+        ).decision
+    }
+
+    static func noisyChannelEvaluated( // swiftlint:disable:this function_parameter_count
+        for typed: String,
+        lexicons: [Lexicon],
+        isUserWord: (String) -> Bool,
+        isDemoted: (String) -> Bool,
+        demotionPenalty: (String) -> Float = { _ in 0 },
+        learnedUses: (String) -> Int,
+        atSentenceStart: Bool,
+        contextLogProbabilities: (([String]) -> [Float]?)?,
+        pairLogProbability: ((String, String) -> Float?)?,
+        pairUpperBound: ((String, String) -> (upper: Float, fallback: Float)?)? = nil,
+        chainLogProbability: (([String], String) -> Float?)? = nil,
+        chainUpperBound: (([String], String) -> (upper: Float, fallback: Float)?)? = nil,
+        endLogProbability: (([String]) -> Float?)? = nil,
+        retroactive: RetroactiveScoring? = nil,
+        tapContext: TapContext? = nil,
+        model: ChannelModel = .standard
+    ) -> (decision: Decision?, readings: [Reading]) {
         let lower = typed.lowercased()
         let normalised = lower.replacingOccurrences(of: "’", with: "'")
         let properOnly = !isCorrectableCasing(typed, atSentenceStart: atSentenceStart) && isCapitalized(typed)
-        guard typed.count >= minimumLength, typed.allSatisfy({ $0.isLetter || $0 == "'" || $0 == "’" }),
+        guard typed.count >= minimumLength, typed.count <= maxSplitTokenLength,
+              typed.allSatisfy(isTokenCharacter),
               isCorrectableCasing(typed, atSentenceStart: atSentenceStart) || properOnly,
               !isUserWord(typed), !isUserWord(lower),
               let key = LexiconFormat.key(for: typed), !lexicons.isEmpty
-        else { return nil }
+        else { return (nil, []) }
         let typedIsWord = isKnown(normalised, in: lexicons)
         let rareReal = !typedIsWord || isRareRealWord(normalised, lexicons: lexicons)
         let activeTaps = tapContext.flatMap {
@@ -199,41 +271,67 @@ extension Autocorrection {
         }
 
         var readings = [typedReading(typed, normalised: normalised, isWord: typedIsWord, lexicons: lexicons)]
-        let exactSplitReadings = (!properOnly && !typedIsWord) ? splitReadings(
-            lower, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
-            allowSloppySplit: false, tapContext: activeTaps, model: model
-        ) : []
-        let candidates = editReadings(
-            typed, key: key, normalised: normalised, lexicons: lexicons,
-            flags: .init(
+        readings += candidateReadings(
+            typed: typed, lower: lower, key: key, normalised: normalised,
+            flags: EditFlags(
                 properOnly: properOnly, typedIsWord: typedIsWord, rareReal: rareReal,
-                hasExactSplits: exactSplitReadings.contains {
-                    ($0.frequencies.min() ?? 0) >= Self.strongExactSplitMinimumFrequency
-                },
-                hasContext: contextLogProbabilities != nil
+                hasExactSplits: false, hasContext: contextLogProbabilities != nil
             ),
-            isDemoted: isDemoted, tapContext: activeTaps, model: model
+            lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
+            tapContext: activeTaps, model: model
         )
-        readings += candidates.readings
-        if !properOnly, !typedIsWord {
-            let allowSloppy = contextLogProbabilities != nil && !candidates.hasStrongSingleSlip
-            readings += allowSloppy ? splitReadings(
-                lower, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
-                allowSloppySplit: true, tapContext: activeTaps, model: model
-            ) : exactSplitReadings
-        }
-        guard readings.count > 1 else { return nil }
+        guard readings.count > 1 else { return (nil, readings) }
         scoreLanguage(
             &readings, typedLength: typed.count, lexicons: lexicons, isUserWord: isUserWord,
             demotionPenalty: demotionPenalty, learnedUses: learnedUses,
             contextLogProbabilities: contextLogProbabilities,
             pairLogProbability: pairLogProbability, pairUpperBound: pairUpperBound,
-            retroactive: retroactive, model: model
+            chainLogProbability: chainLogProbability, chainUpperBound: chainUpperBound,
+            endLogProbability: endLogProbability, retroactive: retroactive, model: model
         )
-        return decide(
+        let decision = decide(
             readings, typed: typed, key: key, typedIsWord: typedIsWord,
             hasContext: contextLogProbabilities != nil
         )
+        return (decision, readings)
+    }
+
+    private static func candidateReadings( // swiftlint:disable:this function_parameter_count
+        typed: String,
+        lower: String,
+        key: [UInt8],
+        normalised: String,
+        flags: EditFlags,
+        lexicons: [Lexicon],
+        isUserWord: (String) -> Bool,
+        isDemoted: (String) -> Bool,
+        tapContext: TapContext?,
+        model: ChannelModel
+    ) -> [Reading] {
+        let exactSplits = (!flags.properOnly && !flags.typedIsWord) ? splitReadings(
+            lower, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
+            allowSloppySplit: false, tapContext: tapContext, model: model
+        ) : []
+        let candidates = key.count <= TypingSuggestions.maxCorrectedLength
+            ? editReadings(
+                typed, key: key, normalised: normalised, lexicons: lexicons,
+                flags: .init(
+                    properOnly: flags.properOnly, typedIsWord: flags.typedIsWord, rareReal: flags.rareReal,
+                    hasExactSplits: exactSplits.contains {
+                        ($0.frequencies.min() ?? 0) >= Self.strongExactSplitMinimumFrequency
+                    },
+                    hasContext: flags.hasContext
+                ),
+                isDemoted: isDemoted, tapContext: tapContext, model: model
+            )
+            : (readings: [], hasStrongSingleSlip: false)
+        guard !flags.properOnly, !flags.typedIsWord else { return candidates.readings }
+        let allowSloppy = flags.hasContext && !candidates.hasStrongSingleSlip
+        let splits = allowSloppy ? splitReadings(
+            lower, lexicons: lexicons, isUserWord: isUserWord, isDemoted: isDemoted,
+            allowSloppySplit: true, tapContext: tapContext, model: model
+        ) : exactSplits
+        return candidates.readings + splits
     }
 
     /// Minimum per-word frequency (0–255) for an exact two-word split to suppress sloppy
@@ -257,25 +355,28 @@ extension Autocorrection {
             && !userLexicons(in: lexicons).contains(where: { isKnown(normalised, in: [$0]) })
     }
 
-    private static func decide(
+    static func decide(
         _ readings: [Reading], typed: String, key: [UInt8], typedIsWord: Bool, hasContext: Bool
     ) -> Decision? {
         let candidates = readings.filter { !$0.isTyped }
         guard let best = candidates.max(by: { $0.score < $1.score }) else { return nil }
         let others = readings.filter { $0.text != best.text || $0.isTyped }.map(\.score)
+        let typedScore = readings.first(where: \.isTyped)?.score ?? -.infinity
         let logOdds = best.score - logSumExp(others)
-        let text = best.words.count == 2 && !best.text.contains("-")
-            ? casedLike(typed, best.words.map { $0 == "i" ? "I" : $0 }.joined(separator: " "))
+        let text = best.words.count >= 2 && !best.text.contains("-")
+            ? casedLike(typed, best.words.map(formatSplitWord).joined(separator: " "))
             : casedLike(typed, best.text)
         let isSameLetters = LexiconFormat.key(for: best.text) == key
         let isContraction = isSameLetters && best.text.contains(where: { $0 == "'" || $0 == "’" })
         let runnerUp = candidates.filter { $0.text != best.text }.map(\.score).max()
         let isUnweighedSplit = !hasContext && best.words.count == 1
-            && candidates.contains { $0.words.count == 2 && !$0.text.contains("-") }
+            && candidates.contains { $0.words.count >= 2 && !$0.text.contains("-") }
         return Decision(
-            text: text, logOdds: logOdds, typedIsWord: typedIsWord, isContraction: isContraction,
-            isSameLetters: isSameLetters, commonRealOverride: best.commonRealOverride,
-            isUnweighedSplit: isUnweighedSplit, lead: runnerUp.map { best.score - $0 } ?? .infinity
+            text: text, words: best.words, logOdds: logOdds, typedIsWord: typedIsWord,
+            isContraction: isContraction, isSameLetters: isSameLetters,
+            commonRealOverride: best.commonRealOverride, isUnweighedSplit: isUnweighedSplit,
+            lead: runnerUp.map { best.score - $0 } ?? .infinity,
+            channelPenalty: best.channel, bestScore: best.score, typedScore: typedScore
         )
     }
 

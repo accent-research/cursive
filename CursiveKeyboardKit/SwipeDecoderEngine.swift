@@ -40,6 +40,9 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         var features: [Float]
         /// Each letter's key centre a–z in the same frame (nil: no such key).
         var letterCentres: [SwipeTemplate.Point?] = []
+        /// Packed 64 × (x, y) key centres and active-slot mask for the candidate reranker.
+        var keyCentres: [Float] = []
+        var keyMask: [Bool] = []
         /// Dedicated non-ASCII letter keys whose encoder emission peaked during the swipe.
         var peakedAccents: Set<Character> = []
     }
@@ -58,6 +61,7 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     /// iPhone 14 Pro Max, and no Neural Engine compile after a reboot; 2026-11-13). Use it with
     /// `encoderLock` held.
     public let encoder: CoreMLSwipeEncoder
+    public let reranker: CoreMLSwipeReranker?
 
     let encoderLock = NSLock()
     /// Serialises decoding with changes to the state it reads (see the type's comment).
@@ -68,6 +72,11 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     let decodeCount = OSAllocatedUnfairLock(initialState: 0)
 
     public let lexicon: Lexicon
+    /// Optional memory-mapped POS-class transition matrix (`ja.conn`, `CCON` v1) for Japanese
+    /// Kana-Kanji multi-bunsetsu sentence conversion.
+    public var japaneseConnectionMatrix: JapaneseConnectionMatrix?
+    /// Optional memory-mapped Pair 4-gram transliterator (`hi.pair`, `CPAR` v1) for Hindi.
+    public var devanagariTransliterator: DevanagariPairTransliterator?
     /// Ranks candidates by the words before them (sentence starts included), and makes the
     /// bar's next-word predictions. Nil: no context (the table wasn't built).
     /// Swapped once the neural model has loaded (the n-gram table alone until then; 2026-11-25),
@@ -131,7 +140,10 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         get { storedDemotionPenalties }
         set {
             storedDemotionPenalties = newValue
-            queue.async { [self] in queueDemotionPenalties = newValue }
+            queue.async { [self] in
+                queueDemotionPenalties = newValue
+                shallowFusionState.demotionRevision &+= 1
+            }
         }
     }
 
@@ -228,19 +240,26 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     /// button (device-tested 2026-11-10).
     static let personalWordFrequency: UInt8 = 120
     var search: CTCBeamSearch
+    var shallowFusionState = ShallowFusionState()
     /// See `CTCBeamSearch.Parameters.doubleLetterPenalty`.
     var doubleLetterPenalty: Float? = CTCBeamSearch.Parameters.encoderOnly.doubleLetterPenalty
     /// See `CTCBeamSearch.Parameters.capitalizedPenalty`.
     var capitalizedPenalty = CTCBeamSearch.Parameters.encoderOnly.capitalizedPenalty
-    public private(set) var lastTiming: Timing?
+    public internal(set) var lastTiming: Timing?
     /// The last finished swipe's candidates and their scores without the context term (search,
     /// learned boosts and demotions, template), for pair decoding (`revisePair`).
     public internal(set) var lastSwipeScores: [String: Double] = [:]
     /// Rank with the template term (item 23). Off only to compare in tests.
     var usesTemplate = true
 
-    public init(encoder: CoreMLSwipeEncoder, lexicon: Lexicon, contextModel: (any ContextModel)?) {
+    public init(
+        encoder: CoreMLSwipeEncoder,
+        lexicon: Lexicon,
+        contextModel: (any ContextModel)?,
+        reranker: CoreMLSwipeReranker? = nil
+    ) {
         self.encoder = encoder
+        self.reranker = reranker
         self.lexicon = lexicon
         storedContextModel = contextModel
         search = CTCBeamSearch(lexicon: lexicon, parameters: .encoderOnly)
@@ -286,14 +305,11 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         // The n-gram model scores sentence starts too, so context is used whenever it's loaded.
         let useContext = contextModel != nil
         search.parameters = useContext ? .withContextModel : .encoderOnly
-        if !recording {
-            search.parameters.beamWidth = Self.previewBeamWidth
-        }
+        if !recording { search.parameters.beamWidth = Self.previewBeamWidth }
         search.parameters.doubleLetterPenalty = doubleLetterPenalty
         search.parameters.capitalizedPenalty = capitalizedPenalty
-
         let searchStart = ProcessInfo.processInfo.systemUptime
-        guard var candidates = searchCandidates(emissions, isCancelled: isCancelled) else {
+        guard var candidates = searchCandidates(emissions, context: context, isCancelled: isCancelled) else {
             SwipeSignposts.end(signpost, timing: timing, encoder: "cancelled", context: "none")
             return []
         }
@@ -302,9 +318,12 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
         let contextStart = ProcessInfo.processInfo.systemUptime
         timing.search = (contextStart - searchStart) * 1000
 
-        let base = candidates.map(\.score)
-        if useContext {
-            addContextTerms(to: &candidates, context: context)
+        var base = candidates.map(\.score)
+        let rawContext = useContext ? addContextTerms(to: &candidates, context: context) : nil
+        if recording, !path.isTwoThumbs, let reranker {
+            applyReranker(
+                reranker, to: &candidates, bases: &base, rawContextScores: rawContext, emissions: emissions
+            )
         }
         // Sorted with their scores before the context term (a stable order for ties, as before).
         let order = candidates.indices.sorted { candidates[$0].score > candidates[$1].score }
@@ -324,8 +343,11 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
 extension SwipeDecoderEngine {
     /// The dictionary search, the extra word lists' searches and the user's own adjustments,
     /// best first; nil when cancelled.
-    private func searchCandidates(_ emissions: Emissions, isCancelled: (() -> Bool)?) -> [CTCBeamSearch.Candidate]? {
+    private func searchCandidates(
+        _ emissions: Emissions, context: [String], isCancelled: (() -> Bool)?
+    ) -> [CTCBeamSearch.Candidate]? {
         let output = EncoderOutput(logProbs: emissions.logProbs, steps: emissions.steps, classes: emissions.classes)
+        search.biasTable = shallowFusionBiasTable(for: lexicon, isMain: true, context: context)
         var candidates = search.search(
             output, letterClass: emissions.letterClass, blankClass: emissions.blankClass, limit: Self.searchLimit,
             isCancelled: isCancelled
@@ -334,7 +356,10 @@ extension SwipeDecoderEngine {
             return nil
         }
         for extra in extraLexicons where extra.script == lexicon.script {
-            let extraSearch = CTCBeamSearch(lexicon: extra, parameters: search.parameters)
+            var extraSearch = CTCBeamSearch(lexicon: extra, parameters: search.parameters)
+            if extra.isDictionaryPack || extra.entryCount > Self.searchLimit {
+                extraSearch.biasTable = shallowFusionBiasTable(for: extra, isMain: false, context: context)
+            }
             candidates += extraSearch.search(
                 output, letterClass: emissions.letterClass, blankClass: emissions.blankClass, limit: Self.searchLimit
             )
@@ -345,45 +370,5 @@ extension SwipeDecoderEngine {
         }
         candidates.sort { $0.score > $1.score }
         return Array(candidates.prefix(Self.searchLimit))
-    }
-
-    /// Adds the template term to each candidate's score; returns the terms (nil where none).
-    private func addTemplateTerms(
-        to candidates: inout [CTCBeamSearch.Candidate], path: SwipePath, emissions: Emissions
-    ) {
-        guard usesTemplate, !path.isTwoThumbs,
-              let geometry = SwipeTemplate.Geometry(
-                  features: emissions.features, centres: emissions.letterCentres, script: lexicon.script
-              )
-        else { return }
-        for index in candidates.indices {
-            candidates[index].score += (candidates[index].key.isEmpty
-                ? geometry.term(for: candidates[index].spelling)
-                : geometry.term(forKey: candidates[index].key)) ?? 0
-        }
-    }
-
-    /// Adds the context model's term (blended with the user's unigram and pair tables) to each
-    /// candidate's score.
-    private func addContextTerms(to candidates: inout [CTCBeamSearch.Candidate], context: [String]) {
-        guard let contextModel, !candidates.isEmpty else { return }
-        let spellings = candidates.map(\.spelling)
-        let scores = Self.blendPersonalContext(
-            model: contextModel, unigrams: queueUnigramTable, phrases: queuePhraseTable,
-            session: queueSessionCache, candidates: spellings, after: context
-        )
-        for index in candidates.indices {
-            candidates[index].score += search.parameters.alpha * ContextScore.swipeScore(Double(scores[index]))
-        }
-    }
-
-    /// A finished swipe's timing and its scores without the context term, for pair decoding.
-    private func record(_ candidates: [CTCBeamSearch.Candidate], bases: [Double], timing: Timing) {
-        lastTiming = timing
-        var swipeScores: [String: Double] = [:]
-        for (candidate, base) in zip(candidates, bases) where swipeScores[candidate.spelling] == nil {
-            swipeScores[candidate.spelling] = base
-        }
-        lastSwipeScores = swipeScores
     }
 }

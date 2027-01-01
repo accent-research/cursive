@@ -52,6 +52,7 @@ public extension KeyboardSettings {
         settings.learningEnabled = flag(BoolKey.learningEnabled, true)
         settings.learnedDataInBackups = flag(BoolKey.learnedDataInBackups, false)
         settings.learnPhrases = flag(BoolKey.learnPhrases, false)
+        settings.lockWordLists = flag(BoolKey.lockWordLists, false)
         settings.predictionsEnabled = flag(BoolKey.predictionsEnabled, true)
         settings.typingSuggestionsEnabled = flag(BoolKey.typingSuggestionsEnabled, true)
         settings.autocorrectEnabled = flag(BoolKey.autocorrectEnabled, true)
@@ -150,6 +151,7 @@ public extension KeyboardSettings {
         store.set(learningEnabled, forKey: BoolKey.learningEnabled)
         store.set(learnedDataInBackups, forKey: BoolKey.learnedDataInBackups)
         store.set(learnPhrases, forKey: BoolKey.learnPhrases)
+        store.set(lockWordLists, forKey: BoolKey.lockWordLists)
         store.set(predictionsEnabled, forKey: BoolKey.predictionsEnabled)
         store.set(typingSuggestionsEnabled, forKey: BoolKey.typingSuggestionsEnabled)
         store.set(autocorrectEnabled, forKey: BoolKey.autocorrectEnabled)
@@ -243,6 +245,7 @@ public extension KeyboardSettings {
     static var storedKeys: [String] {
         allNumericSpecs.map(\.key) + [
             BoolKey.wordDeleteEnabled, BoolKey.learningEnabled, BoolKey.learnedDataInBackups, BoolKey.learnPhrases,
+            BoolKey.lockWordLists,
             BoolKey.predictionsEnabled, BoolKey.typingSuggestionsEnabled, BoolKey.autocorrectEnabled,
             CorrectionStrength.key, OffensiveWordSetting.key, BoolKey.doubleSpacePeriodEnabled,
             BoolKey.smartPunctuationEnabled,

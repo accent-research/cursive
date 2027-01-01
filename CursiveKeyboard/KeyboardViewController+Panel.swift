@@ -74,6 +74,7 @@ extension KeyboardViewController {
         }
         panel.sortsByUse = keyboardDefaults.bool(forKey: Self.sortByUseKey)
         clearSuggestions()
+        preparePanelLockOnOpen()
         panel.showMainPage()
         refreshPanel()
         panel.isHidden = false
@@ -82,25 +83,31 @@ extension KeyboardViewController {
 
     func refreshPanel() {
         let words = learnedWords.wordsByStatus(lexicon: lexicon)
-        let state = KeyboardPanelView.State(
+        let demoted = learnedWords.rankedLower()
+        let locked = arePanelWordListsLocked
+        var state = KeyboardPanelView.State(
             privateMode: isPrivateModeOn,
             privateModeIsAutomatic: isSensitiveField,
             learningEnabled: keyboardView.settings.learningEnabled,
-            learnedWords: words.learned.map {
+            learnedWords: locked ? [] : words.learned.map {
                 KeyboardPanelView.LearnedWord(
                     word: $0.word,
                     count: $0.count,
                     added: learnedWords.added.contains($0.word)
                 )
             },
-            notYetSwipeable: words.notYetSwipeable
+            notYetSwipeable: locked ? [] : words.notYetSwipeable
                 .map { KeyboardPanelView.LearnedWord(word: $0.word, count: $0.count) },
-            addedNotInPersonalDictionary: isSensitiveField ? [] : learnedWords.addedNotInPersonalDictionary,
-            demotedWords: learnedWords.rankedLower().sorted()
+            addedNotInPersonalDictionary: (isSensitiveField || locked)
+                ? []
+                : learnedWords.addedNotInPersonalDictionary,
+            demotedWords: locked ? [] : demoted.sorted()
         )
-        var shown = state
-        shown.hasEmojiHistory = !emojiHistory.recents.isEmpty || !emojiHistory.tones.isEmpty
-        panel.show(shown)
+        state.wordListsLocked = locked
+        state.wordListsLockNotice = locked ? panelWordListLock.notice : nil
+        state.hasStoredLearnedData = !words.learned.isEmpty || !words.notYetSwipeable.isEmpty || !demoted.isEmpty
+        state.hasEmojiHistory = !emojiHistory.recents.isEmpty || !emojiHistory.tones.isEmpty
+        panel.show(state)
     }
 
     /// Private mode from the panel. Turning it on also clears what the bar shows about a word
@@ -119,6 +126,7 @@ extension KeyboardViewController {
         switch action {
         case .close:
             endPanelSearch()
+            resetPanelWordListLock(sessionEnding: false)
             panel.isHidden = true
             return
         case let .setSortByUse(byUse):
@@ -132,7 +140,11 @@ extension KeyboardViewController {
             return
         case .hideKeyboard:
             endPanelSearch()
+            resetPanelWordListLock(sessionEnding: false)
             hideKeyboard()
+            return
+        case .unlockWordLists:
+            unlockPanelWordLists()
             return
         case let .setPrivateMode(isOn):
             setPrivateMode(isOn)

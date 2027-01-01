@@ -162,14 +162,28 @@ struct KeyboardMemoryTests {
             env.languagePacksContainerURL = packsDir
             env.learningDirectory = learningDir
             let baseLex = try #require(keyboard.controller.lexicon)
-            keyboard.controller.decoderEngine = TestModels.engine(lexicon: baseLex)
+            let engine = try #require(TestModels.engine(lexicon: baseLex))
+            let initialReranker = engine.reranker
+            keyboard.controller.decoderEngine = engine
             for lang in [KeyboardLanguage.zhHans, .ja, .hi, .th, .enUS] {
                 keyboard.controller.applyActiveLanguage(lang)
                 keyboard.controller.updatePredictions()
                 keyboard.controller.flushBarWork()
+                #expect(keyboard.controller.decoderEngine?.reranker === initialReranker)
             }
         }
         #expect(box.isFreed, "still alive: \(box.survivors)")
+    }
+
+    @Test(.enabled(if: TestModels.rerankerURL != nil))
+    func rerankerLoadFootprintFitsExtensionBudget() throws {
+        let url = try #require(TestModels.rerankerURL)
+        let before = MemoryFootprint.megabytes()
+        let reranker = try #require(CoreMLSwipeReranker(compiledModelURL: url))
+        let delta = MemoryFootprint.megabytes() - before
+        print(String(format: "CoreMLSwipeReranker load RSS delta: %.2f MB (before %.2f MB)", delta, before))
+        #expect(reranker.beta > 0)
+        #expect(delta < 4.0)
     }
 }
 

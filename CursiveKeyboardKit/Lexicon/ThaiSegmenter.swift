@@ -43,12 +43,12 @@ public nonisolated enum ThaiSegmenter {
         var isUnknownStep: [Bool]
     }
 
-    private static let maxWordScalars = 24
+    static let maxWordScalars = 24
     private static let maxActivePrefixScalars = 16
-    private static let wordBoundaryPenalty = 4.5
-    private static let unknownScalarScore = -18.0
-    private static let ignoredScalarCode: UInt8 = 254
-    private static let invalidScalarCode: UInt8 = 255
+    static let wordBoundaryPenalty = 4.5
+    static let unknownScalarScore = -18.0
+    static let ignoredScalarCode: UInt8 = 254
+    static let invalidScalarCode: UInt8 = 255
 
     public static func isThaiScalar(_ scalar: UnicodeScalar) -> Bool {
         (0x0E01 ... 0x0E4E).contains(scalar.value)
@@ -70,21 +70,38 @@ public nonisolated enum ThaiSegmenter {
     }
 
     /// Negative-cost DP segmentation over space-free Thai text using exact lexicon lookups.
-    /// Adjacent unknown scalars are coalesced into a single OOV token.
-    public static func segment(_ text: String, lexicons: [Lexicon]) -> [String] {
+    /// When `contextModel` is supplied, runs a compact K=3 beam-Viterbi blending unigram scores
+    /// with bigram/trigram contextual log-probabilities. Adjacent unknown scalars are coalesced
+    /// into a single OOV token.
+    public static func segment(
+        _ text: String,
+        lexicons: [Lexicon],
+        contextModel: (any ContextModel)? = nil,
+        priorContext: [String] = []
+    ) -> [String] {
         let scalars = Array(text.unicodeScalars)
         guard !scalars.isEmpty else { return [] }
         guard !lexicons.isEmpty else { return [text] }
+        if let contextModel {
+            let beam = computeBeamDP(
+                scalars: scalars, lexicons: lexicons, contextModel: contextModel, priorContext: priorContext
+            )
+            return beam.reconstruct(upTo: scalars.count)
+        }
         let table = computeDP(scalars: scalars, lexicons: lexicons)
         return reconstruct(scalars: scalars, table: table, upTo: scalars.count)
     }
 
     /// Splits `text` before the cursor into preceding context words (for `NGramModel`), an optional
     /// active prefix being typed/completed, and whether the end of `text` lands on a known word boundary.
-    public static func analyze(before text: String, lexicons: [Lexicon]) -> Analysis {
+    public static func analyze(
+        before text: String,
+        lexicons: [Lexicon],
+        contextModel: (any ContextModel)? = nil
+    ) -> Analysis {
         let run = trailingThaiRun(in: text)
         if run.isEmpty {
-            let context = spaceTerminatedContext(before: text, lexicons: lexicons)
+            let context = spaceTerminatedContext(before: text, lexicons: lexicons, contextModel: contextModel)
             return Analysis(context: context, activePrefix: "", exactBoundary: false)
         }
         let prefixText = String(text.dropLast(run.count))
@@ -93,29 +110,61 @@ public nonisolated enum ThaiSegmenter {
             return Analysis(context: priorWords, activePrefix: run, exactBoundary: false)
         }
         let scalars = Array(run.unicodeScalars)
-        let table = computeDP(scalars: scalars, lexicons: lexicons)
         let total = scalars.count
-        if table.unknownCounts[total] == 0 {
-            let words = reconstruct(scalars: scalars, table: table, upTo: total)
+        if let contextModel {
+            let beam = computeBeamDP(
+                scalars: scalars, lexicons: lexicons, contextModel: contextModel, priorContext: priorWords
+            )
+            return analyzeResult(
+                scalars: scalars, total: total, priorWords: priorWords, lexicons: lexicons,
+                unknownAt: { beam.unknownCount(at: $0) },
+                scoreAt: { beam.bestScore(at: $0) },
+                reconstructUpTo: { beam.reconstruct(upTo: $0) }
+            )
+        }
+        let table = computeDP(scalars: scalars, lexicons: lexicons)
+        return analyzeResult(
+            scalars: scalars, total: total, priorWords: priorWords, lexicons: lexicons,
+            unknownAt: { table.unknownCounts[$0] },
+            scoreAt: { table.scores[$0] },
+            reconstructUpTo: { reconstruct(scalars: scalars, table: table, upTo: $0) }
+        )
+    }
+
+    private static func analyzeResult( // swiftlint:disable:this function_parameter_count
+        scalars: [UnicodeScalar],
+        total: Int,
+        priorWords: [String],
+        lexicons: [Lexicon],
+        unknownAt: (Int) -> Int,
+        scoreAt: (Int) -> Double,
+        reconstructUpTo: (Int) -> [String]
+    ) -> Analysis {
+        if unknownAt(total) == 0 {
+            let words = reconstructUpTo(total)
             if let lastWord = words.last, hasLongerCompletion(for: lastWord, in: lexicons) {
                 return Analysis(context: priorWords + words.dropLast(), activePrefix: lastWord, exactBoundary: true)
             }
             return Analysis(context: priorWords + words, activePrefix: "", exactBoundary: true)
         }
-        if let split = bestPrefixSplit(scalars: scalars, table: table, lexicons: lexicons) {
-            let beforeSplit = reconstruct(scalars: scalars, table: table, upTo: split)
+        if let split = bestPrefixSplit(
+            scalars: scalars, unknownAt: unknownAt, scoreAt: scoreAt, lexicons: lexicons
+        ) {
+            let beforeSplit = reconstructUpTo(split)
             let active = String(String.UnicodeScalarView(scalars[split ..< total]))
             return Analysis(context: priorWords + beforeSplit, activePrefix: active, exactBoundary: false)
         }
-        let segments = reconstruct(scalars: scalars, table: table, upTo: total)
+        let segments = reconstructUpTo(total)
         return Analysis(
             context: priorWords + segments.dropLast(),
-            activePrefix: segments.last ?? run,
+            activePrefix: segments.last ?? String(String.UnicodeScalarView(scalars)),
             exactBoundary: false
         )
     }
 
-    private static func spaceTerminatedContext(before text: String, lexicons: [Lexicon]) -> [String] {
+    private static func spaceTerminatedContext(
+        before text: String, lexicons: [Lexicon], contextModel: (any ContextModel)?
+    ) -> [String] {
         var trimmed = text
         while let last = trimmed.last, last.isWhitespace {
             trimmed.removeLast()
@@ -125,7 +174,7 @@ public nonisolated enum ThaiSegmenter {
             return SwipeContext.words(before: text)
         }
         let prior = priorContextWords(before: String(trimmed.dropLast(trail.count)), lexicons: lexicons)
-        let segmented = segment(trail, lexicons: lexicons)
+        let segmented = segment(trail, lexicons: lexicons, contextModel: contextModel, priorContext: prior)
         return Array((prior + segmented).suffix(SwipeContext.maxWords))
     }
 
@@ -149,7 +198,7 @@ public nonisolated enum ThaiSegmenter {
         return Array(expandedReversed.prefix(SwipeContext.maxWords).reversed())
     }
 
-    private static func thaiScalarCodes(for scalars: [UnicodeScalar]) -> [UInt8] {
+    static func thaiScalarCodes(for scalars: [UnicodeScalar]) -> [UInt8] {
         scalars.map { scalar in
             if ScriptAlphabet.isIgnored(scalar, for: .thai) {
                 return ignoredScalarCode
@@ -158,7 +207,7 @@ public nonisolated enum ThaiSegmenter {
         }
     }
 
-    private static func isBetter(score: Double, unknown: Int, than otherScore: Double, _ otherUnknown: Int) -> Bool {
+    static func isBetter(score: Double, unknown: Int, than otherScore: Double, _ otherUnknown: Int) -> Bool {
         if otherUnknown == Int.max { return true }
         if unknown != otherUnknown { return unknown < otherUnknown }
         return score > otherScore
@@ -189,16 +238,17 @@ public nonisolated enum ThaiSegmenter {
 
     private static func bestPrefixSplit(
         scalars: [UnicodeScalar],
-        table: DPResult,
+        unknownAt: (Int) -> Int,
+        scoreAt: (Int) -> Double,
         lexicons: [Lexicon]
     ) -> Int? {
         let total = scalars.count
         let minSplit = max(0, total - maxActivePrefixScalars)
         var best: PrefixCandidate?
-        for split in minSplit ..< total where table.unknownCounts[split] == 0 {
+        for split in minSplit ..< total where unknownAt(split) == 0 {
             let candidate = String(String.UnicodeScalarView(scalars[split ..< total]))
             guard hasPrefixMatch(for: candidate, in: lexicons) else { continue }
-            let score = table.scores[split]
+            let score = scoreAt(split)
             let prefixLen = total - split
             if let current = best {
                 if score > current.score || (score == current.score && prefixLen > current.prefixLen) {
@@ -211,7 +261,7 @@ public nonisolated enum ThaiSegmenter {
         return best?.split
     }
 
-    private static func exactFrequency(of word: String, in lexicons: [Lexicon]) -> UInt8? {
+    static func exactFrequency(of word: String, in lexicons: [Lexicon]) -> UInt8? {
         var best: UInt8?
         for lexicon in lexicons {
             for entry in lexicon.lookup(word) where entry.spelling == word {
@@ -342,57 +392,5 @@ extension ThaiSegmenter {
                 bestFreq[slot] = max(bestFreq[slot], Int16(freq))
             }
         }
-    }
-
-    private static func hasLongerCompletion(for word: String, in lexicons: [Lexicon]) -> Bool {
-        let wordCount = word.unicodeScalars.count
-        for lexicon in lexicons {
-            guard let key = LexiconFormat.key(for: word, script: lexicon.script),
-                  let start = lexicon.node(forKey: key)
-            else { continue }
-            if subtreeHasMatch(
-                in: lexicon, from: start, maxMatches: 6,
-                matching: { $0 != word && $0.unicodeScalars.count > wordCount && $0.hasPrefix(word) }
-            ) {
-                return true
-            }
-        }
-        return false
-    }
-
-    private static func hasPrefixMatch(for prefix: String, in lexicons: [Lexicon]) -> Bool {
-        for lexicon in lexicons {
-            guard let key = LexiconFormat.key(for: prefix, script: lexicon.script),
-                  let start = lexicon.node(forKey: key)
-            else { continue }
-            if subtreeHasMatch(
-                in: lexicon, from: start, maxMatches: 1,
-                matching: { $0.hasPrefix(prefix) || lexicon.script.key(for: $0)?.starts(with: key) == true }
-            ) {
-                return true
-            }
-        }
-        return false
-    }
-
-    private static func subtreeHasMatch(
-        in lexicon: Lexicon,
-        from start: Lexicon.NodeID,
-        maxMatches: Int,
-        matching predicate: (String) -> Bool
-    ) -> Bool {
-        var stack: [Lexicon.NodeID] = [start]
-        var visited = 0
-        let maxVisited = max(64, maxMatches * 32)
-        while let node = stack.popLast(), visited < maxVisited {
-            visited += 1
-            for entry in lexicon.entries(of: node) where predicate(entry.spelling) {
-                return true
-            }
-            for child in lexicon.children(of: node) {
-                stack.append(child)
-            }
-        }
-        return false
     }
 }

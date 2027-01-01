@@ -179,6 +179,11 @@ extension KeyboardViewController {
             state.pendingAppGroupReloadTarget = self
             return
         }
+        Self.startAppGroupReload(state: state, controller: self)
+    }
+
+    @MainActor
+    private static func startAppGroupReload(state: BackgroundIOState, controller: KeyboardViewController?) {
         state.isReloadingAppGroupDictionaries = true
         state.needsAppGroupReload = false
         state.pendingAppGroupReloadTarget = nil
@@ -190,12 +195,12 @@ extension KeyboardViewController {
             let onBefore: (@Sendable () async -> Void)? = nil
             let onAfter: (@Sendable () async -> Void)? = nil
         #endif
-        Task.detached(priority: .utility) { [weak self] in
+        Task.detached(priority: .utility) { [weak controller] in
             if let onBefore { await onBefore() }
             let result = Self.readAppGroupReload(targets)
             if let onAfter { await onAfter() }
             await MainActor.run {
-                Self.finishAppGroupReload(state: state, controller: self, result: result)
+                Self.finishAppGroupReload(state: state, controller: controller, result: result)
             }
         }
     }
@@ -281,10 +286,8 @@ extension KeyboardViewController {
         }
         state.isReloadingAppGroupDictionaries = false
         if state.needsAppGroupReload {
-            state.needsAppGroupReload = false
             let nextTarget = state.pendingAppGroupReloadTarget ?? controller
-            state.pendingAppGroupReloadTarget = nil
-            nextTarget?.reloadAppGroupDictionariesAsync()
+            Self.startAppGroupReload(state: state, controller: nextTarget)
         }
     }
 

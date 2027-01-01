@@ -22,7 +22,7 @@ import torch.nn.functional as F
 from .augment import augment, augment_pause
 from .data import STEPS, SwipeSet, ctc_length, select, word_to_label
 from .layouts import LAYOUT_NAMES, MAX_KEYS, layout_table, load_all
-from .model import EncoderConfig, SwipeEncoder, parameter_count
+from .model import AuxSpectralAED, EncoderConfig, SwipeEncoder, parameter_count
 from .paths import DATASET_DIR, RUNS_DIR, TRAINING_DIR
 
 DEFAULTS = {
@@ -36,6 +36,7 @@ DEFAULTS = {
     "weight_decay": 1e-4,
     "clip": 1.0,
     "emit_alpha": 0.05,
+    "aed_alpha": 0.0,
     "augment": True,
     "pause_augment": 0.0,
     "model": {},
@@ -126,14 +127,18 @@ def load_split(specs: list[dict], seed: int, device, table, mask, rows, negative
     return DeviceSet(sets, device, table, mask, rows, negatives), counts
 
 
-def losses(model, points, keys, mask, labels, lengths, emit_alpha):
-    log_probs, gate = model(points.transpose(1, 2), keys[..., :2], mask, return_gate=True)
+def losses(model, points, keys, mask, labels, lengths, emit_alpha, return_hidden: bool = False):
+    if return_hidden:
+        log_probs, gate, hidden = model(points.transpose(1, 2), keys[..., :2], mask, return_hidden=True)
+    else:
+        log_probs, gate = model(points.transpose(1, 2), keys[..., :2], mask, return_gate=True)
+        hidden = None
     ctc = F.ctc_loss(
         log_probs.transpose(0, 1), labels, torch.full_like(lengths, STEPS), lengths,
         blank=MAX_KEYS, reduction="none", zero_infinity=True,
     )
     emit = (lengths.to(gate.dtype) - gate.sum(1)).clamp(min=0) ** 2
-    return ctc, emit, log_probs
+    return (ctc, emit, log_probs, hidden) if return_hidden else (ctc, emit, log_probs)
 
 
 def negative_loss(log_probs, labels, lengths, neg_labels, neg_lengths, keep):
@@ -235,8 +240,12 @@ def main():
         init = torch.load(TRAINING_DIR / cfg["init"], map_location="cpu", weights_only=False)
         model.load_state_dict(init["model"])
         print(f"weights from {cfg['init']} (epoch {init.get('epoch')})")
-    decay = [p for p in model.parameters() if p.ndim > 1]
-    no_decay = [p for p in model.parameters() if p.ndim <= 1]
+    aed_head = None
+    if cfg["aed_alpha"] > 0:
+        aed_head = AuxSpectralAED(head_width=model_cfg.head_width, dct=model_cfg.dct).to(device)
+    params = list(model.parameters()) + (list(aed_head.parameters()) if aed_head is not None else [])
+    decay = [p for p in params if p.ndim > 1]
+    no_decay = [p for p in params if p.ndim <= 1]
     opt = torch.optim.AdamW(
         [{"params": decay, "weight_decay": cfg["weight_decay"]}, {"params": no_decay, "weight_decay": 0.0}],
         lr=cfg["lr"], betas=tuple(cfg["betas"]),
@@ -281,7 +290,7 @@ def main():
     for epoch in range(cfg["epochs"]):
         epoch_start = time.time()
         perm = torch.randperm(len(train), device=device, generator=gen)
-        sums = {"ctc": 0.0, "emit": 0.0, "neg": 0.0}
+        sums = {"ctc": 0.0, "emit": 0.0, "aed": 0.0, "neg": 0.0}
         for i in range(steps_per_epoch):
             idx = perm[i * cfg["batch_size"] : (i + 1) * cfg["batch_size"]]
             pts, keys, kmask, krows, labels, lengths = train.batch(idx)
@@ -292,8 +301,17 @@ def main():
                 pts = augment_pause(pts, lengths, cfg["pause_augment"], gen)
             for group in opt.param_groups:
                 group["lr"] = lr_at(step, total_steps, cfg)
-            ctc, emit, log_probs = losses(model, pts, keys, kmask, labels, lengths, cfg["emit_alpha"])
+            if aed_head is not None:
+                ctc, emit, log_probs, hidden = losses(
+                    model, pts, keys, kmask, labels, lengths, cfg["emit_alpha"], return_hidden=True
+                )
+                aed = aed_head(hidden, model.basis(keys[..., :2]), kmask, labels, lengths)
+            else:
+                ctc, emit, log_probs = losses(model, pts, keys, kmask, labels, lengths, cfg["emit_alpha"])
+                aed = None
             loss = ctc.mean() + cfg["emit_alpha"] * emit.mean()
+            if aed is not None:
+                loss = loss + cfg["aed_alpha"] * aed
             neg = None
             if train.neg_labels is not None and cfg["hard_negatives"].get("weight", 0) > 0:
                 unchanged = (labels == original).all(1)
@@ -301,20 +319,22 @@ def main():
                 loss = loss + cfg["hard_negatives"]["weight"] * neg
             opt.zero_grad(set_to_none=True)
             loss.backward()
-            torch.nn.utils.clip_grad_norm_(model.parameters(), cfg["clip"])
+            torch.nn.utils.clip_grad_norm_(params, cfg["clip"])
             opt.step()
             step += 1
             if step % 50 == 0:
                 sums["ctc"], sums["emit"] = ctc.mean().item(), emit.mean().item()
+                sums["aed"] = aed.item() if aed is not None else 0.0
                 sums["neg"] = neg.item() if neg is not None else 0.0
                 rate = (i + 1) / (time.time() - epoch_start)
                 print(f"epoch {epoch + 1} step {i + 1}/{steps_per_epoch} ctc {sums['ctc']:.3f} "
-                      f"emit {sums['emit']:.3f} neg {sums['neg']:.3f} lr {lr_at(step, total_steps, cfg):.2e} {rate:.1f} steps/s", flush=True)
+                      f"emit {sums['emit']:.3f} aed {sums['aed']:.3f} neg {sums['neg']:.3f} "
+                      f"lr {lr_at(step, total_steps, cfg):.2e} {rate:.1f} steps/s", flush=True)
             if args.max_steps and step >= args.max_steps:
                 break
         epoch_time = time.time() - epoch_start
-        record = {"epoch": epoch + 1, "step": step, "train_ctc": sums["ctc"], "train_emit": sums["emit"], "train_neg": sums["neg"],
-                  "epoch_seconds": round(epoch_time, 1)}
+        record = {"epoch": epoch + 1, "step": step, "train_ctc": sums["ctc"], "train_emit": sums["emit"],
+                  "train_aed": sums["aed"], "train_neg": sums["neg"], "epoch_seconds": round(epoch_time, 1)}
         if (epoch + 1) % cfg["eval_every"] == 0 or epoch + 1 == cfg["epochs"] or args.max_steps:
             record |= evaluate(model, dev, cfg["batch_size"], cfg["emit_alpha"])
         print(json.dumps(record), flush=True)

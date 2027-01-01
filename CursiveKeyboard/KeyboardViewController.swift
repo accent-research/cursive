@@ -133,6 +133,7 @@ final class KeyboardViewController: UIInputViewController {
     /// The settings panel, made the first time it's needed (cold start doesn't build it;
     /// see `panel` and `showPanel` in `+Learning.swift`).
     var panelIfLoaded: KeyboardPanelView?
+    var panelWordListLock = PanelWordListLock()
     /// The swipe decoder (see `SwipeDecoderEngine`) and a debug readout of its cost, shown in
     /// place of the suggestions bar when turned on (long-press the settings button).
     var decoderEngine: SwipeDecoderEngine?
@@ -337,6 +338,7 @@ extension KeyboardViewController {
             }
             pendingWordDeleteUndo = nil
             retroactiveUndoBar = nil
+            suggestionBar.showRevisionPill(nil)
             clearPinyinComposition()
             clearJapaneseComposition()
             clearHindiComposition()

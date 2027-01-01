@@ -86,6 +86,7 @@ public extension KeyboardSettings {
         public static let learningEnabled = "learningEnabled"
         public static let learnedDataInBackups = "learnedDataInBackups"
         public static let learnPhrases = "learnPhrases"
+        public static let lockWordLists = "lockWordLists"
         public static let predictionsEnabled = "predictionsEnabled"
         public static let typingSuggestionsEnabled = "typingSuggestionsEnabled"
         public static let autocorrectEnabled = "autocorrectEnabled"

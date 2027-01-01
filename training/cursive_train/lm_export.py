@@ -166,7 +166,7 @@ def main():
     parser.add_argument("--check", type=int, default=500)
     args = parser.parse_args()
     package = export(args.checkpoint, args.name, args.precision)
-    if args.check and platform.system() == "Darwin":
+    if args.check and platform.system() == "Darwin" and AUTOCORRECT_SET.exists():
         check(args.checkpoint, package, args.check, args.precision == "int8")
 
 

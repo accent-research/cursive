@@ -105,4 +105,39 @@ extension KeyboardView {
         }
         return fold.map { $0.frame.intersection(bounds) }
     }
+
+    /// The letter keys and the shift key, the only keys whose look depends on shift.
+    func refreshShiftLabels() {
+        let effectiveShift = currentLayer == .letters ? shiftState : .off
+        for key in keyViews.joined() {
+            switch key.spec.action {
+            case .character, .shift, .capsLock:
+                key.configure(shift: effectiveShift)
+            default:
+                break
+            }
+        }
+    }
+
+    func refreshUppercaseLetters() {
+        let upper = settings.uppercaseKeys && currentLayer == .letters
+        for key in keyViews.joined() {
+            key.showsUppercaseLetters = upper
+        }
+    }
+
+    func refreshLabels() {
+        let effectiveShift = currentLayer == .letters ? shiftState : .off
+        for key in keyViews.flatMap(\.self) {
+            key.configure(shift: effectiveShift)
+            if case let .character(char) = key.spec.action, settings.symbolHintsShown {
+                key.hint = KeyboardLayout.secondary(for: char, layer: currentLayer, letters: letterLayout)
+            } else if key.spec.action == .emoji, settings.symbolHintsShown {
+                // What holding it opens.
+                key.hint = currentLayer == .math ? "123" : "π∫"
+            } else {
+                key.hint = nil
+            }
+        }
+    }
 }

@@ -27,8 +27,8 @@ extension KeyboardView {
         }
     }
 
-    /// Whether the letters layer uses the iPad's full-width staggered rows (`1.5`-unit Tab,
-    /// `1.8`-unit Caps Lock, `2.0`-unit Shift).
+    /// Whether the letters layer uses the iPad's full-width staggered rows (`1.25`-unit Tab,
+    /// `1.55`-unit Caps Lock, `2.0`-unit Left Shift / `1.5`-unit Right Shift).
     public var usesPadFullWidthLayout: Bool {
         padKeyWidth == .fullWidth && !letterLayout.isGrid
     }
@@ -54,16 +54,41 @@ extension KeyboardView {
     public func takeWordTapContext(for word: String) -> TapContext? {
         defer { wordTaps.reset() }
         guard wordTaps.isValid,
-              word.allSatisfy(\.isLetter),
+              word.unicodeScalars.allSatisfy({
+                  CharacterSet.letters.contains($0) || CharacterSet.nonBaseCharacters.contains($0)
+              }),
               let key = LexiconFormat.key(for: word, script: letterLayout.script),
-              key.count == word.count,
-              key.count >= 2,
+              key.count >= 1,
               wordTaps.letters == key,
               wordTaps.points.count == key.count,
               !wordTaps.keyCentres.isEmpty,
               wordTaps.keyCentres.count <= LexiconFormat.maxAlphabetSize
         else { return nil }
         return TapContext(points: wordTaps.points, keyCentres: wordTaps.keyCentres)
+    }
+
+    /// Non-destructively snapshots current Latin tap coordinates for live Pinyin composition.
+    public func currentPinyinTapContext(for cleanLetters: String) -> TapContext? {
+        guard wordTaps.isValid,
+              let key = LexiconFormat.key(for: cleanLetters, script: .latin),
+              !key.isEmpty,
+              wordTaps.letters == key,
+              wordTaps.points.count == key.count,
+              !wordTaps.keyCentres.isEmpty,
+              wordTaps.keyCentres.count <= LexiconFormat.maxAlphabetSize
+        else { return nil }
+        return TapContext(points: wordTaps.points, keyCentres: wordTaps.keyCentres)
+    }
+
+    /// Drops `count` leading buffered taps after committing a Pinyin prefix candidate.
+    public func dropLeadingWordTaps(_ count: Int) {
+        guard count > 0 else { return }
+        if wordTaps.isValid, count < wordTaps.letters.count, wordTaps.points.count == wordTaps.letters.count {
+            wordTaps.letters.removeFirst(count)
+            wordTaps.points.removeFirst(count)
+        } else {
+            wordTaps.reset()
+        }
     }
 
     /// Simulates a finger tap lifting at `point` in `KeyboardView` coordinates (used by tests).
@@ -86,7 +111,7 @@ extension KeyboardView {
         case let .character(char):
             guard let letter = singleLetterIndex(char) else { return }
             guard currentLayer == .letters, let point, wordTaps.isValid,
-                  wordTaps.points.count < TypingSuggestions.maxCorrectedLength,
+                  wordTaps.points.count < Autocorrection.maxSplitTokenLength,
                   let frame = currentPitchFrame()
             else {
                 wordTaps.invalidate()
@@ -165,7 +190,7 @@ extension KeyboardView {
             }
         }
         let unwrapped = rawCentres.compactMap(\.self)
-        guard unwrapped.count >= min(count, 20), !xSpacings.isEmpty, rowYs.count >= 3 else { return nil }
+        guard unwrapped.count >= min(count, 16), !xSpacings.isEmpty, rowYs.count >= 3 else { return nil }
         xSpacings.sort()
         let ySpacings = zip(rowYs, rowYs.dropFirst()).map { $1 - $0 }.filter { $0 > 0 }.sorted()
         guard let pitchX = median(of: xSpacings), pitchX > 1,

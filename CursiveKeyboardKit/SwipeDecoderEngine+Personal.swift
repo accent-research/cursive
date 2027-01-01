@@ -13,7 +13,8 @@ extension SwipeDecoderEngine {
     /// lifts "the" everywhere); out-of-dictionary and personal-dictionary words still receive
     /// the search-stage boost.
     func applyPersonalAdjustments(to candidates: inout [CTCBeamSearch.Candidate]) {
-        let usesMarginalUnigrams = (contextModel?.unigramLogProbabilities(of: ["the"]).first ?? nil) != nil
+        let probe = candidates.first?.spelling ?? lexicon.spelling(atEntry: 0) ?? "the"
+        let usesMarginalUnigrams = (contextModel?.unigramLogProbabilities(of: [probe]).first ?? nil) != nil
         for index in candidates.indices {
             let spelling = candidates[index].spelling
             let isExtraWord = personalWords.contains(spelling)
@@ -70,6 +71,48 @@ extension SwipeDecoderEngine {
     func runEncoder(_ features: [Float], _ inputs: KeyInputs) -> EncoderOutput? {
         encoder.run(features: features, centres: inputs.centres, used: inputs.mask)
     }
+
+    /// Adds the template term to each candidate's score.
+    func addTemplateTerms(
+        to candidates: inout [CTCBeamSearch.Candidate], path: SwipePath, emissions: Emissions
+    ) {
+        guard usesTemplate, !path.isTwoThumbs,
+              let geometry = SwipeTemplate.Geometry(
+                  features: emissions.features, centres: emissions.letterCentres, script: lexicon.script
+              )
+        else { return }
+        for index in candidates.indices {
+            candidates[index].score += (candidates[index].key.isEmpty
+                ? geometry.term(for: candidates[index].spelling)
+                : geometry.term(forKey: candidates[index].key)) ?? 0
+        }
+    }
+
+    /// Adds the context model's term (blended with the user's unigram and pair tables) to each
+    /// candidate's score, returning raw (unclamped) context log-probabilities for reranking.
+    @discardableResult
+    func addContextTerms(to candidates: inout [CTCBeamSearch.Candidate], context: [String]) -> [Float]? {
+        guard let contextModel, !candidates.isEmpty else { return nil }
+        let spellings = candidates.map(\.spelling)
+        let scores = Self.blendPersonalContext(
+            model: contextModel, unigrams: queueUnigramTable, phrases: queuePhraseTable,
+            session: queueSessionCache, candidates: spellings, after: context
+        )
+        for index in candidates.indices {
+            candidates[index].score += search.parameters.alpha * ContextScore.swipeScore(Double(scores[index]))
+        }
+        return scores
+    }
+
+    /// A finished swipe's timing and its scores without the context term, for pair decoding.
+    func record(_ candidates: [CTCBeamSearch.Candidate], bases: [Double], timing: Timing) {
+        lastTiming = timing
+        var swipeScores: [String: Double] = [:]
+        for (candidate, base) in zip(candidates, bases) where swipeScores[candidate.spelling] == nil {
+            swipeScores[candidate.spelling] = base
+        }
+        lastSwipeScores = swipeScores
+    }
 }
 
 public extension SwipeDecoderEngine {
@@ -99,6 +142,7 @@ public extension SwipeDecoderEngine {
     /// Replaces the memory-mapped dictionary pack lexicons asynchronously.
     func setDictionaryPackLexicons(_ lexicons: [Lexicon]) {
         packLexicons = lexicons
+        queue.async { [self] in shallowFusionState.packRevision &+= 1 }
     }
 
     /// Replaces the in-memory `UILexicon` contact lexicon asynchronously, indexing only words not
@@ -108,6 +152,8 @@ public extension SwipeDecoderEngine {
     }
 
     internal func rebuildSupplementaryLexicon(_ words: [String]) {
+        shallowFusionState.supplementaryWords = Set(words)
+        shallowFusionState.supplementaryRevision &+= 1
         var seen = Set<String>()
         let missing = words.filter { word in
             guard !personalWords.contains(word),

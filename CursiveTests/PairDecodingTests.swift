@@ -285,19 +285,108 @@ struct PairDecodingTests {
     }
 }
 
-private final class MockSentenceEndScorer: NextWordScorer, @unchecked Sendable {
-    let endScores: [String: Float]
+extension PairDecodingTests {
+    @Test func tapSentenceEndRescoringRescuesFinalTypoAndPreservesAbbreviationsAndUnknowns() throws {
+        guard let keyboard = try keyboard() else { return }
+        let engine = try #require(keyboard.controller.decoderEngine)
+        let originalContext = engine.contextModel
+        defer { engine.contextModel = originalContext }
+        let ngram = try #require((originalContext as? BlendedContextModel)?.ngram ?? (originalContext as? NGramModel))
+        engine.contextModel = BlendedContextModel(
+            ngram: ngram,
+            neural: MockSentenceEndScorer(
+                wordScores: ["the": -1.5, "then": -2.5], defaultWordScore: -10.0,
+                endScores: ["the": -12.0, "then": -0.2, "thn": -4.0], defaultEndScore: -10.0
+            ),
+            weight: 0.7
+        )
+        let wordCtx: ([String]) -> [Float]? = { words in
+            words.map { $0.lowercased() == "the" ? -2.2 : ($0.lowercased() == "then" ? -3.2 : -10.0) }
+        }
+        let eos: ([String]) -> Float? = { words in
+            ["the": -12.0, "then": -0.2, "thn": -4.0][words.last?.lowercased() ?? ""] ?? -10.0
+        }
+        let lex = engine.lexicon
+        #expect(Autocorrection.correction(
+            for: "thn", lexicons: [lex], strength: .balanced, atSentenceStart: false,
+            contextLogProbabilities: wordCtx, pairLogProbability: nil, endLogProbability: nil
+        ) == "the")
+        #expect(Autocorrection.correction(
+            for: "thn", lexicons: [lex], strength: .balanced, atSentenceStart: false,
+            contextLogProbabilities: wordCtx, pairLogProbability: nil, endLogProbability: eos
+        ) == "then")
+        #expect(Autocorrection.correction(
+            for: "Kaelen", lexicons: [lex], strength: .balanced, atSentenceStart: false,
+            contextLogProbabilities: { $0.map { _ in Float(-6.0) } }, pairLogProbability: nil,
+            endLogProbability: { _ in -1.5 }
+        ) == nil)
+        keyboard.appSetsText("thn")
+        keyboard.type(".")
+        #expect(keyboard.text == "the.")
+        keyboard.appSetsText("Talk to Mr")
+        keyboard.type(".")
+        #expect(keyboard.text == "Talk to Mr.")
+        keyboard.appSetsText("We saw thn")
+        keyboard.type(" ")
+        #expect(keyboard.text == "We saw the ")
+        keyboard.appSetsText("We saw thn")
+        keyboard.type(".")
+        #expect(keyboard.text == "We saw then.")
+        keyboard.backspace()
+        #expect(keyboard.text == "We saw thn")
+    }
+}
 
-    init(endScores: [String: Float]) {
+extension PairDecodingTests {
+    @Test func swipeToTapLookAheadRevisesAndUndoesAcrossDirectAndManualSpace() throws {
+        guard let direct = try keyboard() else { return }
+        swipe(direct, Self.first)
+        #expect(direct.text == "in")
+        direct.type("sorry ")
+        #expect(direct.text == "I'm sorry ", "direct tap after swipe triggers look-ahead revision")
+        direct.tap(.backspace)
+        #expect(direct.text == "in sorry ")
+        #expect(direct.controller.keptPairOriginals.contains("in"))
+
+        guard let spaced = try keyboard() else { return }
+        swipe(spaced, Self.first)
+        spaced.type(" sorry ")
+        #expect(spaced.text == "I'm sorry ", "manual space + tap after swipe triggers look-ahead revision")
+        spaced.tap(.backspace)
+        #expect(spaced.text == "in sorry ")
+
+        guard let picked = try keyboard() else { return }
+        swipe(picked, Self.first)
+        picked.pick("on")
+        picked.type("sorry ")
+        #expect(picked.text == "on sorry ", "picked swipes must not be revised by following taps")
+
+        guard let off = try keyboard(autocorrect: false) else { return }
+        swipe(off, Self.first)
+        off.type("sorry ")
+        #expect(off.text == "in sorry ")
+    }
+}
+
+private final class MockSentenceEndScorer: NextWordScorer, @unchecked Sendable {
+    let wordScores: [String: Float], defaultWordScore: Float
+    let endScores: [String: Float], defaultEndScore: Float?
+
+    init(
+        wordScores: [String: Float] = [:], defaultWordScore: Float = -3.0,
+        endScores: [String: Float], defaultEndScore: Float? = nil
+    ) {
+        self.wordScores = wordScores
+        self.defaultWordScore = defaultWordScore
         self.endScores = endScores
+        self.defaultEndScore = defaultEndScore
     }
 
-    func logProbabilities(of words: [String], after context: [String]) -> [Float?]? {
-        words.map { _ in Float(-3.0) }
+    func logProbabilities(of words: [String], after _: [String]) -> [Float?]? {
+        words.map { wordScores[$0.lowercased()] ?? defaultWordScore }
     }
 
     func endOfSentenceLogProbability(after context: [String]) -> Float? {
-        guard let last = context.last?.lowercased() else { return nil }
-        return endScores[last]
+        context.last.flatMap { endScores[$0.lowercased()] ?? defaultEndScore }
     }
 }

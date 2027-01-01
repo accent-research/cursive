@@ -198,4 +198,143 @@ struct LocalizationTests {
             }
         }
     }
+
+    @Test func kasrozClearFlowEnglishQualifierTranslatesAcrossAllNonEnglishLocales() throws {
+        let keys = [
+            "Timed practice levels on QWERTY, KASROZ, and ClearFlow (English), plus an interactive "
+                + "guide to capitalizing words by swiping up into the suggestions bar.",
+            "Swiping works with every layout. KASROZ and ClearFlow (English) are five-row grids designed for "
+                + "swiping, on a taller keyboard. On QWERTY-shaped layouts a key's hold has the symbol of "
+                + "the QWERTY key in its place (the top row is 1–0). Keyboard height scales the keys. "
+                + "Always show uppercase keys keeps letter key caps in A–Z block capitals even when "
+                + "unshifted without changing what typing inserts. Credits are in About.",
+            "Regional English and multilingual web text used offline to build optional language pack "
+                + "context models (4-gram tables and per-language neural sentence models).",
+        ]
+        for code in Self.supportedLocales where code != "en" {
+            for key in keys {
+                let value = try localized(key, in: .main, code: code)
+                #expect(value != key, "Cursive missing '\(code)' translation for \(key)")
+                if key.contains("ClearFlow") {
+                    #expect(value.contains("ClearFlow"), "Cursive '\(code)' lost ClearFlow in \(key)")
+                }
+            }
+        }
+    }
+
+    @Test func wordListLockStringsTranslateAcrossAllNonEnglishLocales() throws {
+        let appKeys = [
+            "Lock word lists",
+            "Requires Face ID, Touch ID, or your device passcode to view, search, or export "
+                + "learned words in the keyboard and your personal dictionary here. Swiping and "
+                + "predictions still use your words unless Private mode is on.",
+            "Locked",
+            "Passcode required",
+            "Set a passcode in iOS Settings first to lock your word lists.",
+            "Authenticate to turn off Lock word lists.",
+            "Unlock your Cursive word lists.",
+            "Couldn't verify with Face ID or passcode.",
+            "Authenticate to reset Cursive settings.",
+            "Personal dictionary is locked",
+            "Authenticate to view, search, edit, or export your personal dictionary.",
+            "Unlock",
+        ]
+        let kitKeys = [
+            "Locked",
+            "Authenticate to view, search, or edit learned words. Swiping and predictions "
+                + "still use them unless Private mode is on.",
+            "Unlock your learned words.",
+            "Set a passcode in iOS Settings to unlock word lists, or turn off Lock word lists "
+                + "in the Cursive app.",
+            "Couldn't verify with Face ID or passcode here. To view learned words, turn off "
+                + "Lock word lists in the Cursive app.",
+        ]
+        for code in Self.supportedLocales where code != "en" {
+            for key in appKeys {
+                let value = try localized(key, in: .main, code: code)
+                #expect(value != key, "Cursive missing '\(code)' translation for \(key)")
+            }
+            for key in kitKeys {
+                let value = try localized(key, in: KeyboardKitStrings.baseBundle, code: code)
+                #expect(value != key, "CursiveKeyboardKit missing '\(code)' translation for \(key)")
+            }
+        }
+    }
+}
+
+extension LocalizationTests {
+    @Test func presetThemeNamesLocalizeWhilePreservingCommunityBrands() throws {
+        let translatedKeys = ["Dark", "Light", "High Contrast"]
+        let brandKeys = [
+            ("Solarized Dark", "Solarized"),
+            ("Solarized Light", "Solarized"),
+            ("Gruvbox Dark", "Gruvbox"),
+            ("Gruvbox Light", "Gruvbox"),
+        ]
+        for code in Self.supportedLocales where code != "en" {
+            for key in translatedKeys {
+                let value = try localized(key, in: KeyboardKitStrings.baseBundle, code: code)
+                #expect(value != key, "CursiveKeyboardKit missing '\(code)' translation for theme '\(key)'")
+            }
+            for (key, brand) in brandKeys {
+                let value = try localized(key, in: KeyboardKitStrings.baseBundle, code: code)
+                #expect(value.contains(brand), "CursiveKeyboardKit '\(code)' lost brand '\(brand)' in '\(key)'")
+                #expect(value != key, "CursiveKeyboardKit missing '\(code)' qualifier translation for '\(key)'")
+            }
+            for key in ["Amber", "Amber Light"] {
+                let value = try localized(key, in: KeyboardKitStrings.baseBundle, code: code)
+                #expect(!value.isEmpty, "CursiveKeyboardKit empty '\(code)' value for '\(key)'")
+            }
+        }
+        #expect(KeyboardTheme.nord.displayName == "Nord")
+        #expect(KeyboardTheme.dracula.displayName == "Dracula")
+    }
+
+    @Test func cleanLinkStringsTranslateAcrossAllNonEnglishLocales() throws {
+        let extURL = try #require(
+            Bundle.main.builtInPlugInsURL?.appending(path: "CursiveCleanLink.appex")
+        )
+        let extBundle = try #require(Bundle(url: extURL))
+        let appKeys = [
+            "Links",
+            "Clean copied link",
+            "Copied clean link",
+            "Copied link (already clean)",
+            "No link on clipboard",
+            "Clean Link",
+            "Removes tracking parameters from web links offline.",
+            "Link or Text",
+            "Clean Clipboard Link",
+            "Removes tracking parameters from any web link currently on the clipboard.",
+            "Offers Clean link in the suggestions bar after you paste or type a web link with "
+                + "tracking parameters (such as YouTube or Amazon links). For apps like Messages that "
+                + "turn pasted links into previews right away, choose Copy Clean Link in the Share sheet "
+                + "or use Clean Clipboard Link in Shortcuts.",
+        ]
+        let kitKeys = [
+            "Copied clean link",
+            "Copied link",
+            "No link found",
+        ]
+        let linksCognates: Set<String> = ["da", "de", "mt", "nl", "pt"]
+        for code in Self.supportedLocales where code != "en" {
+            for key in appKeys {
+                let value = try localized(key, in: .main, code: code)
+                if key == "Links", linksCognates.contains(code) {
+                    #expect(!value.isEmpty, "Cursive empty '\(code)' value for \(key)")
+                } else {
+                    #expect(value != key, "Cursive missing '\(code)' translation for \(key)")
+                }
+            }
+            for key in kitKeys {
+                let value = try localized(key, in: KeyboardKitStrings.baseBundle, code: code)
+                #expect(value != key, "CursiveKeyboardKit missing '\(code)' translation for \(key)")
+            }
+            let lprojURL = try #require(extBundle.url(forResource: code, withExtension: "lproj"))
+            let lprojBundle = try #require(Bundle(url: lprojURL))
+            let displayName = lprojBundle.localizedString(forKey: "CFBundleDisplayName", value: nil, table: "InfoPlist")
+            #expect(displayName != "CFBundleDisplayName", "CursiveCleanLink missing '\(code)' display name")
+            #expect(displayName != "Copy Clean Link", "CursiveCleanLink untranslated '\(code)' display name")
+        }
+    }
 }

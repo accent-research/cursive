@@ -1,6 +1,22 @@
 import UIKit
 
 extension SuggestionBarView {
+    /// Shows next-word predictions (best first), the best in the middle like the system bar.
+    public func showPredictions(_ predictions: [String]) {
+        let order = [1, 0, 2]
+        show(slots: order.map { index in
+            index < predictions.count ? SwipeSuggestions.Slot(word: predictions[index], isCurrent: false) : nil
+        })
+    }
+
+    /// Shows words to pick (best first, the best in the middle), any beyond three scrolled to.
+    public func showWords(_ words: [String]) {
+        let slot = { (index: Int) in
+            index < words.count ? SwipeSuggestions.Slot(word: words[index], isCurrent: false) : nil
+        }
+        show(slots: [slot(1), slot(0), slot(2)] + words.dropFirst(3).map { .init(word: $0, isCurrent: false) })
+    }
+
     func barFont(weight: UIFont.Weight) -> UIFont {
         let effectiveWeight: UIFont.Weight = if traitCollection.legibilityWeight == .bold {
             weight == .semibold ? .bold : .medium
@@ -12,6 +28,7 @@ extension SuggestionBarView {
     }
 
     func redrawShown() {
+        styleRevisionPill()
         switch shown {
         case let .slots(slots, preview): show(slots: slots, preview: preview)
         case let .actions(actions): showActions(actions)

@@ -63,7 +63,8 @@ class Scorer:
         cfg = state["config"]
         self.n_specials = int(cfg.get("n_specials", 9 if cfg.get("morph_unk") else 3))
         self.morph_unk = bool(cfg.get("morph_unk", self.n_specials > 3))
-        self.model = ContextLM(dim=cfg["dim"], layers=cfg["layers"], heads=cfg["heads"], mlp=cfg["mlp"],
+        self.vocab_size = int(cfg.get("vocab") or state["model"]["embed.weight"].shape[0])
+        self.model = ContextLM(vocab=self.vocab_size, dim=cfg["dim"], layers=cfg["layers"], heads=cfg["heads"], mlp=cfg["mlp"],
                                context=cfg["context"], n_specials=self.n_specials)
         self.model.load_state_dict(state["model"])
         if int8:
@@ -177,7 +178,8 @@ def ends(checkpoint: Path, cases: int, shards: int = 15, val_fraction: float = 0
     state = torch.load(checkpoint, map_location="cpu", weights_only=False)
     cfg = state["config"]
     n_specials = int(cfg.get("n_specials", 9 if cfg.get("morph_unk") else 3))
-    model = ContextLM(dim=cfg["dim"], layers=cfg["layers"], heads=cfg["heads"], mlp=cfg["mlp"],
+    vocab_size = int(cfg.get("vocab") or state["model"]["embed.weight"].shape[0])
+    model = ContextLM(vocab=vocab_size, dim=cfg["dim"], layers=cfg["layers"], heads=cfg["heads"], mlp=cfg["mlp"],
                       context=cfg["context"], n_specials=n_specials)
     model.load_state_dict(state["model"])
     model.eval()
@@ -261,25 +263,32 @@ def ends(checkpoint: Path, cases: int, shards: int = 15, val_fraction: float = 0
 _W: dict = {}
 
 
-def _init(checkpoint, lexicon, missing, int8=False):
-    bs._init(lexicon, missing, NGRAM)
+def _init(checkpoint, lexicon, missing, int8=False, centres=None):
+    bs._init(lexicon, missing, NGRAM, centres)
     _W["scorer"] = Scorer(checkpoint, int8)
 
 
 def _rank_swipe(job):
-    lp, target, letter_class, context, alpha = job
-    cands = bs.search(bs._W["main"], lp, letter_class, bs.ENCODER_ONLY)
+    lp, target, letter_class, context, alpha = job[:5]
+    p = job[5] if len(job) > 5 else bs.ENCODER_ONLY
+    pts = job[6] if len(job) > 6 else None
+    cands = bs.search(bs._W["main"], lp, letter_class, p)
     if bs._W["extra"] is not None:
-        cands += bs.search(bs._W["extra"], lp, letter_class, bs.ENCODER_ONLY)
+        cands += bs.search(bs._W["extra"], lp, letter_class, p)
     cands.sort(key=lambda c: c[4], reverse=True)
     cands = cands[: bs.SEARCH_LIMIT]
-    first, second = bs._W["ngram"].context(context)
+    if bs._W.get("template") is not None and pts is not None:
+        cands = bs._W["template"].score_candidates(pts, cands)
+    ctx = bs._W["ngram"].context(context)
     scorer = _W["scorer"]
     out = []
     for weight in [0.0] + WEIGHTS:
         scored = []
         for s, _, _, _, score in cands:
-            n = max(bs._W["ngram"].score(s, first, second), FLOOR)
+            if len(ctx) == 3:
+                n = max(bs._W["ngram"].score(s, ctx[1], ctx[2], ctx[0]), FLOOR)
+            else:
+                n = max(bs._W["ngram"].score(s, ctx[0], ctx[1]), FLOOR)
             ours = scorer.score(context, s) if weight and context else None
             scored.append((score + alpha * blend(n, ours, weight), s))
         scored.sort(reverse=True)
@@ -287,7 +296,10 @@ def _rank_swipe(job):
     return out
 
 
-def swipes(checkpoint: Path, model: str, sets: list[str], workers: int, alpha: float = 0.4, int8: bool = False):
+def swipes(checkpoint: Path, model: str, sets: list[str], workers: int, alpha: float = 0.4, int8: bool = False,
+           swift_parity: bool = False):
+    p = dict(bs.ENCODER_ONLY)
+    p["uses_lookahead"] = swift_parity
     for name in sets:
         folder = bs.EVAL_DIR / name
         meta = json.loads((folder / "meta.json").read_text())
@@ -303,11 +315,18 @@ def swipes(checkpoint: Path, model: str, sets: list[str], workers: int, alpha: f
         main = bs.Trie.load(bs.LEXICON)
         missing = sorted({w for w in words if not main.has(w)})
         contexts = [bs.context_words(line) for line in (folder / "context.txt").read_text().split("\n")[:count]]
-        jobs = ((em[i], bs.key(words[i]), letter_class, contexts[i], alpha) for i in range(count))
+        centres = bs.load_centres(folder, meta["letters"]) if swift_parity else None
+        points = (
+            np.fromfile(folder / "points.f32", dtype="<f4", count=count * 2 * 64).reshape(count, 2, 64)
+            if swift_parity else None
+        )
+        jobs = ((em[i], bs.key(words[i]), letter_class, contexts[i], alpha, p,
+                 points[i] if points is not None else None) for i in range(count))
         started = time.time()
-        with mp.Pool(workers, initializer=_init, initargs=(checkpoint, bs.LEXICON, missing, int8)) as pool:
+        with mp.Pool(workers, initializer=_init, initargs=(checkpoint, bs.LEXICON, missing, int8, centres)) as pool:
             res = np.array(pool.map(_rank_swipe, jobs, chunksize=64))
-        print(f"swipes {name} ({count} swipes, {time.time() - started:.0f} s), top-1 in context: "
+        mode = " (swift-parity)" if swift_parity else ""
+        print(f"swipes {name}{mode} ({count} swipes, {time.time() - started:.0f} s), top-1 in context: "
               + ", ".join(f"{'n-gram' if not w else f'blend {w}'} {100 * res[:, k].mean():.2f} %"
                           for k, w in enumerate([0.0] + WEIGHTS)), flush=True)
 
@@ -344,6 +363,7 @@ def main():
     s.add_argument("--model", default="multilayout")
     s.add_argument("--sets", nargs="*", default=["swipe1-test", "kasroz", "clearflow"])
     s.add_argument("--workers", type=int, default=8)
+    s.add_argument("--swift-parity", action="store_true")
     q = sub.add_parser("queries")
     q.add_argument("checkpoint", type=Path)
     q.add_argument("dump", type=Path)
@@ -357,7 +377,8 @@ def main():
     if args.command == "rank":
         rank(args.checkpoint, args.limit, args.int8)
     elif args.command == "swipes":
-        swipes(args.checkpoint, args.model, args.sets, args.workers, int8=args.int8)
+        swipes(args.checkpoint, args.model, args.sets, args.workers, int8=args.int8,
+               swift_parity=args.swift_parity)
     elif args.command == "ends":
         ends(args.checkpoint, args.cases)
     else:

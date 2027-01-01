@@ -209,7 +209,7 @@ extension LetterLayout {
     }
 
     /// Pitch-normalized 2D centres for `a`–`z`: phone layout by default, or the iPad's full-width
-    /// layout when `padFullWidth` is true (`1.5`-unit Tab, `1.8`-unit Caps Lock, `2.0`-unit Shift).
+    /// layout when `padFullWidth` is true (`1.25`-unit Tab, `1.55`-unit Caps Lock, `2.0`-unit Left Shift).
     public func keyCentres(padFullWidth: Bool) -> [TapPoint] {
         if padFullWidth, !isGrid {
             return KeyboardLayout.padKeyCentres(for: self)
