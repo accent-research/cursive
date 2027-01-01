@@ -274,6 +274,9 @@ struct TypingSession {
     /// Exact text expected before the cursor right after restoring an aborted `⌫` deletion for a
     /// reinterpreted swipe (§6.1b), so a 1-step lagging proxy still inserts a leading space.
     var restoredBackspaceBefore: String?
+    /// Pre-delete text captured while an undoable Backspace hold is armed; promoted to
+    /// `restoredBackspaceBefore` only if `keyboardViewRestoreAbortedBackspaceForSwipe` restores it.
+    var pendingBackspaceRestoreBase: String?
     /// Exact text before the cursor after Backspace deleted a trailing space, suppressing the
     /// next single-letter swipe-up's automatic leading space (e.g., `P ` → `⌫` → swipe-up `R` → `PR`).
     var suppressSpaceBeforeSwipeAt: String?
@@ -331,6 +334,7 @@ struct TypingSession {
         lastPairRevision = nil
         deletedSwipe = nil
         restoredBackspaceBefore = nil
+        pendingBackspaceRestoreBase = nil
         suppressSpaceBeforeSwipeAt = nil
         lastSingleLetterSwipeUpBefore = nil
         pinyinBuffer = ""

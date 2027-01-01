@@ -218,7 +218,7 @@ extension KeyboardViewController {
         retroactiveUndoBar = nil
         lastRetroactiveCorrection = nil
         lastCorrection = nil
-        pendingWordDeleteUndo = nil
+        clearPendingBackspaceUndo()
         lastPairRevision = nil
         isComposingHangul = false
         let before = textDocumentProxy.documentContextBeforeInput ?? ""

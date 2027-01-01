@@ -1,6 +1,23 @@
 @testable import CursiveKeyboardKit
 import Foundation
 import Testing
+import UIKit
+
+private final class HoldTouch: UITouch {
+    var point: CGPoint
+    var customPhase: UITouch.Phase = .began
+    var customTimestamp: TimeInterval
+
+    init(at point: CGPoint, time: TimeInterval = 0) {
+        self.point = point
+        customTimestamp = time
+        super.init()
+    }
+
+    override func location(in _: UIView?) -> CGPoint { point }
+    override var phase: UITouch.Phase { customPhase }
+    override var timestamp: TimeInterval { customTimestamp }
+}
 
 /// The backspace timing schedule at the settings' extremes. These check the math only; the
 /// UI tests (`CursiveUITests`) measure what the real keyboard achieves.
@@ -143,5 +160,86 @@ struct BackspaceRepeatTests {
         #expect(BackspaceRepeat.wordDeleteBase(reported: longer, last: last) == longer)
         // A longer window that still shows part of the deleted word is lagging.
         #expect(BackspaceRepeat.wordDeleteBase(reported: "about the future of the wor", last: last) == "future of the ")
+    }
+
+    @Test func swipeAfterHoldBackspaceDoesNotInsertLeadingOrDoubleSpace() throws {
+        let cleared = try KeyboardHarness(text: "Hello world")
+        defer { cleared.close() }
+        cleared.field.autocapitalizationType = .sentences
+        let cView = cleared.controller.keyboardView
+        cView.frame = CGRect(x: 0, y: 0, width: 393, height: 216)
+        cView.layoutIfNeeded()
+        let cBS = try #require(cView.keyViews.joined().first { $0.spec.action == .backspace })
+        let cTouch = HoldTouch(at: cBS.center)
+        cView.touchesBegan([cTouch], with: nil)
+        cView.repeatNextTick = cView.repeatStart + cView.settings.keyRepeatDelay + cView.settings.wordDeleteDelay + 0.05
+        cView.fireNextRepeatTick()
+        cView.fireNextRepeatTick()
+        #expect(cleared.text.isEmpty)
+        cTouch.customPhase = .ended
+        cView.touchesEnded([cTouch], with: nil)
+        #expect(cleared.controller.pendingWordDeleteUndo == "Hello world")
+        #expect(cleared.controller.restoredBackspaceBefore == nil)
+        cleared.swipe("hello")
+        #expect(cleared.text == "Hello")
+
+        let mid = try KeyboardHarness(text: "one two")
+        defer { mid.close() }
+        let mView = mid.controller.keyboardView
+        mView.frame = CGRect(x: 0, y: 0, width: 393, height: 216)
+        mView.layoutIfNeeded()
+        let mBS = try #require(mView.keyViews.joined().first { $0.spec.action == .backspace })
+        let mTouch = HoldTouch(at: mBS.center)
+        mView.touchesBegan([mTouch], with: nil)
+        mView.fireNextRepeatTick()
+        mView.fireNextRepeatTick()
+        #expect(mid.text == "one ")
+        mTouch.customPhase = .ended
+        mView.touchesEnded([mTouch], with: nil)
+        mid.swipe("world")
+        #expect(mid.text == "one world")
+    }
+
+    @Test func swipeAfterLateBackspaceDragOffOrProxyLagDoesNotInsertLeadingSpace() throws {
+        let lateClear = try KeyboardHarness(text: "a")
+        defer { lateClear.close() }
+        let lView = lateClear.controller.keyboardView
+        lView.decodesInBackground = false
+        lView.frame = CGRect(x: 0, y: 0, width: 393, height: 216)
+        lView.layoutIfNeeded()
+        let lBS = try #require(lView.keyViews.joined().first { $0.spec.action == .backspace })
+        let lTouch = HoldTouch(at: lBS.center, time: 0)
+        lView.touchesBegan([lTouch], with: nil)
+        lView.backspaceHold?.startUptime -= 0.35
+        for (idx, letter) in ["l", "i", "k", "e"].enumerated() {
+            lTouch.point = lView.letterKey(letter).center
+            lTouch.customPhase = .moved
+            lTouch.customTimestamp = Double(idx + 1) * 0.03
+            lView.touchesMoved([lTouch], with: nil)
+        }
+        lTouch.customPhase = .ended
+        lTouch.customTimestamp = 0.15
+        lView.touchesEnded([lTouch], with: nil)
+        #expect(lateClear.text.isEmpty)
+        lateClear.swipe("hello")
+        #expect(lateClear.text == "hello")
+
+        let lagged = try KeyboardHarness(text: "")
+        defer { lagged.close() }
+        lagged.type("a")
+        lagged.backspace()
+        lagged.field.lagSteps = 1
+        lagged.controller.keyboardView(
+            lagged.controller.keyboardView,
+            didSwipe: SwipePath(points: [], width: 1, height: 1),
+            candidates: ["hello"]
+        )
+        #expect(lagged.controller.isFieldBlind)
+        lagged.field.lagSteps = 0
+        lagged.controller.keyboardViewWillBeginInteraction(lagged.controller.keyboardView)
+        #expect(!lagged.controller.isFieldBlind)
+        lagged.send()
+        lagged.swipe("world")
+        #expect(lagged.text == "world")
     }
 }
