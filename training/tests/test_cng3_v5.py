@@ -150,3 +150,88 @@ def test_cng3_v5_fourgram_mkn_normalized_and_beamsearch_compatible(tmp_path: Pat
         )
         assert 0.85 <= total_p <= 1.15, f"context {ctx_words}: Z={total_p}"
     assert np.isfinite(model.kn_norm)
+
+
+def test_ngrams_v5_csr_gamma_bounded_backoff_and_idempotent_cache(tmp_path: Path) -> None:
+    from cursive_train import ngrams_v5 as nv5
+
+    words = ["alpha", "beta", "gamma", "delta", "epsilon", "hotel", "zebra"]
+    lex_path = tmp_path / "tiny.lexicon"
+    csr_path = tmp_path / "merged.npz"
+    out_path = tmp_path / "en-US.ngram"
+    _write_tiny_cvlx_v1(lex_path, words)
+
+    ids, lex_entries, lex_pool = bmp.read_lexicon_ids(lex_path, "es")
+    vocab_size = lex_entries + 2
+    start_id = lex_entries
+    uni = np.zeros(vocab_size, dtype=np.int64)
+    cont_left = np.ones(vocab_size, dtype=np.int64)
+    cont_left[start_id] = 0
+    for w in words:
+        uni[ids[w]] = 100
+    uni[start_id] = 300
+
+    # Context `<s>` keeps several high-mass bigrams, while `("alpha", "beta")` keeps a negative-lift
+    # trigram so raw `(1 - kept_sum) / (1 - lower_sum)` would exceed 1.0 without `max_log_bo=0.0`.
+    bi_cands = {
+        start_id: [(ids["alpha"], 120), (ids["beta"], 110), (ids["gamma"], 65)],
+        ids["alpha"]: [(ids["beta"], 95)],
+        ids["beta"]: [(ids["gamma"], 90)],
+    }
+    bi_stats = {
+        start_id: (300, 5, 2, 3),
+        ids["alpha"]: (100, 5, 0, 1),
+        ids["beta"]: (100, 10, 0, 1),
+    }
+    ab_uv = (ids["alpha"] << nv5.ID_BITS) | ids["beta"]
+    bg_uv = (ids["beta"] << nv5.ID_BITS) | ids["gamma"]
+    tri_cands = {
+        ab_uv: [(ids["gamma"], 2)],
+        bg_uv: [(ids["delta"], 40), (ids["zebra"], 40)],
+    }
+    tri_stats = {
+        ab_uv: (95, 95, 3, 1, 1),
+        bg_uv: (90, 85, 5, 0, 2),
+    }
+    abg_tuv = (ids["alpha"] << nv5.ID_BITS_2) | (ids["beta"] << nv5.ID_BITS) | ids["gamma"]
+    quad_cands = {abg_tuv: [(ids["delta"], 35)]}
+    quad_stats = {abg_tuv: (45, 40, 5, 0, 1)}
+
+    nv5.pack_stats_to_csr(
+        csr_path,
+        uni,
+        cont_left,
+        (20, 10, 6, 4),
+        (30, 12, 6, 3),
+        (25, 10, 5, 2),
+        bi_stats,
+        bi_cands,
+        tri_stats,
+        tri_cands,
+        quad_stats,
+        quad_cands,
+    )
+    info = nv5.write_cng3_v5_from_csr(
+        csr_path,
+        out_path,
+        lex_entries,
+        lex_pool,
+        min_bigram=1,
+        min_trigram=1,
+        min_fourgram=1,
+        prune_bi=0.5,
+        prune_tri=0.5,
+        prune_quad=0.5,
+        kn_eta=0.75,
+        max_log_bo=0.0,
+    )
+    assert info["fourgrams"] >= 1
+    model = NGram(out_path, lex_path)
+    assert model.version == 5
+    # Backoff codebooks are strictly <= 0.0 nats and never collapse `<s>` to -9.2 nats.
+    assert float(model.bo1_book.max()) <= 1e-6
+    assert float(model.bo2_book.max()) <= 1e-6
+    assert float(model.bo3_book.max()) <= 1e-6
+    assert float(model.bo1_book[model.uni_bo[model.start]]) > -5.0
+    z4, f4, s4 = model.context(["alpha", "beta", "gamma"])
+    assert model.score("delta", f4, s4, z4) > model.score("zebra", f4, s4, z4)

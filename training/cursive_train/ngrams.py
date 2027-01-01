@@ -602,9 +602,49 @@ def main():
     p.add_argument("--lexicon", type=Path, help="share word ids with this app dictionary (format CNG3)")
     p.add_argument("--extra", action="append", default=[], help="NAME=WEIGHT: add counted source NAME (e.g. tatoeba) × WEIGHT")
     sub.add_parser("count-tatoeba", help="count Tatoeba's English sentences (data/tatoeba/)")
+    pv5c = sub.add_parser("count-v5", help="stream C4 shards and cache bucketed 4-gram counts for CNG3 v5")
+    pv5c.add_argument("--shards", type=int, default=16)
+    pv5c.add_argument("--workers", type=int, default=4)
+    pv5c.add_argument("--lexicon", type=Path, required=True)
+    pv5b = sub.add_parser("build-v5", help="build CNG3 v5 6-bit Modified Kneser-Ney 4-gram table")
+    pv5b.add_argument("--shards", type=int, default=16)
+    pv5b.add_argument("--lexicon", type=Path, required=True)
+    pv5b.add_argument("--out", type=Path, required=True)
+    pv5b.add_argument("--min-bigram", type=int, default=3)
+    pv5b.add_argument("--min-trigram", type=int, default=4)
+    pv5b.add_argument("--min-fourgram", type=int, default=6)
+    pv5b.add_argument("--prune-bi", type=float, default=215.0)
+    pv5b.add_argument("--prune-tri", type=float, default=265.0)
+    pv5b.add_argument("--prune-quad", type=float, default=365.0)
+    pv5b.add_argument("--kn-eta", type=float, default=0.75)
+    pv5b.add_argument("--max-log-backoff", type=float, default=0.0)
+    pv5b.add_argument("--bits", type=int, default=6)
+    pv5b.add_argument("--backoff-bits", type=int, default=6)
     args = parser.parse_args()
     if args.command == "count-tatoeba":
         count_tatoeba()
+    elif args.command == "count-v5":
+        from .ngrams_v5 import count_v5
+
+        count_v5(args.shards, args.workers, args.lexicon)
+    elif args.command == "build-v5":
+        from .ngrams_v5 import build_v5
+
+        build_v5(
+            args.shards,
+            args.lexicon,
+            args.out,
+            min_bigram=args.min_bigram,
+            min_trigram=args.min_trigram,
+            min_fourgram=args.min_fourgram,
+            prune_bi=args.prune_bi,
+            prune_tri=args.prune_tri,
+            prune_quad=args.prune_quad,
+            kn_eta=args.kn_eta,
+            max_log_bo=args.max_log_backoff,
+            bits=args.bits,
+            backoff_bits=args.backoff_bits,
+        )
     elif args.command == "count":
         count(args.shards, args.workers)
     elif args.compact:
