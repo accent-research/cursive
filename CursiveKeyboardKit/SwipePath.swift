@@ -100,6 +100,12 @@ public extension SwipeDecoder {
 public nonisolated enum SwipeContext {
     static let maxWords = 16
 
+    /// True when `text` contains at least one letter or number (distinguishes a mid-message
+    /// sentence break like `"Hello. "` from a brand-new empty field `""`).
+    public static func hasWords(in text: String) -> Bool {
+        text.contains { $0.isLetter || $0.isNumber }
+    }
+
     public static func words(before text: String) -> [String] {
         let sentence = text[PunctuationSpacing.sentenceStart(in: text)...]
         let words = sentence

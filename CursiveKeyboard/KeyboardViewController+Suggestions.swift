@@ -67,43 +67,6 @@ extension KeyboardViewController {
 
     // MARK: - Next-word predictions
 
-    /// Shows the word being typed with the completions and corrections found for it.
-    private func showTypingSuggestions(for word: String, tail: Int, found: [String]) {
-        // Words the user asked to see less of go last.
-        let demoted = suggestedLessWords
-        let isDemoted = { (word: String) in demoted.contains(word) || demoted.contains(word.lowercased()) }
-        let changes = dictionaryChanges
-        let shown = found.filter { !changes.isTurnedOff($0) }
-        var ranked = shown.filter { !isDemoted($0) } + shown.filter(isDemoted)
-        if let recalled = recentCorrection(for: word), recalled.original != word {
-            ranked.removeAll { $0 == recalled.original }
-            ranked.insert(recalled.original, at: 0)
-        }
-        let recalledTap = recalledTappedRecord(for: word, before: cachedTextBefore, after: cachedTextAfter, tail: tail)
-        if let recalledTap {
-            let tapAlts = recalledTap.alternatives.filter { !changes.isTurnedOff($0) && $0 != word }
-            let ordered = tapAlts.filter { !isDemoted($0) } + tapAlts.filter(isDemoted)
-            ranked = ordered + ranked.filter { !ordered.contains($0) }
-        }
-        if tail == 0, let hit = supplementaryReplacement(for: cachedTextBefore),
-           hit.shortcut.lowercased() == word.lowercased(), hit.replacement != word
-        {
-            ranked.removeAll { $0 == hit.replacement }
-            ranked.insert(hit.replacement, at: 0)
-        }
-        let limit = recalledTap != nil ? 3 : 2
-        let top = Array(SwipeSuggestions.withoutAbbreviationVariants(ranked, shown: [word]).prefix(limit))
-        typingSession.bar.showTyping(word: word, tail: tail, suggestions: top)
-        let isKnown = decoderEngine.map { engine in
-            // "Hello" at a sentence start is the word "hello".
-            let spellings = Set([word, word.lowercased()])
-            return engine.permanentLexicons.contains { lexicon in
-                spellings.contains { LearnedWords.isKnown($0, in: lexicon) }
-            }
-        } ?? true
-        suggestionBar.showTyping(word, suggestions: top, isKnown: isKnown)
-    }
-
     /// Fills the bar with the context model's likeliest next words: after a finished word and
     /// a space, or right after a swipe the decoder had no alternatives for (nothing to swap,
     /// so the next word is more useful). Not in sensitive fields or private mode, and not at a sentence start
@@ -134,18 +97,21 @@ extension KeyboardViewController {
         let typed = bar.typed
         let lexicons = typed == nil ? nil : engine?.lexiconsForTyping
         let context = bar.context
+        let hasPriorWords = predictsNext && context.isEmpty && SwipeContext.hasWords(in: text)
+        let capitalizeStarters = hasPriorWords && activeLanguage.usesWordSpaces
+            && !isSensitiveField && shouldAutoCapitalize()
+        let keptCasings = snapshotKeptCasings(enabled: capitalizeStarters)
         let typedContext = bar.typedContext
         let generation = barGeneration
-        // Read from the field now, while UIKit's proxy is sure to be valid, not when the work lands.
         let learnsHere = learnsInThisField
         let language = activeLanguage
         let urlBarChips = currentURLBarChips(before: text, after: after)
-        let work = barWork
-        work.queue.async { [weak self] in
-            let slotLimit = SwipeSuggestions.slotCount
-            let new = predictsNext
-                ? (engine?.personalizedPredictions(after: context, demoted: demoted, limit: slotLimit) ?? [])
-                : []
+        barWork.queue.async { [weak self, work = barWork] in
+            let new = Self.computeBarPredictions(
+                engine: engine, predictsNext: predictsNext, context: context, hasPriorWords: hasPriorWords,
+                demoted: demoted, capitalizeStarters: capitalizeStarters,
+                keptCasings: keptCasings, language: language
+            )
             let found = new.isEmpty ? Self.lookupTypingSuggestions(
                 typed: typed, engine: engine, lexicons: lexicons, typedContext: typedContext, language: language
             ) : nil
@@ -159,6 +125,28 @@ extension KeyboardViewController {
         }
     }
 
+    private func snapshotKeptCasings(enabled: Bool) -> Set<String> {
+        guard enabled else { return [] }
+        return Set(learnedWords.keptCasings.compactMap { $0.value >= LearnedWords.newWordThreshold ? $0.key : nil })
+    }
+
+    // swiftlint:disable:next function_parameter_count
+    private nonisolated static func computeBarPredictions(
+        engine: SwipeDecoderEngine?, predictsNext: Bool, context: [String], hasPriorWords: Bool,
+        demoted: Set<String>, capitalizeStarters: Bool, keptCasings: Set<String>, language: KeyboardLanguage
+    ) -> [String] {
+        guard predictsNext else { return [] }
+        let slotLimit = SwipeSuggestions.slotCount
+        if !context.isEmpty {
+            return engine?.personalizedPredictions(after: context, demoted: demoted, limit: slotLimit) ?? []
+        }
+        guard hasPriorWords else { return [] }
+        let starters = engine?.personalizedSentenceStartPredictions(demoted: demoted, limit: slotLimit) ?? []
+        return formatSentenceStartPredictions(
+            starters, capitalize: capitalizeStarters, keptCasings: keptCasings, language: language
+        )
+    }
+
     /// Pre-warms the next word's context scores in the background, and returns `(context, canPredict)`
     /// when the bar should be updated (nil when swipe alternatives stay on screen).
     func barContext(before text: String, after: String) -> (context: [String], canPredict: Bool)? {
@@ -168,7 +156,10 @@ extension KeyboardViewController {
             guard suggestions.alternatives.isEmpty else { return nil }
             return (SwipeContext.words(before: text), true)
         }
-        let canPredict = (text.last == " " || isAfterPendingPunctuationSpace) && !WordAtCursor.startsWord(after)
+        let atCJKBreak = !activeLanguage.usesWordSpaces
+            && text.last.map { ["。", "！", "？"].contains($0) } == true
+        let canPredict = (text.last == " " || isAfterPendingPunctuationSpace || atCJKBreak)
+            && !WordAtCursor.startsWord(after)
         if canPredict {
             prepareNextWord(before: text)
         }
@@ -195,16 +186,14 @@ extension KeyboardViewController {
             showURLBarChips(chips)
         } else if new.isEmpty, suggestions == nil, let typed = result.typed {
             showTypingSuggestions(for: typed.word, tail: typed.tail.count, found: result.found ?? [])
-        } else if new.isEmpty, suggestions == nil, !WordAtCursor.startsWord(result.after),
+        } else if suggestions == nil, result.typed == nil, !WordAtCursor.startsWord(result.after),
                   let hit = supplementaryReplacement(for: result.text)
         {
-            showTextReplacementChip(hit)
-        } else if new.isEmpty, suggestions == nil, !WordAtCursor.startsWord(result.after),
+            showTextReplacementChip(hit, predictions: new)
+        } else if suggestions == nil, result.typed == nil, !WordAtCursor.startsWord(result.after),
                   let word = addableWord(before: result.text, learnsHere: result.learnsHere)
         {
-            // Nothing to predict after a word the dictionary doesn't know: offer to add it.
-            let addTitle = String(localized: "Add “\(word)”", bundle: KeyboardStrings.bundle)
-            suggestionBar.showActions([nil, .init(title: addTitle) { [weak self] in self?.addWord(word) }, nil])
+            showAddWordBar(word, predictions: new)
         } else {
             suggestionBar.showPredictions(new)
         }
@@ -323,8 +312,9 @@ extension KeyboardViewController {
         if needsLeadSpace { proxy.insertText(" ") }
         let inserted = spaced ? word + " " : word
         proxy.insertText(inserted)
+        let atStart = SwipeContext.words(before: preBefore).isEmpty
         if spaced { noteAutomaticSpace(expectedBefore: preBefore + (needsLeadSpace ? " " : "") + inserted) }
-        learnPickedSuggestion(word, casing: .asIs)
+        learnPickedSuggestion(word, casing: atStart ? .capitalized : .asIs)
         updateAutoShift()
         updatePredictions()
         noteOwnEdit()

@@ -54,13 +54,21 @@ extension KeyboardViewController {
         )
         let wordToLearn: String
         let previousWord: String?
+        let prePreviousWord: String?
         if segments.count >= 2 {
             wordToLearn = segments[segments.count - 1]
             previousWord = segments[segments.count - 2]
+            if segments.count >= 3 {
+                prePreviousWord = segments[segments.count - 3]
+            } else {
+                let sentence = SwipeContext.words(before: text)
+                prePreviousWord = sentence.count >= 3 ? sentence[sentence.count - 3] : nil
+            }
         } else if let only = segments.first, only.unicodeScalars.count <= 16 {
             wordToLearn = only
             let sentence = SwipeContext.words(before: text)
             previousWord = sentence.count >= 2 ? sentence[sentence.count - 2] : nil
+            prePreviousWord = sentence.count >= 3 ? sentence[sentence.count - 3] : nil
         } else {
             pendingWord = nil
             return
@@ -73,5 +81,10 @@ extension KeyboardViewController {
         pendingWord = (wordToLearn, false)
         pendingWordKeptCasing = keepingCasing
         pendingPrevious = previousWord.map { (wordToLearn, $0) }
+        if let first = prePreviousWord, let second = previousWord {
+            pendingPrePrevious = PendingTriple(word: wordToLearn, first: first, second: second)
+        } else {
+            pendingPrePrevious = nil
+        }
     }
 }

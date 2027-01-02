@@ -65,6 +65,7 @@ extension KeyboardViewController {
         // What the field reported isn't what was typed: nothing finished there is learned.
         pendingWord = nil
         pendingPrevious = nil
+        pendingPrePrevious = nil
         lastCorrection = nil
         updatePersonalization()
         if !isTesting {

@@ -70,12 +70,29 @@ extension KeyboardBehaviorTests {
         #expect(engine.sessionCache.contains("Lavorato"))
         #expect(engine.sessionCache.pairCount > 0)
 
-        // Turning off Learn word pairs clears session pairs while keeping session words.
+        // Turning off Learn word pairs keeps RAM-only session pairs and triples while Learn my words is on.
+        let persistentPairsBefore = keyboard.controller.learnedPhrases.pairCount
         keyboard.environment.settings.learnPhrases = false
         keyboard.controller.reloadSettings()
         engine.flush()
         #expect(engine.sessionCache.contains("Lavorato"))
-        #expect(engine.sessionCache.pairCount == 0)
+        #expect(engine.sessionCache.pairCount > 0)
+
+        // Turning off Learn my words clears session words, pairs, and triples immediately.
+        keyboard.environment.settings.learningEnabled = false
+        keyboard.controller.reloadSettings()
+        engine.flush()
+        #expect(engine.sessionCache.isEmpty)
+        keyboard.environment.settings.learningEnabled = true
+        keyboard.controller.reloadSettings()
+        engine.flush()
+
+        // Re-populate with Learn word pairs still off, then confirm switching fields clears it.
+        keyboard.type("project Kershaw met Lavorato. Next ")
+        engine.flush()
+        #expect(engine.sessionCache.contains("Lavorato"))
+        #expect(engine.sessionCache.pairCount > 0)
+        #expect(keyboard.controller.learnedPhrases.pairCount == persistentPairsBefore)
 
         // Switching to another text field (`documentIdentifier` changes) clears the session cache.
         keyboard.environment.field = FakeTextField(text: "")

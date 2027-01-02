@@ -12,6 +12,8 @@ public protocol ContextModel: AnyObject, Sendable {
     /// Nil where the model can't use the context.
     func contextualLogProbabilities(of candidates: [String], after context: [String]) -> [Float]?
     func predictions(after context: [String], limit: Int) -> [String]
+    /// Likeliest sentence-start words (`<s>`), or empty when unavailable.
+    func sentenceStartPredictions(limit: Int) -> [String]
     /// Normalized background unigram log-probability per candidate, or nil where unknown to the
     /// background vocabulary (used by `UserUnigramTable` marginal adaptation).
     func unigramLogProbabilities(of candidates: [String]) -> [Float?]
@@ -29,6 +31,8 @@ public protocol ContextModel: AnyObject, Sendable {
 }
 
 public extension ContextModel {
+    func sentenceStartPredictions(limit _: Int) -> [String] { [] }
+
     func unigramLogProbabilities(of candidates: [String]) -> [Float?] {
         candidates.map { _ in nil }
     }
@@ -57,7 +61,7 @@ public final nonisolated class NeuralContextModel: @unchecked Sendable {
     static let pad: Int32 = 0, start: Int32 = 1, unknown: Int32 = 2
 
     private let model: MLModel
-    private let vocab: ContextVocab
+    let vocab: ContextVocab
     private let window: Int
     private let tokens: MLMultiArray
     private let lock = NSLock()
@@ -245,6 +249,8 @@ public final nonisolated class NeuralContextModel: @unchecked Sendable {
 public protocol NextWordScorer: AnyObject, Sendable {
     func logProbabilities(of words: [String], after context: [String]) -> [Float?]?
     func predictions(after context: [String], limit: Int) -> [String]
+    /// Likeliest sentence-start words (`<s>`), or empty when unavailable.
+    func sentenceStartPredictions(limit: Int) -> [String]
     /// log P(sentence ends | context), or nil when the scorer lacks sentence-end probabilities.
     func endOfSentenceLogProbability(after context: [String]) -> Float?
     /// Releases the scorer's cached scores (the keyboard's idle memory).
@@ -253,6 +259,8 @@ public protocol NextWordScorer: AnyObject, Sendable {
 
 public extension NextWordScorer {
     func predictions(after _: [String], limit _: Int) -> [String] { [] }
+
+    func sentenceStartPredictions(limit _: Int) -> [String] { [] }
 
     func endOfSentenceLogProbability(after _: [String]) -> Float? { nil }
 
@@ -325,7 +333,7 @@ public final nonisolated class BlendedContextModel: ContextModel, @unchecked Sen
         return Array(ranked.prefix(limit).map { pool[$0] })
     }
 
-    private func preferredSpelling(_ word: String) -> String {
+    func preferredSpelling(_ word: String) -> String {
         guard let lexicon = ngram.lexicon, let index = lexicon.entryIndex(ofLowercased: word),
               let spelling = lexicon.spelling(atEntry: index)
         else { return word }

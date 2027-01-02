@@ -9,7 +9,7 @@ import Foundation
 /// (`docs/privacy.md`).
 public final nonisolated class LearnedPhrases {
     /// Most pairs kept; past it, the least used are dropped.
-    public static let capacity = 5000
+    public static let capacity = 10_000
     /// Uses before a pair has any effect.
     public static let minimumUses = 3
     /// At most this share of the next-word probability after a word comes from the user's

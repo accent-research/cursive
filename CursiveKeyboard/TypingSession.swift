@@ -243,6 +243,12 @@ struct CorrectionRecord: Equatable {
     var replacement: String
 }
 
+struct PendingTriple: Equatable {
+    var word: String
+    var first: String
+    var second: String
+}
+
 /// Value-typed container consolidating `KeyboardViewController`'s per-session editing, undo,
 /// suggestion-bar, and field-snapshot state (roadmap §2.2).
 struct TypingSession {
@@ -260,6 +266,7 @@ struct TypingSession {
     var keptLowercaseBeingFinished = false
     var correctionBeingFinished: KeyboardViewController.LastCorrection?
     var pendingPrevious: (word: String, previous: String)?
+    var pendingPrePrevious: PendingTriple?
     var uncorrectedWord: KeyboardViewController.UncorrectedWord?
     var lastRetroactiveCorrection: KeyboardViewController.RetroactiveCorrection?
     var retroactiveUndoBar: KeyboardViewController.RetroactiveCorrection?
@@ -327,6 +334,7 @@ struct TypingSession {
         keptLowercaseBeingFinished = false
         correctionBeingFinished = nil
         pendingPrevious = nil
+        pendingPrePrevious = nil
         uncorrectedWord = nil
         lastRetroactiveCorrection = nil
         retroactiveUndoBar = nil

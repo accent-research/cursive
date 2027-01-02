@@ -11,8 +11,11 @@ import Foundation
 public final nonisolated class LearnedWords: @unchecked Sendable {
     /// Words kept; the least used go first when it's full. Pruning waits until the store is
     /// 10% over, then cuts back to this, so a full store doesn't sort on every word.
-    public static let capacity = 5000
+    public static let capacity = 20_000
     static let pruneThreshold = capacity + capacity / 10
+    /// Up to this many out-of-dictionary words are protected from eviction by everyday
+    /// in-dictionary word counts (used only for `UserUnigramTable` tilting).
+    public static let protectedOOVCapacity = 5_000
     /// Uses before a word the dictionary doesn't know becomes a swipe candidate (so a
     /// one-off typo isn't learned).
     public static let newWordThreshold = 2
@@ -86,6 +89,11 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     var pendingSaveAfterLoad = false
     var forgottenBeforeLoad: Set<String> = []
     var isDirty = false
+    /// In-memory-only eviction metadata (never persisted to disk; zero timestamps stored).
+    var touchClock: UInt64 = 0
+    var lastTouchedSeq: [String: UInt64] = [:]
+    var knownInLexiconKeys: Set<String> = []
+    var oovKeys: Set<String> = []
 
     /// For changes made in extensions (`LearnedWords+Preferences.swift`).
     func markDirtyAndSave() {
@@ -152,63 +160,20 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
     /// goes on trial instead (see `nearMissUses`).
     public func record(_ word: String, weight: Int = 1, lexicon: Lexicon? = nil, now: Date = Date()) {
         guard weight > 0, Self.isLearnable(word) else { return }
-        // Words already swipeable (or known) skip the test; a typo-like word seen before
-        // this rule existed goes on trial afresh.
-        if let lexicon, count(of: word) < Self.newWordThreshold, !isKnownWord(word, lexicon: lexicon),
-           Self.isNearMiss(word, lexicon: lexicon)
-        {
-            if counts.removeValue(forKey: word) != nil {
-                isDirty = true
-            }
-            recordTrial(word, weight: weight, now: now)
+        if let lexicon {
+            recordWithLexicon(word, weight: weight, lexicon: lexicon, now: now)
             return
         }
         add(word, weight: weight)
     }
 
-    private func recordTrial(_ word: String, weight: Int, now: Date) {
-        var trial = trials[word] ?? Trial(start: now, uses: 0)
-        if now.timeIntervalSince(trial.start) > Self.nearMissWindow || now < trial.start {
-            trial = Trial(start: now, uses: 0)
-        }
-        trial.uses += weight
-        isDirty = true
-        if trial.uses >= max(requiredTrialUses, Self.newWordThreshold) {
-            trials[word] = nil
-            add(word, weight: trial.uses)
-            return
-        }
-        trials[word] = trial
-        if trials.count > Self.maxTrials {
-            expireTrials(now: now)
-            let excess = trials.count - Self.maxTrials
-            for victim in trials.sorted(by: { $0.value.start < $1.value.start }).prefix(excess) {
-                trials[victim.key] = nil
-            }
-        }
-    }
-
-    /// Drops trials whose window has passed (so no time is kept for more than a day).
-    func expireTrials(now: Date) {
-        let before = trials.count
-        trials = trials.filter { now.timeIntervalSince($0.value.start) <= Self.nearMissWindow }
-        if trials.count != before {
-            isDirty = true
-        }
-    }
-
-    private func add(_ word: String, weight: Int) {
+    func add(_ word: String, weight: Int) {
         counts[word, default: 0] += weight
+        touchClock &+= 1
+        lastTouchedSeq[word] = touchClock
         noteKept(word, weight: weight)
         if counts.count > Self.pruneThreshold {
-            // Drop the least used (ties: alphabetical), keeping the word just recorded.
-            let excess = counts.count - Self.capacity
-            let victims = counts.filter { $0.key != word && !added.contains($0.key) }
-                .sorted { $0.value != $1.value ? $0.value < $1.value : $0.key < $1.key }
-                .prefix(excess)
-            for victim in victims {
-                counts[victim.key] = nil
-            }
+            pruneCounts(preserving: word)
         }
         isDirty = true
     }
@@ -232,6 +197,9 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
             forgottenBeforeLoad.insert(word)
         }
         added.remove(word)
+        lastTouchedSeq.removeValue(forKey: word)
+        oovKeys.remove(word)
+        knownInLexiconKeys.remove(word)
         let removedCount = counts.removeValue(forKey: word) != nil
         let removedTrial = trials.removeValue(forKey: word) != nil
         let removedRejection = rejections.removeValue(forKey: word) != nil
@@ -268,6 +236,10 @@ public final nonisolated class LearnedWords: @unchecked Sendable {
         rejections = [:]
         keptCasings = [:]
         personalWordsSeen = nil
+        touchClock = 0
+        lastTouchedSeq = [:]
+        knownInLexiconKeys = []
+        oovKeys = []
         hasLoadedFromDisk = true
         pendingSaveAfterLoad = false
         forgottenBeforeLoad = []

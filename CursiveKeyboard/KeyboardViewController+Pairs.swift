@@ -82,6 +82,9 @@ extension KeyboardViewController {
         if pendingPrevious?.word == record.firstRevised.current {
             pendingPrevious?.word = record.firstOriginal.current
         }
+        if pendingPrePrevious?.word == record.firstRevised.current {
+            pendingPrePrevious?.word = record.firstOriginal.current
+        }
         suggestions = record.firstOriginal
         showSuggestions(record.secondOriginal)
         suggestionBar.showRevisionPill(nil)

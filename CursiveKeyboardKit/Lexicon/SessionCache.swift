@@ -1,41 +1,63 @@
 import Foundation
 
-/// Ephemeral, RAM-only cache of words and (when **Learn word pairs** is on) word pairs confirmed
-/// earlier in the current text field (`docs/privacy.md`, `docs/decisions.md` 2026-11-29).
+/// Ephemeral, RAM-only cache of words, word pairs, and three-word runs confirmed earlier in the
+/// current text field (`docs/privacy.md`, `docs/decisions.md` 2026-11-29 / 2027-01-02).
 ///
 /// Never written to disk, `UserDefaults`, or backups (`SessionCache` is intentionally not
 /// `Codable`), and cleared immediately when switching text fields, closing the keyboard, entering
 /// Private Mode or a sensitive/blind field, turning learning off, or deleting learned data.
-/// Bridges the cold-start gap inside a multi-sentence message: a non-typo name or domain term
-/// confirmed in sentence 1 (`count == 1`, before persistent `LearnedWords`'s two-use threshold)
-/// becomes swipeable, completable, predictable, and an autocorrect target in sentence 2.
+/// Bridges the cold-start gap inside a multi-sentence message: a non-typo name, domain term, or
+/// multi-word phrase confirmed in sentence 1 becomes swipeable, completable, predictable, and an
+/// autocorrect target in sentence 2 without lowering persistent thresholds or storing sequences on disk.
 public nonisolated struct SessionCache: Equatable, Sendable {
     public struct WordPair: Equatable, Sendable {
         public var previous: String
         public var word: String
     }
 
+    public struct WordTriple: Equatable, Sendable {
+        public var first: String
+        public var second: String
+        public var word: String
+    }
+
+    public struct BigramKey: Hashable, Sendable {
+        public var first: String
+        public var second: String
+
+        public init(first: String, second: String) {
+            self.first = first
+            self.second = second
+        }
+    }
+
     public static let maxWords = 256
     public static let maxPairs = 256
+    public static let maxTriples = 256
     static let unigramMaxWeight = 0.06
     static let unigramHalfWords = 10.0
     static let pairMaxWeight = 0.25
     static let pairHalfUses = 3.0
+    static let tripleMaxWeight = 0.40
+    static let tripleHalfUses = 2.0
     static let oovFloor = 1e-5
 
     private(set) var recentWords: [String] = []
     private(set) var recentPairs: [WordPair] = []
+    private(set) var recentTriples: [WordTriple] = []
     private(set) var counts: [String: Int] = [:]
     private(set) var spellings: [String: String] = [:]
     private(set) var pairs: [String: [String: Int]] = [:]
     private(set) var pairTotals: [String: Int] = [:]
+    private(set) var triples: [BigramKey: [String: Int]] = [:]
+    private(set) var tripleTotals: [BigramKey: Int] = [:]
 
     public static let empty = SessionCache()
 
     public init() {}
 
     public var isEmpty: Bool {
-        recentWords.isEmpty && recentPairs.isEmpty
+        recentWords.isEmpty && recentPairs.isEmpty && recentTriples.isEmpty
     }
 
     public var totalWords: Int {
@@ -44,6 +66,10 @@ public nonisolated struct SessionCache: Equatable, Sendable {
 
     public var pairCount: Int {
         recentPairs.count
+    }
+
+    public var tripleCount: Int {
+        recentTriples.count
     }
 
     public func contains(_ word: String) -> Bool {
@@ -87,29 +113,65 @@ public nonisolated struct SessionCache: Equatable, Sendable {
         rebuildIndices()
     }
 
-    public mutating func unrecordPair(_ word: String, after previous: String) {
+    @discardableResult
+    public mutating func unrecordPair(_ word: String, after previous: String) -> Bool {
         let prevKey = UserUnigramTable.key(for: previous)
         let wordKey = UserUnigramTable.key(for: word)
-        if let index = recentPairs.lastIndex(where: {
+        guard let index = recentPairs.lastIndex(where: {
             $0.previous == prevKey && UserUnigramTable.key(for: $0.word) == wordKey
-        }) {
-            recentPairs.remove(at: index)
-            rebuildIndices()
+        }) else { return false }
+        recentPairs.remove(at: index)
+        rebuildIndices()
+        return true
+    }
+
+    public mutating func recordTriple(_ word: String, after first: String, and second: String) {
+        guard LearnedWords.isLearnable(word),
+              LearnedWords.isLearnable(first),
+              LearnedWords.isLearnable(second)
+        else { return }
+        recentTriples.append(WordTriple(
+            first: UserUnigramTable.key(for: first),
+            second: UserUnigramTable.key(for: second),
+            word: word
+        ))
+        if recentTriples.count > Self.maxTriples {
+            recentTriples.removeFirst(recentTriples.count - Self.maxTriples)
         }
+        rebuildIndices()
+    }
+
+    @discardableResult
+    public mutating func unrecordTriple(_ word: String, after first: String, and second: String) -> Bool {
+        let firstKey = UserUnigramTable.key(for: first)
+        let secondKey = UserUnigramTable.key(for: second)
+        let wordKey = UserUnigramTable.key(for: word)
+        guard let index = recentTriples.lastIndex(where: {
+            $0.first == firstKey && $0.second == secondKey && UserUnigramTable.key(for: $0.word) == wordKey
+        }) else { return false }
+        recentTriples.remove(at: index)
+        rebuildIndices()
+        return true
     }
 
     public mutating func forget(_ word: String) {
         let key = UserUnigramTable.key(for: word)
         recentWords.removeAll { UserUnigramTable.key(for: $0) == key }
         recentPairs.removeAll { $0.previous == key || UserUnigramTable.key(for: $0.word) == key }
+        recentTriples.removeAll {
+            $0.first == key || $0.second == key || UserUnigramTable.key(for: $0.word) == key
+        }
         rebuildIndices()
     }
 
     public mutating func clearPairs() {
-        guard !recentPairs.isEmpty else { return }
+        guard !recentPairs.isEmpty || !recentTriples.isEmpty else { return }
         recentPairs.removeAll()
+        recentTriples.removeAll()
         pairs = [:]
         pairTotals = [:]
+        triples = [:]
+        tripleTotals = [:]
     }
 
     /// Out-of-dictionary session words not already covered by `lexicon`, `personalWords`, or
@@ -128,7 +190,7 @@ public nonisolated struct SessionCache: Equatable, Sendable {
         }.sorted()
     }
 
-    /// Mixes session unigram and (when present) session pair counts into `logProbabilities`.
+    /// Mixes session unigram, pair, and 3-gram counts into `logProbabilities`.
     public func blend(
         _ logProbabilities: [Float],
         of candidates: [String],
@@ -145,32 +207,9 @@ public nonisolated struct SessionCache: Equatable, Sendable {
             }
             return exp(min(Double(logProbabilities[index]), 0.0))
         }
-        if totalWords > 0 {
-            let weight = Self.unigramMaxWeight * Double(totalWords) / (Double(totalWords) + Self.unigramHalfWords)
-            let invTotal = 1.0 / Double(totalWords)
-            for index in candidates.indices {
-                let key = UserUnigramTable.key(for: candidates[index])
-                let prior = unigramLogProbabilities[index]
-                let eligible = prior == nil || (prior ?? 0) < UserUnigramTable.commonPriorLogCeiling
-                let sessionShare = eligible ? Double(counts[key] ?? 0) * invTotal : 0.0
-                probs[index] = (1.0 - weight) * probs[index] + weight * sessionShare
-            }
-        }
-        if let prev = context.last.map(UserUnigramTable.key(for:)),
-           let next = pairs[prev], let pairTotal = pairTotals[prev], pairTotal > 0
-        {
-            var byWord: [String: Int] = [:]
-            for (word, uses) in next {
-                byWord[UserUnigramTable.key(for: word), default: 0] += uses
-            }
-            let weight = Self.pairMaxWeight * Double(pairTotal) / (Double(pairTotal) + Self.pairHalfUses)
-            let invPairTotal = 1.0 / Double(pairTotal)
-            for index in candidates.indices {
-                let key = UserUnigramTable.key(for: candidates[index])
-                let pairShare = Double(byWord[key] ?? 0) * invPairTotal
-                probs[index] = (1.0 - weight) * probs[index] + weight * pairShare
-            }
-        }
+        blendUnigrams(into: &probs, candidates: candidates, unigramLogProbabilities: unigramLogProbabilities)
+        blendPairs(into: &probs, candidates: candidates, after: context)
+        blendTriples(into: &probs, candidates: candidates, after: context)
         return zip(logProbabilities, candidates.indices).map { original, index in
             if unigramLogProbabilities[index] == nil, !knownInUnigrams(candidates[index]),
                !contains(candidates[index]), probs[index] == 0
@@ -181,37 +220,7 @@ public nonisolated struct SessionCache: Equatable, Sendable {
         }
     }
 
-    /// Top session candidates (session pairs after `context.last` plus non-function session words).
-    public func predictions(
-        after context: [String],
-        unigramLogProbabilities: ([String]) -> [Float?],
-        limit: Int
-    ) -> [String] {
-        guard !isEmpty, limit > 0 else { return [] }
-        var fromPairs: [String] = []
-        if let prev = context.last.map(UserUnigramTable.key(for:)), let next = pairs[prev] {
-            fromPairs = next.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
-                .prefix(limit).map(\.key)
-        }
-        let rankedWords = counts.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
-            .compactMap { spellings[$0.key] }
-        let priors = rankedWords.isEmpty ? [] : unigramLogProbabilities(rankedWords)
-        var fromWords: [String] = []
-        for (index, word) in rankedWords.enumerated() where priors.indices.contains(index) {
-            if let prior = priors[index], prior >= UserUnigramTable.commonPriorLogCeiling {
-                continue
-            }
-            fromWords.append(word)
-            if fromWords.count == limit {
-                break
-            }
-        }
-        var seen = Set<String>()
-        let combined = (fromPairs + fromWords).filter { seen.insert(UserUnigramTable.key(for: $0)).inserted }
-        return Array(combined.prefix(limit))
-    }
-
-    private mutating func rebuildIndices() {
+    mutating func rebuildIndices() {
         var newCounts: [String: Int] = [:]
         var newSpellings: [String: String] = [:]
         for word in recentWords {
@@ -225,9 +234,18 @@ public nonisolated struct SessionCache: Equatable, Sendable {
             newPairs[pair.previous, default: [:]][pair.word, default: 0] += 1
             newPairTotals[pair.previous, default: 0] += 1
         }
+        var newTriples: [BigramKey: [String: Int]] = [:]
+        var newTripleTotals: [BigramKey: Int] = [:]
+        for triple in recentTriples {
+            let key3 = BigramKey(first: triple.first, second: triple.second)
+            newTriples[key3, default: [:]][triple.word, default: 0] += 1
+            newTripleTotals[key3, default: 0] += 1
+        }
         counts = newCounts
         spellings = newSpellings
         pairs = newPairs
         pairTotals = newPairTotals
+        triples = newTriples
+        tripleTotals = newTripleTotals
     }
 }
