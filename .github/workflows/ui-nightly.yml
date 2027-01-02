@@ -1,12 +1,14 @@
 # UI tests every night on the self-hosted runner (user, 2026-11-28: "a nightly UI test CI
 # cadence makes sense to not block development. Ideally this would only trigger if there has been
-# changes to code in main in the past day"). Not a merge gate: pull requests run the unit tests
-# (ci.yml); this runs CursiveUITests on the simulator plan against main, plus the exhaustive
-# LayoutExtremesTests matrix (TEST_RUNNER_CURSIVE_FULL_LAYOUT_MATRIX=1) across all 5 simulators,
-# at most once a night.
-# Skipped when main has no code change in the last 24 hours (docs-only changes, as ci.yml counts
-# them, don't count). By hand (Actions → UI tests (nightly) → Run workflow) it always runs, on the
-# branch chosen there.
+# changes to code in main in the past day"; updated 2027-01-02 to target the active development
+# branch moving forward, e.g. 1.3, falling back to main when caught up). Not a merge gate: pull
+# requests run the unit tests (ci.yml); this runs CursiveUITests on the simulator plan against the
+# active development branch, plus the exhaustive LayoutExtremesTests matrix
+# (TEST_RUNNER_CURSIVE_FULL_LAYOUT_MATRIX=1) across all 5 simulators, at most once a night.
+# GitHub Actions fires `schedule` only from the default branch (main), so scheduled runs resolve
+# the highest numeric <major>.<minor>[.<patch>] branch ahead of origin/main (else main) and check
+# whether that target branch has non-docs code changes in the last 24 hours. By hand
+# (Actions → UI tests (nightly) → Run workflow) it always runs, on the branch chosen there.
 # A failure shows in Actions and GitHub emails it, as for any scheduled workflow.
 name: UI tests (nightly)
 on:
@@ -28,18 +30,38 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          # The schedule tests main; a run started by hand tests the branch it's started on
-          # (gh workflow run ui-nightly.yml --ref <branch>), so a fix can be checked before merging.
+          # Schedule starts from main (GitHub cron rule) and switches below to the active
+          # development branch if one is ahead of origin/main; workflow_dispatch uses the chosen ref.
           ref: ${{ github.event_name == 'schedule' && 'main' || github.ref }}
           fetch-depth: 0
-      - name: Code changed on main in the last day?
+      - name: Resolve target branch and check 24h code changes
         id: changes
         shell: bash
         run: |
+          set -euo pipefail
           if [ "${{ github.event_name }}" != schedule ]; then
-            echo "run=true" >> "$GITHUB_OUTPUT"; echo "Started by hand: running."; exit 0
+            echo "branch=${GITHUB_REF_NAME:-HEAD}" >> "$GITHUB_OUTPUT"
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "Started by hand on ${GITHUB_REF_NAME:-HEAD}: running."
+            exit 0
           fi
-          # The last commit on main from before the window; none means main is younger than a day.
+          target="main"
+          candidates=$(git for-each-ref --format='%(refname:short)' 'refs/remotes/origin/' \
+            | sed 's#^origin/##' \
+            | grep -E '^[0-9]+\.[0-9]+(\.[0-9]+)?$' \
+            | sort -V || true)
+          for b in $candidates; do
+            ahead=$(git rev-list --count "origin/main..origin/$b" 2>/dev/null || echo 0)
+            if [ "$ahead" -gt 0 ]; then
+              target="$b"
+            fi
+          done
+          echo "branch=$target" >> "$GITHUB_OUTPUT"
+          echo "Active development branch for nightly UI run: $target"
+          if [ "$target" != "main" ]; then
+            git checkout -B "$target" "origin/$target"
+          fi
+          # The last commit on the target branch from before the window; none means younger than a day.
           base=$(git rev-list -1 --first-parent --before="24 hours ago" HEAD)
           if [ -z "$base" ]; then
             code=all
@@ -47,9 +69,12 @@ jobs:
             code=$(git diff --name-only "$base" HEAD | grep -v -E '^docs/|^[^/]+\.md$|^training/.*\.md$|^LICENSE$|^NOTICE$' || true)
           fi
           if [ -n "$code" ]; then
-            echo "run=true" >> "$GITHUB_OUTPUT"; echo "Code changed since ${base:-the start}:"; echo "$code" | head -20
+            echo "run=true" >> "$GITHUB_OUTPUT"
+            echo "Code changed on $target since ${base:-the start}:"
+            echo "$code" | head -20
           else
-            echo "run=false" >> "$GITHUB_OUTPUT"; echo "No code change on main in the last 24 hours: nothing to test."
+            echo "run=false" >> "$GITHUB_OUTPUT"
+            echo "No code change on $target in the last 24 hours: nothing to test."
           fi
       - name: Fetched data (cached on the runner)
         if: steps.changes.outputs.run == 'true'
