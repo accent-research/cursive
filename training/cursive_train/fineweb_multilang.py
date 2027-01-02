@@ -43,6 +43,7 @@ from . import multilang_lm as mlm
 from .lm_data import classify_unk
 from .lm_export import pack_cvoc
 from .lm_model import BOS, MORPH_SPECIALS, PAD, UNKNOWN, ContextLM
+from .morph_unk import compile_morph_classifier, specials_for_lang
 from .paths import TRAINING_DIR
 
 REPO_ROOT = TRAINING_DIR.parent
@@ -234,9 +235,9 @@ def is_conversational_sentence(sent_ids: list[int], unk_id: int, n_specials: int
 
 
 def build_lm_vocab(
-    uni: list[int], spellings: list[str], lang: str, morph_unk: bool
+    uni: list[int], spellings: list[str], lang: str, morph_unk: list[str] | bool
 ) -> tuple[list[str], dict[str, int]]:
-    specials = MORPH_SPECIALS if morph_unk else mlm.SPECIALS_3
+    specials = morph_unk if isinstance(morph_unk, list) else (MORPH_SPECIALS if morph_unk else mlm.SPECIALS_3)
     n_spec = len(specials)
     max_words = 32768 - n_spec
     is_alpha = lang in bml.LANG_SCRIPT
@@ -356,14 +357,27 @@ def sync_cached_to_remote(
 class PackAccumulator:
     """Disk-backed accumulator for CNG3 v5 n-grams and raw uint32 token streams (< 500 MB RSS)."""
 
-    def __init__(self, lang: str, packs_dir: Path, work_dir: Path, target_train: int):
+    def __init__(
+        self,
+        lang: str,
+        packs_dir: Path,
+        work_dir: Path,
+        target_train: int,
+        reuse_ngram_path: Path | None = None,
+    ):
         self.lang = lang
         self.pack_dir = packs_dir / lang
         self.work_dir = work_dir / lang
         self.work_dir.mkdir(parents=True, exist_ok=True)
         self.lex_path = self.pack_dir / f"{lang}.lexicon"
         self.target_train = target_train
-        self.morph_unk = lang in ENGLISH_REGIONAL_TLDS
+        self.specials = specials_for_lang(lang)
+        self.n_specials = len(self.specials)
+        self.morph_unk = self.n_specials > 3
+        self._classify_unk = compile_morph_classifier(self.specials)
+        self.reuse_ngram_path = (
+            reuse_ngram_path if (reuse_ngram_path is not None and reuse_ngram_path.is_file()) else None
+        )
         self.is_alpha = lang in bml.LANG_SCRIPT
         self.ids, self.spellings, self.freqs, self.lex_entries, self.lex_pool = mlm.read_cvlx_vocab_info(
             self.lex_path, lang
@@ -438,14 +452,14 @@ class PackAccumulator:
                 norm_tok = bml.lowercase_token(tok, self.lang) if self.is_alpha else tok
                 wid = self.ids.get(norm_tok, self.unk_id)
                 if self.morph_unk and wid == self.unk_id:
-                    bucket = classify_unk(tok, tok_idx == 0)
+                    bucket = self._classify_unk(tok, tok_idx == 0)
                     buf.append(self.lex_entries + 1 + (bucket - 2))
                 else:
                     buf.append(wid)
                 added += 1
                 if not is_test:
                     self.uni[wid] += weight
-                    if wid != self.unk_id and prev != self.unk_id:
+                    if self.reuse_ngram_path is None and wid != self.unk_id and prev != self.unk_id:
                         self.id_bi[(prev << bml.ID_BITS) | wid] += weight
                         if prev2 != -1 and prev2 != self.unk_id:
                             self.id_tri[(prev2 << bml.ID_BITS_2) | (prev << bml.ID_BITS) | wid] += weight
@@ -468,7 +482,7 @@ class PackAccumulator:
             if len(self._chunk_train) >= RAW_FLUSH_TOKENS:
                 np.asarray(self._chunk_train, dtype=np.uint32).tofile(self._raw_train_fh)
                 self._chunk_train.clear()
-            if self.train_docs % bml.PRUNE_EVERY_DOCS == 0:
+            if self.reuse_ngram_path is None and self.train_docs % bml.PRUNE_EVERY_DOCS == 0:
                 if len(self.id_bi) > MAX_BIGRAM_ENTRIES:
                     self.id_bi = Counter({k: v for k, v in self.id_bi.items() if v > 1})
                 if len(self.id_tri) > MAX_TRIGRAM_ENTRIES:
@@ -498,33 +512,36 @@ class PackAccumulator:
     def finalize(self, packs_dir: Path, push_remote: str | None = None, keep_arrays: bool = False) -> dict:
         started = time.time()
         self.close_raw()
-        n1 = self.pruned_q1
-        n2 = n3 = n4 = 0
-        for c in self.id_quad.values():
-            if c == 1:
-                n1 += 1
-            elif c == 2:
-                n2 += 1
-            elif c == 3:
-                n3 += 1
-            else:
-                n4 += 1
-
-        large = self.train_tokens >= 100_000_000
         ngram_out = self.work_dir / f"{self.lang}.ngram"
-        bml.write_cng3_v5(
-            ngram_out, self.lex_entries, self.lex_pool,
-            self.uni, self.id_bi, self.id_tri, self.id_quad,
-            min_bigram=5 if large else 3,
-            min_trigram=6 if large else 4,
-            min_fourgram=6 if large else 4,
-            prune=150.0 if large else 120.0,
-            bits=6,
-            quad_coc=(n1, n2, n3, n4),
-        )
-        self.id_bi.clear()
-        self.id_tri.clear()
-        self.id_quad.clear()
+        if self.reuse_ngram_path is not None:
+            shutil.copyfile(self.reuse_ngram_path, ngram_out)
+        else:
+            n1 = self.pruned_q1
+            n2 = n3 = n4 = 0
+            for c in self.id_quad.values():
+                if c == 1:
+                    n1 += 1
+                elif c == 2:
+                    n2 += 1
+                elif c == 3:
+                    n3 += 1
+                else:
+                    n4 += 1
+
+            large = self.train_tokens >= 100_000_000
+            bml.write_cng3_v5(
+                ngram_out, self.lex_entries, self.lex_pool,
+                self.uni, self.id_bi, self.id_tri, self.id_quad,
+                min_bigram=5 if large else 3,
+                min_trigram=6 if large else 4,
+                min_fourgram=6 if large else 4,
+                prune=150.0 if large else 120.0,
+                bits=6,
+                quad_coc=(n1, n2, n3, n4),
+            )
+            self.id_bi.clear()
+            self.id_tri.clear()
+            self.id_quad.clear()
 
         if self.lang == "ja":
             conn_file = packs_dir / "cache" / "ja" / "connection_single_column.txt"
@@ -538,13 +555,13 @@ class PackAccumulator:
                 mined_pairs=Counter(dict(self.mined_hi.most_common(800))), max_words=18000,
             )
 
-        lm_words, lm_map = build_lm_vocab(self.uni, self.spellings, self.lang, self.morph_unk)
-        n_specials = len(MORPH_SPECIALS) if self.morph_unk else 3
-        remap = np.full(self.lex_entries + 8, UNKNOWN, dtype=np.uint16)
+        lm_words, lm_map = build_lm_vocab(self.uni, self.spellings, self.lang, self.specials)
+        n_specials = self.n_specials
+        remap = np.full(self.lex_entries + n_specials, UNKNOWN, dtype=np.uint16)
         remap[self.start_id] = BOS
         remap[self.unk_id] = UNKNOWN
         if self.morph_unk:
-            for bucket in range(3, 9):
+            for bucket in range(3, n_specials):
                 remap[self.lex_entries + 1 + (bucket - 2)] = bucket
         for wid in range(self.lex_entries):
             raw_word = self.spellings[wid]
@@ -553,7 +570,7 @@ class PackAccumulator:
             if mapped is not None:
                 remap[wid] = mapped
             elif self.morph_unk:
-                remap[wid] = classify_unk(raw_word, False)
+                remap[wid] = self._classify_unk(raw_word, False)
 
         train_arr = self._remap_raw_file(self._raw_train_path, self.train_tokens, remap)
         test_arr = self._remap_raw_file(self._raw_test_path, self.test_tokens, remap)
@@ -615,6 +632,7 @@ class PackAccumulator:
             "test_tokens": int(len(test_arr)),
             "vocab": len(lm_words),
             "n_specials": n_specials,
+            "specials": self.specials,
             "oov_rate": oov,
             "base_steps": hp["base_steps"],
             "chat_steps": hp["chat_steps"],
@@ -659,10 +677,17 @@ def fineweb_100bt_shard_relpath(shard_idx: int) -> str:
 def prepare_english_regional(
     packs_dir: Path, work_dir: Path, tmp_dir: Path, targets: list[str],
     push_remote: str | None = None, keep_arrays: bool = False, max_shards: int = 22,
+    reuse_ngrams_dir: Path | None = None,
 ) -> None:
     import pyarrow.parquet as pq
 
-    accs = {lang: PackAccumulator(lang, packs_dir, work_dir, token_target_for(lang)) for lang in targets}
+    accs = {
+        lang: PackAccumulator(
+            lang, packs_dir, work_dir, token_target_for(lang),
+            reuse_ngram_path=(reuse_ngrams_dir / lang / f"{lang}.ngram") if reuse_ngrams_dir else None,
+        )
+        for lang in targets
+    }
     finalized: set[str] = set()
     try:
         for shard_idx in range(max_shards):
@@ -723,10 +748,17 @@ def prepare_english_regional(
 def prepare_french_split(
     packs_dir: Path, work_dir: Path, tmp_dir: Path, targets: list[str],
     push_remote: str | None = None, keep_arrays: bool = False, max_shards: int = 6,
+    reuse_ngrams_dir: Path | None = None,
 ) -> None:
     import pyarrow.parquet as pq
 
-    accs = {lang: PackAccumulator(lang, packs_dir, work_dir, token_target_for(lang)) for lang in targets}
+    accs = {
+        lang: PackAccumulator(
+            lang, packs_dir, work_dir, token_target_for(lang),
+            reuse_ngram_path=(reuse_ngrams_dir / lang / f"{lang}.ngram") if reuse_ngrams_dir else None,
+        )
+        for lang in targets
+    }
     finalized: set[str] = set()
     try:
         shards = list_fineweb2_shards("fra_Latn")[:max_shards]
@@ -784,13 +816,15 @@ def prepare_french_split(
 def prepare_single_fineweb2(
     lang: str, packs_dir: Path, work_dir: Path, tmp_dir: Path, workers: int,
     push_remote: str | None = None, keep_arrays: bool = False,
+    reuse_ngrams_dir: Path | None = None,
 ) -> None:
     import pyarrow.parquet as pq
 
     if (work_dir / lang / "READY").is_file():
         log(f"[{lang}] already READY, skipping")
         return
-    acc = PackAccumulator(lang, packs_dir, work_dir, token_target_for(lang))
+    reuse_ngram_path = (reuse_ngrams_dir / lang / f"{lang}.ngram") if reuse_ngrams_dir else None
+    acc = PackAccumulator(lang, packs_dir, work_dir, token_target_for(lang), reuse_ngram_path=reuse_ngram_path)
     subsets = FINEWEB2_SUBSETS[lang]
     use_pool = lang in DP_SEGMENTED_LANGS and workers > 1
     ctx = None
@@ -868,13 +902,17 @@ def prepare_single_fineweb2(
 def run_prepare_all(
     packs_dir: Path, work_dir: Path, langs: list[str], workers: int = 2,
     push_remote: str | None = None, keep_arrays: bool = False, tmp_dir: Path | None = None,
+    reuse_ngrams_dir: Path | None = None,
 ) -> None:
     tmp_dir = tmp_dir or (work_dir / "_tmp_dl")
     work_dir.mkdir(parents=True, exist_ok=True)
     en_targets = [lang for lang in langs if lang in ENGLISH_REGIONAL_TLDS and not (work_dir / lang / "READY").is_file()]
     if en_targets:
         try:
-            prepare_english_regional(packs_dir, work_dir, tmp_dir, en_targets, push_remote=push_remote, keep_arrays=keep_arrays)
+            prepare_english_regional(
+                packs_dir, work_dir, tmp_dir, en_targets,
+                push_remote=push_remote, keep_arrays=keep_arrays, reuse_ngrams_dir=reuse_ngrams_dir,
+            )
         except Exception as exc:
             log(f"[en-regional] FAILED: {exc}")
             for lang in en_targets:
@@ -886,7 +924,10 @@ def run_prepare_all(
     fr_targets = [lang for lang in langs if lang in ("fr-CA", "fr-FR") and not (work_dir / lang / "READY").is_file()]
     if fr_targets:
         try:
-            prepare_french_split(packs_dir, work_dir, tmp_dir, fr_targets, push_remote=push_remote, keep_arrays=keep_arrays)
+            prepare_french_split(
+                packs_dir, work_dir, tmp_dir, fr_targets,
+                push_remote=push_remote, keep_arrays=keep_arrays, reuse_ngrams_dir=reuse_ngrams_dir,
+            )
         except Exception as exc:
             log(f"[fr-split] FAILED: {exc}")
             for lang in fr_targets:
@@ -901,7 +942,10 @@ def run_prepare_all(
         if (work_dir / lang / "READY").is_file():
             continue
         try:
-            prepare_single_fineweb2(lang, packs_dir, work_dir, tmp_dir, workers, push_remote=push_remote, keep_arrays=keep_arrays)
+            prepare_single_fineweb2(
+                lang, packs_dir, work_dir, tmp_dir, workers,
+                push_remote=push_remote, keep_arrays=keep_arrays, reuse_ngrams_dir=reuse_ngrams_dir,
+            )
         except Exception as exc:
             if not (work_dir / lang / "READY").is_file():
                 log(f"[{lang}] PREPARE FAILED: {exc}")
@@ -1278,6 +1322,7 @@ def build_parser() -> argparse.ArgumentParser:
     p.add_argument("--push-remote")
     p.add_argument("--keep-local-arrays", action="store_true")
     p.add_argument("--tmp-dir", type=Path)
+    p.add_argument("--reuse-ngrams-dir", type=Path, default=None)
 
     t = sub.add_parser("train-all")
     t.add_argument("--work-dir", required=True, type=Path)
@@ -1307,7 +1352,7 @@ def main() -> None:
         run_prepare_all(
             args.packs_dir, args.work_dir, args.langs, args.workers,
             push_remote=args.push_remote, keep_arrays=args.keep_local_arrays,
-            tmp_dir=args.tmp_dir,
+            tmp_dir=args.tmp_dir, reuse_ngrams_dir=args.reuse_ngrams_dir,
         )
     elif args.cmd == "train-all":
         run_train_all(args.work_dir, args.out_dir, args.langs, args.device)

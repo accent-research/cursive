@@ -153,4 +153,76 @@ struct ContextModelTests {
         #expect(vocab.tokenID(of: "Zorblax", isSentenceStart: false) == ContextVocab.unknownID)
         #expect(vocab.tokenID(of: "2026") == ContextVocab.unknownID)
     }
+
+    @Test func turkishAgglutinativeRulesRoundTripAndMatchPython() throws {
+        // Turkish (12 specials, Turkic İ/I folding + <unk-cap> last)
+        let trWords = [
+            "<pad>", "<s>", "<unk>",
+            "<unk-num>",
+            "<unk-suf-tr:4:lar|ler|ları|leri>",
+            "<unk-suf-tr:5:dan|den|tan|ten>",
+            "<unk-suf-tr:4:da|de|ta|te|nda|nde>",
+            "<unk-suf-tr:4:nın|nin|nun|nün|ın|in|un|ün>",
+            "<unk-suf-tr:5:yor|mak|mek|mış|miş|muş|müş|acak|ecek|dık|dik>",
+            "<unk-suf-tr:4:dı|di|du|dü|tı|ti|tu|tü|sa|se|an|en>",
+            "<unk-suf-tr:4:la|le|lı|li|lu|lü|sız|siz|ya|ye|na|ne>",
+            "<unk-cap>",
+            "ve", "bir",
+        ]
+        let trVocab = try #require(ContextVocab(data: ContextVocab.build(words: trWords)))
+        #expect(trVocab.hasMorphologicalUnknowns)
+        #expect(trVocab.firstWordIndex == 12)
+        #expect(trVocab.id(of: "ve") == 12)
+        #expect(trVocab.tokenID(of: "İSTANBUL'DA", isSentenceStart: false) == 6)
+        #expect(trVocab.tokenID(of: "Ankara'dan", isSentenceStart: false) == 5)
+        #expect(trVocab.tokenID(of: "Işık'tan", isSentenceStart: false) == 5)
+        #expect(trVocab.tokenID(of: "evlerimizden", isSentenceStart: false) == 5)
+        #expect(trVocab.tokenID(of: "geliyor", isSentenceStart: false) == 8)
+        #expect(trVocab.tokenID(of: "2027'de", isSentenceStart: false) == 3)
+        #expect(trVocab.tokenID(of: "Mehmet", isSentenceStart: false) == 11)
+        #expect(trVocab.tokenID(of: "Mehmet", isSentenceStart: true) == 2)
+        #expect(trVocab.tokenID(of: "TBMM", isSentenceStart: true) == 11)
+    }
+
+    @Test func koreanAndGeorgianAgglutinativeRulesRoundTripAndMatchPython() throws {
+        // Korean (11 specials, caseless Hangul)
+        let koWords = [
+            "<pad>", "<s>", "<unk>",
+            "<unk-num>",
+            "<unk-suf:3:에서|에게|으로|부터|까지|처럼|보다|마다>",
+            "<unk-suf:2:은|는|이|가|을|를|의|에|로|도|만|와|과>",
+            "<unk-suf:3:니다|습니|입니|합니|됩니|였습|았습|었습>",
+            "<unk-suf:2:다|요|죠|네|군|자|지>",
+            "<unk-suf:2:고|서|면|며|지만|는데|니까|아서|어서>",
+            "<unk-suf:2:한|하는|된|되는|할|될|인|적인|기>",
+            "<unk-suf:2:들|들이|들은|들을|들의>",
+            "그리고",
+        ]
+        let koVocab = try #require(ContextVocab(data: ContextVocab.build(words: koWords)))
+        #expect(koVocab.firstWordIndex == 11)
+        #expect(koVocab.tokenID(of: "서울에서") == 4)
+        #expect(koVocab.tokenID(of: "맛집을") == 5)
+        #expect(koVocab.tokenID(of: "했습니다") == 6)
+        #expect(koVocab.tokenID(of: "먹었다") == 7)
+        #expect(koVocab.tokenID(of: "사람들이") == 5)
+        #expect(koVocab.tokenID(of: "2027년") == 3)
+
+        // Georgian (10 specials, caseless Mkhedruli)
+        let kaWords = [
+            "<pad>", "<s>", "<unk>",
+            "<unk-num>",
+            "<unk-suf:4:ის|სთვის|იდან|ამდე>",
+            "<unk-suf:4:ში|ზე|ით|ად|თან>",
+            "<unk-suf:4:ები|ებს|ების|ებმა|ებით>",
+            "<unk-suf:4:მა|ს>",
+            "<unk-suf:5:ება|ობს|ავს|ული|ებული|ებაა|ია|ან>",
+            "<unk-suf:4:ი|ა>",
+            "და",
+        ]
+        let kaVocab = try #require(ContextVocab(data: ContextVocab.build(words: kaWords)))
+        #expect(kaVocab.firstWordIndex == 10)
+        #expect(kaVocab.tokenID(of: "საქართველოს") == 7)
+        #expect(kaVocab.tokenID(of: "თბილისში") == 5)
+        #expect(kaVocab.tokenID(of: "ბავშვები") == 6)
+    }
 }

@@ -33,6 +33,7 @@ import torch
 from . import beamsearch as bs
 from .lm_data import VOCAB, classify_unk, load_vocab
 from .lm_model import BOS, PAD, UNKNOWN, ContextLM
+from .morph_unk import compile_morph_classifier, is_morph_special
 from .paths import DATA_DIR, TRAINING_DIR
 
 REPO = TRAINING_DIR.parent
@@ -72,16 +73,25 @@ class Scorer:
         self.model.eval()
         self.context = cfg["context"]
         vocab_file = checkpoint.parent / "vocab.txt" if (checkpoint.parent / "vocab.txt").exists() else VOCAB
-        self.ids = load_vocab(vocab_file)
+        vocab_words = vocab_file.read_text(encoding="utf-8").split("\n") if vocab_file.exists() else []
+        self.ids = {w: i for i, w in enumerate(vocab_words) if w} if vocab_words else load_vocab(vocab_file)
+        specials = vocab_words[:self.n_specials]
+        if len(specials) == self.n_specials and self.n_specials > 3 and is_morph_special(specials[3]):
+            self._classify_unk = compile_morph_classifier(specials)
+        else:
+            self._classify_unk = classify_unk
         self.cache: dict[tuple, torch.Tensor] = {}
 
     def word_id(self, word: str) -> int | None:
-        i = self.ids.get(word.replace("’", "'").lower())
+        folded = word.replace("’", "'")
+        i = self.ids.get(folded.lower())
+        if i is None and ("İ" in folded or "I" in folded):
+            i = self.ids.get(folded.replace("İ", "i").replace("I", "ı").lower())
         return i if i is not None and i >= self.n_specials else None
 
     def token_id(self, word: str, is_sentence_start: bool = False) -> int:
         found = self.word_id(word)
-        return found if found is not None else (classify_unk(word, is_sentence_start) if self.morph_unk else UNKNOWN)
+        return found if found is not None else (self._classify_unk(word, is_sentence_start) if self.morph_unk else UNKNOWN)
 
     @torch.no_grad()
     def distribution(self, context: list[str]) -> torch.Tensor:

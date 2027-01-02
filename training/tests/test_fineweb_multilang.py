@@ -7,7 +7,15 @@ import numpy as np
 import torch
 
 from cursive_train import fineweb_multilang as fwml
+from cursive_train.lm_export import pack_cvoc
 from cursive_train.lm_model import BOS, MORPH_SPECIALS, UNK_CAP, UNK_ING
+from cursive_train.morph_unk import (
+    AGGLUTINATIVE_PRIORITY,
+    compile_morph_classifier,
+    count_specials,
+    is_morph_special,
+    specials_for_lang,
+)
 
 
 def _build_tiny_cvlx(words: list[str]) -> bytes:
@@ -149,6 +157,107 @@ def test_fineweb_100bt_shard_rollover_and_failure_marker_push(tmp_path, monkeypa
     assert "--exclude=*" in calls[0]
     assert calls[0][-2] == f"{lang_dir}/"
     assert calls[0][-1] == "host:/remote/root/en-CA/"
+
+
+def test_agglutinative_morph_rules_and_swift_parity():
+    assert len(AGGLUTINATIVE_PRIORITY) == 12
+    for lang in AGGLUTINATIVE_PRIORITY:
+        specs = specials_for_lang(lang)
+        assert 9 <= len(specs) <= 12
+        assert specs[:3] == ["<pad>", "<s>", "<unk>"]
+        assert all(is_morph_special(tok) for tok in specs[3:])
+        assert count_specials(specs + ["word"]) == len(specs)
+
+    tr_classify = compile_morph_classifier(specials_for_lang("tr"))
+    assert tr_classify("İSTANBUL'DA", False) == 6
+    assert tr_classify("Ankara'dan", False) == 5
+    assert tr_classify("Işık'tan", False) == 5
+    assert tr_classify("evlerimizden", False) == 5
+    assert tr_classify("geliyor", False) == 8
+    assert tr_classify("2027'de", False) == 3
+    assert tr_classify("Mehmet", False) == 11
+    assert tr_classify("Mehmet", True) == 2
+    assert tr_classify("TBMM", True) == 11
+
+    ko_classify = compile_morph_classifier(specials_for_lang("ko"))
+    assert ko_classify("서울에서", False) == 4
+    assert ko_classify("맛집을", False) == 5
+    assert ko_classify("했습니다", False) == 6
+    assert ko_classify("먹었다", False) == 7
+    assert ko_classify("사람들이", False) == 5
+    assert ko_classify("2027년", False) == 3
+
+    ka_classify = compile_morph_classifier(specials_for_lang("ka"))
+    assert ka_classify("საქართველოს", False) == 7
+    assert ka_classify("თბილისში", False) == 5
+    assert ka_classify("ბავშვები", False) == 6
+
+
+def test_agglutinative_pack_reuse_ngrams_and_smoke_train(tmp_path):
+    packs_dir = tmp_path / "packs"
+    work_dir = tmp_path / "work"
+    out_dir = tmp_path / "out"
+    reuse_dir = tmp_path / "reuse"
+
+    for lang, lex_words, train_sent, test_sent, expected_spec, expected_oov_bucket in (
+        (
+            "tr",
+            ["ve", "bir", "bu", "ev", "cok", "güzel"],
+            ["ve", "bir", "bu", "ev", "evlerimizden", "geliyor", "Ankara'dan"],
+            ["ve", "bir", "İSTANBUL'DA", "2027'de", "Mehmet"],
+            12,
+            6,
+        ),
+        (
+            "ko",
+            ["그리고", "오늘", "정말", "좋은", "날씨", "입니다"],
+            ["그리고", "오늘", "서울에서", "맛집을", "했습니다", "사람들이"],
+            ["그리고", "오늘", "서울에서", "먹었다", "2027년"],
+            11,
+            4,
+        ),
+    ):
+        (packs_dir / lang).mkdir(parents=True)
+        (packs_dir / lang / f"{lang}.lexicon").write_bytes(_build_tiny_cvlx(lex_words))
+        # Build a valid CNG3 v5 ngram once to verify --reuse-ngrams-dir skips recounting.
+        seed_acc = fwml.PackAccumulator(lang, packs_dir, reuse_dir, target_train=500)
+        for _ in range(25):
+            seed_acc.add_sentences([lex_words], 1, is_test=False)
+        seed_acc.add_sentences([lex_words], 1, is_test=True)
+        seed_acc.finalize(packs_dir)
+        seed_ngram = reuse_dir / lang / f"{lang}.ngram"
+        assert seed_ngram.is_file()
+
+        acc = fwml.PackAccumulator(
+            lang, packs_dir, work_dir, target_train=1500, reuse_ngram_path=seed_ngram
+        )
+        assert acc.n_specials == expected_spec
+        for _ in range(60):
+            acc.add_sentences([train_sent], 1, is_test=False)
+        assert len(acc.id_bi) == 0 and len(acc.id_tri) == 0 and len(acc.id_quad) == 0
+        for _ in range(15):
+            acc.add_sentences([test_sent], 1, is_test=True)
+        meta = acc.finalize(packs_dir)
+        assert meta["n_specials"] == expected_spec
+        assert meta["specials"] == specials_for_lang(lang)
+        assert (work_dir / lang / f"{lang}.ngram").read_bytes() == seed_ngram.read_bytes()
+
+        cvoc_bytes = (work_dir / lang / f"{lang}.cvoc").read_bytes()
+        vocab_txt = work_dir / lang / "vocab.txt"
+        repacked = tmp_path / f"{lang}-repacked.cvoc"
+        pack_cvoc(vocab_txt, repacked)
+        assert repacked.read_bytes() == cvoc_bytes
+
+        test_ids = np.load(work_dir / lang / "test.npy").tolist()
+        assert expected_oov_bucket in test_ids
+
+        cfg_path = work_dir / lang / "config.json"
+        cfg = json.loads(cfg_path.read_text(encoding="utf-8"))
+        cfg |= {"dim": 32, "layers": 1, "heads": 4, "mlp": 64, "batch": 4, "window": 8, "steps": 4, "chat_steps": 2, "warmup": 1}
+        cfg_path.write_text(json.dumps(cfg), encoding="utf-8")
+        res = fwml.train_one_256x4(lang, work_dir, out_dir, torch.device("cpu"))
+        assert res["words"] > 0
+        assert (out_dir / lang / "best.pt").is_file()
 
 
 def test_sync_cached_to_remote_pushes_only_local_arrays_and_clears_failed(tmp_path, monkeypatch):
