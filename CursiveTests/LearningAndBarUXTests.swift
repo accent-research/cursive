@@ -59,6 +59,7 @@ struct LearningAndBarUXTests {
         #expect(titles[0] != nil, "leading next-word prediction should flank Add chip")
         #expect(titles[2] != nil, "second next-word prediction should flank Add chip")
         #expect(keyboard.controller.predictions.count >= 2)
+        #expect(keyboard.controller.suggestionBar.allTitles.compactMap(\.self).count == 4)
 
         // Tapping Add chip adds the word immediately.
         #expect(keyboard.controller.suggestionBar.tapAction(at: 1))
@@ -196,7 +197,7 @@ struct LearningAndBarUXTests {
         engine.flush()
         keyboard.controller.flushBarWork()
         let lowerPreds = keyboard.controller.predictions
-        #expect(lowerPreds.count == 3)
+        #expect(lowerPreds.count == SuggestionBarView.maxSlots)
         #expect(lowerPreds.contains("the") || lowerPreds.contains("we"))
 
         // With `.sentences`, mid-message sentence breaks offer capitalized sentence starters.
@@ -205,7 +206,7 @@ struct LearningAndBarUXTests {
         keyboard.controller.flushBarWork()
 
         let preds = keyboard.controller.predictions
-        #expect(preds.count == 3)
+        #expect(preds.count == SuggestionBarView.maxSlots)
         #expect(preds.contains("The") || preds.contains("We"))
         #expect(preds.allSatisfy { $0.first?.isUppercase == true })
 

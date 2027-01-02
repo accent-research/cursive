@@ -229,7 +229,7 @@ struct PerformanceAuditTests {
         )
         #expect(!pinyinCandidates.isEmpty)
         #expect(pinyinCandidates.first?.text.contains("拼音") == true)
-        #expect(pinyinModel.calls.allSatisfy { $0.candidates.count <= 12 })
+        #expect(pinyinModel.calls.allSatisfy { $0.candidates.count <= SuggestionBarView.maxSlots })
 
         let japaneseModel = CountingContextModel()
         let japaneseCandidates = JapaneseComposer.candidates(
@@ -240,7 +240,7 @@ struct PerformanceAuditTests {
         )
         #expect(!japaneseCandidates.isEmpty)
         #expect(japaneseCandidates.first?.text.contains("漢字") == true)
-        #expect(japaneseModel.calls.allSatisfy { $0.candidates.count <= 12 })
+        #expect(japaneseModel.calls.allSatisfy { $0.candidates.count <= SuggestionBarView.maxSlots })
     }
 
     @Test func languagePackManagerChecksUpdatesConcurrently() async throws {

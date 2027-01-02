@@ -32,18 +32,13 @@ extension KeyboardViewController {
         decoderEngine?.refreshLearnedWords()
         let currentPredictions = predictions
         discardPendingBarWork()
-        let left = currentPredictions.first.map { pred in
-            SuggestionBarView.Action(title: pred, style: .prediction) { [weak self] in
-                self?.insertPrediction(pred)
-            }
-        }
-        let right = currentPredictions.dropFirst().first.map { pred in
-            SuggestionBarView.Action(title: pred, style: .prediction) { [weak self] in
-                self?.insertPrediction(pred)
-            }
-        }
         let addedTitle = String(localized: "Added “\(word)”", bundle: KeyboardStrings.bundle)
-        suggestionBar.showActions([left, .init(title: addedTitle, style: .done) {}, right], keepRevisionPill: true)
+        suggestionBar.showActions(
+            predictionFlankedActions(
+                center: .init(title: addedTitle, style: .done) {}, predictions: currentPredictions
+            ),
+            keepRevisionPill: true
+        )
     }
 
     /// Confirms the active swiped word without inserting a trailing space, clearing its swipe
@@ -63,25 +58,34 @@ extension KeyboardViewController {
         noteOwnEdit()
     }
 
-    /// Shows `Add “word”` in the center slot, flanked by up to two next-word predictions when
-    /// available so neural `<unk>` predictions no longer shadow adding a new word after Space.
+    func predictionFlankedActions(
+        center: SuggestionBarView.Action, predictions: [String]
+    ) -> [SuggestionBarView.Action?] {
+        let makePred = { [weak self] (pred: String) in
+            SuggestionBarView.Action(title: pred, style: .prediction) { [weak self] in
+                self?.insertPrediction(pred)
+            }
+        }
+        let left = predictions.first.map(makePred)
+        let right = predictions.dropFirst().first.map(makePred)
+        let more = predictions.dropFirst(2).prefix(SuggestionBarView.maxSlots - 3).map {
+            Optional.some(makePred($0))
+        }
+        return [left, center, right] + more
+    }
+
+    /// Shows `Add “word”` in the center slot, flanked by next-word predictions (and any beyond
+    /// three scrolled to the right) so neural `<unk>` predictions no longer shadow adding a new
+    /// word after Space.
     func showAddWordBar(_ word: String, predictions: [String]) {
         let addTitle = String(localized: "Add “\(word)”", bundle: KeyboardStrings.bundle)
-        let left = predictions.first.map { pred in
-            SuggestionBarView.Action(title: pred, style: .prediction) { [weak self] in
-                self?.insertPrediction(pred)
-            }
-        }
-        let right = predictions.dropFirst().first.map { pred in
-            SuggestionBarView.Action(title: pred, style: .prediction) { [weak self] in
-                self?.insertPrediction(pred)
-            }
-        }
-        suggestionBar.showActions([
-            left,
-            .init(title: addTitle) { [weak self] in self?.addWord(word) },
-            right,
-        ], keepRevisionPill: true)
+        suggestionBar.showActions(
+            predictionFlankedActions(
+                center: .init(title: addTitle) { [weak self] in self?.addWord(word) },
+                predictions: predictions
+            ),
+            keepRevisionPill: true
+        )
     }
 
     nonisolated static func formatSentenceStartPredictions(
@@ -128,7 +132,7 @@ extension KeyboardViewController {
             ranked.removeAll { $0 == hit.replacement }
             ranked.insert(hit.replacement, at: 0)
         }
-        let limit = recalledTap != nil ? 3 : 2
+        let limit = SuggestionBarView.maxSlots - 1
         let top = Array(SwipeSuggestions.withoutAbbreviationVariants(ranked, shown: [word]).prefix(limit))
         typingSession.bar.showTyping(word: word, tail: tail, suggestions: top)
         let isKnown = decoderEngine.map { engine in

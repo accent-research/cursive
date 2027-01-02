@@ -53,9 +53,9 @@ public final nonisolated class SwipeDecoderEngine: SwipeDecoder, @unchecked Send
     static let searchLimit = 16
     /// Lighter beam width for 10 Hz live mid-swipe previews (`docs/roadmap.md` §5.3.3).
     static let previewBeamWidth = 32
-    /// Words a finished swipe returns: room for the bar to scroll to more than three (user,
-    /// 2026-11-19). The search already finds `searchLimit`; this only keeps more of them.
-    static let resultLimit = 12
+    /// Words a finished swipe returns: room for the bar to scroll to more than three.
+    /// The search already finds `searchLimit`; this keeps up to `SuggestionBarView.maxSlots`.
+    static let resultLimit = SuggestionBarView.maxSlots
 
     /// The encoder (CPU only: faster than the Neural Engine for this small model on the
     /// iPhone 14 Pro Max, and no Neural Engine compile after a reboot; 2026-11-13). Use it with

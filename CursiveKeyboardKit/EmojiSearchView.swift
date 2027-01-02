@@ -153,7 +153,7 @@ public final class EmojiSearchView: UIView {
     }
 
     /// How many completions the row offers (it scrolls).
-    static let wordLimit = 12
+    static let wordLimit = SuggestionBarView.maxSlots
 
     /// A swipe's readings in the bar, `current` (the one in the search) bold in the middle.
     private func showReadings(current: String) {

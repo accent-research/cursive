@@ -37,7 +37,7 @@ public nonisolated enum JapaneseComposer {
         }
     }
 
-    private static let maxRerankEntries = 12
+    private static let maxRerankEntries = SuggestionBarView.maxSlots
 
     struct QueryContext {
         let lexicons: [Lexicon]
@@ -111,7 +111,7 @@ public nonisolated enum JapaneseComposer {
         connectionMatrix: JapaneseConnectionMatrix? = nil,
         before context: [String] = [],
         deprioritized: Set<String> = [],
-        limit: Int = 12
+        limit: Int = SuggestionBarView.maxSlots
     ) -> [Candidate] {
         let display = hiragana + pendingLatin
         guard !display.isEmpty, limit > 0 else { return [] }

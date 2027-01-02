@@ -14,7 +14,7 @@ public nonisolated enum DevanagariComposer {
         before context: [String] = [],
         transliterator: DevanagariPairTransliterator? = nil,
         deprioritized: Set<String> = [],
-        limit: Int = 12
+        limit: Int = SuggestionBarView.maxSlots
     ) -> [String] {
         let clean = raw.lowercased().filter { $0.isASCII && $0.isLetter }
         guard !raw.isEmpty, limit > 0 else { return [] }

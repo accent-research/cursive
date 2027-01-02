@@ -136,7 +136,7 @@ extension KeyboardViewController {
         demoted: Set<String>, capitalizeStarters: Bool, keptCasings: Set<String>, language: KeyboardLanguage
     ) -> [String] {
         guard predictsNext else { return [] }
-        let slotLimit = SwipeSuggestions.slotCount
+        let slotLimit = SuggestionBarView.maxSlots
         if !context.isEmpty {
             return engine?.personalizedPredictions(after: context, demoted: demoted, limit: slotLimit) ?? []
         }

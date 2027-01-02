@@ -92,4 +92,45 @@ struct CorrectionBarCandidatesTests {
         #expect(keyboard.controller.suggestionBar.revisionPillTitle == "Undo “sned”")
         #expect(keyboard.controller.suggestionBar.shownTitles[1] == "Add “kaitlyn”")
     }
+
+    @Test func suggestionBarScrollsUpToFifteenChoicesAcrossModes() throws {
+        #expect(SuggestionBarView.maxSlots == 15)
+        #expect(SwipeDecoderEngine.resultLimit == 15)
+        guard let keyboard = try realKeyboard() else { return }
+        let bar = keyboard.controller.suggestionBar
+        let swipeWords = (0 ..< 16).map { "word\($0)" }
+        keyboard.controller.keyboardView(
+            keyboard.controller.keyboardView,
+            didSwipe: SwipePath(points: [], width: 1, height: 1),
+            candidates: swipeWords
+        )
+        keyboard.controller.textDidChange(nil)
+        keyboard.controller.flushBarWork()
+        let swipeTitles = bar.allTitles.compactMap(\.self)
+        #expect(swipeTitles.count == 15)
+        keyboard.pick(swipeTitles[14])
+        #expect(keyboard.text == swipeTitles[14])
+
+        keyboard.appSetsText("We ")
+        #expect(keyboard.controller.predictions.count == 15)
+        let predTitles = bar.allTitles.compactMap(\.self)
+        #expect(predTitles.count == 15)
+        keyboard.pick(predTitles[10])
+        #expect(keyboard.text == "We \(predTitles[10]) ")
+
+        keyboard.appSetsText("th")
+        let typingTitles = bar.allTitles.compactMap(\.self)
+        #expect(typingTitles.count == 15)
+        let pickedTyping = typingTitles[10]
+        keyboard.pick(pickedTyping)
+        #expect(keyboard.text == "\(pickedTyping) ")
+
+        let probe = try #require(try realKeyboard())
+        for sample in ["foem", "fomr", "teh"] {
+            probe.appSetsText("We \(sample)")
+            probe.tap(.space)
+            if probe.controller.currentCorrection != nil { break }
+        }
+        #expect(probe.controller.suggestionBar.allTitles.compactMap(\.self).count > 3)
+    }
 }

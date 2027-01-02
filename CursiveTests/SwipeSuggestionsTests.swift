@@ -105,7 +105,7 @@ struct SwipeSuggestionsTests {
         #expect(bar.allTitles.count == 3)
         #expect(abs(bar.slotWidth - 390 / 3) < 0.5, "three slots exactly, without more")
         bar.showPredictions(["a", "b", "c", "d"])
-        #expect(bar.allTitles.count == 3 && bar.scroll.contentOffset == .zero)
+        #expect(bar.allTitles.compactMap(\.self) == ["b", "a", "c", "d"] && bar.scroll.contentOffset == .zero)
         bar.show(nil)
         #expect(bar.allTitles.allSatisfy { $0 == nil })
     }

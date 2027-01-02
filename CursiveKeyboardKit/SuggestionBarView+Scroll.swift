@@ -8,7 +8,7 @@ extension SuggestionBarView {
         }
         shown = .actions(newActions)
         let previous = slotsInUse
-        setSlotsInUse(SwipeSuggestions.slotCount)
+        setSlotsInUse(min(max(newActions.count, SwipeSuggestions.slotCount), Self.maxSlots))
         for index in 0 ..< max(previous, slotsInUse) {
             let button = buttons[index]
             let action = index < newActions.count ? newActions[index] : nil
@@ -45,12 +45,9 @@ extension SuggestionBarView {
         }
     }
 
-    /// Shows next-word predictions (best first), the best in the middle like the system bar.
+    /// Shows next-word predictions (best first, the best in the middle), any beyond three scrolled to.
     public func showPredictions(_ predictions: [String]) {
-        let order = [1, 0, 2]
-        show(slots: order.map { index in
-            index < predictions.count ? SwipeSuggestions.Slot(word: predictions[index], isCurrent: false) : nil
-        })
+        showWords(predictions)
     }
 
     /// Shows words to pick (best first, the best in the middle), any beyond three scrolled to.

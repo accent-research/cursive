@@ -30,7 +30,7 @@ extension TypingSuggestions {
             }
             bestByWord[spelling] = (channel, staticScore)
         }
-        let poolLimit = max(limit * 8, contextualCompletionPool)
+        let poolLimit = max(limit * 2, contextualCompletionPool)
         for lexicon in lexicons {
             for (spelling, frequency) in completions(of: key, in: lexicon, limit: poolLimit) {
                 offer(spelling, channel: 0, staticScore: frequency)
