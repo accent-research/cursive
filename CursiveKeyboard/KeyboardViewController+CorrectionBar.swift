@@ -38,7 +38,7 @@ extension KeyboardViewController {
         return reported
     }
 
-    /// Up to 4 runner-up candidates to display after `[original | replacement]` in the correction bar.
+    /// Up to `maxSlots - 2` runner-up candidates to display after `[original | replacement]` in the correction bar.
     func buildCorrectionBarAlternatives(
         typed: String,
         replacement: String,
@@ -46,6 +46,7 @@ extension KeyboardViewController {
         spatialAlternatives: [String],
         lexicons: [Lexicon]
     ) -> [String] {
+        let maxRunnerUps = SuggestionBarView.maxSlots - 2
         let changes = dictionaryChanges
         let demoted = suggestedLessWords
         let isDemoted = { (word: String) in demoted.contains(word) || demoted.contains(word.lowercased()) }
@@ -65,15 +66,17 @@ extension KeyboardViewController {
         for alt in spatialAlternatives {
             append(alt)
         }
-        if pool.count < 4, !lexicons.isEmpty {
+        if pool.count < maxRunnerUps, !lexicons.isEmpty {
             for alt in TypingSuggestions.suggestions(
-                for: typed, lexicons: lexicons, limit: 6, language: activeLanguage
+                for: typed, lexicons: lexicons, limit: maxRunnerUps + 4, language: activeLanguage
             ) {
                 append(alt)
             }
         }
         let ordered = pool.filter { !isDemoted($0) } + pool.filter(isDemoted)
-        return Array(SwipeSuggestions.withoutAbbreviationVariants(ordered, shown: [typed, replacement]).prefix(4))
+        return Array(
+            SwipeSuggestions.withoutAbbreviationVariants(ordered, shown: [typed, replacement]).prefix(maxRunnerUps)
+        )
     }
 
     /// Puts the original back. A backspace tap drops the separator too (the user is
@@ -210,7 +213,7 @@ extension KeyboardViewController {
             updatedAlts.append(alt)
         }
         tappedWords[index].current = word
-        tappedWords[index].alternatives = Array(updatedAlts.prefix(4))
+        tappedWords[index].alternatives = Array(updatedAlts.prefix(SuggestionBarView.maxSlots - 1))
         tappedWords[index].usesBefore = learnedUses(of: word)
         tappedWords[index].promoted = true
     }

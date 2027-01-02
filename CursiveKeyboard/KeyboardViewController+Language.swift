@@ -171,7 +171,8 @@ extension KeyboardViewController {
             }
             return lexicons.map {
                 TypingSuggestions.suggestions(
-                    for: typed.word, lexicons: $0, limit: 4, contextScores: scorer, language: language
+                    for: typed.word, lexicons: $0, limit: SuggestionBarView.maxSlots + 3,
+                    contextScores: scorer, language: language
                 )
             } ?? []
         }

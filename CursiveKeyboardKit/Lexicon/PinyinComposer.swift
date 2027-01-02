@@ -49,7 +49,7 @@ public nonisolated enum PinyinComposer {
         var explicitBreaks: Set<Int>
     }
 
-    private static let maxRerankEntries = 12
+    private static let maxRerankEntries = SuggestionBarView.maxSlots
     private static let maxSentenceRerankEntries = 8
 
     struct QueryContext {
@@ -106,7 +106,7 @@ public nonisolated enum PinyinComposer {
         before context: [String] = [],
         tapContext: TapContext? = nil,
         deprioritized: Set<String> = [],
-        limit: Int = 12
+        limit: Int = SuggestionBarView.maxSlots
     ) -> [Candidate] {
         guard !raw.isEmpty, limit > 0 else { return [] }
         let mapping = cleanKeyAndMap(for: raw)

@@ -17,6 +17,7 @@ extension KeyboardViewController {
     }
 
     static let tappedWordLimit = 16
+    static let tappedAlternativeLimit = SuggestionBarView.maxSlots - 1
 
     func recordTappedTurn( // swiftlint:disable:this function_parameter_count
         typed: String,
@@ -53,7 +54,7 @@ extension KeyboardViewController {
         var result: [String] = []
         var seen: Set<String> = [committed]
         func append(_ word: String) {
-            guard result.count < 4, !word.isEmpty, !word.contains(" "),
+            guard result.count < Self.tappedAlternativeLimit, !word.isEmpty, !word.contains(" "),
                   !changes.isTurnedOff(word), seen.insert(word).inserted
             else { return }
             result.append(word)
@@ -64,17 +65,17 @@ extension KeyboardViewController {
         for alt in spatialAlternatives {
             append(alt)
         }
-        if result.count < 3, !lexicons.isEmpty {
+        if result.count < Self.tappedAlternativeLimit, !lexicons.isEmpty {
             let extra = TypingSuggestions.suggestions(
-                for: typed, lexicons: lexicons, limit: 4, language: activeLanguage
+                for: typed, lexicons: lexicons, limit: Self.tappedAlternativeLimit + 2, language: activeLanguage
             )
             for alt in extra {
                 append(alt)
             }
         }
-        if typed != committed, result.count < 3, !lexicons.isEmpty {
+        if typed != committed, result.count < Self.tappedAlternativeLimit, !lexicons.isEmpty {
             let extra = TypingSuggestions.suggestions(
-                for: committed, lexicons: lexicons, limit: 4, language: activeLanguage
+                for: committed, lexicons: lexicons, limit: Self.tappedAlternativeLimit + 2, language: activeLanguage
             )
             for alt in extra {
                 append(alt)
@@ -131,7 +132,7 @@ extension KeyboardViewController {
             }
             tappedWords[index].current = found.replacement
             tappedWords[index].originalTyped = found.original
-            tappedWords[index].alternatives = Array(updatedAlts.prefix(4))
+            tappedWords[index].alternatives = Array(updatedAlts.prefix(Self.tappedAlternativeLimit))
             tappedWords[index].usesBefore = learnedUses(of: found.replacement)
         }
         shiftFollowingTurnPositions(stem: stem, old: targetOriginal, new: found.replacement)
@@ -159,7 +160,7 @@ extension KeyboardViewController {
         )
         let updatedAlts = [old] + record.alternatives.filter { $0 != new && $0 != old }
         record.current = new
-        record.alternatives = Array(updatedAlts.prefix(4))
+        record.alternatives = Array(updatedAlts.prefix(Self.tappedAlternativeLimit))
         record.usesBefore = learnedUses(of: new)
         record.promoted = true
         tappedWords[index] = record

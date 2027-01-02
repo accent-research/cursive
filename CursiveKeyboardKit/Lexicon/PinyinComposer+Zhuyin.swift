@@ -8,7 +8,7 @@ public extension PinyinComposer {
         contextModel: (any ContextModel)? = nil,
         before context: [String] = [],
         deprioritized: Set<String> = [],
-        limit: Int = 12
+        limit: Int = SuggestionBarView.maxSlots
     ) -> [Candidate] {
         guard !raw.isEmpty, limit > 0 else { return [] }
         let conversion = ZhuyinConverter.convert(raw)

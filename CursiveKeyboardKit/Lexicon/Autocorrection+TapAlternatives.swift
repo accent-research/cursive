@@ -31,7 +31,7 @@ public nonisolated extension Autocorrection {
         tapContext: TapContext? = nil,
         model: ChannelModel = .standard,
         language: KeyboardLanguage = .enUS,
-        maxAlternatives: Int = 4
+        maxAlternatives: Int = SuggestionBarView.maxSlots - 1
     ) -> TapTurnEvaluation {
         if language.usesApostropheElisions, let split = language.splitElision(typed),
            !referenceLexicons(in: lexicons).contains(where: {

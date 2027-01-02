@@ -53,7 +53,7 @@ extension KeyboardViewController {
         let lexicons = decoderEngine?.lexiconsForTyping ?? [lexicon].compactMap(\.self)
         let changes = dictionaryChanges
         let demoted = suggestedLessWords
-        let found = TypingSuggestions.suggestions(for: word, lexicons: lexicons, limit: 8)
+        let found = TypingSuggestions.suggestions(for: word, lexicons: lexicons, limit: SuggestionBarView.maxSlots + 3)
             .filter { !changes.isTurnedOff($0) && $0 != word }
         return found.filter { !demoted.contains($0) } + found.filter { demoted.contains($0) }
     }

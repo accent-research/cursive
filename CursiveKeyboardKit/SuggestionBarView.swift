@@ -71,8 +71,8 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
     public let revisionPill = UIButton(type: .custom)
     var revisionPillAction: Action?
 
-    /// Three slots and as many more as a swipe can bring (`SwipeDecoderEngine.resultLimit`).
-    static let maxSlots = 12
+    /// Three visible slots and up to twelve more scrolled to (`SwipeDecoderEngine.resultLimit`).
+    public nonisolated static let maxSlots = 15
 
     public init(theme: KeyboardTheme) {
         self.theme = theme
