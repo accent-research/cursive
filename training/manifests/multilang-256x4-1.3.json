@@ -1,7 +1,7 @@
 {
   "schema_version": 1,
-  "generated_at": "2027-01-01",
-  "base_commit": "5371d3a046526fd845eb00cfef3aabddc80ada26",
+  "generated_at": "2027-01-02",
+  "base_commit": "ef873c8ad74b16956fef31d5fe9db7234c6d1a70",
   "precision": "fp16",
   "datasets": {
     "fineweb": {
@@ -1754,10 +1754,23 @@
         "train_docs": 650775,
         "test_docs": 7887,
         "train_tokens": 250001196,
-        "chat_tokens": 14812416,
+        "chat_tokens": 14811885,
         "test_tokens": 3000101,
         "vocab": 32768,
-        "n_specials": 3,
+        "n_specials": 11,
+        "specials": [
+          "<pad>",
+          "<s>",
+          "<unk>",
+          "<unk-num>",
+          "<unk-suf:3:에서|에게|으로|부터|까지|처럼|보다|마다>",
+          "<unk-suf:2:은|는|이|가|을|를|의|에|로|도|만|와|과>",
+          "<unk-suf:3:니다|습니|입니|합니|됩니|였습|았습|었습>",
+          "<unk-suf:2:다|요|죠|네|군|자|지>",
+          "<unk-suf:2:고|서|면|며|지만|는데|니까|아서|어서>",
+          "<unk-suf:2:한|하는|된|되는|할|될|인|적인|기>",
+          "<unk-suf:2:들|들이|들은|들을|들의>"
+        ],
         "oov_rate": 0.2722,
         "ngram_bytes": 3254968
       },
@@ -1779,25 +1792,25 @@
         "chat_lr": 0.0004,
         "warmup": 1000,
         "end_token": true,
-        "morph_unk": false,
-        "n_specials": 3,
+        "morph_unk": true,
+        "n_specials": 11,
         "seed": 1
       },
       "eval": {
         "lang": "ko",
         "words": 8000,
-        "shared_vocab": 32765,
-        "cng3_ppl": 1737.5,
+        "shared_vocab": 32757,
+        "cng3_ppl": 1737.2,
         "cng3_top1": 12.4,
         "cng3_top3": 18.15,
-        "neural_ppl": 521.5,
-        "neural_top1": 15.22,
-        "neural_top3": 22.74,
-        "blend_ppl": 582.1,
-        "blend_top1": 15.09,
-        "blend_top3": 22.38,
+        "neural_ppl": 472.0,
+        "neural_top1": 15.69,
+        "neural_top3": 23.36,
+        "blend_ppl": 532.6,
+        "blend_top1": 15.61,
+        "blend_top3": 22.86,
         "pass": true,
-        "best_base_val_ppl": 325.7,
+        "best_base_val_ppl": 288.9,
         "wiseft_tau": 0.35,
         "dim": 256,
         "layers": 4,
@@ -1806,12 +1819,12 @@
       },
       "artifacts": {
         "best.pt": {
-          "bytes": 46320735,
-          "sha256": "f5f2d22e377c0ba359b9c6dbfce4c8919650545ad3698837d72503e2747df76c"
+          "bytes": 46318345,
+          "sha256": "3287202b6c6594794f8fc25913c3521156b2eeeb72111a417910f14423e3932b"
         },
         "vocab.txt": {
-          "bytes": 338685,
-          "sha256": "4b83070e6cbb273cf69697dcd121cc3f0cbda133d02d6b7bc8adbad24ab7e99d"
+          "bytes": 339010,
+          "sha256": "17528c7e6a73dc17c2f07c31862e312af960a3032b00e88bf0e0cefd0e61e8f8"
         },
         "ko.lexicon": {
           "bytes": 3926912,
@@ -1822,16 +1835,16 @@
           "sha256": "f0fed1e7f18a4f36e104cb91c046a08c8f7d2094833c2fbea1081ab188806bf6"
         },
         "ko.cvoc": {
-          "bytes": 568077,
-          "sha256": "36869d4e444b28a64cad0cea2b8fd3aff95ef5f0679426e27279f53847fe4144"
+          "bytes": 568370,
+          "sha256": "d36029437c43aa3c46ec59d72a6569abcf7b9afda3cd870c7644d995ca94a7d5"
         },
         "ko.mlmodelc.pack": {
           "bytes": 23367964,
-          "sha256": "b304aae614718d39336707eedd001499c8129312440bb1b1e4106adc7d328010"
+          "sha256": "23167c1a41fb3414696a0dc7791f631e3fadf5353f729b7f3bb4d0f803bfb561"
         },
         "lang-ko.aar": {
-          "bytes": 25918793,
-          "sha256": "97f57ba4b52674f069962f2323b1f2dac0ffe95398735f1c501a426fe8333aec"
+          "bytes": 25828340,
+          "sha256": "a1904b0a41bf24bbc1b5eb4e3601d2df3860ec76eae246d893e0ab5a6b8f0acb"
         }
       }
     },
@@ -2142,10 +2155,24 @@
         "train_docs": 597029,
         "test_docs": 7363,
         "train_tokens": 250001019,
-        "chat_tokens": 25000006,
+        "chat_tokens": 25000002,
         "test_tokens": 3000123,
         "vocab": 32768,
-        "n_specials": 3,
+        "n_specials": 12,
+        "specials": [
+          "<pad>",
+          "<s>",
+          "<unk>",
+          "<unk-num>",
+          "<unk-suf-tr:4:lar|ler|ları|leri>",
+          "<unk-suf-tr:5:dan|den|tan|ten>",
+          "<unk-suf-tr:4:da|de|ta|te|nda|nde>",
+          "<unk-suf-tr:4:nın|nin|nun|nün|ın|in|un|ün>",
+          "<unk-suf-tr:5:yor|mak|mek|mış|miş|muş|müş|acak|ecek|dık|dik>",
+          "<unk-suf-tr:4:dı|di|du|dü|tı|ti|tu|tü|sa|se|an|en>",
+          "<unk-suf-tr:4:la|le|lı|li|lu|lü|sız|siz|ya|ye|na|ne>",
+          "<unk-cap>"
+        ],
         "oov_rate": 0.1628,
         "ngram_bytes": 4208352
       },
@@ -2167,26 +2194,26 @@
         "chat_lr": 0.0004,
         "warmup": 1000,
         "end_token": true,
-        "morph_unk": false,
-        "n_specials": 3,
+        "morph_unk": true,
+        "n_specials": 12,
         "seed": 1
       },
       "eval": {
         "lang": "tr",
         "words": 8000,
-        "shared_vocab": 32765,
-        "cng3_ppl": 1218.7,
+        "shared_vocab": 32756,
+        "cng3_ppl": 1217.6,
         "cng3_top1": 14.2,
         "cng3_top3": 21.74,
-        "neural_ppl": 409.9,
-        "neural_top1": 16.79,
-        "neural_top3": 25.9,
-        "blend_ppl": 449.4,
-        "blend_top1": 16.4,
-        "blend_top3": 25.34,
+        "neural_ppl": 378.8,
+        "neural_top1": 17.12,
+        "neural_top3": 26.57,
+        "blend_ppl": 418.3,
+        "blend_top1": 16.89,
+        "blend_top3": 26.2,
         "pass": true,
-        "best_base_val_ppl": 255.7,
-        "wiseft_tau": 0.25,
+        "best_base_val_ppl": 237.3,
+        "wiseft_tau": 0.35,
         "dim": 256,
         "layers": 4,
         "steps": 90000,
@@ -2194,12 +2221,12 @@
       },
       "artifacts": {
         "best.pt": {
-          "bytes": 46320735,
-          "sha256": "9216b3a056614e6c1fada96e26bf18dde5a5c930305018048f40f6a2afbef1f6"
+          "bytes": 46318345,
+          "sha256": "ef92c2db499042fe6243ff3d5251391c0b6330a8504d39a41cb2d62dfeb089cb"
         },
         "vocab.txt": {
-          "bytes": 323495,
-          "sha256": "076c48274ad4b38e4e8efe09ea0139d30535d32841d55dc7a420b2490ab8d6ea"
+          "bytes": 323782,
+          "sha256": "74749fdd36dce5b930ddf7eaa841c459bea10fa70efbeca9daf10875ab128c53"
         },
         "tr.lexicon": {
           "bytes": 2941473,
@@ -2210,16 +2237,16 @@
           "sha256": "3737713b014d1a4265f81d71693bd3fb64d869939be2d228ce0921c88e6a4f9b"
         },
         "tr.cvoc": {
-          "bytes": 552887,
-          "sha256": "725f9525434d044ae57459de0e731e0f2effe1c75c7de9c5beff27551d207708"
+          "bytes": 553138,
+          "sha256": "636fd2a3c574862afff2e454d34bf801f830348d626a0f2a25e3fe3a68f4d614"
         },
         "tr.mlmodelc.pack": {
           "bytes": 23367964,
-          "sha256": "23d0117fcded60d915a8c384af2277880780ac30635a3a94d463229ea3e2f72b"
+          "sha256": "cbb663f216c87b7fdbe9f39d36fbdc4aac3dd9aeb85f0b0f5531569a0bf2aee2"
         },
         "lang-tr.aar": {
-          "bytes": 25937055,
-          "sha256": "4d46310b3b8fefbbf9586e2749f7d6c40ae8f6b156b5e8485f1af4428fc2b85d"
+          "bytes": 26424709,
+          "sha256": "5393840683bb2f26dc06b32000d77238d99a464c717a0309a5f5f759e024fdd3"
         }
       }
     },
@@ -3198,10 +3225,23 @@
         "train_docs": 577974,
         "test_docs": 7119,
         "train_tokens": 250000109,
-        "chat_tokens": 25000001,
+        "chat_tokens": 25000019,
         "test_tokens": 3000556,
         "vocab": 32768,
-        "n_specials": 3,
+        "n_specials": 11,
+        "specials": [
+          "<pad>",
+          "<s>",
+          "<unk>",
+          "<unk-num>",
+          "<unk-suf:5:ssa|ssä|sta|stä|lla|llä|lta|ltä|lle|ksi|tta|ttä>",
+          "<unk-suf:5:seen|siin|ihin|eihin|aan|ään>",
+          "<unk-suf:5:nen|sen|set|sten|inen>",
+          "<unk-suf:5:vat|vät|isi|nut|nyt|neet|tiin|taan|tään>",
+          "<unk-suf:4:na|nä|ta|tä>",
+          "<unk-suf:4:en|in|an|än|on|ön>",
+          "<unk-cap>"
+        ],
         "oov_rate": 0.2248,
         "ngram_bytes": 3464448
       },
@@ -3223,25 +3263,25 @@
         "chat_lr": 0.0004,
         "warmup": 1000,
         "end_token": true,
-        "morph_unk": false,
-        "n_specials": 3,
+        "morph_unk": true,
+        "n_specials": 11,
         "seed": 1
       },
       "eval": {
         "lang": "fi",
         "words": 8000,
-        "shared_vocab": 32765,
-        "cng3_ppl": 1744.9,
+        "shared_vocab": 32757,
+        "cng3_ppl": 1742.1,
         "cng3_top1": 11.51,
         "cng3_top3": 17.79,
-        "neural_ppl": 454.3,
-        "neural_top1": 15.47,
-        "neural_top3": 24.57,
-        "blend_ppl": 519.9,
-        "blend_top1": 14.96,
-        "blend_top3": 23.95,
+        "neural_ppl": 424.3,
+        "neural_top1": 15.68,
+        "neural_top3": 25.15,
+        "blend_ppl": 488.4,
+        "blend_top1": 15.14,
+        "blend_top3": 24.21,
         "pass": true,
-        "best_base_val_ppl": 134.9,
+        "best_base_val_ppl": 127.6,
         "wiseft_tau": 0.35,
         "dim": 256,
         "layers": 4,
@@ -3250,12 +3290,12 @@
       },
       "artifacts": {
         "best.pt": {
-          "bytes": 46320735,
-          "sha256": "6f336811b8ec35d209a37d77fa3287ba0a0bb5b80be379c530fcdfdd8ec0bfac"
+          "bytes": 46318345,
+          "sha256": "84e3b70d83fa39d688e3c2d38c16a8b89a304a15f8b54e77fe35badbb87e92f1"
         },
         "vocab.txt": {
-          "bytes": 320206,
-          "sha256": "fd9cad707465778a6b16a45d1d94f28095a6218925f3b1565a03749e51be575a"
+          "bytes": 320368,
+          "sha256": "6fc92f85477cb9a3977426d1f455eb020848392411bd72b824730ae0f8532607"
         },
         "fi.lexicon": {
           "bytes": 3528525,
@@ -3266,16 +3306,16 @@
           "sha256": "fa16a6841cfe90faad9c35e155bcf9c8a550d30ee453efd471c4fdf5ab36d2eb"
         },
         "fi.cvoc": {
-          "bytes": 549598,
-          "sha256": "d178204b0e873300c31906ff46a965d346f9525edab9fbfd5a5123a8c63d32a8"
+          "bytes": 549728,
+          "sha256": "870449a9fd2f1a4cd771a5c721695362d7e0cae133984083e98ff531ccd486d5"
         },
         "fi.mlmodelc.pack": {
           "bytes": 23367964,
-          "sha256": "424c33de5b00bacb2c71fe104d926f57434ccc6f6967932c4af2a84b2c532a55"
+          "sha256": "0798b53ef0b20104987d4cbb39473a671e1e082b2ec18a0a1fa6d3c456756ac5"
         },
         "lang-fi.aar": {
-          "bytes": 25994108,
-          "sha256": "b4100b3371dc0fbc2d719e5fffeb8c553875eba77f56eaa164aaf34a97ee53d1"
+          "bytes": 25968770,
+          "sha256": "567b578bd274d653dedeb9be893b5273a5ca577c079f9735f48651eb14834424"
         }
       }
     },
@@ -3390,10 +3430,22 @@
         "train_docs": 457622,
         "test_docs": 5224,
         "train_tokens": 250003299,
-        "chat_tokens": 25000006,
+        "chat_tokens": 25000005,
         "test_tokens": 3000435,
         "vocab": 32768,
-        "n_specials": 3,
+        "n_specials": 10,
+        "specials": [
+          "<pad>",
+          "<s>",
+          "<unk>",
+          "<unk-num>",
+          "<unk-suf:5:ban|ben|ból|ből|ról|ről|tól|től|hoz|hez|höz|nak|nek|val|vel>",
+          "<unk-suf:4:ba|be|ra|re|on|en|ön|ig|ért|ként|an|al|el>",
+          "<unk-suf:4:ok|ek|ök|ak|okat|eket>",
+          "<unk-suf:5:ott|ett|ött|ni|ás|és|ság|ség>",
+          "<unk-suf:4:at|et|ot|öt|t>",
+          "<unk-cap>"
+        ],
         "oov_rate": 0.1828,
         "ngram_bytes": 4016564
       },
@@ -3415,25 +3467,25 @@
         "chat_lr": 0.0004,
         "warmup": 1000,
         "end_token": true,
-        "morph_unk": false,
-        "n_specials": 3,
+        "morph_unk": true,
+        "n_specials": 10,
         "seed": 1
       },
       "eval": {
         "lang": "hu",
         "words": 8000,
-        "shared_vocab": 32765,
+        "shared_vocab": 32758,
         "cng3_ppl": 831.9,
         "cng3_top1": 16.56,
         "cng3_top3": 25.7,
-        "neural_ppl": 266.3,
-        "neural_top1": 19.61,
-        "neural_top3": 30.61,
-        "blend_ppl": 294.0,
-        "blend_top1": 19.36,
-        "blend_top3": 30.31,
+        "neural_ppl": 252.7,
+        "neural_top1": 19.86,
+        "neural_top3": 31.39,
+        "blend_ppl": 280.4,
+        "blend_top1": 19.82,
+        "blend_top3": 30.66,
         "pass": true,
-        "best_base_val_ppl": 176.6,
+        "best_base_val_ppl": 165.5,
         "wiseft_tau": 0.35,
         "dim": 256,
         "layers": 4,
@@ -3442,12 +3494,12 @@
       },
       "artifacts": {
         "best.pt": {
-          "bytes": 46320735,
-          "sha256": "ca72cf1771517647855be054fbe668764edf9e5547f909346d0458157ee063be"
+          "bytes": 46318345,
+          "sha256": "50104bd79010fcad90792e99bdcd6d6620f6aac89d173c77f3904c937e5ec7e6"
         },
         "vocab.txt": {
-          "bytes": 332696,
-          "sha256": "436e730a2ed6b6e2d718a48be6e03419fb0c08ecfd67deaa9add965483309341"
+          "bytes": 332871,
+          "sha256": "979eb3d70c5a8550e839893432e2f1d7d46ea1a610c324eefd98e2abb37f70ab"
         },
         "hu.lexicon": {
           "bytes": 3204246,
@@ -3458,16 +3510,16 @@
           "sha256": "add51a13fc3ae94a5701892e46f88b2720cf0bbba7cca564800fe695e4277c33"
         },
         "hu.cvoc": {
-          "bytes": 562088,
-          "sha256": "27a3374f0a0419aacf76dab6591dada48848752d873a573f7b187a1248e4717d"
+          "bytes": 562235,
+          "sha256": "929326e6eaf9192da2f6f66b5ceaf467caff196d417e1838df009da8985deee5"
         },
         "hu.mlmodelc.pack": {
           "bytes": 23367964,
-          "sha256": "0b7aae9eec5a282134a71e0c0400d5fc30b82995468197bea97003fd4c92efd3"
+          "sha256": "163cd0a63bbbb75d22d95b18fc6c8dce8f2cc735824469202820b2ecd7a33082"
         },
         "lang-hu.aar": {
-          "bytes": 26177304,
-          "sha256": "ebf40ed71eb4deda352412f12f91e155d952d65b758f94b99577e45af848414d"
+          "bytes": 25915232,
+          "sha256": "0ff78e6dbae533b3c15ffc9c6bc9ca170b07745ba51e0c62d28d6af916239461"
         }
       }
     },
@@ -4350,10 +4402,21 @@
         "train_docs": 534074,
         "test_docs": 6758,
         "train_tokens": 250000742,
-        "chat_tokens": 25000012,
+        "chat_tokens": 25000017,
         "test_tokens": 3000550,
         "vocab": 32768,
-        "n_specials": 3,
+        "n_specials": 9,
+        "specials": [
+          "<pad>",
+          "<s>",
+          "<unk>",
+          "<unk-num>",
+          "<unk-suf:4:sse|st|le|lt|ga|ks|ta|ni|na>",
+          "<unk-suf:4:te|de|id|sid|sed|test|dest>",
+          "<unk-suf:5:mine|mise|tud|nud|vad|des>",
+          "<unk-suf:4:ne|se|us|use|ine>",
+          "<unk-cap>"
+        ],
         "oov_rate": 0.1746,
         "ngram_bytes": 3985816
       },
@@ -4375,25 +4438,25 @@
         "chat_lr": 0.0004,
         "warmup": 1000,
         "end_token": true,
-        "morph_unk": false,
-        "n_specials": 3,
+        "morph_unk": true,
+        "n_specials": 9,
         "seed": 1
       },
       "eval": {
         "lang": "et",
         "words": 8000,
-        "shared_vocab": 32765,
+        "shared_vocab": 32759,
         "cng3_ppl": 976.7,
         "cng3_top1": 15.81,
         "cng3_top3": 23.02,
-        "neural_ppl": 283.5,
-        "neural_top1": 20.66,
-        "neural_top3": 29.64,
-        "blend_ppl": 313.0,
-        "blend_top1": 20.35,
-        "blend_top3": 29.04,
+        "neural_ppl": 270.8,
+        "neural_top1": 21.01,
+        "neural_top3": 29.69,
+        "blend_ppl": 300.7,
+        "blend_top1": 20.76,
+        "blend_top3": 29.73,
         "pass": true,
-        "best_base_val_ppl": 230.4,
+        "best_base_val_ppl": 223.0,
         "wiseft_tau": 0.35,
         "dim": 256,
         "layers": 4,
@@ -4402,12 +4465,12 @@
       },
       "artifacts": {
         "best.pt": {
-          "bytes": 46320735,
-          "sha256": "d4d1d7b5cee64966645fe635d1ed86b0ca4684370124ec877979a65cc9ec247e"
+          "bytes": 46318345,
+          "sha256": "925f598b02a90c44dae5b87ad3665349a91d3a8a76e74d7153203cf7ae5fc52b"
         },
         "vocab.txt": {
-          "bytes": 303367,
-          "sha256": "73a52dd10ea3caa3dbc0e83c0da43c7f869d06d94bc9411f146a45d19cf3715f"
+          "bytes": 303474,
+          "sha256": "14c9ec3030846c479462e6b2da2b132c6dce26d485c4c871493704c2e8390fc1"
         },
         "et.lexicon": {
           "bytes": 3103080,
@@ -4418,16 +4481,16 @@
           "sha256": "c24385acbbb08ae4bd08f5fdba618e60df68567165935a3ad8052863ad7b3cca"
         },
         "et.cvoc": {
-          "bytes": 532759,
-          "sha256": "eb1055460b8f68f28a5f65a71c00a3cf6ae82f06089aee2864e0b5a52058b7af"
+          "bytes": 532842,
+          "sha256": "9f02058cc5dce1f8d13e5664458fb8abd9b69b49115d5cb1f0629d8b6df2086d"
         },
         "et.mlmodelc.pack": {
           "bytes": 23367964,
-          "sha256": "363d9eeeebac69ca2f1505a4ffa1dfd3fa76b729742bce5732b549f95ed1a637"
+          "sha256": "dfc3b701635a40d64a2e0618c8faeb4a9bd6bc25607a1a8b1378c1ccac4d5fc8"
         },
         "lang-et.aar": {
-          "bytes": 26058769,
-          "sha256": "68e6efba824ac9038dcef8502cc531c7523078daa84f9593e36fb193c852c376"
+          "bytes": 26204809,
+          "sha256": "7421151ab97f46c797bad896046596b6d5e968ef2b875df925d60b081285122f"
         }
       }
     },
@@ -4545,7 +4608,21 @@
         "chat_tokens": 25000007,
         "test_tokens": 3000070,
         "vocab": 32768,
-        "n_specials": 3,
+        "n_specials": 12,
+        "specials": [
+          "<pad>",
+          "<s>",
+          "<unk>",
+          "<unk-num>",
+          "<unk-suf-tr:4:lar|lər|ları|ləri>",
+          "<unk-suf-tr:5:dan|dən>",
+          "<unk-suf-tr:4:da|də|nda|ndə>",
+          "<unk-suf-tr:4:nın|nin|nun|nün|ın|in|un|ün>",
+          "<unk-suf-tr:5:maq|mək|mış|miş|muş|müş|acaq|əcək|ır|ir|ur|ür>",
+          "<unk-suf-tr:4:dı|di|du|dü|sa|sə|an|ən|ar|ər>",
+          "<unk-suf-tr:4:la|lə|lı|li|lu|lü|ya|yə|na|nə>",
+          "<unk-cap>"
+        ],
         "oov_rate": 0.0938,
         "ngram_bytes": 5142208
       },
@@ -4567,25 +4644,25 @@
         "chat_lr": 0.0004,
         "warmup": 1000,
         "end_token": true,
-        "morph_unk": false,
-        "n_specials": 3,
+        "morph_unk": true,
+        "n_specials": 12,
         "seed": 1
       },
       "eval": {
         "lang": "az",
         "words": 8000,
-        "shared_vocab": 32765,
-        "cng3_ppl": 3654.9,
+        "shared_vocab": 32756,
+        "cng3_ppl": 3654.8,
         "cng3_top1": 7.71,
         "cng3_top3": 12.16,
-        "neural_ppl": 1880.1,
-        "neural_top1": 8.54,
-        "neural_top3": 14.14,
-        "blend_ppl": 1966.3,
-        "blend_top1": 8.54,
-        "blend_top3": 13.93,
+        "neural_ppl": 1812.6,
+        "neural_top1": 8.04,
+        "neural_top3": 14.29,
+        "blend_ppl": 1908.5,
+        "blend_top1": 8.69,
+        "blend_top3": 14.03,
         "pass": true,
-        "best_base_val_ppl": 74.5,
+        "best_base_val_ppl": 72.7,
         "wiseft_tau": 0.25,
         "dim": 256,
         "layers": 4,
@@ -4594,12 +4671,12 @@
       },
       "artifacts": {
         "best.pt": {
-          "bytes": 46320735,
-          "sha256": "1e38155dce45af14abfc9bcdb838da685cf0e7d3fcbbdff3c299eb515c8d03ed"
+          "bytes": 46318345,
+          "sha256": "c07438e1fce6ed554b366dab607d2e1d7a5dd96ae887d88f0029d9213b7a6626"
         },
         "vocab.txt": {
-          "bytes": 328013,
-          "sha256": "e57d0819840e2deb41c409c955dfa2fa118bc8ae0ed37974446d9347bf959f0a"
+          "bytes": 328255,
+          "sha256": "986ae5382e40e3e204735596eb0ecfaa466fdf11f2f11ac020cba35b2654d098"
         },
         "az.lexicon": {
           "bytes": 2987746,
@@ -4610,16 +4687,16 @@
           "sha256": "b3c898793a4adaa3ec2583f5f5ce6a2add029edfe7c61963376ceaa371e089f0"
         },
         "az.cvoc": {
-          "bytes": 557405,
-          "sha256": "725113d752c868472e785822a1652a4447c194978e0cf0c7c09795c3194dc03c"
+          "bytes": 557611,
+          "sha256": "a612532c06a0a37ef838ae87c32abbfb4a10775f9da47ac243e3ff8789df600c"
         },
         "az.mlmodelc.pack": {
           "bytes": 23367964,
-          "sha256": "d824e14dc1f24105a08444dbada22ffad1405a33bac55634a63ecd54bf25333f"
+          "sha256": "8a28249d51f0e9116f8efc10792d9ebe879d669a77a0fda84d66ba061ebf8374"
         },
         "lang-az.aar": {
-          "bytes": 26541492,
-          "sha256": "b5aa66e50f78a31dbb4dc4ddfd9e3fec700ff2817a325b69a0e31700ba6ea2a5"
+          "bytes": 27075030,
+          "sha256": "671098f1ae3783e8e006d77dd83b47b08fe9b6fd0ffd627a280a89f6b8a3aae6"
         }
       }
     },
@@ -4734,10 +4811,23 @@
         "train_docs": 489374,
         "test_docs": 5691,
         "train_tokens": 250000232,
-        "chat_tokens": 25000003,
+        "chat_tokens": 25000002,
         "test_tokens": 3000019,
         "vocab": 32768,
-        "n_specials": 3,
+        "n_specials": 11,
+        "specials": [
+          "<pad>",
+          "<s>",
+          "<unk>",
+          "<unk-num>",
+          "<unk-suf:4:лар|лер|дар|дер|тар|тер>",
+          "<unk-suf:4:ның|нің|дың|дің|тың|тің|ың|ің|ын|ін>",
+          "<unk-suf:5:дан|ден|тан|тен|нан|нен>",
+          "<unk-suf:4:да|де|та|те|ға|ге|қа|ке>",
+          "<unk-suf:4:мен|бен|пен|ды|ді|ты|ті|ны|ні>",
+          "<unk-suf:5:ған|ген|қан|кен|ады|еді|йды|йді|ан|ен>",
+          "<unk-cap>"
+        ],
         "oov_rate": 0.1382,
         "ngram_bytes": 4284732
       },
@@ -4759,25 +4849,25 @@
         "chat_lr": 0.0004,
         "warmup": 1000,
         "end_token": true,
-        "morph_unk": false,
-        "n_specials": 3,
+        "morph_unk": true,
+        "n_specials": 11,
         "seed": 1
       },
       "eval": {
         "lang": "kk",
         "words": 8000,
-        "shared_vocab": 32765,
-        "cng3_ppl": 1213.0,
+        "shared_vocab": 32757,
+        "cng3_ppl": 1211.8,
         "cng3_top1": 12.66,
         "cng3_top3": 19.11,
-        "neural_ppl": 342.0,
-        "neural_top1": 16.24,
-        "neural_top3": 25.12,
-        "blend_ppl": 386.9,
-        "blend_top1": 15.93,
-        "blend_top3": 24.49,
+        "neural_ppl": 314.7,
+        "neural_top1": 16.66,
+        "neural_top3": 26.44,
+        "blend_ppl": 358.9,
+        "blend_top1": 16.36,
+        "blend_top3": 25.65,
         "pass": true,
-        "best_base_val_ppl": 222.0,
+        "best_base_val_ppl": 207.9,
         "wiseft_tau": 0.25,
         "dim": 256,
         "layers": 4,
@@ -4786,12 +4876,12 @@
       },
       "artifacts": {
         "best.pt": {
-          "bytes": 46320735,
-          "sha256": "15491e5f2b9989505de9c2a3e68e62c090c625a19345b3cb77bd0769f92a75f8"
+          "bytes": 46318345,
+          "sha256": "aff3a2b334c27ad03b1fa9ac8811a429c6016c40c0e7925ccd84d99934b3d564"
         },
         "vocab.txt": {
-          "bytes": 557784,
-          "sha256": "3ce36446e5ac0cb34c4e4b52c5090206694354580d2242d37048f26b7c0810fd"
+          "bytes": 558021,
+          "sha256": "ef351e4b4d1ed71654b083cdfded1faf9a70995fc42e2deaeed43a726c7af18c"
         },
         "kk.lexicon": {
           "bytes": 3553996,
@@ -4802,16 +4892,16 @@
           "sha256": "9a617fa67ad8bb7c6f8ebae8618a1e91eef11a592e0d9656e5e68ce920d436e9"
         },
         "kk.cvoc": {
-          "bytes": 787176,
-          "sha256": "3ec330ad7b413811827fc2b81741406c416a5de94053ce21f56d6f8fd6da938e"
+          "bytes": 787381,
+          "sha256": "28fae66bfa6ba004f30c1ecd54744276526d38292e44d218d478a1140cffbfaa"
         },
         "kk.mlmodelc.pack": {
           "bytes": 23367964,
-          "sha256": "704e80a29de53f66305c23156e3c1eb46ff14081bafa8d9bd756b401a711ecf6"
+          "sha256": "1e9312365f41ddbe549d965dd14d668a55b743c2bcb8634ed9c62f1061aff2b3"
         },
         "lang-kk.aar": {
-          "bytes": 26614250,
-          "sha256": "a3ad5da430115d92e4101899cb33c929967597f48be5a2b8f8e083fbc3d7f7ca"
+          "bytes": 26497160,
+          "sha256": "e822b42c789acabc33e884ad7e1523c94ab317a3ae0e9144f677a8f70a83d382"
         }
       }
     },
@@ -4830,10 +4920,22 @@
         "train_docs": 689431,
         "test_docs": 7836,
         "train_tokens": 250000045,
-        "chat_tokens": 25000000,
+        "chat_tokens": 25000002,
         "test_tokens": 3000016,
         "vocab": 32768,
-        "n_specials": 3,
+        "n_specials": 10,
+        "specials": [
+          "<pad>",
+          "<s>",
+          "<unk>",
+          "<unk-num>",
+          "<unk-suf:4:ის|სთვის|იდან|ამდე>",
+          "<unk-suf:4:ში|ზე|ით|ად|თან>",
+          "<unk-suf:4:ები|ებს|ების|ებმა|ებით>",
+          "<unk-suf:4:მა|ს>",
+          "<unk-suf:5:ება|ობს|ავს|ული|ებული|ებაა|ია|ან>",
+          "<unk-suf:4:ი|ა>"
+        ],
         "oov_rate": 0.1563,
         "ngram_bytes": 4172644
       },
@@ -4855,26 +4957,26 @@
         "chat_lr": 0.0004,
         "warmup": 1000,
         "end_token": true,
-        "morph_unk": false,
-        "n_specials": 3,
+        "morph_unk": true,
+        "n_specials": 10,
         "seed": 1
       },
       "eval": {
         "lang": "ka",
         "words": 8000,
-        "shared_vocab": 32765,
+        "shared_vocab": 32758,
         "cng3_ppl": 1836.7,
         "cng3_top1": 11.14,
         "cng3_top3": 17.36,
-        "neural_ppl": 374.1,
-        "neural_top1": 15.06,
-        "neural_top3": 24.23,
-        "blend_ppl": 448.7,
-        "blend_top1": 14.43,
-        "blend_top3": 23.36,
+        "neural_ppl": 356.7,
+        "neural_top1": 15.7,
+        "neural_top3": 24.9,
+        "blend_ppl": 428.8,
+        "blend_top1": 14.99,
+        "blend_top3": 23.66,
         "pass": true,
-        "best_base_val_ppl": 227.1,
-        "wiseft_tau": 0.25,
+        "best_base_val_ppl": 214.1,
+        "wiseft_tau": 0.35,
         "dim": 256,
         "layers": 4,
         "steps": 90000,
@@ -4882,12 +4984,12 @@
       },
       "artifacts": {
         "best.pt": {
-          "bytes": 46320735,
-          "sha256": "c90b7dc74ec7cff0a35a36516a655d1e24217ef8f62d8efa52d94fb9b2939cd0"
+          "bytes": 46318345,
+          "sha256": "2e4138458af81db17d03fdc619b95a642f9ca1dce4f83ae16bd5dde54a4b9ff7"
         },
         "vocab.txt": {
-          "bytes": 868886,
-          "sha256": "cd961d194657530d08ed68b1b7e1a9795983388e952c80bd9c00bf46d1d0fad4"
+          "bytes": 869032,
+          "sha256": "78470f8f90a5322df36c5a502c936b40d5cb8e3409acb9e1256ee8d61aef42f9"
         },
         "ka.lexicon": {
           "bytes": 4543790,
@@ -4898,16 +5000,16 @@
           "sha256": "19cfe3cc3ab2aeaf38c9f5eb8f446cf9889e1d491f2226385ef86df50d5ea6f7"
         },
         "ka.cvoc": {
-          "bytes": 1098278,
-          "sha256": "9555d5e2734c34f3fc121951d7ecfe75402bac593e277d0d642d452b1e544f5e"
+          "bytes": 1098396,
+          "sha256": "6fcb7634e44a4e39a6b5b0b8922ecc2b56cf5c73dd3c5d12a5dc80ec6668a32f"
         },
         "ka.mlmodelc.pack": {
           "bytes": 23367964,
-          "sha256": "d3e136f7faeb3a114d816ff6fc9cceca85064a12d255026a24450487e78df166"
+          "sha256": "06b9f623bfba24834f8d94615422ddf51ca3f69258e343db3df1178c2a9df648"
         },
         "lang-ka.aar": {
-          "bytes": 26184587,
-          "sha256": "27490b9128c0a9557d1bcbf434b017729bccb7832ef67a8e4074c65002324882"
+          "bytes": 26463993,
+          "sha256": "b709d4418c55d7ecfc7df4fff3c82aa9bb91b3d909520ad7324dcc5c2881e125"
         }
       }
     },
@@ -4926,10 +5028,23 @@
         "train_docs": 530544,
         "test_docs": 6263,
         "train_tokens": 250002143,
-        "chat_tokens": 25000002,
+        "chat_tokens": 25000004,
         "test_tokens": 3000556,
         "vocab": 32768,
-        "n_specials": 3,
+        "n_specials": 11,
+        "specials": [
+          "<pad>",
+          "<s>",
+          "<unk>",
+          "<unk-num>",
+          "<unk-suf:4:lar|lari|larni>",
+          "<unk-suf:4:ning|ni|ng>",
+          "<unk-suf:5:dan|dagi>",
+          "<unk-suf:4:da|ga|ka|qa>",
+          "<unk-suf:5:gan|otgan|moq|ish|adi|ydi|ing>",
+          "<unk-suf:4:di|sa|ib|li|siz|ma|an>",
+          "<unk-cap>"
+        ],
         "oov_rate": 0.1383,
         "ngram_bytes": 4609192
       },
@@ -4951,25 +5066,25 @@
         "chat_lr": 0.0004,
         "warmup": 1000,
         "end_token": true,
-        "morph_unk": false,
-        "n_specials": 3,
+        "morph_unk": true,
+        "n_specials": 11,
         "seed": 1
       },
       "eval": {
         "lang": "uz",
         "words": 8000,
-        "shared_vocab": 32765,
+        "shared_vocab": 32757,
         "cng3_ppl": 922.5,
         "cng3_top1": 14.68,
         "cng3_top3": 22.46,
-        "neural_ppl": 242.3,
-        "neural_top1": 19.05,
-        "neural_top3": 29.93,
-        "blend_ppl": 278.2,
-        "blend_top1": 18.46,
-        "blend_top3": 29.26,
+        "neural_ppl": 222.7,
+        "neural_top1": 19.9,
+        "neural_top3": 30.68,
+        "blend_ppl": 257.4,
+        "blend_top1": 19.12,
+        "blend_top3": 29.89,
         "pass": true,
-        "best_base_val_ppl": 166.6,
+        "best_base_val_ppl": 154.2,
         "wiseft_tau": 0.25,
         "dim": 256,
         "layers": 4,
@@ -4978,12 +5093,12 @@
       },
       "artifacts": {
         "best.pt": {
-          "bytes": 46320735,
-          "sha256": "ebf174ea3ce4665386f5ffe6956e654467397a59b032fa9206551ed36e3ce12d"
+          "bytes": 46318345,
+          "sha256": "1b8e4cebe70d7f72c42ce10f6ff721dbb4c968b91c62869c5bafbfef7dbefa29"
         },
         "vocab.txt": {
-          "bytes": 311323,
-          "sha256": "d10096977876d7c596fecdb83059222a56da6b8732917353d9d614b19bd76ee5"
+          "bytes": 311446,
+          "sha256": "a383094052c44dc4f6ece48286259d24153ec16a4b9641dec546a4239da3dca2"
         },
         "uz.lexicon": {
           "bytes": 3141889,
@@ -4994,16 +5109,16 @@
           "sha256": "6b6d6cf93911d0e3943a7e5c346f82969820c030888aab6230f386cbbaa85938"
         },
         "uz.cvoc": {
-          "bytes": 540715,
-          "sha256": "e1e2b04cd235cfabb5e1c5ed0db0c7aa6d195def2885abb26ce0904321f486db"
+          "bytes": 540806,
+          "sha256": "80c222b3bfacdbcd7ae12d868b1629c7c20e4ea0ded6162baf1e5c59ecbf8f12"
         },
         "uz.mlmodelc.pack": {
           "bytes": 23367964,
-          "sha256": "4efc54b545612a181c84c8e1d761859a50de68ba50724b2c64bcb8b10350b4c4"
+          "sha256": "7404b4e373efea1fea39f06440c4086de92fa8a7fc870f73c7d1911050041a9e"
         },
         "lang-uz.aar": {
-          "bytes": 26719017,
-          "sha256": "35f07ac70e1688d4a9d36ca14c48dc9c51fbade5474b31639983feeb2c5b21f4"
+          "bytes": 26348256,
+          "sha256": "964fb1a9168631aa3639a8a9e1b893c152d4159340547312dd7dc69eca7a0951"
         }
       }
     },
@@ -5694,10 +5809,23 @@
         "train_docs": 538029,
         "test_docs": 5827,
         "train_tokens": 250000058,
-        "chat_tokens": 25000006,
+        "chat_tokens": 25000009,
         "test_tokens": 3000461,
         "vocab": 32768,
-        "n_specials": 3,
+        "n_specials": 11,
+        "specials": [
+          "<pad>",
+          "<s>",
+          "<unk>",
+          "<unk-num>",
+          "<unk-suf:4:ийн|ын|ний|ны|йн>",
+          "<unk-suf:4:ийг|ыг>",
+          "<unk-suf:4:аас|ээс|оос|өөс|аар|ээр|оор|өөр|ар|эр>",
+          "<unk-suf:4:тай|тэй|той|гүй|аа|ээ|оо|өө>",
+          "<unk-suf:5:ууд|үүд|чууд|чүүд>",
+          "<unk-suf:4:сан|сэн|сон|сөн|даг|дэг|дог|дөг|ан|эн>",
+          "<unk-cap>"
+        ],
         "oov_rate": 0.0575,
         "ngram_bytes": 5801224
       },
@@ -5719,25 +5847,25 @@
         "chat_lr": 0.0004,
         "warmup": 1000,
         "end_token": true,
-        "morph_unk": false,
-        "n_specials": 3,
+        "morph_unk": true,
+        "n_specials": 11,
         "seed": 1
       },
       "eval": {
         "lang": "mn",
         "words": 8000,
-        "shared_vocab": 32765,
+        "shared_vocab": 32757,
         "cng3_ppl": 3617.5,
         "cng3_top1": 7.95,
         "cng3_top3": 12.78,
-        "neural_ppl": 953.8,
-        "neural_top1": 10.81,
-        "neural_top3": 17.79,
-        "blend_ppl": 1100.8,
-        "blend_top1": 10.5,
-        "blend_top3": 17.41,
+        "neural_ppl": 886.0,
+        "neural_top1": 11.21,
+        "neural_top3": 18.45,
+        "blend_ppl": 1031.3,
+        "blend_top1": 10.94,
+        "blend_top3": 17.59,
         "pass": true,
-        "best_base_val_ppl": 132.2,
+        "best_base_val_ppl": 128.6,
         "wiseft_tau": 0.25,
         "dim": 256,
         "layers": 4,
@@ -5746,12 +5874,12 @@
       },
       "artifacts": {
         "best.pt": {
-          "bytes": 46320735,
-          "sha256": "230585522deece8d5f5ebf679196e884a8d5a2dec24f752a9662268dc8dcba9f"
+          "bytes": 46318345,
+          "sha256": "be187062f71dcc5c33b990777802dde2af27b9c3edc8cd387e9b8d53ed47b4a1"
         },
         "vocab.txt": {
-          "bytes": 531397,
-          "sha256": "729093320b68725376062aa9518db0da4f0a06367106fac2f484fe11df3d5477"
+          "bytes": 531606,
+          "sha256": "e8b8eff5d90766fb10f8103434a8cbf37e8146668b7f6f2a59f2553d485c7d5f"
         },
         "mn.lexicon": {
           "bytes": 3492268,
@@ -5762,16 +5890,16 @@
           "sha256": "8ab4aa3c711abbab224bd0a2d8fa6a5dce52f346d7dcaf491cd4ba9c10981053"
         },
         "mn.cvoc": {
-          "bytes": 760789,
-          "sha256": "83bfd45f536f490031ceb6952c1cd5a63c9ba83cbf5cb470bbf23b04021ad675"
+          "bytes": 760966,
+          "sha256": "42131e8f1786c0d6fb5efd51d2d95ddf6630db40e1c8ab801475e954c92575e3"
         },
         "mn.mlmodelc.pack": {
           "bytes": 23367964,
-          "sha256": "491152b4bcfcf5a19698a5e91d8b9c7b01c4beec0d147fa48ec5256d6d1672cc"
+          "sha256": "8f79551491438557af42eba6cd58cae45bdb14f73aee55bfe86186f39af7133e"
         },
         "lang-mn.aar": {
-          "bytes": 27392412,
-          "sha256": "f9efdc4fb907ef745d3f476e70d7ce63bf0027beae46365f76f3a8fcbba1d6db"
+          "bytes": 27518298,
+          "sha256": "529275f7ec469eaf07a20995773431f69438ae7ffb03f2f1a09a8d1a5c6bea92"
         }
       }
     },
@@ -5793,7 +5921,18 @@
         "chat_tokens": 25000006,
         "test_tokens": 3000186,
         "vocab": 32768,
-        "n_specials": 3,
+        "n_specials": 9,
+        "specials": [
+          "<pad>",
+          "<s>",
+          "<unk>",
+          "<unk-num>",
+          "<unk-suf:4:ren|aren|en|ko|eko|ako>",
+          "<unk-suf:4:tik|etik|ra|era|an|ean|tan|etan|kin|ekin>",
+          "<unk-suf:4:ak|ek|ik|ari|ei|ia|na>",
+          "<unk-suf:5:tzen|ten|tu|du|go|tze>",
+          "<unk-cap>"
+        ],
         "oov_rate": 0.1204,
         "ngram_bytes": 4441428
       },
@@ -5815,25 +5954,25 @@
         "chat_lr": 0.0004,
         "warmup": 1000,
         "end_token": true,
-        "morph_unk": false,
-        "n_specials": 3,
+        "morph_unk": true,
+        "n_specials": 9,
         "seed": 1
       },
       "eval": {
         "lang": "eu",
         "words": 8000,
-        "shared_vocab": 32765,
+        "shared_vocab": 32759,
         "cng3_ppl": 953.6,
         "cng3_top1": 14.4,
         "cng3_top3": 22.51,
-        "neural_ppl": 267.0,
-        "neural_top1": 18.96,
-        "neural_top3": 30.1,
-        "blend_ppl": 303.5,
-        "blend_top1": 18.51,
-        "blend_top3": 28.95,
+        "neural_ppl": 247.7,
+        "neural_top1": 19.77,
+        "neural_top3": 31.09,
+        "blend_ppl": 283.7,
+        "blend_top1": 19.15,
+        "blend_top3": 29.74,
         "pass": true,
-        "best_base_val_ppl": 187.4,
+        "best_base_val_ppl": 177.7,
         "wiseft_tau": 0.25,
         "dim": 256,
         "layers": 4,
@@ -5842,12 +5981,12 @@
       },
       "artifacts": {
         "best.pt": {
-          "bytes": 46320735,
-          "sha256": "6a1642ea9df0b8df581ceef8070f9e4b5121551fdc056017d4c05c2e1ed10121"
+          "bytes": 46318345,
+          "sha256": "fc077d4d7a81c652867d488c6c48edb76840b8ee8add9cdb7fc39ddbd944f9b1"
         },
         "vocab.txt": {
-          "bytes": 308980,
-          "sha256": "71fa127a4155ad9bd6208f3e5a90293681a66de9bc89e728dc80b5632d228622"
+          "bytes": 309114,
+          "sha256": "f2876be9fdf5db0c6b25e48050596ad41e351be858a594c6422e878840d2cdf6"
         },
         "eu.lexicon": {
           "bytes": 3194651,
@@ -5858,16 +5997,16 @@
           "sha256": "585880f9dd2c59f7cdc14ae43857869c84d9a48763a4e975ddbe6be4d5c7807f"
         },
         "eu.cvoc": {
-          "bytes": 538372,
-          "sha256": "4ee155e4d7dd9b8d68b48a59960c98b152d00d41f5f3fdacf4ce9abebdf23d84"
+          "bytes": 538482,
+          "sha256": "280664b523f640362e34d40c23e3e039c4d59b9fdd8fcf3782d888b637faafbe"
         },
         "eu.mlmodelc.pack": {
           "bytes": 23367964,
-          "sha256": "e0564fba249f8e45761fde0dd715b2e6dd1b617d4ddbbc0e7b31dc1179047293"
+          "sha256": "4d180cb2aac0692bdec59c4614db96946367f521222dcba78885da85d4616e8a"
         },
         "lang-eu.aar": {
-          "bytes": 26458806,
-          "sha256": "fba81ef0cd61f9ac2c6c4b12217a0b25072013f14176ebe65a3bcfac711e9b26"
+          "bytes": 26502943,
+          "sha256": "ba972075998cade550f922edaf3a7f9974c75d383d730c3a6939f455c53817c6"
         }
       }
     },
@@ -5886,10 +6025,23 @@
         "train_docs": 782770,
         "test_docs": 8922,
         "train_tokens": 250000005,
-        "chat_tokens": 25000004,
+        "chat_tokens": 25000000,
         "test_tokens": 3000011,
         "vocab": 32768,
-        "n_specials": 3,
+        "n_specials": 11,
+        "specials": [
+          "<pad>",
+          "<s>",
+          "<unk>",
+          "<unk-num>",
+          "<unk-suf:4:лар|лер|лор|лөр|дар|дер|тар|тер|ар|ер|әр>",
+          "<unk-suf:4:нын|нин|нун|нүн|ның|нің|дың|дің|тын|тин|ың|ің>",
+          "<unk-suf:5:дан|ден|дон|дөн|тан|тен|тон|төн|лән>",
+          "<unk-suf:4:да|де|до|дө|та|те|га|ге|го|гө|ка|ке|нда|нде>",
+          "<unk-suf:4:ган|ген|гон|гөн|гән|кан|кен|ат|ет|ды|ди|ду|дү|ан|ен|ән>",
+          "<unk-suf:4:ны|ни|ну|нү|бы|би|нә>",
+          "<unk-cap>"
+        ],
         "oov_rate": 0.1175,
         "ngram_bytes": 4492672
       },
@@ -5911,25 +6063,25 @@
         "chat_lr": 0.0004,
         "warmup": 1000,
         "end_token": true,
-        "morph_unk": false,
-        "n_specials": 3,
+        "morph_unk": true,
+        "n_specials": 11,
         "seed": 1
       },
       "eval": {
         "lang": "ky",
         "words": 8000,
-        "shared_vocab": 32765,
+        "shared_vocab": 32757,
         "cng3_ppl": 882.8,
         "cng3_top1": 14.14,
         "cng3_top3": 21.66,
-        "neural_ppl": 255.5,
-        "neural_top1": 18.44,
-        "neural_top3": 28.55,
-        "blend_ppl": 291.1,
-        "blend_top1": 17.91,
-        "blend_top3": 27.88,
+        "neural_ppl": 241.1,
+        "neural_top1": 18.32,
+        "neural_top3": 28.82,
+        "blend_ppl": 276.3,
+        "blend_top1": 17.93,
+        "blend_top3": 28.32,
         "pass": true,
-        "best_base_val_ppl": 163.8,
+        "best_base_val_ppl": 156.7,
         "wiseft_tau": 0.25,
         "dim": 256,
         "layers": 4,
@@ -5938,12 +6090,12 @@
       },
       "artifacts": {
         "best.pt": {
-          "bytes": 46320735,
-          "sha256": "a375adf7e370528480caa733cdf68e998e3a7f8df3803848b5674fb5d810b49b"
+          "bytes": 46318345,
+          "sha256": "b4d46aebfe74b0f7fe5018e09d390cd4a14563cb5deb194498bcd4574c85d596"
         },
         "vocab.txt": {
-          "bytes": 553405,
-          "sha256": "166b6a4532fa71a6e7f20db08176ce6696ae6248ca6873123cd39086a96d9b13"
+          "bytes": 553787,
+          "sha256": "5661cf5e85f7a07bd7c7e7d392fe3d83191e45404a5964d7146ef360c00a755a"
         },
         "ky.lexicon": {
           "bytes": 3393083,
@@ -5954,16 +6106,16 @@
           "sha256": "aa13cce8b29e28df2e11d73389adb7b86c5eacc647d5e3f9da265eadc757ba45"
         },
         "ky.cvoc": {
-          "bytes": 782797,
-          "sha256": "8fec46f93f6816460083572aedbfd0f27d0c9277e20ce917447796d0050a0ff7"
+          "bytes": 783147,
+          "sha256": "ac1e55161a95156cd7e4ad3674cc4103520949fb6a08e0c7e79c684561ff3157"
         },
         "ky.mlmodelc.pack": {
           "bytes": 23367964,
-          "sha256": "2d516f14a4d259b79695375ac7c56d6f8e7fb7dc6c7df278b4dd7e3f44ad2233"
+          "sha256": "7804bd45ba4f2a852b3484f64dbf7cf9ce9c985c27ef02cf2ae760f257ccd559"
         },
         "lang-ky.aar": {
-          "bytes": 26402915,
-          "sha256": "9f92fbd488e6d0b39a9ab6a65979d46be5f0be301113bb76fb98cd956ca58e04"
+          "bytes": 26613665,
+          "sha256": "c43e9a23bb54e4b0044fa92f511d53825e10fd3c6c187f36c325b688e65d446c"
         }
       }
     },
