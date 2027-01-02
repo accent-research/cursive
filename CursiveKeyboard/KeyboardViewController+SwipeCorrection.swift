@@ -195,6 +195,22 @@ extension KeyboardViewController {
         rememberSwipe(swipe)
     }
 
+    /// Clears `swipeScores` on the recorded swipe once the user explicitly confirms it in the bar.
+    func confirmSwipedWordRecord(at position: String, word: String) {
+        if let index = swipedWords.lastIndex(where: { $0.position == position && $0.swipe.current == word }) {
+            swipedWords[index].swipe.swipeScores = [:]
+        }
+    }
+
+    func clearInvalidSwipeSuggestions(userMoved: Bool, before: String, after: String) {
+        guard let suggestions else { return }
+        if (userMoved && isSwipeConfirmed)
+            || !suggestions.isStillCurrent(textBeforeCursor: before + after.prefix(recalledAfterCount))
+        {
+            clearSuggestions()
+        }
+    }
+
     func learnedUses(of word: String) -> Int {
         learnedWords.count(of: learnedWords.knows(word) ? word : word.lowercased())
     }

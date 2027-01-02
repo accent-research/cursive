@@ -216,4 +216,106 @@ struct LearningAndBarUXTests {
         #expect(keyboard.learned.count(of: starter.lowercased()) >= 1)
         #expect(keyboard.learned.count(of: starter) == 0)
     }
+
+    // MARK: - Next-word predictions after any suggestion tap
+
+    @Test func tappingSwipedTopOneSwitchesBarToNextWordPredictions() throws {
+        guard let assets = realAssets() else { return }
+        var settings = KeyboardHarness.testSettings
+        settings.predictionsEnabled = true
+        settings.typingSuggestionsEnabled = true
+        settings.learningEnabled = true
+        settings.autocorrectEnabled = false
+        let keyboard = try KeyboardHarness(settings: settings, lexicon: assets.lexicon)
+        let neural = ContextModelTests.StandIn(["world": -0.4, "there": -0.7, "everyone": -1.0], fallback: -12)
+        keyboard.controller.decoderEngine = SwipeDecoderEngine(
+            encoder: assets.encoder, lexicon: assets.lexicon,
+            contextModel: BlendedContextModel(ngram: assets.ngram, neural: neural, weight: 0.7)
+        )
+
+        keyboard.swipe("hello", "help", "hell")
+        #expect(keyboard.text == "hello")
+        #expect(keyboard.controller.suggestionBar.shownTitles == ["help", "hello", "hell"])
+
+        keyboard.pick("hello")
+        #expect(keyboard.text == "hello")
+        #expect(!keyboard.controller.predictions.isEmpty)
+        #expect(keyboard.controller.suggestionBar.shownTitles.contains("world"))
+
+        keyboard.pick("world")
+        #expect(keyboard.text == "hello world ")
+        #expect(keyboard.uses("hello") == 1)
+    }
+
+    @Test func tappingSwipedAlternateSwitchesToPredictionsAndSupportsPunctuationAndRecall() throws {
+        guard let assets = realAssets() else { return }
+        var settings = KeyboardHarness.testSettings
+        settings.predictionsEnabled = true
+        settings.typingSuggestionsEnabled = true
+        settings.learningEnabled = true
+        settings.autocorrectEnabled = false
+        let keyboard = try KeyboardHarness(settings: settings, lexicon: assets.lexicon)
+        let neural = ContextModelTests.StandIn(["the": -0.4, "a": -0.8, "this": -1.1], fallback: -12)
+        keyboard.controller.decoderEngine = SwipeDecoderEngine(
+            encoder: assets.encoder, lexicon: assets.lexicon,
+            contextModel: BlendedContextModel(ngram: assets.ngram, neural: neural, weight: 0.7)
+        )
+
+        keyboard.swipe("abbott", "about", "abbot")
+        keyboard.pick("about")
+        #expect(keyboard.text == "about")
+        #expect(keyboard.uses("about") == 2)
+        #expect(keyboard.isTurnedDown("abbott"))
+        #expect(keyboard.controller.predictions.first == "the")
+        #expect(keyboard.controller.suggestionBar.shownTitles.contains("the"))
+
+        // Moving inside the confirmed word recalls its swipe alternatives.
+        keyboard.moveCursor(to: 3)
+        #expect(keyboard.controller.suggestionBar.allTitles.contains("abbott"))
+        #expect(keyboard.controller.suggestionBar.allTitles.contains("abbot"))
+
+        // Punctuation right after a picked swiped alternate attaches directly without a stray space.
+        let fresh = try KeyboardHarness(settings: settings, lexicon: assets.lexicon)
+        fresh.controller.decoderEngine = keyboard.controller.decoderEngine
+        fresh.swipe("abbott", "about", "abbot")
+        fresh.pick("about")
+        fresh.tap(.character("."))
+        #expect(fresh.text == "about.")
+    }
+
+    @Test func tappingTypedAlternatesQuotedWordsAndTextReplacementsSwitchesToPredictions() throws {
+        guard let assets = realAssets() else { return }
+        var settings = KeyboardHarness.testSettings
+        settings.predictionsEnabled = true
+        settings.typingSuggestionsEnabled = true
+        settings.learningEnabled = true
+        settings.autocorrectEnabled = false
+        let keyboard = try KeyboardHarness(settings: settings, lexicon: assets.lexicon)
+        keyboard.environment.supplementaryLexicon = SupplementaryLexicon(entries: [
+            .init(userInput: "brb", documentText: "be right back"),
+        ])
+        let neural = ContextModelTests.StandIn(["soon": -0.4, "now": -0.7, "later": -1.0], fallback: -12)
+        keyboard.controller.decoderEngine = SwipeDecoderEngine(
+            encoder: assets.encoder, lexicon: assets.lexicon,
+            contextModel: BlendedContextModel(ngram: assets.ngram, neural: neural, weight: 0.7)
+        )
+
+        keyboard.type("hel")
+        keyboard.pick("hello")
+        #expect(keyboard.text == "hello ")
+        #expect(!keyboard.controller.predictions.isEmpty)
+
+        keyboard.type("Zzyzxq")
+        keyboard.pick("Zzyzxq")
+        #expect(keyboard.text == "hello Zzyzxq ")
+        #expect(keyboard.learned.added.contains("Zzyzxq"))
+        #expect(!keyboard.controller.predictions.isEmpty)
+
+        keyboard.type("brb")
+        keyboard.pick("be right back")
+        #expect(keyboard.text == "hello Zzyzxq be right back ")
+        #expect(!keyboard.controller.predictions.isEmpty)
+        keyboard.tap(.backspace)
+        #expect(keyboard.text == "hello Zzyzxq brb")
+    }
 }

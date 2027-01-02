@@ -82,7 +82,7 @@ extension KeyboardViewController {
             return
         }
         let text = cachedTextBefore
-        if suggestions == nil, let correction = currentCorrection {
+        if suggestions == nil, let correction = currentCorrection, correction.showsBar {
             if text.last == " " || isAfterPendingPunctuationSpace {
                 prepareNextWord(before: text)
             }
@@ -153,17 +153,24 @@ extension KeyboardViewController {
         if let suggestions {
             guard suggestions.isStillCurrent(textBeforeCursor: text) else { return nil }
             prepareNextWord(before: text)
-            guard suggestions.alternatives.isEmpty else { return nil }
+            let confirmedAtEnd = isSwipeConfirmed && !WordAtCursor.startsWord(after) && Self.isAtEndOfLine(after)
+            guard suggestions.alternatives.isEmpty || confirmedAtEnd else { return nil }
             return (SwipeContext.words(before: text), true)
         }
-        let atCJKBreak = !activeLanguage.usesWordSpaces
-            && text.last.map { ["。", "！", "？"].contains($0) } == true
-        let canPredict = (text.last == " " || isAfterPendingPunctuationSpace || atCJKBreak)
+        let atSpaceFreeBoundary = !activeLanguage.usesWordSpaces && text.last.map {
+            ["。", "！", "？"].contains($0) || (activeLanguage.usesComposition && $0.isLetter)
+        } == true
+        let canPredict = (text.last == " " || isAfterPendingPunctuationSpace || atSpaceFreeBoundary)
             && !WordAtCursor.startsWord(after)
         if canPredict {
             prepareNextWord(before: text)
         }
         return (SwipeContext.words(before: text), canPredict)
+    }
+
+    static func isAtEndOfLine(_ after: String) -> Bool {
+        let rest = after.drop { $0 == " " }
+        return rest.isEmpty || rest.first?.isNewline == true
     }
 
     private func prepareNextWord(before text: String) {
@@ -248,11 +255,7 @@ extension KeyboardViewController {
         // did nothing; only a word just finished got Add).
         let isTextReplacement = word != typed
             && supplementaryReplacement(for: preReplaceBefore)?.replacement == word
-        let adds = word == typed && learnsInThisField && typed.count >= 2 && !isForeign(typed)
-            && !learnedWords.isSwipeable(typed, lexicon: lexicon)
-            && !learnedWords.isSwipeable(typed.lowercased(), lexicon: lexicon)
-            && !supplementaryLexicon.containsWord(typed)
-            && !supplementaryLexicon.containsWord(typed.lowercased())
+        let adds = shouldAddTypedWord(word, typed: typed)
         if word != typed {
             if applyRecalledTapReplacement(
                 old: typed, new: word, preReplaceBefore: preReplaceBefore, restAfterWord: rest
@@ -274,18 +277,10 @@ extension KeyboardViewController {
                 word, typed: typed, preReplaceBefore: preReplaceBefore, isTextReplacement: isTextReplacement
             )
         }
-        typedWord = nil
-        typedWordTail = 0
-        typingSuggestions = []
-        lastCorrection = isTextReplacement
-            ? LastCorrection(original: typed, replacement: word, separator: appendsSpace ? " " : "")
-            : nil
-        updateAutoShift()
-        updatePredictions()
-        if adds {
-            addWord(typed)
-        }
-        noteOwnEdit()
+        finishTypedWordSelection(
+            typed: typed, word: word, isTextReplacement: isTextReplacement,
+            appendsSpace: appendsSpace, adds: adds
+        )
     }
 
     /// Inserts a tapped prediction with a trailing space, ready for the next word.
@@ -310,8 +305,10 @@ extension KeyboardViewController {
         let spaced = activeLanguage.usesWordSpaces
         let needsLeadSpace = spaced && PunctuationSpacing.needsSpaceBeforeWord(after: preBefore)
         if needsLeadSpace { proxy.insertText(" ") }
+        proxy.insertText(word)
+        learnFinishedWord()
+        if spaced { proxy.insertText(" ") }
         let inserted = spaced ? word + " " : word
-        proxy.insertText(inserted)
         let atStart = SwipeContext.words(before: preBefore).isEmpty
         if spaced { noteAutomaticSpace(expectedBefore: preBefore + (needsLeadSpace ? " " : "") + inserted) }
         learnPickedSuggestion(word, casing: atStart ? .capitalized : .asIs)
@@ -341,10 +338,12 @@ extension KeyboardViewController {
         let afterCursor = proxy.documentContextAfterInput ?? ""
         let wordAfterCursor = String(afterCursor.prefix(recalledAfterCount))
         let before = (proxy.documentContextBeforeInput ?? "") + wordAfterCursor
+        guard word != current.current else {
+            confirmCurrentSwipe(current, before: before, proxy: proxy)
+            return
+        }
         guard let change = current.replacement(with: word, textBeforeCursor: before) else {
-            if word != current.current {
-                clearSuggestions()
-            }
+            clearSuggestions()
             return
         }
         if recalledAfterCount > 0 {
@@ -372,10 +371,12 @@ extension KeyboardViewController {
         let wasRecalled = isRecalled
         showSuggestions(current)
         isRecalled = wasRecalled
+        typingSession.bar.confirmSwipe()
         if !wasRecalled {
             prepareNextWord(before: proxy.documentContextBeforeInput ?? "")
         }
         updateAutoShift()
+        updatePredictions()
         noteOwnEdit()
     }
 }

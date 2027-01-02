@@ -10,6 +10,7 @@ extension KeyboardViewController {
         var original: String
         var replacement: String
         var separator: String
+        var showsBar = true
     }
 
     /// Punctuation that finishes a word and triggers a correction (not hyphens, slashes and

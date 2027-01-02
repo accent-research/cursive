@@ -24,6 +24,10 @@ extension KeyboardViewController {
         set { typingSession.bar.isRecalled = newValue }
     }
 
+    var isSwipeConfirmed: Bool {
+        typingSession.bar.isSwipeConfirmed
+    }
+
     var recalledAfterCount: Int {
         get { typingSession.bar.recalledAfterCount }
         set { typingSession.bar.recalledAfterCount = newValue }

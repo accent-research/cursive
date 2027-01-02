@@ -30,9 +30,37 @@ extension KeyboardViewController {
         guard learnsInThisField else { return }
         learnedWords.addDeliberately(word)
         decoderEngine?.refreshLearnedWords()
+        let currentPredictions = predictions
         discardPendingBarWork()
+        let left = currentPredictions.first.map { pred in
+            SuggestionBarView.Action(title: pred, style: .prediction) { [weak self] in
+                self?.insertPrediction(pred)
+            }
+        }
+        let right = currentPredictions.dropFirst().first.map { pred in
+            SuggestionBarView.Action(title: pred, style: .prediction) { [weak self] in
+                self?.insertPrediction(pred)
+            }
+        }
         let addedTitle = String(localized: "Added “\(word)”", bundle: KeyboardStrings.bundle)
-        suggestionBar.showActions([nil, .init(title: addedTitle, style: .done) {}, nil])
+        suggestionBar.showActions([left, .init(title: addedTitle, style: .done) {}, right])
+    }
+
+    /// Confirms the active swiped word without inserting a trailing space, clearing its swipe
+    /// scores against retroactive overwrites and advancing the bar to next-word predictions.
+    func confirmCurrentSwipe(_ current: SwipeSuggestions, before: String, proxy: UITextDocumentProxy) {
+        guard current.isStillCurrent(textBeforeCursor: before) else { return }
+        if recalledAfterCount > 0 {
+            proxy.adjustTextPosition(byCharacterOffset: recalledAfterCount)
+            recalledAfterCount = 0
+        }
+        let position = WordPosition.before(String(before.dropLast(current.current.count)))
+        confirmSwipedWordRecord(at: position, word: current.current)
+        rememberSwipe(current)
+        typingSession.bar.confirmSwipe()
+        updateAutoShift()
+        updatePredictions()
+        noteOwnEdit()
     }
 
     /// Shows `Add “word”` in the center slot, flanked by up to two next-word predictions when
@@ -202,5 +230,36 @@ extension KeyboardViewController {
         let insertedWord = pronoun?.replacement ?? word
         let expected = String(preReplaceBefore.dropLast(typed.count)) + insertedWord + " "
         noteAutomaticSpace(expectedBefore: expected)
+    }
+
+    func shouldAddTypedWord(_ word: String, typed: String) -> Bool {
+        word == typed && learnsInThisField && typed.count >= 2 && !isForeign(typed)
+            && !learnedWords.isSwipeable(typed, lexicon: lexicon)
+            && !learnedWords.isSwipeable(typed.lowercased(), lexicon: lexicon)
+            && !supplementaryLexicon.containsWord(typed)
+            && !supplementaryLexicon.containsWord(typed.lowercased())
+    }
+
+    func finishTypedWordSelection(
+        typed: String, word: String, isTextReplacement: Bool, appendsSpace: Bool, adds: Bool
+    ) {
+        typedWord = nil
+        typedWordTail = 0
+        typingSuggestions = []
+        lastCorrection = isTextReplacement
+            ? LastCorrection(original: typed, replacement: word, separator: appendsSpace ? " " : "", showsBar: false)
+            : nil
+        let showPredictionsAfterAdd = adds && appendsSpace && keyboardView.settings.predictionsEnabled
+            && !hidesTypedText && decoderEngine?.contextModel != nil
+        if showPredictionsAfterAdd {
+            learnedWords.addDeliberately(typed)
+            decoderEngine?.refreshLearnedWords()
+        }
+        updateAutoShift()
+        updatePredictions()
+        if adds, !showPredictionsAfterAdd {
+            addWord(typed)
+        }
+        noteOwnEdit()
     }
 }

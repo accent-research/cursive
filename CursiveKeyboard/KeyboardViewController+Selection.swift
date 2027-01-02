@@ -65,6 +65,8 @@ extension KeyboardViewController {
         }
         selectionSuggestions = nil
         textDocumentProxy.insertText(word)
+        updateAutoShift()
+        updatePredictions()
         noteOwnEdit()
     }
 }
