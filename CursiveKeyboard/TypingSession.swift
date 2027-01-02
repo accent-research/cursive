@@ -60,6 +60,7 @@ struct BarState: Equatable {
         var suggestions: SwipeSuggestions
         var isRecalled = false
         var recalledAfterCount = 0
+        var isConfirmed = false
     }
 
     enum Overlay: Equatable {
@@ -92,6 +93,16 @@ struct BarState: Equatable {
             guard activeSwipe != nil else { return }
             activeSwipe?.isRecalled = newValue
         }
+    }
+
+    var isSwipeConfirmed: Bool {
+        activeSwipe?.isConfirmed ?? false
+    }
+
+    mutating func confirmSwipe() {
+        guard activeSwipe != nil else { return }
+        activeSwipe?.isConfirmed = true
+        activeSwipe?.suggestions.swipeScores = [:]
     }
 
     var recalledAfterCount: Int {

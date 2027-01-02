@@ -350,9 +350,7 @@ extension KeyboardViewController {
         if currentCorrection == nil {
             lastCorrection = nil
         }
-        if let suggestions, !suggestions.isStillCurrent(textBeforeCursor: before + after.prefix(recalledAfterCount)) {
-            clearSuggestions()
-        }
+        clearInvalidSwipeSuggestions(userMoved: userMoved, before: before, after: after)
         // A selected word: its replacements, not predictions (`+Selection.swift`).
         if let word = selectedWord, showSelectionSuggestions(for: word) {
             return
