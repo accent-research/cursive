@@ -337,4 +337,24 @@ extension LocalizationTests {
             #expect(displayName != "Copy Clean Link", "CursiveCleanLink untranslated '\(code)' display name")
         }
     }
+
+    @Test func updatedAboutPrivacyStringsTranslateAndFormatAcrossAllLocales() throws {
+        let neverKeepsKey = "The shape of your swipes, where your taps landed, your sentences "
+            + "(at most a pair of words, if you turn that on), or the text around a word. "
+            + "The words before the cursor, short runs in the current text field, and your "
+            + "Contacts names and iOS Text Replacements stay only in memory and are never "
+            + "written to disk."
+        let whereStaysKey = "On this %@, inside the keyboard. Learned words stay out of %@ "
+            + "backups unless you turn backups on, and you can lock your word lists with "
+            + "Face ID, Touch ID, or your passcode. See and delete them in the keyboard's "
+            + "settings, or delete everything with Delete learned data."
+        for code in Self.supportedLocales where code != "en" {
+            let never = try localized(neverKeepsKey, in: .main, code: code)
+            #expect(never != neverKeepsKey, "Cursive missing '\(code)' translation for neverKeeps")
+            let whereTemplate = try localized(whereStaysKey, in: .main, code: code)
+            #expect(whereTemplate != whereStaysKey, "Cursive missing '\(code)' translation for whereStays")
+            let formatted = String(format: whereTemplate, locale: Locale(identifier: code), "iPhone", "iPhone")
+            #expect(formatted.contains("iPhone"), "Cursive '\(code)' lost %@ placeholders in whereStays")
+        }
+    }
 }

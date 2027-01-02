@@ -92,13 +92,18 @@ extension KeyboardViewController {
             let lexicon = Lexicon(contentsOf: resources.lexiconURL)
         else { return }
         let ngram = resources.ngramURL.flatMap { NGramModel(contentsOf: $0, lexicon: lexicon) }
-        // Evict prior language's neural model before loading the new one (single-resident invariant).
-        let contextModel: (any ContextModel)? = if let ngram,
-            let neural = Self.resolveNeuralModel(for: resources, bundle: resourceBundle)
-        {
-            BlendedContextModel(ngram: ngram, neural: neural, weight: Self.neuralContextWeight)
+        // Evict prior language's neural model before loading the new one (single-resident invariant),
+        // including when switching to a pack without an n-gram table.
+        let contextModel: (any ContextModel)?
+        if let ngram {
+            if let neural = Self.resolveNeuralModel(for: resources, bundle: resourceBundle) {
+                contextModel = BlendedContextModel(ngram: ngram, neural: neural, weight: Self.neuralContextWeight)
+            } else {
+                contextModel = ngram
+            }
         } else {
-            ngram
+            Self.sharedNeuralModelCache.evict()
+            contextModel = nil
         }
         let replacement = SwipeDecoderEngine(
             encoder: existing.encoder,

@@ -26,11 +26,19 @@ public nonisolated enum URLCleaner {
         public var removedCount: Int
     }
 
-    private static let httpsPrefix = "https" + "://"
-    private static let httpPrefix = "http" + "://"
-    private static let leadingWrappers: Set<Character> = ["(", "[", "{", "<", "\"", "'", "“", "‘"]
+    static let httpsPrefix = "https" + "://"
+    static let httpPrefix = "http" + "://"
+    static let leadingWrappers: Set<Character> = [
+        "(", "[", "{", "<", "\"", "'", "“", "‘",
+        "（", "【", "「", "『", "《",
+    ]
     private static let trailingWrappers: Set<Character> = [
         ")", "]", "}", ">", "\"", "'", "”", "’", ".", ",", "!", "?", ";", ":",
+        "）", "】", "」", "』", "》", "。", "、", "，", "！", "？", "；", "：",
+    ]
+    private static let closingToOpening: [Character: Character] = [
+        ")": "(", "]": "[", "}": "{", ">": "<",
+        "）": "（", "】": "【", "」": "「", "』": "『", "》": "《",
     ]
 
     /// Cleans a single HTTP(S) URL string. Returns `nil` when invalid, non-HTTP(S), or already clean.
@@ -92,11 +100,7 @@ public nonisolated enum URLCleaner {
         guard !text.isEmpty else {
             return TextScanResult(text: text, foundURLs: [], cleanedLinkCount: 0, removedCount: 0)
         }
-        var output = ""
-        output.reserveCapacity(text.count)
-        var foundURLs: [String] = []
-        var cleanedLinkCount = 0
-        var removedCount = 0
+        var state = ScanAccumulator(capacity: text.count)
         var index = text.startIndex
         while index < text.endIndex {
             if text[index].isWhitespace {
@@ -104,37 +108,36 @@ public nonisolated enum URLCleaner {
                 while index < text.endIndex, text[index].isWhitespace {
                     index = text.index(after: index)
                 }
-                output.append(contentsOf: text[start ..< index])
+                state.output.append(contentsOf: text[start ..< index])
             } else {
                 let start = index
                 while index < text.endIndex, !text[index].isWhitespace {
                     index = text.index(after: index)
                 }
-                let parts = unwrapToken(String(text[start ..< index]))
-                if isValidHTTPURL(parts.core) {
-                    if let cleaned = cleanURL(parts.core) {
-                        foundURLs.append(cleaned.cleaned)
-                        cleanedLinkCount += 1
-                        removedCount += cleaned.removedCount
-                        output.append(parts.leading + cleaned.cleaned + parts.trailing)
-                    } else {
-                        foundURLs.append(parts.core)
-                        output.append(parts.leading + parts.core + parts.trailing)
-                    }
-                } else {
-                    output.append(contentsOf: text[start ..< index])
-                }
+                appendCleanedChunk(String(text[start ..< index]), into: &state)
             }
         }
         return TextScanResult(
-            text: output,
-            foundURLs: foundURLs,
-            cleanedLinkCount: cleanedLinkCount,
-            removedCount: removedCount
+            text: state.output,
+            foundURLs: state.foundURLs,
+            cleanedLinkCount: state.cleanedLinkCount,
+            removedCount: state.removedCount
         )
     }
 
-    private struct TokenParts {
+    struct ScanAccumulator {
+        var output: String
+        var foundURLs: [String] = []
+        var cleanedLinkCount = 0
+        var removedCount = 0
+
+        init(capacity: Int) {
+            output = ""
+            output.reserveCapacity(capacity)
+        }
+    }
+
+    struct TokenParts {
         var leading: String
         var core: String
         var trailing: String
@@ -216,7 +219,7 @@ public nonisolated enum URLCleaner {
         return lower == "http" || lower == "https"
     }
 
-    private static func isValidHTTPURL(_ string: String) -> Bool {
+    static func isValidHTTPURL(_ string: String) -> Bool {
         let lower = string.lowercased()
         guard lower.hasPrefix(httpsPrefix) || lower.hasPrefix(httpPrefix),
               let components = URLComponents(string: string),
@@ -225,7 +228,7 @@ public nonisolated enum URLCleaner {
         return !host.isEmpty
     }
 
-    private static func unwrapToken(_ rawToken: String) -> TokenParts {
+    static func unwrapToken(_ rawToken: String) -> TokenParts {
         var slice = rawToken[...]
         var leadingChars: [Character] = []
         while let first = slice.first, leadingWrappers.contains(first) {
@@ -234,6 +237,15 @@ public nonisolated enum URLCleaner {
         }
         var trailingChars: [Character] = []
         while let last = slice.last, trailingWrappers.contains(last) {
+            if let opener = closingToOpening[last] {
+                let openCount = slice.reduce(0) { $0 + ($1 == opener ? 1 : 0) }
+                let closeCount = slice.reduce(0) { $0 + ($1 == last ? 1 : 0) }
+                // Only strip paired closing brackets when unbalanced (i.e. outer wrappers),
+                // preserving Wikipedia/Markdown URLs like `/wiki/Keyboard_(computing)`.
+                if closeCount <= openCount {
+                    break
+                }
+            }
             trailingChars.append(last)
             slice = slice.dropLast()
         }

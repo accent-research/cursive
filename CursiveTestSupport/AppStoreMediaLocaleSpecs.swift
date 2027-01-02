@@ -208,12 +208,16 @@ struct LocaleMediaSpec: Sendable {
     }
 
     static func frenchVariant(_ locale: String, layoutID: String) -> LocaleMediaSpec {
-        LocaleMediaSpec(
+        let shotWords: [SwipeWord] = locale == "fr-CA"
+            ? [w("ecris", "écris"), w("rapide"), w("simple")]
+            : [w("ecris", "écris"), w("vite"), w("simple")]
+        let expectedShot = locale == "fr-CA" ? "Écris rapide simple" : "Écris vite simple"
+        return LocaleMediaSpec(
             ascLocale: locale, languageID: locale, layoutID: layoutID,
             anchorKey: "g", dictionarySearch: "clavier",
             inputMode: .swipe(
-                screenshotWords: [w("ecris", "écris"), w("vite"), w("simple")],
-                expectedScreenshot: "Écris vite simple",
+                screenshotWords: shotWords,
+                expectedScreenshot: expectedShot,
                 videoSentences: [
                     .init(words: [
                         w("clavier"), w("prive", "privé"), w("simple"),

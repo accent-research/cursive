@@ -83102,366 +83102,366 @@
         }
       }
     },
-    "On this %@, inside the keyboard. Learned words stay out of %@ backups unless you turn backups on. See and delete them in the keyboard's settings, or delete everything with Delete learned data." : {
+    "On this %@, inside the keyboard. Learned words stay out of %@ backups unless you turn backups on, and you can lock your word lists with Face ID, Touch ID, or your passcode. See and delete them in the keyboard's settings, or delete everything with Delete learned data." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "On this %@, inside the keyboard. Learned words stay out of %@ backups unless you turn backups on, and you can lock your word lists with Face ID, Touch ID, or your passcode. See and delete them in the keyboard's settings, or delete everything with Delete learned data."
+          }
+        },
         "af" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Op hierdie %@, binne die sleutelbord. Aangeleerde woorde bly uit %@-rugsteune tensy jy rugsteune aanskakel. Bekyk en skrap hulle in die sleutelbord se instellings, of skrap alles met Skrap aangeleerde data."
+            "value" : "Op hierdie %@, binne die sleutelbord. Aangeleerde woorde bly uit %@-rugsteune tensy jy rugsteune aanskakel, en jy kan jou woordelyste met Face ID, Touch ID of jou wagkode sluit. Bekyk en skrap hulle in die sleutelbord se instellings, of skrap alles met Skrap aangeleerde data."
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "على جهاز %@ هذا، داخل لوحة المفاتيح. تبقى الكلمات المتعلّمة خارج نسخ %@ الاحتياطية ما لم تقم بتشغيل النسخ الاحتياطي. يمكنك عرضها وحذفها من إعدادات لوحة المفاتيح، أو حذف كل شيء عبر «حذف البيانات المتعلّمة»."
+            "value" : "على جهاز %@ هذا، داخل لوحة المفاتيح. تبقى الكلمات المتعلّمة خارج نسخ %@ الاحتياطية ما لم تقم بتشغيل النسخ الاحتياطي، ويمكنك قفل قوائم كلماتك باستخدام Face ID أو Touch ID أو رمز مرورك. يمكنك عرضها وحذفها من إعدادات لوحة المفاتيح، أو حذف كل شيء عبر «حذف البيانات المتعلّمة»."
           }
         },
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu %@ üzərində, klaviaturanın daxilində. Siz ehtiyat nüsxəni açmayana qədər öyrənilmiş sözlər %@ ehtiyat nüsxələrindən kənarda qalır. Onları klaviaturanın ayarlarında görün və silin, yaxud \"Öyrənilmiş məlumatları sil\" ilə hər şeyi silin."
+            "value" : "Bu %@ üzərində, klaviaturanın daxilində. Siz ehtiyat nüsxəni açmayana qədər öyrənilmiş sözlər %@ ehtiyat nüsxələrindən kənarda qalır, həmçinin söz siyahılarınızı Face ID, Touch ID və ya giriş kodunuzla kilidləyə bilərsiniz. Onları klaviaturanın ayarlarında görün və silin, yaxud \"Öyrənilmiş məlumatları sil\" ilə hər şeyi silin."
           }
         },
         "be" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На гэтым %@, унутры клавіятуры. Вывучаныя словы не трапляюць у рэзервовыя копіі %@, калі вы не ўключыце рэзервовае капіраванне. Праглядайце і выдаляйце іх у наладах клавіятуры або выдаліце ўсё кнопкай «Выдаліць вывучаныя даныя»."
+            "value" : "На гэтым %@, унутры клавіятуры. Вывучаныя словы не трапляюць у рэзервовыя копіі %@, калі вы не ўключыце рэзервовае капіраванне, і вы можаце заблакіраваць свае спісы слоў з дапамогай Face ID, Touch ID або вашага код-пароля. Праглядайце і выдаляйце іх у наладах клавіятуры або выдаліце ўсё кнопкай «Выдаліць вывучаныя даныя»."
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На този %@, вътре в клавиатурата. Научените думи не влизат в архивите на %@, освен ако не включите архивирането. Преглеждайте и ги изтривайте в настройките на клавиатурата или изтрийте всичко чрез Изтриване на научените данни."
+            "value" : "На този %@, вътре в клавиатурата. Научените думи не влизат в архивите на %@, освен ако не включите архивирането, и можете да заключите списъците си с думи с Face ID, Touch ID или кода си за достъп. Преглеждайте и ги изтривайте в настройките на клавиатурата или изтрийте всичко чрез Изтриване на научените данни."
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En aquest %@, dins del teclat. Les paraules apreses queden fora de les còpies de %@ llevat que activis les còpies. Pots veure-les i eliminar-les a la configuració del teclat, o eliminar-ho tot amb Elimina les dades apreses."
+            "value" : "En aquest %@, dins del teclat. Les paraules apreses queden fora de les còpies de %@ llevat que activis les còpies, i pots bloquejar les llistes de paraules amb Face ID, Touch ID o el teu codi. Pots veure-les i eliminar-les a la configuració del teclat, o eliminar-ho tot amb Elimina les dades apreses."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "V tomto zařízení (%@), uvnitř klávesnice. Naučená slova se nezahrnují do záloh %@, pokud zálohování nezapnete. Zobrazit a smazat je můžete v nastavení klávesnice, nebo vše odstranit pomocí Smazat naučená data."
+            "value" : "V tomto zařízení (%@), uvnitř klávesnice. Naučená slova se nezahrnují do záloh %@, pokud zálohování nezapnete, a své seznamy slov můžete zamknout pomocí Face ID, Touch ID nebo přístupového kódu. Zobrazit a smazat je můžete v nastavení klávesnice, nebo vše odstranit pomocí Smazat naučená data."
           }
         },
         "cy" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ar y %@ hwn, y tu mewn i’r bysellfwrdd. Mae geiriau wedi’u dysgu yn aros allan o gopïau wrth gefn %@ oni bai eich bod yn troi copïau wrth gefn ymlaen. Edrychwch arnynt a’u dileu yng ngosodiadau’r bysellfwrdd, neu dilewch bopeth gyda Dileu data wedi’i ddysgu."
+            "value" : "Ar y %@ hwn, y tu mewn i’r bysellfwrdd. Mae geiriau wedi’u dysgu yn aros allan o gopïau wrth gefn %@ oni bai eich bod yn troi copïau wrth gefn ymlaen, ac fe allwch gloi eich rhestri geiriau gyda Face ID, Touch ID, neu eich cyfrin-god. Edrychwch arnynt a’u dileu yng ngosodiadau’r bysellfwrdd, neu dilewch bopeth gyda Dileu data wedi’i ddysgu."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "På denne %@, inde i tastaturet. Lærte ord holdes ude af %@-sikkerhedskopier, medmindre du slår sikkerhedskopiering til. Se og slet dem i tastaturets indstillinger, eller slet alt med Slet lærte data."
+            "value" : "På denne %@, inde i tastaturet. Lærte ord holdes ude af %@-sikkerhedskopier, medmindre du slår sikkerhedskopiering til, og du kan låse dine ordlister med Face ID, Touch ID eller din adgangskode. Se og slet dem i tastaturets indstillinger, eller slet alt med Slet lærte data."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Auf diesem %@, innerhalb der Tastatur. Gelernte Wörter bleiben außerhalb von %@-Backups, sofern du sie nicht aktivierst. Sieh sie in den Tastatureinstellungen an oder lösche alles mit Gelernte Daten löschen."
+            "value" : "Auf diesem %@, innerhalb der Tastatur. Gelernte Wörter bleiben außerhalb von %@-Backups, sofern du sie nicht aktivierst, und du kannst deine Wortlisten mit Face ID, Touch ID oder deinem Gerätecode sperren. Sieh sie in den Tastatureinstellungen an oder lösche alles mit Gelernte Daten löschen."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Σε αυτό το %@, μέσα στο πληκτρολόγιο. Οι εκμαθημένες λέξεις μένουν εκτός αντιγράφων %@ εκτός αν ενεργοποιήσετε τα αντίγραφα. Δείτε και διαγράψτε τις στις ρυθμίσεις του πληκτρολογίου ή διαγράψτε τα πάντα με τη «Διαγραφή εκμαθημένων δεδομένων»."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "On this %@, inside the keyboard. Learned words stay out of %@ backups unless you turn backups on. See and delete them in the keyboard's settings, or delete everything with Delete learned data."
+            "value" : "Σε αυτό το %@, μέσα στο πληκτρολόγιο. Οι εκμαθημένες λέξεις μένουν εκτός αντιγράφων %@ εκτός αν ενεργοποιήσετε τα αντίγραφα, και μπορείτε να κλειδώσετε τις λίστες λέξεών σας με Face ID, Touch ID ή τον κωδικό σας. Δείτε και διαγράψτε τις στις ρυθμίσεις του πληκτρολογίου ή διαγράψτε τα πάντα με τη «Διαγραφή εκμαθημένων δεδομένων»."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "En este %@, dentro del teclado. Las palabras aprendidas quedan fuera de las copias de %@ salvo que actives las copias. Consúltalas y elimínalas en los ajustes del teclado, o borra todo con Eliminar datos aprendidos."
+            "value" : "En este %@, dentro del teclado. Las palabras aprendidas quedan fuera de las copias de %@ salvo que actives las copias, y puedes bloquear tus listas de palabras con Face ID, Touch ID o tu código. Consúltalas y elimínalas en los ajustes del teclado, o borra todo con Eliminar datos aprendidos."
           }
         },
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Selles %@ seadmes, klaviatuuri sees. Õpitud sõnad jäävad %@ varukoopiatest välja, kui te varundamist sisse ei lülita. Vaadake ja kustutage neid klaviatuuri seadetes või kustutage kõik valikuga Kustuta õpitud andmed."
+            "value" : "Selles %@ seadmes, klaviatuuri sees. Õpitud sõnad jäävad %@ varukoopiatest välja, kui te varundamist sisse ei lülita, ning saate oma sõnaloendid lukustada Face ID, Touch ID või oma pääsukoodiga. Vaadake ja kustutage neid klaviatuuri seadetes või kustutage kõik valikuga Kustuta õpitud andmed."
           }
         },
         "eu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "%@ honetan, teklatuaren barruan. Ikasitako hitzak %@ babeskopietatik kanpo geratzen dira babeskopiak aktibatu ezean. Ikusi eta ezabatu teklatuaren ezarpenetan, edo ezabatu dena Ezabatu ikasitako datuak aukerarekin."
+            "value" : "%@ honetan, teklatuaren barruan. Ikasitako hitzak %@ babeskopietatik kanpo geratzen dira babeskopiak aktibatu ezean, eta zure hitz-zerrendak Face ID, Touch ID edo zure pasakodearekin blokea ditzakezu. Ikusi eta ezabatu teklatuaren ezarpenetan, edo ezabatu dena Ezabatu ikasitako datuak aukerarekin."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "در همین %@، درون صفحه‌کلید. واژه‌های آموخته‌شده خارج از پشتیبان‌های %@ می‌مانند مگر اینکه پشتیبان‌گیری را روشن کنید. آن‌ها را در تنظیمات صفحه‌کلید ببینید و حذف کنید، یا با «حذف داده‌های آموخته‌شده» همه را پاک کنید."
+            "value" : "در همین %@، درون صفحه‌کلید. واژه‌های آموخته‌شده خارج از پشتیبان‌های %@ می‌مانند مگر اینکه پشتیبان‌گیری را روشن کنید، و می‌توانید فهرست‌های واژهٔ خود را با Face ID، Touch ID یا رمزتان قفل کنید. آن‌ها را در تنظیمات صفحه‌کلید ببینید و حذف کنید، یا با «حذف داده‌های آموخته‌شده» همه را پاک کنید."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tässä laitteessa (%@), näppäimistön sisällä. Opitut sanat pysyvät poissa %@-varmuuskopioista, ellet ota varmuuskopiointia käyttöön. Näet ja voit poistaa ne näppäimistön asetuksista tai poistaa kaiken valinnalla Poista opitut tiedot."
+            "value" : "Tässä laitteessa (%@), näppäimistön sisällä. Opitut sanat pysyvät poissa %@-varmuuskopioista, ellet ota varmuuskopiointia käyttöön, ja voit lukita sanalistasi Face ID:llä, Touch ID:llä tai pääsykoodillasi. Näet ja voit poistaa ne näppäimistön asetuksista tai poistaa kaiken valinnalla Poista opitut tiedot."
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sa %@ na ito, sa loob ng keyboard. Hindi isinasama sa mga backup ng %@ ang mga natutunang salita maliban kung i-on mo ang mga backup. Tingnan at burahin ang mga ito sa mga setting ng keyboard, o burahin lahat gamit ang Burahin ang natutunang data."
+            "value" : "Sa %@ na ito, sa loob ng keyboard. Hindi isinasama sa mga backup ng %@ ang mga natutunang salita maliban kung i-on mo ang mga backup, at maaari mong i-lock ang mga listahan ng salita mo gamit ang Face ID, Touch ID, o passcode mo. Tingnan at burahin ang mga ito sa mga setting ng keyboard, o burahin lahat gamit ang Burahin ang natutunang data."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sur cet %@, dans le clavier. Les mots appris restent hors des sauvegardes %@ sauf si vous activez les sauvegardes. Consultez-les et supprimez-les dans les réglages du clavier ou avec Supprimer les données apprises."
+            "value" : "Sur cet %@, dans le clavier. Les mots appris restent hors des sauvegardes %@ sauf si vous activez les sauvegardes, et vous pouvez verrouiller vos listes de mots avec Face ID, Touch ID ou votre code. Consultez-les et supprimez-les dans les réglages du clavier ou avec Supprimer les données apprises."
           }
         },
         "ga" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ar an %@ seo, taobh istigh den mhéarchlár. Fanann focail foghlamtha lasmuigh de chúltacaí %@ mura gcuireann tú cúltacaí ar siúl. Féach orthu agus scrios iad i socruithe an mhéarchláir, nó scrios gach rud le Scrios sonraí foghlamtha."
+            "value" : "Ar an %@ seo, taobh istigh den mhéarchlár. Fanann focail foghlamtha lasmuigh de chúltacaí %@ mura gcuireann tú cúltacaí ar siúl, agus is féidir leat do liostaí focal a chur faoi ghlas le Face ID, Touch ID, nó do phaschód. Féach orthu agus scrios iad i socruithe an mhéarchláir, nó scrios gach rud le Scrios sonraí foghlamtha."
           }
         },
         "gl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neste %@, dentro do teclado. As palabras aprendidas quedan fóra das copias de %@ agás que actives as copias. Consúltaas e elimínaas nos axustes do teclado, ou elimínao todo con Eliminar datos aprendidos."
+            "value" : "Neste %@, dentro do teclado. As palabras aprendidas quedan fóra das copias de %@ agás que actives as copias, e podes bloquear as túas listas de palabras con Face ID, Touch ID ou o teu código. Consúltaas e elimínaas nos axustes do teclado, ou elimínao todo con Eliminar datos aprendidos."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "במכשיר %@ זה, בתוך המקלדת. מילים שנלמדו נשארות מחוץ לגיבויי %@ אלא אם תפעיל גיבויים. צפה בהן ומחק אותן בהגדרות המקלדת, או מחק הכול באמצעות מחק נתונים שנלמדו."
+            "value" : "במכשיר %@ זה, בתוך המקלדת. מילים שנלמדו נשארות מחוץ לגיבויי %@ אלא אם תפעיל גיבויים, ותוכל לנעול את רשימות המילים שלך באמצעות Face ID, Touch ID או קוד הגישה שלך. צפה בהן ומחק אותן בהגדרות המקלדת, או מחק הכול באמצעות מחק נתונים שנלמדו."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "इसी %@ पर, कीबोर्ड के भीतर। जब तक आप बैकअप चालू न करें, सीखे गए शब्द %@ बैकअप से बाहर रहते हैं। उन्हें कीबोर्ड की सेटिंग्स में देखें और हटाएँ, या सीखा गया डेटा हटाएँ से सब कुछ हटा दें।"
+            "value" : "इसी %@ पर, कीबोर्ड के भीतर। जब तक आप बैकअप चालू न करें, सीखे गए शब्द %@ बैकअप से बाहर रहते हैं, और आप अपनी शब्द सूचियों को Face ID, Touch ID या अपने पासकोड से लॉक कर सकते हैं। उन्हें कीबोर्ड की सेटिंग्स में देखें और हटाएँ, या सीखा गया डेटा हटाएँ से सब कुछ हटा दें।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ezen az eszközön (%@), a billentyűzeten belül. A tanult szavak kimaradnak a(z) %@ biztonsági mentéseiből, hacsak be nem kapcsolod őket. Megtekintheted és törölheted őket a billentyűzet beállításaiban, vagy mindent törölhetsz a Tanult adatok törlése gombbal."
+            "value" : "Ezen az eszközön (%@), a billentyűzeten belül. A tanult szavak kimaradnak a(z) %@ biztonsági mentéseiből, hacsak be nem kapcsolod őket, a szólistáidat pedig Face ID-val, Touch ID-val vagy a jelkódoddal zárolhatod. Megtekintheted és törölheted őket a billentyűzet beállításaiban, vagy mindent törölhetsz a Tanult adatok törlése gombbal."
           }
         },
         "hy" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Այս %@-ում՝ ստեղնաշարի ներսում։ Սովորած բառերը չեն ներառվում %@-ի պահուստավորումներում, եթե դուք չմիացնեք պահուստավորումը։ Դիտեք և ջնջեք դրանք ստեղնաշարի կարգավորումներում, կամ ջնջեք ամեն ինչ «Ջնջել սովորած տվյալները» կոճակով։"
+            "value" : "Այս %@-ում՝ ստեղնաշարի ներսում։ Սովորած բառերը չեն ներառվում %@-ի պահուստավորումներում, եթե դուք չմիացնեք պահուստավորումը, իսկ ձեր բառացանկերը կարող եք կողպել Face ID-ով, Touch ID-ով կամ ձեր անցակոդով։ Դիտեք և ջնջեք դրանք ստեղնաշարի կարգավորումներում, կամ ջնջեք ամեն ինչ «Ջնջել սովորած տվյալները» կոճակով։"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Di %@ ini, di dalam papan ketik. Kata yang dipelajari tidak masuk ke cadangan %@ kecuali Anda mengaktifkan pencadangan. Lihat dan hapus di pengaturan papan ketik, atau hapus semua dengan Hapus data yang dipelajari."
+            "value" : "Di %@ ini, di dalam papan ketik. Kata yang dipelajari tidak masuk ke cadangan %@ kecuali Anda mengaktifkan pencadangan, dan Anda dapat mengunci daftar kata Anda dengan Face ID, Touch ID, atau kode sandi Anda. Lihat dan hapus di pengaturan papan ketik, atau hapus semua dengan Hapus data yang dipelajari."
           }
         },
         "is" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Á þessum %@, inni í lyklaborðinu. Lærð orð fara ekki í %@-öryggisafrit nema þú kveikir á afritun. Skoðaðu og eyddu þeim í stillingum lyklaborðsins, eða eyddu öllu með Eyða lærðum gögnum."
+            "value" : "Á þessum %@, inni í lyklaborðinu. Lærð orð fara ekki í %@-öryggisafrit nema þú kveikir á afritun, og þú getur læst orðalistunum þínum með Face ID, Touch ID eða aðgangskóðanum þínum. Skoðaðu og eyddu þeim í stillingum lyklaborðsins, eða eyddu öllu með Eyða lærðum gögnum."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Su questo %@, dentro la tastiera. Le parole apprese restano fuori dai backup di %@ finché non li attivi. Gestiscile nelle impostazioni tastiera o cancella tutto con Elimina dati appresi."
+            "value" : "Su questo %@, dentro la tastiera. Le parole apprese restano fuori dai backup di %@ finché non li attivi, e puoi bloccare le tue liste di parole con Face ID, Touch ID o il tuo codice. Gestiscile nelle impostazioni tastiera o cancella tutto con Elimina dati appresi."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "この %@ 上のキーボード内部に保存されます。バックアップをオンにしない限り、学習した単語は %@ のバックアップには含まれません。キーボードの設定で確認・削除できるほか、「学習データを削除」ですべて消去できます。"
+            "value" : "この %@ 上のキーボード内部に保存されます。バックアップをオンにしない限り、学習した単語は %@ のバックアップには含まれず、単語リストは Face ID、Touch ID、またはパスコードでロックできます。キーボードの設定で確認・削除できるほか、「学習データを削除」ですべて消去できます。"
           }
         },
         "ka" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "ამ %@-ზე, კლავიატურის შიგნით. ნასწავლი სიტყვები არ ხვდება %@-ის სარეზერვო ასლებში, თუ სარეზერვო ასლებს არ ჩართავთ. ნახეთ და წაშალეთ ისინი კლავიატურის პარამეტრებში, ან წაშალეთ ყველაფერი „ნასწავლი მონაცემების წაშლა“-ით."
+            "value" : "ამ %@-ზე, კლავიატურის შიგნით. ნასწავლი სიტყვები არ ხვდება %@-ის სარეზერვო ასლებში, თუ სარეზერვო ასლებს არ ჩართავთ, და შეგიძლიათ თქვენი სიტყვების სიები დაბლოკოთ Face ID-ით, Touch ID-ით ან თქვენი წვდომის კოდით. ნახეთ და წაშალეთ ისინი კლავიატურის პარამეტრებში, ან წაშალეთ ყველაფერი „ნასწავლი მონაცემების წაშლა“-ით."
           }
         },
         "kk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Осы %@ құрылғысында, пернетақтаның ішінде. Сақтық көшірмелерді қоспасаңыз, үйренген сөздер %@ сақтық көшірмелеріне кірмейді. Оларды пернетақта баптауларынан көріп жоюға болады немесе «Үйренген деректерді жою» арқылы бәрін өшіріңіз."
+            "value" : "Осы %@ құрылғысында, пернетақтаның ішінде. Сақтық көшірмелерді қоспасаңыз, үйренген сөздер %@ сақтық көшірмелеріне кірмейді, сондай-ақ сөздер тізімдерін Face ID, Touch ID немесе кіру кодыңыз арқылы құлыптауға болады. Оларды пернетақта баптауларынан көріп жоюға болады немесе «Үйренген деректерді жою» арқылы бәрін өшіріңіз."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "이 %1$@의 키보드 내부에 저장돼요. 백업을 켜지 않으면 학습된 단어는 %2$@ 백업에 포함되지 않아요. 키보드 설정에서 확인하고 삭제하거나, '학습된 데이터 삭제'로 모두 삭제할 수 있어요."
+            "value" : "이 %1$@의 키보드 내부에 저장돼요. 백업을 켜지 않으면 학습된 단어는 %2$@ 백업에 포함되지 않으며, Face ID, Touch ID 또는 암호로 단어 목록을 잠글 수 있어요. 키보드 설정에서 확인하고 삭제하거나, '학습된 데이터 삭제'로 모두 삭제할 수 있어요."
           }
         },
         "ky" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ушул түзмөктө (%@), клавиатуранын ичинде. Камдык көчүрмөлөрдү күйгүзмөйүнчө үйрөнүлгөн сөздөр %@ камдык көчүрмөлөрүнө кирбейт. Аларды клавиатуранын жөндөөлөрүнөн көрүп өчүрүңүз же Үйрөнүлгөн маалыматты өчүрүү аркылуу баарын өчүрүңүз."
+            "value" : "Ушул түзмөктө (%@), клавиатуранын ичинде. Камдык көчүрмөлөрдү күйгүзмөйүнчө үйрөнүлгөн сөздөр %@ камдык көчүрмөлөрүнө кирбейт, ошондой эле сөз тизмелериңизди Face ID, Touch ID же кирүү кодуңуз менен кулпулай аласыз. Аларды клавиатуранын жөндөөлөрүнөн көрүп өчүрүңүз же Үйрөнүлгөн маалыматты өчүрүү аркылуу баарын өчүрүңүз."
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Šiame %@, klaviatūros viduje. Išmokti žodžiai neįtraukiami į %@ atsargines kopijas, nebent įjungsite atsargines kopijas. Peržiūrėkite ir ištrinkite juos klaviatūros nustatymuose arba ištrinkite viską naudodami Ištrinti išmoktus duomenis."
+            "value" : "Šiame %@, klaviatūros viduje. Išmokti žodžiai neįtraukiami į %@ atsargines kopijas, nebent įjungsite atsargines kopijas, o savo žodžių sąrašus galite užrakinti naudodami Face ID, Touch ID arba savo prieigos kodą. Peržiūrėkite ir ištrinkite juos klaviatūros nustatymuose arba ištrinkite viską naudodami Ištrinti išmoktus duomenis."
           }
         },
         "lv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Šajā %@, tastatūras iekšpusē. Apgūtie vārdi netiek iekļauti %@ dublējumkopijās, ja vien neieslēdzat dublēšanu. Skatiet un dzēsiet tos tastatūras iestatījumos vai izdzēsiet visu ar Dzēst apgūtos datus."
+            "value" : "Šajā %@, tastatūras iekšpusē. Apgūtie vārdi netiek iekļauti %@ dublējumkopijās, ja vien neieslēdzat dublēšanu, un jūs varat bloķēt savus vārdu sarakstus ar Face ID, Touch ID vai savu piekļuves kodu. Skatiet un dzēsiet tos tastatūras iestatījumos vai izdzēsiet visu ar Dzēst apgūtos datus."
           }
         },
         "mk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На овој уред (%@), внатре во тастатурата. Научените зборови остануваат надвор од резервните копии на %@ освен ако не вклучите резервни копии. Погледнете ги и избришете ги во поставките на тастатурата, или избришете сè со Избриши научени податоци."
+            "value" : "На овој уред (%@), внатре во тастатурата. Научените зборови остануваат надвор од резервните копии на %@ освен ако не вклучите резервни копии, а вашите листи со зборови можете да ги заклучите со Face ID, Touch ID или вашиот код за пристап. Погледнете ги и избришете ги во поставките на тастатурата, или избришете сè со Избриши научени податоци."
           }
         },
         "mn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Энэ %@ дээр, гарын дотор. Та нөөцлөлтийг асаагаагүй бол сурсан үгс %@ нөөцлөлтөд орохгүй. Тэдгээрийг гарын тохиргооноос харж устгах, эсвэл «Сурсан өгөгдлийг устгах»-аар бүгдийг устгаж болно."
+            "value" : "Энэ %@ дээр, гарын дотор. Та нөөцлөлтийг асаагаагүй бол сурсан үгс %@ нөөцлөлтөд орохгүй, мөн үгийн жагсаалтаа Face ID, Touch ID эсвэл нууц кодоороо түгжих боломжтой. Тэдгээрийг гарын тохиргооноос харж устгах, эсвэл «Сурсан өгөгдлийг устгах»-аар бүгдийг устгаж болно."
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pada %@ ini, di dalam papan kekunci. Perkataan yang dipelajari tidak dimasukkan dalam sandaran %@ melainkan anda menghidupkan sandaran. Lihat dan padamkannya dalam tetapan papan kekunci, atau padam semua dengan Padam data yang dipelajari."
+            "value" : "Pada %@ ini, di dalam papan kekunci. Perkataan yang dipelajari tidak dimasukkan dalam sandaran %@ melainkan anda menghidupkan sandaran, dan anda boleh mengunci senarai perkataan anda dengan Face ID, Touch ID atau kod laluan anda. Lihat dan padamkannya dalam tetapan papan kekunci, atau padam semua dengan Padam data yang dipelajari."
           }
         },
         "mt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Fuq dan il-%@, ġewwa t-tastiera. Il-kliem mitgħallem jibqa' barra mill-backups ta' %@ sakemm ma tixgħelx il-backups. Arahom u ħassarhom fl-issettjar tat-tastiera, jew ħassar kollox b'Ħassar id-data mitgħallma."
+            "value" : "Fuq dan il-%@, ġewwa t-tastiera. Il-kliem mitgħallem jibqa' barra mill-backups ta' %@ sakemm ma tixgħelx il-backups, u tista' ssakkar il-listi tal-kliem tiegħek b'Face ID, Touch ID, jew bil-kodiċi ta' aċċess tiegħek. Arahom u ħassarhom fl-issettjar tat-tastiera, jew ħassar kollox b'Ħassar id-data mitgħallma."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Op deze %@, binnen het toetsenbord. Geleerde woorden blijven buiten %@-back-ups tenzij je back-ups aanzet. Bekijk en wis ze in de toetsenbordinstellingen of met Alle geleerde gegevens verwijderen."
+            "value" : "Op deze %@, binnen het toetsenbord. Geleerde woorden blijven buiten %@-back-ups tenzij je back-ups aanzet, en je kunt je woordenlijsten vergrendelen met Face ID, Touch ID of je toegangscode. Bekijk en wis ze in de toetsenbordinstellingen of met Alle geleerde gegevens verwijderen."
           }
         },
         "no" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "På denne %@, inni tastaturet. Lærte ord holdes utenfor %@-sikkerhetskopier med mindre du slår sikkerhetskopiering på. Se og slett dem i tastaturets innstillinger, eller slett alt med Slett lærte data."
+            "value" : "På denne %@, inni tastaturet. Lærte ord holdes utenfor %@-sikkerhetskopier med mindre du slår sikkerhetskopiering på, og du kan låse ordlistene dine med Face ID, Touch ID eller koden din. Se og slett dem i tastaturets innstillinger, eller slett alt med Slett lærte data."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na tym urządzeniu (%@), wewnątrz klawiatury. Wyuczone słowa nie trafiają do backupów %@, chyba że włączysz backupy. Możesz je przeglądać i usuwać w ustawieniach klawiatury lub usunąć wszystko opcją Usuń wyuczone dane."
+            "value" : "Na tym urządzeniu (%@), wewnątrz klawiatury. Wyuczone słowa nie trafiają do backupów %@, chyba że włączysz backupy, a listy słów możesz zablokować za pomocą Face ID, Touch ID lub swojego kodu. Możesz je przeglądać i usuwać w ustawieniach klawiatury lub usunąć wszystko opcją Usuń wyuczone dane."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Neste %@, dentro do teclado. As palavras aprendidas ficam fora dos backups do %@ a menos que você ative. Veja e apague nos ajustes do teclado ou apague tudo com Apagar dados aprendidos."
+            "value" : "Neste %@, dentro do teclado. As palavras aprendidas ficam fora dos backups do %@ a menos que você ative, e você pode bloquear suas listas de palavras com Face ID, Touch ID ou seu código. Veja e apague nos ajustes do teclado ou apague tudo com Apagar dados aprendidos."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pe acest %@, în interiorul tastaturii. Cuvintele învățate nu intră în backupurile %@ decât dacă activezi backupurile. Le poți vedea și șterge din configurările tastaturii sau poți șterge totul cu Șterge datele învățate."
+            "value" : "Pe acest %@, în interiorul tastaturii. Cuvintele învățate nu intră în backupurile %@ decât dacă activezi backupurile, iar listele de cuvinte le poți bloca cu Face ID, Touch ID sau codul de acces. Le poți vedea și șterge din configurările tastaturii sau poți șterge totul cu Șterge datele învățate."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На этом %@, внутри клавиатуры. Изученные слова не попадают в резервные копии %@, если вы не включите это. Просмотреть и удалить их можно в настройках клавиатуры или полностью очистить кнопкой «Удалить изученные данные»."
+            "value" : "На этом %@, внутри клавиатуры. Изученные слова не попадают в резервные копии %@, если вы не включите это, а списки слов можно заблокировать с помощью Face ID, Touch ID или код-пароля. Просмотреть и удалить их можно в настройках клавиатуры или полностью очистить кнопкой «Удалить изученные данные»."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "V tomto zariadení (%@), vo vnútri klávesnice. Naučené slová zostávajú mimo záloh %@, pokiaľ zálohovanie nezapnete. Zobraziť a vymazať ich môžete v nastaveniach klávesnice, alebo všetko odstrániť pomocou Vymazať naučené údaje."
+            "value" : "V tomto zariadení (%@), vo vnútri klávesnice. Naučené slová zostávajú mimo záloh %@, pokiaľ zálohovanie nezapnete, a svoje zoznamy slov môžete uzamknúť pomocou Face ID, Touch ID alebo prístupového kódu. Zobraziť a vymazať ich môžete v nastaveniach klávesnice, alebo všetko odstrániť pomocou Vymazať naučené údaje."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Na tem %@, znotraj tipkovnice. Naučene besede ostanejo zunaj varnostnih kopij %@, razen če varnostne kopije vklopite. Oglejte si jih in jih izbrišite v nastavitvah tipkovnice ali izbrišite vse z Izbriši naučene podatke."
+            "value" : "Na tem %@, znotraj tipkovnice. Naučene besede ostanejo zunaj varnostnih kopij %@, razen če varnostne kopije vklopite, sezname besed pa lahko zaklenete s Face ID, Touch ID ali kodo za dostop. Oglejte si jih in jih izbrišite v nastavitvah tipkovnice ali izbrišite vse z Izbriši naučene podatke."
           }
         },
         "sq" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Në këtë %@, brenda tastierës. Fjalët e mësuara mbeten jashtë kopjeve rezervë të %@ nëse nuk i aktivizon kopjet rezervë. Shikoji dhe fshiji te cilësimet e tastierës, ose fshij gjithçka me Fshi të dhënat e mësuara."
+            "value" : "Në këtë %@, brenda tastierës. Fjalët e mësuara mbeten jashtë kopjeve rezervë të %@ nëse nuk i aktivizon kopjet rezervë, dhe mund t’i kyçësh listat e fjalëve me Face ID, Touch ID ose kodin tënd. Shikoji dhe fshiji te cilësimet e tastierës, ose fshij gjithçka me Fshi të dhënat e mësuara."
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На овом уређају (%@), унутар тастатуре. Научене речи остају ван %@ резервних копија осим ако не укључите прављење резервних копија. Погледајте их и обришите у подешавањима тастатуре, или обришите све помоћу Обриши научене податке."
+            "value" : "На овом уређају (%@), унутар тастатуре. Научене речи остају ван %@ резервних копија осим ако не укључите прављење резервних копија, а своје листе речи можете да закључате уз Face ID, Touch ID или своју шифру. Погледајте их и обришите у подешавањима тастатуре, или обришите све помоћу Обриши научене податке."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "På denna %@, inuti tangentbordet. Inlärda ord hålls utanför %@-säkerhetskopior om du inte slår på säkerhetskopiering. Visa och radera dem i tangentbordets inställningar, eller radera allt med Radera inlärd data."
+            "value" : "På denna %@, inuti tangentbordet. Inlärda ord hålls utanför %@-säkerhetskopior om du inte slår på säkerhetskopiering, och du kan låsa dina ordlistor med Face ID, Touch ID eller din lösenkod. Visa och radera dem i tangentbordets inställningar, eller radera allt med Radera inlärd data."
           }
         },
         "sw" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kwenye %@ hii, ndani ya kibodi. Maneno yaliyojifunzwa hukaa nje ya nakala rudufu za %@ usipowasha nakala rudufu. Yaone na uyafute katika mipangilio ya kibodi, au futa kila kitu kwa Futa data iliyojifunzwa."
+            "value" : "Kwenye %@ hii, ndani ya kibodi. Maneno yaliyojifunzwa hukaa nje ya nakala rudufu za %@ usipowasha nakala rudufu, na unaweza kufunga orodha zako za maneno kwa Face ID, Touch ID au nambari yako ya siri. Yaone na uyafute katika mipangilio ya kibodi, au futa kila kitu kwa Futa data iliyojifunzwa."
           }
         },
         "tg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Дар ин %@, дар дохили клавиатура. То он даме ки нусхабардориро фаъол накунед, калимаҳои омӯхташуда ба нусхаҳои эҳтиётии %@ дохил намешаванд. Онҳоро дар танзимоти клавиатура бинед ва ҳазф кунед ё ҳамаашро бо «Ҳазфи маълумоти омӯхташуда» нест намоед."
+            "value" : "Дар ин %@, дар дохили клавиатура. То он даме ки нусхабардориро фаъол накунед, калимаҳои омӯхташуда ба нусхаҳои эҳтиётии %@ дохил намешаванд ва шумо метавонед рӯйхатҳои калимаҳоятонро бо Face ID, Touch ID ё рамзи худ қулф кунед. Онҳоро дар танзимоти клавиатура бинед ва ҳазф кунед ё ҳамаашро бо «Ҳазфи маълумоти омӯхташуда» нест намоед."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "อยู่บน %@ เครื่องนี้ ภายในแป้นพิมพ์ คำที่เรียนรู้จะไม่ถูกรวมอยู่ในข้อมูลสำรอง %@ เว้นแต่คุณจะเปิดการสำรองข้อมูล คุณสามารถดูและลบคำเหล่านี้ได้ในการตั้งค่าแป้นพิมพ์ หรือลบทั้งหมดด้วยปุ่มลบข้อมูลที่เรียนรู้"
+            "value" : "อยู่บน %@ เครื่องนี้ ภายในแป้นพิมพ์ คำที่เรียนรู้จะไม่ถูกรวมอยู่ในข้อมูลสำรอง %@ เว้นแต่คุณจะเปิดการสำรองข้อมูล และคุณสามารถล็อกรายการคำของคุณด้วย Face ID, Touch ID หรือรหัสผ่านได้ คุณสามารถดูและลบคำเหล่านี้ได้ในการตั้งค่าแป้นพิมพ์ หรือลบทั้งหมดด้วยปุ่มลบข้อมูลที่เรียนรู้"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bu %@ üzerinde, klavyenin içinde. Yedeklemeleri açmadığınız sürece öğrenilen kelimeler %@ yedeklemelerinin dışında kalır. Bunları klavye ayarlarında görebilir ve silebilir ya da Öğrenilen verileri sil ile her şeyi silebilirsiniz."
+            "value" : "Bu %@ üzerinde, klavyenin içinde. Yedeklemeleri açmadığınız sürece öğrenilen kelimeler %@ yedeklemelerinin dışında kalır ve kelime listelerinizi Face ID, Touch ID ya da parolanızla kilitleyebilirsiniz. Bunları klavye ayarlarında görebilir ve silebilir ya da Öğrenilen verileri sil ile her şeyi silebilirsiniz."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "На цьому %@, усередині клавіатури. Вивчені слова не потрапляють до резервних копій %@, доки ви не ввімкнете це. Переглянути й видалити їх можна в параметрах клавіатури, або видаліть усе через «Видалити вивчені дані»."
+            "value" : "На цьому %@, усередині клавіатури. Вивчені слова не потрапляють до резервних копій %@, доки ви не ввімкнете це, а списки слів можна заблокувати за допомогою Face ID, Touch ID або коду допуску. Переглянути й видалити їх можна в параметрах клавіатури, або видаліть усе через «Видалити вивчені дані»."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "اسی %@ پر، کی بورڈ کے اندر۔ جب تک آپ بیک اپ چالو نہ کریں، سیکھے ہوئے الفاظ %@ کے بیک اپ سے باہر رہتے ہیں۔ انہیں کی بورڈ کی ترتیبات میں دیکھیں اور حذف کریں، یا سیکھا ہوا ڈیٹا حذف کریں سے سب کچھ مٹا دیں۔"
+            "value" : "اسی %@ پر، کی بورڈ کے اندر۔ جب تک آپ بیک اپ چالو نہ کریں، سیکھے ہوئے الفاظ %@ کے بیک اپ سے باہر رہتے ہیں، اور آپ اپنے الفاظ کی فہرستوں کو Face ID، Touch ID یا اپنے پاس کوڈ سے لاک کر سکتے ہیں۔ انہیں کی بورڈ کی ترتیبات میں دیکھیں اور حذف کریں، یا سیکھا ہوا ڈیٹا حذف کریں سے سب کچھ مٹا دیں۔"
           }
         },
         "uz" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Shu %@da, klaviatura ichida. Zaxira nusxalarni yoqmaguningizcha oʻrganilgan soʻzlar %@ zaxira nusxalariga kiritilmaydi. Ularni klaviatura sozlamalarida koʻring va oʻchiring yoki \"Oʻrganilgan maʼlumotlarni oʻchirish\" orqali hammasini oʻchiring."
+            "value" : "Shu %@da, klaviatura ichida. Zaxira nusxalarni yoqmaguningizcha oʻrganilgan soʻzlar %@ zaxira nusxalariga kiritilmaydi va soʻz roʻyxatlaringizni Face ID, Touch ID yoki kirish kodingiz bilan qulflashingiz mumkin. Ularni klaviatura sozlamalarida koʻring va oʻchiring yoki \"Oʻrganilgan maʼlumotlarni oʻchirish\" orqali hammasini oʻchiring."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Trên %@ này, bên trong bàn phím. Từ đã học không nằm trong bản sao lưu %@ trừ khi bạn bật sao lưu. Hãy xem và xóa chúng trong cài đặt bàn phím, hoặc xóa tất cả bằng Xóa dữ liệu đã học."
+            "value" : "Trên %@ này, bên trong bàn phím. Từ đã học không nằm trong bản sao lưu %@ trừ khi bạn bật sao lưu, và bạn có thể khóa danh sách từ bằng Face ID, Touch ID hoặc mật mã của bạn. Hãy xem và xóa chúng trong cài đặt bàn phím, hoặc xóa tất cả bằng Xóa dữ liệu đã học."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存在这台 %1$@ 的键盘内部。除非你手动开启备份，否则已学词汇不会进入 %2$@ 备份。可在键盘设置中查看和删除它们，或通过“删除已学数据”一键清空。"
+            "value" : "保存在这台 %1$@ 的键盘内部。除非你手动开启备份，否则已学词汇不会进入 %2$@ 备份，你也可以使用 Face ID、Touch ID 或密码锁定词表。可在键盘设置中查看和删除它们，或通过“删除已学数据”一键清空。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "保存在這台 %1$@ 的鍵盤內部。除非你手動開啟備份，否則已學習字詞不會納入 %2$@ 備份。可在鍵盤設定中檢視並刪除它們，或使用「刪除已學習資料」一次清除。"
+            "value" : "保存在這台 %1$@ 的鍵盤內部。除非你手動開啟備份，否則已學習字詞不會納入 %2$@ 備份，你也可以使用 Face ID、Touch ID 或密碼鎖定字詞清單。可在鍵盤設定中檢視並刪除它們，或使用「刪除已學習資料」一次清除。"
           }
         }
       }
@@ -131894,366 +131894,366 @@
         }
       }
     },
-    "The shape of your swipes, where your taps landed, your sentences (at most a pair of words, if you turn that on), or the text around a word. The words before the cursor, and your Contacts names and iOS Text Replacements, are read only in memory and never written to disk." : {
+    "The shape of your swipes, where your taps landed, your sentences (at most a pair of words, if you turn that on), or the text around a word. The words before the cursor, short runs in the current text field, and your Contacts names and iOS Text Replacements stay only in memory and are never written to disk." : {
       "localizations" : {
+        "en" : {
+          "stringUnit" : {
+            "state" : "translated",
+            "value" : "The shape of your swipes, where your taps landed, your sentences (at most a pair of words, if you turn that on), or the text around a word. The words before the cursor, short runs in the current text field, and your Contacts names and iOS Text Replacements stay only in memory and are never written to disk."
+          }
+        },
         "af" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die vorm van jou veege, waar jou tikke geland het, jou sinne (hoogstens 'n paar woorde, as jy dit aanskakel), of die teks rondom 'n woord. Die woorde voor die wyser, en jou Kontakte-name en iOS-teksvervangings, word slegs in die geheue gelees en nooit op skyf geskryf nie."
+            "value" : "Die vorm van jou veege, waar jou tikke geland het, jou sinne (hoogstens 'n paar woorde, as jy dit aanskakel), of die teks rondom 'n woord. Die woorde voor die wyser, kort gedeeltes in die huidige teksveld, en jou Kontakte-name en iOS-teksvervangings bly slegs in die geheue en word nooit op skyf geskryf nie."
           }
         },
         "ar" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "شكل سحباتك، ومواضع نقراتك، وجملك (زوج من الكلمات على الأكثر إذا فعّلت ذلك)، أو النص المحيط بالكلمة. أما الكلمات السابقة للمؤشر وأسماء جهات الاتصال واستبدالات نص iOS فتُقرأ في الذاكرة فقط ولا تُكتب على القرص أبدًا."
+            "value" : "شكل سحباتك، ومواضع نقراتك، وجملك (زوج من الكلمات على الأكثر إذا فعّلت ذلك)، أو النص المحيط بالكلمة. أما الكلمات السابقة للمؤشر والمقاطع القصيرة في حقل النص الحالي وأسماء جهات الاتصال واستبدالات نص iOS فتبقى في الذاكرة فقط ولا تُكتب على القرص أبدًا."
           }
         },
         "az" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sürüşdürmələrinizin forması, toxunuşlarınızın düşdüyü yerlər, cümlələriniz (bunu açsanız, ən çoxu bir söz cütü) və ya sözün ətrafındakı mətn. Kursordan əvvəlki sözlər, Kontakt adlarınız və iOS Mətn Əvəzetmələri yalnız yaddaşda oxunur və heç vaxt diskə yazılmır."
+            "value" : "Sürüşdürmələrinizin forması, toxunuşlarınızın düşdüyü yerlər, cümlələriniz (bunu açsanız, ən çoxu bir söz cütü) və ya sözün ətrafındakı mətn. Kursordan əvvəlki sözlər, cari mətn sahəsindəki qısa hissələr, Kontakt adlarınız və iOS Mətn Əvəzetmələri yalnız yaddaşda qalır və heç vaxt diskə yazılmır."
           }
         },
         "be" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Форма вашых слізганняў, месцы дотыкаў, вашы сказы (максімум пара слоў, калі вы гэта ўключыце) ці тэкст вакол слова. Словы перад курсорам, імёны з Кантактаў і Замены тэксту iOS чытаюцца толькі ў памяці і ніколі не запісваюцца на дыск."
+            "value" : "Форма вашых слізганняў, месцы дотыкаў, вашы сказы (максімум пара слоў, калі вы гэта ўключыце) ці тэкст вакол слова. Словы перад курсорам, кароткія фрагменты ў бягучым тэкставым полі, імёны з Кантактаў і Замены тэксту iOS застаюцца толькі ў памяці і ніколі не запісваюцца на дыск."
           }
         },
         "bg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Формата на плъзганията ви, къде са попаднали докосванията ви, изреченията ви (най-много двойка думи, ако го включите) или текстът около думата. Думите преди курсора, имената от Контакти и Текстовите замени на iOS се четат само в паметта и никога не се записват на диска."
+            "value" : "Формата на плъзганията ви, къде са попаднали докосванията ви, изреченията ви (най-много двойка думи, ако го включите) или текстът около думата. Думите преди курсора, кратките фрагменти в текущото текстово поле, имената от Контакти и Текстовите замени на iOS остават само в паметта и никога не се записват на диска."
           }
         },
         "ca" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La forma dels teus lliscaments, on han caigut els tocs, les teves frases (com a màxim un parell de paraules, si ho actives) o el text al voltant d'una paraula. Les paraules anteriors al cursor, els noms de Contactes i les Substitucions de text d'iOS es llegeixen només en memòria i no s'escriuen mai al disc."
+            "value" : "La forma dels teus lliscaments, on han caigut els tocs, les teves frases (com a màxim un parell de paraules, si ho actives) o el text al voltant d'una paraula. Les paraules anteriors al cursor, els fragments breus al camp de text actual, els noms de Contactes i les Substitucions de text d'iOS es queden només en memòria i no s'escriuen mai al disc."
           }
         },
         "cs" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tvar vašich tahů, místa dopadu klepnutí, vaše věty (nejvýše dvojice slov, pokud to zapnete) ani text kolem slova. Slova před kurzorem a jména z Kontaktů či Náhrady textu iOS se čtou pouze v paměti a nikdy se nezapisují na disk."
+            "value" : "Tvar vašich tahů, místa dopadu klepnutí, vaše věty (nejvýše dvojice slov, pokud to zapnete) ani text kolem slova. Slova před kurzorem, krátké úseky v aktuálním textovém poli a jména z Kontaktů či Náhrady textu iOS zůstávají pouze v paměti a nikdy se nezapisují na disk."
           }
         },
         "cy" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Siâp eich llusgiadau, ble glaniodd eich tapiau, eich brawddegau (pâr o eiriau ar y mwyaf, os trowch hynny ymlaen), neu’r testun o amgylch gair. Darllenir y geiriau cyn y cyrchwr, ac enwau eich Cysylltiadau ac Amnewidiadau Testun iOS, yn y cof yn unig ac ni chânt byth eu hysgrifennu i’r ddisg."
+            "value" : "Siâp eich llusgiadau, ble glaniodd eich tapiau, eich brawddegau (pâr o eiriau ar y mwyaf, os trowch hynny ymlaen), neu’r testun o amgylch gair. Mae’r geiriau cyn y cyrchwr, darnau byr yn y maes testun presennol, ac enwau eich Cysylltiadau ac Amnewidiadau Testun iOS yn aros yn y cof yn unig ac ni chânt byth eu hysgrifennu i’r ddisg."
           }
         },
         "da" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Formen på dine swipes, hvor dine tryk landede, dine sætninger (højst et ordpar, hvis du slår det til) eller teksten omkring et ord. Ordene før markøren samt dine Kontaktnavne og iOS-teksterstatninger læses kun i hukommelsen og skrives aldrig til disk."
+            "value" : "Formen på dine swipes, hvor dine tryk landede, dine sætninger (højst et ordpar, hvis du slår det til) eller teksten omkring et ord. Ordene før markøren, korte tekststykker i det aktuelle tekstfelt samt dine Kontaktnavne og iOS-teksterstatninger bliver kun i hukommelsen og skrives aldrig til disk."
           }
         },
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Form deiner Wischgesten, Tipppositionen, Sätze (höchstens Wortpaare, falls aktiv) oder umgebenden Text. Wörter vor dem Cursor, Kontakte und iOS-Textersetzungen werden nur im Arbeitsspeicher gelesen."
+            "value" : "Die Form deiner Wischgesten, Tipppositionen, Sätze (höchstens Wortpaare, falls aktiv) oder umgebenden Text. Wörter vor dem Cursor, kurze Abschnitte im aktuellen Textfeld, Kontakte und iOS-Textersetzungen bleiben nur im Arbeitsspeicher und werden nie auf den Datenträger geschrieben."
           }
         },
         "el" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Το σχήμα των συρσιμάτων σας, πού έπεσαν τα πατήματά σας, οι προτάσεις σας (το πολύ ένα ζεύγος λέξεων, αν το ενεργοποιήσετε) ή το κείμενο γύρω από μια λέξη. Οι λέξεις πριν τον δρομέα, τα ονόματα Επαφών και οι Αντικαταστάσεις κειμένου iOS διαβάζονται μόνο στη μνήμη και δεν γράφονται ποτέ στον δίσκο."
-          }
-        },
-        "en" : {
-          "stringUnit" : {
-            "state" : "translated",
-            "value" : "The shape of your swipes, where your taps landed, your sentences (at most a pair of words, if you turn that on), or the text around a word. The words before the cursor, and your Contacts names and iOS Text Replacements, are read only in memory and never written to disk."
+            "value" : "Το σχήμα των συρσιμάτων σας, πού έπεσαν τα πατήματά σας, οι προτάσεις σας (το πολύ ένα ζεύγος λέξεων, αν το ενεργοποιήσετε) ή το κείμενο γύρω από μια λέξη. Οι λέξεις πριν τον δρομέα, τα σύντομα τμήματα στο τρέχον πεδίο κειμένου, τα ονόματα Επαφών και οι Αντικαταστάσεις κειμένου iOS παραμένουν μόνο στη μνήμη και δεν γράφονται ποτέ στον δίσκο."
           }
         },
         "es" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La forma de tus deslizamientos, dónde cayeron tus toques, tus frases (como mucho pares de palabras si lo activas) ni el texto alrededor. Las palabras previas al cursor, los nombres de Contactos y las Sustituciones de texto de iOS se leen solo en memoria."
+            "value" : "La forma de tus deslizamientos, dónde cayeron tus toques, tus frases (como mucho pares de palabras si lo activas) ni el texto alrededor. Las palabras previas al cursor, los fragmentos breves del campo de texto actual, los nombres de Contactos y las Sustituciones de texto de iOS permanecen solo en memoria y nunca se escriben en disco."
           }
         },
         "et" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Teie libistuste kuju, puudutuste asukohad, laused (kõige rohkem sõnapaar, kui selle sisse lülitate) või sõna ümbritsev tekst. Kursorile eelnevaid sõnu ning teie Kontaktide nimesid ja iOS-i tekstiasendusi loetakse ainult mälus ega kirjutata kunagi kettale."
+            "value" : "Teie libistuste kuju, puudutuste asukohad, laused (kõige rohkem sõnapaar, kui selle sisse lülitate) või sõna ümbritsev tekst. Kursorile eelnevad sõnad, lühikesed lõigud praeguses tekstiväljas ning teie Kontaktide nimed ja iOS-i tekstiasendused jäävad ainult mällu ning neid ei kirjutata kunagi kettale."
           }
         },
         "eu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Zure irristatzeen forma, ukituak non erori diren, zure esaldiak (gehienez hitz-bikote bat, aktibatzen baduzu), edo hitz baten inguruko testua. Kurtsorearen aurreko hitzak, eta zure Kontaktuetako izenak zein iOSeko Testu-ordezkapenak, memorian bakarrik irakurtzen dira eta ez dira inoiz diskoan idazten."
+            "value" : "Zure irristatzeen forma, ukituak non erori diren, zure esaldiak (gehienez hitz-bikote bat, aktibatzen baduzu), edo hitz baten inguruko testua. Kurtsorearen aurreko hitzak, uneko testu-eremuko zati laburrak, eta zure Kontaktuetako izenak zein iOSeko Testu-ordezkapenak memorian bakarrik geratzen dira eta ez dira inoiz diskoan idazten."
           }
         },
         "fa" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "شکل کشیدن‌ها، محل فرود ضربه‌ها، جمله‌های شما (حداکثر یک جفت واژه در صورت روشن کردن) یا متن پیرامون یک واژه. واژه‌های پیش از مکان‌نما، نام مخاطبان و جایگزینی‌های متن iOS فقط در حافظه خوانده می‌شوند و هرگز روی دیسک نوشته نمی‌شوند."
+            "value" : "شکل کشیدن‌ها، محل فرود ضربه‌ها، جمله‌های شما (حداکثر یک جفت واژه در صورت روشن کردن) یا متن پیرامون یک واژه. واژه‌های پیش از مکان‌نما، بخش‌های کوتاه در کادر متن فعلی، نام مخاطبان و جایگزینی‌های متن iOS فقط در حافظه می‌مانند و هرگز روی دیسک نوشته نمی‌شوند."
           }
         },
         "fi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Pyyhkäisyjesi muoto, napautustesi sijainti, lauseesi (enintään sanapari, jos otat sen käyttöön) tai sanan ympärillä oleva teksti. Kohdistinta edeltävät sanat sekä Yhteystietojen nimet ja iOS:n Tekstin korvaukset luetaan vain muistissa eikä niitä koskaan kirjoiteta levylle."
+            "value" : "Pyyhkäisyjesi muoto, napautustesi sijainti, lauseesi (enintään sanapari, jos otat sen käyttöön) tai sanan ympärillä oleva teksti. Kohdistinta edeltävät sanat, lyhyet tekstijaksot nykyisessä tekstikentässä sekä Yhteystietojen nimet ja iOS:n Tekstin korvaukset pysyvät vain muistissa eikä niitä koskaan kirjoiteta levylle."
           }
         },
         "fil" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ang hugis ng mga swipe mo, kung saan lumapag ang mga tap mo, mga pangungusap mo (higit sa lahat isang pares ng salita, kung i-on mo iyon), o ang tekstong nakapaligid sa isang salita. Ang mga salita bago ang cursor, at ang mga pangalan sa Mga Contact at iOS Text Replacements mo, ay binabasa lamang sa memory at hindi kailanman isinusulat sa disk."
+            "value" : "Ang hugis ng mga swipe mo, kung saan lumapag ang mga tap mo, mga pangungusap mo (higit sa lahat isang pares ng salita, kung i-on mo iyon), o ang tekstong nakapaligid sa isang salita. Ang mga salita bago ang cursor, maiikling bahagi sa kasalukuyang text field, at ang mga pangalan sa Mga Contact at iOS Text Replacements mo, ay nananatili lamang sa memory at hindi kailanman isinusulat sa disk."
           }
         },
         "fr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La forme de vos glissements, la position de vos frappes, vos phrases (au plus des paires de mots si activé) ni le texte autour. Les mots avant le curseur, vos Contacts et Remplacements de texte iOS sont lus uniquement en mémoire."
+            "value" : "La forme de vos glissements, la position de vos frappes, vos phrases (au plus des paires de mots si activé) ni le texte autour. Les mots avant le curseur, de courts passages du champ de texte actuel, vos Contacts et Remplacements de texte iOS restent uniquement en mémoire et ne sont jamais écrits sur le disque."
           }
         },
         "ga" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Cruth do chuid sválacha, an áit ar thuirling do thapálacha, d’abairtí (péire focal ar a mhéad, má chuireann tú é sin air), nó an téacs timpeall focail. Léitear na focail roimh an gcúrsóir, agus ainmneacha do Theagmhálaithe agus Ionadaithe Téacs iOS, sa chuimhne amháin agus ní scríobhtar ar diosca riamh iad."
+            "value" : "Cruth do chuid sválacha, an áit ar thuirling do thapálacha, d’abairtí (péire focal ar a mhéad, má chuireann tú é sin air), nó an téacs timpeall focail. Fanann na focail roimh an gcúrsóir, píosaí gearra sa réimse téacs reatha, agus ainmneacha do Theagmhálaithe agus Ionadaithe Téacs iOS sa chuimhne amháin agus ní scríobhtar ar diosca riamh iad."
           }
         },
         "gl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A forma dos teus deslizamentos, onde caeron os teus toques, as túas oracións (como moito un par de palabras, se o activas) ou o texto arredor dunha palabra. As palabras anteriores ao cursor, os nomes dos teus Contactos e as Substitucións de texto de iOS lense só en memoria e nunca se escriben en disco."
+            "value" : "A forma dos teus deslizamentos, onde caeron os teus toques, as túas oracións (como moito un par de palabras, se o activas) ou o texto arredor dunha palabra. As palabras anteriores ao cursor, os fragmentos curtos no campo de texto actual, os nomes dos teus Contactos e as Substitucións de texto de iOS permanecen só en memoria e nunca se escriben en disco."
           }
         },
         "he" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "צורת ההחלקות שלך, היכן נחתו ההקשות שלך, המשפטים שלך (לכל היותר צמד מילים, אם תפעיל זאת), או הטקסט שמסביב למילה. המילים שלפני הסמן, שמות אנשי הקשר והחלפות הטקסט של iOS נקראים בזיכרון בלבד ולעולם אינם נכתבים לאחסון."
+            "value" : "צורת ההחלקות שלך, היכן נחתו ההקשות שלך, המשפטים שלך (לכל היותר צמד מילים, אם תפעיל זאת), או הטקסט שמסביב למילה. המילים שלפני הסמן, רצפים קצרים בשדה הטקסט הנוכחי, שמות אנשי הקשר והחלפות הטקסט של iOS נשארים בזיכרון בלבד ולעולם אינם נכתבים לאחסון."
           }
         },
         "hi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "आपके स्वाइप का आकार, टैप कहाँ पड़े, आपके वाक्य (चालू करने पर अधिक से अधिक शब्द-जोड़े), या किसी शब्द के आसपास का टेक्स्ट। कर्सर से पहले के शब्द, आपके संपर्क नाम और iOS टेक्स्ट प्रतिस्थापन केवल मेमोरी में पढ़े जाते हैं और कभी डिस्क पर नहीं लिखे जाते।"
+            "value" : "आपके स्वाइप का आकार, टैप कहाँ पड़े, आपके वाक्य (चालू करने पर अधिक से अधिक शब्द-जोड़े), या किसी शब्द के आसपास का टेक्स्ट। कर्सर से पहले के शब्द, वर्तमान टेक्स्ट फ़ील्ड के छोटे अंश, आपके संपर्क नाम और iOS टेक्स्ट प्रतिस्थापन केवल मेमोरी में रहते हैं और कभी डिस्क पर नहीं लिखे जाते।"
           }
         },
         "hu" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "A csúsztatásaid alakja, az érintéseid helye, a mondataid (legfeljebb egy szópár, ha bekapcsolod), vagy a szavak környezete. A kurzor előtti szavakat, a Kontaktok neveit és az iOS Szövegcseréket csak a memóriában olvassa be, és soha nem írja lemezre."
+            "value" : "A csúsztatásaid alakja, az érintéseid helye, a mondataid (legfeljebb egy szópár, ha bekapcsolod), vagy a szavak környezete. A kurzor előtti szavak, az aktuális szövegmező rövid részletei, valamint a Kontaktok nevei és az iOS Szövegcserék csak a memóriában maradnak, és soha nem kerülnek lemezre."
           }
         },
         "hy" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ձեր սահեցումների ձևը, հպումների տեղերը, ձեր նախադասությունները (առավելագույնը բառազույգ, եթե միացնեք դա) կամ բառի շուրջ եղած տեքստը։ Կուրսորից առաջ եղած բառերը, ինչպես նաև ձեր Կոնտակտների անուններն ու iOS Տեքստի փոխարինումները կարդացվում են միայն հիշողության մեջ և երբեք չեն գրվում սկավառակի վրա։"
+            "value" : "Ձեր սահեցումների ձևը, հպումների տեղերը, ձեր նախադասությունները (առավելագույնը բառազույգ, եթե միացնեք դա) կամ բառի շուրջ եղած տեքստը։ Կուրսորից առաջ եղած բառերը, ընթացիկ տեքստային դաշտի կարճ հատվածները, ինչպես նաև ձեր Կոնտակտների անուններն ու iOS Տեքստի փոխարինումները մնում են միայն հիշողության մեջ և երբեք չեն գրվում սկավառակի վրա։"
           }
         },
         "id" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bentuk usapan Anda, letak ketukan Anda, kalimat Anda (maksimal sepasang kata, jika Anda mengaktifkannya), atau teks di sekitar kata. Kata sebelum kursor, serta nama Kontak dan Penggantian Teks iOS Anda, hanya dibaca di memori dan tidak pernah ditulis ke disk."
+            "value" : "Bentuk usapan Anda, letak ketukan Anda, kalimat Anda (maksimal sepasang kata, jika Anda mengaktifkannya), atau teks di sekitar kata. Kata sebelum kursor, potongan pendek di kolom teks saat ini, serta nama Kontak dan Penggantian Teks iOS Anda hanya berada di memori dan tidak pernah ditulis ke disk."
           }
         },
         "is" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Lögun strokanna þinna, hvar smellirnir þínir lentu, setningarnar þínar (í mesta lagi orðapar, ef þú kveikir á því), eða textinn í kringum orð. Orðin á undan bendlinum, nöfn í Tengiliðum þínum og Textaútskipti iOS eru aðeins lesin í minni og aldrei skrifuð á disk."
+            "value" : "Lögun strokanna þinna, hvar smellirnir þínir lentu, setningarnar þínar (í mesta lagi orðapar, ef þú kveikir á því), eða textinn í kringum orð. Orðin á undan bendlinum, stuttir bútar í núverandi textareit, nöfn í Tengiliðum þínum og Textaútskipti iOS haldast aðeins í minni og eru aldrei skrifuð á disk."
           }
         },
         "it" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "La forma degli scorrimenti, dove cadono i tocchi, le frasi (al massimo coppie se attivo) o il testo attorno. Le parole prima del cursore, i Contatti e le Sostituzioni testo iOS sono letti solo in memoria."
+            "value" : "La forma degli scorrimenti, dove cadono i tocchi, le frasi (al massimo coppie se attivo) o il testo attorno. Le parole prima del cursore, brevi sequenze nel campo di testo attuale, i nomi dei Contatti e le Sostituzioni testo iOS restano solo in memoria e non vengono mai scritti su disco."
           }
         },
         "ja" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "スワイプの形状、タップした位置、入力した文章（オンにした場合でも最大 2 語のペアまで）、単語の前後の文脈。カーソル前の単語、連絡先の名前、iOS のユーザ辞書はメモリ上でのみ読み込まれ、ストレージに書き込まれることはありません。"
+            "value" : "スワイプの形状、タップした位置、入力した文章（オンにした場合でも最大 2 語のペアまで）、単語の前後の文脈。カーソル前の単語、現在のテキストフィールド内の短い文字列、連絡先の名前、iOS のユーザ辞書はメモリ上でのみ保持され、ストレージに書き込まれることはありません。"
           }
         },
         "ka" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "თქვენი სვაიპების ფორმა, სად დაეშვა შეხებები, თქვენი წინადადებები (მაქსიმუმ სიტყვათა წყვილი, თუ ამას ჩართავთ) ან სიტყვის გარშემო ტექსტი. კურსორამდე არსებული სიტყვები, თქვენი კონტაქტების სახელები და iOS ტექსტის ჩანაცვლებები იკითხება მხოლოდ მეხსიერებაში და არასოდეს იწერება დისკზე."
+            "value" : "თქვენი სვაიპების ფორმა, სად დაეშვა შეხებები, თქვენი წინადადებები (მაქსიმუმ სიტყვათა წყვილი, თუ ამას ჩართავთ) ან სიტყვის გარშემო ტექსტი. კურსორამდე არსებული სიტყვები, მიმდინარე ტექსტურ ველში არსებული მოკლე მონაკვეთები, თქვენი კონტაქტების სახელები და iOS ტექსტის ჩანაცვლებები რჩება მხოლოდ მეხსიერებაში და არასოდეს იწერება დისკზე."
           }
         },
         "kk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сырғыту пішіндеріңіз, саусағыңыз қайда тигені, сөйлемдеріңіз (қоссаңыз, ең көбі сөз жұбы) немесе сөз айналасындағы мәтін сақталмайды. Курсор алдындағы сөздер, Контактілер есімдері және iOS Мәтін алмастырулары тек жедел жадта оқылады және дискіге ешқашан жазылмайды."
+            "value" : "Сырғыту пішіндеріңіз, саусағыңыз қайда тигені, сөйлемдеріңіз (қоссаңыз, ең көбі сөз жұбы) немесе сөз айналасындағы мәтін сақталмайды. Курсор алдындағы сөздер, ағымдағы мәтін өрісіндегі қысқа үзінділер, Контактілер есімдері және iOS Мәтін алмастырулары тек жедел жадта қалады және дискіге ешқашан жазылмайды."
           }
         },
         "ko" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "스와이프 모양, 탭 위치, 문장 내용(단어 쌍 학습을 켠 경우 최대 두 단어 조합 제외), 단어 주변 문맥은 저장하지 않아요. 커서 앞의 단어, 연락처 이름, iOS 텍스트 대치 항목은 메모리에서만 읽으며 디스크에 절대 기록하지 않아요."
+            "value" : "스와이프 모양, 탭 위치, 문장 내용(단어 쌍 학습을 켠 경우 최대 두 단어 조합 제외), 단어 주변 문맥은 저장하지 않아요. 커서 앞의 단어, 현재 텍스트 필드의 짧은 구간, 연락처 이름, iOS 텍스트 대치 항목은 메모리에만 머무르며 디스크에 절대 기록하지 않아요."
           }
         },
         "ky" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Сыдырууларыңыздын формасы, таптоолоруңуз тийген жер, сүйлөмдөрүңүз (күйгүзсөңүз, эң көп дегенде сөз жубу) же сөздүн айланасындагы текст. Курсордон мурунку сөздөр, Байланыштардагы ысымдар жана iOS Текстти алмаштыруулар эстутумда гана окулуп, дискке эч качан жазылбайт."
+            "value" : "Сыдырууларыңыздын формасы, таптоолоруңуз тийген жер, сүйлөмдөрүңүз (күйгүзсөңүз, эң көп дегенде сөз жубу) же сөздүн айланасындагы текст. Курсордон мурунку сөздөр, учурдагы текст талаасындагы кыска үзүндүлөр, Байланыштардагы ысымдар жана iOS Текстти алмаштыруулар эстутумда гана калып, дискке эч качан жазылбайт."
           }
         },
         "lt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jūsų braukimų forma, kur palietėte klavišus, jūsų sakiniai (daugiausia žodžių pora, jei tai įjungsite) arba tekstas aplink žodį. Žodžiai prieš žymeklį, jūsų Kontaktų vardai ir iOS teksto keitimai skaitomi tik atmintyje ir niekada neįrašomi į diską."
+            "value" : "Jūsų braukimų forma, kur palietėte klavišus, jūsų sakiniai (daugiausia žodžių pora, jei tai įjungsite) arba tekstas aplink žodį. Žodžiai prieš žymeklį, trumpos ištraukos dabartiniame teksto lauke, jūsų Kontaktų vardai ir iOS teksto keitimai lieka tik atmintyje ir niekada neįrašomi į diską."
           }
         },
         "lv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Jūsu vilcienu forma, piesitienu vietas, teikumi (augstākais vārdu pāris, ja to ieslēdzat) vai teksts ap vārdu. Vārdi pirms kursora, kā arī jūsu Kontaktu vārdi un iOS teksta aizstāšana tiek lasīti tikai atmiņā un nekad netiek saglabāti diskā."
+            "value" : "Jūsu vilcienu forma, piesitienu vietas, teikumi (augstākais vārdu pāris, ja to ieslēdzat) vai teksts ap vārdu. Vārdi pirms kursora, īsi fragmenti pašreizējā teksta laukā, kā arī jūsu Kontaktu vārdi un iOS teksta aizstāšana paliek tikai atmiņā un nekad netiek saglabāti diskā."
           }
         },
         "mk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Обликот на вашите повлекувања, каде паднале допирите, вашите реченици (најмногу пар зборови, ако го вклучите тоа) или текстот околу зборот. Зборовите пред курсорот, имињата од Контакти и iOS Замени на текст се читаат само во меморија и никогаш не се запишуваат на диск."
+            "value" : "Обликот на вашите повлекувања, каде паднале допирите, вашите реченици (најмногу пар зборови, ако го вклучите тоа) или текстот околу зборот. Зборовите пред курсорот, кратки делови во тековното текстуално поле, имињата од Контакти и iOS Замени на текст остануваат само во меморија и никогаш не се запишуваат на диск."
           }
         },
         "mn" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Таны шудралтын хэлбэр, товшилтын байрлал, өгүүлбэрүүд (асаасан тохиолдолд хамгийн ихдээ хоёр үгийн хос) болон үгийн орчны бичвэрийг хадгалахгүй. Курсорын өмнөх үгс, Харилцагчдын нэрс, iOS-ийн Бичвэр орлуулалтыг зөвхөн санах ойд унших бөгөөд дискэнд хэзээ ч бичихгүй."
+            "value" : "Таны шудралтын хэлбэр, товшилтын байрлал, өгүүлбэрүүд (асаасан тохиолдолд хамгийн ихдээ хоёр үгийн хос) болон үгийн орчны бичвэрийг хадгалахгүй. Курсорын өмнөх үгс, одоогийн бичвэрийн талбар дахь богино хэсгүүд, Харилцагчдын нэрс, iOS-ийн Бичвэр орлуулалт нь зөвхөн санах ойд үлдэх бөгөөд дискэнд хэзээ ч бичигдэхгүй."
           }
         },
         "ms" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Bentuk leretan anda, tempat ketikan anda mendarat, ayat anda (paling banyak sepasang perkataan, jika anda menghidupkannya) atau teks di sekeliling perkataan. Perkataan sebelum kursor, serta nama Kenalan dan Penggantian Teks iOS anda, dibaca dalam memori sahaja dan tidak pernah ditulis ke cakera."
+            "value" : "Bentuk leretan anda, tempat ketikan anda mendarat, ayat anda (paling banyak sepasang perkataan, jika anda menghidupkannya) atau teks di sekeliling perkataan. Perkataan sebelum kursor, potongan pendek dalam medan teks semasa, serta nama Kenalan dan Penggantian Teks iOS anda hanya berada dalam memori dan tidak pernah ditulis ke cakera."
           }
         },
         "mt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Il-forma taż-żerżiq tiegħek, fejn niżlu t-taptipiet tiegħek, is-sentenzi tiegħek (l-aktar par kliem, jekk tixgħel dan), jew it-test madwar kelma. Il-kliem qabel il-kursor, u l-ismijiet tal-Kuntatti tiegħek u s-Sostituzzjonijiet tat-Test ta' iOS, jinqraw biss fil-memorja u qatt ma jinkitbu fuq id-diska."
+            "value" : "Il-forma taż-żerżiq tiegħek, fejn niżlu t-taptipiet tiegħek, is-sentenzi tiegħek (l-aktar par kliem, jekk tixgħel dan), jew it-test madwar kelma. Il-kliem qabel il-kursor, biċċiet qosra fil-qasam tat-test kurrenti, u l-ismijiet tal-Kuntatti tiegħek u s-Sostituzzjonijiet tat-Test ta' iOS jibqgħu biss fil-memorja u qatt ma jinkitbu fuq id-diska."
           }
         },
         "nl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "De vorm van je vegen, waar tikken landen, je zinnen (hoogstens woordparen als je dat aanzet) of omringende tekst. Woorden vóór de cursor, Contacten en iOS-tekstvervanging worden alleen in het geheugen gelezen."
+            "value" : "De vorm van je vegen, waar tikken landen, je zinnen (hoogstens woordparen als je dat aanzet) of omringende tekst. Woorden vóór de cursor, korte fragmenten in het huidige tekstveld, namen uit Contacten en iOS-tekstvervanging blijven alleen in het geheugen en worden nooit naar schijf geschreven."
           }
         },
         "no" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Formen på sveipene dine, hvor trykkene dine landet, setningene dine (høyst et ordpar, hvis du slår det på) eller teksten rundt et ord. Ordene før markøren, og navnene i Kontakter og iOS-teksterstatninger, leses bare i minnet og skrives aldri til disk."
+            "value" : "Formen på sveipene dine, hvor trykkene dine landet, setningene dine (høyst et ordpar, hvis du slår det på) eller teksten rundt et ord. Ordene før markøren, korte utdrag i det gjeldende tekstfeltet, og navnene i Kontakter og iOS-teksterstatninger forblir bare i minnet og skrives aldri til disk."
           }
         },
         "pl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kształtu Twoich przeciągnięć, miejsc stuknięć, Twoich zdań (co najwyżej pary słów, jeśli włączysz tę opcję) ani tekstu wokół słowa. Słowa przed kursorem, nazwy z Kontaktów oraz Zastępowanie tekstu iOS są odczytywane wyłącznie w pamięci i nigdy nie są zapisywane na dysku."
+            "value" : "Kształtu Twoich przeciągnięć, miejsc stuknięć, Twoich zdań (co najwyżej pary słów, jeśli włączysz tę opcję) ani tekstu wokół słowa. Słowa przed kursorem, krótkie ciągi w bieżącym polu tekstowym, nazwy z Kontaktów oraz Zastępowanie tekstu iOS pozostają wyłącznie w pamięci i nigdy nie są zapisywane na dysku."
           }
         },
         "pt" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "O formato dos seus deslizes, onde os toques caíram, suas frases (no máximo pares se ativado) ou texto ao redor. Palavras antes do cursor, Contatos e Substituições de Texto do iOS ficam apenas na memória."
+            "value" : "O formato dos seus deslizes, onde os toques caíram, suas frases (no máximo pares se ativado) ou texto ao redor. Palavras antes do cursor, trechos curtos no campo de texto atual, Contatos e Substituições de Texto do iOS ficam apenas na memória e nunca são gravados em disco."
           }
         },
         "ro" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forma glisărilor tale, unde au aterizat atingerile, propozițiile tale (cel mult o pereche de cuvinte, dacă activezi asta) sau textul din jurul unui cuvânt. Cuvintele dinaintea cursorului, numele din Contacte și Înlocuirile de text iOS sunt citite doar în memorie și nu sunt scrise niciodată pe disc."
+            "value" : "Forma glisărilor tale, unde au aterizat atingerile, propozițiile tale (cel mult o pereche de cuvinte, dacă activezi asta) sau textul din jurul unui cuvânt. Cuvintele dinaintea cursorului, secvențele scurte din câmpul de text curent, numele din Contacte și Înlocuirile de text iOS rămân doar în memorie și nu sunt scrise niciodată pe disc."
           }
         },
         "ru" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Форму ваших свайпов, координаты нажатий, предложения (максимум пару слов, если вы это включите) или текст вокруг слова. Слова перед курсором, имена из Контактов и замены текста iOS читаются только в памяти и никогда не записываются на диск."
+            "value" : "Форму ваших свайпов, координаты нажатий, предложения (максимум пару слов, если вы это включите) или текст вокруг слова. Слова перед курсором, короткие фрагменты в текущем текстовом поле, имена из Контактов и замены текста iOS остаются только в памяти и никогда не записываются на диск."
           }
         },
         "sk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tvar vašich ťahov, miesta dopadu klepnutí, vaše vety (najviac dvojica slov, ak to zapnete) ani text okolo slova. Slová pred kurzorom a mená z Kontaktov či Nahrádzanie textu iOS sa čítajú iba v pamäti a nikdy sa nezapisujú na disk."
+            "value" : "Tvar vašich ťahov, miesta dopadu klepnutí, vaše vety (najviac dvojica slov, ak to zapnete) ani text okolo slova. Slová pred kurzorom, krátke úseky v aktuálnom textovom poli a mená z Kontaktov či Nahrádzanie textu iOS zostávajú iba v pamäti a nikdy sa nezapisujú na disk."
           }
         },
         "sl" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Oblika vaših potegov, kje so pristali tapi, vaši stavki (največ par besed, če to vklopite) ali besedilo okoli besede. Besede pred kazalcem ter imena iz vaših Stikov in zamenjave besedila v sistemu iOS se berejo le v pomnilniku in se nikoli ne zapišejo na disk."
+            "value" : "Oblika vaših potegov, kje so pristali tapi, vaši stavki (največ par besed, če to vklopite) ali besedilo okoli besede. Besede pred kazalcem, kratki odseki v trenutnem besedilnem polju ter imena iz vaših Stikov in zamenjave besedila v sistemu iOS ostajajo le v pomnilniku in se nikoli ne zapišejo na disk."
           }
         },
         "sq" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Forma e rrëshqitjeve të tua, ku ranë prekjet e tua, fjalitë e tua (më së shumti një çift fjalësh, nëse e aktivizon atë), ose teksti rreth një fjale. Fjalët para kursorit, si dhe emrat e Kontakteve dhe Zëvendësimet e tekstit në iOS, lexohen vetëm në memorie dhe nuk shkruhen kurrë në disk."
+            "value" : "Forma e rrëshqitjeve të tua, ku ranë prekjet e tua, fjalitë e tua (më së shumti një çift fjalësh, nëse e aktivizon atë), ose teksti rreth një fjale. Fjalët para kursorit, vargjet e shkurtra në fushën aktuale të tekstit, si dhe emrat e Kontakteve dhe Zëvendësimet e tekstit në iOS, qëndrojnë vetëm në memorie dhe nuk shkruhen kurrë në disk."
           }
         },
         "sr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Облик ваших превлачења, где су додири пали, ваше реченице (највише пар речи, ако то укључите) или текст око речи. Речи испред курсора, као и имена из Контаката и iOS замене текста, читају се само у меморији и никада се не уписују на диск."
+            "value" : "Облик ваших превлачења, где су додири пали, ваше реченице (највише пар речи, ако то укључите) или текст око речи. Речи испред курсора, кратки низови у тренутном пољу за текст, као и имена из Контаката и iOS замене текста, остају само у меморији и никада се не уписују на диск."
           }
         },
         "sv" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Formen på dina svep, var dina tryck landade, dina meningar (högst ett ordpar, om du slår på det) eller texten runt ett ord. Orden före markören, samt namn i Kontakter och iOS-textersättningar, läses endast i arbetsminnet och skrivs aldrig till disk."
+            "value" : "Formen på dina svep, var dina tryck landade, dina meningar (högst ett ordpar, om du slår på det) eller texten runt ett ord. Orden före markören, korta sekvenser i det aktuella textfältet samt namn i Kontakter och iOS-textersättningar stannar endast i arbetsminnet och skrivs aldrig till disk."
           }
         },
         "sw" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Umbo la utelezeshaji wako, mahali miguso yako ilipotua, sentensi zako (angalau jozi moja ya maneno, ukiwasha hilo), au maandishi yanayozunguka neno. Maneno kabla ya kielekezi, na majina ya Anwani zako na Ubadilishaji wa Maandishi wa iOS, husomwa kwenye kumbukumbu pekee na kamwe hayaandikwi kwenye diski."
+            "value" : "Umbo la utelezeshaji wako, mahali miguso yako ilipotua, sentensi zako (angalau jozi moja ya maneno, ukiwasha hilo), au maandishi yanayozunguka neno. Maneno kabla ya kielekezi, misururu mifupi kwenye uga wa maandishi wa sasa, na majina ya Anwani zako na Ubadilishaji wa Maandishi wa iOS, hubaki kwenye kumbukumbu pekee na kamwe hayaandikwi kwenye diski."
           }
         },
         "tg" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Шакли лағжишҳои шумо, ҷои расидани ламсҳо, ҷумлаҳои шумо (ҳадди аксар ҷуфти калимаҳо, агар фаъол кунед) ё матни атрофи калима. Калимаҳои пеш аз курсор, номҳои Тамосҳо ва Ивазкунии матни iOS танҳо дар хотира хонда шуда, ҳеҷ гоҳ ба диск навишта намешаванд."
+            "value" : "Шакли лағжишҳои шумо, ҷои расидани ламсҳо, ҷумлаҳои шумо (ҳадди аксар ҷуфти калимаҳо, агар фаъол кунед) ё матни атрофи калима. Калимаҳои пеш аз курсор, қитъаҳои кӯтоҳ дар майдони ҷории матн, номҳои Тамосҳо ва Ивазкунии матни iOS танҳо дар хотира мемонанд ва ҳеҷ гоҳ ба диск навишта намешаванд."
           }
         },
         "th" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "รูปร่างของการปัด ตำแหน่งที่คุณแตะ ประโยคของคุณ (อย่างมากที่สุดแค่คู่คำ หากคุณเปิดไว้) หรือข้อความรอบๆ คำ ส่วนคำที่อยู่หน้าเคอร์เซอร์ ชื่อในรายชื่อ และการแทนที่ข้อความของ iOS จะถูกอ่านเฉพาะในหน่วยความจำเท่านั้น และไม่เคยถูกบันทึกลงดิสก์"
+            "value" : "รูปร่างของการปัด ตำแหน่งที่คุณแตะ ประโยคของคุณ (อย่างมากที่สุดแค่คู่คำ หากคุณเปิดไว้) หรือข้อความรอบๆ คำ ส่วนคำที่อยู่หน้าเคอร์เซอร์ ข้อความสั้นๆ ในช่องข้อความปัจจุบัน ชื่อในรายชื่อ และการแทนที่ข้อความของ iOS จะอยู่ในหน่วยความจำเท่านั้น และไม่เคยถูกบันทึกลงดิสก์"
           }
         },
         "tr" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Kaydırmalarınızın şekli, dokunuşlarınızın düştüğü yerler, cümleleriniz (bunu açarsanız en fazla bir kelime çifti) veya bir kelimenin etrafındaki metin. İmleçten önceki kelimeler ile Kişiler adlarınız ve iOS Metin Değişimleri yalnızca bellekte okunur ve asla diske yazılmaz."
+            "value" : "Kaydırmalarınızın şekli, dokunuşlarınızın düştüğü yerler, cümleleriniz (bunu açarsanız en fazla bir kelime çifti) veya bir kelimenin etrafındaki metin. İmleçten önceki kelimeler, mevcut metin alanındaki kısa diziler ile Kişiler adlarınız ve iOS Metin Değişimleri yalnızca bellekte kalır ve asla diske yazılmaz."
           }
         },
         "uk" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Форму ваших свайпів, місця дотиків, речення (щонайбільше пари слів, якщо ви це ввімкнете) чи текст навколо слова. Слова перед курсором, імена з Контактів і Заміна тексту iOS зчитуються лише в пам'яті й ніколи не записуються на диск."
+            "value" : "Форму ваших свайпів, місця дотиків, речення (щонайбільше пари слів, якщо ви це ввімкнете) чи текст навколо слова. Слова перед курсором, короткі фрагменти в поточному текстовому полі, імена з Контактів і Заміна тексту iOS залишаються лише в пам'яті й ніколи не записуються на диск."
           }
         },
         "ur" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "آپ کے سوائپس کی شکل، آپ کے ٹیپس کہاں لگے، آپ کے جملے (زیادہ سے زیادہ دو الفاظ کا جوڑا، اگر آپ اسے چالو کریں)، یا کسی لفظ کے ارد گرد کا متن۔ کرسر سے پہلے کے الفاظ، آپ کے رابطوں کے نام اور iOS ٹیکسٹ ریپلیسمنٹس صرف میموری میں پڑھے جاتے ہیں اور کبھی ڈسک پر نہیں لکھے جاتے۔"
+            "value" : "آپ کے سوائپس کی شکل، آپ کے ٹیپس کہاں لگے، آپ کے جملے (زیادہ سے زیادہ دو الفاظ کا جوڑا، اگر آپ اسے چالو کریں)، یا کسی لفظ کے ارد گرد کا متن۔ کرسر سے پہلے کے الفاظ، موجودہ ٹیکسٹ فیلڈ میں مختصر سلسلے، آپ کے رابطوں کے نام اور iOS ٹیکسٹ ریپلیسمنٹس صرف میموری میں رہتے ہیں اور کبھی ڈسک پر نہیں لکھے جاتے۔"
           }
         },
         "uz" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Sirpantirishlaringiz shakli, bosishlaringiz tushgan joylar, gaplaringiz (agar buni yoqsangiz, koʻpi bilan bir juft soʻz) yoki soʻz atrofidagi matn. Kursordan oldingi soʻzlar, Kontaktlaringiz ismlari va iOS Matn almashtirishlari faqat xotirada oʻqiladi va hech qachon diskka yozilmaydi."
+            "value" : "Sirpantirishlaringiz shakli, bosishlaringiz tushgan joylar, gaplaringiz (agar buni yoqsangiz, koʻpi bilan bir juft soʻz) yoki soʻz atrofidagi matn. Kursordan oldingi soʻzlar, joriy matn maydonidagi qisqa ketma-ketliklar, Kontaktlaringiz ismlari va iOS Matn almashtirishlari faqat xotirada qoladi va hech qachon diskka yozilmaydi."
           }
         },
         "vi" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Hình dạng nét vuốt, vị trí bạn chạm, câu bạn viết (tối đa một cặp từ nếu bạn bật tính năng đó) hoặc văn bản xung quanh từ. Các từ trước con trỏ, tên trong Danh bạ và Thay thế văn bản của iOS chỉ được đọc trong bộ nhớ và không bao giờ ghi xuống ổ đĩa."
+            "value" : "Hình dạng nét vuốt, vị trí bạn chạm, câu bạn viết (tối đa một cặp từ nếu bạn bật tính năng đó) hoặc văn bản xung quanh từ. Các từ trước con trỏ, các đoạn ngắn trong trường văn bản hiện tại, tên trong Danh bạ và Thay thế văn bản của iOS chỉ nằm trong bộ nhớ và không bao giờ ghi xuống ổ đĩa."
           }
         },
         "zh-Hans" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "不保存你的滑动轨迹形状、点击位置、完整句子（开启词对学习时最多仅记录两个词）或词汇上下文。光标前的文字、通讯录姓名及 iOS 文本替换仅在内存中读取，从不写入磁盘。"
+            "value" : "不保存你的滑动轨迹形状、点击位置、完整句子（开启词对学习时最多仅记录两个词）或词汇上下文。光标前的文字、当前文本框中的简短片段、通讯录姓名及 iOS 文本替换仅保留在内存中，从不写入磁盘。"
           }
         },
         "zh-Hant" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "你的滑動軌跡形狀、點擊位置、完整句子（若開啟詞對學習，最多僅記錄兩個字詞），以及字詞前後的文字。游標前的文字、聯絡人姓名及 iOS 替代文字僅在記憶體中讀取，絕不會寫入磁碟。"
+            "value" : "你的滑動軌跡形狀、點擊位置、完整句子（若開啟詞對學習，最多僅記錄兩個字詞），以及字詞前後的文字。游標前的文字、目前文字欄位中的簡短片段、聯絡人姓名及 iOS 替代文字僅保留在記憶體中，絕不會寫入磁碟。"
           }
         }
       }

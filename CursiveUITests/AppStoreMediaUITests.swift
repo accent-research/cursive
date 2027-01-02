@@ -298,6 +298,18 @@ extension AppStoreMediaUITests {
         page("3-themes-dark", through: ["themeLink", "darkThemeLink", "theme-Solarized Dark"], scrollToTop: true)
     }
 
+    /// Refreshes only the Light Mode Privacy screenshot (`--privacy-only`).
+    func testPrivacyOnly() {
+        let privacyScroll = app.windows.firstMatch.frame.height < 720 ? 305 : 260
+        page("5-privacy", through: ["aboutLink"], scroll: privacyScroll)
+    }
+
+    /// Refreshes only the Dark Mode Privacy screenshot for the website (`--privacy-only --site-dark`).
+    func testSiteDarkPrivacyOnly() {
+        let privacyScroll = app.windows.firstMatch.frame.height < 720 ? 305 : 260
+        page("5-privacy-dark", through: ["aboutLink"], scroll: privacyScroll)
+    }
+
     func keyFrame(_ identifier: String) -> CGRect {
         if let known = keyFrames[identifier] { return known }
         let rect = app.descendants(matching: .any)[identifier].firstMatch.frame
