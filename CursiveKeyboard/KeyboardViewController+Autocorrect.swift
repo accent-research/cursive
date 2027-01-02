@@ -11,6 +11,9 @@ extension KeyboardViewController {
         var replacement: String
         var separator: String
         var showsBar = true
+        var alternatives: [String] = []
+        var expectedBefore: String?
+        var reportedAtInsert = ""
     }
 
     /// Punctuation that finishes a word and triggers a correction (not hyphens, slashes and
@@ -28,12 +31,22 @@ extension KeyboardViewController {
             && textDocumentProxy.autocorrectionType != .no
     }
 
-    /// The last correction, if the text still ends with it.
+    /// The last correction, if the text still ends with it (tolerating 1-step proxy lag).
     var currentCorrection: LastCorrection? {
+        guard let lastCorrection else { return nil }
         let before = textDocumentProxy.documentContextBeforeInput ?? ""
-        guard let lastCorrection, before.hasSuffix(lastCorrection.replacement + lastCorrection.separator)
-        else { return nil }
-        return lastCorrection
+        let suffix = lastCorrection.replacement + lastCorrection.separator
+        if before.hasSuffix(suffix) {
+            return lastCorrection
+        }
+        if let expected = lastCorrection.expectedBefore,
+           expected != lastCorrection.reportedAtInsert,
+           expected.hasSuffix(suffix),
+           before == lastCorrection.reportedAtInsert
+        {
+            return lastCorrection
+        }
+        return nil
     }
 
     /// The correction part of a key tap, before the key's own text goes in: a backspace tap
@@ -177,9 +190,15 @@ extension KeyboardViewController {
             textDocumentProxy.deleteBackward()
         }
         textDocumentProxy.insertText(replacement)
-        let turn = capitalizePrecedingProperNounPhrase(
+        var turn = capitalizePrecedingProperNounPhrase(
             stem: stem, typed: typed, replacement: replacement, separator: separator
         )
+        if turn.original == typed, !turn.replacement.contains(" ") {
+            turn.alternatives = buildCorrectionBarAlternatives(
+                typed: typed, replacement: turn.replacement, atSentenceStart: finished.atSentenceStart,
+                spatialAlternatives: spatialAlternatives, lexicons: lexicons
+            )
+        }
         if !replacement.contains(" ") {
             recordTappedTurn(
                 typed: typed, committed: replacement, atSentenceStart: finished.atSentenceStart,
@@ -317,79 +336,5 @@ extension KeyboardViewController {
     /// lowercase word (typed where the fix is off) don't count.
     func keepsOwnCasing(_ typed: String) -> Bool {
         isLearningActive && learnedWords.keptCasings[typed, default: 0] >= LearnedWords.newWordThreshold
-    }
-
-    /// Puts the original back. A backspace tap drops the separator too (the user is
-    /// editing the word); picking the original in the bar keeps it. Either way the original
-    /// isn't corrected again while the keyboard is open, and is learned as a word, not a typo.
-    func undoCorrection(_ correction: LastCorrection, keepSeparator: Bool) {
-        keyboardView.clearWordTaps()
-        pendingTouchTurn = nil
-        automaticSpace = nil
-        pendingPunctuationSpace = nil
-        let proxy = textDocumentProxy
-        let before = proxy.documentContextBeforeInput ?? ""
-        for _ in 0 ..< correction.replacement.count + correction.separator.count {
-            proxy.deleteBackward()
-        }
-        proxy.insertText(correction.original + (keepSeparator ? correction.separator : ""))
-        lastCorrection = nil
-        let restored = String(before.dropLast(correction.replacement.count + correction.separator.count))
-            + correction.original
-        let isCasingKeep = correction.original.lowercased() == correction.replacement.lowercased()
-        // A capital put back down ("I" → "i", "Monday" → "monday") is kept for this one word
-        // only and isn't a turned-down word; once confirmed by the word after, keeping it
-        // lowercase again and again makes it stick (`keepsOwnCasing`; user, 2026-11-14).
-        if isCasingKeep {
-            keptLowercaseAt = restored
-        } else {
-            keptOriginals.insert(correction.original.lowercased())
-            rejectWord(dictionarySpelling(of: correction.replacement))
-        }
-        // Kept with its separator, the original is a finished word waiting to be learned.
-        if keepSeparator, learnsInThisField, let finished = FinishedWord(textBeforeCursor: restored) {
-            pendingWord = (finished.word, finished.atSentenceStart)
-            pendingWordKeptCasing = isCasingKeep
-        }
-        // Picked in the bar, the space after it counts as the keyboard's own, like after any
-        // picked word: punctuation goes before it ("teh" picked, then "." → "teh.").
-        if keepSeparator, correction.separator == " " {
-            noteAutomaticSpace(expectedBefore: restored + " ")
-        } else if keepSeparator, !correction.separator.isEmpty,
-                  addsSpaceAfter(correction.separator, before: restored)
-        {
-            notePendingPunctuationSpace(expectedBefore: restored + correction.separator)
-        }
-        updateAutoShift()
-        updatePredictions()
-        noteOwnEdit()
-    }
-
-    /// Bar after a correction: the original on the left, the correction in the middle.
-    func showCorrectionBar(_ correction: LastCorrection) {
-        predictions = []
-        typingSuggestions = []
-        typedWord = nil
-        typedWordTail = 0
-        suggestionBar.showTyping(correction.replacement, suggestions: [correction.original])
-    }
-
-    /// A word tapped in the bar while it shows a correction. Returns false if it isn't one.
-    func selectInCorrectionBar(_ word: String) -> Bool {
-        guard let correction = currentCorrection else { return false }
-        if word == correction.original {
-            undoCorrection(correction, keepSeparator: true)
-        } else if word == correction.replacement {
-            lastCorrection = nil
-            if correction.separator == " " {
-                noteAutomaticSpace()
-            } else if !correction.separator.isEmpty, isAfterPendingPunctuationSpace {
-                // Keep deferred post-punctuation spacing armed when accepting the correction.
-            }
-            updatePredictions()
-        } else {
-            return false
-        }
-        return true
     }
 }

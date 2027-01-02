@@ -111,7 +111,7 @@ extension KeyboardViewController {
             left,
             .init(title: hit.replacement) { [weak self] in self?.applyTextReplacementChip(hit) },
             right,
-        ])
+        ], keepRevisionPill: true)
     }
 
     private func applyTextReplacementChip(_ hit: SupplementaryLexicon.Replacement) {
@@ -124,7 +124,9 @@ extension KeyboardViewController {
         proxy.insertText(hit.replacement + " ")
         let expected = String(before.dropLast(hit.shortcut.count)) + hit.replacement + " "
         noteAutomaticSpace(expectedBefore: expected)
-        lastCorrection = LastCorrection(original: hit.shortcut, replacement: hit.replacement, separator: " ")
+        lastCorrection = LastCorrection(
+            original: hit.shortcut, replacement: hit.replacement, separator: " ", showsBar: false
+        )
         updateAutoShift()
         updatePredictions()
         noteOwnEdit()

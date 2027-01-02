@@ -43,7 +43,7 @@ extension KeyboardViewController {
             }
         }
         let addedTitle = String(localized: "Added “\(word)”", bundle: KeyboardStrings.bundle)
-        suggestionBar.showActions([left, .init(title: addedTitle, style: .done) {}, right])
+        suggestionBar.showActions([left, .init(title: addedTitle, style: .done) {}, right], keepRevisionPill: true)
     }
 
     /// Confirms the active swiped word without inserting a trailing space, clearing its swipe
@@ -81,7 +81,7 @@ extension KeyboardViewController {
             left,
             .init(title: addTitle) { [weak self] in self?.addWord(word) },
             right,
-        ])
+        ], keepRevisionPill: true)
     }
 
     nonisolated static func formatSentenceStartPredictions(

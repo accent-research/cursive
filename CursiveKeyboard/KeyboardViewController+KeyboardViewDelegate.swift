@@ -67,7 +67,7 @@ extension KeyboardViewController: KeyboardViewDelegate {
             noteRecentCorrection(original: newCorrection.original, replacement: newCorrection.replacement)
             announceCorrection(from: newCorrection.original, to: newCorrection.replacement)
         }
-        lastCorrection = newCorrection
+        lastCorrection = newCorrection.map { stampCorrectionContext($0, preBefore: preBefore) }
         noteBlindFieldTyping(action, backspaceCount: backspaceCount)
         updateAutoShift()
         // After a space this offers next words; after a letter it clears them.
