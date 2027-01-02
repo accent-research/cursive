@@ -169,4 +169,64 @@ struct URLCleanerTests {
         #expect(URLCleaner.cleanSharePayload(urls: [], texts: ["just plain text"]) == nil)
         #expect(URLCleaner.cleanSharePayload(urls: [fileURL], texts: []) == nil)
     }
+
+    @Test func preservesBalancedBracketsAndCJKWrappersInURLs() throws {
+        let wiki = Self.https + "en.wikipedia.org/wiki/Keyboard_(computing)"
+        let dirtyWiki = wiki + "?utm_source=share"
+        let cleanWiki = try #require(URLCleaner.cleanURL(dirtyWiki))
+        #expect(cleanWiki.cleaned == wiki)
+        #expect(URLCleaner.cleanURL(wiki) == nil)
+        let wikiFrag = wiki + "#Layout_(ISO)"
+        let dirtyWikiFrag = wiki + "?utm_source=share#Layout_(ISO)"
+        #expect(try #require(URLCleaner.cleanURL(dirtyWikiFrag)).cleaned == wikiFrag)
+
+        let wrapped = "(" + dirtyWiki + ")."
+        #expect(URLCleaner.cleanLinks(in: wrapped).text == "(" + wiki + ").")
+        let wrappedRes = try #require(URLCleaner.cleanSharePayload(urls: [], texts: [wrapped]))
+        #expect(wrappedRes.text == wiki)
+        #expect(wrappedRes.singleURL == URL(string: wiki))
+        #expect(wrappedRes.removedCount == 1)
+
+        let cleanWrapped = try #require(URLCleaner.cleanSharePayload(urls: [], texts: [wiki]))
+        #expect(cleanWrapped.text == wiki)
+        #expect(cleanWrapped.removedCount == 0)
+
+        let cjkNote = "看看（" + Self.https + "youtu.be/dQw4w9WgXcQ?si=abc）！"
+        let cjkRes = try #require(URLCleaner.cleanLinks(in: cjkNote).text as String?)
+        #expect(cjkRes == "看看（" + Self.https + "youtu.be/dQw4w9WgXcQ）！")
+    }
+
+    @Test func handlesUppercaseIDNPunycodePercentEncodingIPv6AndMalformedInputs() throws {
+        let upperYT = "HTTPS" + "://WWW.YOUTUBE.COM/watch?v=dQw4w9WgXcQ&SI=abc&FEATURE=shared"
+        let upperClean = try #require(URLCleaner.cleanURL(upperYT))
+        #expect(upperClean.cleaned == "HTTPS" + "://WWW.YOUTUBE.COM/watch?v=dQw4w9WgXcQ")
+
+        let puny = Self.https + "xn--mnchen-3ya.de/path?a=1%2B2%263&utm_source=x&si#keep?utm_source=frag"
+        let punyClean = try #require(URLCleaner.cleanURL(puny))
+        #expect(punyClean.cleaned == Self.https + "xn--mnchen-3ya.de/path?a=1%2B2%263#keep?utm_source=frag")
+        #expect(punyClean.removedCount == 2)
+
+        let idn = Self.https + "münchen.de/info?fbclid=1&ok=yes"
+        let idnClean = try #require(URLCleaner.cleanURL(idn))
+        #expect(idnClean.cleaned == Self.https + "xn--mnchen-3ya.de/info?ok=yes")
+        #expect(URLCleaner.cleanURL(idnClean.cleaned) == nil)
+
+        let ipv6 = Self.http + "[::1]:8080/test?utm_source=x&q=1"
+        #expect(URLCleaner.cleanLinks(in: "[" + ipv6 + "]").text == "[" + Self.http + "[::1]:8080/test?q=1]")
+        let ipv6Res = try #require(URLCleaner.cleanSharePayload(urls: [], texts: ["[" + ipv6 + "]"]))
+        #expect(ipv6Res.text == Self.http + "[::1]:8080/test?q=1")
+
+        let amazonFrag = Self.https + "www.amazon.com/Item/dp/B08N5WRWNW/ref=sr_1_1?tag=a#customerReviews"
+        #expect(try #require(URLCleaner.cleanURL(amazonFrag)).cleaned
+            == Self.https + "www.amazon.com/dp/B08N5WRWNW#customerReviews")
+
+        let emptyQuery = Self.https + "example.com/a?"
+        #expect(URLCleaner.cleanURL(emptyQuery) == nil)
+        #expect(URLCleaner.cleanURL(Self.https) == nil)
+        #expect(URLCleaner.cleanURL(Self.http + ":80/a?utm_source=1") == nil)
+        #expect(URLCleaner.cleanURL("javascript:alert(1)?utm_source=1") == nil)
+        let huge = Self.https + "example.com/a?keep=" + String(repeating: "x", count: 8192) + "&utm_source=1"
+        let hugeClean = try #require(URLCleaner.cleanURL(huge))
+        #expect(hugeClean.cleaned == Self.https + "example.com/a?keep=" + String(repeating: "x", count: 8192))
+    }
 }

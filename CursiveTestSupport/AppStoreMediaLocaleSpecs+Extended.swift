@@ -120,13 +120,13 @@ extension LocaleMediaSpec {
                 expectedScreenshot: "Быстрая удобная клавиатура",
                 videoSentences: [
                     .init(words: [
-                        w("привет"), w("клавиатура"), w("работает"), w("офлайн", "оффлайн"),
+                        w("привет"), w("клавиатура"), w("работает"), w("офлайн"),
                     ], terminator: .doubleSpace),
                     .init(words: [
                         w("без", gesture: .loopAllCaps), w("рекламы"),
                     ], terminator: .doubleSpace),
                 ],
-                expectedVideo: "Привет клавиатура работает оффлайн. БЕЗ рекламы."
+                expectedVideo: "Привет клавиатура работает офлайн. БЕЗ рекламы."
             )
         ),
         "th": .init(

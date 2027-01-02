@@ -37,11 +37,13 @@ extension KeyboardViewController {
             }
             // Release prior language's model BEFORE loading the replacement to stay single-resident.
             resident = nil
-            guard let loaded = NeuralContextModel(compiledModelURL: modelURL, vocabularyURL: vocabularyURL) else {
-                return nil
+            return autoreleasepool {
+                guard let loaded = NeuralContextModel(compiledModelURL: modelURL, vocabularyURL: vocabularyURL) else {
+                    return nil
+                }
+                resident = (key, loaded)
+                return loaded
             }
-            resident = (key, loaded)
-            return loaded
         }
 
         func evict() {

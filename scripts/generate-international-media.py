@@ -165,6 +165,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--skip-initial-build", action="store_true")
     parser.add_argument("--force", action="store_true", help="Re-run all requested units even if complete")
     parser.add_argument("--themes-only", action="store_true", help="Refresh only 3-themes screenshots")
+    parser.add_argument("--privacy-only", action="store_true", help="Refresh only 5-privacy screenshots")
     parser.add_argument("--dry-run", action="store_true")
     return parser.parse_args()
 
@@ -178,8 +179,11 @@ def main() -> int:
     locales = [item.strip() for item in args.locales.split(",") if item.strip()]
     devices = [item.strip() for item in args.devices.split(",") if item.strip()]
 
+    if args.themes_only and args.privacy_only:
+        parser.error("--themes-only and --privacy-only are mutually exclusive")
+    partial_refresh = args.themes_only or args.privacy_only
     queue = [(loc, dev) for loc in locales for dev in devices]
-    if args.force or args.themes_only:
+    if args.force or partial_refresh:
         pending = list(queue)
     else:
         pending = [(loc, dev) for loc, dev in queue if not is_unit_complete(out_dir, loc, dev)]
@@ -204,7 +208,7 @@ def main() -> int:
         "current": None,
         "done": (
             []
-            if (args.force or args.themes_only)
+            if (args.force or partial_refresh)
             else [f"{loc}/{dev}" for loc, dev in queue if is_unit_complete(out_dir, loc, dev)]
         ),
     }
@@ -240,10 +244,12 @@ def main() -> int:
             cmd.append("--site-dark")
         if args.themes_only:
             cmd.append("--themes-only")
+        if args.privacy_only:
+            cmd.append("--privacy-only")
         cmd.append(dev)
         proc = subprocess.run(cmd, cwd=repo_root, check=False)
         elapsed = time.monotonic() - started
-        unit_ok = proc.returncode == 0 and (args.themes_only or is_unit_complete(out_dir, loc, dev))
+        unit_ok = proc.returncode == 0 and (partial_refresh or is_unit_complete(out_dir, loc, dev))
         if unit_ok:
             log(f"finished {unit} in {elapsed:.1f}s")
             status["done"].append(unit)

@@ -24,6 +24,7 @@ SKIP_BUILD=0
 BUILD_ONLY=0
 SITE_DARK=0
 THEMES_ONLY=0
+PRIVACY_ONLY=0
 
 while [ $# -gt 0 ]; do
 	case "$1" in
@@ -46,6 +47,10 @@ while [ $# -gt 0 ]; do
 		;;
 	--themes-only)
 		THEMES_ONLY=1
+		shift
+		;;
+	--privacy-only)
+		PRIVACY_ONLY=1
 		shift
 		;;
 	--skip-build)
@@ -180,7 +185,7 @@ run() { # kind name type preview-size
 	udid=$(device "$name" "$type")
 	ACTIVE_UDID="$udid"
 	dir="$OUT/$kind"
-	if [ "$THEMES_ONLY" = 1 ]; then
+	if [ "$THEMES_ONLY" = 1 ] || [ "$PRIVACY_ONLY" = 1 ]; then
 		mkdir -p "$dir"
 	else
 		rm -rf "$dir" && mkdir -p "$dir"
@@ -208,13 +213,24 @@ run() { # kind name type preview-size
 	# The iPad: full-screen apps, not windows (a no-op on iPhones).
 	run_test "$udid" "" "$test/testFullScreenApps" >/dev/null 2>&1 ||
 		echo "couldn't set full-screen apps on $kind ($LOCALE)" >&2
-	if [ "$THEMES_ONLY" = 1 ]; then
+	if [ "$THEMES_ONLY" = 1 ] || [ "$PRIVACY_ONLY" = 1 ]; then
+		if [ "$PRIVACY_ONLY" = 1 ]; then
+			only_test="$test/testPrivacyOnly"
+			only_dark_test="$test/testSiteDarkPrivacyOnly"
+			only_label="privacy-only"
+			only_file="5-privacy.png"
+		else
+			only_test="$test/testThemesOnly"
+			only_dark_test="$test/testSiteDarkThemesOnly"
+			only_label="themes-only"
+			only_file="3-themes.png"
+		fi
 		for try in 1 2; do
 			rm -rf "$dir/shots.xcresult"
-			if run_test "$udid" "$dir/shots.xcresult" "$test/testThemesOnly"; then
+			if run_test "$udid" "$dir/shots.xcresult" "$only_test"; then
 				break
 			fi
-			[ "$try" = 2 ] && { echo "themes-only failed twice on $kind ($LOCALE)" >&2; exit 1; }
+			[ "$try" = 2 ] && { echo "$only_label failed twice on $kind ($LOCALE)" >&2; exit 1; }
 		done
 		xcrun xcresulttool export attachments --path "$dir/shots.xcresult" --output-path "$dir/attachments-shots" >/dev/null
 		python3 - "$dir" <<'PY'
@@ -230,10 +246,10 @@ PY
 			xcrun simctl ui "$udid" appearance dark
 			for try in 1 2; do
 				rm -rf "$dir/sitedark.xcresult"
-				if run_test "$udid" "$dir/sitedark.xcresult" "$test/testSiteDarkThemesOnly"; then
+				if run_test "$udid" "$dir/sitedark.xcresult" "$only_dark_test"; then
 					break
 				fi
-				[ "$try" = 2 ] && { echo "site-dark themes-only failed twice on $kind ($LOCALE)" >&2; exit 1; }
+				[ "$try" = 2 ] && { echo "site-dark $only_label failed twice on $kind ($LOCALE)" >&2; exit 1; }
 			done
 			xcrun xcresulttool export attachments --path "$dir/sitedark.xcresult" --output-path "$dir/attachments-sitedark" >/dev/null
 			mkdir -p "$dir/site-dark"
@@ -250,7 +266,7 @@ PY
 		fi
 		rm -rf "$dir"/attachments-* "$dir/shots.xcresult" "$dir/sitedark.xcresult"
 		cleanup_active_sim
-		echo "$LOCALE/$kind (themes-only): 3-themes.png"
+		echo "$LOCALE/$kind ($only_label): $only_file"
 		return
 	fi
 	# Screenshots come back as test attachments.

@@ -66,16 +66,17 @@ struct AboutView: View {
                     detail: """
                         The shape of your swipes, where your taps landed, your sentences (at most a pair \
                         of words, if you turn that on), or the text around a word. The words before the \
-                        cursor, and your Contacts names and iOS Text Replacements, are read only in memory \
-                        and never written to disk.
+                        cursor, short runs in the current text field, and your Contacts names and iOS Text \
+                        Replacements stay only in memory and are never written to disk.
                         """
                 )
                 PrivacyRow(
                     title: "Where it stays",
                     detail: """
                         On this \(UIDevice.current.model), inside the keyboard. Learned words stay out \
-                        of \(UIDevice.current.model) backups unless you turn backups on. See and delete \
-                        them in the keyboard's settings, or delete everything with Delete learned data.
+                        of \(UIDevice.current.model) backups unless you turn backups on, and you can lock \
+                        your word lists with Face ID, Touch ID, or your passcode. See and delete them in \
+                        the keyboard's settings, or delete everything with Delete learned data.
                         """
                 )
             }

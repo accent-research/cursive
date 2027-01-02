@@ -191,4 +191,52 @@ extension URLCleaner {
         }
         return domainParamSets.contains { hostMatches(lowerHost, domain: $0.domain) && $0.params.contains(lower) }
     }
+
+    static func appendCleanedChunk(_ chunk: String, into state: inout ScanAccumulator) {
+        let tokenStart = embeddedURLTokenStart(in: chunk) ?? chunk.startIndex
+        if tokenStart > chunk.startIndex {
+            state.output.append(contentsOf: chunk[..<tokenStart])
+        }
+        let parts = unwrapToken(String(chunk[tokenStart...]))
+        if isValidHTTPURL(parts.core) {
+            if let cleaned = cleanURL(parts.core) {
+                state.foundURLs.append(cleaned.cleaned)
+                state.cleanedLinkCount += 1
+                state.removedCount += cleaned.removedCount
+                state.output.append(parts.leading + cleaned.cleaned + parts.trailing)
+            } else {
+                state.foundURLs.append(parts.core)
+                state.output.append(parts.leading + parts.core + parts.trailing)
+            }
+        } else {
+            state.output.append(contentsOf: chunk[tokenStart...])
+        }
+    }
+
+    /// Locates the start of an HTTP(S) URL (including immediately preceding wrapper characters)
+    /// when glued to CJK or prose text without spaces, e.g. `看看（https://...）`.
+    private static func embeddedURLTokenStart(in chunk: String) -> String.Index? {
+        let lower = chunk.lowercased()
+        let httpsRange = lower.range(of: httpsPrefix)
+        let httpRange = lower.range(of: httpPrefix)
+        let schemeLower: String.Index
+        if let rhs = httpsRange?.lowerBound, let lhs = httpRange?.lowerBound {
+            schemeLower = min(lhs, rhs)
+        } else if let found = httpsRange?.lowerBound ?? httpRange?.lowerBound {
+            schemeLower = found
+        } else {
+            return nil
+        }
+        let offset = lower.distance(from: lower.startIndex, to: schemeLower)
+        var start = chunk.index(chunk.startIndex, offsetBy: offset)
+        while start > chunk.startIndex {
+            let prev = chunk.index(before: start)
+            if leadingWrappers.contains(chunk[prev]) {
+                start = prev
+            } else {
+                break
+            }
+        }
+        return start
+    }
 }

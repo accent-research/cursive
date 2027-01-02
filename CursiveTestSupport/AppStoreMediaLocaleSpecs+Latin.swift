@@ -251,10 +251,10 @@ extension LocaleMediaSpec {
                 videoSentences: [
                     .init(words: [w("xin"), w("chao", "chào"), w("nhanh")], terminator: .doubleSpace),
                     .init(words: [
-                        w("an"), w("toan", "toàn"), w("offline", gesture: .loopAllCaps),
+                        w("rieng", "riêng"), w("tu", "tư"), w("offline", gesture: .loopAllCaps),
                     ], terminator: .doubleSpace),
                 ],
-                expectedVideo: "Xin chào nhanh. An toàn OFFLINE."
+                expectedVideo: "Xin chào nhanh. Riêng tư OFFLINE."
             )
         ),
     ]
