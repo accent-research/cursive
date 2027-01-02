@@ -181,11 +181,16 @@ extension KeyboardViewController {
             unrecordSessionWord(oldSpelling, weight: unlearnWeight)
         }
         var pendingPrevWord: String?
+        var pendingFirstWord: String?
         if pendingWord?.word == old {
             pendingWord = nil
             if pendingPrevious?.word == old {
                 pendingPrevWord = pendingPrevious?.previous
                 pendingPrevious = nil
+            }
+            if pendingPrePrevious?.word == old {
+                pendingFirstWord = pendingPrePrevious?.first
+                pendingPrePrevious = nil
             }
         }
         if new == record.originalTyped {
@@ -196,11 +201,16 @@ extension KeyboardViewController {
         }
         let casing: SwipeSuggestions.Casing = record.capitalizedByShift ? .capitalized : .asIs
         learnPickedSuggestion(new, casing: casing)
-        if let prev = pendingPrevWord, !counted, !record.promoted, isPhraseLearningActive {
+        if let prev = pendingPrevWord, !counted, !record.promoted {
             let newSpelling = learnedWords.spellingToLearn(new, capitalizedByShift: casing != .asIs, lexicon: lexicon)
-            learnedPhrases.record(newSpelling, after: prev)
             recordSessionPair(newSpelling, after: prev)
-            updatePersonalization()
+            if let first = pendingFirstWord {
+                recordSessionTriple(newSpelling, after: first, and: prev)
+            }
+            if isPhraseLearningActive {
+                learnedPhrases.record(newSpelling, after: prev)
+                updatePersonalization()
+            }
         }
         movePairs(.init(
             old: old, new: new, casing: casing,

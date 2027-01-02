@@ -141,10 +141,15 @@ extension KeyboardViewController {
            correction.replacement.lowercased().hasSuffix(finished.word.lowercased()) {
             pendingWordIsCorrection = true
         }
-        // The word before it in the same sentence, for Learn word pairs.
+        // The word(s) before it in the same sentence, for session pairs/triples and Learn word pairs.
         let sentence = SwipeContext.words(before: text)
         pendingPrevious = sentence.last == finished.word && sentence.count >= 2
             ? (finished.word, sentence[sentence.count - 2]) : nil
+        pendingPrePrevious = sentence.last == finished.word && sentence.count >= 3
+            ? PendingTriple(
+                word: finished.word, first: sentence[sentence.count - 3], second: sentence[sentence.count - 2]
+            )
+            : nil
     }
 
     private func confirmPending(_ pending: (word: String, capitalizedByShift: Bool), keptCasing: Bool) {
@@ -159,23 +164,33 @@ extension KeyboardViewController {
         learnsInThisField && keyboardView.settings.learnPhrases
     }
 
-    /// Counts the pending word after the word before it, once the word itself is learned.
+    /// Counts the pending word after the word(s) before it, once the word itself is learned.
+    /// Session pairs and triples stay RAM-only whenever **Learn my words** is on; persistent
+    /// `learnedPhrases` stays strictly gated on **Learn word pairs**.
     private func learnPair(endingWith pending: (word: String, capitalizedByShift: Bool)) {
-        guard isPhraseLearningActive, let pair = pendingPrevious, pair.word == pending.word else { return }
+        guard learnsInThisField else { return }
         let spelling = learnedWords.spellingToLearn(
             pending.word,
             capitalizedByShift: pending.capitalizedByShift,
             lexicon: lexicon
         )
-        let before = learnedPhrases.count(of: spelling, after: pair.previous)
-        learnedPhrases.record(spelling, after: pair.previous)
-        if learnedWords.count(of: spelling) > 0 {
-            recordSessionPair(spelling, after: pair.previous)
+        let isCounted = learnedWords.count(of: spelling) > 0
+        if let pair = pendingPrevious, pair.word == pending.word {
+            if isCounted {
+                recordSessionPair(spelling, after: pair.previous)
+            }
+            if isPhraseLearningActive {
+                let before = learnedPhrases.count(of: spelling, after: pair.previous)
+                learnedPhrases.record(spelling, after: pair.previous)
+                if before + 1 >= LearnedPhrases.minimumUses
+                    || decoderEngine?.phraseTable.hasPairs(after: pair.previous) == true
+                {
+                    decoderEngine?.phraseTable = learnedPhrases.table
+                }
+            }
         }
-        if before + 1 >= LearnedPhrases.minimumUses
-            || decoderEngine?.phraseTable.hasPairs(after: pair.previous) == true
-        {
-            decoderEngine?.phraseTable = isPhraseLearningActive ? learnedPhrases.table : .empty
+        if isCounted, let triple = pendingPrePrevious, triple.word == pending.word {
+            recordSessionTriple(spelling, after: triple.first, and: triple.second)
         }
     }
 

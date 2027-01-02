@@ -119,8 +119,34 @@ extension KeyboardViewController {
 
     func movePairs(_ fix: WordFix, oldCounted: Bool) {
         let (old, new, casing, textBefore, textAfter) = (fix.old, fix.new, fix.casing, fix.textBefore, fix.textAfter)
-        guard isPhraseLearningActive else { return }
+        guard learnsInThisField else { return }
         let newSpelling = learnedWords.spellingToLearn(new, capitalizedByShift: casing != .asIs, lexicon: lexicon)
+        shiftPendingPairs(old: old, new: new)
+        moveSessionPairs(fix, newSpelling: newSpelling, oldCounted: oldCounted)
+        guard isPhraseLearningActive else { return }
+        let changed = movePersistentPairs(
+            old: old, newSpelling: newSpelling, textBefore: textBefore, textAfter: textAfter, oldCounted: oldCounted
+        )
+        if changed {
+            updatePersonalization()
+        }
+    }
+
+    private func shiftPendingPairs(old: String, new: String) {
+        if let pending = pendingPrevious, pending.previous.lowercased() == old.lowercased() {
+            pendingPrevious = (pending.word, new)
+        }
+        guard let pending3 = pendingPrePrevious else { return }
+        if pending3.second.lowercased() == old.lowercased() {
+            pendingPrePrevious = PendingTriple(word: pending3.word, first: pending3.first, second: new)
+        } else if pending3.first.lowercased() == old.lowercased() {
+            pendingPrePrevious = PendingTriple(word: pending3.word, first: new, second: pending3.second)
+        }
+    }
+
+    private func movePersistentPairs(
+        old: String, newSpelling: String, textBefore: String, textAfter: String, oldCounted: Bool
+    ) -> Bool {
         var changed = false
         if let previous = SwipeContext.words(before: textBefore).last, oldCounted {
             for spelling in Self.spellings(of: old) where learnedPhrases.count(of: spelling, after: previous) > 0 {
@@ -138,14 +164,7 @@ extension KeyboardViewController {
                 break
             }
         }
-        // The word after it, waiting to be learned, now follows the new word.
-        if let pending = pendingPrevious, pending.previous.lowercased() == old.lowercased() {
-            pendingPrevious = (pending.word, new)
-        }
-        moveSessionPairs(fix, newSpelling: newSpelling, oldCounted: oldCounted)
-        if changed {
-            updatePersonalization()
-        }
+        return changed
     }
 
     /// The spellings a word may be kept under: as written, then in lowercase.

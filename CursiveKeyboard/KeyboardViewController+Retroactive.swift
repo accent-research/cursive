@@ -165,11 +165,7 @@ extension KeyboardViewController {
             }
             decoderEngine?.refreshLearnedCounts()
             let newLast = SwipeContext.words(before: found.replacement).last ?? found.replacement
-            if let pending = pendingPrevious,
-               parts.contains(where: { $0.lowercased() == pending.previous.lowercased() })
-            {
-                pendingPrevious = (pending.word, newLast)
-            }
+            shiftPendingAfterMultiWordRetro(parts: parts, newLast: newLast)
             if let pending = pendingWord,
                parts.contains(where: { $0.lowercased() == pending.word.lowercased() })
             {
@@ -188,16 +184,36 @@ extension KeyboardViewController {
             casing: found.atSentenceStart ? .capitalized : .asIs,
             textBefore: stem, textAfter: tail
         ), oldCounted: learnsInThisField)
-        if let pending = pendingPrevious, pending.previous.lowercased() == targetOriginal.lowercased() {
-            let newPrevious = SwipeContext.words(before: found.replacement).last ?? found.replacement
-            pendingPrevious = (pending.word, newPrevious)
-        }
+        let newPrevious = SwipeContext.words(before: found.replacement).last ?? found.replacement
+        shiftPendingAfterRetro(old: targetOriginal, new: newPrevious)
         if pendingWord?.word == targetOriginal {
             pendingWord = nil
         }
         let oldSwipePos = WordPosition.before(stem + targetOriginal + " ")
         if let index = swipedWords.lastIndex(where: { $0.position == oldSwipePos }) {
             swipedWords[index].position = WordPosition.before(stem + found.replacement + " ")
+        }
+    }
+
+    private func shiftPendingAfterMultiWordRetro(parts: [String], newLast: String) {
+        if let pending = pendingPrevious,
+           parts.contains(where: { $0.lowercased() == pending.previous.lowercased() })
+        {
+            pendingPrevious = (pending.word, newLast)
+        }
+        if let pending3 = pendingPrePrevious,
+           parts.contains(where: { $0.lowercased() == pending3.second.lowercased() })
+        {
+            pendingPrePrevious = PendingTriple(word: pending3.word, first: pending3.first, second: newLast)
+        }
+    }
+
+    private func shiftPendingAfterRetro(old: String, new: String) {
+        if let pending = pendingPrevious, pending.previous.lowercased() == old.lowercased() {
+            pendingPrevious = (pending.word, new)
+        }
+        if let pending3 = pendingPrePrevious, pending3.second.lowercased() == old.lowercased() {
+            pendingPrePrevious = PendingTriple(word: pending3.word, first: pending3.first, second: new)
         }
     }
 
@@ -239,6 +255,9 @@ extension KeyboardViewController {
         let replacedPrev = SwipeContext.words(before: correction.replacement).last ?? correction.replacement
         if let pending = pendingPrevious, pending.previous.lowercased() == replacedPrev.lowercased() {
             pendingPrevious = (pending.word, correction.original)
+        }
+        if let pending3 = pendingPrePrevious, pending3.second.lowercased() == replacedPrev.lowercased() {
+            pendingPrePrevious = PendingTriple(word: pending3.word, first: pending3.first, second: correction.original)
         }
         noteOwnEdit()
         return true

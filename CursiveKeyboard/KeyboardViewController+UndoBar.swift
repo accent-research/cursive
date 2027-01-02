@@ -85,6 +85,9 @@ extension KeyboardViewController {
         if let pending = pendingPrevious, pending.previous.lowercased() == replacedPrev.lowercased() {
             pendingPrevious = (pending.word, correction.original)
         }
+        if let pending3 = pendingPrePrevious, pending3.second.lowercased() == replacedPrev.lowercased() {
+            pendingPrePrevious = PendingTriple(word: pending3.word, first: pending3.first, second: correction.original)
+        }
         updateAutoShift()
         updatePredictions()
         noteOwnEdit()

@@ -1,6 +1,48 @@
 import UIKit
 
 extension SuggestionBarView {
+    /// Shows buttons (one per slot, nil for an empty slot) instead of words.
+    public func showActions(_ newActions: [Action?]) {
+        showRevisionPill(nil)
+        shown = .actions(newActions)
+        let previous = slotsInUse
+        setSlotsInUse(SwipeSuggestions.slotCount)
+        for index in 0 ..< max(previous, slotsInUse) {
+            let button = buttons[index]
+            let action = index < newActions.count ? newActions[index] : nil
+            words[index] = nil
+            actions[index] = action
+            let color: UIColor = switch action?.style {
+            case .destructive: .systemRed
+            case .done, .prediction: theme.barText
+            default: theme.keyText
+            }
+            let weight: UIFont.Weight = switch action?.style {
+            case .done, .prediction: .regular
+            default: .semibold
+            }
+            button.setAttributedTitle(action.map {
+                let underline = KeyAccessibility.barUnderlineStyle(
+                    isInteractive: $0.style != .done, isCurrent: false,
+                    showsButtonShapes: showsButtonShapes, differentiatesWithoutColor: differentiatesWithoutColor
+                )
+                return KeyAccessibility.barAttributedTitle(
+                    $0.title, font: barFont(weight: weight),
+                    color: color, underlineStyle: underline
+                )
+            }, for: .normal)
+            button.isEnabled = action != nil && action?.style != .done
+            button.accessibilityLabel = action?.title
+            button.accessibilityValue = nil
+            button.accessibilityUserInputLabels = action.map { [$0.title] } ?? []
+            button.accessibilityCustomActions = nil
+        }
+        let populated = newActions.prefix(slotsInUse).reduce(0) { $0 + ($1 == nil ? 0 : 1) }
+        for (index, line) in separators.enumerated() {
+            line.isHidden = populated <= 1 || index + 1 >= slotsInUse
+        }
+    }
+
     /// Shows next-word predictions (best first), the best in the middle like the system bar.
     public func showPredictions(_ predictions: [String]) {
         let order = [1, 0, 2]

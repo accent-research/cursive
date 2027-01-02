@@ -89,6 +89,11 @@ extension KeyboardViewController {
         set { typingSession.pendingPrevious = newValue }
     }
 
+    var pendingPrePrevious: PendingTriple? {
+        get { typingSession.pendingPrePrevious }
+        set { typingSession.pendingPrePrevious = newValue }
+    }
+
     var uncorrectedWord: UncorrectedWord? {
         get { typingSession.uncorrectedWord }
         set { typingSession.uncorrectedWord = newValue }

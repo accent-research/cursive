@@ -35,6 +35,84 @@ extension KeyboardViewController {
         suggestionBar.showActions([nil, .init(title: addedTitle, style: .done) {}, nil])
     }
 
+    /// Shows `Add “word”` in the center slot, flanked by up to two next-word predictions when
+    /// available so neural `<unk>` predictions no longer shadow adding a new word after Space.
+    func showAddWordBar(_ word: String, predictions: [String]) {
+        let addTitle = String(localized: "Add “\(word)”", bundle: KeyboardStrings.bundle)
+        let left = predictions.first.map { pred in
+            SuggestionBarView.Action(title: pred, style: .prediction) { [weak self] in
+                self?.insertPrediction(pred)
+            }
+        }
+        let right = predictions.dropFirst().first.map { pred in
+            SuggestionBarView.Action(title: pred, style: .prediction) { [weak self] in
+                self?.insertPrediction(pred)
+            }
+        }
+        suggestionBar.showActions([
+            left,
+            .init(title: addTitle) { [weak self] in self?.addWord(word) },
+            right,
+        ])
+    }
+
+    nonisolated static func formatSentenceStartPredictions(
+        _ words: [String], capitalize: Bool, keptCasings: Set<String>, language: KeyboardLanguage
+    ) -> [String] {
+        guard capitalize else { return words }
+        return words.map { word in
+            guard word == word.lowercased(), !keptCasings.contains(word) else { return word }
+            return capitalizeFirstLetter(of: word, language: language)
+        }
+    }
+
+    private nonisolated static func capitalizeFirstLetter(of word: String, language: KeyboardLanguage) -> String {
+        guard let first = word.first else { return word }
+        let head: String = if (language == .tr || language == .az) && first == "i" {
+            "İ"
+        } else {
+            String(first).uppercased()
+        }
+        return head + word.dropFirst()
+    }
+
+    /// Shows the word being typed with the completions and corrections found for it.
+    func showTypingSuggestions(for word: String, tail: Int, found: [String]) {
+        // Words the user asked to see less of go last.
+        let demoted = suggestedLessWords
+        let isDemoted = { (word: String) in demoted.contains(word) || demoted.contains(word.lowercased()) }
+        let changes = dictionaryChanges
+        let shown = found.filter { !changes.isTurnedOff($0) }
+        var ranked = shown.filter { !isDemoted($0) } + shown.filter(isDemoted)
+        if let recalled = recentCorrection(for: word), recalled.original != word {
+            ranked.removeAll { $0 == recalled.original }
+            ranked.insert(recalled.original, at: 0)
+        }
+        let recalledTap = recalledTappedRecord(for: word, before: cachedTextBefore, after: cachedTextAfter, tail: tail)
+        if let recalledTap {
+            let tapAlts = recalledTap.alternatives.filter { !changes.isTurnedOff($0) && $0 != word }
+            let ordered = tapAlts.filter { !isDemoted($0) } + tapAlts.filter(isDemoted)
+            ranked = ordered + ranked.filter { !ordered.contains($0) }
+        }
+        if tail == 0, let hit = supplementaryReplacement(for: cachedTextBefore),
+           hit.shortcut.lowercased() == word.lowercased(), hit.replacement != word
+        {
+            ranked.removeAll { $0 == hit.replacement }
+            ranked.insert(hit.replacement, at: 0)
+        }
+        let limit = recalledTap != nil ? 3 : 2
+        let top = Array(SwipeSuggestions.withoutAbbreviationVariants(ranked, shown: [word]).prefix(limit))
+        typingSession.bar.showTyping(word: word, tail: tail, suggestions: top)
+        let isKnown = decoderEngine.map { engine in
+            // "Hello" at a sentence start is the word "hello".
+            let spellings = Set([word, word.lowercased()])
+            return engine.permanentLexicons.contains { lexicon in
+                spellings.contains { LearnedWords.isKnown($0, in: lexicon) }
+            }
+        } ?? true
+        suggestionBar.showTyping(word, suggestions: top, isKnown: isKnown)
+    }
+
     /// Long-press on a word in the bar: forget it if the keyboard learned it, and for a
     /// dictionary word, suggest it less (or normally again).
     func offerWordActions(_ shown: String) {

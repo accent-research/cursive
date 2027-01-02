@@ -174,48 +174,76 @@ extension SwipeDecoderEngine {
 
     private func dynamicShallowFusionEntries(after context: [String]) -> [(spelling: String, bias: Float)] {
         var entries: [(spelling: String, bias: Float)] = []
-        if let last = context.last {
-            let prevKey = UserUnigramTable.key(for: last)
-            if let followers = queuePhraseTable.counts[prevKey] {
-                let filteredSum = followers.values.reduce(0, +)
-                let total = max(queuePhraseTable.totals[prevKey] ?? 0, filteredSum)
-                if total > 0 {
-                    let weight = PhraseTable.weight(uses: total)
-                    let top = followers.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
-                        .prefix(8)
-                    for (word, uses) in top where !isDemotedForShallowFusion(word) {
-                        let effProb = weight * Double(uses) / Double(total)
-                        entries.append((spelling: word, bias: Float(min(2.2, 0.85 + 1.8 * effProb))))
-                    }
-                }
-            }
-            if let next = queueSessionCache.pairs[prevKey],
-               let pairTotal = queueSessionCache.pairTotals[prevKey], pairTotal > 0
-            {
-                let top = next.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
-                    .prefix(6)
-                for (word, uses) in top where !isDemotedForShallowFusion(word) {
-                    let pairShare = Double(uses) / Double(pairTotal)
-                    entries.append((spelling: word, bias: Float(min(1.8, 0.75 + 1.6 * pairShare))))
-                }
-            }
-        }
-        if !queueSessionCache.isEmpty {
-            let topWords = queueSessionCache.counts
-                .sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
-                .prefix(8)
-            for (folded, uses) in topWords {
-                guard let spelling = queueSessionCache.spellings[folded],
-                      !isDemotedForShallowFusion(spelling)
-                else { continue }
-                if let maxFreq = lexicon.lookup(spelling).map(\.frequency).max(),
-                   maxFreq >= Self.sessionFreqCeiling
-                {
-                    continue
-                }
-                entries.append((spelling: spelling, bias: Float(min(1.4, 0.55 + 0.35 * log1p(Double(uses))))))
-            }
-        }
+        appendSessionTripleEntries(after: context, into: &entries)
+        appendPairEntries(after: context, into: &entries)
+        appendSessionWordEntries(into: &entries)
         return entries
+    }
+
+    private func appendSessionTripleEntries(
+        after context: [String], into entries: inout [(spelling: String, bias: Float)]
+    ) {
+        guard context.count >= 2 else { return }
+        let key3 = SessionCache.BigramKey(
+            first: UserUnigramTable.key(for: context[context.count - 2]),
+            second: UserUnigramTable.key(for: context[context.count - 1])
+        )
+        guard let next3 = queueSessionCache.triples[key3],
+              let total3 = queueSessionCache.tripleTotals[key3], total3 > 0
+        else { return }
+        let top = next3.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
+            .prefix(4)
+        for (word, uses) in top where !isDemotedForShallowFusion(word) {
+            let share = Double(uses) / Double(total3)
+            entries.append((spelling: word, bias: Float(min(2.1, 0.95 + 1.8 * share))))
+        }
+    }
+
+    private func appendPairEntries(
+        after context: [String], into entries: inout [(spelling: String, bias: Float)]
+    ) {
+        guard let last = context.last else { return }
+        let prevKey = UserUnigramTable.key(for: last)
+        if let followers = queuePhraseTable.counts[prevKey] {
+            let filteredSum = followers.values.reduce(0, +)
+            let total = max(queuePhraseTable.totals[prevKey] ?? 0, filteredSum)
+            if total > 0 {
+                let weight = PhraseTable.weight(uses: total)
+                let top = followers.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
+                    .prefix(8)
+                for (word, uses) in top where !isDemotedForShallowFusion(word) {
+                    let effProb = weight * Double(uses) / Double(total)
+                    entries.append((spelling: word, bias: Float(min(2.2, 0.85 + 1.8 * effProb))))
+                }
+            }
+        }
+        if let next = queueSessionCache.pairs[prevKey],
+           let pairTotal = queueSessionCache.pairTotals[prevKey], pairTotal > 0
+        {
+            let top = next.sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
+                .prefix(6)
+            for (word, uses) in top where !isDemotedForShallowFusion(word) {
+                let pairShare = Double(uses) / Double(pairTotal)
+                entries.append((spelling: word, bias: Float(min(1.8, 0.75 + 1.6 * pairShare))))
+            }
+        }
+    }
+
+    private func appendSessionWordEntries(into entries: inout [(spelling: String, bias: Float)]) {
+        guard !queueSessionCache.isEmpty else { return }
+        let topWords = queueSessionCache.counts
+            .sorted { $0.value != $1.value ? $0.value > $1.value : $0.key < $1.key }
+            .prefix(8)
+        for (folded, uses) in topWords {
+            guard let spelling = queueSessionCache.spellings[folded],
+                  !isDemotedForShallowFusion(spelling)
+            else { continue }
+            if let maxFreq = lexicon.lookup(spelling).map(\.frequency).max(),
+               maxFreq >= Self.sessionFreqCeiling
+            {
+                continue
+            }
+            entries.append((spelling: spelling, bias: Float(min(1.4, 0.55 + 0.35 * log1p(Double(uses))))))
+        }
     }
 }

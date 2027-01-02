@@ -39,6 +39,7 @@ extension KeyboardViewController {
             sessionDocument = now
             pendingWord = nil
             pendingPrevious = nil
+            pendingPrePrevious = nil
             uncorrectedWord = nil
             tappedWords.removeAll()
             keyboardView.clearWordTaps()
@@ -63,8 +64,6 @@ extension KeyboardViewController {
         }
         if !isLearningActive || isFieldBlind {
             sessionCache = .empty
-        } else if !keyboardView.settings.learnPhrases {
-            sessionCache.clearPairs()
         }
         if !isTouchCalibrationActive {
             resetTouchCalibration()
@@ -87,20 +86,40 @@ extension KeyboardViewController {
     }
 
     func recordSessionPair(_ spelling: String, after previous: String) {
-        guard isPhraseLearningActive else { return }
+        guard learnsInThisField else { return }
         sessionCache.recordPair(spelling, after: previous)
         decoderEngine?.sessionCache = sessionCache
     }
 
+    func recordSessionTriple(_ spelling: String, after first: String, and second: String) {
+        guard learnsInThisField else { return }
+        sessionCache.recordTriple(spelling, after: first, and: second)
+        decoderEngine?.sessionCache = sessionCache
+    }
+
     func moveSessionPairs(_ fix: WordFix, newSpelling: String, oldCounted: Bool) {
-        guard isPhraseLearningActive, !sessionCache.isEmpty else { return }
-        if let previous = SwipeContext.words(before: fix.textBefore).last, oldCounted {
-            sessionCache.unrecordPair(fix.old, after: previous)
-            sessionCache.recordPair(newSpelling, after: previous)
+        guard learnsInThisField, !sessionCache.isEmpty else { return }
+        let prior = SwipeContext.words(before: fix.textBefore)
+        if let previous = prior.last, oldCounted {
+            if sessionCache.unrecordPair(fix.old, after: previous) {
+                sessionCache.recordPair(newSpelling, after: previous)
+            }
+            if prior.count >= 2 {
+                let first = prior[prior.count - 2]
+                if sessionCache.unrecordTriple(fix.old, after: first, and: previous) {
+                    sessionCache.recordTriple(newSpelling, after: first, and: previous)
+                }
+            }
         }
-        if let next = Self.nextWord(in: fix.textAfter), sessionCache.contains(next) {
-            sessionCache.unrecordPair(next, after: fix.old)
-            sessionCache.recordPair(next, after: newSpelling)
+        if let next = Self.nextWord(in: fix.textAfter) {
+            if sessionCache.unrecordPair(next, after: fix.old) {
+                sessionCache.recordPair(next, after: newSpelling)
+            }
+            if let previous = prior.last,
+               sessionCache.unrecordTriple(next, after: previous, and: fix.old)
+            {
+                sessionCache.recordTriple(next, after: previous, and: newSpelling)
+            }
         }
         decoderEngine?.sessionCache = sessionCache
     }

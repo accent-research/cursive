@@ -96,11 +96,21 @@ extension KeyboardViewController {
         return LastCorrection(original: hit.shortcut, replacement: hit.replacement, separator: separator)
     }
 
-    func showTextReplacementChip(_ hit: SupplementaryLexicon.Replacement) {
+    func showTextReplacementChip(_ hit: SupplementaryLexicon.Replacement, predictions: [String] = []) {
+        let left = predictions.first.map { pred in
+            SuggestionBarView.Action(title: pred, style: .prediction) { [weak self] in
+                self?.insertPrediction(pred)
+            }
+        }
+        let right = predictions.dropFirst().first.map { pred in
+            SuggestionBarView.Action(title: pred, style: .prediction) { [weak self] in
+                self?.insertPrediction(pred)
+            }
+        }
         suggestionBar.showActions([
-            nil,
+            left,
             .init(title: hit.replacement) { [weak self] in self?.applyTextReplacementChip(hit) },
-            nil,
+            right,
         ])
     }
 

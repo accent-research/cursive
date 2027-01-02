@@ -26,7 +26,7 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
     }
 
     public enum ActionStyle {
-        case normal, destructive, done
+        case normal, destructive, done, prediction
     }
 
     public var theme: KeyboardTheme {
@@ -62,7 +62,7 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
 
     var shown = Shown.slots([], preview: false)
     private(set) var buttons: [UIButton] = []
-    private var separators: [UIView] = []
+    var separators: [UIView] = []
     var words: [String?] = Array(repeating: nil, count: SuggestionBarView.maxSlots)
     var actions: [Action?] = Array(repeating: nil, count: SuggestionBarView.maxSlots)
     /// The slots in use: three, or more after a swipe with more alternatives.
@@ -155,41 +155,6 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
     /// so they don't read as buttons.
     public func showPreview(_ suggestions: SwipeSuggestions) {
         show(slots: suggestions.slots, preview: true)
-    }
-
-    /// Shows buttons (one per slot, nil for an empty slot) instead of words.
-    public func showActions(_ newActions: [Action?]) {
-        showRevisionPill(nil)
-        shown = .actions(newActions)
-        let previous = slotsInUse
-        setSlotsInUse(SwipeSuggestions.slotCount)
-        for index in 0 ..< max(previous, slotsInUse) {
-            let button = buttons[index]
-            let action = index < newActions.count ? newActions[index] : nil
-            words[index] = nil
-            actions[index] = action
-            let color: UIColor = switch action?.style {
-            case .destructive: .systemRed
-            case .done: theme.barText
-            default: theme.keyText
-            }
-            button.setAttributedTitle(action.map {
-                let underline = KeyAccessibility.barUnderlineStyle(
-                    isInteractive: $0.style != .done, isCurrent: false,
-                    showsButtonShapes: showsButtonShapes, differentiatesWithoutColor: differentiatesWithoutColor
-                )
-                return KeyAccessibility.barAttributedTitle(
-                    $0.title, font: barFont(weight: $0.style == .done ? .regular : .semibold),
-                    color: color, underlineStyle: underline
-                )
-            }, for: .normal)
-            button.isEnabled = action != nil && action?.style != .done
-            button.accessibilityLabel = action?.title
-            button.accessibilityValue = nil
-            button.accessibilityUserInputLabels = action.map { [$0.title] } ?? []
-            button.accessibilityCustomActions = nil
-        }
-        separators.forEach { $0.isHidden = true }
     }
 
     /// Shows the word being typed in the middle and suggestions for it on either side. A word
