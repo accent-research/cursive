@@ -2,8 +2,10 @@ import UIKit
 
 extension SuggestionBarView {
     /// Shows buttons (one per slot, nil for an empty slot) instead of words.
-    public func showActions(_ newActions: [Action?]) {
-        showRevisionPill(nil)
+    public func showActions(_ newActions: [Action?], keepRevisionPill: Bool = false) {
+        if !keepRevisionPill {
+            showRevisionPill(nil)
+        }
         shown = .actions(newActions)
         let previous = slotsInUse
         setSlotsInUse(SwipeSuggestions.slotCount)
@@ -73,7 +75,7 @@ extension SuggestionBarView {
         styleRevisionPill()
         switch shown {
         case let .slots(slots, preview): show(slots: slots, preview: preview)
-        case let .actions(actions): showActions(actions)
+        case let .actions(actions): showActions(actions, keepRevisionPill: !revisionPill.isHidden)
         }
     }
 

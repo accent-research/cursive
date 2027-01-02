@@ -125,7 +125,10 @@ extension KeyboardViewController {
         proxy.insertText(revisedText)
         replaceSwipeRecord(at: WordPosition.before(start), with: updated)
         suggestions = updated
-        return LastCorrection(original: current.current, replacement: revisedText, separator: punctuation)
+        let alts = Array(current.alternatives.filter { $0 != revisedText && $0 != current.current }.prefix(4))
+        return LastCorrection(
+            original: current.current, replacement: revisedText, separator: punctuation, alternatives: alts
+        )
     }
 
     /// The swipe record for the word at `position`, now `swipe`.

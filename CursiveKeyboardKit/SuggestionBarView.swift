@@ -36,7 +36,7 @@ public final class SuggestionBarView: UIView, UIScrollViewDelegate {
             styleRevisionPill()
             switch shown {
             case let .slots(slots, preview): show(slots: slots, preview: preview)
-            case let .actions(actions): showActions(actions)
+            case let .actions(actions): showActions(actions, keepRevisionPill: !revisionPill.isHidden)
             }
         }
     }
